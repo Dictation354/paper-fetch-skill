@@ -20,6 +20,7 @@ from ....image_tools import (
 from ....reason_codes import ASSET_BYTES_PER_ASSET_EXCEEDED, ASSET_CANCELLED
 from ....utils import build_asset_output_path, normalize_text
 from ...image_payloads import image_dimensions_from_path
+from ..asset_fields import SOURCE_BINDING_FIELDS
 from ._kind import AssetDownloadKind
 from .dom import (
     _response_dimensions,
@@ -41,8 +42,8 @@ from .streaming import (
 )
 
 _SUPPLEMENTARY_PASSTHROUGH_FIELDS = (
-    "anchor_key",
-    "asset_id",
+    *SOURCE_BINDING_FIELDS,
+    "source_path",
     "asset_type",
     "source_href",
     "source_control_selector",
@@ -61,11 +62,8 @@ _FIGURE_PASSTHROUGH_FIELDS = (
     "source_order",
     "source_href",
     "caption_bound",
-    "parent_anchor",
-    "parent_role",
     "title",
-    "anchor_key",
-    "asset_id",
+    *SOURCE_BINDING_FIELDS,
     "asset_type",
     "source_kind",
     "source_ref",

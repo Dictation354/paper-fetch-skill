@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from paper_fetch.delivery._scoped_fs import read_scoped_file
+from paper_fetch._scoped_fs import read_scoped_file
 
 
 class ScopedFilesystemTests(unittest.TestCase):

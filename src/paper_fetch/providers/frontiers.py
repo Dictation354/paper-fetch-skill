@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..config import build_publisher_user_agent
+from ..extraction.attachment_ledger import jats_attachments
 from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderHtmlRules
 from ..http import HttpTransport
 from ..models.schema import SourceKind
@@ -18,10 +19,8 @@ from ._definitions import PROVIDER_DEFINITIONS
 from ._errors import direct_route_status
 from ._frontiers_assets import (
     _asset_headers,
-    _attachment_targets,
     _landing_original_graphics,
     _resolve_supplementary_urls,
-    _rewrite_section_links,
     download_related_assets,
 )
 from ._frontiers_routes import (
@@ -47,12 +46,6 @@ from .base import (
 )
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["frontiers"]
-
-
-def _prepare_sections(content, assets, doi):
-    return _rewrite_section_links(
-        content.body_sections, _attachment_targets(assets, content.source_url)
-    )
 
 
 class FrontiersClient(ProviderClient):
@@ -117,7 +110,16 @@ class FrontiersClient(ProviderClient):
         *,
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
-        context = self._runtime_context(context)
+        return self._fetch_document(
+            doi, metadata, self._runtime_context(context), images_only=False
+        )
+
+    def fetch_image_source(self, doi, metadata, *, context):
+        return self._fetch_document(doi, metadata, context, images_only=True)
+
+    def _fetch_document(
+        self, doi, metadata, context, *, images_only: bool
+    ) -> RawFulltextPayload:
         failures: list[tuple[str, ProviderFailure]] = []
 
         partial = None
@@ -127,7 +129,7 @@ class FrontiersClient(ProviderClient):
             payload = self.validate_raw_payload_identity(
                 doi, metadata, self._fetch_xml_payload(route, doi, metadata)
             )
-            if (
+            if not images_only and (
                 payload.content.diagnostics.get("availability_diagnostics", {}).get(
                     "accepted"
                 )
@@ -172,6 +174,8 @@ class FrontiersClient(ProviderClient):
                 propagate_paywall(exc)
                 failures.append(("xml", exc))
 
+            if images_only:
+                continue
             xml_failure_message = combine_provider_failures(failures).message
             pdf = fetch_pdf(route, xml_failure_message)
             if pdf is not None:
@@ -196,6 +200,10 @@ class FrontiersClient(ProviderClient):
                 propagate_paywall(exc)
                 failures.append(("xml", exc))
 
+        if images_only:
+            if failures:
+                raise combine_provider_failures(failures)
+            raise ProviderFailure(NO_RESULT, "No XML candidates were available.")
         xml_failure_message = (
             combine_provider_failures(failures).message
             if failures
@@ -231,7 +239,6 @@ class FrontiersClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
         context: RuntimeContext | None = None,
     ):
-        del context
         route = normalize_text(raw_payload.content.route_kind).lower()
         source: SourceKind = (
             "frontiers_pdf" if route == PDF_FALLBACK else "frontiers_xml"
@@ -244,7 +251,7 @@ class FrontiersClient(ProviderClient):
             empty_warning="Frontiers retrieval did not produce usable Markdown.",
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,
-            prepare_sections=_prepare_sections,
+            asset_profile=context.download_profile if context else None,
         )
         for asset in article.assets:
             if asset.kind == "supplementary" and not asset.path:
@@ -259,6 +266,7 @@ __all__ = ["FrontiersClient"]
 
 PROVIDER_BUNDLE = ProviderBundle(
     client_factory=FrontiersClient,
+    xml_attachments=jats_attachments,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,

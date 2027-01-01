@@ -7,15 +7,11 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, cast
 
 from ...extraction.html.assets import (
-    filter_assets_for_profile,
     html_asset_is_supplementary,
-    merge_extracted_and_downloaded_assets,
 )
-from ...extraction.html.signals import HtmlExtractionFailure
 from ...metadata.types import ProviderMetadata
 from ...models.builders import article_from_markdown, metadata_only_article
-from ...models.quality import coerce_asset_failure_diagnostics
-from ...models.schema import AssetProfile, Section, SourceKind
+from ...models.schema import AssetProfile, SourceKind
 from ...publisher_identity import normalize_doi
 from ...reason_codes import ABSTRACT_ONLY, PDF_FALLBACK
 from ...runtime import RuntimeContext
@@ -24,54 +20,11 @@ from ...tracing import (
     fulltext_event,
 )
 from ...utils import dedupe_authors, extend_unique, normalize_text
+from .._registry import browser_page_policy
 from ..base import RawFulltextPayload
-from .assets import _cached_browser_workflow_assets
-from .html_extraction import (
-    rewrite_inline_figure_links,
-)
 
 if TYPE_CHECKING:
     from .client import BrowserWorkflowClient
-
-
-def _leading_body_after_abstract(
-    metadata_abstract: str | None,
-    extracted_abstract: str | None,
-) -> str | None:
-    normalized_metadata = normalize_text(metadata_abstract)
-    normalized_abstract = normalize_text(extracted_abstract)
-    if (
-        not normalized_metadata
-        or not normalized_abstract
-        or normalized_metadata == normalized_abstract
-    ):
-        return None
-    if not normalized_metadata.startswith(normalized_abstract):
-        return None
-    remainder = normalized_metadata[len(normalized_abstract) :].strip()
-    return remainder or None
-
-
-def _prepend_leading_body_markdown(markdown_text: str, lead_body: str | None) -> str:
-    normalized_lead_body = normalize_text(lead_body)
-    if not normalized_lead_body:
-        return markdown_text
-    if normalized_lead_body in normalize_text(markdown_text):
-        return markdown_text
-
-    main_text_block = f"## Main Text\n\n{normalized_lead_body}"
-    stripped_markdown = markdown_text.strip()
-    if not stripped_markdown:
-        return main_text_block
-    if stripped_markdown.startswith("# "):
-        parts = stripped_markdown.split("\n\n", 1)
-        if len(parts) == 2:
-            return f"{parts[0]}\n\n{main_text_block}\n\n{parts[1]}".strip()
-    return f"{main_text_block}\n\n{stripped_markdown}".strip()
-
-
-def _normalized_authors(values: Any) -> list[str]:
-    return [name for item in values or [] if (name := normalize_text(str(item)))]
 
 
 def _title_is_doi(title: str | None, doi: str | None) -> bool:
@@ -113,36 +66,6 @@ def _merge_extracted_title(
         article_metadata["title"] = extracted_title
 
 
-def merge_provider_owned_authors(
-    metadata: Mapping[str, Any],
-    raw_payload: RawFulltextPayload,
-    client: BrowserWorkflowClient,
-) -> dict[str, Any]:
-    article_metadata = dict(metadata)
-    content = raw_payload.content
-    extraction = content.diagnostics.get("extraction")
-    fallback_extractor = client.require_profile().fallback_author_extractor
-    authors = (
-        extraction.get("extracted_authors") if isinstance(extraction, Mapping) else None
-    )
-    extracted_authors = _normalized_authors(authors)
-    if (
-        authors is None
-        and fallback_extractor is not None
-        and "html" in normalize_text(content.content_type).lower()
-    ):
-        html_text = content.body.decode("utf-8", errors="replace")
-        extracted_authors = _normalized_authors(fallback_extractor(html_text))
-    if not extracted_authors:
-        return article_metadata
-
-    existing_authors = _normalized_authors(article_metadata.get("authors") or [])
-    article_metadata["authors"] = dedupe_authors(
-        [*extracted_authors, *existing_authors]
-    )
-    return article_metadata
-
-
 def browser_workflow_article_from_payload(
     client: BrowserWorkflowClient,
     metadata: ProviderMetadata,
@@ -169,59 +92,21 @@ def browser_workflow_article_from_payload(
     )
     content_type = content.content_type.lower()
 
-    markdown_text = client.article_markdown(content)
-    structured = content.diagnostics.get("extraction")
-    body_sections = content.body_sections if "html" in content_type else None
-    if (
-        body_sections is None
-        and "html" in content_type
-        and isinstance(structured, Mapping)
-    ):
-        supplied = structured.get("body_sections")
-        if supplied is not None:
-            body_sections = [
-                s if isinstance(s, Section) else Section(**s) for s in supplied
-            ]
+    markdown_text = content.markdown_text or ""
+    body_sections = content.body_sections
 
-    asset_profile = context.asset_profile
+    asset_profile = context.download_profile
     if asset_profile is None and downloaded_assets:
         asset_profile = (
             "all"
             if any(map(html_asset_is_supplementary, downloaded_assets))
             else "body"
         )
-    rescan = client.asset_rescan
-    if asset_profile in {"body", "all"} and (
-        body_sections is not None or ("html" in content_type and rescan == "html")
-    ):
-        extracted_assets = content.extracted_assets or (
-            structured.get("extracted_assets", [])
-            if isinstance(structured, Mapping)
-            else []
+    if asset_profile in {"body", "all"} and "html" in content_type:
+        extracted_assets = client.inventory_for_profile(
+            content, cast(AssetProfile, asset_profile)
         )
-        if not extracted_assets and rescan != "never" and content.body:
-            try:
-                extracted_assets = _cached_browser_workflow_assets(
-                    client,
-                    content.body.decode("utf-8", errors="replace"),
-                    content.source_url,
-                    asset_profile=cast(AssetProfile, asset_profile),
-                    context=context,
-                )
-            except HtmlExtractionFailure as exc:
-                # Legacy payloads may carry rendered Markdown and downloaded assets
-                # without an extractable HTML article container.
-                if exc.reason != "article_container_not_found":
-                    raise
-        if extracted_assets:
-            assets = list(
-                merge_extracted_and_downloaded_assets(
-                    filter_assets_for_profile(
-                        extracted_assets, asset_profile=asset_profile
-                    ),
-                    downloaded_assets,
-                )
-            )
+        assets = [*extracted_assets, *assets]
 
     if not markdown_text and body_sections is None:
         warnings.append(f"{client.name} retrieval did not produce usable markdown.")
@@ -239,14 +124,13 @@ def browser_workflow_article_from_payload(
         warnings.append(
             f"{client.name} related assets were only partially downloaded ({len(asset_failures)} failed)."
         )
-    if route != PDF_FALLBACK and assets and markdown_text and body_sections is None:
-        markdown_text = rewrite_inline_figure_links(
-            markdown_text,
-            figure_assets=assets,
-            publisher=client.name,
-        )
 
-    article_metadata = dict(metadata)
+    article_metadata: dict[str, Any] = dict(metadata)
+    root = (
+        content.source_inputs.sources.roots.get("primary")
+        if route == "html" and content.source_inputs
+        else None
+    )
     if route == PDF_FALLBACK:
         pdf_metadata = (content.diagnostics.get("pdf_fallback") or {}).get(
             "metadata"
@@ -283,21 +167,31 @@ def browser_workflow_article_from_payload(
         if isinstance(extraction_payload, Mapping)
         else []
     )
-    section_hints = (
-        list(extraction_payload.get("section_hints") or [])
-        if isinstance(extraction_payload, Mapping)
-        else []
-    )
     if extracted_references:
         article_metadata["references"] = extracted_references
     if route != PDF_FALLBACK and extracted_abstract:
-        lead_body = _leading_body_after_abstract(
-            normalize_text(str(article_metadata.get("abstract") or "")) or None,
-            extracted_abstract,
-        )
         article_metadata["abstract"] = extracted_abstract
-        if body_sections is None:
-            markdown_text = _prepend_leading_body_markdown(markdown_text, lead_body)
+    if isinstance(extraction_payload, Mapping):
+        attribution = extraction_payload.get("attribution", {})
+        if (
+            names := extraction_payload.get("extracted_authors")
+        ) and not attribution.get("authors"):
+            article_metadata["authors"] = dedupe_authors(
+                [*names, *(article_metadata.get("authors") or [])]
+            )
+        article_metadata.update(attribution)
+    if root is not None:
+        from ...extraction.html._metadata import include_citation_fields
+
+        # Only the extraction for this response may supply parsed page fields.
+        page = (
+            extraction_payload.get("metadata")
+            if isinstance(extraction_payload, Mapping)
+            else None
+        )
+        include_citation_fields(article_metadata, root, provider=client.name, page=page)
+        if include_details := browser_page_policy(client.name).include_article_details:
+            include_details(article_metadata, root)
     if extracted_keywords:
         existing_keywords = article_metadata.get("keywords")
         keywords = [
@@ -307,14 +201,12 @@ def browser_workflow_article_from_payload(
             )
             if normalize_text(str(item))
         ]
-        extend_unique(
-            keywords,
-            [
-                normalize_text(str(item))
-                for item in extracted_keywords
-                if normalize_text(str(item))
-            ],
-        )
+        supplied = [
+            normalize_text(str(item))
+            for item in extracted_keywords
+            if normalize_text(str(item))
+        ]
+        extend_unique(keywords, supplied)
         article_metadata["keywords"] = keywords
     availability_diagnostics = (
         dict(content.diagnostics.get("availability_diagnostics") or {})
@@ -322,8 +214,6 @@ def browser_workflow_article_from_payload(
         else None
     )
 
-    if isinstance(extraction_payload, Mapping):
-        article_metadata.update(extraction_payload.get("attribution", {}))
     article = article_from_markdown(
         source=source_kind,
         pdf_representation=route == PDF_FALLBACK,
@@ -331,8 +221,12 @@ def browser_workflow_article_from_payload(
         doi=doi or None,
         markdown_text=markdown_text,
         body_sections=body_sections,
+        asset_profile=asset_profile,
+        asset_failures=asset_failures,
+        registry=content.source_inputs.sources.registry
+        if content.source_inputs
+        else None,
         abstract_sections=abstract_sections,
-        section_hints=section_hints,
         semantic_losses=extraction_payload.get("semantic_losses")
         if isinstance(extraction_payload, Mapping)
         else None,
@@ -353,7 +247,13 @@ def browser_workflow_article_from_payload(
         article.acquisition = acquisition_for_provider_route(
             client.name, content.route_name
         )
-    article.quality.asset_failures = coerce_asset_failure_diagnostics(asset_failures)
+    if isinstance(extraction_payload, Mapping):
+        # Published reader letters have their own artifact in both online
+        # delivery and snapshot replay, outside the paper's section tree.
+        if letters := extraction_payload.get("eletters_markdown"):
+            article.diagnostics.setdefault("extraction", {})["eletters_markdown"] = (
+                letters
+            )
     return article
 
 

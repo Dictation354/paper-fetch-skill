@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator, Mapping, Sequence
 from copy import copy
 from dataclasses import InitVar, dataclass, field
 from typing import Any, Literal
@@ -23,7 +24,18 @@ from .attribution import (
     ContributionRecord,
     FundingRecord,
 )
-from .render_map import RenderMap
+from .objects import ObjectRegistry
+from .render_map import Fragment, RenderMap
+from .segments import (
+    Inline,
+    Resolve,
+    Segment,
+    inline_from_payload,
+    inline_text,
+    literal_segments,
+    render_segment,
+    segment_from_payload,
+)
 
 SourceKind = Literal[
     "elsevier_xml",
@@ -112,7 +124,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 52
+EXTRACTION_REVISION = 53
 
 
 @dataclass
@@ -133,14 +145,16 @@ class Metadata:
     author_notes: list[AuthorNoteRecord] = field(default_factory=list)
     contributions: list[ContributionRecord] = field(default_factory=list)
     funding: list[FundingRecord] = field(default_factory=list)
+    field_conflicts: list[dict[str, Any]] = field(default_factory=list)
 
 
-@dataclass
+@dataclass(init=False)
 class Section:
     heading: str
     level: int
     kind: str
-    text: str
+    segments: tuple[Segment, ...]
+    rich_heading: tuple[Inline, ...]
     source_selector: str | None = None
     language: str | None = None
     section_id: str | None = None
@@ -150,25 +164,105 @@ class Section:
     source_scope_id: str = ""
     source_heading_level: int | None = None
     source_order: int = 0
+    resolver: InitVar[Resolve | None] = None
 
+    def __init__(
+        self,
+        heading: str,
+        level: int,
+        kind: str,
+        text: str | None = None,
+        source_selector: str | None = None,
+        language: str | None = None,
+        section_id: str | None = None,
+        parent_id: str | None = None,
+        continuation_of: str | None = None,
+        region: str = "",
+        source_scope_id: str = "",
+        source_heading_level: int | None = None,
+        source_order: int = 0,
+        *,
+        segments: Sequence[Segment | Mapping[str, Any]] = (),
+        rich_heading: Sequence[Inline | Mapping[str, Any]] = (),
+        resolver: Resolve | None = None,
+    ) -> None:
+        self.heading = heading
+        self.level = level
+        self.kind = kind
+        self.source_selector = source_selector
+        self.language = language
+        self.section_id = section_id
+        self.parent_id = parent_id
+        self.continuation_of = continuation_of
+        self.region = region
+        self.source_scope_id = source_scope_id
+        self.source_heading_level = source_heading_level
+        self.source_order = source_order
+        if resolver is None:
+            from ..extraction.source_ledger import current_sources
 
-@dataclass(frozen=True)
-class SectionHint:
-    heading: str
-    level: int
-    kind: str
-    order: int = 0
-    language: str | None = None
-    source_selector: str | None = None
+            inputs = current_sources.get()
+            if inputs and inputs.registry:
+                resolver = inputs.registry.resolve
+        self.__dict__["resolver"] = resolver
+        self.rich_heading = tuple(
+            inline_from_payload(v) if isinstance(v, Mapping) else v
+            for v in rich_heading
+        )
+        self.segments = (
+            literal_segments(text, source_selector)
+            if text is not None
+            else tuple(
+                segment_from_payload(v) if isinstance(v, Mapping) else v
+                for v in segments
+            )
+        )
 
+    def _fragments(self, *, prose: bool) -> Iterator[Fragment]:
+        resolve = self.__dict__["resolver"]
+        registry = getattr(resolve, "__self__", None)
+        if prose and isinstance(registry, ObjectRegistry):
+            resolve = registry.render
+        for block in self.segments:
+            piece = render_segment(block, resolve)
+            if prose and piece.components:
+                # Images can also occur inside captions, lists and table cells.
+                # Remove only spans actually emitted by the media renderer.
+                pieces: list[str] = []
+                start = 0
+                for component in piece.components:
+                    if component.role == "inline_media":
+                        pieces.append(piece.text[start : component.start])
+                        start = component.end
+                if start:
+                    pieces.append(piece.text[start:])
+                    text = "".join(pieces).strip()
+                    if not text:
+                        continue
+                    piece = Fragment(text, quote_path=piece.quote_path)
+            yield piece
 
-@dataclass(frozen=True)
-class ExtractedAbstractBlock:
-    heading: str
-    text: str
-    language: str | None = None
-    kind: str = "abstract"
-    order: int = 0
+    @property
+    def text(self) -> str:
+        return Fragment.join("\n\n", self._fragments(prose=False)).text
+
+    @property
+    def structured(self) -> bool:
+        return bool(self.segments and self.segments[0].source.resource_id != "literal")
+
+    @property
+    def prose(self) -> str:
+        if self.structured:
+            return Fragment.join("\n\n", self._fragments(prose=True)).text
+        from .markdown import strip_markdown_images
+
+        return strip_markdown_images(self.text) if self.segments else ""
+
+    @property
+    def rendered_heading(self) -> str:
+        if self.rich_heading:
+            return inline_text(self.rich_heading, self.__dict__["resolver"])
+        return self.heading
 
 
 @dataclass
@@ -178,6 +272,27 @@ class Reference:
     title: str | None = None
     year: str | None = None
     group_intro: str | None = None
+    label: str | None = None
+    raw_identifier: str | None = None
+    canonical_doi: str | None = None
+    rendered_target: str | None = None
+    segments: tuple[Segment, ...] = ()
+
+    def __post_init__(self) -> None:
+        from ..markdown.inline_tokens import link_destination
+        from ..publisher_identity import normalize_doi
+
+        if self.doi:
+            self.raw_identifier = self.raw_identifier or self.doi
+            self.doi = normalize_doi(self.doi)
+            self.canonical_doi = self.canonical_doi or self.doi
+            self.rendered_target = self.rendered_target or link_destination(
+                "https://doi.org/" + self.canonical_doi
+            )
+        self.segments = tuple(
+            segment_from_payload(item) if isinstance(item, Mapping) else item
+            for item in self.segments
+        )
 
 
 @dataclass
@@ -465,12 +580,53 @@ class SupplementaryResult:
     operation: Literal["index", "download"] | None = None
     transfers: list[dict[str, Any]] = field(default_factory=list)
     discovery_ms: float | None = None
+    object_registry: ObjectRegistry | None = None
+    source_evidence: dict[str, Any] = field(default_factory=dict)
+
+    def strip_transfer_credentials(self) -> None:
+        """Detach the public inventory from signed request URLs after transfers."""
+        from ..source_snapshot import public_data
+
+        self.assets = public_data(self.assets)
+        self.asset_failures = public_data(self.asset_failures)
+        self.discovery_failures = public_data(self.discovery_failures)
+        self.source_urls = public_data(self.source_urls)
+        self.transfers = public_data(self.transfers)
+
+    def structured_tables(self, registry: ObjectRegistry | None = None) -> set[str]:
+        """Identify body-backed table materials with no separate binary representation."""
+        registry = registry or self.object_registry
+        if not registry:
+            return set()
+        return {
+            table.object_id
+            for asset in self.assets
+            if asset.get("kind") == "table"
+            and (table := registry.objects.get(asset.get("object_id", "")))
+            and table.kind == "table"
+            and table.parts
+            and all(part.status != "missing" and part.groups for part in table.parts)
+            and all(
+                rep.role not in {"image", "attachment_file"}
+                for rep in table.representations
+            )
+            and {
+                r.part_id
+                for r in table.representations
+                if r.role == "structured_markdown"
+            }
+            == {p.part_id for p in table.parts}
+        }
 
     @property
     def status(self) -> str:
+        from ..quality.media import local_material
+
         if self.discovery_complete and not self.assets and not self.asset_failures:
             return "no_result"
-        local = sum(bool(asset.get("path")) for asset in self.assets)
+        local = len(self.structured_tables()) + sum(
+            local_material(asset) for asset in self.assets
+        )
         if (
             self.discovery_complete
             and local == len(self.assets)
@@ -532,9 +688,10 @@ class FetchEnvelope:
             self.diagnostics or (self.article.diagnostics if self.article else {})
         )
         inventory = self.diagnostics.pop("attached_supplementary", None)
-        springer = self.diagnostics.pop("springer_supplementary", None)
+        # Older envelopes used a provider-specific inventory key.
+        legacy = self.diagnostics.pop("springer_supplementary", None)
         if inventory is None:
-            inventory = springer
+            inventory = legacy
         if self.supplementary is None and inventory is not None:
             self.supplementary = SupplementaryResult(**inventory)
         if self.article is not None:
@@ -547,6 +704,9 @@ class ArticleModel:
     source: SourceKind
     metadata: Metadata
     sections: list[Section] = field(default_factory=list)
+    route_kind: AcquisitionRepresentation | None = None
+    object_registry: ObjectRegistry | None = None
+    source_evidence: dict[str, Any] | None = None
     references: list[Reference] = field(default_factory=list)
     assets: list[Asset] = field(default_factory=list)
     quality: Quality = field(
@@ -570,6 +730,24 @@ class ArticleModel:
         from .quality import _refresh_article_quality, apply_quality_assessment
 
         self.acquisition = coerce_acquisition_provenance(self.acquisition)
+        if self.acquisition is not None:
+            self.route_kind = self.acquisition.representation
+        elif self.route_kind is None:
+            if self.source.endswith("_pdf"):
+                self.route_kind = "pdf"
+            elif self.source.endswith("_xml"):
+                self.route_kind = "xml"
+            elif self.source.endswith("_html") or self.source in {
+                "pnas",
+                "science",
+                "acs",
+                "wiley_browser",
+            }:
+                self.route_kind = "html"
+            elif self.source == "crossref_meta":
+                self.route_kind = "metadata"
+        if self.object_registry is not None:
+            self.bind_registry(self.object_registry)
         if not is_pdf_article(self) and any(
             not s.source_scope_id or not s.region for s in self.sections
         ):
@@ -585,6 +763,15 @@ class ArticleModel:
             extra_flags=self.quality.flags,
             recompute_tokens=False,
         )
+
+    def bind_registry(self, registry: ObjectRegistry) -> None:
+        if self.route_kind != registry.route_kind:
+            raise ValueError(
+                "Object inventory belongs to a different acquisition route"
+            )
+        self.object_registry = registry
+        for section in self.sections:
+            section.__dict__["resolver"] = registry.resolve
 
     def to_ai_markdown(
         self,
@@ -608,7 +795,16 @@ class ArticleModel:
         max_tokens: MaxTokensMode,
         cursors: RenderMap | None = None,
     ) -> tuple[str, bool]:
-        from ..provider_catalog import provider_render_policy_for_source
+        from .render import render_document
+
+        if self.object_registry is not None:
+            return render_document(
+                self,
+                include_refs=include_refs,
+                asset_profile=asset_profile,
+                max_tokens=max_tokens,
+                cursors=cursors or RenderMap(),
+            )
         from .render import (
             _append_abstract_with_budget,
             _append_sections_with_budget,
@@ -719,9 +915,6 @@ class ArticleModel:
             return "\n".join(lines) + "\n", context.truncated_any
         context.cursors.join(lines)
         markdown = "\n".join(lines).strip() + "\n"
-        policy = provider_render_policy_for_source(self.source)
-        if policy is not None and policy.finalize_markdown is not None:
-            markdown = policy.finalize_markdown(markdown, context.cursors)
         return markdown, context.truncated_any
 
 
@@ -741,7 +934,6 @@ __all__ = [
     "AssetQualitySummary",
     "BodyQualityMetrics",
     "ContentKind",
-    "ExtractedAbstractBlock",
     "FetchEnvelope",
     "MaxTokensMode",
     "Metadata",
@@ -754,7 +946,6 @@ __all__ = [
     "RenderOptions",
     "RenderedBlock",
     "Section",
-    "SectionHint",
     "SemanticLosses",
     "SourceKind",
     "SupplementaryResult",

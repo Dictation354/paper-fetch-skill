@@ -24,7 +24,7 @@ from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
 )
-from paper_fetch.providers.browser_workflow import html_extraction
+from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.browser_workflow.fetchers.readiness import (
     BodyDomReadinessResult,
 )
@@ -61,7 +61,7 @@ def test_preflight_failure_classification_is_code_and_stage_driven(
 
 
 def _fake_markdown(markdown_title: str = "Sample"):
-    def cached_markdown(*args, **kwargs):
+    def extract_markdown(*args, **kwargs):
         del args, kwargs
         return (
             f"# {markdown_title}\n\n## Results\n\nBody text.",
@@ -71,7 +71,7 @@ def _fake_markdown(markdown_title: str = "Sample"):
             },
         )
 
-    return cached_markdown
+    return extract_markdown
 
 
 def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> None:
@@ -158,8 +158,8 @@ def test_browser_preflight_uses_configured_chromium_storage_path(
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            html_extraction,
-            "_cached_browser_workflow_markdown",
+            BrowserWorkflowClient,
+            "html_to_markdown",
             side_effect=_fake_markdown(),
         ),
     ):
@@ -365,8 +365,8 @@ def test_browser_preflight_uses_custom_target_and_disables_storage_write(
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            html_extraction,
-            "_cached_browser_workflow_markdown",
+            BrowserWorkflowClient,
+            "html_to_markdown",
             side_effect=_fake_markdown("Custom sample"),
         ),
     ):
@@ -547,8 +547,8 @@ def test_browser_preflight_uses_provider_html_candidates_for_aip(
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            html_extraction,
-            "_cached_browser_workflow_markdown",
+            BrowserWorkflowClient,
+            "html_to_markdown",
             side_effect=_fake_markdown("AIP sample"),
         ),
     ):
@@ -608,8 +608,8 @@ def test_browser_preflight_uses_provider_html_candidates_for_royal_society(
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            html_extraction,
-            "_cached_browser_workflow_markdown",
+            BrowserWorkflowClient,
+            "html_to_markdown",
             side_effect=_fake_markdown("Royal Society sample"),
         ),
     ):
@@ -673,8 +673,8 @@ def test_browser_preflight_records_failure_and_continues(tmp_path: Path) -> None
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            html_extraction,
-            "_cached_browser_workflow_markdown",
+            BrowserWorkflowClient,
+            "html_to_markdown",
             side_effect=_fake_markdown(),
         ),
     ):
@@ -765,8 +765,8 @@ def test_browser_preflight_does_not_use_pdf_fallback(tmp_path: Path) -> None:
             side_effect=fail_pdf_fallback,
         ),
         mock.patch.object(
-            html_extraction,
-            "_cached_browser_workflow_markdown",
+            BrowserWorkflowClient,
+            "html_to_markdown",
             side_effect=_fake_markdown(),
         ),
     ):

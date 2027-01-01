@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import re
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Mapping
-from dataclasses import asdict
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, replace
+from hashlib import sha256
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -20,18 +22,16 @@ from ..manifest import (
     ManifestOutputArtifactSpec,
     ManifestRecord,
     ManifestRequest,
+    public_diagnostics,
 )
 from ..models.markdown import markdown_lines
-from ..models.render_map import RenderMap
+from ..models.render_map import RenderComponent, RenderMap
 from ..models.schema import FetchEnvelope, Section
 from ..models.tokens import TRUNCATION_WARNING
-from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
 from ..targeted_assets import context_from_envelope
 from ..workflow.acceptance import IdentityAcceptanceStatus
-from ..workflow.rendering import (
-    document_image_matches,
-    rewrite_markdown_asset_links,
-)
+from ..workflow.acceptance.fidelity import Checks
+from ..workflow.rendering import rewrite_markdown_asset_links
 from .acceptance_payloads import compact_acceptance_payload
 
 CLI_RECEIPT_SCHEMA_VERSION = 3
@@ -186,42 +186,6 @@ def section_index(
     }
 
 
-def public_diagnostics(value: Any, *, compact_body_metrics: bool = False) -> Any:
-    if isinstance(value, dict):
-        return {
-            str(k): public_diagnostics(
-                {
-                    key: item
-                    for key, item in v.items()
-                    if key not in {"text", "abstract_text"}
-                }
-                if compact_body_metrics and k == "body_metrics" and isinstance(v, dict)
-                else v,
-                compact_body_metrics=compact_body_metrics,
-            )
-            for k, v in value.items()
-            if not is_sensitive_configuration_name(str(k))
-            and str(k).lower()
-            not in {
-                "authorization",
-                "proxy-authorization",
-                "browser_context_seed",
-                "storage_state",
-                "headers",
-                "body",
-                "eletters_markdown",
-            }
-        }
-    if isinstance(value, (list, tuple)):
-        return [
-            public_diagnostics(item, compact_body_metrics=compact_body_metrics)
-            for item in value
-        ]
-    if isinstance(value, str):
-        return redact_text_for_diagnostics(value)
-    return value
-
-
 def _supplementary_click_diagnostics(envelope: FetchEnvelope) -> list[dict[str, Any]]:
     if envelope.supplementary is not None:
         assets = envelope.supplementary.assets
@@ -290,38 +254,7 @@ def _supplementary_click_diagnostics(envelope: FetchEnvelope) -> list[dict[str, 
     return clicks
 
 
-def _image_body_positions(
-    assets: list[dict[str, Any]],
-    markdown: str,
-    *,
-    body: Path,
-    cursors: RenderMap | None = None,
-) -> list[dict[str, Any]]:
-    matches = (
-        cursors.images
-        if cursors
-        else [
-            (start, i)
-            for start, i in document_image_matches(
-                assets, markdown, body=body, html_tables=False
-            )[1].items()
-            if i is not None
-        ]
-    )
-    line_starts = [0, *(match.end() for match in re.finditer("\n", markdown))]
-    positions: dict[int, list[dict[str, int]]] = defaultdict(list)
-    for start, index in matches:
-        line = bisect_right(line_starts, start)
-        positions[index].append(
-            {"line": line, "column": start - line_starts[line - 1] + 1}
-        )
-    return [
-        {**asset, "body_positions": positions[index]} if index in positions else asset
-        for index, asset in enumerate(assets)
-    ]
-
-
-def _occurrences(markdown: str, cursors: RenderMap):
+def _pdf_occurrences(markdown: str, cursors: RenderMap):
     result: dict[int, list[dict[str, Any]]] = defaultdict(list)
     starts = [0, *(m.end() for m in re.finditer("\n", markdown))]
     blocks = [start for start, _ in cursors.sections]
@@ -348,6 +281,105 @@ def _occurrences(markdown: str, cursors: RenderMap):
     return result
 
 
+def component_positions(
+    markdown: str, components: Sequence[RenderComponent], checks: Checks
+) -> dict[str, list[dict[str, Any]]]:
+    """Convert final character positions once, including nested components."""
+    valid = []
+    for item in components:
+        if not (
+            type(item.start) is int
+            and type(item.end) is int
+            and 0 <= item.start < item.end <= len(markdown)
+            and item.section_id
+            and item.object_id
+        ):
+            checks.issue("delivery", "occurrence_invalid", item.object_id, "body.md")
+            continue
+        valid.append(item)
+    offsets = {}
+    previous = total = 0
+    for cursor in sorted({i for c in valid for i in (c.start, c.end)}):
+        total += len(markdown[previous:cursor].encode())
+        offsets[cursor] = total
+        previous = cursor
+    starts = [0, *(m.end() for m in re.finditer("\n", markdown))]
+    result: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in sorted(valid, key=lambda c: (c.start, -c.end)):
+        line = bisect_right(starts, item.start)
+        result[item.object_id].append(
+            dict(
+                artifact="body.md",
+                role=item.role,
+                section_id=item.section_id,
+                representation_id=item.representation_id,
+                part_id=item.part_id,
+                start_line=line,
+                end_line=bisect_right(starts, item.end - 1),
+                column=item.start - starts[line - 1] + 1,
+                start_byte=offsets[item.start],
+                end_byte=offsets[item.end],
+            )
+        )
+    return result
+
+
+def _material_positions(
+    index: dict[str, Any],
+    text: str,
+    spans: Sequence[tuple[int, int, int]],
+    checks: Checks,
+) -> None:
+    """Resolve render-time attachment ordinals to their unique source representation."""
+    rows = {
+        obj["supplementary"]["source_order"]: obj
+        for obj in index["objects"]
+        if obj.get("supplementary")
+    }
+    previous = offset = 0
+    for n, start, end in spans:
+        obj = rows.pop(n, None)
+        rep = (
+            next(
+                (
+                    r
+                    for r in obj["representations"]
+                    if r["role"] in {"attachment_file", "image"} and r["selected"]
+                ),
+                None,
+            )
+            if obj
+            else None
+        )
+        if (
+            not obj
+            or (not rep and obj["kind"] != "table")
+            or not (previous == start < end <= len(text))
+        ):
+            checks.issue(
+                "delivery", "occurrence_invalid", f"attachments/{n}", "supplementary.md"
+            )
+            continue
+        limit = offset + len(text[start:end].encode())
+        obj["occurrences"].append(
+            dict(
+                artifact="supplementary.md",
+                role="definition",
+                representation_id=rep["representation_id"] if rep else None,
+                start_line=n + 1,
+                end_line=n + 1,
+                start_byte=offset,
+                end_byte=limit,
+            )
+        )
+        previous = end
+        offset = limit
+    if rows or previous != len(text):
+        checks.issue(
+            "delivery", "occurrence_missing", "attachments", "supplementary.md"
+        )
+
+
 def save_reading_artifacts(
     directory: Path,
     *,
@@ -356,45 +388,46 @@ def save_reading_artifacts(
     artifact_mode: str = "none",
     asset_profile: str | None = None,
     output_dir: Path | None = None,
+    destination: Path | None = None,
+    checks: Checks | None = None,
 ) -> list[ManifestOutputArtifactSpec]:
     store = ArtifactStore.from_download_dir(directory)
     directory.mkdir(parents=True, exist_ok=True)
     artifacts: list[ManifestOutputArtifactSpec] = []
     eletters_error = None
+    destination = destination or directory
     body = directory / "body.md"
+    checks = checks if checks is not None else Checks()
     markdown = None
+    material_spans: list[tuple[int, int, int]] = []
+    material_text = ""
     state = context_from_envelope(envelope) if envelope is not None else None
     if (
         state is not None
         and envelope.target == "paper"
         and envelope.markdown is not None
     ):
+        pdf = is_pdf_article(envelope.article or envelope)
+        original = getattr(envelope, "_render_map", None)
         cursors = RenderMap(
-            sections=list(getattr(envelope, "_render_sections", ())),
+            sections=list(original.sections) if original else [],
+            components=[replace(c) for c in original.components] if original else [],
         )
-        if not is_pdf_article(envelope.article or envelope):
-            cursors.mark_objects(
-                envelope.markdown, state.assets, source_url=state.source_url
-            )
         markdown = rewrite_markdown_asset_links(
             envelope.markdown,
             envelope,
-            target_path=body,
+            target_path=destination / "body.md",
             cursors=cursors,
             indexed_assets=state.assets,
             archive_root=output_dir,
         )
         store.write_text_file(body, markdown)
-        sections = store.write_json_file(
-            directory / "sections.json",
-            section_index(
-                markdown,
-                None
-                if is_pdf_article(envelope.article or envelope)
-                or not hasattr(envelope, "_render_sections")
-                else cursors.sections,
-            ),
+        section_data = section_index(
+            markdown, None if pdf or original is None else cursors.sections
         )
+        section_bytes = json.dumps(section_data, ensure_ascii=False, indent=2).encode()
+        checks.reading_digests["sections.json"] = sha256(section_bytes).digest()
+        sections = store.write_bytes_file(directory / "sections.json", section_bytes)
         artifacts.extend(
             (
                 ManifestOutputArtifactSpec(
@@ -422,13 +455,14 @@ def save_reading_artifacts(
         if envelope.supplementary is not None:
             from ..workflow.supplementary import render_supplementary_index
 
+            material_text = render_supplementary_index(
+                envelope.supplementary,
+                target_path=destination / "supplementary.md",
+                archive_root=output_dir,
+                spans=material_spans,
+            )
             materials = store.write_text_file(
-                directory / "supplementary.md",
-                render_supplementary_index(
-                    envelope.supplementary,
-                    target_path=directory / "supplementary.md",
-                    archive_root=output_dir,
-                ),
+                directory / "supplementary.md", material_text
             )
             artifacts.append(
                 ManifestOutputArtifactSpec(
@@ -448,27 +482,33 @@ def save_reading_artifacts(
 
         root = output_dir or directory
         inventory = supplementary_inventory(envelope, files)
-        positions = _occurrences(markdown, cursors) if markdown else {}
+        positions: dict[Any, list[dict[str, Any]]] = {}
+        if markdown:
+            positions = (
+                _pdf_occurrences(markdown, cursors)
+                if pdf
+                else component_positions(markdown, cursors.components, checks)
+            )
         data = registry(envelope, state, root, inventory, positions, asset_profile)
         if envelope.supplementary is not None:
-            offsets = 0
-            lines = materials.read_bytes().splitlines(keepends=True)
-            rows = sorted(
-                (obj for obj in data["objects"] if obj["supplementary"]),
-                key=lambda obj: obj["supplementary"]["source_order"],
-            )
-            for n, (obj, line) in enumerate(zip(rows, lines, strict=True), 1):
-                obj["occurrences"].append(
-                    dict(
-                        artifact="supplementary.md",
-                        role="definition",
-                        start_line=n,
-                        end_line=n,
-                        start_byte=offsets,
-                        end_byte=offsets + len(line),
-                    )
-                )
-                offsets += len(line)
+            _material_positions(data, material_text, material_spans, checks)
+        checks.displayed_fields = {
+            o["object_id"]: {
+                k: list(o[k]) if k == "notes" else o[k]
+                for k in ("title", "caption", "notes")
+                if k in o
+            }
+            for o in data["objects"]
+        }
+        checks.positions = {
+            o["object_id"]: [dict(position) for position in o["occurrences"]]
+            for o in data["objects"]
+        }
+        for name, text in (("body.md", markdown), ("supplementary.md", material_text)):
+            if text is not None and (
+                name == "body.md" or envelope.supplementary is not None
+            ):
+                checks.reading_digests[name] = sha256(text.encode()).digest()
         index = store.write_json_file(directory / "objects.json", data)
         artifacts.append(
             ManifestOutputArtifactSpec(path=str(index.resolve()), kind="object_index")
@@ -489,7 +529,11 @@ def save_reading_artifacts(
         map_file_fields(
             public_diagnostics(
                 {
-                    **({"body_path": str(body.resolve())} if markdown else {}),
+                    **(
+                        {"body_path": str((destination / "body.md").resolve())}
+                        if markdown
+                        else {}
+                    ),
                     **({"error": error} if error is not None else {}),
                     "diagnostics": {
                         **{

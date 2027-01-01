@@ -312,7 +312,7 @@ def test_wiley_small_formula_and_figure_use_http_without_page_navigation(
     )
     with RuntimeContext(env={}) as context:
         with patch(
-            "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+            "paper_fetch.providers.browser_workflow.client.BrowserWorkflowClient.inventory_for_profile",
             return_value=assets,
         ):
             result = client.download_related_assets(
@@ -366,7 +366,7 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
     from tests.support._browser_workflow_deps import browser_workflow_deps
     from tests.support.wiley_page_assets import figure
 
-    asset = figure(ROOT, 1)
+    asset = dict(figure(ROOT, 1), object_id="obj_1", representation_id="rep_1")
 
     def response(url, _asset):
         if url == asset["preview_url"]:

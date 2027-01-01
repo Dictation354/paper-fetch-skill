@@ -1,81 +1,29 @@
 ---
 title: "Interactions between urban heat islands and heat waves"
 authors: "Lei Zhao, Michael Oppenheimer, Qing Zhu, Jane W Baldwin, Kristie L Ebi, Elie Bou-Zeid, Kaiyu Guan, Xu Liu"
+journal: "Environmental Research Letters"
 doi: "10.1088/1748-9326/aa9f73"
+publication_dates: [{"kind": "online", "value": "2018/02/16", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2018-02-16", "source": "dc.date"}]
 source: "iop_html"
+acquisition:
+  provider: "iop"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13899
+token_estimate: 12839
 ---
 
 # Interactions between urban heat islands and heat waves
-
-### Lei Zhao
-
-AFFILIATIONS
-
-Program in Science, Technology and Environmental Policy (STEP), Princeton University, Princeton, NJ, United States of America
-
-Author to whom any correspondence should be addressed.
-
-EMAIL
-
-[lei.zhao@princeton.edu](mailto:lei.zhao@princeton.edu)
-
-[https://orcid.org/0000-0002-6481-3786](https://orcid.org/0000-0002-6481-3786)
-
-### Michael Oppenheimer
-
-AFFILIATIONS
-
-Woodrow Wilson School of Public and International Affairs and Department of Geosciences, Princeton University, Princeton, NJ, United States of America
-
-### Qing Zhu
-
-AFFILIATIONS
-
-Climate and Ecosystem Sciences Division, Climate Sciences Department, Lawrence Berkeley National Laboratory, Berkeley, CA, United States of America
-
-### Jane W Baldwin
-
-AFFILIATIONS
-
-Program in Atmospheric and Oceanic Sciences (AOS), Princeton University, Princeton, NJ, United States of America
-
-### Kristie L Ebi
-
-AFFILIATIONS
-
-Department of Global Health, University of Washington, Seattle, WA, United States of America
-
-[https://orcid.org/0000-0003-4746-8236](https://orcid.org/0000-0003-4746-8236)
-
-### Elie Bou-Zeid
-
-AFFILIATIONS
-
-Department of Civil and Environmental Engineering, Princeton University, Princeton, NJ, United States of America
-
-### Kaiyu Guan
-
-AFFILIATIONS
-
-Department of Natural Resources and Environmental Sciences and National Center for Supercomputing Applications, University of Illinois at Urbana-Champaign, Champaign, IL, United States of America
-
-[https://orcid.org/0000-0002-3499-6382](https://orcid.org/0000-0002-3499-6382)
-
-### Xu Liu
-
-AFFILIATIONS
-
-China Energy Group, International Energy Analysis Department, Lawrence Berkeley National Laboratory, Berkeley, CA, United States of America
 
 ## Abstract
 
 Heat waves (HWs) are among the most damaging climate extremes to human society. Climate models consistently project that HW frequency, severity, and duration will increase markedly over this century. For urban residents, the urban heat island (UHI) effect further exacerbates the heat stress resulting from HWs. Here we use a climate model to investigate the interactions between the UHI and HWs in 50 cities in the United States under current climate and future warming scenarios. We examine UHI<sub>2m</sub> (defined as urban-rural difference in 2m-height air temperature) and UHI<sub>s</sub> (defined as urban-rural difference in radiative surface temperature). Our results show significant sensitivity of the interaction between UHI and HWs to local background climate and warming scenarios. Sensitivity also differs between daytime and nighttime. During daytime, cities in the temperate climate region show significant synergistic effects between UHI and HWs in current climate, with an average of 0.4 K higher UHI<sub>2m</sub> or 2.8 K higher UHI<sub>s</sub> during HWs than during normal days. These synergistic effects, however, diminish in future warmer climates. In contrast, the daytime synergistic effects for cities in dry regions are insignificant in the current climate, but emerge in future climates. At night, the synergistic effects are similar across climate regions in the current climate, and are stronger in future climate scenarios. We use a biophysical factorization method to disentangle the mechanisms behind the interactions between UHI and HWs that explain the spatial-temporal patterns of the interactions. Results show that the difference in the increase of urban versus rural evaporation and enhanced anthropogenic heat emissions (air conditioning energy use) during HWs are key contributors to the synergistic effects during daytime. The contrast in water availability between urban and rural land plays an important role in determining the contribution of evaporation. At night, the enhanced release of stored and anthropogenic heat during HWs are the primary contributors to the synergistic effects.
 
-[Supplementary data](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73/data)
+[ Supplementary data ](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73/data)
 
 ## 1. Introduction
 
@@ -115,20 +63,27 @@ To ensure the robustness of our analysis to the variations in HW definition, we 
 
 **Figure 2.** Maps of mean differences between UHI<sub>2m, HW</sub> and UHI<sub>2m, NM</sub> (UHI<sub>2m, HW</sub>–UHI<sub>2m, NM</sub>) during 1975−2004 and 2071−2100 under RCP 8.5 scenario for all selected cities. (*a*), (*b*): current climate (1975−2004); (*c*), (*d*): 2071−2100 RCP 8.5. (*a*), (*c*): daytime; (*b*), (*d*): nighttime. Blue, green and red symbols denote cities in the temperate, continental and dry climate zones, respectively. Solid and open symbols denote positive and negative values, respectively.
 
-**Table 1.** The mean differences between UHI<sub>HW</sub> and UHI<sub>NM</sub> (UHI<sub>HW</sub>–UHI<sub>NM</sub>) for the selected cities in the three climate zones in current climate (1975−2004) and future RCP 8.5 scenario (2071−2100). (Units: K)
+**Table 1.**
 
-|                 | Def-NWS                  | Def-NWS                  | Def-NWS                 | Def-NWS                 | Def-95Q                  | Def-95Q                  | Def-95Q                 | Def-95Q                 | Def-2Day                 | Def-2Day                 | Def-2Day                | Def-2Day                |
-| --------------- | ------------------------ | ------------------------ | ----------------------- | ----------------------- | ------------------------ | ------------------------ | ----------------------- | ----------------------- | ------------------------ | ------------------------ | ----------------------- | ----------------------- |
-|                 | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>2m</sub> | Diff in UHI<sub>s</sub> | Diff in UHI<sub>s</sub> |
-|                 | Current                  | RCP85                    | Current                 | RCP85                   | Current                  | RCP85                    | Current                 | RCP85                   | Current                  | RCP85                    | Current                 | RCP85                   |
-| **Daytime**     |                          |                          |                         |                         |                          |                          |                         |                         |                          |                          |                         |                         |
-| **Temperate**   | 0.4                      | −0.4                     | 2.8                     | −1.1                    | 0.3                      | −0.2                     | 1.4                     | −0.4                    | 0.4                      | −0.4                     | 2.7                     | −1.2                    |
-| **Continental** | 0.2                      | −0.4                     | 0.4                     | −1.7                    | 0.1                      | −0.2                     | 0.6                     | −0.4                    | 0.3                      | −0.4                     | 0.6                     | −1.8                    |
-| **Dry**         | 0.1                      | 0.3                      | −0.1                    | 0.7                     | 0.1                      | 0.1                      | 0.1                     | 0.5                     | 0.1                      | 0.2                      | −0.4                    | 0.7                     |
-| **Nighttime**   |                          |                          |                         |                         |                          |                          |                         |                         |                          |                          |                         |                         |
-| **Temperate**   | 0.6                      | 1.2                      | 1.8                     | 1.5                     | 0.1                      | 0.3                      | 0.4                     | 0.3                     | 0.6                      | 1.2                      | 1.8                     | 1.5                     |
-| **Continental** | 0.7                      | 1.0                      | 1.0                     | 1.2                     | 0.1                      | 0.2                      | 0.1                     | 0.4                     | 0.7                      | 0.9                      | 1.7                     | 1.2                     |
-| **Dry**         | 0.4                      | 1.2                      | 1.0                     | 1.7                     | 0.2                      | 0.3                      | 0.5                     | 0.7                     | 0.4                      | 1.2                      | 1.0                     | 1.7                     |
+The mean differences between UHI<sub>HW</sub> and UHI<sub>NM</sub> (UHI<sub>HW</sub>–UHI<sub>NM</sub>) for the selected cities in the three climate zones in current climate (1975−2004) and future RCP 8.5 scenario (2071−2100). (Units: K)
+
+<table>
+<thead>
+<tr><td scope="col"></td><th colspan="4" scope="col">Def-NWS</th><th colspan="4" scope="col">Def-95Q</th><th colspan="4" scope="col">Def-2Day</th></tr>
+</thead>
+<tbody>
+<tr><td></td><td colspan="2">Diff in UHI<sub>2m</sub></td><td colspan="2">Diff in UHI<sub>s</sub></td><td colspan="2">Diff in UHI<sub>2m</sub></td><td colspan="2">Diff in UHI<sub>s</sub></td><td colspan="2">Diff in UHI<sub>2m</sub></td><td colspan="2">Diff in UHI<sub>s</sub></td></tr>
+<tr><td></td><td>Current</td><td>RCP85</td><td>Current</td><td>RCP85</td><td>Current</td><td>RCP85</td><td>Current</td><td>RCP85</td><td>Current</td><td>RCP85</td><td>Current</td><td>RCP85</td></tr>
+<tr><td colspan="13"><strong>Daytime</strong></td></tr>
+<tr><td><strong>Temperate</strong></td><td>0.4</td><td>−0.4</td><td>2.8</td><td>−1.1</td><td>0.3</td><td>−0.2</td><td>1.4</td><td>−0.4</td><td>0.4</td><td>−0.4</td><td>2.7</td><td>−1.2</td></tr>
+<tr><td><strong>Continental</strong></td><td>0.2</td><td>−0.4</td><td>0.4</td><td>−1.7</td><td>0.1</td><td>−0.2</td><td>0.6</td><td>−0.4</td><td>0.3</td><td>−0.4</td><td>0.6</td><td>−1.8</td></tr>
+<tr><td><strong>Dry</strong></td><td>0.1</td><td>0.3</td><td>−0.1</td><td>0.7</td><td>0.1</td><td>0.1</td><td>0.1</td><td>0.5</td><td>0.1</td><td>0.2</td><td>−0.4</td><td>0.7</td></tr>
+<tr><td colspan="13"><strong>Nighttime</strong></td></tr>
+<tr><td><strong>Temperate</strong></td><td>0.6</td><td>1.2</td><td>1.8</td><td>1.5</td><td>0.1</td><td>0.3</td><td>0.4</td><td>0.3</td><td>0.6</td><td>1.2</td><td>1.8</td><td>1.5</td></tr>
+<tr><td><strong>Continental</strong></td><td>0.7</td><td>1.0</td><td>1.0</td><td>1.2</td><td>0.1</td><td>0.2</td><td>0.1</td><td>0.4</td><td>0.7</td><td>0.9</td><td>1.7</td><td>1.2</td></tr>
+<tr><td><strong>Dry</strong></td><td>0.4</td><td>1.2</td><td>1.0</td><td>1.7</td><td>0.2</td><td>0.3</td><td>0.5</td><td>0.7</td><td>0.4</td><td>1.2</td><td>1.0</td><td>1.7</td></tr>
+</tbody>
+</table>
 
 ### 2.3. Biophysical factorization analysis
 
@@ -144,7 +99,7 @@ Total UHI<sub>s</sub> (*ΔT<sub>s</sub>*) can be approximated by linear supposit
 
 We find strong diurnal and climatological signals in the interactions between UHI<sub>2m</sub> and HWs (figure [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2) and table [1](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73t1)). During daytime, UHI<sub>2m</sub> is 0.4 ± 0.05 K (mean ± 1 standard error) or 80% higher during HW days than during normal days for cities in the temperate climate zone (humid eastern United States) under current climate (figure [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*a*) and [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*)). UHI<sub>2m</sub> for these cities are significantly enhanced during HWs, indicating a significant synergistic effect between UHI<sub>2m</sub> and HWs. This is consistent with previous findings in Baltimore/Washington metropolitan area in the US (Li and Bou-Zeid [2013](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73bib32)) and Beijing in China (Li *et al* [2015](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73bib35)). It is interesting that this synergistic effect is diminishing in future warmer climates. Near the end of this century, the average UHI<sub>2m</sub> for cities in this region is projected to be 0.3 ± 0.08 K and 0.4 ± 0.09 K lower during HWs than during normal days under RCP 4.5 and RCP 8.5, respectively (figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*) and [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*c*)). This indicates negative feedbacks between UHI<sub>2m</sub> and HWs in a future warmer world. Although our analysis and previous studies (Oleson [2012](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73bib45), Zhao *et al* [2017](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73bib78)) have shown that different RCP scenarios have different impacts on the UHI, we find only slight difference in UHI<sub>2m</sub>–HW interactions between the two climate scenarios (figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*)). The reason might lie in the calculation of the synergistic effects of HW and UHI. A warming scenario affects the UHI intensity in both normal and HW days, and thus part of the impacts are cancelled when the difference between UHI<sub>2m,HW</sub> and UHI<sub>2m,NM</sub> is calculated for a given warming scenario.
 
-An opposite pattern occurs in the dry region. We find only a slight (~0.06 K) higher UHI<sub>2m</sub> during HWs compared to normal days in the present-day climate during daytime (figure [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*a*) and [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*)). This difference is statistically insignificant (*p* value &gt; 0.38), indicating an indiscernible synergistic effect for cities in this region under current conditions. However, unlike those in the temperate region, the cities in the dry group show a stronger synergistic effect in future scenarios (figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*) and [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*c*)). Near the end of this century, the average HW exacerbation of UHI<sub>2m</sub> is projected to increase to 0.2 ± 0.06 K and 0.3 ± 0.05 K under RCP 4.5 and RCP 8.5, respectively. These numbers are statistically significant (*p* value < 0.01).
+An opposite pattern occurs in the dry region. We find only a slight (~0.06 K) higher UHI<sub>2m</sub> during HWs compared to normal days in the present-day climate during daytime (figure [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*a*) and [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*)). This difference is statistically insignificant (*p* value > 0.38), indicating an indiscernible synergistic effect for cities in this region under current conditions. However, unlike those in the temperate region, the cities in the dry group show a stronger synergistic effect in future scenarios (figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*a*) and [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*c*)). Near the end of this century, the average HW exacerbation of UHI<sub>2m</sub> is projected to increase to 0.2 ± 0.06 K and 0.3 ± 0.05 K under RCP 4.5 and RCP 8.5, respectively. These numbers are statistically significant (*p* value < 0.01).
 
 The diurnal pattern is asymmetric as well. At night, despite significant UHI<sub>2m</sub>–HW synergistic effects across climate zones and scenarios, demonstrated by solid circles in figures [2](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f2)(*b*) and (*d*) and consistent higher red bars than blue bars in figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*c*), there are no discernible impacts of local background climate on the effects. In the present-day climate, the nighttime UHI<sub>2m</sub> are intensified during HWs compared to normal conditions in temperate as well as dry region. Specifically, the average nighttime UHI<sub>2m</sub> is 0.6 ± 0.2 K and 0.4 ± 0.1 K larger during HWs than during normal conditions in the temperate and dry region, respectively. These numbers are projected to increase to 1.1 ± 0.1 K (temperate) and 1.0 ± 0.0 K (dry) under RCP 4.5, and 1.2 ± 0.2 K (temperate) and 1.2 ± 0.1 K (dry) under RCP 8.5. These results indicate that the GHG warming scenarios exacerbate the nighttime UHI<sub>2m</sub>—HW synergistic effects and that these effects remain minimally impacted by the background local climate in future scenarios.
 
@@ -152,25 +107,32 @@ The diurnal pattern is asymmetric as well. At night, despite significant UHI<sub
 
 We also analyzed the interactions between UHI<sub>s</sub> and HWs. This indicator is important since the radiant temperature is a key component of thermal comfort to urban residents. Moreover, it is closely related to the surface energy balance and hence quite informative as a metric of the city-scale microclimate for the purpose of comparing different cities across diverse climate conditions.
 
-**Table 2.** Biophysical contributions to UHI<sub>s</sub> during heat wave and normal days at daytime and nighttime in present-day and future climates. (Unit: K)
+**Table 2.**
 
-|                                 | CLM     | Calc.     | Radiative     | Convective     | Evaporative     | Storage     | Anthropogenic     |
-| ------------------------------- | ------- | --------- | ------------- | -------------- | --------------- | ----------- | ----------------- |
-| Present-day climate (1975−2004) |         |           |               |                |                 |             |                   |
-| Daytime                         |         |           |               |                |                 |             |                   |
-| **Temperate**                   | 2.8     | 1.8       | −0.2          | 0.8            | 1.0             | −0.7        | 1.0               |
-| **Dry**                         | −0.1    | −0.1      | 0.4           | 0.1            | −0.6            | −0.5        | 0.5               |
-| Nighttime                       |         |           |               |                |                 |             |                   |
-| **Temperate**                   | 1.8     | 1.0       | 0.0           | −0.3           | −0.2            | 0.3         | 1.3               |
-| **Dry**                         | 1.0     | 0.9       | 0.0           | 0.0            | 0.0             | 0.7         | 0.2               |
-| **RCP 8.5 (2071−2100)**         |         |           |               |                |                 |             |                   |
-|                                 | **CLM** | **Calc.** | **Radiative** | **Convective** | **Evaporative** | **Storage** | **Anthropogenic** |
-| Daytime                         |         |           |               |                |                 |             |                   |
-| **Temperate**                   | −1.1    | −0.4      | −0.1          | 0.2            | −0.9            | −0.3        | 0.7               |
-| **Dry**                         | 0.7     | 0.3       | 0.0           | 0.4            | −1.0            | −1.1        | 1.9               |
-| Nighttime                       |         |           |               |                |                 |             |                   |
-| **Temperate**                   | 1.5     | 0.7       | 0.0           | −0.4           | −0.1            | 0.3         | 0.9               |
-| **Dry**                         | 1.7     | 0.9       | 0.0           | 0.1            | 0.1             | 0.3         | 0.5               |
+Biophysical contributions to UHI<sub>s</sub> during heat wave and normal days at daytime and nighttime in present-day and future climates. (Unit: K)
+
+<table>
+<thead>
+<tr><th colspan="8" scope="col">Present-day climate (1975−2004)</th></tr>
+<tr><td scope="col"></td><th scope="col">CLM</th><th scope="col">Calc.</th><th scope="col">Radiative</th><th scope="col">Convective</th><th scope="col">Evaporative</th><th scope="col">Storage</th><th scope="col">Anthropogenic</th></tr>
+</thead>
+<tbody>
+<tr><td colspan="8">Daytime</td></tr>
+<tr><td><strong>Temperate</strong></td><td>2.8</td><td>1.8</td><td>−0.2</td><td>0.8</td><td>1.0</td><td>−0.7</td><td>1.0</td></tr>
+<tr><td><strong>Dry</strong></td><td>−0.1</td><td>−0.1</td><td>0.4</td><td>0.1</td><td>−0.6</td><td>−0.5</td><td>0.5</td></tr>
+<tr><td colspan="8">Nighttime</td></tr>
+<tr><td><strong>Temperate</strong></td><td>1.8</td><td>1.0</td><td>0.0</td><td>−0.3</td><td>−0.2</td><td>0.3</td><td>1.3</td></tr>
+<tr><td><strong>Dry</strong></td><td>1.0</td><td>0.9</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.7</td><td>0.2</td></tr>
+<tr><td colspan="8"><strong>RCP 8.5 (2071−2100)</strong></td></tr>
+<tr><td></td><td><strong>CLM</strong></td><td><strong>Calc.</strong></td><td><strong>Radiative</strong></td><td><strong>Convective</strong></td><td><strong>Evaporative</strong></td><td><strong>Storage</strong></td><td><strong>Anthropogenic</strong></td></tr>
+<tr><td colspan="8">Daytime</td></tr>
+<tr><td><strong>Temperate</strong></td><td>−1.1</td><td>−0.4</td><td>−0.1</td><td>0.2</td><td>−0.9</td><td>−0.3</td><td>0.7</td></tr>
+<tr><td><strong>Dry</strong></td><td>0.7</td><td>0.3</td><td>0.0</td><td>0.4</td><td>−1.0</td><td>−1.1</td><td>1.9</td></tr>
+<tr><td colspan="8">Nighttime</td></tr>
+<tr><td><strong>Temperate</strong></td><td>1.5</td><td>0.7</td><td>0.0</td><td>−0.4</td><td>−0.1</td><td>0.3</td><td>0.9</td></tr>
+<tr><td><strong>Dry</strong></td><td>1.7</td><td>0.9</td><td>0.0</td><td>0.1</td><td>0.1</td><td>0.3</td><td>0.5</td></tr>
+</tbody>
+</table>
 
 We find that UHI<sub>s</sub> and UHI<sub>2m</sub> generally show consistent spatiotemporal patterns in their interaction with HWs, despite differing in magnitude. Figures [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*b*) and (*d*) demonstrate the UHI<em><sub>s</sub></em>—HW interactions for cities in the two regions during daytime and nighttime under current and future climates. In the daytime, the average UHI<sub>s</sub> for temperate cities is 2.8 ± 0.8 K or 78% higher during HWs than during normal days in the present-day climate (figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*b*)), indicating a significant synergistic effect. The magnitude of the effect is much larger than that estimated using UHI<sub>2m</sub>. This is as expected because UHI<em><sub>s</sub></em> is generally by nature larger than UHI<sub>2m</sub> (Nichol *et al* [2009](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73bib41), Roth *et al* [1989](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73bib64)). Consistent with the UHI<sub>2m</sub>-HW interaction, the daytime synergistic effect in this region is projected to reverse in future warmer climates. Near the end of this century, the average UHI<em><sub>s</sub></em> is 0.7 ± 0.3 K and 1.0 ± 0.4 K lower during HWs than during normal days under the RCP 4.5 and RCP 8.5, respectively (figure [3](https://iopscience.iop.org/article/10.1088/1748-9326/aa9f73#erlaa9f73f3)(*b*)).
 
@@ -228,142 +190,142 @@ This research was supported by the Carbon Mitigation Initiative and a High Meado
 
 ## References (70 total, showing 70)
 
-1. Anderson G B, Bell M L 2011 Heat waves in the United States: mortality risk during heat waves and effect modification by heat wave characteristics in 43 US communities Environ. Health Persp. 119 210 doi:10.1289/ehp.1002313
+- Anderson G B, Bell M L 2011 Heat waves in the United States: mortality risk during heat waves and effect modification by heat wave characteristics in 43 US communities Environ. Health Persp. 119 210 doi:10.1289/ehp.1002313 [DOI](https://doi.org/10.1289/ehp.1002313)
 
-2. Arnfield A J 2003 Two decades of urban climate research: a review of turbulence, exchanges of energy and water, and the urban heat Island Int. J. Climatol. 23 1-26 doi:10.1002/joc.859
+- Arnfield A J 2003 Two decades of urban climate research: a review of turbulence, exchanges of energy and water, and the urban heat Island Int. J. Climatol. 23 1-26 doi:10.1002/joc.859 [DOI](https://doi.org/10.1002/joc.859)
 
-3. Barriopedro D, Fischer E M, Luterbacher J, Trigo R M, García-Herrera R 2011 The hot summer of 2010: redrawing the temperature record map of Europe Science 332 220-4 doi:10.1126/science.1201224
+- Barriopedro D, Fischer E M, Luterbacher J, Trigo R M, García-Herrera R 2011 The hot summer of 2010: redrawing the temperature record map of Europe Science 332 220-4 doi:10.1126/science.1201224 [DOI](https://doi.org/10.1126/science.1201224)
 
-4. Bateni S, Entekhabi D 2012 Relative efficiency of land surface energy balance components Water Resour. Res. 48 W04510 doi:10.1029/2011wr011357
+- Bateni S, Entekhabi D 2012 Relative efficiency of land surface energy balance components Water Resour. Res. 48 W04510 doi:10.1029/2011wr011357 [DOI](https://doi.org/10.1029/2011wr011357)
 
-5. Battisti D S, Naylor R L 2009 Historical warnings of future food insecurity with unprecedented seasonal heat Science 323 240-4 doi:10.1126/science.1164363
+- Battisti D S, Naylor R L 2009 Historical warnings of future food insecurity with unprecedented seasonal heat Science 323 240-4 doi:10.1126/science.1164363 [DOI](https://doi.org/10.1126/science.1164363)
 
-6. Bobb J F, Peng R D, Bell M L, Dominici F 2014 Heat-related mortality and adaptation to heat in the United States Environ. Health Persp. 122 811-6 doi:10.1289/ehp.1307392
+- Bobb J F, Peng R D, Bell M L, Dominici F 2014 Heat-related mortality and adaptation to heat in the United States Environ. Health Persp. 122 811-6 doi:10.1289/ehp.1307392 [DOI](https://doi.org/10.1289/ehp.1307392)
 
-7. Burke M B, Miguel E, Satyanath S, Dykema J A, Lobell D B 2009 Warming increases the risk of civil war in Africa Proc. Natl Acad. Sci. USA 106 20670-4 doi:10.1073/pnas.0907998106
+- Burke M B, Miguel E, Satyanath S, Dykema J A, Lobell D B 2009 Warming increases the risk of civil war in Africa Proc. Natl Acad. Sci. USA 106 20670-4 doi:10.1073/pnas.0907998106 [DOI](https://doi.org/10.1073/pnas.0907998106)
 
-8. Coumou D, Robinson A 2013 Historic and future increase in the global land area affected by monthly heat extremes Environ. Res. Lett. 8 034018 doi:10.1088/1748-9326/8/3/034018
+- Coumou D, Robinson A 2013 Historic and future increase in the global land area affected by monthly heat extremes Environ. Res. Lett. 8 034018 doi:10.1088/1748-9326/8/3/034018 [DOI](https://doi.org/10.1088/1748-9326/8/3/034018)
 
-9. Diffenbaugh N S, Ashfaq M 2010 Intensification of hot extremes in the United States Geophys. Res. Lett. 37 L15701 doi:10.1029/2010gl043888
+- Diffenbaugh N S, Ashfaq M 2010 Intensification of hot extremes in the United States Geophys. Res. Lett. 37 L15701 doi:10.1029/2010gl043888 [DOI](https://doi.org/10.1029/2010gl043888)
 
-10. Fischer E M, Schar C 2010 Consistent geographical patterns of changes in high-impact European heatwaves Nat. Geosci. 3 398-403 doi:10.1038/ngeo866
+- Fischer E M, Schar C 2010 Consistent geographical patterns of changes in high-impact European heatwaves Nat. Geosci. 3 398-403 doi:10.1038/ngeo866 [DOI](https://doi.org/10.1038/ngeo866)
 
-11. Fischer E M, Beyerle U, Knutti R 2013 Robust spatially aggregated projections of climate extremes Nat. Clim. Change 3 1033-8 doi:10.1038/nclimate2051
+- Fischer E M, Beyerle U, Knutti R 2013 Robust spatially aggregated projections of climate extremes Nat. Clim. Change 3 1033-8 doi:10.1038/nclimate2051 [DOI](https://doi.org/10.1038/nclimate2051)
 
-12. Fuquay J W 1981 Heat-stress as it affects animal production J. Anim. Sci. 52 164-74 doi:10.2527/jas1981.521164x
+- Fuquay J W 1981 Heat-stress as it affects animal production J. Anim. Sci. 52 164-74 doi:10.2527/jas1981.521164x [DOI](https://doi.org/10.2527/jas1981.521164x)
 
-13. Gao Y, Fu J S, Drake J B, Liu Y, Lamarque J F 2012 Projected changes of extreme weather events in the eastern United States based on a high resolution climate modeling system Environ. Res. Lett. 7 044025 doi:10.1088/1748-9326/7/4/044025
+- Gao Y, Fu J S, Drake J B, Liu Y, Lamarque J F 2012 Projected changes of extreme weather events in the eastern United States based on a high resolution climate modeling system Environ. Res. Lett. 7 044025 doi:10.1088/1748-9326/7/4/044025 [DOI](https://doi.org/10.1088/1748-9326/7/4/044025)
 
-14. Georgescu M, Morefield P E, Bierwagen B G, Weaver C P 2014 Urban adaptation can roll back warming of emerging megapolitan regions Proc. Natl Acad. Sci. USA 111 2909-14 doi:10.1073/pnas.1322280111
+- Georgescu M, Morefield P E, Bierwagen B G, Weaver C P 2014 Urban adaptation can roll back warming of emerging megapolitan regions Proc. Natl Acad. Sci. USA 111 2909-14 doi:10.1073/pnas.1322280111 [DOI](https://doi.org/10.1073/pnas.1322280111)
 
-15. Gutowski J, others 2008 Weather and Climate Extremes in a Changing Climate, CCSP Synthesis and Assessment Product 3.3 vol 3 US Climate Change Science Program
+- Gutowski J, others 2008 Weather and Climate Extremes in a Changing Climate, CCSP Synthesis and Assessment Product 3.3 vol 3 US Climate Change Science Program
 
-16. Heilig G K 2012 World Urbanization Prospects: The 2011 Revision United Nations, Department of Economic and Social Affairs (DESA), Population Division, Population Estimates and Projections Section
+- Heilig G K 2012 World Urbanization Prospects: The 2011 Revision United Nations, Department of Economic and Social Affairs (DESA), Population Division, Population Estimates and Projections Section
 
-17. Horton D E, Johnson N C, Singh D, Swain D L, Rajaratnam B, Diffenbaugh N S 2015 Contribution of changes in atmospheric circulation patterns to extreme temperature trends Nature 522 465 doi:10.1038/nature14550
+- Horton D E, Johnson N C, Singh D, Swain D L, Rajaratnam B, Diffenbaugh N S 2015 Contribution of changes in atmospheric circulation patterns to extreme temperature trends Nature 522 465 doi:10.1038/nature14550 [DOI](https://doi.org/10.1038/nature14550)
 
-18. Horton R M, Mankin J S, Lesk C, Coffel E, Raymond C 2016 A review of recent advances in research on extreme heat events Curr. Clim. Change Rep. 2 242-59 doi:10.1007/s40641-016-0042-x
+- Horton R M, Mankin J S, Lesk C, Coffel E, Raymond C 2016 A review of recent advances in research on extreme heat events Curr. Clim. Change Rep. 2 242-59 doi:10.1007/s40641-016-0042-x [DOI](https://doi.org/10.1007/s40641-016-0042-x)
 
-19. Houser T, Hsiang S, Kopp R, Larsen K 2015 Economic Risks of Climate Change: An American Prospectus Columbia University Press
+- Houser T, Hsiang S, Kopp R, Larsen K 2015 Economic Risks of Climate Change: An American Prospectus Columbia University Press
 
-20. Hsiang S M, Meng K C, Cane M A 2011 Civil conflicts are associated with the global climate Nature 476 438-41 doi:10.1038/nature10311
+- Hsiang S M, Meng K C, Cane M A 2011 Civil conflicts are associated with the global climate Nature 476 438-41 doi:10.1038/nature10311 [DOI](https://doi.org/10.1038/nature10311)
 
-21. Huang C R, Barnett A G, Wang X M, Vaneckova P, FitzGerald G, Tong S L 2011 Projecting future heat-related mortality under climate change scenarios: a systematic review Environ. Health Persp. 119 1681-90 doi:10.1289/ehp.1103456
+- Huang C R, Barnett A G, Wang X M, Vaneckova P, FitzGerald G, Tong S L 2011 Projecting future heat-related mortality under climate change scenarios: a systematic review Environ. Health Persp. 119 1681-90 doi:10.1289/ehp.1103456 [DOI](https://doi.org/10.1289/ehp.1103456)
 
-22. Hurrell J W, others 2013 The community earth system model a framework for collaborative research Bull. Am. Meteorol. Soc. 94 1339-60 doi:10.1175/BAMS-D-12-00121.1
+- Hurrell J W, others 2013 The community earth system model a framework for collaborative research Bull. Am. Meteorol. Soc. 94 1339-60 doi:10.1175/BAMS-D-12-00121.1 [DOI](https://doi.org/10.1175/bams-d-12-00121.1)
 
-23. Isaac M, van Vuuren D P 2009 Modeling global residential sector energy demand for heating and air conditioning in the context of climate change Energ. Policy 37 507-21 doi:10.1016/j.enpol.2008.09.051
+- Isaac M, van Vuuren D P 2009 Modeling global residential sector energy demand for heating and air conditioning in the context of climate change Energ. Policy 37 507-21 doi:10.1016/j.enpol.2008.09.051 [DOI](https://doi.org/10.1016/j.enpol.2008.09.051)
 
-24. Klinenberg E 2015 Heat Wave: A Social Autopsy of Disaster in Chicago University of Chicago Press doi:10.7208/chicago/9780226276212.001.0001
+- Klinenberg E 2015 Heat Wave: A Social Autopsy of Disaster in Chicago University of Chicago Press doi:10.7208/chicago/9780226276212.001.0001 [DOI](https://doi.org/10.7208/chicago/9780226276212.001.0001)
 
-25. Kovats R S, Ebi K L 2006 Heatwaves and public health in Europe Eur. J. Public Health 16 592-9 doi:10.1093/eurpub/ckl049
+- Kovats R S, Ebi K L 2006 Heatwaves and public health in Europe Eur. J. Public Health 16 592-9 doi:10.1093/eurpub/ckl049 [DOI](https://doi.org/10.1093/eurpub/ckl049)
 
-26. Kusaka H, Hara M, Takane Y 2012 Urban climate projection by the WRF model at 3 km horizontal grid increment: dynamical downscaling and predicting heat stress in the 2070’s August for Tokyo, Osaka, and Nagoya Metropolises J. Meteorol. Soc. Japan 90b 47-63 doi:10.2151/jmsj.2012-B04
+- Kusaka H, Hara M, Takane Y 2012 Urban climate projection by the WRF model at 3 km horizontal grid increment: dynamical downscaling and predicting heat stress in the 2070’s August for Tokyo, Osaka, and Nagoya Metropolises J. Meteorol. Soc. Japan 90b 47-63 doi:10.2151/jmsj.2012-B04 [DOI](https://doi.org/10.2151/jmsj.2012-b04)
 
-27. Le Tertre A, others 2006 Impact of the 2003 heatwave on all-cause mortality in 9 French cities Epidemiology 17 75-9 doi:10.1097/01.ede.0000187650.36636.1f
+- Le Tertre A, others 2006 Impact of the 2003 heatwave on all-cause mortality in 9 French cities Epidemiology 17 75-9 doi:10.1097/01.ede.0000187650.36636.1f [DOI](https://doi.org/10.1097/01.ede.0000187650.36636.1f)
 
-28. Li D, Bou-Zeid E 2013 Synergistic interactions between Urban heat Islands and heat waves: the impact in cities is larger than the sum of its parts J. Appl. Meteorol. Climatol. 52 2051-64 doi:10.1175/jamc-d-13-02.1
+- Li D, Bou-Zeid E 2013 Synergistic interactions between Urban heat Islands and heat waves: the impact in cities is larger than the sum of its parts J. Appl. Meteorol. Climatol. 52 2051-64 doi:10.1175/jamc-d-13-02.1 [DOI](https://doi.org/10.1175/jamc-d-13-02.1)
 
-29. Li D, Bou-Zeid E, Oppenheimer M 2014 The effectiveness of cool and green roofs as urban heat island mitigation strategies Environ. Res. Lett. 9 055002 doi:10.1088/1748-9326/9/5/055002
+- Li D, Bou-Zeid E, Oppenheimer M 2014 The effectiveness of cool and green roofs as urban heat island mitigation strategies Environ. Res. Lett. 9 055002 doi:10.1088/1748-9326/9/5/055002 [DOI](https://doi.org/10.1088/1748-9326/9/5/055002)
 
-30. Li D, Sun T, Liu M F, Wang L L, Gao Z Q 2016 Changes in wind speed under heat waves enhance Urban heat islands in the Beijing Metropolitan area J. Appl. Meteorol. Climatol. 55 2369-75 doi:10.1175/jamc-d-16-0102.1
+- Li D, Sun T, Liu M F, Wang L L, Gao Z Q 2016 Changes in wind speed under heat waves enhance Urban heat islands in the Beijing Metropolitan area J. Appl. Meteorol. Climatol. 55 2369-75 doi:10.1175/jamc-d-16-0102.1 [DOI](https://doi.org/10.1175/jamc-d-16-0102.1)
 
-31. Li D, Sun T, Liu M F, Yang L, Wang L L, Gao Z Q 2015 Contrasting responses of urban and rural surface energy budgets to heat waves explain synergies between urban heat islands and heat waves Environ. Res. Lett. 10 054009 doi:10.1088/1748-9326/10/5/054009
+- Li D, Sun T, Liu M F, Yang L, Wang L L, Gao Z Q 2015 Contrasting responses of urban and rural surface energy budgets to heat waves explain synergies between urban heat islands and heat waves Environ. Res. Lett. 10 054009 doi:10.1088/1748-9326/10/5/054009 [DOI](https://doi.org/10.1088/1748-9326/10/5/054009)
 
-32. Lobell D B, Schlenker W, Costa-Roberts J 2011 Climate trends and global crop production since 1980 Science 333 616-20 doi:10.1126/science.1204531
+- Lobell D B, Schlenker W, Costa-Roberts J 2011 Climate trends and global crop production since 1980 Science 333 616-20 doi:10.1126/science.1204531 [DOI](https://doi.org/10.1126/science.1204531)
 
-33. McDonald R I, Green P, Balk D, Fekete B M, Revenga C, Todd M, Montgomery M 2011 Urban growth, climate change, and freshwater availability Proc. Natl Acad. Sci. USA 108 6312-7 doi:10.1073/pnas.1011615108
+- McDonald R I, Green P, Balk D, Fekete B M, Revenga C, Todd M, Montgomery M 2011 Urban growth, climate change, and freshwater availability Proc. Natl Acad. Sci. USA 108 6312-7 doi:10.1073/pnas.1011615108 [DOI](https://doi.org/10.1073/pnas.1011615108)
 
-34. McGeehin M A, Mirabelli M 2001 The potential impacts of climate variability and change on temperature-related morbidity and mortality in the United States Environ. Health Persp. 109 185 doi:10.2307/3435008
+- McGeehin M A, Mirabelli M 2001 The potential impacts of climate variability and change on temperature-related morbidity and mortality in the United States Environ. Health Persp. 109 185 doi:10.2307/3435008 [DOI](https://doi.org/10.2307/3435008)
 
-35. Meehl G A, Tebaldi C 2004 More intense, more frequent, and longer lasting heat waves in the 21st century Science 305 994-7 doi:10.1126/science.1098704
+- Meehl G A, Tebaldi C 2004 More intense, more frequent, and longer lasting heat waves in the 21st century Science 305 994-7 doi:10.1126/science.1098704 [DOI](https://doi.org/10.1126/science.1098704)
 
-36. Meehl G A, Tebaldi C, Walton G, Easterling D, McDaniel L 2009 Relative increase of record high maximum temperatures compared to record low minimum temperatures in the US Geophys. Res. Lett. 36 L23701 doi:10.1029/2009gl040736
+- Meehl G A, Tebaldi C, Walton G, Easterling D, McDaniel L 2009 Relative increase of record high maximum temperatures compared to record low minimum temperatures in the US Geophys. Res. Lett. 36 L23701 doi:10.1029/2009gl040736 [DOI](https://doi.org/10.1029/2009gl040736)
 
-37. Nichol J E, Fung W Y, Lam K S, Wong M S 2009 Urban heat island diagnosis using ASTER satellite images and ‘in situ’ air temperature Atmos. Res. 94 276-84 doi:10.1016/j.atmosres.2009.06.011
+- Nichol J E, Fung W Y, Lam K S, Wong M S 2009 Urban heat island diagnosis using ASTER satellite images and ‘in situ’ air temperature Atmos. Res. 94 276-84 doi:10.1016/j.atmosres.2009.06.011 [DOI](https://doi.org/10.1016/j.atmosres.2009.06.011)
 
-38. O’Neill M S, Ebi K L 2009 Temperature extremes and health: impacts of climate variability and change in the United States J. Occup. Environ. Med. 51 13-25 doi:10.1097/jom.0b013e318173e122
+- O’Neill M S, Ebi K L 2009 Temperature extremes and health: impacts of climate variability and change in the United States J. Occup. Environ. Med. 51 13-25 doi:10.1097/jom.0b013e318173e122 [DOI](https://doi.org/10.1097/jom.0b013e318173e122)
 
-39. Oke T R 1982 The energetic basis of the Urban heat-island Q. J. R. Meteorolog. Soc. 108 1-24 doi:10.1256/smsqj.45501
+- Oke T R 1982 The energetic basis of the Urban heat-island Q. J. R. Meteorolog. Soc. 108 1-24 doi:10.1256/smsqj.45501 [DOI](https://doi.org/10.1256/smsqj.45501)
 
-40. Oke T R, Johnson G T, Steyn D G, Watson I D 1991 Simulation of surface Urban heat islands under Ideal conditions at night. 2. Diagnosis of causation Bound. Lay. Meteorol. 56 339-58 doi:10.1007/BF00119211
+- Oke T R, Johnson G T, Steyn D G, Watson I D 1991 Simulation of surface Urban heat islands under Ideal conditions at night. 2. Diagnosis of causation Bound. Lay. Meteorol. 56 339-58 doi:10.1007/BF00119211 [DOI](https://doi.org/10.1007/bf00119211)
 
-41. Oleson K 2012 Contrasts between Urban and rural climate in CCSM4 CMIP5 climate change scenarios J. Clim. 25 1390-412 doi:10.1175/jcli-d-11-00098.1
+- Oleson K 2012 Contrasts between Urban and rural climate in CCSM4 CMIP5 climate change scenarios J. Clim. 25 1390-412 doi:10.1175/jcli-d-11-00098.1 [DOI](https://doi.org/10.1175/jcli-d-11-00098.1)
 
-42. Oleson K, Bonan G B, Feddema J, Vertenstein M 2008 An urban parameterization for a global climate model. Part II: sensitivity to input parameters and the simulated urban heat island in offline simulations J. Appl. Meteorol. Climatol. 47 1061-76 doi:10.1175/2007jamc1598.1
+- Oleson K, Bonan G B, Feddema J, Vertenstein M 2008 An urban parameterization for a global climate model. Part II: sensitivity to input parameters and the simulated urban heat island in offline simulations J. Appl. Meteorol. Climatol. 47 1061-76 doi:10.1175/2007jamc1598.1 [DOI](https://doi.org/10.1175/2007jamc1598.1)
 
-43. Oleson K, others 2010
+- Oleson K, others 2010
 
-44. Oleson K W, Anderson G B, Jones B, McGinnis S A, Sanderson B 2015a Avoided climate impacts of urban and rural heat and cold waves over the US using large climate model ensembles for RCP8.5 and RCP4.5 Clim. Change
+- Oleson K W, Anderson G B, Jones B, McGinnis S A, Sanderson B 2015a Avoided climate impacts of urban and rural heat and cold waves over the US using large climate model ensembles for RCP8.5 and RCP4.5 Clim. Change
 
-45. Oleson K W, others 2015b Interactions between urbanization, heat stress, and climate change Clim. Change 129 525-41 doi:10.1007/s10584-013-0936-8
+- Oleson K W, others 2015b Interactions between urbanization, heat stress, and climate change Clim. Change 129 525-41 doi:10.1007/s10584-013-0936-8 [DOI](https://doi.org/10.1007/s10584-013-0936-8)
 
-46. Orlowsky B, Seneviratne S I 2012 Global changes in extreme events: regional and seasonal dimension Clim. Change 110 669-96 doi:10.1007/s10584-011-0122-9
+- Orlowsky B, Seneviratne S I 2012 Global changes in extreme events: regional and seasonal dimension Clim. Change 110 669-96 doi:10.1007/s10584-011-0122-9 [DOI](https://doi.org/10.1007/s10584-011-0122-9)
 
-47. Pachauri R K, others 2014 Climate Change 2014: Synthesis Report. Contribution of Working Groups I, II and III to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change IPCC
+- Pachauri R K, others 2014 Climate Change 2014: Synthesis Report. Contribution of Working Groups I, II and III to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change IPCC
 
-48. Patz J A, Campbell-Lendrum D, Holloway T, Foley J A 2005 Impact of regional climate change on human health Nature 438 310-7 doi:10.1038/nature04188
+- Patz J A, Campbell-Lendrum D, Holloway T, Foley J A 2005 Impact of regional climate change on human health Nature 438 310-7 doi:10.1038/nature04188 [DOI](https://doi.org/10.1038/nature04188)
 
-49. Perkins S E 2015 A review on the scientific understanding of heatwaves-their measurement, driving mechanisms, and changes at the global scale Atmos. Res. 164 242-67 doi:10.1016/j.atmosres.2015.05.014
+- Perkins S E 2015 A review on the scientific understanding of heatwaves-their measurement, driving mechanisms, and changes at the global scale Atmos. Res. 164 242-67 doi:10.1016/j.atmosres.2015.05.014 [DOI](https://doi.org/10.1016/j.atmosres.2015.05.014)
 
-50. Perkins S E, Alexander L V 2013 On the measurement of heat waves J. Clim. 26 4500-17 doi:10.1175/jcli-d-12-00383.1
+- Perkins S E, Alexander L V 2013 On the measurement of heat waves J. Clim. 26 4500-17 doi:10.1175/jcli-d-12-00383.1 [DOI](https://doi.org/10.1175/jcli-d-12-00383.1)
 
-51. Ramamurthy P, Bou-Zeid E 2017 Heatwaves and urban heat islands: a comparative analysis of multiple cities J. Geophys. Res.-Atmos. 122 168-78 doi:10.1002/2016jd025357
+- Ramamurthy P, Bou-Zeid E 2017 Heatwaves and urban heat islands: a comparative analysis of multiple cities J. Geophys. Res.-Atmos. 122 168-78 doi:10.1002/2016jd025357 [DOI](https://doi.org/10.1002/2016jd025357)
 
-52. Ramamurthy P, Li D, Bou-Zeid E 2017 High-resolution simulation of heatwave events in New York City Theor. Appl. Climatol. 128 89-102 doi:10.1007/s00704-015-1703-8
+- Ramamurthy P, Li D, Bou-Zeid E 2017 High-resolution simulation of heatwave events in New York City Theor. Appl. Climatol. 128 89-102 doi:10.1007/s00704-015-1703-8 [DOI](https://doi.org/10.1007/s00704-015-1703-8)
 
-53. Ramamurthy P, others 2014 Influence of subfacet heterogeneity and material properties on the Urban surface energy budget J. Appl. Meteorol. Climatol. 53 2114-29 doi:10.1175/jamc-d-13-0286.1
+- Ramamurthy P, others 2014 Influence of subfacet heterogeneity and material properties on the Urban surface energy budget J. Appl. Meteorol. Climatol. 53 2114-29 doi:10.1175/jamc-d-13-0286.1 [DOI](https://doi.org/10.1175/jamc-d-13-0286.1)
 
-54. Robinson P J 2001 On the definition of a heat wave J. Appl. Meteorol. 40 762-75 doi:10.1175/1520-0450(2001)040<0762:otdoah>2.0.co
+- Robinson P J 2001 On the definition of a heat wave J. Appl. Meteorol. 40 762-75 doi:10.1175/1520-0450(2001)040&lt;0762:otdoah&gt;2.0.co;2 [DOI](https://doi.org/10.1175/1520-0450(2001)040%3C0762:otdoah%3E2.0.co;2)
 
-55. Rosenzweig C, others 2009 Mitigating New York city’s heat island—integrating stakeholder perspectives and scientific evaluation Bull. Am. Meteorol. Soc. 90 1297-312 doi:10.1175/2009BAMS2308.1
+- Rosenzweig C, others 2009 Mitigating New York city’s heat island—integrating stakeholder perspectives and scientific evaluation Bull. Am. Meteorol. Soc. 90 1297-312 doi:10.1175/2009BAMS2308.1 [DOI](https://doi.org/10.1175/2009bams2308.1)
 
-56. Roth M, Oke T R, Emery W J 1989 Satellite-derived urban heat islands from 3 coastal cities and the utilization of such data in urban climatology Int. J. Remote Sens. 10 1699-720 doi:10.1080/01431168908904002
+- Roth M, Oke T R, Emery W J 1989 Satellite-derived urban heat islands from 3 coastal cities and the utilization of such data in urban climatology Int. J. Remote Sens. 10 1699-720 doi:10.1080/01431168908904002 [DOI](https://doi.org/10.1080/01431168908904002)
 
-57. Runnalls K E, Oke T R 2000 Dynamics and controls of the near-surface heat island of Vancouver, British Columbia Phys. Geogr. 21 283-304 doi:10.1080/02723646.2000.10642711
+- Runnalls K E, Oke T R 2000 Dynamics and controls of the near-surface heat island of Vancouver, British Columbia Phys. Geogr. 21 283-304 doi:10.1080/02723646.2000.10642711 [DOI](https://doi.org/10.1080/02723646.2000.10642711)
 
-58. Sailor D J, Pavlova A 2003 Air conditioning market saturation and long-term response of residential cooling energy demand to climate change Energy 28 941-51 doi:10.1016/s0360-5442(03)00033-1
+- Sailor D J, Pavlova A 2003 Air conditioning market saturation and long-term response of residential cooling energy demand to climate change Energy 28 941-51 doi:10.1016/s0360-5442(03)00033-1 [DOI](https://doi.org/10.1016/s0360-5442(03)00033-1)
 
-59. Schwartz J 2005 Who is sensitive to extremes of temperature? A case-only analysis Epidemiology 16 67-72 doi:10.1097/01.ede.0000147114.25957.71
+- Schwartz J 2005 Who is sensitive to extremes of temperature? A case-only analysis Epidemiology 16 67-72 doi:10.1097/01.ede.0000147114.25957.71 [DOI](https://doi.org/10.1097/01.ede.0000147114.25957.71)
 
-60. Semenza J C, Rubin C H, Falter K H, Selanikio J D, Flanders W D, Howe H L, Wilhelm J L 1996 Heat-related deaths during the July 1995 heat wave in Chicago N. Engl. J. Med. 335 84-90 doi:10.1056/nejm199607113350203
+- Semenza J C, Rubin C H, Falter K H, Selanikio J D, Flanders W D, Howe H L, Wilhelm J L 1996 Heat-related deaths during the July 1995 heat wave in Chicago N. Engl. J. Med. 335 84-90 doi:10.1056/nejm199607113350203 [DOI](https://doi.org/10.1056/nejm199607113350203)
 
-61. Seneviratne S I, Luthi D, Litschi M, Schar C 2006 Land-atmosphere coupling and climate change in Europe Nature 443 205-9 doi:10.1038/nature05095
+- Seneviratne S I, Luthi D, Litschi M, Schar C 2006 Land-atmosphere coupling and climate change in Europe Nature 443 205-9 doi:10.1038/nature05095 [DOI](https://doi.org/10.1038/nature05095)
 
-62. Sillmann J, Kharin V V, Zwiers F W, Zhang X, Bronaugh D 2013 Climate extremes indices in the CMIP5 multimodel ensemble: Part 2. Future climate projections J. Geophys. Res.: Atmos. 118 2473-93 doi:10.1002/jgrd.50188
+- Sillmann J, Kharin V V, Zwiers F W, Zhang X, Bronaugh D 2013 Climate extremes indices in the CMIP5 multimodel ensemble: Part 2. Future climate projections J. Geophys. Res.: Atmos. 118 2473-93 doi:10.1002/jgrd.50188 [DOI](https://doi.org/10.1002/jgrd.50188)
 
-63. Smith T T, Zaitchik B F, Gohlke J M 2013 Heat waves in the United States: definitions, patterns and trends Clim. Change 118 811-25 doi:10.1007/s10584-012-0659-2
+- Smith T T, Zaitchik B F, Gohlke J M 2013 Heat waves in the United States: definitions, patterns and trends Clim. Change 118 811-25 doi:10.1007/s10584-012-0659-2 [DOI](https://doi.org/10.1007/s10584-012-0659-2)
 
-64. Tan J, others 2010 The urban heat island and its impact on heat waves and human health in Shanghai Int. J. Biometeorol. 54 75-84 doi:10.1007/s00484-009-0256-x
+- Tan J, others 2010 The urban heat island and its impact on heat waves and human health in Shanghai Int. J. Biometeorol. 54 75-84 doi:10.1007/s00484-009-0256-x [DOI](https://doi.org/10.1007/s00484-009-0256-x)
 
-65. Vandentorren S, Suzan F, Medina S, Pascal M, Maulpoix A, Cohen J C, Ledrans M 2004 Mortality in 13 French cities during the August 2003 heat wave Am. J. Public Health 94 1518-20 doi:10.2105/ajph.94.9.1518
+- Vandentorren S, Suzan F, Medina S, Pascal M, Maulpoix A, Cohen J C, Ledrans M 2004 Mortality in 13 French cities during the August 2003 heat wave Am. J. Public Health 94 1518-20 doi:10.2105/ajph.94.9.1518 [DOI](https://doi.org/10.2105/ajph.94.9.1518)
 
-66. Whitman S, Good G, Donoghue E R, Benbow N, Shou W, Mou S 1997 Mortality in Chicago attributed to the July 1995 heat wave Am. J. Public Health 87 1515-8 doi:10.2105/ajph.87.9.1515
+- Whitman S, Good G, Donoghue E R, Benbow N, Shou W, Mou S 1997 Mortality in Chicago attributed to the July 1995 heat wave Am. J. Public Health 87 1515-8 doi:10.2105/ajph.87.9.1515 [DOI](https://doi.org/10.2105/ajph.87.9.1515)
 
-67. Wu J Y, others 2014 Estimation and uncertainty analysis of impacts of future heat waves on mortality in the Eastern United States Environ. Health Persp. 122 10-6 doi:10.1289/ehp.1308042R
+- Wu J Y, others 2014 Estimation and uncertainty analysis of impacts of future heat waves on mortality in the Eastern United States Environ. Health Persp. 122 10-6 doi:10.1289/ehp.1308042R [DOI](https://doi.org/10.1289/ehp.1308042r)
 
-68. Zanobetti A, O’Neill M S, Gronlund C J, Schwartz J D 2012 Summer temperature variability and long-term survival among elderly people with chronic disease Proc. Natl Acad. Sci. USA 109 6608-13 doi:10.1073/pnas.1113070109
+- Zanobetti A, O’Neill M S, Gronlund C J, Schwartz J D 2012 Summer temperature variability and long-term survival among elderly people with chronic disease Proc. Natl Acad. Sci. USA 109 6608-13 doi:10.1073/pnas.1113070109 [DOI](https://doi.org/10.1073/pnas.1113070109)
 
-69. Zhao L, Lee X, Smith R B, Oleson K 2014 Strong contributions of local background climate to urban heat islands Nature 511 216-9 doi:10.1038/nature13462
+- Zhao L, Lee X, Smith R B, Oleson K 2014 Strong contributions of local background climate to urban heat islands Nature 511 216-9 doi:10.1038/nature13462 [DOI](https://doi.org/10.1038/nature13462)
 
-70. Zhao L, Lee X, Schultz N M, Oppenheimer M 2017 A wedge strategy for mitigation of urban warming in future climate scenarios Atmos. Chem. Phys. 17 9067-80 doi:10.5194/acp-17-9067-2017
+- Zhao L, Lee X, Schultz N M, Oppenheimer M 2017 A wedge strategy for mitigation of urban warming in future climate scenarios Atmos. Chem. Phys. 17 9067-80 doi:10.5194/acp-17-9067-2017 [DOI](https://doi.org/10.5194/acp-17-9067-2017)

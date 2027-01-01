@@ -4,17 +4,17 @@
     "authors": true,
     "abstract": true,
     "body": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "data_availability": true,
     "code_availability": false
   },
   "counts": {
-    "sections": 33,
+    "sections": 37,
     "abstract_sections": 1,
-    "body_sections": 30,
-    "figures": 0,
-    "tables": 0,
+    "body_sections": 27,
+    "figures": 33,
+    "tables": 12,
     "references": 28
   },
   "expected_content_kind": "fulltext",

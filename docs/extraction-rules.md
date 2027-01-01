@@ -53,7 +53,9 @@
 - JATS 中另列的短题名、署名 ORCID 和共同贡献说明，以及 Elsevier XML/ScienceDirect 的署名 ORCID，按源字段与作者对应。ScienceDirect 的陈列公式及前后篇导航只替换已识别的对象，保留周围的论文文字。T&F 用表格排版的列表保留表题、独立行和有链接的项目标号。AIP 与 Royal Society 的书目回退保留出版商元标签中各条记录的作者、题名、出版信息和定位字段。
 
 - ACS、RSC 的图文摘要保留在摘要位置，图片资产随摘要归类。RSC 图窗中的独有说明随原图交付。ACS、AIP、T&F 和 Oxford 的工具栏清理保留外层正文及控件相邻说明。
+- RSC 有一种公开的晶体结构检索链接。原件中 `ClientShortName` 明示出版站点名为 `RSCJ`。只有 `https://www.ccdc.cam.ac.uk/structures/search` 上依次包含 CCDC 登记号 `pid`、期刊 `issn`、RSC 论文 DOI `id` 和站点名 `sid=RSCJ` 的完整格式，才在正文链接和离线快照中保留这个站点参数。隐藏表单仍删除。普通 `sid`、相似域名、缺项、重复参数或夹带授权字段的链接一律按通用规则去敏。[原件与离线回放](../tests/golden/test_rsc_provider.py) · [对照变体](../tests/unit/test_source_snapshot.py)
 - Cambridge Core 的图文摘要、图表及表注保留在所属章节，单独的图表浏览页签不重复进入正文。浏览器渲染后缺失的 TeX 仅由同次主文档响应中 DOI 和公式图片均匹配的节点补回，保留原公式编号。
+- Cambridge Core 列表内的独立公式保留列表位置和该式的编号。折叠作者卡之外的姓名与 ORCID 需有原始相邻字段支持。图注中同一引文链接内的读屏提示与相邻年份分别识别，保留可见年份及原链接。仅 `citation_keywords` 按组拆分，`citation_keyword` 保留原条目。
 - Science 的有序列表仅在书目条目结构得到确认后移交书目。PNAS 有序列表由所属条目标记确定编号，普通包装下的条目仍按源序输出。AMS 关键词面板中的独立研究链接随文保留。IOP 许可栏内的独立说明和链接作为后置信息交付。MDPI 署名行保留姓名与单位上标、通讯标记及 ORCID 的对应关系。
 - PLOS 保留 XML 中明示的编辑职务和姓名。JATS 段落中嵌入的列表保留条目并按所属章节计入正文证据。书目注释中的连续文字、多个段落及相邻链接按来源顺序保留。Elsevier 的文章类别、脚注内各段及链接按各自 XML 或 HTML 来源交付。
 - IEEE 的 HTML 书目和网页摘要保留局部强调、行内公式及研究链接。arXiv 的 LaTeXML 粗体、斜体止于原文恢复正常字形的位置，算法各行之间的说明和陈列公式均按原序保留。公式表仅合并连续的数学行，原位交付其间的解释段。
@@ -82,6 +84,9 @@
 - HTML/XML 按源节点顺序保留段落中的公式、图表与列表；相邻行内公式之间须分隔定界符。列表、字面字符和行内格式统一见 [科学格式与补充内容保留](#rule-source-inline-and-supplementary-fidelity)。
 - MathML 的空底数保留显式空组，可见花括号保留为可见定界符；组合公式保留各行的原始标签。源缩进空白不转换为由波浪符组成的运算符名，显式间距继续按源单位处理。
 - LaTeXML 方程表按源行列组装对齐公式并保留编号；算法保留可排版数学和源层级，列表保留显式标签、续段与嵌套。HTML/XML 文末的致谢、基金、贡献及利益声明按源顺序保留，图形摘要独立于摘要文字呈现。
+- arXiv 方程同一单元格内的多式、间隔文字和尾文保持在同一对齐位置。式间和式尾文本使用已有 `Text` 的 `equation_join` 和 `equation_suffix` 来源角色，仅影响所在方程。无这两个角色的旧片段沿用原有分格。若公式内嵌的 SVG 和原始 TeX 指令能按顺序逐一对应，在式中保留图形标识，在同一段的公式下方按源顺序逐行交付图片。每幅图独立绑定对象和字节区间，保留公式转换降级诊断。布局表不产生数据表单元格归属。
+- arXiv 中无标记的扉页只在同版题名、署名、摘要和目录前的结构均可核实时拆分。表格中有独立 SVG 的箭头数值，按原图保存箭头与数值的替代文字、覆盖底色及完整图形。没有本地文件时，只在本格中用转义后的文字和明确的六位底色表示，禁止把数据网址写入表格。已有本地文件时显示原图。两者均定位到同一对象。旧表示缺少 `source_locator.background_color` 时沿用原有图像规则。
+- arXiv SVG 的 `foreignObject` 内嵌图片保留位置和重复次数。仅在转存副本中将可验证的同版目录地址解析为绝对地址，脱敏查询参数。依赖外图的每幅 SVG 记录一条 `unsupported_media`，定位到 `embedded_image`。该事实只影响本篇的对象报告，独立附件发现沿用原规则。交付与读回使用表示已有的获取来源，核对版本化页面、片段、SVG 根 ID 和字节摘要。缺少来源的旧文件不能据此判为已核实。
 - 已转换的公式节点作为不透明内容保留，不因外围来源容器仍带公式类名而再次转成缺失占位。MathML 的普通可访问性描述不当作 TeX；显式 TeX 节点、注解及含 TeX 命令的 alttext 沿既有验证链路使用。行内数学及反斜杠分隔符不跨段落吞并正文标题。
 - 图像候选不使用同篇书目或章节的 fragment 地址。浮动图引用复用来源对象 ID，保留仅显示局部标签的成组引用；脚注控件规范化保留来源上下标，重复调用不叠加括号。
 - arXiv LaTeXML 的脚注跟随来源段落，保留正文中的注号及作者说明，去除注释展示组件的重复回引。附录中的 SVG 图文块保持原位。Copernicus 保留正文上标注号，脚注集中到参考文献前的 `Notes` 节。
@@ -91,13 +96,12 @@
 资产渲染与诊断 contract 由 [正文已内联 figure 时避免重复追加尾部 Figures 附录](#rule-no-trailing-figures-appendix)、[Markdown 图片 alt 只保留短标签](#rule-short-markdown-image-alt-labels)、[已下载的正文图片和公式图片要改写成正文附近的本地链接](#rule-rewrite-inline-figure-links) 和 [下载资产必须保留诊断字段](#rule-asset-download-diagnostic-fields) 共同维护；[图片下载必须验证真实图片内容](#rule-image-download-validates-real-images) 独立约束 payload 真实性和 preview acceptance。
 
 <a id="rule-html-byte-decoding-and-cleanup-bounds"></a>
-### HTML bytes 解码和清洗 fallback 边界
+### HTML 字节解码和正文选区
 
-- HTML/JSON bytes 转文本必须优先保留真实字符集，通用 HTML cleanup 在无内容根时不能对整页逐节点跑噪声分类，raw trafilatura fallback 不能无上限处理大型原文 HTML。
-- 边界说明：
-  - 解码顺序固定为 UTF-8 BOM / UTF-8、HTTP charset、HTML meta charset、`charset-normalizer`、UTF-8 replacement fallback。
-  - no-root cheap cleanup 仍会删除 drop tags、cleanup selectors、extraction cleanup selectors 和 ORCID links；它只跳过逐节点 `should_drop_html_element()` 分类。
-  - raw trafilatura fallback 默认上限是 `RAW_TRAFILATURA_FALLBACK_CHAR_LIMIT = 1_000_000` 字符；超过上限时跳过 raw fallback，但 cleaned HTML 的 parser fallback 仍继续执行。
+- 解码依次采用 UTF-8 BOM、UTF-8、HTTP 声明的字符集、HTML meta 声明的字符集和 `charset-normalizer`。这些方式均无法解码时，才按 UTF-8 替换无效字符。
+- 由发布方适配器确认论文区域并记录来源位置。选区内的作者说明、折叠段落、单元格和 ORCID 链接按原件保留。同名的站点控件需要独立的结构证据。
+- HTML 只有原文或旧 Markdown 预览时，重新从原件读取结构化章节。缺少对应适配器时保留原件和失败说明，禁止按全页文本量推测正文或将旧预览升格为全文。
+- 访问评估可在独立证据上识别登录、宣传等提示。该判定不删改已确认的正文。
 
 <a id="rule-keep-semantic-parent-heading"></a>
 ### 保留语义父节标题
@@ -112,7 +116,7 @@
 <a id="rule-no-trailing-figures-appendix"></a>
 ### 正文已内联 figure 时避免重复追加尾部 Figures 附录
 
-- 当 figure 已经以正文内联形式进入最终输出时，`asset_profile='body'` / `asset_profile='all'` 的正文图渲染不能再在文末重复拼一个尾部 `## Figures` 附录；arXiv official HTML 会在正文 figure caption 附近先插入原始图片 Markdown 链接，下载后再改写到 `body_assets/...`。如果图片无法锚定正文但仍可下载，尾部可以作为 fallback 保留图片，但不能重复整段 caption。
+- 来源中的图及说明由同一对象绑定，交付位置取自原始定义。下载后按对象身份解析本地路径，正文首次提到图号的位置不生成图片。`asset_profile='body'` 和 `asset_profile='all'` 下，已内联的图不能在文末重复出现。尾部 `Figures` 只收录未在正文呈现的独立对象。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.1029_2004gb002273/original.html`](../tests/fixtures/golden_criteria/10.1029_2004gb002273/original.html)
   - [`../tests/fixtures/golden_criteria/10.1038_nature13376/original.html`](../tests/fixtures/golden_criteria/10.1038_nature13376/original.html)
@@ -286,7 +290,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 - arXiv 源码下载记录保留 HTML 图地址作为 `original_url`，源码压缩包及成员继续记录在 `download_url`、`source_url`、`source_path`。插图按图号、来源别名及出现位置判断是否已有图片，不能全文按文件名去重。
 - arXiv 组装保留未下载正文图，并核对最终 Markdown 图片与原始正文 figure 节点；未本地化的正文图必须进入资产验收分母。文章首页的博客、搜索等外围图标不计入正文资产。`none` 不下载资产，但文章模型仍可保留发现记录。
 - arXiv 在遍历 LaTeXML 对象时原位输出算法和表格，保留源图号、程序、表格单元格和容器之后的段落。回归见 [arXiv 复核测试](../tests/golden/test_arxiv_review_regressions.py)。
-- 已存在的 Markdown 图片块会按 alt 和图片 URL basename 提取 `Figure N` 去重键；即使 caption label 暂时不可用或同一 figure 资产重复出现，正文里的 `Figure N` 交叉引用也不能再触发第二次插图。
+- 交叉引用、图注内提到的其他图号都不构成新定义。同一地址出现在两个不同原始定义中时分别保留。已有 Markdown 的链接本地化须保留图片所在列表项和原说明，同一段提到图片也不插图。
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/_scenarios/inline_figure_link_rewrite/article.md`](../tests/fixtures/golden_criteria/_scenarios/inline_figure_link_rewrite/article.md)
   - [`../tests/fixtures/golden_criteria/_scenarios/inline_figure_link_rewrite/assets.json`](../tests/fixtures/golden_criteria/_scenarios/inline_figure_link_rewrite/assets.json)
@@ -305,7 +309,8 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 - 目标身份须在 DOM 清理或公式替换前解析。Oxford 表脚注将 `content-id` 映射到相邻的源脚注锚点；Science 使用显式 `data-xml-rid` 解析真实书目 ID。Wiley/IOP 动态书目即使不在静态 DOM 中，也保留源文给出的 fragment 并补全同篇来源 URL；Nature 摘要与正文的根相对链接均补全来源 URL。无可解析目标的脚本控件仅保留文字和上下标。
 - PNAS 的源 `blockquote` 保持块引用结构；源文已有的 pullquote 内容保留。JATS 同一容器内连续的纯 `monospace` 代码段合用一个围栏，保留原字符、提示符、缩进与换行，在说明段、列表或章节边界结束。
 - ACS 同一源 wrapper 的可见表格分段复用分组表格表示，共用表号、题注和表注；跨系数列的模型表达式每组呈现一次，后续列使用原短列名，并保持所有数据与列归属。
-- Frontiers 附件以已有 `anchor_key`、`source_href` 保留身份；共同的章节入口不构成文件去重依据。已有 supplemental-data 查询仅在文件名唯一匹配时使用直链，下载后使用本地路径；无文件入口时分别保留文件名与共同来源入口，列表并入原补充章节。
+- Frontiers 附件以已有 `anchor_key`、`source_href` 保留身份。共同的章节入口不构成文件去重依据。已有 supplemental-data 查询仅在文件名唯一匹配时使用直链，下载后使用本地路径。无文件入口时分别保留文件名与共同来源入口，列表并入原补充章节。
+- 离线重提取仍按 Frontiers XML 中的文件声明检查附件。需要接口确认时，缺少原始响应报 `source_entry_missing`，原始响应未给出唯一地址报 `supplementary_url_unresolved`，两种情况均保留未完成状态。只有标题且无表体的 XML 表保留表对象及相应损失，不重复计入文件清单。
 - 边界说明：
   - 这条规则不尝试修复 publisher 源 HTML 里语义已经损坏的 citation range；它只约束共享 Markdown normalize 层不能制造新的坏标点或破坏图片块。
   - 括号引用识别的 160 字符上限用于避免跨长段误吞普通括号内容。
@@ -362,39 +367,28 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
   - 它不改变 `elsevier` XML、`springer` direct HTML 或 PDF fallback 的下载语义。
 
 <a id="rule-table-flatten-or-list"></a>
-### 表格能展平就转 Markdown 表，展不平就退成可读列表
+### 按来源行组和单元格关系交付表格
 
-- GFM 单元格的竖线转义须避免重复追加反斜杠；已有 `\|`（包括 TeX 范数定界）不能变成会重新分列的偶数反斜杠。
+HTML、JATS 和 CALS 的数据表统一进入 `paper_fetch.extraction.table_grid.table_parts`。同一表题下的各个表体按来源顺序分别登记。表题、图形、表注和表体各有来源位置。保留无编号、无表头、只有表头和单列的表。原件没有提供的表头和编号不得补造。空表体标记 `table_body_missing`，即使表题或说明完整也要报告。
 
-- HTML、JATS 和 CALS 表格先进入同一个 provider-neutral cell/row IR 与占位网格规范化器；多级表头、rowspan 和局部 colspan 能安全展开时生成 Markdown 表并归为正常规范化，重叠、越界、ragged 或超限网格则退成保留 cell 文本的可读列表。无可靠编号和 caption 的表格不能额外输出孤立 `**Table**` 标题；无可靠表头时不能把 `Column 1` 这类内部占位当成用户可见表头。表头前覆盖整表宽度的标题提升为普通文本，正文中的整表宽度分组保留为首列分组行；不同分组下的列名仍要扁平化为 `Configuration / n_r`、`Inference / MMLU` 这类可读表头。
-- Science 对明确单行表头、无嵌套表及无 `rowspan` / `colspan` 的源表，可将短数据行缺失的尾格留空，保留浏览器的列顺序；必须附源缺格说明，不能补造缺失文本。`sciadv.abj3309` 表 3 末行只有两个源单元格，原文第二格止于 “at year”，第三格缺失；输出保留三列并留空第三格，三项表格退化/语义损失计数为零，因为已有字段及列结构均被保留。复杂跨度与其他 provider 继续使用既有规则。回归见 [`../tests/golden/test_science_springer_source_boundaries.py`](../tests/golden/test_science_springer_source_boundaries.py)。
-- Science HTML 归一化将超出 `thead` / `tbody` / `tfoot` 实际剩余行数的 rowspan 限定在当前行组内；`sciadv.adm9732` 最后 3 行误写 rowspan=4，修复后 Covariates 续行保留在所属模型的第 7 列。来源为 [`original.html`](../tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/original.html)。共享表格的非法 span 降级规则不变。
-- 代表性 HTML / XML：
-  - [`../tests/fixtures/golden_criteria/_scenarios/table_flatten_or_list/complex_table.html`](../tests/fixtures/golden_criteria/_scenarios/table_flatten_or_list/complex_table.html)
-  - `_scenarios/table_flatten_or_list` 锁住无法安全展平时的列表降级；它不是 DOI 级真实 replay。
-  - [`../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/original.html`](../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06556v1/original.html)
-  - 这个样本能证明 arXiv official HTML 中无 caption 的 `ltx_tabular` 应直接输出 Markdown 表，而不是额外输出裸 `**Table**`；跨列表题行要作为表格前普通文本保留，后续真实列名和数据行必须组成合法 GFM pipe table。
-  - [`../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06665v1/original.html`](../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06665v1/original.html)
-  - 这个样本能证明 LaTeXML 表格首行真实标题可提升为表头，整行 colspan 分组标题只能出现一次，且空 label 不能渲染成孤立 `****`。
-- 边界说明：
-  - 这条规则不是要求所有表格最终都必须长成 Markdown 表。
-  - 当结构已经超出安全展平范围时，退成列表是符合规则的正确结果，不是降级失败。
-  - 合法的整表宽度分组、rowspan 和局部 colspan 成功展开后只记录规范化 reason，不触发 `table_layout_degraded`；非法或不一致的 span/列定义仍触发该质量标记。
-  - 无法形成可靠矩形但 cell 文本完整保留时记录 `table_fallback_count` 和布局降级，不误报 `table_semantic_loss`；只有内容确实遗失才升级语义损失。
-  - `paper_fetch.extraction.html.tables` 只保留 HTML 解析和兼容入口，网格占位、表头扁平化与内部状态的 canonical owner 是 `paper_fetch.extraction.table_grid`。
+模型同时保留原始声明与逻辑坐标。单元格以唯一身份占位。显式空格、跨度覆盖、源行缺格和坐标冲突分别记录。表头和数据必须保持各自的单元格身份、行列位置、单位和顺序。行组内的 `rowspan="0"` 延伸至该组末尾。越界声明只能尝试截到同一行组末尾，且须验证每行等宽、无缺格、无重叠、表头引用明确，并逐项对照原始来源。直接相邻的 `tr` 单独组成隐式行组。
+
+| 适用条件 | 文件中的表体 | 验收 |
+| --- | --- | --- |
+| 单层表头、无活跃跨度、无复杂块或显式表头关联 | `pipe_markdown` 保留空列，竖线按 GFM 转义，换行用 `<br>` | 逐列核对原始位置。已有的竖线转义不能被重复转义成分列符 |
+| 多级表头、无表头、有效跨度、显式关联、多段、列表、图片或嵌套表等 | `semantic_html` 保留行组、物理单元格和验证过的跨度。表头 `id` 与 `headers` 成对重映射，保留合法的 `scope` | 保留各级标题和原分组行。两段 `10`、`20` 分别渲染为 `<p>10</p><p>20</p>`。公式、链接、上下标和图片单独核对 |
+| 未能解释的缺格、冲突跨度、表头关系不明或超限 | 告警后输出 `<table data-grid-status="unresolved">`。按物理顺序输出全部行、值和空格，跨度声明改放 `data-source-rowspan`、`data-source-colspan` | 报告 `table_column_mapping_unresolved` 并降级。禁止用物理下标拼接表头和值。超过 1,000 行、256 列或 100,000 个槽位时停止逻辑展开，保留物理载荷 |
+
+Science [`adm9732`](../tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/original.html) 尾部的 `rowspan="4"` 按行组恢复为 3，七列结构完整，共享的统计量只出现一次。[`abj3309` 的早期快照](../tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html) 中表 3 末行只有两个源单元格。Science 单行表头、无跨度的简单表仅在最后一行恰缺一个尾格时允许在管道表中保留空位，并附来源缺格说明，模型仍记 `Missing`。
+
+原始文件、锚点、角色和物理行数见[表格证据清单](v11-table-evidence.tsv)。[共享网格测试](../tests/unit/test_table_grid.py)覆盖结构边界，[原件回放](../tests/golden/test_table_evidence.py)逐项核对模型和输出切片。
 
 <a id="rule-xml-table-groups"></a>
 ### CALS 多个 `tgroup` 必须按各自列定义独立渲染
 
-- 同一个 XML 表题下出现多个 CALS `tgroup` 时，每组必须使用自己的 `cols` / `colspec`、表头、正文行和源内前缀独立解析，并按源顺序渲染为多个 Markdown 网格或可读列表；没有 `tgroup` 的 HTML-like JATS 表继续作为单组处理。表格编号、caption 和脚注只输出一次，`(a) WBGT` 这类源内分组前缀放在对应网格之前；源中没有分组标题时只分隔网格，不能虚构标题，也不能把不同列宽强行拼成一张表。
-- 代表性 HTML / XML：
-  - [`../tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/original.xml`](../tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/original.xml)
-  - [`../tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.xml`](../tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.xml)
-  - 前一个样本锁住同一表题下两个不同列宽的 `tgroup`，源行数分别为 6 与 21；后一个样本锁住按 WBGT、T、AT 顺序输出三个 `tgroup`，每组各 21 个源行。
-- 边界说明：
-  - 每个分组独立聚合质量状态；`exact` / `normalized` 成功组不计降级，只有真实失败并退成列表的组才各计一次 `table_fallback_count` / `table_layout_degraded_count`。
-  - 某个分组失败不能拖累其它可安全展开的分组；失败组仍须保留全部可读 cell 文本。
-  - 本规则只扩展内部 XML 表格 IR 和渲染，不改变 Article、CLI 或 CLI 的公共数据结构。
+每个 `tgroup` 使用本组的 `cols`、`colspec`、`spanspec`、`colname`、`namest`、`nameend`、`morerows` 和原始行组，分别校验坐标。多组共享同一表的编号、标题、说明和脚注。保留 `(a) WBGT` 等分组标题的原始位置和跨度。某组发生冲突时仅该组以未决方式交付。没有 `tgroup` 的 JATS 表使用原始 `tr` 行组。
+
+[Elsevier 双表体原件](../tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/original.xml)的两组各有 6 行和 21 行，列宽不同。[三表体原件](../tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.xml)按 WBGT、T、AT 顺序各有 21 行。PLOS 的 `alternatives` 中同属一个表对象的结构化表和图形都须登记，未请求图片下载也须交付已取得的结构化表体。
 
 <a id="rule-html-list-marker-rendering"></a>
 ### HTML 列表必须只保留一层 Markdown marker
@@ -443,16 +437,13 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
   - arXiv HTML extraction diagnostics 需要记录 `inline_figure_image_count`、`inline_figure_asset_match_count` 和 `inline_figure_asset_miss_count`，便于区分已原位消费的图片和只能走尾部 fallback 的资产。
 
 <a id="rule-arxiv-article-dom-body-heading-hints"></a>
-### arXiv article DOM 正文标题必须由结构 hint 保留
+### arXiv 的正文标题按 LaTeXML 文章结构保留
 
-- arXiv official HTML route 只能从清洗后的 `article.ltx_document` 正文流收集 section hints；`Abstract` 不标记为正文，`References` / `Bibliography` 与 Data / Code Availability 继续按共享语义分类，其它由正文渲染链路输出的 article DOM 标题默认标记为 `body`，包括 `Metrics.`。
-- 代表性 HTML / XML：
-  - [`../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/original.html`](../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/original.html)
-  - 这个样本能证明 `Metrics.` 是 arXiv article DOM 中的正文小标题，后续 `Table 1` 和正文指标说明必须作为 body 保留。
-- 边界说明：
-  - 这不是 `Metrics` 标题白名单；规则依据是 arXiv official HTML 的 LaTeXML article DOM 结构和正文渲染链路。
-  - 非 arXiv provider 仍使用共享 `metrics` 噪声语义；arXiv 页面外部的 metrics / citation chrome 也必须继续被排除。
-  - `article.ltx_document` 内已经删除的 frontmatter、TOC/nav/header/footer、bibliography 内部条目和 LaTeXML chrome 不应产生正文 section hint。
+arXiv 官方 HTML 从 `article.ltx_document` 读取研究内容。每个章节直接在 `Section` 中记录标题、角色、级别、位置和来源。摘要、书目、数据与代码可用性声明按各自角色保留。论文外的浏览量、引文面板及站点导航不进入正文。
+
+书目前连续的无号声明中，文章直属的 `Acknowledgment` 或 `Impact Statement` 若由标题与唯一声明段组成，按原顺序独立归入文后。正文中的同名标题、编号节和嵌套小节保留原角色。
+
+[LaTeXML 原件](../tests/fixtures/golden_criteria/10.48550_arxiv.2605.06667v1/original.html)中的 `Metrics.` 位于实验部分，是其下 `Table 1` 和指标说明的正文小标题。[来源范围测试](../tests/golden/test_arxiv_provider.py)还在相同结构外加入了题为 `Metrics` 的站点侧栏，核对两个标题的不同归属。
 
 <a id="rule-arxiv-html-artifact-cleanup"></a>
 ### arXiv LaTeXML HTML 伪影不能泄漏到最终 Markdown
@@ -490,9 +481,10 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
   - 它也不是说站点里的所有语言切换器、导航文案或重复 chrome 文本都要保留。
 
 <a id="rule-keep-data-availability-once"></a>
-### Availability section contract 必须保留、归类、排除正文度量并适配 hints
+### 保留数据与代码可用性声明，单独计算正文充分性
 
-- `Data Availability`、`Code Availability`、`Software Availability`、`Data, Materials, and Software Availability` 这类 availability 声明一旦被结构信号识别，就必须作为 retained non-body section 保留且最终只出现一次；纯 `Data Availability` 映射为 `data_availability`，纯 `Code Availability` / `Software Availability` 映射为 `code_availability`，混合标题保留完整内容并归入稳定 availability kind；`data_availability` 和 `code_availability` 不计入 fulltext body metrics；provider 传入的 dict、对象或 `SectionHint` dataclass hints 必须按同一 heading key 和 declared order 适配。
+来源结构明确指向可用性声明时，章节按原文保留一次。数据可用性归入 `data_availability`，代码或软件可用性归入 `code_availability`，混合声明保留完整标题和内容。这两类声明均不计入正文充分性。HTML 提取直接使用来源章节和正文段落证据，纯文本评估仍可按传入的标题和声明顺序匹配章节提示。
+
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html`](../tests/fixtures/golden_criteria/10.1073_pnas.2309123120/original.html)
   - 这个样本能证明 PNAS 的 `Data, Materials, and Software Availability` 需要单独保留且不能重复。
@@ -503,7 +495,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
   - [`../tests/fixtures/golden_criteria/_scenarios/availability_body_metrics/code_availability.md`](../tests/fixtures/golden_criteria/_scenarios/availability_body_metrics/code_availability.md)
   - [`../tests/fixtures/golden_criteria/_scenarios/section_hints_availability/article.md`](../tests/fixtures/golden_criteria/_scenarios/section_hints_availability/article.md)
   - [`../tests/fixtures/golden_criteria/_scenarios/section_hints_availability/section_hints.json`](../tests/fixtures/golden_criteria/_scenarios/section_hints_availability/section_hints.json)
-  - 两个 `_scenarios/` 目录分别锁住“只有 abstract + code availability 时仍应判为 abstract-only 且保留 availability”，以及 dict / object / dataclass hint 形态和 declared order；它们不是 DOI 级真实 replay。
+  - 两个 `_scenarios/` 目录是纯文本对照。其一核对仅有摘要和代码声明的文档按摘要级交付并保留声明，其二核对字典及对象形式的提示按明示顺序匹配标题。
 - 边界说明：
   - 这条规则不是要求所有 back matter 都必须保留；`Acknowledgements`、`Research Funding`、`Statement of Competing Interests`、`Electronic Supplementary Material` 这类结构标题会归入 back matter / supplementary 语义，不计入正文充分性。具体站点许可组件中的 `Permissions` 和 `Open Access` 可归入 auxiliary / chrome，见 [出版社站点 UI 噪声不能泄漏进最终 markdown](#rule-filter-publisher-ui-noise)。
   - 它只约束“已经被结构信号识别成 availability 的内容”；如果上游只剩普通标题文本且没有结构信号，仍可能先按一般正文节处理。
@@ -606,7 +598,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 
 Nature 新闻图注用 margin 样式将说明与 Credit 分开时，纯文本输出保留这个显式间隔，避免句号与 Credit 粘连；仅作用于图注对应的样式节点。
 
-Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Methods（或 Materials and methods / Methodology）section，须保留为正文小节，完整保留机构、许可编号、数字及相邻节顺序。该例外只作用于 provider 的 section hints；页尾 Ethics declarations、Competing interests 和全局伦理分类不变。真实两篇全文及同名页尾边界见 [`../tests/golden/test_science_springer_source_boundaries.py`](../tests/golden/test_science_springer_source_boundaries.py)。
+Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Methods（或 Materials and methods / Methodology）section，须保留为正文小节，完整保留机构、许可编号、数字及相邻节顺序。章节角色取自 Methods 祖先节点。页尾 Ethics declarations 和 Competing interests 仍归入文后信息。真实两篇全文及同名页尾边界见 [`../tests/golden/test_science_springer_source_boundaries.py`](../tests/golden/test_science_springer_source_boundaries.py)。
 
 提前发布通知页若只有摘要、无充分 HTML 正文，应进入既有 PDF 回退；通知本身不构成正文。真实 `s41419-026-09210-1` 回归验证 PDF 候选与目标身份传递，不将 PDF 转换质量纳入验收。
 
@@ -695,16 +687,11 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
   - `PowerPoint slide`、`Full size image` 这类控件文案的兜底过滤见 [出版社站点 UI 噪声不能泄漏进最终 markdown](#rule-filter-publisher-ui-noise)；本规则只负责 caption 来源选择。
 
 <a id="rule-springer-methods-summary"></a>
-### 早期 Nature 的 Methods Summary / Methods 结构必须归一且不重复
+### 早期 Nature 的 Methods Summary 与 Online Methods 分节保留
 
-- 早期 Nature 文章里如果同时存在 `Methods Summary` 和 `Online Methods` / 早期方法结构证据，最终结构必须归一成“`Methods Summary` 一次、`Methods` 一次”，不能重复堆出两个同义方法章节。
-- 代表性 HTML / XML：
-  - [`../tests/fixtures/golden_criteria/10.1038_nature12915/original.html`](../tests/fixtures/golden_criteria/10.1038_nature12915/original.html)
-  - 这个样本能证明早期 Nature 的 `Methods Summary` 与 `Online Methods` 需要按正文结构归一处理。
-- 边界说明：
-  - 这条规则不是要求所有论文都必须出现 `Methods Summary`。
-  - 结构信号优先于早期 Nature 单 DOI 样本；`10.1038_nature12915` 只是证明早期页面形态，规则依据是同篇 parsed sections、section hints 或 source selector 暴露的方法结构。
-  - 只有同篇 parsed sections 同时存在 `Methods Summary` 与 `Online Methods`，或 section hints / source selector 体现早期 Nature 方法结构时，才把 stripped `Methods Summary` body section 归一为 `Methods`。单独存在的真实 `Methods Summary` 正文节必须保留原 heading。
+[早期 Nature 原件](../tests/fixtures/golden_criteria/10.1038_nature12915/original.html)中，`h2#Sec2` 为 `Methods Summary`，`h2#Sec3` 为 `Online Methods`。两节分别保留来源标题、内容和顺序。后一节直接以小节展开时，仍应保留其父标题。单独出现的 `Methods Summary` 也保留原名。
+
+[章节往返测试](../tests/golden/test_models_render.py)核对源标题、模型序列化前后与最终 Markdown，确认两个标题各出现一次，`Online Methods` 下的浓度小节保留下标。
 
 <a id="rule-springer-inline-table"></a>
 ### 正文内联 table 占位必须被真实表格替换，替不出来也不能把占位符漏给用户
@@ -726,6 +713,7 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
 
 - HTML 正文外声明根据当前文章容器与 `#body` 的祖先、兄弟关系收集，保留页面顺序，父子节点只选取一次，并排除导航、推荐与阅读助手。双语摘要按外层摘要容器生成 `heading/text/language/order`，子标题保留在对应摘要文本中；最终文章仅组装一次，摘要段落不计为正文。参考文献 DOI 优先来自条目内 DOI 链接，文本回退使用去除工具链接且保留块边界的节点；表格仅按 DOM 类去除辅助提示，保留真实单元格文字。
 - XML 的 `data-availability`、`conflict-of-interest`、`acknowledgment` 从文章 head/body/tail 按来源顺序统一渲染，已遍历子树不重复输出。文章关键词组合并入 metadata；图资产注册表先于摘要渲染建立，图文摘要保持 `section=abstract` 并在摘要内消费，不进入正文图附录或正文图计数。
+- XML 的 `ce:sections` 在编号主文之后有时附带无编号声明。末节紧邻 `ce:conflict-of-interest`，且 CRediT 姓名对应署名角色或 Funding information 含资助标记时，该声明及相邻的 Author contributions 原位保留为 `back_matter`。若正文直接接书目，末尾带资助标记的 Funding 和同级利益冲突声明也按此保留。声明前带实际链接的 Data Accessibility Statement 或 Code availability 各按数据或代码可用性处理。同名编号章、研究中段和全文无编号的常规章节保留正文归属。贡献原段另存来源与明确作者的双向关系，仅有缩写不作个人归属。原件与对照见 [Elsevier XML 交付](../tests/golden/test_elsevier_markdown.py) 和 [署名关系](../tests/unit/test_xml_attribution.py)。
 - XML 参考文献 DOI 只在全文和身份验收后使用 Crossref 补全，模型转换保持无网络副作用。先匹配父论文 Crossref 书目（优先复用会话记录），再按题名查询书目信息充分的期刊条目。父书目的可靠 reference key 必须无书目冲突；书目匹配要求规范化完整题名、首作者、年份与可用卷页一致。仅用唯一匹配填空，保留 XML 引文文本、编号、顺序及已有 DOI，补全来源与依据进入 diagnostics/trace。正常零命中记为 `info`；服务错误或超时且零新增时记为 `unavailable`，全文验收降级。已取得的匹配保留，故障单独记入诊断。补全预算为 15 秒，受请求剩余期限约束，显式取消照常传播。所有结构规则不以具体 DOI、题名、段落或固定节点编号为条件。
 
 - 官方 PDF 的 HTTP 200 不能覆盖授权限制：响应头 `x-els-status` 明确声明 `limited to first page` 时，PDF route 返回 `no_access`，不把同篇首页预览报告为全文；其它 WARNING 或没有该声明的正常 PDF 仍走原有验收。真实输入与回放见 `tests/golden/test_acquired_publisher_inputs.py`。
@@ -802,19 +790,9 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
   - 本规则只处理“已经消费过”的图表；未锚定或 appendix 语境的图表仍按对应规则输出。
 
 <a id="rule-elsevier-complex-table-span-degradation"></a>
-### Elsevier 复杂 span 表必须区分成功规范化与异常降级
+### Elsevier 复杂表格保留多层表头和合法跨度
 
-- Elsevier CALS 的 `colspec` / `colname` / `namest` / `nameend` / `morerows` 必须进入共享 XML adapter 和网格规范化器。多层 `<thead>` 应按列合并成一个 Markdown header，合法跨度完成语义展开后归为 `normalized`，保留 `merged_span_expanded` 内部 reason，但不得产生 `table_layout_degraded` 或用户 conversion note；非法 span/列定义继续标记布局降级，冲突或不规则网格必须保留 cell 文本为可读列表，不能抛异常或误报语义内容丢失。
-- 代表性 HTML / XML：
-  - [`../tests/fixtures/golden_criteria/10.1016_j.jhydrol.2021.126210/original.xml`](../tests/fixtures/golden_criteria/10.1016_j.jhydrol.2021.126210/original.xml)
-  - [`../tests/fixtures/golden_criteria/10.1016_j.rse.2024.114346/original.xml`](../tests/fixtures/golden_criteria/10.1016_j.rse.2024.114346/original.xml)
-  - [`../tests/fixtures/golden_criteria/_scenarios/elsevier_complex_table_span/original.xml`](../tests/fixtures/golden_criteria/_scenarios/elsevier_complex_table_span/original.xml)
-  - real Elsevier XML 覆盖合法 span 不产生 conversion note 或 `table_layout_degraded`；scenario XML 锁住 span 表的语义展开细节。
-- 边界说明：
-  - scenario XML 锁住 span 展平细节，real XML 同时锁住多层表头、无表格 conversion note 和无误报质量标记。
-  - 这条规则不是要求复杂表在 Markdown 里必须零损失复原。
-  - 它约束的是“优先给用户可读的表格文本，并只对异常结构给出降级提示”，不是承诺所有单元格跨度都按源站视觉样式呈现。
-  - `table_layout_degraded` 表示源 span/列定义异常导致原布局无法可靠验证；视觉合并关系被成功展开不属于质量损失，只有行列语义内容真的丢失时，才应升级为 `table_semantic_loss` / `figure_table_loss`。
+[Journal of Hydrology 原件](../tests/fixtures/golden_criteria/10.1016_j.jhydrol.2021.126210/original.xml)和[Remote Sensing of Environment 原件](../tests/fixtures/golden_criteria/10.1016_j.rse.2024.114346/original.xml)中的 CALS 表按[分组规则](#rule-xml-table-groups)校验。合法的多层表头和合并单元格以语义 HTML 输出，不产生布局降级提示。[受控跨度样本](../tests/fixtures/golden_criteria/_scenarios/elsevier_complex_table_span/original.xml)用于核对覆盖位置与物理行组。列定义、跨度或行宽发生冲突时保留原始单元格，报告布局未决。仅在实际内容丢失时报告语义损失。
 
 <a id="rule-fulltext-reference-priority"></a>
 ### 全文 references 优先于 metadata/Crossref fallback
@@ -879,7 +857,7 @@ Elsevier HTML 的 `.display` 按图、表、附件、公式顺序分派，图注
 
 主标题按 `h1 .title-text`、`h1.title-text`、`h1` 顺序选择，不输出独立英文译题。真实 `div#p数字` 按段落处理，`<u>` 保留同句内容，图注内段落/来源块保持边界。Topics 链接保留原文字；确切的 `Unlabelled Image` 占位说明省略，图片保留。附件保留源文件类型、大小及地址，不重复下载指令。
 
-保留内容使用 `elsevier-` 前缀和源 ID 生成 HTML 锚；章节锚位于标题后的内容中，图表及公式锚随对象保留列表归属。书目导航只复用实际书目 key 与 `ref-id-` 别名，不能按文献位置猜配。内部可选 `ProviderRenderPolicy.finalize_markdown` 仅对 Elsevier 非 PDF 输出启用：最终组装和预算裁剪之后保留有唯一目标的链接，缺失目标退为原文字，清理重复/不完整的生成锚；代码、数学与外部链接不参与处理。两路引用与已有 DOI 补全共用格式函数，已知 DOI 缺少时仅补一次，作者年份注记仍在末尾；纯 XML 转换不增加网络访问。文章级 `footnote` / `article-footnote` 与 HTML 文章脚注在 References 前以 `Article notes` 输出源标签和完整内容；表注留在原表附近。
+保留内容使用 `elsevier-` 前缀和源 ID 生成 HTML 锚；章节锚位于标题后的内容中，图表及公式锚随对象保留列表归属。书目导航只复用实际书目 key 与 `ref-id-` 别名，不能按文献位置猜配。两条路线均在来源侧标明生成锚和指向该锚的 `document_link`。组装和预算裁剪后，`RenderMap.keep_local_targets` 只保留一次目标锚，缺少目标的生成链接退为原文字。代码、数学与原有外部链接不参与处理。两路引用与已有 DOI 补全共用格式函数，已知 DOI 缺少时仅补一次，作者年份注记仍在末尾；纯 XML 转换不增加网络访问。文章级 `footnote` / `article-footnote` 与 HTML 文章脚注在 References 前以 `Article notes` 输出源标签和完整内容；表注留在原表附近。
 
 ## Wiley
 
@@ -929,6 +907,9 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 <a id="rule-ams-html-body-assets-formulas"></a>
 ### AMS HTML 必须保留完整正文并把图表图片回填原位
 
+- 同一幅图有多个子图时，按缩略图和配对滑块的原图位置分别核对。共用的图注只交付一次，单个子图的下载按钮只绑定该子图。附录中的算法行保留原有缩进和行内标记。
+- 仅有 MathJax 渲染帧时，若同一公式容器、帧、相邻脚本及数学标识匹配，安全快照可在 `article-math.json` 保存该位置的 MathML。离线读回先核正文 DOI、路径和各标识。旧快照若只剩帧，缺少的表达式仍按实际损失报告。
+
 - AMS 文章页头的作者弹窗按卡片保留姓名与完整单位，排除同卡检索提示与站外检索控件。该信息位于摘要之前，不计入主文充分性。正文有序列表保留来源给出的步骤编号；主文内仅有 References 标题的研究列表仍留在所属章节。
 - AMS HTML 从 `#contentRoot` 或 `#articleBody` 抽取正文。页面存在 `.container-fulltext-display` 时，在该全文标签页内查找。提取时保留通讯作者注记、摘要、Significance Statement、后部 section、Acknowledgments、Data availability 和书目旁注；正文中的 figure 与 image-only `.tableWrap` 要在原始位置渲染图片块与 caption；MathJax 渲染层旁边的扁平 fallback 文本不能和结构化公式重复出现；display equation 编号只来自源站明确 label 或 AMS `E...` 公式 id，`UE...` 无编号公式不合成 `Equation n.`；AMS 专用 inline renderer 要在正文和 caption 中保留 MathML、上下标和斜体变量，并保守修复上下标后 prose 括注的空格。
 - AMS 默认用 selected-browser 请求 `journals.ametsoc.org/view/...xml`；浏览器 HTML 失败或正文质量门槛不通过时，沿用同一 runtime/profile 和页面 seed 尝试 AMS `downloadpdf` PDF fallback。
@@ -950,11 +931,16 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 
 ## Annual Reviews
 
+- 编号和标题分居同一小节标题的相邻子项时，保留一个分隔空格。文首作者区的直接脚注段按原有顺序分别检查文章许可和共同贡献声明。作者没有相应星号时保留声明，作者范围留空。图注中列明的使用许可只属于该图。
+- 摘要标签页中，包含说明及期刊文章链接的勘误卡保留原有标题、说明、地址与 DOI 关系，位于正文前。同一处的多媒体卡沿用补充材料归属。
+
 - 正文、通讯作者、图表、词汇表及补充文件说明由文章 DOM 和已装载的标签页决定。章节跳转、PowerPoint 和书目数据库搜索分别在本组件内移除，正文和书目题名中的同词短语保留。书目项中的普通链接保留显示文字和原始目标，DOI 优先读取条目属性或其 DOI 链接。主文不足时，公开的摘要、声明与书目可在既有回退之后交付。[来源与回放](evidence/provider-source-migration.md)
 
 - `.table-caption-container .table-label` 是表格标签，以普通加粗说明呈现，紧邻原图表说明和数据；不进入章节目录，也不沿用网页 H5 字号层级。文章后部已加载的 `#viewGlossaryPopup`、`#viewFootnotePopup` 分别将 Terms And Definitions、Footnotes 作为 H2，与文章主节同级，保留原内容和位置；不提升其他 modal 或真正的正文子标题。源对象、表格单元格／表注、术语／脚注及相邻正文位置见 [`对象回归`](../tests/golden/test_annualreviews_object_ownership.py)。此规则只适用 HTML，不适用 PDF fallback。
 
 ## MDPI
+
+- 新版延迟公式和折叠单位可能依赖安全快照要移除的页面脚本。只有本站规范地址与文章身份一致，且能将数据对应到本篇公式槽、预览帧或折叠机构行时，才在 `article-fields.json` 留存对应的公开字段。快照不保存整段脚本或页面状态。离线读回重新核对来源位置与结构。旧快照缺这些字段时按现有可见内容提取，无法恢复的公式和未决署名保留诊断。
 
 - 正文图片的相对路径若与同页图集中显式 `https://pub.mdpi-res.com` 链接的完整路径一致，保留正文 URL 并将该 CDN 链接（含原 query）作为 `download_url`。不凭文件名拼接 CDN 地址；没有同路径链接时沿用原候选。真实 `math11030657` Figure 1 的原 HTML、PNG 和最终文章回放约束该行为，见 `tests/golden/test_acquired_article_assets.py`。
 - 旧版 HTML 的科学附录可位于 `.html-back` 内：标题为 `Appendix` 的 `section[id^=app]` 需要连同正文复制，避免遗漏附录表格；父附录已纳入时不重复复制嵌套子节。这不包含 Supplementary Materials 下载区。真实 `math11030657` 的 Appendix A / Table A1–A4 约束该边界。
@@ -1040,6 +1026,9 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 <a id="rule-iop-body-challenge-cleanup"></a>
 ### IOP article HTML 必须拒绝 challenge 并清理站点 chrome
 
+- 全文入口前独立的图示授权更新保留为前置信息。版权面板的标准声明须和链接指向同版，原链接末尾的斜线可有可无。另有说明或版本不一致时仍保留原文。致谢后的数据、代码、利益冲突及署名分工按各自的标题与相邻折叠面板确认。姓名缩写不能单独建立作者关联。
+- 编号算法标题与紧随其后的单列表明确配对时，保留步骤起始编号及其两侧的不间断空格。算法标题内强调、上下标和引文保持原有嵌套。
+- 只跟进本篇的补充材料索引。索引中带文章前缀的文件入口需核对期刊路径、论文身份、控件标识和文件名。原有 `SM` 与 `supp` 数字编号的文件名可以不同。已发现但地址缺失或归属不明的入口仍报告未解决。换签只在同标识、同一公开地址下视作同一文件，每个点击位置均保留。
 - IOPScience selected-browser HTML 只能从 article body / `articleBody` 语义容器中抽取题名、摘要、正文 section、body table、formula image、figure caption 和 references；`Download PDF`、metrics、citation/export、导航、相关内容和 Radware/hCaptcha challenge 页面不能进入最终 Markdown。
 - 代表性 HTML：
   - [`../tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/original.html`](../tests/fixtures/golden_criteria/10.1088_1748-9326_ab7d02/original.html)
@@ -1131,7 +1120,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 - 代表性 HTML / XML：
   - [`../tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/original.xml`](../tests/fixtures/golden_criteria/10.5194_acp-24-1-2024/original.xml)
 - 边界说明：
-  - 这条规则不承诺所有复杂表格布局都能零损失复原；复杂表格降级语义仍归 [表格能展平就转 Markdown 表，展不平就退成可读列表](#rule-table-flatten-or-list)。
+  - 这条规则不承诺所有复杂表格布局都能零损失复原；复杂表格降级语义仍归 [按来源行组和单元格关系交付表格](#rule-table-flatten-or-list)。
   - PDF fallback 的正文 Markdown 走共享 PDF 转换，不适用本 XML 结构规则；PDF 图片只作为导出正文 asset 记录。
 
 ## Oxford Academic 层级、引用身份与后置内容
@@ -1147,7 +1136,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 - 原始 HTML 与身份／来源记录见 [`nwae442`](../tests/fixtures/golden_criteria/_scenarios/oxford_nwae442/source.json)。上述行为仅适用于 HTML，不处理 PDF 转换输出。
 - Silverchair 原文的同级 DOM `h2` / `h3` / `h4` 必须按各自层级渲染，防止组装时丢弃没有直属段落的父章节；同名标题按原文出现顺序处理。
 - 引用 Crossref 控件中的期刊 `(ISSN)` DOI 不能作为被引论文 DOI；保留原文可见作者、题名和出版信息。
-- Oxford 的 `h2.backacknowledgements-title` 及其辖下的 Funding 子标题按后置材料保留。独立 `h2.section-title` 声明保持正文身份。Oxford 和 Frontiers 的声明均保留在原文书目之前。Frontiers 依据 JATS 声明区与致谢标签标记为 `back_matter`，独立于主文充分性和参考文献。
+- Oxford 的 `h2.backacknowledgements-title` 及其辖下的 Funding 子标题按后置材料保留。独立 `h2.section-title` 声明保持正文身份。两种结构均按原始资助段落登记，见 [Oxford 三份 Funding 对照](../tests/golden/test_oxfordacademic_provider.py)。Oxford 和 Frontiers 的声明均保留在原文书目之前。Frontiers 依据 JATS 声明区与致谢标签标记为 `back_matter`，独立于主文充分性和参考文献。
 - 对应阶段：`provider-html-or-xml-extraction`、`section-classification`、`article-assembly`、`references-rendering`。Owner：`_oxfordacademic_html` 与 `frontiers`。原文证据为 `10.1093/bioinformatics/btaa161` 和 `10.3389/fmars.2023.1101972`；回归见 [`test_reviewed_publisher_content.py`](../tests/golden/test_reviewed_publisher_content.py)，逐项比较原文标题、正文文本片段和全部可见引用。
 
 ## 跨来源的内容保留与验收
@@ -1193,7 +1182,21 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 <a id="rule-arxiv-object-and-inline-svg"></a>
 ### arXiv LaTeXML 图形表示与合法重复位置
 
+- 多行署名出现在最后一人的单位栏时，只有原署名前缀及逗号续接的各行人名与同版官方作者顺序逐项吻合，才按续行作者处理。保留换行后独立列出的机构。作者星号与异页脚注明确对应时保留该关系，无定义时保留原标记。题名前报告号的可见值归前置区域。
+- 同一姓名节点中多行并列、只有部分作者带上标时，按行对照同版有序名单，保留未带标记的作者。贡献声明须与原文标记和指称范围同时相符。同号脚注按各自定义和指回区分，联合邮箱没有明确归属时保留未指名地址。
+- 摘要和关键词之后的独立署名块，须在各行姓名与同版名单逐一相符、标记和机构全部对应、联系人与原作者卡明确吻合时，才登记到前置信息。两处原文和单独的项目链接均保留。未指名的联系人不按地址猜配。
+- 书目与附录之间的无题说明只指向后续附录时，按独立文后段保留原文和链接。仅有一个无链接段落时，须同时看到前面的正文章节和书目的标题或条目，才归入文后。独立的说明不接回文章开头的图。
+- 书目之后独立出现且有原文引用的图保留其文后位置、图号和正文引用。不要从图的 ID 推造附录标题。行表头内纯换行的排版格保留格内文字和断行，独立数据网格仍按表格处理。
+- 带明确题注编号的程序清单保留题注、程序和各自的引用。只有同一清单控件携带的纯文本与可见程序逐行吻合，才采用源码缩进和引号，核对时允许 LaTeXML 排版的单引号和反引号。没有对应证据时沿用可见各行，不把内嵌数据地址当作文件链接。
+- 清单排版标记与可见着色范围逐字对应时，程序文本保留空格和换行，代码块的可选 `colors` 数组记录每一段的来源、六位前景色和本块文本内从零开始的字符范围，含起点、不含终点。交付时内容先转义，再按原位生成 `pre`、`code` 和 `span`。章节及对象索引用最终文件的 UTF-8 字节位置。其他代码块以及无此字段的历史记录仍按原围栏处理。阅读器可能保留文字而过滤颜色。
+
+- 原文用前景色区分对照项时，同一处的粗体、斜体与空格一并保留。表注明示各行的高亮项且表格位置与标记相符时，在对应数值上用 `ColoredText(style="mark")` 保存六位底色，输出为 `mark` 的 `background-color`。整行或固定列的排版底色不产生这类标记。颜色只属于所在行内片段，旧片段的前景色及无颜色的样式保持原义。过滤行内样式的阅读器可能只显示文字和强调。
+
+- 表题图例与单元格中的多种颜色相互对应时，保留这些文字的六位色值及原有下划线。正文同节明确以单、双下划线区分类别时，按原标记保留对应范围。标签只作用于本段内相关子项，不能把页面样式带到邻格、邻段或其他节中。
+
 - arXiv HTML 的正文 `object[data]` SVG 和 figure 内 `svg.ltx_picture` 是图形内容，须接入现有图片/资产管线，保留 DOM/子图身份、源顺序与图注；不把 frontmatter 图标和普通行内数学 glyph 作为正文图。
+- 标题开头的无题占位图只有在没有独立引用、题名余文与同版目录完整吻合且符合原图标结构时，才按题名装饰处理。没有目录输入时，须由文章外的版本水印、官方 HTML 地址和当前版本共同确认身份，再按 `head > title` 核对完整题名。该证据仅用于判定标题图标，不能补足署名或覆盖冲突的目录。
+- 单个逻辑块中仅有一幅独立 SVG 和紧随其后的空图框题注时，需核对原图号与正文回指，且图片本身没有其他指回，才归入同一对象。图、题注与各引用按原位置单独记录。
 - 原文扩展图以无图片的 `p.ltx_figure_panel` 承载 `Extended Data Figure N` 图注时，将该已有图注接入同一 figure 的 caption 路线，保留其中公式，不生成新图注。
 - `object` URL 和普通图片相对 URL 先按原响应来源解析，再提取语义表格；表格 cell 中图片仍须输出。内联 SVG 保留原路径、文本与命名空间，可由已有 ArtifactStore/AssetBudget 落盘；远程链接不能当成本地下载证据。
 - 相同 URL 在不同原文 figure 中可合法重复。DDPM 原文 `A4.F13/A4.F14` 及正文引用均存在，Figure 1/6/13/14 各原位保留一次；禁止因共享 URL 删除独立源对象。
@@ -1209,7 +1212,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - Science 在浏览器中展开可见参考文献控件；仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
 - Science 已加载的 `.biblioentry` 书目保留引用正文及其相邻外部 DOI 链接。IOP `citation_reference` 的会议名称和学位授予机构与其余书目字段一并保留。
 - IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。已匹配的 PDF 响应若在读取字节时丢失，Chromium 可在同一浏览器上下文以原始 Referer 重取该 GET。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
-- arXiv HTML 作者列表短于官方摘要页列表时保留摘要页 的完整有序列表；长度相同仍优先 HTML，不拼接不同拼写以免重复作者。
+- arXiv 已有 HTML 署名记录时，按原作者顺序和显式归属合并同版元数据。除原文可核实的续行外，目录名单另存为 `field_conflicts` 中的备选值。只有姓名列表时整份采用较长者，同长优先 HTML，不拼接不同拼写。
 - Royal Society、T&F、ACS 等 browser-workflow HTML 题名的源换行作为空白归一为单行 H1；ACS HTML 小节标题同样不因源换行拆成普通段落。此行为只作用于 HTML 路线，不改写 PDF 转换器输出。
 
 <a id="rule-source-inline-and-supplementary-fidelity"></a>

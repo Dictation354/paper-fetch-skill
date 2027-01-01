@@ -8,12 +8,8 @@ from typing import get_args
 from paper_fetch import publisher_identity, utils
 from paper_fetch.extraction.html.provider_rules import (
     COMMON_ACCESS_BLOCK_TOKENS,
-    IEEE_ACCESS_BLOCK_TEXT_TOKENS,
-    IEEE_AVAILABILITY_DROP_KEYWORDS,
-    IEEE_EXTRACTION_CLEANUP_SELECTORS,
-    SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
-    SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,
     availability_rules_for_provider,
+    provider_html_rules,
 )
 from paper_fetch.models.schema import SourceKind
 from paper_fetch.provider_catalog import (
@@ -40,6 +36,7 @@ from paper_fetch.provider_catalog import (
     provider_pdf_path_templates,
     provider_pdf_source_path_templates,
     provider_persists_provider_html,
+    provider_routes,
     provider_supports_metadata_api_probe,
     sources_by_provider,
 )
@@ -49,6 +46,11 @@ from paper_fetch.provider_contracts import (
     ProviderSpec,
 )
 from paper_fetch.providers import _springer_pdf, html_springer_nature
+from paper_fetch.providers._ieee_html_rules import (
+    IEEE_ACCESS_BLOCK_TEXT_TOKENS,
+    IEEE_AVAILABILITY_DROP_KEYWORDS,
+    IEEE_EXTRACTION_CLEANUP_SELECTORS,
+)
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.registry import build_clients
 from paper_fetch.resolve.query import ResolvedQuery
@@ -89,7 +91,13 @@ class ProviderCatalogTests(unittest.TestCase):
             self.assertEqual(
                 default_asset_profile_for_provider(spec.name), spec.asset_default
             )
-            self.assertTrue(callable(provider_bundle(spec.name).client_factory))
+            bundle = provider_bundle(spec.name)
+            self.assertTrue(callable(bundle.client_factory))
+            route_kinds = {route.kind for route in provider_routes(spec.name)}
+            if "html" in route_kinds:
+                self.assertTrue(callable(bundle.attachment_role), spec.name)
+            if "xml" in route_kinds:
+                self.assertTrue(callable(bundle.xml_attachments), spec.name)
             self.assertEqual(
                 provider_supports_metadata_api_probe(spec.name),
                 spec.probe_capability in {"metadata_api", "browser_metadata"},
@@ -200,8 +208,8 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertIn("references-modal", IEEE_AVAILABILITY_DROP_KEYWORDS)
 
         self.assertEqual(
-            SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
-            tuple(f".{token}" for token in SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS),
+            provider_html_rules("springer").formula.container_tokens,
+            ("c-article-equation", "c-article-equation__content"),
         )
 
     def test_official_and_provider_managed_sets_are_catalog_derived(self) -> None:

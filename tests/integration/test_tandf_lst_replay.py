@@ -32,6 +32,7 @@ from paper_fetch.workflow.types import FetchStrategy
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.acquired_publisher_inputs import _record, _response
 from tests.support.tandf_lst_render import DOI, URL, source_html
+from tests.support.verification.comparisons import comparison as comparison
 
 
 def representative_html():
@@ -81,10 +82,7 @@ def replay(monkeypatch):
 
         def fetch_raw_fulltext(self, doi, metadata, *, context=None):
             assert doi == DOI
-            markdown, extraction = self.extract_markdown(
-                self.html, URL, metadata=metadata
-            )
-            return RawFulltextPayload(
+            raw = RawFulltextPayload(
                 provider="tandf",
                 content=ProviderContent(
                     route_kind="html",
@@ -92,16 +90,10 @@ def replay(monkeypatch):
                     source_url=URL,
                     content_type="text/html",
                     body=self.html.encode(),
-                    markdown_text=markdown,
-                    diagnostics={
-                        "extraction": extraction,
-                        "availability_diagnostics": extraction[
-                            "availability_diagnostics"
-                        ],
-                    },
                 ),
                 trace=[trace_event("fulltext", "tandf_html", "ok")],
             )
+            return self.ensure_html_markdown(raw, metadata, context=context)
 
         def download_related_assets(
             self,
@@ -118,11 +110,9 @@ def replay(monkeypatch):
             plan = plan_browser_asset_download(
                 article_id=doi,
                 output_dir=output_dir,
-                html_text=self.html,
-                source_url=URL,
                 client=self,
-                context=context,
                 asset_profile="body",
+                assets=raw_payload.content.source_inputs.sources.registry.asset_rows(),
             )
             captured = {}
             for index in range(1, 2):
@@ -247,7 +237,12 @@ def test_python_cli_core_saved_semantics(replay, tmp_path, capsys):
     )
     receipt = json.loads(capsys.readouterr().out)
     texts = [envelope.markdown, out.read_text(), Path(receipt["body_path"]).read_text()]
+    source = BeautifulSoup(replay.html, "lxml")
+    declared = source.select_one('meta[name="dc.Title"]')["content"]
+    assert source.h1 is None and source.title.get_text(strip=True) != declared
+    assert envelope.article.metadata.title == declared
     for text in texts:
+        assert f"# {declared}" in text.splitlines()
         images = re.findall(r"!\[Figure \d+\]\(([^)]+)\)", text)
         assert len(images) == 1
         assert all(not url.startswith("https:") for url in images)
@@ -289,3 +284,67 @@ def test_real_formula_loss_cannot_report_complete(replay, tmp_path, fallback):
     )
     if not fallback:
         assert envelope.markdown.count("[Formula unavailable]") == 1
+
+
+@pytest.mark.parametrize("fault", [None, "data_table", "drop_layout", "drop_row"])
+def test_f08_list_table_keeps_labeled_payload_in_source_order(
+    comparison, replay, tmp_path, capsys, monkeypatch, fault
+):
+    """A controlled list in a captured T&F article must remain an ordered list of rows."""
+    from paper_fetch.providers import _tandf_html
+    from tests.support.jats_delivery import history, lookup
+
+    doc = BeautifulSoup(replay.html, "lxml")
+    scope = doc.select_one(".hlFld-Fulltext")
+    for unrelated in scope.select(".figureView, .NLM_disp-formula"):
+        unrelated.decompose()
+    raw_list = """<table class="listgroup"><tbody>
+    <tr><td>(1)</td><td><p>Calibrate the <em>thermal</em> sensor.</p></td></tr>
+    <tr><td>(2)</td><td><p>Cross-check the reference station.</p></td></tr>
+    </tbody></table>"""
+    scope.select(".NLM_sec")[-1].append(BeautifulSoup(raw_list, "html.parser"))
+    replay.html = str(doc)
+    normalize = _tandf_html.tandf_before_block_normalization
+
+    def damage(root, source_url):
+        # Alter only the parser's working copy. The ledger still sees both rows.
+        layout = root.select_one("table.listgroup")
+        if fault == "data_table":
+            del layout["class"]
+        elif fault == "drop_layout":
+            layout.decompose()
+        else:
+            layout.select("tr")[1].decompose()
+        normalize(root, source_url)
+
+    if fault:
+        monkeypatch.setattr(_tandf_html, "tandf_before_block_normalization", damage)
+    assert (
+        cli.main(
+            ["fetch", DOI, "--asset-profile", "none", "--output-dir", str(tmp_path)]
+        )
+        == 0
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    assert (
+        receipt["target_satisfied"] and raw_list.splitlines()[1].strip() in replay.html
+    )
+    report = history(receipt)["acceptance"]
+    archived = lookup(receipt, capsys, doi=DOI)
+    assert archived["acceptance"]["fidelity"] == receipt["acceptance"]["fidelity"]
+    folder = Path(receipt["manifest_path"]).parent
+    objects = json.loads((folder / "objects.json").read_text())["objects"]
+    assert sum(obj["kind"] == "table" for obj in objects) == int(fault == "data_table")
+    body = Path(receipt["body_path"]).read_text()
+    first = "(1) Calibrate the *thermal* sensor."
+    second = "(2) Cross-check the reference station."
+    if not fault:
+        assert report["overall"] == "complete"
+        assert body.count(first) == body.count(second) == 1
+        assert body.index(first) < body.index(second)
+        return
+    assert "block_boundary_lost" in comparison.codes("G4")
+    if fault == "data_table":
+        assert "object_binding_unresolved" in comparison.codes("G3")
+    else:
+        assert body.count(first) == int(fault == "drop_row") and second not in body

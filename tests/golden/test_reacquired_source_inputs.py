@@ -181,6 +181,11 @@ def test_science_pnas_captured_full_article_preserves_bibliography(
             for anchor in node.select("a[href]")
             if urlsplit(anchor["href"]).hostname in {"doi.org", "dx.doi.org"}
         ]
+        if sample["publisher"] == "pnas" and not doi_links:
+            from tests.support.canonical_content import pnas_lookup_field
+
+            if field := pnas_lookup_field(node.select_one(".citation-content")):
+                doi_links.append(unquote(field).lower())
         assert reference.doi == (doi_links[0] if doi_links else None), label
         expected = _words(text)
         cursor = rendered_references.index(expected, cursor) + len(expected)

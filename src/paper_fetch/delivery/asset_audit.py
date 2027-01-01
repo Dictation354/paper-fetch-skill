@@ -10,21 +10,25 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .._scoped_fs import _scoped_file, read_scoped_file
 from ..manifest import ManifestRecord
+from ..models.objects import missing_table_body
 from ..provider_catalog import accepts_attached_supplementary, provider_for_source
 from ..publisher_identity import normalize_doi
 from ..quality.assets import is_full_size, preview_asset_is_accepted
+from ..quality.media import verified_media
 from ..targeted_assets import AssetContext, context_from_index
 from ..workflow.batch_routing import expected_doi_from_query
-from ._scoped_fs import _scoped_file, read_scoped_file
 from .archive_reader import (
+    asset_checks,
     bound_record,
     read_artifact,
     reading_owner,
+    rejected_bindings,
     verified_json,
 )
-from .lookup import _asset_checks, _manifest_files
-from .receipts import reading_body_artifact, run_receipt_directory
+from .lookup import _manifest_files
+from .receipts import public_diagnostics, reading_body_artifact, run_receipt_directory
 from .supplementary_reuse import SupplementaryArchive, supplementary_items
 
 
@@ -71,15 +75,18 @@ def verified_image_context(record, path, root):
         from .archive_reader import asset_file_evidence
 
         state.archive_root = root
+        inventory = json.loads(opened[1])
+        rejected = rejected_bindings(root, record, inventory)
         state.archive_files = {
             str(root / name): (size, digest)
-            for name, (size, digest) in asset_file_evidence(
-                record, json.loads(opened[1])
-            ).items()
+            for name, (size, digest) in asset_file_evidence(record, inventory).items()
             if digest
         }
         for item in state.assets:
-            if item.get("scope") == "external":
+            if item["object_id"] in rejected:
+                item["binding_status"] = "rejected"
+                item.pop("path", None)
+            elif item.get("scope") == "external":
                 item.pop("path", None)
             elif item.get("path"):
                 item["path"] = str(root / item["path"])
@@ -120,9 +127,7 @@ def _file_status(root, item):
     path = _scoped_file(root, item["path"])
     if path is None:
         return "missing"
-    if not read_scoped_file(
-        root, item["path"], expected_size=size, expected_sha256=digest, verify_only=True
-    ):
+    if not verified_media(root, {**item, "downloaded_bytes": size}):
         return "corrupt"
     return "verified"
 
@@ -149,7 +154,8 @@ def _image_evidence(root, state):
         )
         details = (
             data.get("provider") == state.provider
-            and data.get("source_url") == state.source_url
+            and data.get("source_url")
+            in (state.source_url, public_diagnostics(state.source_url))
             and data.get("temporary") is False
         )
         if (
@@ -178,7 +184,11 @@ def _inventory(root, record):
         try:
             data = verified_json(root, record, artifact)
             inv = data["supplementary"]
-            items = list(supplementary_items(data))
+            items = list(
+                supplementary_items(
+                    data, rejected=rejected_bindings(root, record, data)
+                )
+            )
             if (
                 inv.get("identity_verified") is not True
                 or inv.get("operation") != facet.operation
@@ -363,7 +373,7 @@ def audit_assets(
     pending = []
     if state:
         if checks is None:
-            checks = _asset_checks(root, record)
+            checks = asset_checks(root, record)
         verified = {c["path"]: c["status"] for c in checks if c.get("path")}
         extra = defaultdict(list)
         for directory in roots:
@@ -372,6 +382,7 @@ def audit_assets(
         for image in state.assets:
             if (
                 image.get("no_binary_required")
+                or missing_table_body(image)
                 or image.get("section") == "supplementary"
             ):
                 continue
@@ -388,13 +399,13 @@ def audit_assets(
                 row.update(
                     path=image["path"], status=verified.get(image["path"], "unverified")
                 )
-            if (
-                requested
-                and image.get("path")
-                and (
-                    image.get("binding_status") != "verified"
+            if requested and (
+                image.get("binding_status") == "rejected"
+                or image.get("suspected_reasons")
+                or (
+                    image.get("path")
+                    and image.get("binding_status") != "verified"
                     and image["kind"] != "pdf_extracted_image"
-                    or image.get("suspected_reasons")
                 )
             ):
                 row.update(status="unverified", reason="object_binding_unverified")

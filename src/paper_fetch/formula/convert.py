@@ -891,17 +891,28 @@ def convert_with_mml2tex(
     )
 
 
-def convert_mathml_string(
-    raw_mathml: str,
+def convert_mathml_element_to_latex(
+    element: ET.Element | str | None,
     *,
     display_mode: bool,
     env: Mapping[str, str] | None = None,
     backend: str | None = None,
 ) -> FormulaConversionResult:
+    raw_mathml = stringify_mathml(element)
     runtime_env = dict(formula_env(env))
     selection = configured_backend(runtime_env, backend)
     backends = backend_order(selection)
     selected_backend = selection or DEFAULT_BACKEND
+    if not raw_mathml:
+        return FormulaConversionResult(
+            backend=selected_backend,
+            status="failed",
+            latex="",
+            raw_mathml="",
+            error="No MathML payload was provided",
+            duration_ms=0,
+            display_mode=display_mode,
+        )
     cache_key = _formula_cache_key(
         backend=selected_backend,
         backends=backends,
@@ -915,8 +926,9 @@ def convert_mathml_string(
     return _store_result(
         cache_key,
         runtime_env,
-        _convert_mathml_string_uncached(
+        _convert_mathml_uncached(
             raw_mathml,
+            element=element if isinstance(element, ET.Element) else None,
             display_mode=display_mode,
             env=runtime_env,
             selected_backend=selected_backend,
@@ -925,16 +937,17 @@ def convert_mathml_string(
     )
 
 
-def _convert_mathml_string_uncached(
+def _convert_mathml_uncached(
     raw_mathml: str,
     *,
+    element: ET.Element | None,
     display_mode: bool,
     env: Mapping[str, str],
     selected_backend: str,
     backends: tuple[str, ...],
 ) -> FormulaConversionResult:
     try:
-        prepared, spaces = prepare_mathml_semantics(raw_mathml)
+        prepared, spaces = prepare_mathml_semantics(raw_mathml, element=element)
     except XmlParseFailure as exc:
         return FormulaConversionResult(
             backend=selected_backend,
@@ -980,28 +993,3 @@ def _convert_mathml_string_uncached(
             )
         result = replace(result, latex=restored)
     return result
-
-
-def convert_mathml_element_to_latex(
-    element: ET.Element | str | None,
-    *,
-    display_mode: bool,
-    env: Mapping[str, str] | None = None,
-    backend: str | None = None,
-) -> FormulaConversionResult:
-    raw_mathml = stringify_mathml(element)
-    if not raw_mathml:
-        selection = configured_backend(formula_env(env), backend)
-        backend_order(selection)
-        return FormulaConversionResult(
-            backend=selection or DEFAULT_BACKEND,
-            status="failed",
-            latex="",
-            raw_mathml="",
-            error="No MathML payload was provided",
-            duration_ms=0,
-            display_mode=display_mode,
-        )
-    return convert_mathml_string(
-        raw_mathml, display_mode=display_mode, env=env, backend=backend
-    )

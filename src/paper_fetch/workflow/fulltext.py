@@ -125,6 +125,8 @@ def _apply_article_acquisition(
         or safe_text(getattr(content, "route_kind", "")) != PDF_FALLBACK
     ):
         article.acquisition = acquisition
+        if acquisition:
+            article.route_kind = acquisition.representation
 
 
 @dataclass
@@ -205,14 +207,21 @@ def _try_official_provider(
             and provider_result.content is not None
         ):
             from ..source_snapshot import SourceSnapshotBundle
+            from .acceptance.source_coverage import bind_snapshot
 
-            article.__dict__["_source_snapshot"] = SourceSnapshotBundle.capture(
+            snapshot = SourceSnapshotBundle.capture(
                 provider_name,
                 doi,
                 snapshot_metadata,
                 provider_result.content,
                 viewer_pages=context.viewer_pages,
             ).with_recovered_images(provider_result.artifacts.assets)
+            bind_snapshot(
+                provider_result.content,
+                snapshot,
+                target=article,
+                evidence=article.source_evidence,
+            )
     except (ProviderFailure, RequestFailure) as error:
         article = _handle_provider_failure(
             error,
@@ -276,8 +285,23 @@ def _validate_provider_result(
             ),
         )
     if provider_result.content is not None:
+        diagnostics = dict(provider_result.content.diagnostics)
+        if isinstance(extraction := diagnostics.get("extraction"), Mapping):
+            # These are already bound to the article. Keep the diagnostic facts only.
+            diagnostics["extraction"] = {
+                k: v
+                for k, v in extraction.items()
+                if k
+                not in {
+                    "abstract_sections",
+                    "body_sections",
+                    "references",
+                    "assets",
+                    "markdown_text",
+                }
+            }
         observed_article.diagnostics = {
-            **provider_result.content.diagnostics,
+            **diagnostics,
             **{
                 key: value
                 for key, value in observed_article.diagnostics.items()
@@ -287,6 +311,7 @@ def _validate_provider_result(
                     "image_discovery_complete",
                     "image_source_url",
                     "image_provider",
+                    "attached_supplementary",
                 }
             },
         }
@@ -347,6 +372,10 @@ def _save_provider_result(
             and not provider_result.artifacts.text_only
         ),
     )
+    if provider_result.content and article.route_kind in {"html", "xml"}:
+        from .acceptance.source_audit import verify_article_sources
+
+        verify_article_sources(provider_result.content, article)
     extend_trace(events, article.trace)
 
 

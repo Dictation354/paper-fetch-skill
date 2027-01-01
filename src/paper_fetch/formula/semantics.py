@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from copy import deepcopy
 from decimal import Decimal
 
-from ..xml_security import parse_mathml_fragment
+from ..xml_security import MATHML_FRAGMENT_LIMITS, parse_mathml_fragment
 
 _DIMENSION = re.compile(r"([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(em|ex|pt|pc|in|cm|mm|px)?$")
 _NAMED_SPACES = {
@@ -111,6 +112,18 @@ def mathml_token_latex(
     return expression
 
 
+def escape_latex_text(text: str) -> str:
+    """Quote literal source text inside a TeX text command."""
+    escapes = {
+        "\\": r"\textbackslash{}",
+        "~": r"\textasciitilde{}",
+        "^": r"\textasciicircum{}",
+    }
+    return "".join(
+        escapes.get(char, "\\" + char if char in "{}%_#&$" else char) for char in text
+    )
+
+
 def _styled_mathml_text_latex(text: str, variant: str | None) -> str | None:
     commands = {
         "italic": "textit",
@@ -121,36 +134,38 @@ def _styled_mathml_text_latex(text: str, variant: str | None) -> str | None:
     command = commands.get(variant or "")
     if command is None and variant != "bold-italic":
         return None
-    escapes = {
-        "\\": r"\textbackslash{}",
-        "~": r"\textasciitilde{}",
-        "^": r"\textasciicircum{}",
-    }
-    literal = "".join(
-        escapes.get(char, "\\" + char if char in "{}%_#&$" else char) for char in text
-    )
+    literal = escape_latex_text(text)
     if variant == "bold-italic":
         return r"\textbf{\textit{" + literal + "}}"
     assert command is not None
     return "\\" + command + "{" + literal + "}"
 
 
-def prepare_mathml_semantics(raw: str) -> tuple[str, dict[str, str]]:
-    if not any(
-        name in raw
-        for name in ("merror", "mspace", "mtext", "mi", "mo", "mn", "mfenced")
-    ):
-        return raw, {}
-    root = parse_mathml_fragment(raw)
+def prepare_mathml_semantics(
+    raw: str, *, element: ET.Element | None = None
+) -> tuple[str, dict[str, str]]:
+    if element is None:
+        root = parse_mathml_fragment(raw)
+    else:
+        # Parsed with entity defenses at acquisition. A subtree of a full XML
+        # document still needs the tighter MathML byte, depth and node limits.
+        MATHML_FRAGMENT_LIMITS.check_size(len(raw.encode()), "MathML fragment")
+        root = deepcopy(element)
+        root.tail = None
     replacements: dict[str, str] = {}
     changed = False
     inherited_variants: dict[int, str | None] = {}
+    nodes = 0
 
-    def variants(node, inherited=None):
+    def variants(node, inherited=None, depth=1):
+        nonlocal nodes
+        if element is not None:
+            nodes += 1
+            MATHML_FRAGMENT_LIMITS.check_shape(depth, nodes, "MathML fragment")
         inherited = node.get("mathvariant", inherited)
         inherited_variants[id(node)] = inherited
         for child in node:
-            variants(child, inherited)
+            variants(child, inherited, depth + 1)
 
     variants(root)
 
@@ -164,6 +179,24 @@ def prepare_mathml_semantics(raw: str) -> tuple[str, dict[str, str]]:
         replacements[token] = latex
 
     parents = {child: parent for parent in root.iter() for child in parent}
+
+    def is_whole_superscript(node):
+        # A grouping row may wrap the degree token, but an exponent such as
+        # 30° still needs its own degree sign.
+        parent = parents.get(node)
+        if (
+            parent is not None
+            and parent.tag.rsplit("}", 1)[-1] == "mrow"
+            and len(parent) == 1
+        ):
+            node, parent = parent, parents.get(parent)
+        if parent is None:
+            return False
+        kind = parent.tag.rsplit("}", 1)[-1]
+        return (kind == "msup" and len(parent) == 2 and parent[1] is node) or (
+            kind == "msubsup" and len(parent) == 3 and parent[2] is node
+        )
+
     for node in list(root.iter()):
         local = node.tag.rsplit("}", 1)[-1]
         namespace = node.tag[: -len(local)]
@@ -184,12 +217,7 @@ def prepare_mathml_semantics(raw: str) -> tuple[str, dict[str, str]]:
             latex = None
             if local == "mo" and (node.text or "") and not text:
                 latex = r"\ {}"
-            elif (
-                local == "mo"
-                and text == "°"
-                and (parent := parents.get(node)) is not None
-                and parent.tag.rsplit("}", 1)[-1] in {"msup", "msubsup"}
-            ):
+            elif local == "mo" and text == "°" and is_whole_superscript(node):
                 latex = r"\circ"
             elif local == "mo" and text == "~":
                 latex = r"\sim "

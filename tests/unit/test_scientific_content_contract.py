@@ -3,6 +3,7 @@
 import pytest
 from bs4 import BeautifulSoup
 
+from paper_fetch.models.render import render_provider_preview
 from tests.support.canonical_content import comparable_cell, formula_route
 from tests.support.scientific_content import assert_mathml_formulas, scientific_text_key
 
@@ -71,20 +72,53 @@ def test_math_oracle_ignores_spacing_dimensions_but_rejects_changed_numbers():
 
 
 def test_copernicus_table_oracle_resolves_source_bibliography_and_detects_loss():
-    from tests.support.object_content import assert_source_tables
+    from defusedxml.ElementTree import fromstring
 
-    soup = BeautifulSoup(
-        '<article><body><table><tr><td>Data</td><td><xref ref-type="bibr" rid="r1"/></td></tr></table></body>'
-        '<back><ref id="r1"><label>Smith(2020)Smith and Jones</label></ref></back></article>',
-        "xml",
+    from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import xml_targets
+    from tests.support.verification.table_fidelity import (
+        check_rendered_table,
+        check_table_part,
+        observe_table,
     )
-    # Fixed source expectation: the empty xref targets the original r1 label.
-    soup.table.find_all("td")[1].__dict__["_source_text"] = "Smith(2020)"
-    good = "| Data | [Smith (2020)](https://example.org/article#r1) |"
-    assert assert_source_tables([soup.table], good, provider="copernicus") == 1
-    for bad in ("| Data |  |", good.replace("2020", "2021")):
-        with pytest.raises(AssertionError):
-            assert_source_tables([soup.table], bad, provider="copernicus")
+
+    xml = (
+        b'<article><body><table-wrap><table><tr><td>Data</td><td><xref ref-type="bibr" rid="r1"/></td>'
+        b'</tr></table></table-wrap></body><back><ref-list><ref id="r1">'
+        b"<label>Smith(2020)Smith and Jones</label></ref></ref-list></back></article>"
+    )
+    url = "https://acp.copernicus.org/articles/1/2/"
+    result = parse_copernicus_xml(xml, source_url=url)
+    root = fromstring(xml)
+    wrap = root.find("./body/table-wrap")
+    (expected,) = observe_table(
+        wrap,
+        source="/article[1]/body[1]/table-wrap[1]",
+        source_url=url,
+        provider="copernicus",
+    )
+    registry = result.sources.registry
+    (part,) = (p for obj in registry.objects.values() for p in obj.parts)
+    checks = Checks()
+    check_table_part(
+        checks,
+        expected,
+        part,
+        targets=xml_targets({str(i): el for i, el in enumerate(root.iter())}),
+    )
+    good = render_provider_preview(result.body_sections)
+    assert f'<a href="{url}#r1">Smith (2020)</a>' in good
+    check_rendered_table(checks, part, good, target="body.md", registry=registry)
+    assert not checks.issues
+    for bad in (
+        good.replace("Smith (2020)", ""),
+        good.replace("2020", "2021"),
+        good.replace("#r1", "#r2"),
+    ):
+        checks = Checks()
+        check_rendered_table(checks, part, bad, target="body.md", registry=registry)
+        assert checks.issues
 
 
 def test_plos_formula_oracle_requires_exact_source_identity_and_official_route():
@@ -101,59 +135,80 @@ def test_plos_formula_oracle_requires_exact_source_identity_and_official_route()
         assert not image_matches_source(wrong, None, source, "plos")
 
 
+def _read_tables(source, *, xml=False):
+    from paper_fetch.extraction.source_ledger import DocumentSources, Resource
+    from tests.support.elsevier_routes import build_elsevier_article
+    from tests.support.object_content import table_reading
+    from tests.support.oxford_html import build_oxford_html_article
+
+    raw = source.encode()
+    url = "https://academic.oup.com/bioinformatics/article/1/2/3/4"
+    if xml:
+        url = "https://api.elsevier.com/content/article/doi/10.1016/test"
+        article = build_elsevier_article(raw)
+    else:
+        article = build_oxford_html_article(
+            source, url, "10.1093/bioinformatics/btaa161"
+        )
+    inputs = DocumentSources()
+    inputs.add(Resource("primary", "xml" if xml else "html", raw, url))
+    return inputs, table_reading(article)
+
+
 def test_table_objects_cannot_reuse_or_exchange_rows():
+    from tests.support.object_content import assert_source_tables, rendered_tables
+
+    inputs, reading = _read_tables(
+        "<article><table><tr><th>A</th><th>B</th></tr><tr><td>x</td><td>1.5</td></tr></table>"
+        "<table><tr><th>A</th><th>B</th></tr><tr><td>y</td><td>-0.5</td></tr></table></article>"
+    )
+    assert_source_tables(inputs, reading)
+    text = reading.envelope.markdown
+    a, b = rendered_tables(text)
+    first = text[a.start : a.end]
+    second = text[b.start : b.end]
+    assert "1.5" in first and "-0.5" in second
+    for one, two in [(second, first), (first, ""), (first, first)]:
+        bad = text[: a.start] + one + text[a.end : b.start] + two + text[b.end :]
+        with pytest.raises(AssertionError):
+            assert_source_tables(inputs, reading, markdown=bad)
+
+
+def test_elsevier_float_callout_requires_both_physical_rows():
     from tests.support.object_content import assert_source_tables
 
-    tables = BeautifulSoup(
-        "<body><table><tr><th>A</th><th>B</th></tr><tr><td>x</td><td>1.5</td></tr></table><table><tr><th>A</th><th>B</th></tr><tr><td>y</td><td>-0.5</td></tr></table></body>",
-        "lxml",
-    ).find_all("table")
-    first = "| A | B |\n| --- | --- |\n| x | 1.5 |"
-    second = "| A | B |\n| --- | --- |\n| y | -0.5 |"
-    assert assert_source_tables(tables, first + "\n\n" + second) == 4
-    for damaged in [second + "\n\n" + first, first, first + "\n\n" + first]:
-        with pytest.raises(AssertionError):
-            assert_source_tables(tables, damaged)
-    with pytest.raises(AssertionError):
-        assert_source_tables([tables[0], tables[0]], first)
-
-    # A float callout without a paragraph anchor still checks every table row.
-    soup = BeautifulSoup(
-        '<article><cross-ref refid="t1">Table 1</cross-ref><floats>'
-        '<table id="t1"><tr><td>x</td><td>1.5</td></tr>'
-        "<tr><td>y</td><td>-0.5</td></tr></table></floats></article>",
-        "xml",
+    inputs, reading = _read_tables(
+        '<article><body><para><cross-ref refid="t1">Table 1</cross-ref></para></body>'
+        '<floats><table id="t1"><tgroup cols="2"><tbody><row><entry>x</entry>'
+        "<entry>1.5</entry></row><row><entry>y</entry><entry>-0.5</entry></row>"
+        "</tbody></tgroup></table></floats></article>",
+        xml=True,
     )
-    complete = first + "\n| y | -0.5 |"
-    assert (
-        assert_source_tables([soup.table], complete, prose_runs=[], provider="elsevier")
-        == 2
-    )
+    assert_source_tables(inputs, reading)
+    text = reading.envelope.markdown
+    (row,) = (line for line in text.splitlines() if "-0.5" in line)
     with pytest.raises(AssertionError):
-        assert_source_tables([soup.table], first, prose_runs=[], provider="elsevier")
+        assert_source_tables(inputs, reading, markdown=text.replace(row, ""))
 
 
 def test_object_position_rejects_moving_complete_table():
-    from tests.support.object_content import assert_source_tables
+    from tests.support.object_content import assert_source_tables, rendered_tables
 
     before = "The preceding experimental paragraph establishes the source location for this table."
     after = "The following experimental paragraph discusses the observations from this table."
-    soup = BeautifulSoup(
-        f"<body><p>{before}</p><table><tr><th>A</th><th>B</th></tr><tr><td>x</td><td>1.5</td></tr></table><p>{after}</p></body>",
-        "lxml",
+    inputs, reading = _read_tables(
+        f"<article><p>{before}</p><table><tr><th>A</th><th>B</th></tr>"
+        f"<tr><td>x</td><td>1.5</td></tr></table><p>{after}</p></article>"
     )
-    table = "| A | B |\n| --- | --- |\n| x | 1.5 |"
-    assert_source_tables(
-        [soup.table],
-        before + "\n\n" + table + "\n\n" + after,
-        prose_runs=[before, after],
+    assert_source_tables(inputs, reading)
+    text = reading.envelope.markdown
+    (table,) = rendered_tables(text)
+    assert text.index(before) < table.start < text.index(after)
+    moved = (
+        text[: table.start] + text[table.end :] + "\n\n" + text[table.start : table.end]
     )
     with pytest.raises(AssertionError):
-        assert_source_tables(
-            [soup.table],
-            before + "\n\n" + after + "\n\n" + table,
-            prose_runs=[before, after],
-        )
+        assert_source_tables(inputs, reading, markdown=moved)
 
 
 def test_figure_caption_must_belong_to_own_image():
@@ -184,17 +239,23 @@ def test_figure_caption_must_belong_to_own_image():
         assert_figure_bindings(fixture, soup, article, swapped)
 
 
-def test_elsevier_main_table_fallback_respects_reference_identity():
-    from paper_fetch.providers._article_markdown_elsevier_tables import (
-        paragraph_mentions_table,
-    )
+def test_elsevier_main_table_requires_native_placement_evidence():
+    from tests.support.elsevier_routes import build_elsevier_markdown
 
-    assert paragraph_mentions_table("The results are shown in Table 1.", "Table 1")
-    assert not paragraph_mentions_table("The results are shown in Table 10.", "Table 1")
-    assert not paragraph_mentions_table(
-        "The results are shown in Table 1 of Appendix C.", "Table 1"
+    xml = b"""<article><floats><table id="t1"><label>Table 1</label>
+    <tgroup cols="1"><tbody><row><entry>Measured flux</entry></row></tbody></tgroup>
+    </table></floats><body><section><section-title>Evidence</section-title>
+    <para>Table 10.</para><para>Table 1 of Appendix C.</para>
+    <para>See Supplementary Table 1.</para><para>Ordinary mention of Table 1.</para>
+    <para>In this paragraph <cross-ref refid="t1">Table 1</cross-ref><float-anchor refid="t1"/> is called out.</para>
+    <para>Following paragraph.</para></section></body></article>"""
+    markdown = build_elsevier_markdown(xml)
+    assert markdown.count("Measured flux") == 1
+    assert (
+        markdown.index("is called out.")
+        < markdown.index("Measured flux")
+        < markdown.index("Following paragraph.")
     )
-    assert not paragraph_mentions_table("See Supplementary Table 1.", "Table 1")
 
 
 def test_plos_figure_oracle_requires_same_object_and_official_rendition():

@@ -12,12 +12,14 @@ from copy import deepcopy
 import pytest
 from bs4 import BeautifulSoup
 
+from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.canonical_content import comparable_cell
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_html_publisher_content import _table_cell
 from tests.support.reviewed_publisher_content import _words
+from tests.support.silverchair import html_inventory
 
 CASES = [
     ("10.1021/acsomega.4c03987", ".article-body", ".ref-list .ref", 45),
@@ -189,6 +191,8 @@ def test_reviewed_complete_html_equations(doi, equations):
     ],
 )
 def test_reviewed_table_all_rows_preserve_column_assignment(doi, selector):
+    from markdown_it import MarkdownIt
+
     soup = BeautifulSoup(
         golden_criteria_asset(doi, "original.html").read_text(), "lxml"
     )
@@ -200,11 +204,7 @@ def test_reviewed_table_all_rows_preserve_column_assignment(doi, selector):
     assert table is not None
     article = build_article_from_fixture(golden_corpus_fixture_for_doi(doi))
     markdown = article.to_ai_markdown(max_tokens="full_text")
-    rows = [
-        [_table_cell(c) for c in line.strip().strip("|").split("|")]
-        for line in markdown.splitlines()
-        if line.lstrip().startswith("|")
-    ]
+    page = BeautifulSoup(MarkdownIt().enable("table").render(markdown), "lxml")
     originals = [
         [
             _table_cell(c.get_text(" ", strip=True))
@@ -213,10 +213,18 @@ def test_reviewed_table_all_rows_preserve_column_assignment(doi, selector):
         for tr in table.select("tr")
     ]
     assert len(originals) >= 6
-    cursor = 0
-    for row in originals:
-        assert row in rows[cursor:], (doi, row, rows[:2])
-        cursor = rows.index(row, cursor) + 1
+    rows = [
+        [
+            [
+                _table_cell(c.get_text(" ", strip=True))
+                for c in tr.find_all(["th", "td"], recursive=False)
+            ]
+            for tr in grid.select("tr")
+            if tr.find_parent("table") is grid
+        ]
+        for grid in page.select("table")
+    ]
+    assert rows.count(originals) == 1
 
 
 def test_iop_missing_original_reference_slot_does_not_shift_later_citations():
@@ -243,11 +251,8 @@ def test_iop_missing_original_reference_slot_does_not_shift_later_citations():
 
 
 def test_reviewed_supplements_source_identity_and_body_all_scopes():
-    from paper_fetch.providers import (
-        _annualreviews_html,
-        _mdpi_assets,
-        _royalsocietypublishing_html,
-    )
+    from paper_fetch.extraction.html.assets import filter_assets_for_profile
+    from paper_fetch.providers import _royalsocietypublishing_html
 
     doi = "10.3390/s23010001"
     for historical in (True, False):
@@ -260,11 +265,10 @@ def test_reviewed_supplements_source_identity_and_body_all_scopes():
         assert (zip_entry.get_text(strip=True) if zip_entry else None) == (
             "ZIP-Document" if historical else None
         )
+        inventory = build_article_from_fixture(fixture).object_registry.asset_rows()
         supplements = [
             a
-            for a in _mdpi_assets.extract_scoped_html_assets(
-                raw, fixture.source_url, asset_profile="all"
-            )
+            for a in filter_assets_for_profile(inventory, asset_profile="all")
             if a["kind"] == "supplementary"
         ]
         assert len(supplements) == 1
@@ -273,9 +277,7 @@ def test_reviewed_supplements_source_identity_and_body_all_scopes():
         assert supplements[0]["section"] == "supplementary"
         assert not [
             a
-            for a in _mdpi_assets.extract_scoped_html_assets(
-                raw, fixture.source_url, asset_profile="body"
-            )
+            for a in filter_assets_for_profile(inventory, asset_profile="body")
             if a["kind"] == "supplementary"
         ]
 
@@ -307,8 +309,8 @@ def test_reviewed_supplements_source_identity_and_body_all_scopes():
     raw = fixture.raw_path.read_text()
     supplements = [
         a
-        for a in _annualreviews_html.extract_scoped_html_assets(
-            raw, fixture.source_url, asset_profile="all"
+        for a in html_inventory(
+            AnnualreviewsClient(None, {}), raw, fixture.source_url, asset_profile="all"
         )
         if a["kind"] == "supplementary"
     ]
@@ -328,8 +330,8 @@ def test_reviewed_supplements_source_identity_and_body_all_scopes():
     assert "Supplemental Figures 1-6" in supplements[0]["caption"]
     assert not [
         a
-        for a in _annualreviews_html.extract_scoped_html_assets(
-            raw, fixture.source_url, asset_profile="body"
+        for a in html_inventory(
+            AnnualreviewsClient(None, {}), raw, fixture.source_url, asset_profile="body"
         )
         if a["kind"] == "supplementary"
     ]

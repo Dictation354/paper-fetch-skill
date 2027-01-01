@@ -4,7 +4,9 @@ import pytest
 
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers._mdpi_markdown import extract_markdown as extract_mdpi
-from paper_fetch.providers._science_html import finalize_extraction
+from paper_fetch.providers.atypon_browser_workflow import (
+    extract_atypon_browser_workflow_markdown,
+)
 
 _MDPI_PROSE = (
     "<p>"
@@ -26,23 +28,31 @@ def test_retained_reference_keeps_source_identity_when_references_filtered(
             + _MDPI_PROSE
             + '<ol id="html-references_list"><li id="B2" data-content="2.">Dataset Beta.</li></ol></div>'
         )
-        markdown, _ = extract_mdpi(html, source, metadata={"title": "Example"})
+        markdown, extraction = extract_mdpi(html, source, metadata={"title": "Example"})
         target = "B2"
     else:
         source = "https://www.science.org/doi/10.1126/science.example"
-        html = '<div class="citations" id="R2"><div class="citation-content">Dataset Beta.</div></div>'
-        markdown, _ = finalize_extraction(
-            html, source, "## Results\n\nData: ([*2*](#R2)).", {}
+        html = (
+            '<article><section id="bodymatter"><h2>Results</h2>'
+            '<p>Data: (<a href="#R2" role="doc-biblioref"><i>2</i></a>).</p>'
+            + _MDPI_PROSE
+            + '</section><section id="bibliography"><div class="biblioentry">'
+            '<div class="label">2</div><div class="citations" id="R2">'
+            '<div class="citation-content">Dataset Beta.</div></div></div></section></article>'
+        )
+        markdown, extraction = extract_atypon_browser_workflow_markdown(
+            html, source, "science", metadata={"title": "Example"}
         )
         target = "R2"
     article = article_from_markdown(
-        source=provider,
+        source="mdpi_html" if provider == "mdpi" else "science",
         doi="10.1234/example",
         metadata={
             "title": "Example",
             "references": [{"raw": "1. Alpha."}, {"raw": "2. Dataset Beta."}],
         },
         markdown_text=markdown,
+        body_sections=extraction["body_sections"],
     )
     rendered = article.to_ai_markdown(include_refs=include_refs)
     assert f"]({source}#{target})" in rendered
@@ -82,10 +92,40 @@ def test_mdpi_popup_links_target_their_visible_owner_in_the_article(source_url):
     assert "[unknown](#missing)" in markdown
 
 
-def test_unrelated_ids_and_external_links_are_not_rewritten():
-    html = '<div id="R2">Not a bibliography entry</div>'
-    markdown = "[2](#R2) [other](https://elsewhere.example/#R2) ![2](#R2)"
-    actual, _ = finalize_extraction(
-        html, "https://www.science.org/article", markdown, {}
+def test_known_nonreference_anchor_and_external_link_keep_their_own_targets():
+    html = (
+        '<article><section id="bodymatter"><h2>Results</h2>'
+        '<p id="R2">Not a bibliography entry</p>'
+        '<p><a href="#R2">2</a> <a href="https://elsewhere.example/#R2">other</a>'
+        ' <a href="#missing">unknown</a></p>' + _MDPI_PROSE + "</section></article>"
     )
-    assert actual == markdown
+    actual, extraction = extract_atypon_browser_workflow_markdown(
+        html,
+        "https://www.science.org/article",
+        "science",
+        metadata={"title": "Example"},
+    )
+    assert not extraction.get("references")
+    assert "[2](https://www.science.org/article#R2)" in actual
+    assert "[other](https://elsewhere.example/#R2)" in actual
+    assert "[unknown](#missing)" in actual
+
+
+def test_source_image_is_not_a_reference_link():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.html.object_links import prepare_retained_object_links
+
+    soup = BeautifulSoup(
+        '<div id="R2"></div><a href="#R2">2</a>'
+        '<a href="https://elsewhere.example/#R2">other</a>'
+        '<a href="#absent">unknown</a><img alt="2" src="#R2">',
+        "html.parser",
+    )
+    prepare_retained_object_links(soup, "https://www.science.org/article")
+    assert [link["href"] for link in soup.find_all("a")] == [
+        "https://www.science.org/article#R2",
+        "https://elsewhere.example/#R2",
+        "#absent",
+    ]
+    assert soup.img["src"] == "#R2"

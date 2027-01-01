@@ -6,46 +6,9 @@ from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import unquote, urljoin, urlparse
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
 from ....utils import normalize_text
-from ..asset_fields import best_url_from_srcset
-from ..parsing import choose_parser
-
-
-def supplementary_file_controls(html_text: str) -> str:
-    soup = BeautifulSoup(html_text, choose_parser())
-    controls = soup.select(".widget-ArticleDataSupplements .dataSuppLink a[href]")
-    if not controls:
-        # Older and abstract-only pages can expose the file control directly.
-        controls = soup.select(
-            'a[href*="/article-supplement/"], a[href*="/suppl_file/"]'
-        )
-    return "\n".join(
-        str(anchor)
-        for anchor in controls
-        if urlparse(str(anchor["href"])).scheme.lower() in {"", "https", "http"}
-        and not str(anchor["href"]).startswith("#")
-    )
-
-
-def promote_silverchair_srcset_originals(html_text: str) -> str:
-    """Expose the largest Silverchair srcset rendition to neutral extraction."""
-
-    if "srcset" not in html_text.lower():
-        return html_text
-    soup = BeautifulSoup(html_text, choose_parser())
-    changed = False
-    for tag in soup.find_all(["img", "source"]):
-        if not isinstance(tag, Tag) or tag.get("data-hi-res-src"):
-            continue
-        for attr in ("data-srcset", "srcset"):
-            candidate = best_url_from_srcset(normalize_text(str(tag.get(attr) or "")))
-            if candidate:
-                tag["data-hi-res-src"] = candidate
-                changed = True
-                break
-    return str(soup) if changed else html_text
 
 
 def silverchair_image_basename(value: str | None) -> str:
@@ -125,7 +88,6 @@ def silverchair_download_image_url(
 
 
 __all__ = [
-    "promote_silverchair_srcset_originals",
     "silverchair_download_image_url",
     "silverchair_image_basename",
 ]

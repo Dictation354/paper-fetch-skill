@@ -8,16 +8,20 @@ from unittest import mock
 
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.providers import (
-    _ieee_asset_identity,
     _ieee_html,
     _ieee_metadata,
     _ieee_supplementary,
 )
 from paper_fetch.providers import ieee as ieee_provider
-from paper_fetch.providers._asset_retry import merge_asset_retry_results
+from paper_fetch.providers._asset_retry import (
+    merge_asset_retry_results,
+)
+from paper_fetch.providers._ieee_html_payload import build_ieee_html_payload
 from paper_fetch.providers.ieee import IeeeClient
 from paper_fetch.runtime import RuntimeContext
+from paper_fetch.source_snapshot import SourceInputs
 from tests.support._ieee_provider_support import (
+    _dynamic_html,
     _dynamic_html_with_ieee_equation_alt_table_asset,
     _dynamic_html_with_ieee_media_assets,
     _landing_html,
@@ -26,24 +30,121 @@ from tests.support._ieee_provider_support import (
 from tests.support._paper_fetch_support import RecordingTransport
 
 
+def test_ieee_landing_flags_trigger_an_index_without_becoming_file_controls():
+    """Construct each supported landing flag next to an acquired empty index."""
+    document = "https://ieeexplore.ieee.org/document/123/"
+    endpoint = "https://ieeexplore.ieee.org/rest/document/123/multimedia"
+    for flag, path in (
+        ({"sections": {"multimedia": "true"}}, "/sections/multimedia"),
+        ({"hasMultimedia": True}, "/hasMultimedia"),
+        ({"multimedia": True}, "/multimedia"),
+    ):
+        inputs = SourceInputs()
+        inputs.record_html("<div id='article'></div>", document)
+        inputs.add_json("landing.json", flag, url=document)
+        assert (
+            inputs.sources.attachment_entries("ieee", "subresources/landing.json") == ()
+        )
+        assert _ieee_metadata._landing_metadata_has_multimedia_scope(flag)
+        raw = b'{"multimedia": []}'
+        assert not _ieee_supplementary.register_multimedia(
+            json.loads(raw), endpoint, inputs=inputs, raw_body=raw
+        )
+        response = inputs.sources.resources["subresources/multimedia.json"]
+        assert response.parent.node_path == path
+        assert inputs.sources.requests[response.parent] == endpoint
+        assert not inputs.sources.discovery_losses
+
+
+def test_ieee_support_icon_does_not_claim_an_attachment_slot():
+    """Construct the historical link form beside ordinary supplementary controls."""
+    source = """<div id="article"><div class="section"><h2>Overview</h2>
+        <p>See <a href="/data/map.gif">the map</a>.</p>
+        <div id="multimedia">
+        <a href="/assets/img/icon.support.gif">Support</a>
+        <a href="/data/icon.support.gif">Diagram</a>
+        <a download href="/data/record">Recording</a></div></div></div>"""
+    extracted = _ieee_html._extract_ieee_html(
+        source, "https://ieeexplore.ieee.org/document/123/", metadata={}
+    )
+    controls = extracted.source_inputs.sources.attachments["primary"]
+    assert [e.control.get_text() for e in controls] == ["Diagram", "Recording"]
+    assert [a["url"] for a in extracted.extracted_assets] == [
+        "https://ieeexplore.ieee.org/data/icon.support.gif",
+        "https://ieeexplore.ieee.org/data/record",
+    ]
+    assert "the map" in extracted.markdown_text
+
+
+def test_ieee_license_link_belongs_to_the_article_header_only():
+    """Construct an identical badge in the paper's research discussion."""
+    doi = "10.1109/example"
+    url = "https://ieeexplore.ieee.org/document/123/"
+    article_license = "https://creativecommons.org/licenses/by/4.0/"
+    data_license = "https://creativecommons.org/licenses/by-sa/3.0/"
+    html = (
+        '<xpl-document-header><div class="document-main-subheader">'
+        f'<div class="ccby-indicator"><a href="{article_license}">Article license</a></div>'
+        "</div></xpl-document-header>"
+        + _dynamic_html("123")
+        .decode()
+        .split("?>", 1)[1]
+        .replace(
+            "<h2>Introduction</h2>",
+            '<h2>Introduction</h2><p class="ccby-indicator">'
+            f'<a href="{data_license}">Data license</a></p>',
+        )
+    )
+    attempt = _ieee_metadata.IeeeLandingAttempt(
+        doi, url, url, "", {"doi": doi, "article_number": "123"}, "123", {}
+    )
+    payload = build_ieee_html_payload(
+        provider_name="ieee",
+        landing_attempt=attempt,
+        context=None,
+        html_text=html,
+        source_url=url,
+        requested_url=url,
+        response_status=200,
+        response_headers={},
+        browser_context_seed={},
+        browser_diagnostics={},
+        reason="Constructed browser DOM",
+    )
+    assert payload.content.merged_metadata["license_urls"] == [article_license]
+    assert "license_urls" not in attempt.merged_metadata
+    assert payload.content.markdown_text.count(data_license) == 1
+    assert "Article license" not in payload.content.markdown_text
+
+
 class IeeeProviderAssetExtractionTests(unittest.TestCase):
-    def test_ieee_supplementary_suffixes_reuse_generic_source_with_ieee_extras(
+    def test_ieee_download_controls_keep_data_documents_and_compound_suffixes(
         self,
     ) -> None:
-        self.assertTrue(
-            _ieee_supplementary._has_ieee_supplementary_file_suffix(
-                "https://example.test/supplement.csv"
+        names = ("supplement.csv", "supplement.docx", "archive.tar.gz")
+        html = (
+            _dynamic_html_with_ieee_media_assets()
+            .decode()
+            .replace(
+                '<a href="/documents/supplementary.pdf">Supplementary PDF</a>',
+                "".join(f'<a href="/documents/{name}">{name}</a>' for name in names),
             )
         )
-        self.assertTrue(
-            _ieee_supplementary._has_ieee_supplementary_file_suffix(
-                "https://example.test/supplement.docx"
-            )
+        extraction = _ieee_html._extract_ieee_html(
+            html,
+            "https://ieeexplore.ieee.org/rest/document/10388355/?logAccess=true",
+            metadata={"title": "IEEE Dynamic Article"},
         )
-        self.assertTrue(
-            _ieee_supplementary._has_ieee_supplementary_file_suffix(
-                "https://example.test/archive.tar.gz"
-            )
+        self.assertEqual(
+            [
+                item["url"]
+                for item in extraction.extracted_assets
+                if item.get("kind") == "supplementary"
+            ],
+            [
+                f"https://ieeexplore.ieee.org/documents/{name}"
+                for name in (*names, "multimedia.mp4")
+            ],
         )
 
     def test_ieee_figure_full_media_assets_are_body_assets(self) -> None:
@@ -269,7 +370,7 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
         )
         self.assertNotIn("Formula 1", json.dumps(extraction.extracted_assets))
 
-    def test_ieee_merge_prefers_table_download_when_formula_shares_preview_url(
+    def test_ieee_retries_preserve_independent_table_and_formula_sharing_preview_url(
         self,
     ) -> None:
         article_number = "10388355"
@@ -321,22 +422,21 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
             },
         ]
 
+        for source, download, oid in zip(
+            extracted_assets,
+            downloaded_assets,
+            ("obj_table", "obj_formula"),
+            strict=True,
+        ):
+            source["object_id"] = download["object_id"] = oid
+            source["representation_id"] = download["representation_id"] = oid + "_image"
         merged = merge_asset_retry_results(
-            _ieee_html._dedupe_ieee_assets_by_priority(
-                [dict(item) for item in extracted_assets],
-                merge_fields=_ieee_html.IEEE_ASSET_URL_FIELDS,
-            ),
-            _ieee_html._dedupe_ieee_assets_by_priority(
-                [dict(item) for item in downloaded_assets],
-                merge_fields=(
-                    *_ieee_html.IEEE_ASSET_URL_FIELDS,
-                    *_ieee_asset_identity.IEEE_DOWNLOAD_MERGE_FIELDS,
-                ),
-            ),
-            policy=_ieee_asset_identity.IEEE_ASSET_RETRY_POLICY,
+            extracted_assets,
+            list(reversed(downloaded_assets)),
         )
-
-        self.assertEqual(len(merged), 1)
+        self.assertEqual(len(merged), 2)
+        self.assertEqual(merged[1]["kind"], "formula")
+        self.assertEqual(merged[1]["path"], "/tmp/ieee-formula.gif")
         self.assertEqual(merged[0]["kind"], "table")
         self.assertEqual(merged[0]["heading"], "Table I.")
         self.assertEqual(merged[0]["caption"], "Equation comparison table.")
@@ -559,7 +659,10 @@ def test_ieee_multimedia_entries_with_reused_file_are_distinct_from_prose_link()
         html_text=html,
         source_url="https://ieeexplore.ieee.org/rest/document/123/",
     )
-    raw.content.extracted_assets.extend(
+    from paper_fetch.providers._ieee_html_payload import apply_multimedia
+
+    apply_multimedia(
+        raw,
         _ieee_supplementary._supplementary_assets_from_ieee_multimedia_payload(
             {
                 "multimedia": [
@@ -576,7 +679,8 @@ def test_ieee_multimedia_entries_with_reused_file_are_distinct_from_prose_link()
                 ]
             },
             "https://ieeexplore.ieee.org/rest/document/123/multimedia",
-        )
+            inputs=raw.content.source_inputs,
+        ),
     )
     article = IeeeClient(RecordingTransport({}), {}).to_article_model({"doi": doi}, raw)
     assert [a.anchor_key for a in article.assets] == ["multimedia[0]", "multimedia[1]"]
@@ -603,11 +707,41 @@ def test_ieee_shared_file_download_reaches_each_source_object():
         }
         for i in (1, 2)
     ]
-    remote = {"kind": "figure", "url": url}
-    merged = _ieee_asset_identity.reconcile_ieee_downloaded_assets(
-        [*assets, remote], [{**remote, "path": "/tmp/plot.gif"}]
-    )
+    from paper_fetch.models.objects import ObjectRegistry
+
+    registry = ObjectRegistry("10.1109/example", "ieee", url, "html", True)
+    registry.declare(assets)
+    acquired = [dict(row, path="/tmp/plot.gif") for row in registry.asset_rows()]
+    delivered = registry.for_article([], list(reversed(acquired)), [], "body")
+    assert len(delivered.media_files) == 1
+    merged = delivered.asset_rows()
     assert [(a["anchor_key"], a["caption"], a["path"]) for a in merged] == [
         ("#fig1", "Panel 1", "/tmp/plot.gif"),
         ("#fig2", "Panel 2", "/tmp/plot.gif"),
     ]
+
+
+def test_ieee_formula_diagnostics_survive_the_article_boundary():
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from tests.support.verification.source_audit import audit_source
+
+    raw = _raw_ieee_html_payload(
+        doi="10.1109/example",
+        article_number="10388355",
+        html_text=_dynamic_html().decode(),
+        source_url="https://ieeexplore.ieee.org/document/10388355/",
+    )
+    client = IeeeClient(RecordingTransport({}), {})
+    article = client.to_article_model(raw.content.merged_metadata, raw)
+    restored = article_from_payload(model_to_payload(article))
+    diagnostics = restored.quality.semantic_losses.formula_diagnostics
+    assert [d["source_tex"] for d in diagnostics] == [r"\alpha + \beta"]
+    assert not any(
+        i["code"] == "formula_diagnostic_missing"
+        for i in audit_source(raw.content, restored)["checks"]["issues"]
+    )
+    diagnostics.clear()
+    assert any(
+        i["code"] == "formula_diagnostic_missing"
+        for i in audit_source(raw.content, restored)["checks"]["issues"]
+    )

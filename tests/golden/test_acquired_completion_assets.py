@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import paper_fetch.providers.elsevier as elsevier
-from paper_fetch.providers import _elsevier_assets, oxfordacademic
+from paper_fetch.providers import oxfordacademic
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
@@ -17,22 +17,7 @@ def test_elsevier_original_xml_object_download_and_final_article(tmp_path):
     doi = "10.1016/j.envres.2018.12.059"
     record, body = _record(doi, "acquisition/figure-1-2026-09-15.jpg")
     xml = golden_criteria_asset(doi, "original.xml").read_bytes()
-    references = _elsevier_assets.extract_elsevier_asset_references(xml)
-    target = next(r for r in references if r["source_ref"] == "gr1")
-    assert target["source_url"] == record["requested_url"]
     transport = FixtureHtmlTransport({record["requested_url"]: _response(record, body)})
-    # Other object responses are injected as unavailable; only gr1 was captured.
-    result = _elsevier_assets.download_elsevier_related_assets(
-        transport,
-        doi=doi,
-        xml_body=xml,
-        output_dir=tmp_path,
-        headers={"X-ELS-APIKey": "offline-placeholder"},
-        asset_profile="body",
-        context=RuntimeContext(env={"PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY": "1"}),
-    )
-    downloaded = next(a for a in result["assets"] if a.get("source_ref") == "gr1")
-    assert Path(downloaded["path"]).read_bytes() == body
     metadata = {
         "doi": doi,
         "title": "New approach to identifying proper thresholds for a heat warning system using health risk increments",
@@ -47,9 +32,37 @@ def test_elsevier_original_xml_object_download_and_final_article(tmp_path):
             merged_metadata=metadata,
         ),
     )
-    article = elsevier.ElsevierClient(transport, {}).to_article_model(
-        metadata, payload, downloaded_assets=result["assets"]
+    client = elsevier.ElsevierClient(
+        transport, {"ELSEVIER_API_KEY": "offline-placeholder"}
     )
+    # Other object responses are injected as unavailable. Only gr1 was captured.
+    with RuntimeContext(
+        env={"PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY": "1"}, transport=transport
+    ) as runtime:
+        result = client.download_related_assets(
+            doi,
+            metadata,
+            payload,
+            tmp_path,
+            asset_profile="body",
+            context=runtime,
+        )
+        target = next(
+            r for r in payload.content.extracted_assets if r.get("source_ref") == "gr1"
+        )
+        assert target["source_url"] == record["requested_url"]
+        downloaded = next(a for a in result["assets"] if a.get("source_ref") == "gr1")
+        for key in ("object_id", "representation_id"):
+            assert downloaded[key] == target[key]
+        assert Path(downloaded["path"]).read_bytes() == body
+        article = client.to_article_model(
+            metadata,
+            payload,
+            downloaded_assets=result["assets"],
+            asset_failures=result["asset_failures"],
+            context=runtime,
+        )
+    assert article.object_registry.objects[target["object_id"]].label == "Fig. 1"
     rendered = article.to_ai_markdown(
         include_refs="all", max_tokens="full_text", asset_profile="body"
     )

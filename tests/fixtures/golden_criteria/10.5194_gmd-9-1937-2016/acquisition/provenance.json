@@ -1,0 +1,34 @@
+{
+  "records": [
+    {
+      "doi": "10.5194/gmd-9-1937-2016",
+      "provider": "copernicus",
+      "method": "GET",
+      "route": "xml",
+      "resource": "primary",
+      "requested_url": "https://gmd.copernicus.org/articles/9/1937/2016/gmd-9-1937-2016.xml",
+      "final_url": "https://gmd.copernicus.org/articles/9/1937/2016/gmd-9-1937-2016.xml",
+      "status": "http_success",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-31T04:38:28.480027+00:00",
+      "transport": "HttpTransport",
+      "body_file": "acquisition/original.xml",
+      "size": 172536,
+      "sha256": "8bbfb5e585693f0e5be65483253e473a4871642eb6d6f0122f53f38fb9fb5c65",
+      "input_sha256": "8bbfb5e585693f0e5be65483253e473a4871642eb6d6f0122f53f38fb9fb5c65",
+      "content_type": "application/xml",
+      "title": "Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization",
+      "authors": [
+        "Veronika Eyring",
+        "Sandrine Bony",
+        "Gerald A. Meehl",
+        "Catherine A. Senior",
+        "Bjorn Stevens",
+        "Ronald J. Stouffer",
+        "Karl E. Taylor"
+      ],
+      "license": "http://creativecommons.org/licenses/by/3.0/",
+      "changes": "None. The retained XML is byte-identical to the response."
+    }
+  ]
+}

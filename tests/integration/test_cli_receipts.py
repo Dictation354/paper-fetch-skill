@@ -162,17 +162,16 @@ def test_arxiv_version_acceptance_and_legacy_lookup(tmp_path, monkeypatch, capsy
     )
     assert mismatch["acceptance"]["has_fulltext"] and mismatch["doi"] == v1
     manifest_path = Path(receipt["manifest_path"])
-    legacy = json.loads(manifest_path.read_text())
-    legacy.pop("reused_from_manifest")
-    manifest_path.write_text(json.dumps(legacy))
+    record = json.loads(manifest_path.read_text())
+    assert "reused_from_manifest" not in record
     assert invoke("lookup", base, 0)["doi"] == v1
     assert invoke("lookup", v1, 0)["manifest_path"] == receipt["manifest_path"]
     assert invoke("lookup", v2, 1)["status"] == "not_found"
-    legacy["acceptance"]["overall"] = "action_required"
-    legacy["acceptance"]["identity"].update(
+    record["acceptance"]["overall"] = "action_required"
+    record["acceptance"]["identity"].update(
         status="mismatch", codes=["identity_mismatch"]
     )
-    manifest_path.write_text(json.dumps(legacy))
+    manifest_path.write_text(json.dumps(record))
     assert invoke("lookup", base, 1)["status"] == "not_found"
 
 
@@ -232,6 +231,9 @@ def test_single_output_conflict_retains_original_and_new_snapshot(
 def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     tmp_path, monkeypatch, capsys
 ):
+    from dataclasses import replace
+    from datetime import datetime
+
     from paper_fetch import cli
     from paper_fetch.cli import fetch_runner
     from paper_fetch.models.tokens import TRUNCATION_WARNING
@@ -314,6 +316,18 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     for field in ("started_at", "completed_at", "acquired_at"):
         other_record[field] = current_record[field]
     other_manifest.write_text(json.dumps(other_record))
+    assert json.loads(lookup(other_project, project).stdout) == current
+    # Only a newly verified delivery at the same acquisition time may tie.
+    with monkeypatch.context() as fixed:
+        moment = datetime.fromisoformat(current_record["acquired_at"])
+        fixed.setattr(
+            fetch_runner,
+            "DEFAULT_MANIFEST_BUILDER_DEPENDENCIES",
+            replace(
+                fetch_runner.DEFAULT_MANIFEST_BUILDER_DEPENDENCIES, clock=lambda: moment
+            ),
+        )
+        other = fetch(other_project)
     assert json.loads(lookup(project, other_project).stdout) == current
     assert json.loads(lookup(other_project, project).stdout) == other
     Path(other["section_index_path"]).write_text("damaged index")
@@ -419,7 +433,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     receipt = receipts[4]
     assert receipt["doi"] == doi and receipt["index"] == 5
-    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 6
+    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 7
 
     from paper_fetch.delivery import lookup as lookup_delivery
 
@@ -774,7 +788,7 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
                     "unknown_image": 1,
                 }
             )
-        assert record["schema_version"] == 6 and receipt["schema_version"] == 3
+        assert record["schema_version"] == 7 and receipt["schema_version"] == 3
 
     historical = None
     for doi in dois:

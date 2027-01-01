@@ -199,8 +199,12 @@ class HtmlExtractionFailure(Exception):
         self.partial_extraction: tuple[str, dict[str, Any]] | None = None
 
 
-def summarize_html(html_text: str, limit: int = 1000) -> str:
-    soup = BeautifulSoup(html_text, choose_parser())
+def summarize_html(html_text: str | BeautifulSoup, limit: int = 1000) -> str:
+    soup = (
+        BeautifulSoup(html_text, choose_parser())
+        if isinstance(html_text, str)
+        else html_text
+    )
     return " ".join(soup.stripped_strings)[:limit]
 
 

@@ -8,9 +8,11 @@ from xml.etree import ElementTree as ET
 
 import pymupdf
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
 from tests.golden_criteria import golden_criteria_asset
+from tests.paths import REPO_ROOT
 from tests.support.arxiv_graphic_replay import GRAPHIC_IDS
 from tests.support.asset_evidence_replay import (
     replay_arxiv_captured_graphics,
@@ -102,6 +104,21 @@ def test_p05_all_original_signed_objects_assemble_with_real_entities(doi, tmp_pa
     assert not any(mapping["old_url"] in markdown for mapping in historical["mappings"])
     additional = int(historical["provider"] == "acs")
     if additional:
+        source = (REPO_ROOT / historical["old_source"]).read_bytes()
+        assert hashlib.sha256(source).hexdigest() == historical["old_source_sha256"]
+        raw = BeautifulSoup(source, "lxml")
+        attachments = {
+            link["href"] for link in raw.select('a[href*="/article-supplement/"]')
+        }
+        assert len(attachments) == 1
+        assert [
+            row["source_href"]
+            for row in article.object_registry.asset_rows()
+            if row["section"] == "supplementary"
+        ] == list(attachments)
+        assert acceptance.asset.object_counts["supplementary"] == {"attachment": 1}
+        assert acceptance.asset.media_obligations["supplementary"] == 0
+        assert acceptance.asset.body_assets.remote_only_count == additional
         assert acceptance.asset.remote_only_count == additional
         visual = [
             asset for asset in article.assets if asset.heading == "Visual Abstract"

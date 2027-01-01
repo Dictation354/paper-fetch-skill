@@ -2,7 +2,6 @@
 
 import html
 import json
-from dataclasses import asdict
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -81,7 +80,8 @@ def test_captured_figure_through_original_extraction_download_and_article(tmp_pa
             markdown_text=extraction.markdown_text,
             merged_metadata=metadata,
             extracted_assets=extraction.extracted_assets,
-            diagnostics={"extraction": asdict(extraction)},
+            body_sections=extraction.body_sections,
+            source_inputs=extraction.source_inputs,
         ),
     )
     article = ieee.IeeeClient(transport, {}).to_article_model(
@@ -218,7 +218,7 @@ def test_landing_abstract_keeps_its_inline_fields_in_the_article(doi):
     output = article.to_ai_markdown(max_tokens="full_text")
     for value in (
         article.metadata.abstract,
-        output.split("**Abstract.**", 1)[1].split("\n\n", 1)[0],
+        output.split("## Abstract\n\n", 1)[1].split("\n\n", 1)[0],
     ):
         rendered = BeautifulSoup(MarkdownIt().render(value.strip()), "lxml")
         assert " ".join(rendered.get_text().split()) == " ".join(

@@ -21,7 +21,6 @@ from paper_fetch.models.schema import (
     SupplementaryResult,
 )
 from paper_fetch.reason_codes import METADATA_ONLY, NO_ACCESS, RATE_LIMITED
-from paper_fetch.targeted_assets import image_index
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import (
     FETCH_ACCEPTANCE_SCHEMA_VERSION,
@@ -38,17 +37,25 @@ from paper_fetch.workflow.acceptance import (
     parse_fetch_acceptance_report,
 )
 from tests.support.wiley_page_assets import png_bytes
-from tests.support.workflow_acceptance import _envelope
+from tests.support.workflow_acceptance import _envelope, checked_export
+
+
+def test_missing_freeze_evidence_cannot_report_complete():
+    report = evaluate_fetch_acceptance(_envelope(), asset_profile="none")
+    assert report.fetch.status == FetchAcceptanceStatus.OK
+    assert report.overall == OverallAcceptanceStatus.DEGRADED
+    assert "delivery_not_verified" in report.fidelity.delivery_issue_codes
+    assert "delivery_not_verified" in report.fidelity.issue_codes
 
 
 def test_complete_fulltext_has_separate_fetch_content_and_overall_statuses() -> None:
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(),
         asset_profile="none",
         requested_outputs={"article", "markdown"},
     )
 
-    assert report.schema_version == FETCH_ACCEPTANCE_SCHEMA_VERSION == 4
+    assert report.schema_version == FETCH_ACCEPTANCE_SCHEMA_VERSION == 5
     assert report.overall == OverallAcceptanceStatus.COMPLETE
     assert report.fetch.status == FetchAcceptanceStatus.OK
     assert report.content.status == ContentAcceptanceStatus.FULLTEXT
@@ -178,6 +185,28 @@ def test_unhandled_fetch_error_is_failed() -> None:
     assert report.provenance.failure_codes == ("provider_error",)
 
 
+@pytest.mark.parametrize(
+    ("profile", "operation"), [("none", "index"), ("all", "download")]
+)
+def test_supplementary_failure_before_discovery_preserves_the_request(
+    profile, operation
+):
+    report = evaluate_fetch_acceptance(
+        None,
+        target="supplementary",
+        asset_profile=profile,
+        failure_code="provider_error",
+    )
+    assert report.target == "supplementary"
+    assert report.overall == OverallAcceptanceStatus.FAILED
+    assert report.fetch.code == "provider_error"
+    assert report.asset.status == AssetAcceptanceStatus.UNAVAILABLE
+    materials = report.asset.supplementary
+    assert materials.operation == operation
+    assert not materials.discovery_complete
+    assert materials.discovery_status == "incomplete"
+
+
 def test_requested_assets_are_unavailable_when_fetch_did_not_complete() -> None:
     report = evaluate_fetch_acceptance(
         None,
@@ -262,7 +291,7 @@ def test_asset_profile_none_is_not_requested_and_tracks_remote_links() -> None:
         ],
     )
 
-    report = evaluate_fetch_acceptance(envelope, asset_profile="none")
+    report = checked_export(envelope, asset_profile="none")
 
     assert report.asset.requested is False
     assert report.asset.status == AssetAcceptanceStatus.NOT_REQUESTED
@@ -452,7 +481,7 @@ def test_audited_body_assets_ignore_remote_only_unrequested_supplements() -> Non
         issue_codes=(),
     )
 
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(),
         asset_profile="body",
         asset_summary=summary,
@@ -478,7 +507,7 @@ def test_default_asset_acceptance_remains_compatible_with_audited_remote_only_ro
         issue_codes=(),
     )
 
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(),
         asset_profile="body",
         asset_summary=summary,
@@ -560,7 +589,7 @@ def test_strict_full_size_accepts_all_local_full_size_body_assets() -> None:
         issue_codes=(),
     )
 
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(),
         asset_profile="all",
         asset_summary=summary,
@@ -650,7 +679,7 @@ def test_strict_local_keeps_body_remote_only_failure_in_file_denominator() -> No
 
 
 def test_strict_asset_requirements_are_not_applicable_to_profile_none() -> None:
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(),
         asset_profile="none",
         require_local_body_assets=True,
@@ -665,7 +694,7 @@ def test_strict_asset_requirements_are_not_applicable_to_profile_none() -> None:
 
 
 def test_warning_message_text_is_never_used_as_a_classifier() -> None:
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(
             warnings=[
                 "HTML route was unavailable.",
@@ -683,7 +712,7 @@ def test_warning_message_text_is_never_used_as_a_classifier() -> None:
 
 
 def test_current_revision_cache_flag_is_provenance_not_degradation() -> None:
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(flags=["cached_with_current_revision"]),
         asset_profile="none",
     )
@@ -813,7 +842,7 @@ def test_recovered_rate_limit_remains_structured_degradation() -> None:
 
 
 def test_recovered_metadata_lookup_failure_does_not_degrade_fulltext() -> None:
-    report = evaluate_fetch_acceptance(
+    report = checked_export(
         _envelope(
             trace=[
                 trace_event("resolve", "doi_selected", "ok"),
@@ -887,7 +916,7 @@ def test_report_round_trip_schema_and_additive_v3_compatibility() -> None:
 
     Draft202012Validator.check_schema(schema)
     Draft202012Validator(schema).validate(payload)
-    assert payload["schema_version"] == 4
+    assert payload["schema_version"] == 5
     assert "minimum_reader_schema_version" not in payload
     assert parse_fetch_acceptance_report(payload) == report
 
@@ -895,7 +924,7 @@ def test_report_round_trip_schema_and_additive_v3_compatibility() -> None:
     assert parse_fetch_acceptance_report(payload) == report
 
 
-@pytest.mark.parametrize("schema_version", [None, 1, 2, 3])
+@pytest.mark.parametrize("schema_version", [None, 1, 2, 3, 4])
 def test_missing_or_incompatible_schema_version_is_rejected(
     schema_version: int | None,
 ) -> None:
@@ -950,58 +979,127 @@ def test_identity_failure_requires_evidence_of_mismatch(
     assert report.identity.status == expected
 
 
+def _formula_article(root, source, state):
+    from paper_fetch.providers.plos import PlosClient
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    doi = "10.1371/journal.pone.0012345"
+    url = f"https://journals.plos.org/plosone/article/file?id={doi}&type=manuscript"
+    expression = {
+        "native_image": "",
+        "conversion_fallback": '<math alttext="publisher formula"/>',
+        "unknown_image": "<tex-math/>",
+    }[source]
+    xml = f"""<article><front><article-meta><article-id pub-id-type="doi">{doi}</article-id>
+    <title-group><article-title>Formula evidence</article-title></title-group>
+    <abstract><p>A formula in a paragraph.</p></abstract></article-meta></front><body>
+    <sec><title>Introduction</title><p>{"A complete observed result. " * 54}</p></sec>
+    <sec><title>Results</title><p>Result <inline-formula>{expression}
+    <inline-graphic href="info:doi/{doi}.e001"/></inline-formula> confirmed. Additional observations stayed consistent.</p></sec>
+    </body></article>""".encode()
+    client = PlosClient(
+        FixtureHtmlTransport({url: http_response(url, xml, "application/xml")}), {}
+    )
+    raw = client.fetch_raw_fulltext(doi, {"doi": doi})
+    (row,) = raw.content.extracted_assets
+    transfers = []
+    if state != "remote":
+        path = root / "eq.png"
+        if state != "absent":
+            path.write_bytes(b"bad" if state == "placeholder" else png_bytes())
+        transfers.append(
+            dict(
+                row,
+                path=str(path),
+                download_url=row["url"],
+                source_url=row["url"],
+                download_tier="preview" if state == "preview" else "full_size",
+                preview_accepted=state == "preview",
+            )
+        )
+    article = client.to_article_model({"doi": doi}, raw, downloaded_assets=transfers)
+    article.acquisition = AcquisitionProvenance("plos", "xml", "xml", "http")
+    article.trace = [
+        trace_event("resolve", "doi_selected", "ok"),
+        trace_event("fulltext", "plos", "ok", provider="plos", route="xml"),
+    ]
+    return raw.content, article
+
+
 @pytest.mark.parametrize(
     "source", ["native_image", "conversion_fallback", "unknown_image"]
 )
 @pytest.mark.parametrize(
     "state", ["local", "preview", "absent", "placeholder", "remote"]
 )
-def test_formula_image_acceptance_round_trip(tmp_path, source, state):
-    path = tmp_path / "eq.png"
-    if state == "placeholder":
-        path.write_bytes(b"bad")
-    elif state != "absent":
-        path.write_bytes(png_bytes())
-    url = "https://example.org/eq.png"
-    asset = Asset(
-        kind="formula",
-        heading="Formula",
-        original_url=url,
-        anchor_key="eq1",
-        path=str(path) if state != "remote" else None,
-        preview_accepted=state == "preview",
-        download_tier="preview" if state == "preview" else "full_size",
+def test_formula_image_acceptance_round_trip(tmp_path, source, state, monkeypatch):
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.formula import convert
+    from paper_fetch.models.schema import RenderOptions
+    from paper_fetch.workflow.acceptance.delivery_fidelity import (
+        DeliveryInput,
+        check_delivery,
     )
-    envelope = _envelope(
-        assets=[asset], losses=SemanticLosses(formula_fallback_count=1)
-    )
-    article = envelope.article
-    article.sections[0].text += f" ![Formula]({url})"
-    article.diagnostics.update(
-        image_provider="elsevier",
-        object_index=image_index(
-            [
-                dict(
-                    kind="formula",
-                    url=url,
-                    anchor_key="eq1",
-                    formula_source=source,
-                    path=asset.path,
-                )
-            ]
-        ),
-    )
-    store = ArtifactStore.from_download_dir(tmp_path)
+    from paper_fetch.workflow.acceptance.fidelity import Checks
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+    from tests.support.verification.source_audit import audit_source
+
+    def unavailable(mathml, *, backend, display_mode):
+        return convert.FormulaConversionResult(
+            backend, "error", "", "", "unavailable", 0, display_mode
+        )
+
+    monkeypatch.setattr(convert, "convert_mathml_element_to_latex", unavailable)
+    content, article = _formula_article(tmp_path, source, state)
     profile = "none" if state == "remote" else "body"
+    store = ArtifactStore.from_download_dir(tmp_path)
     for _ in range(2):
         store.audit_article_assets(article, asset_profile=profile)
     restored = article_from_payload(article.to_dict())
-    envelope.article = restored
-    envelope.quality = restored.quality
-    accepted = source == "native_image" and state in {"local", "preview"}
+    from paper_fetch.workflow.acceptance.source_audit import (
+        audit_source as source_facts,
+    )
+
+    restored.source_evidence = source_facts(content, restored)
+    issues = audit_source(content, restored)["checks"]["issues"]
+    if source == "conversion_fallback":
+        assert "formula_evidence_missing" in {i["code"] for i in issues}
+    else:
+        assert not issues
+    (obj,) = restored.object_registry.objects.values()
+    assert obj.formula_source == source
+    assert obj.formula_local == (state in {"local", "preview"})
+    accepted = source == "native_image" and obj.formula_local
     assert ("formula_fallback_present" not in restored.quality.flags) == accepted
     assert (restored.quality.confidence == "high") == accepted
-    assert len(restored.quality.semantic_losses.formula_diagnostics) == 1
+    evidence = restored.quality.semantic_losses.formula_diagnostics
+    assert [d["asset_id"] for d in evidence if "asset_id" in d] == [obj.object_id]
+    if source == "conversion_fallback":
+        assert any(
+            not d["valid"] and d["validation_errors"] for d in evidence if "valid" in d
+        )
+    options = RenderOptions(asset_profile=profile, max_tokens="full_text")
+    envelope = build_fetch_envelope(
+        restored, modes={"article", "markdown"}, render=options
+    )
+    checks = Checks()
+    dest = tmp_path / "run"
+    save_reading_artifacts(
+        dest,
+        envelope=envelope,
+        asset_profile=profile,
+        output_dir=tmp_path,
+        checks=checks,
+    )
+    artifacts = {p.name: p.read_bytes() for p in dest.glob("*") if p.is_file()}
+    check_delivery(
+        checks,
+        request=DeliveryInput(envelope, options),
+        artifacts=artifacts,
+        root=tmp_path,
+        destination=dest,
+    )
+    assert bool(checks.issues) == (state in {"absent", "placeholder"})
     for strict in [False, True]:
         record = build_manifest_record(
             tool_version="8.5.2",
@@ -1010,6 +1108,7 @@ def test_formula_image_acceptance_round_trip(tmp_path, source, state):
             query=article.doi,
             request_parameters={},
             asset_profile=profile,
+            delivery_checks=checks,
             envelope=envelope,
             require_full_size_body_assets=strict,
         )
@@ -1269,17 +1368,35 @@ def test_wrong_object_cannot_meet_local_delivery_even_with_intact_file(
 ):
     path = tmp_path / "figure.png"
     path.write_bytes(png_bytes())
-    envelope = _envelope(
-        assets=[
-            Asset(
-                kind="figure",
-                heading="Figure",
-                path=str(path),
-                binding_status=binding,
-                download_tier="full_size",
-            )
-        ]
+    envelope = _envelope()
+    registry = envelope.article.object_registry
+    row = dict(
+        kind="figure",
+        heading="Figure",
+        anchor_key="#fig",
+        url="https://example.test/figure.png",
     )
+    registry.declare([row])
+    transferred = dict(
+        row,
+        path=str(path),
+        binding_status=binding,
+        download_tier="full_size",
+        download_url=row["url"],
+    )
+    registry.record_acquisition([transferred], "body")
+    envelope.article.assets = [
+        Asset(
+            kind="figure",
+            heading="Figure",
+            url=row["url"],
+            path=str(path),
+            binding_status=binding,
+            download_tier="full_size",
+            object_id=row["object_id"],
+            anchor_key=row["anchor_key"],
+        )
+    ]
     report = evaluate_fetch_acceptance(
         envelope, asset_profile="body", require_local_body_assets=True
     )
@@ -1319,6 +1436,17 @@ def test_supplementary_image_bytes_require_matching_download_evidence(tmp_path) 
         source_url="https://example.test/header.png",
         path=str(path),
     )
+    registry = env.article.object_registry
+    source = dict(
+        kind="supplementary",
+        anchor_key="#supp",
+        section="supplementary",
+        url=url,
+        binding_status="bound",
+    )
+    registry.declare([source])
+    asset.update(source)
+    registry.record_acquisition([asset], "all")
     env.supplementary = SupplementaryResult(
         assets=[asset],
         discovery_complete=True,
@@ -1329,6 +1457,7 @@ def test_supplementary_image_bytes_require_matching_download_evidence(tmp_path) 
     assert report.asset.supplementary.placeholder_suspected == 1
     assert not report.supplementary_goal_satisfied("download")
     asset["source_url"] = url
+    registry.record_acquisition([asset], "all")
     assert evaluate_fetch_acceptance(
         env, asset_profile="all"
     ).supplementary_goal_satisfied("download")

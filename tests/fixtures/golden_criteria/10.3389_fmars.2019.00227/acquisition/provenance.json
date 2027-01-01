@@ -1,0 +1,89 @@
+{
+  "records": [
+    {
+      "doi": "10.3389/fmars.2019.00227",
+      "provider": "frontiers",
+      "route": "xml",
+      "requested_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/xml",
+      "acquisition_status": "acquired",
+      "captured_at_utc": "2026-12-31T04:50:21.876182+00:00",
+      "capture_time_basis": "Completion of the public XML request and provider extraction. The numeric response code was not retained.",
+      "body_file": "acquisition/original.xml",
+      "size": 136324,
+      "sha256": "1dd15f97f8f8b4a814113a9454630214640220b683996846b3dd34d8162b55f9",
+      "source_sha256": "a8f281068d92734b9c889c0b487af353f145f2920e251c5c3da6a157b4344ef2",
+      "capture_kind": "http_response_entity",
+      "transport": "FrontiersClient public XML route",
+      "access_conditions": "Public article under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. Copyright © 2019 Bednaršek, Feely, Howes, Hunt, Kessouri, León, Lischka, Maas, McLaughlin, Nezlin, Sutula and Weisberg.",
+      "final_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/xml",
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "security_redactions": [
+        "Replaced the one correspondence email text with a reserved example address."
+      ],
+      "snapshot_sha256": "a8f281068d92734b9c889c0b487af353f145f2920e251c5c3da6a157b4344ef2"
+    },
+    {
+      "doi": "10.3389/fmars.2019.00227",
+      "provider": "frontiers",
+      "route": "xml",
+      "requested_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/full",
+      "acquisition_status": "acquired",
+      "captured_at_utc": "2026-12-31T04:51:01.253348+00:00",
+      "capture_time_basis": "Completion of the article page request for the XML figures. The final response URL was not recorded separately.",
+      "body_file": "acquisition/landing.html",
+      "size": 495981,
+      "sha256": "c9aabfc6a402547b9f3d8d14f297b2aabedddefc4fc8ead1ce0a2a2aa92f12e2",
+      "source_sha256": "9893e40d290e4fd49285b2d8243f7985bf45eead30294bb33278cbc7318763c5",
+      "capture_kind": "http_response_entity",
+      "transport": "FrontiersClient public article page",
+      "access_conditions": "Public article under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. Copyright © 2019 Bednaršek, Feely, Howes, Hunt, Kessouri, León, Lischka, Maas, McLaughlin, Nezlin, Sutula and Weisberg.",
+      "security_redactions": [
+        "The source snapshot applied the project security filter before local retention.",
+        "Replaced both occurrences of the correspondence email with the same reserved example address as the XML.",
+        "Removed query strings from 81 search, sharing, submission and tag manager links."
+      ],
+      "status_code": 200,
+      "snapshot_sha256": "28426b61e27981532d2a0f69b4eea58dce75fbb3b64e8f6e5ca53120ef51b54c",
+      "parent_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/xml"
+    },
+    {
+      "doi": "10.3389/fmars.2019.00227",
+      "provider": "frontiers",
+      "route": "xml",
+      "requested_url": "https://www.frontiersin.org/api/v4/articles/00227/supplemental-data",
+      "acquisition_status": "acquired",
+      "captured_at_utc": "2026-12-31T04:51:02.168311+00:00",
+      "capture_time_basis": "Completion of the original request using the DOI suffix. The empty JSON array is preserved. The final response URL was not recorded separately.",
+      "body_file": "acquisition/doi-supplemental-data.json",
+      "size": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "capture_kind": "http_response_entity",
+      "transport": "FrontiersClient supplemental-data lookup",
+      "access_conditions": "Public Frontiers supplementary file index. The response includes no attachment binaries.",
+      "status_code": 200,
+      "parent_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/xml"
+    },
+    {
+      "doi": "10.3389/fmars.2019.00227",
+      "provider": "frontiers",
+      "route": "xml",
+      "requested_url": "https://www.frontiersin.org/api/v4/articles/440991/supplemental-data",
+      "acquisition_status": "acquired",
+      "captured_at_utc": "2026-12-31T10:25:49.553380+00:00",
+      "capture_time_basis": "A separate request completed after confirming article number 440991 from citation metadata and all eight figure paths in the retained page against the XML.",
+      "body_file": "acquisition/supplemental-data.json",
+      "size": 184,
+      "sha256": "0a6a7eabda6183462f225b0cbfe3706b032df749cbb9b502526f3bcbee31250a",
+      "source_sha256": "0a6a7eabda6183462f225b0cbfe3706b032df749cbb9b502526f3bcbee31250a",
+      "capture_kind": "http_response_entity",
+      "transport": "FrontiersClient supplemental-data lookup",
+      "access_conditions": "Public Frontiers supplementary file index. The response includes no attachment binaries.",
+      "final_url": "https://www.frontiersin.org/api/v4/articles/440991/supplemental-data",
+      "status_code": 200,
+      "parent_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/xml"
+    }
+  ]
+}

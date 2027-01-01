@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-from .asset_scopes import extract_browser_workflow_asset_html_scopes
 from .markdown import (
     extract_atypon_browser_workflow_markdown,
     extract_browser_workflow_markdown,
 )
-from .postprocess import rewrite_inline_figure_links
 
 __all__ = [
     "extract_atypon_browser_workflow_markdown",
-    "extract_browser_workflow_asset_html_scopes",
     "extract_browser_workflow_markdown",
-    "rewrite_inline_figure_links",
 ]

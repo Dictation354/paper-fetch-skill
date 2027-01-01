@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ..utils import normalize_text
-from .markdown import normalize_markdown_text, strip_markdown_images
+from .markdown import normalize_markdown_text
 from .schema import (
     TRUNCATION_WARNING,
     MaxTokensMode,
@@ -68,18 +68,23 @@ def build_token_estimate_breakdown(
     sections: Sequence[Section],
     references: Sequence[Reference],
 ) -> TokenEstimateBreakdown:
-    abstract = estimate_tokens(
+    estimate = (
+        estimate_normalized_tokens
+        if any(s.structured for s in sections)
+        else estimate_tokens
+    )
+    abstract = estimate(
         combine_abstract_text(abstract_text=abstract_text, sections=sections) or ""
     )
-    body = estimate_tokens(
+    body = estimate(
         "\n\n".join(
             text
             for section in sections
             if section.kind not in BODY_SECTION_EXCLUDED_KINDS
-            and (text := strip_markdown_images(section.text))
+            and (text := section.prose)
         )
     )
-    refs = estimate_tokens(
+    refs = estimate(
         "\n".join(
             text
             for reference in references

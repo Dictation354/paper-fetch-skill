@@ -8,28 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11691
+token_estimate: 11465
 ---
 
 # Earlier spring greening in Northern Hemisphere terrestrial biomes enhanced net ecosystem productivity in summer
-
-**Yijia Ren** · [ORCID: orcid.org/0000-0003-4903-2022](https://orcid.org/0000-0003-4903-2022)
-
-**Jianxiu Qiu** · [ORCID: orcid.org/0000-0002-1275-4171](https://orcid.org/0000-0002-1275-4171)
-
-**Zhenzhong Zeng** · [ORCID: orcid.org/0000-0001-6851-2756](https://orcid.org/0000-0001-6851-2756)
-
-**Xiaoping Liu** · [ORCID: orcid.org/0000-0003-4242-5392](https://orcid.org/0000-0003-4242-5392)
-
-**Stephen Sitch** · [ORCID: orcid.org/0000-0003-1821-8561](https://orcid.org/0000-0003-1821-8561)
-
-**Kim Pilegaard** · [ORCID: orcid.org/0000-0002-5169-5717](https://orcid.org/0000-0002-5169-5717)
-
-**Sheng Wang** · [ORCID: orcid.org/0000-0003-3385-3109](https://orcid.org/0000-0003-3385-3109)
-
-**Wenping Yuan** · [ORCID: orcid.org/0000-0002-1469-4395](https://orcid.org/0000-0002-1469-4395)
-
-**Atul K. Jain** · [ORCID: orcid.org/0000-0002-4051-3228](https://orcid.org/0000-0002-4051-3228)
 
 ## Abstract
 
@@ -51,9 +33,9 @@ We demonstrated that the lagged effects of ESG are increasing simulated biomass 
 
 By removing the covarying effects of summer temperature and precipitation, partial correlation analysis shows a prevailing positive correlation pattern between LAI<sub>spring</sub> and simulated NEP<sub>summer</sub> from TRENDY across the northern mid-high latitudes (70.2% of study area, Fig. [1b](https://www.nature.com/articles/s43247-024-01270-5#Fig1)), and the correlation is significant (*p* < 0.05) in western North America, Siberia, Central Asia, and southern Europe (Supplementary Fig. [1](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)). This is direct statistical evidence of the possible promoting effects of ESG on summer net carbon sink. In addition, a conspicuous negative correlation pattern is found over the cropland of Central North America, which may be purely attributed to the non-climate-driven agricultural management effects, i.e., intensified agriculture practice, including the expansion of cultivation and planting of new crop variants<sup>[28](https://www.nature.com/articles/s43247-024-01270-5#ref-CR28)</sup>. Considering the potentially ambiguous consequences of anthropogenic regulation on crop phenology and productivity, our subsequent focus will be solely on non-agricultural vegetation areas.
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig1_HTML.png)
+**Fig. 1:** **Partial correlation between observed LAI<sub>spring</sub> and simulated NEP<sub>summer</sub> from 1982 to 2015.**
 
-**Figure 1.** **Partial correlation between observed LAI<sub>spring</sub> and simulated NEP<sub>summer</sub> from 1982 to 2015.**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig1_HTML.png)
 
 **a** widespread earlier leaf unfolding date and spring greening in the mid-high latitudes of the Northern Hemisphere (30° to 90°N) from 1982 to 2015. The horizontal and vertical axes of the color legend are the linear trends of LAI<sub>spring</sub> and the start of the growing season (SOS), respectively. Their spatial patterns are shown in Supplementary Fig. [2](https://www.nature.com/articles/s43247-024-01270-5#MOESM2). **b** the spatial distribution of partial correlation coefficients between GIMMS LAI<sub>spring</sub> and TRENDY NEP<sub>summer</sub>. **c** the changes of mean partial correlation coefficients with the increasing fraction of forest or grassland in pixels. **d** the changes of mean partial correlation coefficients with the increasing tree coverage in pixels. The error bars indicate a 95% confidence interval. The fraction of forest and grassland and the tree coverage is collected from MOD12C1 and MOD44B products, respectively.
 
@@ -61,9 +43,9 @@ With the increasing forest and grassland coverage, their partial correlation coe
 
 To further reveal the non-local connection between the ESG and summer ecosystem carbon sink, we employed a lagged MCA to explore the spatiotemporal coupling relationship between LAI<sub>spring</sub> and simulated NEP<sub>summer</sub>. Overall, the annual time expansion coefficients (refer to *Methods*) associated with the two data fields correlate significantly (*r* = 0.93, *p* < 0.001, Supplementary Fig. [3](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)), indicating that strong coupling exists in their leading modes. We found that the spatial patterns of the paired leading modes show relatively broad consistency in anomalies across northern areas (30° to 90°N, Fig. [2a, b](https://www.nature.com/articles/s43247-024-01270-5#Fig2)). Generally, in line with partial correlation analysis, the results based on the lagged MCA are robust evidence for the positive response of NEP<sub>summer</sub> to the ESG. It is noted that the corresponding anomaly patterns of LAI<sub>spring</sub> and NEP<sub>summer</sub> are contrary in parts of North America, where the negative partial correlation is observed in Fig. [1b](https://www.nature.com/articles/s43247-024-01270-5#Fig1). This is explained by the large-scale opposite phenomenon (i.e., spring phenology delay and browning occurrence; Fig. [1a](https://www.nature.com/articles/s43247-024-01270-5#Fig1)), and drier summer induced by covarying climate oscillations (e.g., ENSO)<sup>[11](https://www.nature.com/articles/s43247-024-01270-5#ref-CR11)</sup>.
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig2_HTML.png)
+**Fig. 2:** **Maximum covariance analysis (MCA) between observed LAI<sub>spring</sub> and simulated NEP<sub>summer</sub> from 1982 to 2015.**
 
-**Figure 2.** **Maximum covariance analysis (MCA) between observed LAI<sub>spring</sub> and simulated NEP<sub>summer</sub> from 1982 to 2015.**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig2_HTML.png)
 
 **a**, **b** the spatial patterns of MCA leading modes of GIMMS LAI<sub>spring</sub> and TRENDY NEP<sub>summer</sub>, respectively. The squared covariance fraction (SCF) between the two fields is 45%. A two-tailed Student’s *t*-test of heterogeneity regression confidence level is conducted to show the significance distribution (Supplementary Fig. [4](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)). **c** the overall distribution of the leading modes’ singular vectors of LAI<sub>spring</sub> and NEP<sub>summer</sub>. **d** the divergence of the leading modes’ singular vectors of four vegetation types. The extent of the box indicates the 25th and 75th percentiles.
 
@@ -75,9 +57,9 @@ To obtain more reliable insights into the interseasonal vegetation-carbon coupli
 
 We further assessed the observation-based interseasonal connections between the ESG features (namely LAI<sub>spring</sub> and the start of the growing season, SOS) and NEP<sub>summer</sub> across 45 available FLUXNET sites. By using the Theil-Sen slope estimator and the Mann-Kendall test, we calculated the trends and statistical significance in each observational time series. It is found that the trends of LAI<sub>spring</sub> and SOS correlate with that of site-based NEP<sub>summer</sub> significantly (*r* = 0.41, *p* = 0.009 for LAI<sub>spring</sub>, *r* = −0.34, *p* = 0.041 for SOS, respectively; Fig. [3a, b](https://www.nature.com/articles/s43247-024-01270-5#Fig3)). These weak cross-site correlations may be dissembled by biome-dependent sensitivity to long-term climate effects<sup>[31](https://www.nature.com/articles/s43247-024-01270-5#ref-CR31)</sup>. On the other hand, those sites with significant increasing trends in spring greenness and significant advancing trends in SOS demonstrate higher level of NEP<sub>summer</sub> trends, compared to sites with non-significant trends in LAI and SOS (Fig. [3c](https://www.nature.com/articles/s43247-024-01270-5#Fig3)). We also discovered a strong negative correlation between pr(LAI<sub>spring</sub> - NEP<sub>summer</sub>) and pr(SOS - NEP<sub>summer</sub>) (*r* = −0.46, *p* = 0.008; Fig. [3d](https://www.nature.com/articles/s43247-024-01270-5#Fig3)), reflecting a certain consistency within the ESG features. Despite the sparse spatial distribution of in-situ observed sites and the limited length of instrumental records, the overall agreement between these observations and the results from process-based models and atmospheric inversions enhances our confidence in the parallel findings.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig3_HTML.png)
+**Fig. 3:** **Relationship of site-based summer carbon sink with two ESG features.**
 
-**Figure 3.** **Relationship of site-based summer carbon sink with two ESG features.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig3_HTML.png)
 
 **a** the partial correlation between the trends of satellite-based LAI<sub>spring</sub> and site-based NEP<sub>summer</sub>, denoted as pr(LAI<sub>spring</sub> - NEP<sub>summer</sub>). **b** the same as **a** but for pr(SOS - NEP<sub>summer</sub>). **c** trends of NEP<sub>summer</sub> in sites with different significant levels of LAI<sub>spring</sub> and SOS trends. Sig. + (−) and Non-sig. + (−) indicate significant and non-significant increasing (decreasing) trends. **d** scatterplot of pr(LAI<sub>spring</sub>-NEP<sub>summer</sub>) versus pr(SOS-NEP<sub>summer</sub>). The observations of NEP<sub>summer</sub> are collected from 45 flux-tower FLUXNET sites. The extent of the box indicates the 25th and 75th percentiles. The envelope indicates a 95% confidence interval.
 
@@ -87,17 +69,17 @@ To test the hypothesis on the distinct responses of four vegetation types and qu
 
 The analyses identified that the influence of spring greenness on summer carbon sink shows mixed effects, whereas the influence of spring phenology is consistent across four vegetation types (Fig. [4](https://www.nature.com/articles/s43247-024-01270-5#Fig4)). In terms of forest, the samples having beneficial effects cluster in the quadrant with positive LAI<sub>spring</sub> anomalies (or negative SOS anomalies) and positive NEP<sub>summer</sub> anomalies, and vice versa (Fig. [4a, e](https://www.nature.com/articles/s43247-024-01270-5#Fig4)). The response patterns of the other vegetation types are somewhat similar to those of the forest. However, for shrubland and savanna, we discovered that vegetation over-browning in springtime can also play a relatively notable role in boosting summer vegetation productivity (Fig. [4b, c](https://www.nature.com/articles/s43247-024-01270-5#Fig4)). There is a possible explanation that this weak spring plant growth constrained by temperature can act as strong negative feedback to enhance interseasonal vegetation-soil moisture interaction towards elevating peak season activity<sup>[15](https://www.nature.com/articles/s43247-024-01270-5#ref-CR15),[32](https://www.nature.com/articles/s43247-024-01270-5#ref-CR32),[33](https://www.nature.com/articles/s43247-024-01270-5#ref-CR33)</sup>. In addition, the response patterns of grassland are less concentrative in contrast to the forest (Fig. [4d, h](https://www.nature.com/articles/s43247-024-01270-5#Fig4)). These findings provide valuable insights into the impact of ESG features on summer carbon sinks across different biomes, thus contributing to a comprehensive understanding and reconciling previous assessments.
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig4_HTML.png)
+**Fig. 4:** **Response patterns of NEP<sub>summer</sub> on the ESG features for different vegetation types from 1982 to 2015.**
 
-**Figure 4.** **Response patterns of NEP<sub>summer</sub> on the ESG features for different vegetation types from 1982 to 2015.**
+![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig4_HTML.png)
 
 Four types of vegetation were analyzed and compared, including forest in **a**, **e**, shrubland in **b**, **f**, savanna in **c, g** and grassland in **d**, **h**. The results were from tree-based models combining the SHAP algorithm. The beneficial (adverse) effects on model output were classified by positive (negative) SHAP values.
 
 We next used the overall model to calculate the marginal effects (refer to *Methods*) for the ESG features to quantify the magnitude of their isolate and conjoint effects, by adjusting the inputs of LAI<sub>spring</sub> and SOS with the additive perturbation of one standard deviation (std). Across the northern mid-high latitudes, the summer ecosystem carbon sink tends to be reinforced by the ESG widely (73.5% of the study area; Fig. [5a](https://www.nature.com/articles/s43247-024-01270-5#Fig5)). It is an important signal for the future changes of natural terrestrial carbon stocks under the scenario that anthropogenic warming alters spring vegetation dynamics continually. We also examined the NEP<sub>summer</sub> sensitivities to each ESG feature, which exhibit widespread positive patterns in space, particularly for spring phenology (Supplementary Fig. [8](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)). In general, the overall beneficial effects of ESG on NEP<sub>summer</sub> are found in all non-agricultural vegetation types (Fig. [5b](https://www.nature.com/articles/s43247-024-01270-5#Fig5)). Specifically, spring phenology advancement exerts a stronger influence on the summer carbon sink than vegetation greening. This is because vegetation greenness predominantly manifests mixed effects as seen in Fig. [4](https://www.nature.com/articles/s43247-024-01270-5#Fig4). Moreover, we found that shrubland and savanna biomes are more sensitive to the ESG in contrast to forest and grassland. This may be explained by the intrinsic water-use efficiency of shrubland and savanna can rapidly rise when exposed to enhanced water stress, with the prerequisite of summer soil moisture drying induced by the ESG<sup>[17](https://www.nature.com/articles/s43247-024-01270-5#ref-CR17),[30](https://www.nature.com/articles/s43247-024-01270-5#ref-CR30),[34](https://www.nature.com/articles/s43247-024-01270-5#ref-CR34)</sup>.
 
-![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig5_HTML.png)
+**Fig. 5:** **Marginal effects of ESG features on NEP<sub>summer</sub> based on the machine learning model.**
 
-**Figure 5.** **Marginal effects of ESG features on NEP<sub>summer</sub> based on the machine learning model.**
+![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig5_HTML.png)
 
 **a** the spatial pattern of the marginal effects on NEP<sub>summer</sub> with concurrently perturbing 1 standard deviation (std) in LAI<sub>spring</sub> and SOS. **b** the heterogeneity of the marginal effects of four vegetation types. The error bars indicate ±1std.
 
@@ -105,9 +87,9 @@ We next used the overall model to calculate the marginal effects (refer to *Meth
 
 The northern forest biome stands at the forefront of efforts to mitigate climate change<sup>[35](https://www.nature.com/articles/s43247-024-01270-5#ref-CR35)</sup>. As indicated above, the different sensitivities of biomes to the ESG motivate us to analyze whether reforestation could further amplify the beneficial effects of ESG. We found that the hotspots for reforestation<sup>[36](https://www.nature.com/articles/s43247-024-01270-5#ref-CR36)</sup> (Supplementary Fig. [9](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)) spatially collocate with the regions emerging with high marginal effects, such as east and central Siberia, and northwest America. The total area with coincidental tree restoration potential and positive marginal effects is roughly 1.5 × 10<sup>6</sup> km<sup>2</sup>, accounting for 35.8% of the non-agricultural vegetated areas. This suggests that tree restoration could reinforce the extra gain from the ESG. Another important implication is that the areas with greater tree restoration potential will gain more benefits from the stronger ESG, which are apparently higher than that of zero-planting areas (Fig. [6](https://www.nature.com/articles/s43247-024-01270-5#Fig6)). However, these benefits will diminish when the tree restoration potential exceeds 40%, which may be attributed to the objective fact that those regions are still in low tree coverage constrained by environmental factors, e.g., water supply and solar radiation. Generally, the presented results show that regions with moderate level of total tree restoration have the largest potential for summer carbon sink enhancement after a warmed spring (Supplementary Fig. [10](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)).
 
-![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig6_HTML.png)
+**Fig. 6:** **Implications of the tree restoration potential and enhanced NEP<sub>summer</sub>.**
 
-**Figure 6.** **Implications of the tree restoration potential and enhanced NEP<sub>summer</sub>.**
+![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01270-5/MediaObjects/43247_2024_1270_Fig6_HTML.png)
 
 The tree restoration potential<sup>[36](https://www.nature.com/articles/s43247-024-01270-5#ref-CR36)</sup> indicates the maximum carrying capacity per pixel for tree restoration. The zero-planting means that the tree restoration potential is close to zero (Supplementary Fig. [7](https://www.nature.com/articles/s43247-024-01270-5#MOESM2)). The error bars indicate a 95% confidence interval.
 
@@ -161,7 +143,7 @@ $$
 
 Extreme Gradient Boosting (XGBoost) is an advanced supervised tree-based model that has proved its excellent performance in carbon flux prediction<sup>[50](https://www.nature.com/articles/s43247-024-01270-5#ref-CR50),[51](https://www.nature.com/articles/s43247-024-01270-5#ref-CR51)</sup>. Owing to its flexible framework<sup>[50](https://www.nature.com/articles/s43247-024-01270-5#ref-CR50)</sup> and inherent interpretability<sup>[52](https://www.nature.com/articles/s43247-024-01270-5#ref-CR52)</sup>, XGBoost is a trustworthy method to fulfill the task of this study. We used two factors describing spring phenology and greenness (namely SOS and LAI), summer LAI and seven hydrometeorological controlling factors (namely Temp, Prec, SM, VPD and Srad in summer, as well as Temp and Prec in spring) as model inputs, and NEP<sub>summer</sub> as the targeted predicted variable. To get the optimal model configuration, we randomly split all samples into four parts: training set (75%), validation set (10%), optimization set (10%) and test set (5%). We first trained an initial model and exploited a validation set for early stopping. Then, we applied a specific incremental search algorithm to tune the hyperparameters with the optimization set, and evaluated the model performance in the testing phase. Here, we embedded an explainable approach (i.e., SHAP algorithm<sup>[27](https://www.nature.com/articles/s43247-024-01270-5#ref-CR27)</sup>) into the XGBoost Model to deepen our understanding of interseasonal ecosystem carbon feedback. In particular, we applied TreeSHAP<sup>[26](https://www.nature.com/articles/s43247-024-01270-5#ref-CR26)</sup> and integrated it into XGBoost modeling. TreeSHAP builds theoretical knowledge on previous model-agnostic work based on classic game theory (Shapley values), aiming to improve the interpretability of tree-based models<sup>[26](https://www.nature.com/articles/s43247-024-01270-5#ref-CR26),[53](https://www.nature.com/articles/s43247-024-01270-5#ref-CR53)</sup>. From the perspective of application in machine learning, interpretability means that the model can use input features as an information source to determine their positive or negative effects on model output. Generally, we exploited this SHAP value to decipher the impacts of each model feature on the target prediction. For instance, the negative SOS anomalies inputs (Fig. [4e](https://www.nature.com/articles/s43247-024-01270-5#Fig4)) produce positive SHAP values accompanied by positive NEP<sub>summer</sub> anomalies, which indicates beneficial signals captured by the model between the input and output.
 
-In the sensitivity analysis, we calculated the mean values of each variable from 1982 to 2015, and perturbated each variable by adding one std for LAI<sub>spring</sub> and subtracting one std for SOS. Then, the overall tree-model was run to predict NEP (*NEP*<sub><em>pre</em></sub>) in different situations. The sensitivity of NEP to LAI<sub>spring</sub> is calculated using Eq. ([3](https://www.nature.com/articles/s43247-024-01270-5#Equ3)), and it is the same for SOS. We also calculated the marginal effects (*ME*) to assess the changes of summer carbon sink induced by ESG, according to Eq. ([4](https://www.nature.com/articles/s43247-024-01270-5#Equ4)).
+In the sensitivity analysis, we calculated the mean values of each variable from 1982 to 2015, and perturbated each variable by adding one std for LAI<sub>spring</sub> and subtracting one std for SOS. Then, the overall tree-model was run to predict NEP (*NEP*<sub>*pre*</sub>) in different situations. The sensitivity of NEP to LAI<sub>spring</sub> is calculated using Eq. ([3](https://www.nature.com/articles/s43247-024-01270-5#Equ3)), and it is the same for SOS. We also calculated the marginal effects (*ME*) to assess the changes of summer carbon sink induced by ESG, according to Eq. ([4](https://www.nature.com/articles/s43247-024-01270-5#Equ4)).
 
 $$
 {{NEP}}_{{sensitivity}}=\frac{{{NEP}}_{{pre},+1{std}\, \left({LAI}\right)}-{{NEP}}_{{pre}}}{{{std}}_{({LAI})}}
@@ -247,108 +229,108 @@ The authors declare no competing interests.
 
 ## References (53 total, showing 53)
 
-1. Penuelas, J. & Filella, I. Responses to a warming world. *Science* **294**, 793–795 (2001). https://doi.org/10.1126/science.1066860
+1. Penuelas, J. & Filella, I. Responses to a warming world. *Science* **294**, 793–795 (2001). [DOI](https://doi.org/10.1126/science.1066860)
 
 2. Gulev S. K. et al. Changing State of the Climate System. In *Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change* (eds Masson-Delmotte et al.). (Cambridge Univ. Press, 2021).
 
-3. Schwartz, M. D., Ahas, R. & Aasa, A. Onset of spring starting earlier across the Northern Hemisphere. *Glob. Change Biol*. **12**, 343–351 (2006). https://doi.org/10.1111/j.1365-2486.2005.01097.x
+3. Schwartz, M. D., Ahas, R. & Aasa, A. Onset of spring starting earlier across the Northern Hemisphere. *Glob. Change Biol*. **12**, 343–351 (2006). [DOI](https://doi.org/10.1111/j.1365-2486.2005.01097.x)
 
-4. Zhang, H., Chuine, I., Regnier, P., Ciais, P. & Yuan, W. Deciphering the multiple effects of climate warming on the temporal shift of leaf unfolding. *Nat. Clim. Change.* **12**, 193–199 (2022). https://doi.org/10.1038/s41558-021-01261-w
+4. Zhang, H., Chuine, I., Regnier, P., Ciais, P. & Yuan, W. Deciphering the multiple effects of climate warming on the temporal shift of leaf unfolding. *Nat. Clim. Change.* **12**, 193–199 (2022). [DOI](https://doi.org/10.1038/s41558-021-01261-w)
 
-5. Piao, S. et al. Plant phenology and global climate change: Current progresses and challenges. *Glob. Change Biol.* **25**, 1922–1940 (2019). https://doi.org/10.1111/gcb.14619
+5. Piao, S. et al. Plant phenology and global climate change: Current progresses and challenges. *Glob. Change Biol.* **25**, 1922–1940 (2019). [DOI](https://doi.org/10.1111/gcb.14619)
 
-6. Blackport, R., Fyfe, J. C. & Screen, J. A. Decreasing subseasonal temperature variability in the northern extratropics attributed to human influence. *Nat. Geosci.* **14**, 719–723 (2021). https://doi.org/10.1038/s41561-021-00826-w
+6. Blackport, R., Fyfe, J. C. & Screen, J. A. Decreasing subseasonal temperature variability in the northern extratropics attributed to human influence. *Nat. Geosci.* **14**, 719–723 (2021). [DOI](https://doi.org/10.1038/s41561-021-00826-w)
 
-7. Forkel, M. et al. Enhanced seasonal CO<sub>2</sub> exchange caused by amplified plant productivity in northern ecosystems. *Science* **351**, 696–699 (2016). https://doi.org/10.1126/science.aac4971
+7. Forkel, M. et al. Enhanced seasonal CO<sub>2</sub> exchange caused by amplified plant productivity in northern ecosystems. *Science* **351**, 696–699 (2016). [DOI](https://doi.org/10.1126/science.aac4971)
 
-8. Graven, H. D. et al. Enhanced Seasonal Exchange of CO<sub>2</sub> by Northern Ecosystems Since 1960. *Science* **341**, 1085–1089 (2013). https://doi.org/10.1126/science.1239207
+8. Graven, H. D. et al. Enhanced Seasonal Exchange of CO<sub>2</sub> by Northern Ecosystems Since 1960. *Science* **341**, 1085–1089 (2013). [DOI](https://doi.org/10.1126/science.1239207)
 
-9. Myneni, R. B., Keeling, C. D., Tucker, C. J., Asrar, G. & Nemani, R. R. Increased plant growth in the northern high latitudes from 1981 to 1991. *Nature* **386**, 698–702 (1997). https://doi.org/10.1038/386698a0
+9. Myneni, R. B., Keeling, C. D., Tucker, C. J., Asrar, G. & Nemani, R. R. Increased plant growth in the northern high latitudes from 1981 to 1991. *Nature* **386**, 698–702 (1997). [DOI](https://doi.org/10.1038/386698a0)
 
-10. Angert, A. et al. Drier summers cancel out the CO<sub>2</sub> uptake enhancement induced by warmer springs. *Proc. Natl Acad. Sci. USA* **102**, 10823–10827 (2005). https://doi.org/10.1073/pnas.0501647102
+10. Angert, A. et al. Drier summers cancel out the CO<sub>2</sub> uptake enhancement induced by warmer springs. *Proc. Natl Acad. Sci. USA* **102**, 10823–10827 (2005). [DOI](https://doi.org/10.1073/pnas.0501647102)
 
-11. Buermann, W., Bikash, P. R., Jung, M., Burn, D. H. & Reichstein, M. Earlier springs decrease peak summer productivity in North American boreal forests. *Environ. Res. Lett.* **8**, 24027 (2013). https://doi.org/10.1088/1748-9326/8/2/024027
+11. Buermann, W., Bikash, P. R., Jung, M., Burn, D. H. & Reichstein, M. Earlier springs decrease peak summer productivity in North American boreal forests. *Environ. Res. Lett.* **8**, 24027 (2013). [DOI](https://doi.org/10.1088/1748-9326/8/2/024027)
 
-12. Buermann, W. et al. Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature* **562**, 110–114 (2018). https://doi.org/10.1038/s41586-018-0555-7
+12. Buermann, W. et al. Widespread seasonal compensation effects of spring warming on northern plant productivity. *Nature* **562**, 110–114 (2018). [DOI](https://doi.org/10.1038/s41586-018-0555-7)
 
-13. Gao, S. et al. An earlier start of the thermal growing season enhances tree growth in cold humid areas but not in dry areas. *Nat. Ecol. Evol.* **6**, 397–404 (2022). https://doi.org/10.1038/s41559-022-01668-4
+13. Gao, S. et al. An earlier start of the thermal growing season enhances tree growth in cold humid areas but not in dry areas. *Nat. Ecol. Evol.* **6**, 397–404 (2022). [DOI](https://doi.org/10.1038/s41559-022-01668-4)
 
-14. Gonsamo, A., Chen, J. M. & Ooi, Y. W. Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Glob. Change Biol.* **24**, 2117–2128 (2018). https://doi.org/10.1111/gcb.14001
+14. Gonsamo, A., Chen, J. M. & Ooi, Y. W. Peak season plant activity shift towards spring is reflected by increasing carbon uptake by extratropical ecosystems. *Glob. Change Biol.* **24**, 2117–2128 (2018). [DOI](https://doi.org/10.1111/gcb.14001)
 
-15. Lian, X. et al. Seasonal biological carryover dominates northern vegetation growth. *Nat. Commun.* **12**, 1–10 (2021). https://doi.org/10.1038/s41467-021-21223-2
+15. Lian, X. et al. Seasonal biological carryover dominates northern vegetation growth. *Nat. Commun.* **12**, 1–10 (2021). [DOI](https://doi.org/10.1038/s41467-021-21223-2)
 
-16. Ogle, K. et al. Quantifying ecological memory in plant and ecosystem processes. *Ecol. Lett.* **18**, 221–235 (2015). https://doi.org/10.1111/ele.12399
+16. Ogle, K. et al. Quantifying ecological memory in plant and ecosystem processes. *Ecol. Lett.* **18**, 221–235 (2015). [DOI](https://doi.org/10.1111/ele.12399)
 
-17. Lian, X. et al. Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Sci. Adv.* **6**, eaax0255 (2020). https://doi.org/10.1126/sciadv.aax0255
+17. Lian, X. et al. Summer soil drying exacerbated by earlier spring greening of northern vegetation. *Sci. Adv.* **6**, eaax0255 (2020). [DOI](https://doi.org/10.1126/sciadv.aax0255)
 
-18. Piao, S. et al. Net carbon dioxide losses of northern ecosystems in response to autumn warming. *Nature* **451**, 49–52 (2008). https://doi.org/10.1038/nature06444
+18. Piao, S. et al. Net carbon dioxide losses of northern ecosystems in response to autumn warming. *Nature* **451**, 49–52 (2008). [DOI](https://doi.org/10.1038/nature06444)
 
-19. Tang, R. et al. Increasing terrestrial ecosystem carbon release in response to autumn cooling and warming. *Nat. Clim. Change* **12**, 380–385 (2022). https://doi.org/10.1038/s41558-022-01304-w
+19. Tang, R. et al. Increasing terrestrial ecosystem carbon release in response to autumn cooling and warming. *Nat. Clim. Change* **12**, 380–385 (2022). [DOI](https://doi.org/10.1038/s41558-022-01304-w)
 
-20. Ingrisch, J. & Bahn, M. Towards a comparable quantification of resilience. *Trends Ecol Evol* **33**, 251–259 (2018). https://doi.org/10.1016/j.tree.2018.01.013
+20. Ingrisch, J. & Bahn, M. Towards a comparable quantification of resilience. *Trends Ecol Evol* **33**, 251–259 (2018). [DOI](https://doi.org/10.1016/j.tree.2018.01.013)
 
-21. Sitch, S. et al. Recent trends and drivers of regional sources and sinks of carbon dioxide. *Biogeosciences* **12**, 653–679 (2015). https://doi.org/10.5194/bg-12-653-2015
+21. Sitch, S. et al. Recent trends and drivers of regional sources and sinks of carbon dioxide. *Biogeosciences* **12**, 653–679 (2015). [DOI](https://doi.org/10.5194/bg-12-653-2015)
 
-22. Chevallier, F. et al. Inferring CO<sub>2</sub> sources and sinks from satellite observations: Method and application to TOVS data. *J. Geophys* **110**, D24309 (2005). https://doi.org/10.1029/2005jd006390
+22. Chevallier, F. et al. Inferring CO<sub>2</sub> sources and sinks from satellite observations: Method and application to TOVS data. *J. Geophys* **110**, D24309 (2005). [DOI](https://doi.org/10.1029/2005jd006390)
 
-23. Rodenbeck, C., Houweling, S., Gloor, M. & Heimann, M. CO<sub>2</sub> flux history 1982–2001 inferred from atmospheric data using a global inversion of atmospheric transport. *Atmos. Chem. Phys.* **3**, 1919–1964 (2003). https://doi.org/10.5194/acp-3-1919-2003
+23. Rodenbeck, C., Houweling, S., Gloor, M. & Heimann, M. CO<sub>2</sub> flux history 1982–2001 inferred from atmospheric data using a global inversion of atmospheric transport. *Atmos. Chem. Phys.* **3**, 1919–1964 (2003). [DOI](https://doi.org/10.5194/acp-3-1919-2003)
 
-24. Pastorello, G. et al. The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 1–27 (2020). https://doi.org/10.1038/s41597-020-0534-3
+24. Pastorello, G. et al. The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 1–27 (2020). [DOI](https://doi.org/10.1038/s41597-020-0534-3)
 
-25. Zhu, Z. et al. Greening of the Earth and its drivers. *Nat. Clim. Change* **6**, 791–795 (2016). https://doi.org/10.1038/nclimate3004
+25. Zhu, Z. et al. Greening of the Earth and its drivers. *Nat. Clim. Change* **6**, 791–795 (2016). [DOI](https://doi.org/10.1038/nclimate3004)
 
-26. Lundberg, S. M. et al. From local explanations to global understanding with explainable AI for trees. *Nat. Mach. Intell.* **2**, 56–67 (2020). https://doi.org/10.1038/s42256-019-0138-9
+26. Lundberg, S. M. et al. From local explanations to global understanding with explainable AI for trees. *Nat. Mach. Intell.* **2**, 56–67 (2020). [DOI](https://doi.org/10.1038/s42256-019-0138-9)
 
 27. Lundberg S. M. & Lee S. I. A Unified Approach to Interpreting Model Predictions. 31st Annual Conference on Neural Information Processing Systems (NIPS) Long Beach, CA (2017).
 
-28. Raz-Yaseef, N. et al. Vulnerability of crops and native grasses to summer drying in the US Southern Great Plains. *Agric. Ecosyst. Environ.* **213**, 209–218 (2015). https://doi.org/10.1016/j.agee.2015.07.021
+28. Raz-Yaseef, N. et al. Vulnerability of crops and native grasses to summer drying in the US Southern Great Plains. *Agric. Ecosyst. Environ.* **213**, 209–218 (2015). [DOI](https://doi.org/10.1016/j.agee.2015.07.021)
 
-29. Liu, Y., Schwalm, C. R., Samuels-Crow, K. E. & Ogle, K. Ecological memory of daily carbon exchange across the globe and its importance in drylands. *Ecol. Lett.* **22**, 1806–1816 (2019). https://doi.org/10.1111/ele.13363
+29. Liu, Y., Schwalm, C. R., Samuels-Crow, K. E. & Ogle, K. Ecological memory of daily carbon exchange across the globe and its importance in drylands. *Ecol. Lett.* **22**, 1806–1816 (2019). [DOI](https://doi.org/10.1111/ele.13363)
 
-30. Yu, Z. et al. Global gross primary productivity and water use efficiency changes under drought stress. *Environ. Res. Lett.* **12**, 014016 (2017). https://doi.org/10.1088/1748-9326/aa5258
+30. Yu, Z. et al. Global gross primary productivity and water use efficiency changes under drought stress. *Environ. Res. Lett.* **12**, 014016 (2017). [DOI](https://doi.org/10.1088/1748-9326/aa5258)
 
-31. Seddon, A. W. R., Macias-Fauria, M., Long, P. R., Benz, D. & Willis, K. J. Sensitivity of global terrestrial ecosystems to climate variability. *Nature* **531**, 229–232 (2016). https://doi.org/10.1038/nature16986
+31. Seddon, A. W. R., Macias-Fauria, M., Long, P. R., Benz, D. & Willis, K. J. Sensitivity of global terrestrial ecosystems to climate variability. *Nature* **531**, 229–232 (2016). [DOI](https://doi.org/10.1038/nature16986)
 
-32. Higgins, S. I., Conradi, T. & Muhoko, E. Shifts in vegetation activity of terrestrial ecosystems attributable to climate trends. *Nat. Geosci.* **16**, 147–153 (2023). https://doi.org/10.1038/s41561-022-01114-x
+32. Higgins, S. I., Conradi, T. & Muhoko, E. Shifts in vegetation activity of terrestrial ecosystems attributable to climate trends. *Nat. Geosci.* **16**, 147–153 (2023). [DOI](https://doi.org/10.1038/s41561-022-01114-x)
 
-33. Keenan, T. F. & Riley, W. J. Greening of the land surface in the world’s cold regions consistent with recent warming. *Nat. Clim. Chang.* **8**, 825–828 (2018). https://doi.org/10.1038/s41558-018-0258-y
+33. Keenan, T. F. & Riley, W. J. Greening of the land surface in the world’s cold regions consistent with recent warming. *Nat. Clim. Chang.* **8**, 825–828 (2018). [DOI](https://doi.org/10.1038/s41558-018-0258-y)
 
-34. Kannenberg, S. A., Driscoll, A. W., Szejner, P., Anderegg, W. R. L. & Ehleringer, J. R. Rapid increases in shrubland and forest intrinsic water-use efficiency during an ongoing megadrought. *Proc. Natl Acad. Sci. USA* **118**, e2118052118 (2021). https://doi.org/10.1073/pnas.2118052118
+34. Kannenberg, S. A., Driscoll, A. W., Szejner, P., Anderegg, W. R. L. & Ehleringer, J. R. Rapid increases in shrubland and forest intrinsic water-use efficiency during an ongoing megadrought. *Proc. Natl Acad. Sci. USA* **118**, e2118052118 (2021). [DOI](https://doi.org/10.1073/pnas.2118052118)
 
-35. Myneni, R. B. et al. A large carbon sink in the woody biomass of Northern forests. *Proc. Natl Acad. Sci. USA* **98**, 14784–14789 (2001). https://doi.org/10.1073/pnas.261555198
+35. Myneni, R. B. et al. A large carbon sink in the woody biomass of Northern forests. *Proc. Natl Acad. Sci. USA* **98**, 14784–14789 (2001). [DOI](https://doi.org/10.1073/pnas.261555198)
 
-36. Bastin, J.-F. et al. The global tree restoration potential. *Science* **365**, 76–79 (2019). https://doi.org/10.1126/science.aax0848
+36. Bastin, J.-F. et al. The global tree restoration potential. *Science* **365**, 76–79 (2019). [DOI](https://doi.org/10.1126/science.aax0848)
 
-37. Keenan, T. F. et al. Net carbon uptake has increased through warming-induced changes in temperate forest phenology. *Nat. Clim. Change* **4**, 598–604 (2014). https://doi.org/10.1038/nclimate2253
+37. Keenan, T. F. et al. Net carbon uptake has increased through warming-induced changes in temperate forest phenology. *Nat. Clim. Change* **4**, 598–604 (2014). [DOI](https://doi.org/10.1038/nclimate2253)
 
-38. Liu, X. et al. European carbon uptake has not benefited from vegetation greening. *Geophys. Res. Lett.* **48**, 1641–1650 (2021). https://doi.org/10.1029/2021gl094870
+38. Liu, X. et al. European carbon uptake has not benefited from vegetation greening. *Geophys. Res. Lett.* **48**, 1641–1650 (2021). [DOI](https://doi.org/10.1029/2021gl094870)
 
-39. Loisel, J. et al. Expert assessment of future vulnerability of the global peatland carbon sink. *Nat. Clim. Chang.* **11**, 70–7 (2021). https://doi.org/10.1038/s41558-020-00944-0
+39. Loisel, J. et al. Expert assessment of future vulnerability of the global peatland carbon sink. *Nat. Clim. Chang.* **11**, 70–7 (2021). [DOI](https://doi.org/10.1038/s41558-020-00944-0)
 
-40. Miner, K. R. et al. Permafrost carbon emissions in a changing Arctic. *Nat. Rev. Earth Environ.* **3**, 55–67 (2022). https://doi.org/10.1038/s43017-021-00230-3
+40. Miner, K. R. et al. Permafrost carbon emissions in a changing Arctic. *Nat. Rev. Earth Environ.* **3**, 55–67 (2022). [DOI](https://doi.org/10.1038/s43017-021-00230-3)
 
-41. Zhu, Z. et al. Global Data Sets of Vegetation Leaf Area Index (LAI)3g and Fraction of Photosynthetically Active Radiation (FPAR)3g Derived from Global Inventory Modeling and Mapping Studies (GIMMS) Normalized Difference Vegetation Index (NDVI3g) for the Period 1981 to 2011. *Remote Sens.* **5**, 927–948 (2013). https://doi.org/10.3390/rs5020927
+41. Zhu, Z. et al. Global Data Sets of Vegetation Leaf Area Index (LAI)3g and Fraction of Photosynthetically Active Radiation (FPAR)3g Derived from Global Inventory Modeling and Mapping Studies (GIMMS) Normalized Difference Vegetation Index (NDVI3g) for the Period 1981 to 2011. *Remote Sens.* **5**, 927–948 (2013). [DOI](https://doi.org/10.3390/rs5020927)
 
-42. Kimball, J. S., McDonald, K. C., Running, S. W. & Frolking, S. E. Satellite radar remote sensing of seasonal growing seasons for boreal and subalpine evergreen forests. *Remote Sens. Environ.* **90**, 243–258 (2004). https://doi.org/10.1016/j.rse.2004.01.002
+42. Kimball, J. S., McDonald, K. C., Running, S. W. & Frolking, S. E. Satellite radar remote sensing of seasonal growing seasons for boreal and subalpine evergreen forests. *Remote Sens. Environ.* **90**, 243–258 (2004). [DOI](https://doi.org/10.1016/j.rse.2004.01.002)
 
-43. Kim, Y., Kimball, J. S., Zhang, K. & McDonald, K. C. Satellite detection of increasing Northern Hemisphere non-frozen seasons from 1979 to 2008: Implications for regional vegetation growth. *Remote Sens. Environ* **121**, 472–487 (2012). https://doi.org/10.1016/j.rse.2012.02.014
+43. Kim, Y., Kimball, J. S., Zhang, K. & McDonald, K. C. Satellite detection of increasing Northern Hemisphere non-frozen seasons from 1979 to 2008: Implications for regional vegetation growth. *Remote Sens. Environ* **121**, 472–487 (2012). [DOI](https://doi.org/10.1016/j.rse.2012.02.014)
 
-44. Jung, M. et al. Compensatory water effects link yearly global land CO<sub>2</sub> sink changes to temperature. *Nature* **541**, 516–520 (2017). https://doi.org/10.1038/nature20780
+44. Jung, M. et al. Compensatory water effects link yearly global land CO<sub>2</sub> sink changes to temperature. *Nature* **541**, 516–520 (2017). [DOI](https://doi.org/10.1038/nature20780)
 
-45. Martens, B. et al. GLEAM v3: satellite-based land evaporation and root-zone soil moisture. *Geosci. Model Dev.* **10**, 1903–1925 (2017). https://doi.org/10.5194/gmd-10-1903-2017
+45. Martens, B. et al. GLEAM v3: satellite-based land evaporation and root-zone soil moisture. *Geosci. Model Dev.* **10**, 1903–1925 (2017). [DOI](https://doi.org/10.5194/gmd-10-1903-2017)
 
-46. Li, Y. et al. Divergent hydrological response to large-scale afforestation and vegetation greening in China. *Sci. Adv.* **4**, eaar4182 (2018). https://doi.org/10.1126/sciadv.aar4182
+46. Li, Y. et al. Divergent hydrological response to large-scale afforestation and vegetation greening in China. *Sci. Adv.* **4**, eaar4182 (2018). [DOI](https://doi.org/10.1126/sciadv.aar4182)
 
-47. Gelaro, R. et al. The modern-era retrospective analysis for research and applications, Version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017). https://doi.org/10.1175/jcli-d-16-0758.1
+47. Gelaro, R. et al. The modern-era retrospective analysis for research and applications, Version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0758.1)
 
-48. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 1–18 (2020). https://doi.org/10.1038/s41597-020-0453-3
+48. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 1–18 (2020). [DOI](https://doi.org/10.1038/s41597-020-0453-3)
 
-49. He, C. et al. Hydroclimate footprint of pan-Asian monsoon water isotope during the last deglaciation. *Sci. Adv.* **7**, eabe2611 (2021). https://doi.org/10.1126/sciadv.abe2611
+49. He, C. et al. Hydroclimate footprint of pan-Asian monsoon water isotope during the last deglaciation. *Sci. Adv.* **7**, eabe2611 (2021). [DOI](https://doi.org/10.1126/sciadv.abe2611)
 
 50. Chen, T. & Guestrin, C. XGBoost: a scalable tree boosting system. In *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, San Francisco, California, USA*. 785–794 (Association for Computing Machinery, 2016).
 
-51. Liu, J. et al. Comparative analysis of two machine learning algorithms in predicting site-level net ecosystem exchange in major biomes. *Remote Sens*. **13**, 2242 (2021). https://doi.org/10.3390/rs13122242
+51. Liu, J. et al. Comparative analysis of two machine learning algorithms in predicting site-level net ecosystem exchange in major biomes. *Remote Sens*. **13**, 2242 (2021). [DOI](https://doi.org/10.3390/rs13122242)
 
-52. Zhang, W., Wu, C., Zhong, H., Li, Y. & Wang, L. Prediction of undrained shear strength using extreme gradient boosting and random forest based on Bayesian optimization. *Geosci. Front.* **12**, 469–477 (2021). https://doi.org/10.1016/j.gsf.2020.03.007
+52. Zhang, W., Wu, C., Zhong, H., Li, Y. & Wang, L. Prediction of undrained shear strength using extreme gradient boosting and random forest based on Bayesian optimization. *Geosci. Front.* **12**, 469–477 (2021). [DOI](https://doi.org/10.1016/j.gsf.2020.03.007)
 
 53. Shapley, L. S. A value for n-person games. *Contributions to the Theory of Games*, (1953).

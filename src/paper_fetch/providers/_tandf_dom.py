@@ -11,21 +11,12 @@ from urllib.parse import urljoin, urlparse
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.shared import ContainerScoreKey
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
 )
-from ..extraction.markdown_render.sections import (
-    _render_html_list,
-)
-from ..markdown.math import render_inline_latex_markdown
 from ..provider_catalog import host_matches_domain
 from ..utils import normalize_text
-from ._tandf_page import _hydrate_tandf_figure_originals
-from ._tandf_tables import _hydrate_tandf_embedded_tables, _tandf_document_root
-from .atypon_browser_workflow.formulas import (
-    _structured_latex_from_math_node,
-)
+from ._tandf_tables import _table_viewer_link
 
 TANDF_DOM_CHROME_SELECTORS = (
     "aside.article-metrics",
@@ -33,12 +24,15 @@ TANDF_DOM_CHROME_SELECTORS = (
     "[data-module-name='relatedArticles']",
     "script",
     "style",
-    "#mathJaxToggle",
+    # Older recorded pages have the logo and help popup but no input element.
+    "article > div#mathJaxToggle:has(> label[for=mathJaxToggle]):has(> span.mathJaxLogo)"
+    ":is(:has(input#mathJaxToggleCheck[type=checkbox]),"
+    ":has(img[alt='MathJax Logo']):has(.auPopUp[data-tooltip]))"
+    " > :is(label[for=mathJaxToggle], span.mathJaxLogo)",
     "#embedded-pdf-target",
     ".pb-dropzone .widget.scholix-links",
     ".figureView .show-full-size",
     ".figureView .long-desc button.show-more",
-    ".tableView .tableDownloadOption",
     ".supplemental-material-container .figshare_widget.share_widget:empty",
     ".needAccess",
 )
@@ -97,6 +91,12 @@ def prepare_source_images(container: Any, source_url: str) -> None:
                 script.replace_with(source)
 
 
+def _source_formula(node: Tag) -> bool:
+    # Retain structured sources for the sole shared reader. MathJax CHTML
+    # display glyphs are not a substitute for the publisher's expression.
+    return any(source.get_text(strip=True) for source in node.select("math, tex-math"))
+
+
 def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
     """Assign each adjacent image/MathJax pair one formula representation."""
 
@@ -111,10 +111,7 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
             set(sibling.get("class") or ()) if isinstance(sibling, Tag) else set()
         )
         if isinstance(sibling, Tag) and "NLM_disp-formula" in sibling_classes:
-            latex = _structured_latex_from_math_node(
-                sibling, display_mode="disp-formula" in sibling_classes
-            )
-            if not latex:
+            if not _source_formula(sibling):
                 image = image_fallback.find("img", src=True)
                 # CHTML glyph order is a display implementation, not source
                 # MathML/TeX. Use the paired publisher bitmap when available.
@@ -122,14 +119,7 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
                 if label is not None:
                     label.extract()
                 if image is not None and image.get("src") != "//:0":
-                    image["data-paper-fetch-formula-source"] = (
-                        "structured"
-                        if any(
-                            n.get_text(strip=True)
-                            for n in sibling.select("math, tex-math")
-                        )
-                        else "unknown_image"
-                    )
+                    image["data-paper-fetch-formula-source"] = "unknown_image"
                     image.extract()
                 else:
                     image = BeautifulSoup("<math></math>", choose_parser()).math
@@ -141,14 +131,6 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
                 for rendered in list(sibling.select("mjx-container")):
                     if rendered.find("math") is None:
                         rendered.decompose()
-                if (
-                    "disp-formula" not in sibling_classes
-                    and sibling.find("math") is None
-                ):
-                    sibling.clear()
-                    sibling.append(render_inline_latex_markdown(latex))
-                    sibling["data-paper-fetch-markdown"] = "1"
-                    sibling.attrs.pop("data-tandf-formula-placeholder", None)
             image_fallback.decompose()
 
     for math_container in container.select(
@@ -159,7 +141,7 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
                 math_container.find("mjx-container") is not None
                 or math_container.get("data-tandf-formula-placeholder")
             )
-            and not _structured_latex_from_math_node(math_container, display_mode=False)
+            and not _source_formula(math_container)
             and math_container.find("img", src=True) is None
         ):
             # A visual MathJax tree alone is not recoverable formula source.
@@ -170,7 +152,6 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
                     BeautifulSoup("<math></math>", choose_parser()).math
                 )
         # This marker describes the input image, not the rendered formula.
-        # Consume it before shared normalization replaces MathML with Markdown.
         math_container.attrs.pop("data-tandf-formula-placeholder", None)
         if math_container.find("math") is None:
             continue
@@ -185,10 +166,8 @@ def _normalize_tandf_formula_containers(container: Any) -> None:
         return
     for wrapper in container.select(".NLM_disp-formula.disp-formula"):
         label = wrapper.select_one(".disp_formula_label_div")
-        if isinstance(label, Tag):
-            number = re.fullmatch(r"\((\d+[A-Za-z]?)\)", normalize_text(label.text))
-            if number:
-                wrapper["data-equation-label"] = f"Equation {number.group(1)}."
+        if isinstance(label, Tag) and "equation-label" not in label.get("class", ()):
+            label["class"] = [*label.get("class", ()), "equation-label"]
     for wrapper in container.select(".NLM_disp-formula"):
         if wrapper.find("mtable") is not None:
             classes = list(wrapper.get("class") or ())
@@ -212,6 +191,25 @@ def _normalize_tandf_figure_containers(container: Any) -> None:
             ':scope > a[data-popup-event-type="fig"][data-id]:has(img)'
         ):
             node["data-id"] = target["data-id"]
+            image = target.find("img")
+            if preview := image.get("src"):
+                image["data-paper-fetch-preview-url"] = preview
+                parsed = urlparse(preview)
+                trusted = parsed.path.startswith("/cms/asset/") and (
+                    not parsed.netloc
+                    or host_matches_domain(parsed.hostname, "tandfonline.com")
+                )
+                if trusted:
+                    image["data-paper-fetch-preview-accepted"] = "true"
+                if full := image.get("data-full-size"):
+                    image["data-paper-fetch-full-size-url"] = full
+                elif trusted:
+                    image["data-paper-fetch-preview-only"] = "1"
+            node["data-paper-fetch-reference-targets"] = " ".join(
+                str(value)
+                for value in (node.get("id"), target["data-id"], image.get("id"))
+                if value
+            )
 
 
 def _normalize_tandf_reference_controls(container: Any, source_url: str = "") -> None:
@@ -233,12 +231,9 @@ def _normalize_tandf_reference_controls(container: Any, source_url: str = "") ->
     for thumbnail in container.select(".figureView a.thumbnail[data-id]"):
         if image := thumbnail.find("img", id=True):
             targets[("fig", thumbnail["data-id"])] = image["id"]
-    for viewer in container.select(
-        ".tableDownloadOption[id] [data-popup-event-type=table][data-id]"
-    ):
-        targets[("table", viewer["data-id"])] = viewer.find_parent(
-            class_="tableDownloadOption"
-        )["id"]
+    for controls in container.select(".tableView .tableDownloadOption[id]"):
+        if viewer := _table_viewer_link(controls):
+            targets[("table", viewer["data-id"])] = controls["id"]
     for node in container.select("button.ref.show-table-fig-ref"):
         target = targets.get((node.get("data-popup-event-type"), node.get("data-id")))
         if target:
@@ -256,8 +251,10 @@ def _drop_tandf_formula_previews(container: Tag) -> None:
     def same_source(left, right):
         # Original locators differ between primary body and popup presentations.
         left, right = deepcopy(left), deepcopy(right)
-        left.attrs.pop("data-paper-fetch-source", None)
-        right.attrs.pop("data-paper-fetch-source", None)
+        for copy in (left, right):
+            for node in [copy, *copy.find_all(True)]:
+                node.attrs.pop("data-paper-fetch-source", None)
+                node.attrs.pop("data-paper-fetch-path", None)
         return left == right
 
     displayed: dict[str, list[Tag]] = {}
@@ -291,76 +288,16 @@ def _drop_tandf_formula_previews(container: Tag) -> None:
                     break
 
 
-def _normalize_tandf_subitem_headings(container: Tag) -> None:
-    for table in list(container.select("table.listgroup")):
-        rows = table.find_all("tr")
-        if len(rows) != 1:
-            continue
-        cells = rows[0].find_all("td", recursive=False)
-        if (
-            len(cells) != 2
-            or cells[0].find(True)
-            or not re.fullmatch(r"[a-z]\)", normalize_text(cells[0].text))
+def tandf_before_block_normalization(container: Tag, source_url: str = "") -> None:
+    prepare_source_images(container, source_url)
+    invisible_pair = re.compile(r"(?<= )\u2063\u2063(?=[A-Za-z])")
+    for space in container.find_all(string=invisible_pair):
+        if space.find_parent("p") and not space.find_parent(
+            ["math", "tex-math", "pre", "code"]
         ):
-            continue
-        heading = cells[1].find(["b", "strong"])
-        if heading is None:
-            continue
-        # A formatted title may be wrapped in a paragraph. Anything else in
-        # the cell, including an image with no text, belongs to the list item.
-        if any(
-            child is not heading
-            and heading not in child.parents
-            and not (
-                isinstance(child, Tag)
-                and child.name == "p"
-                and child in heading.parents
-            )
-            and (isinstance(child, Tag) or str(child).strip())
-            for child in cells[1].descendants
-        ):
-            continue
-        paragraph = BeautifulSoup("<p><b></b></p>", choose_parser()).p
-        paragraph.b.append(normalize_text(cells[0].text) + " ")
-        for child in list(heading.contents):
-            paragraph.b.append(child.extract())
-        rows[0].replace_with(paragraph)
-        table.name = "div"
-    for paragraph in container.find_all("p"):
-        bolds = paragraph.find_all(["b", "strong"], recursive=False)
-        if len(bolds) == 2 and re.fullmatch(r"[a-z]\)", normalize_text(bolds[0].text)):
-            if normalize_text(paragraph.text) == " ".join(
-                normalize_text(b.text) for b in bolds
-            ):
-                bolds[0].append(" ")
-                for child in list(bolds[1].contents):
-                    bolds[0].append(child.extract())
-                bolds[1].decompose()
-
-
-def tandf_before_block_normalization(container: Any) -> None:
-    prepare_source_images(container, "")
+            space.replace_with(invisible_pair.sub("", str(space)))
     _drop_tandf_formula_previews(container)
-    for box in container.select(".supplement-box"):
-        link = box.select_one(":scope > a[href]")
-        heading = box.select_one(":scope > h3, :scope > h4")
-        if (
-            link
-            and heading
-            and urlparse(str(link["href"])).path == "/action/downloadSupplement"
-        ):
-            # The direct bold title repeats the same file's heading in this widget.
-            label = heading.get_text(" ", strip=True)
-            if duplicate := box.select_one(":scope > b"):
-                if duplicate.get_text(" ", strip=True) == label:
-                    duplicate.decompose()
-            link.clear()
-            for child in list(heading.contents):
-                link.append(child.extract())
-            heading.replace_with(link.extract())
-    _normalize_tandf_subitem_headings(container)
     for table in list(container.select("table.listgroup")):
-        factory = BeautifulSoup("", choose_parser())
         rows = [
             row for row in table.find_all("tr") if row.find_parent("table") is table
         ]
@@ -376,45 +313,17 @@ def tandf_before_block_normalization(container: Any) -> None:
         ordered = bool(items) and all(
             re.fullmatch(r"\(?\d+[.)]?", label) for _, _, label in items
         )
+        for tbody in table.find_all("tbody", recursive=False):
+            tbody.unwrap()
         table.name = "ol" if ordered else "ul"
-        for row, cells, label in items:
+        for row, cells, _ in items:
             row.name = "li"
-            if ordered:
-                match = re.search(r"\d+", label)
-                assert match is not None
-                row["value"] = match[0]
-            elif label not in {"•", "–", "-", "▪", ""}:
-                row["data-list-item-label"] = label
-            cells[0].decompose()
+            marker = cells[0]
+            marker.name = "dt"
+            row.insert_before(marker.extract())
             for cell in cells[1:]:
                 cell.unwrap()
-        if table.find_parent(class_="hlFld-Abstract") is not None:
-            block = factory.new_tag("p", attrs={"data-paper-fetch-markdown": "1"})
-            block.string = "\n".join(_render_html_list(table, level=2))
-            table.replace_with(block)
-    _normalize_tandf_reference_controls(container)
     _decompose_matching(container)
     _normalize_tandf_formula_containers(container)
     _prefer_mathml_over_formula_placeholders(container)
     _normalize_tandf_figure_containers(container)
-
-
-def tandf_asset_body_container(container: Any) -> None:
-    prepare_source_images(container, "")
-    _decompose_matching(container)
-    _prefer_mathml_over_formula_placeholders(container)
-    _normalize_tandf_figure_containers(container)
-
-
-def refine_selected_container(node: Tag, _score_key: ContainerScoreKey) -> Tag:
-    """Keep T&F extraction inside the full-text fragment, not page-level chrome."""
-
-    root = _tandf_document_root(node)
-    if "hlFld-Fulltext" in set(node.get("class") or ()):
-        selected = node
-    else:
-        candidate = node.select_one(".hlFld-Fulltext")
-        selected = candidate if isinstance(candidate, Tag) else node
-    _hydrate_tandf_embedded_tables(selected, root)
-    _hydrate_tandf_figure_originals(selected, root)
-    return selected

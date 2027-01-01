@@ -1,23 +1,31 @@
 ---
 title: "A Review of Data-Driven Approaches and Techniques for Fault Detection and Diagnosis in HVAC Systems"
 authors: "Iva Matetić, Ivan Štajduhar, Igor Wolf, Sandi Ljubic"
+journal: "Sensors"
 doi: "10.3390/s23010001"
+publication_dates: [{"kind": "unspecified", "value": "2023/1", "source": "citation_publication_date"}, {"kind": "online", "value": "2022/12/20", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2022-12-20", "source": "dc.date"}, {"kind": "unspecified", "value": "2022-12-20", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 28477
+token_estimate: 30099
 ---
 
 # A Review of Data-Driven Approaches and Techniques for Fault Detection and Diagnosis in HVAC Systems
 
-Iva Matetić<sup>1</sup>
+Iva Matetić <sup>1</sup>
 
-Ivan Štajduhar<sup>1,2</sup>
+Ivan Štajduhar <sup>1,2</sup>
 
 Igor Wolf<sup>1</sup>
 
-Sandi Ljubic<sup>1,2,\*</sup>
+Sandi Ljubic <sup>1,2,\*</sup>
 
 <sup>1</sup>
 
@@ -37,7 +45,7 @@ Heating, ventilation, and air conditioning (HVAC) systems are a popular research
 
 ## 1. Introduction
 
-The optimization of energy efficiency in HVAC systems represents a challenging problem that researchers and engineers worldwide are trying to solve. The main issue with HVAC systems is that they frequently waste energy on suboptimal thermal comfort, which has a greater detrimental effect on the environment because the energy used in this context mostly comes from nonrenewable sources. The mentioned problem is further accentuated by growing human population and globalization. As the population grows, so does the desire for improved living conditions, which must be followed by established nations’ lifestyles and high energy consumption habits \[1\]. A statistical analysis and overview of heating and cooling systems and their energy consumption is given by International Energy Agency (IEA) \[2,3,4\]. Reports show the buildings being linked to 2.9 Gt of total C⁢O2 emissions in comparison to electricity (13.5 Gt), industry (8.5 Gt), transport (7.2 Gt), and other entities (1.9 Gt). Without significant efficiency improvements in cooling technology, worldwide power consumption for cooling in buildings might rise by up to 40% by 2030. Furthermore, heat pumps, which are regarded to be part of HVAC systems, are the fastest-growing heating technology, with a prediction of 20% influence on worldwide heat demand for buildings by 2030 \[3\]. In \[5\], energy consumption is observed in a typical office building. Results showed that HVAC system has a majority share of 39% in comparison to lighting (25%), equipment (22%), lifts (4%), domestic hot water (1%), and all other entities (9%). On a positive note, according to the IEA’s Net Zero Emissions Strategy \[4\], C⁢O2 emissions from the building category should be reduced by 40% between 2020 and 2030, by moving away from the use of fossil fuel boilers and upgrading the existing building stock to increase energy efficiency. Additionally, the IEA organization further plans to implement zero-carbon-ready buildings that are energy efficient through the use of renewable energy or an energy source that will be decarbonized by 2050 under the net zero plan.
+The optimization of energy efficiency in HVAC systems represents a challenging problem that researchers and engineers worldwide are trying to solve. The main issue with HVAC systems is that they frequently waste energy on suboptimal thermal comfort, which has a greater detrimental effect on the environment because the energy used in this context mostly comes from nonrenewable sources. The mentioned problem is further accentuated by growing human population and globalization. As the population grows, so does the desire for improved living conditions, which must be followed by established nations’ lifestyles and high energy consumption habits \[1\]. A statistical analysis and overview of heating and cooling systems and their energy consumption is given by International Energy Agency (IEA) \[2,3,4\]. Reports show the buildings being linked to 2.9 Gt of total $CO_{2}$ emissions in comparison to electricity (13.5 Gt), industry (8.5 Gt), transport (7.2 Gt), and other entities (1.9 Gt). Without significant efficiency improvements in cooling technology, worldwide power consumption for cooling in buildings might rise by up to 40% by 2030. Furthermore, heat pumps, which are regarded to be part of HVAC systems, are the fastest-growing heating technology, with a prediction of 20% influence on worldwide heat demand for buildings by 2030 \[3\]. In \[5\], energy consumption is observed in a typical office building. Results showed that HVAC system has a majority share of 39% in comparison to lighting (25%), equipment (22%), lifts (4%), domestic hot water (1%), and all other entities (9%). On a positive note, according to the IEA’s Net Zero Emissions Strategy \[4\], $CO_{2}$ emissions from the building category should be reduced by 40% between 2020 and 2030, by moving away from the use of fossil fuel boilers and upgrading the existing building stock to increase energy efficiency. Additionally, the IEA organization further plans to implement zero-carbon-ready buildings that are energy efficient through the use of renewable energy or an energy source that will be decarbonized by 2050 under the net zero plan.
 
 HVAC systems operate under dynamic conditions and can therefore be unpredictable due to sudden disturbances and/or malfunctions. This requires to make buildings smarter, which can be achieved by fully exploiting sensor-based infrastructure and implementing FDD methods. A variety of factors make FDD in HVAC systems critical. Faults can result in low-quality indoor air, inadequate heating or cooling, or both. The health and well-being of the occupants can be negatively affected by these problems. Inefficient energy use leads to higher energy costs for building owners and operators, as well as higher energy bills. In addition, inefficient HVAC systems can cause equipment to wear out prematurely and require more frequent repairs, driving up maintenance costs. Another important issue is safety. Many hazardous materials, including fuels and refrigerants, are used in contemporary HVAC systems. Leaks, fires, and other safety hazards are possible within HVAC systems if they are not properly maintained and operated. Potential safety risks can be found and corrected before they occur with the help of FDD. Therefore, FDD is essential for detecting and correcting problems with HVAC systems in order to maintain their functionality and avoid these negative effects.
 
@@ -162,15 +170,16 @@ When properly developed, physical models provide high accuracy, but can be diffi
 As shown in [Table 1](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t001), the authors who have used the physics-based approach for FDD in HVAC systems have focused their research on developing simulations using specialized software \[25,26,27,28,29,30\]. In particular, detailed physical white-box models were analyzed in \[25,26,27\]. For example, Li et al. \[30\] conducted a comparative study of three different HVAC subsystems with EnergyPlus simulations based on the same modeled physical building. In each simulation, they created a sensor error offset and analyzed the impact on the ground source heat pump, variable refrigerant flow, and chiller-and-boiler system. They concluded that the heat pump system was the least affected by the sensor offset in terms of indoor comfort, energy consumption, and operating efficiency, while the chiller-and-boiler system was the most sensitive of the three systems observed. Next, Rosato et al. \[25\] performed detailed laboratory simulations in the Trnsys software, which were then tested on a case study of an office building. They tested various soft errors in the simulations to see how they could improve the performance of the AHU system. Their model is able to predict FCU behavior and the effects of faults on FCU performance, as well as to associate symptoms with faults under different control strategies. Shi and Augenbroe \[26\] attempted to develop a simulation that could serve as an evaluation tool for data-driven algorithms. Others focused more on creating simplified physical models, such as a novel bilinear model \[29\] and a RTU performance curves model \[28\]. Finally, a mathematical estimation model for sensor FDD was developed using an exponential function that locates the faulty sensor and removes noise in the data. The model was tested by simulations, but the underlying software was not mentioned \[31\].
 
 **Table 1.** Brief summary of related work addressing the physics-based approach in HVAC FDD. For clarity, all acronyms are provided in the Abbreviations list.
-| Target (sub)System | Software | Year | Ref. |
+
+| Target (sub)System      | Software                       | Year | Ref.   |
 | ----------------------- | ------------------------------ | ---- | ------ |
-| Heat pumps and chillers | EnergyPlus | 2022 | \[30\] |
-| AHU | TRNSYS | 2020 | \[25\] |
-| AHU | SIMBAD | 2020 | \[29\] |
-| AC systems | EnergyPlus, MATLAB, OpenStudio | 2020 | \[28\] |
-| AHU | EnergyPlus, OpenModelica | 2019 | \[26\] |
-| FCU | MATLAB | 2019 | \[27\] |
-| Central water system | N/A | 2018 | \[31\] |
+| Heat pumps and chillers | EnergyPlus                     | 2022 | \[30\] |
+| AHU                     | TRNSYS                         | 2020 | \[25\] |
+| AHU                     | SIMBAD                         | 2020 | \[29\] |
+| AC systems              | EnergyPlus, MATLAB, OpenStudio | 2020 | \[28\] |
+| AHU                     | EnergyPlus, OpenModelica       | 2019 | \[26\] |
+| FCU                     | MATLAB                         | 2019 | \[27\] |
+| Central water system    | N/A                            | 2018 | \[31\] |
 
 ### 3.2. Knowledge Discovery Approach
 
@@ -179,14 +188,15 @@ The knowledge discovery approach refers to a white-box model that relies heavily
 If-then rules are the best and most commonly used representation for implementing this approach. [Table 2](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t002) lists examples from selected literature that address the knowledge discovery approach, all of which utilize if-then rules \[32,33,34,35,36,37\].
 
 **Table 2.** Brief summary of related work addressing the knowledge discovery approach in HVAC FDD. For clarity, all acronyms are provided in the Abbreviations list.
-| Target (sub)System | Technique | Year | Ref. |
+
+| Target (sub)System | Technique  | Year | Ref.   |
 | ------------------ | ---------- | ---- | ------ |
-| AC systems | rule based | 2021 | \[35\] |
-| AHU | rule based | 2021 | \[33\] |
-| AHU | rule based | 2021 | \[32\] |
-| AC systems | rule based | 2021 | \[37\] |
-| AHU | rule based | 2020 | \[34\] |
-| AHU | rule based | 2018 | \[36\] |
+| AC systems         | rule based | 2021 | \[35\] |
+| AHU                | rule based | 2021 | \[33\] |
+| AHU                | rule based | 2021 | \[32\] |
+| AC systems         | rule based | 2021 | \[37\] |
+| AHU                | rule based | 2020 | \[34\] |
+| AHU                | rule based | 2018 | \[36\] |
 
 For example, Chen et al. \[35\] have developed a unified taxonomy for HVAC faults. It helps to classify equipment faults according to their characteristics and casual relationships. Furthermore, Lei et al. \[33\] have proposed a formalized fault definition for control logic with ontological reasoning for AHUs. This formalized control logic has the advantage of avoiding human interpretations and generalizing errors, making this method applicable to any system. The main objective of the research conducted by Woradechjumroen and Leephakpreeda \[37\] was to improve FDD analysis by implementing two steps: (1) reducing the outliers caused by the effects of adverse interaction between HVAC and RCU operation, and (2) isolating the effects of adverse interaction from the overall operation of refrigeration systems. The proposed method improves the data reliability and robustness of FDD. On the other hand, Nehasil et al. \[32\] combined rule-based fault detection with semantic data descriptions and cloud architecture with the goal of creating a general-purpose FDD system. Lin et al. \[34\] developed and implemented nine algorithms for error correction for HVAC systems. When triggered, the algorithms essentially override the control setpoints and other variables to affect the system. Finally, Deshmukh et al. \[36\] developed a fault detection algorithm that detects generic faults so that it is transferable and can be extended to more complicated systems. The algorithm looks for faults in historical data and is not predictive in nature.
 
@@ -197,44 +207,45 @@ The data-driven approach, also known as the process-historical, refers to black-
 An overview of related work addressing the data-driven approach in HVAC FDD is presented in [Table 3](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t003).
 
 **Table 3.** Brief summary of related work addressing the data-driven approach in HVAC FDD. For clarity, all acronyms are provided in the Abbreviations list.
-| Target (sub)System | Technique | Year | Ref. |
+
+| Target (sub)System      | Technique                     | Year | Ref.   |
 | ----------------------- | ----------------------------- | ---- | ------ |
-| Central water system | Autoencoder, LSTM | 2021 | \[42\] |
-| AHU | self-MLP | 2021 | \[43\] |
-| Heat pumps and chillers | KPCA | 2021 | \[44\] |
-| AHU | Clustering | 2021 | \[45\] |
-| Heat pumps and chillers | XGBoost model | 2021 | \[46\] |
-| AHU | MCNN | 2021 | \[47\] |
-| AHU | unfold-PCA | 2021 | \[48\] |
-| AHU | MLP | 2021 | \[49\] |
-| Heat pumps and chillers | TCN | 2021 | \[50\] |
-| Heat pumps and chillers | DANN | 2021 | \[51\] |
-| AHU | TBKSFA | 2021 | \[52\] |
-| AHU | SAE | 2021 | \[53\] |
-| AC systems | Modified GAN, self-MLP | 2021 | \[54\] |
-| Central water system | CART | 2021 | \[55\] |
-| Heat pumps and chillers | LR, RF, SVM; MLP, MPC; MOPSO | 2021 | \[56\] |
-| AHU | DTO-DRNN | 2021 | \[57\] |
-| AHU | CC-RF | 2021 | \[58\] |
-| AHU | HRF–SVM | 2021 | \[59\] |
-| Heat pumps and chillers | CNN with Grad-CAM | 2021 | \[60\] |
-| Heat pumps and chillers | MLP, CART | 2020 | \[61\] |
-| AC systems | IF, CF | 2020 | \[62\] |
-| Heat pumps and chillers | CWGAN, SVM, MLP | 2020 | \[63\] |
-| Heat pumps and chillers | Ensemble (KNN-SVM-RF) | 2020 | \[64\] |
-| AHU | Clustering | 2020 | \[65\] |
-| AHU | OC-SVM | 2020 | \[66\] |
-| AHU | CWGAN, ensemble (SVM-RD-DT) | 2020 | \[67\] |
-| AHU | RT | 2020 | \[68\] |
-| AHU | DT, Episode-based association | 2020 | \[69\] |
-| FCU | Clustering | 2020 | \[70\] |
-| HVAC | CPA | 2020 | \[71\] |
-| Heat pumps and chillers | CNN | 2019 | \[72\] |
-| AHU | Ensemble (WGAN-SVM) | 2019 | \[73\] |
-| AHU | HMM | 2019 | \[74\] |
-| AHU | DMG | 2019 | \[75\] |
-| FCU | LMCSVM | 2018 | \[76\] |
-| FCU | MC-SVM | 2018 | \[77\] |
+| Central water system    | Autoencoder, LSTM             | 2021 | \[42\] |
+| AHU                     | self-MLP                      | 2021 | \[43\] |
+| Heat pumps and chillers | KPCA                          | 2021 | \[44\] |
+| AHU                     | Clustering                    | 2021 | \[45\] |
+| Heat pumps and chillers | XGBoost model                 | 2021 | \[46\] |
+| AHU                     | MCNN                          | 2021 | \[47\] |
+| AHU                     | unfold-PCA                    | 2021 | \[48\] |
+| AHU                     | MLP                           | 2021 | \[49\] |
+| Heat pumps and chillers | TCN                           | 2021 | \[50\] |
+| Heat pumps and chillers | DANN                          | 2021 | \[51\] |
+| AHU                     | TBKSFA                        | 2021 | \[52\] |
+| AHU                     | SAE                           | 2021 | \[53\] |
+| AC systems              | Modified GAN, self-MLP        | 2021 | \[54\] |
+| Central water system    | CART                          | 2021 | \[55\] |
+| Heat pumps and chillers | LR, RF, SVM; MLP, MPC; MOPSO  | 2021 | \[56\] |
+| AHU                     | DTO-DRNN                      | 2021 | \[57\] |
+| AHU                     | CC-RF                         | 2021 | \[58\] |
+| AHU                     | HRF–SVM                       | 2021 | \[59\] |
+| Heat pumps and chillers | CNN with Grad-CAM             | 2021 | \[60\] |
+| Heat pumps and chillers | MLP, CART                     | 2020 | \[61\] |
+| AC systems              | IF, CF                        | 2020 | \[62\] |
+| Heat pumps and chillers | CWGAN, SVM, MLP               | 2020 | \[63\] |
+| Heat pumps and chillers | Ensemble (KNN-SVM-RF)         | 2020 | \[64\] |
+| AHU                     | Clustering                    | 2020 | \[65\] |
+| AHU                     | OC-SVM                        | 2020 | \[66\] |
+| AHU                     | CWGAN, ensemble (SVM-RD-DT)   | 2020 | \[67\] |
+| AHU                     | RT                            | 2020 | \[68\] |
+| AHU                     | DT, Episode-based association | 2020 | \[69\] |
+| FCU                     | Clustering                    | 2020 | \[70\] |
+| HVAC                    | CPA                           | 2020 | \[71\] |
+| Heat pumps and chillers | CNN                           | 2019 | \[72\] |
+| AHU                     | Ensemble (WGAN-SVM)           | 2019 | \[73\] |
+| AHU                     | HMM                           | 2019 | \[74\] |
+| AHU                     | DMG                           | 2019 | \[75\] |
+| FCU                     | LMCSVM                        | 2018 | \[76\] |
+| FCU                     | MC-SVM                        | 2018 | \[77\] |
 
 When working with measurement data from HVAC systems, a common problem is that the data are unlabeled and have anomalies. In particular, multivariate, non-linear, and unpredictable time series data with recurring anomalies require extensive expertise in this area to label specific events as meaningful faults and errors. This can lead to limited solutions, as faults in HVAC systems can only be detected and resolved by experts in the field. On the other hand, quite a few datasets have been provided by the American Society of Heating, Refrigerating and Air-Conditioning Engineers (ASHRAE) \[78\] specifically for this field. As a result, the ASHRAE dataset is one of the most commonly used datasets for HVAC FDD methods, whether for validating a model or for training the model. Apart from special datasets labeled by experts, there are still no solutions for automatic detection of errors in an unlabeled dataset.
 
@@ -257,43 +268,44 @@ It should be noted that reinforcement learning is not mentioned here because it 
 Supervised learning only works with labeled datasets, which means that both the input and output data must be known in order for a supervised model to develop a mathematical function that describes the relationship between input and output. Based on this function, the model can predict the output value using previously unobserved input values. Supervised learning can be further divided into classification—for discrete data values, and regression—for continuous data values. This type of learning is often highly interpretable and thus provides a sense of reliability \[79\]. The papers from the selection that use supervised learning as part of FDD implementation are systematized and presented in [Table 4](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t004).
 
 **Table 4.** Supervised learning used in the research from the selected literature. If the record contains a certain value for Software, then it is actually a representative of a hybrid approach in which some of the data-driven techniques are implemented. For clarity, all acronyms are provided in the Abbreviations list.
-| Target (sub)System | Algorithm | Synthetic Data | Sample | Software | Year | Ref. |
+
+| Target (sub)System      | Algorithm                     | Synthetic Data | Sample | Software     | Year | Ref.   |
 | ----------------------- | ----------------------------- | -------------- | ------ | ------------ | ---- | ------ |
-| HVAC in transport | BRT | Y | | MATLAB | 2021 | \[80\] |
-| HVAC in transport | GPR, SVM, RF | Y | | MATLAB | 2021 | \[81\] |
-| AHU | HRF–SVM | ASHRAE 1312-RP | 1 m | | 2021 | \[59\] |
-| Heat pumps and chillers | CNN with Grad-CAM | ASHRAE 1043-RP | 1 m | | 2021 | \[60\] |
-| Heat pumps and chillers | XGBoost model | | | | 2021 | \[46\] |
-| AHU | MCNN | Y | | TRNSYS | 2021 | \[47\] |
-| AHU | 2-D CNN | ASHRAE 1043-RP | | | 2021 | \[82\] |
-| Heat pumps and chillers | TCN | | | | 2021 | \[50\] |
-| Heat pumps and chillers | DANN | ASHRAE 1312-RP | | TRNSYS | 2021 | \[51\] |
-| AHU | MLP | ASHRAE 1312-RP | 1 m | | 2021 | \[83\] |
-| AHU | SAE | Y | | EnergyPlus | 2021 | \[53\] |
-| Central water system | CART | | | | 2021 | \[55\] |
-| Heat pumps and chillers | LR, RF, SVM; MLP; MOPSO | | | | 2021 | \[56\] |
-| AHU | RACNN | | 35 s | | 2021 | \[84\] |
-| AHU | Bayesian inference | | | | 2021 | \[85\] |
-| AHU | DTO-DRNN | | 1 m | | 2021 | \[57\] |
-| AHU | CC-RF | | 35 s | | 2021 | \[58\] |
-| AHU | DBN | | | | 2020 | \[86\] |
-| AHU | ARX, RF | | | IDA ICE | 2020 | \[87\] |
-| Heat pumps and chillers | MLP, CART | | | | 2020 | \[61\] |
-| Heat pumps and chillers | Ensemble (KNN-SVM-RF) | ASHRAE 1043-RP | 1 m | | 2020 | \[64\] |
-| FCU | DT | | 180 s | OpenModelica | 2020 | \[88\] |
-| AHU | RT | Y | | IDA ICE | 2020 | \[68\] |
-| AHU | DT, Episode-based association | | | | 2020 | \[69\] |
-| Central water system | Bayesian method | Y | 10 m | | 2020 | \[89\] |
-| AHU | Naive Bayes classifier | | | EnergyPlus | 2020 | \[90\] |
-| AC systems | MSPCA-SVM | Y | | TRNSYS | 2020 | \[91\] |
-| AC systems | Bayesian classifier | | | | 2020 | \[92\] |
-| Heat pumps and chillers | CNN | | | | 2019 | \[72\] |
-| AC systems | XGBoost | ASHRAE 1312-RP | | EnergyPlus | 2019 | \[93\] |
-| Heat pumps and chillers | DBN | | | | 2019 | \[94\] |
-| AHU | Ensemble (WGAN-SVM) | ASHRAE 1312-RP | 1 m | | 2019 | \[73\] |
-| AHU | HMM | ASHRAE | | | 2019 | \[74\] |
-| AHU | DMG | | | | 2019 | \[75\] |
-| FCU | MC-SVM | ASHRAE | | | 2018 | \[77\] |
+| HVAC in transport       | BRT                           | Y              |        | MATLAB       | 2021 | \[80\] |
+| HVAC in transport       | GPR, SVM, RF                  | Y              |        | MATLAB       | 2021 | \[81\] |
+| AHU                     | HRF–SVM                       | ASHRAE 1312-RP | 1 m    |              | 2021 | \[59\] |
+| Heat pumps and chillers | CNN with Grad-CAM             | ASHRAE 1043-RP | 1 m    |              | 2021 | \[60\] |
+| Heat pumps and chillers | XGBoost model                 |                |        |              | 2021 | \[46\] |
+| AHU                     | MCNN                          | Y              |        | TRNSYS       | 2021 | \[47\] |
+| AHU                     | 2-D CNN                       | ASHRAE 1043-RP |        |              | 2021 | \[82\] |
+| Heat pumps and chillers | TCN                           |                |        |              | 2021 | \[50\] |
+| Heat pumps and chillers | DANN                          | ASHRAE 1312-RP |        | TRNSYS       | 2021 | \[51\] |
+| AHU                     | MLP                           | ASHRAE 1312-RP | 1 m    |              | 2021 | \[83\] |
+| AHU                     | SAE                           | Y              |        | EnergyPlus   | 2021 | \[53\] |
+| Central water system    | CART                          |                |        |              | 2021 | \[55\] |
+| Heat pumps and chillers | LR, RF, SVM; MLP; MOPSO       |                |        |              | 2021 | \[56\] |
+| AHU                     | RACNN                         |                | 35 s   |              | 2021 | \[84\] |
+| AHU                     | Bayesian inference            |                |        |              | 2021 | \[85\] |
+| AHU                     | DTO-DRNN                      |                | 1 m    |              | 2021 | \[57\] |
+| AHU                     | CC-RF                         |                | 35 s   |              | 2021 | \[58\] |
+| AHU                     | DBN                           |                |        |              | 2020 | \[86\] |
+| AHU                     | ARX, RF                       |                |        | IDA ICE      | 2020 | \[87\] |
+| Heat pumps and chillers | MLP, CART                     |                |        |              | 2020 | \[61\] |
+| Heat pumps and chillers | Ensemble (KNN-SVM-RF)         | ASHRAE 1043-RP | 1 m    |              | 2020 | \[64\] |
+| FCU                     | DT                            |                | 180 s  | OpenModelica | 2020 | \[88\] |
+| AHU                     | RT                            | Y              |        | IDA ICE      | 2020 | \[68\] |
+| AHU                     | DT, Episode-based association |                |        |              | 2020 | \[69\] |
+| Central water system    | Bayesian method               | Y              | 10 m   |              | 2020 | \[89\] |
+| AHU                     | Naive Bayes classifier        |                |        | EnergyPlus   | 2020 | \[90\] |
+| AC systems              | MSPCA-SVM                     | Y              |        | TRNSYS       | 2020 | \[91\] |
+| AC systems              | Bayesian classifier           |                |        |              | 2020 | \[92\] |
+| Heat pumps and chillers | CNN                           |                |        |              | 2019 | \[72\] |
+| AC systems              | XGBoost                       | ASHRAE 1312-RP |        | EnergyPlus   | 2019 | \[93\] |
+| Heat pumps and chillers | DBN                           |                |        |              | 2019 | \[94\] |
+| AHU                     | Ensemble (WGAN-SVM)           | ASHRAE 1312-RP | 1 m    |              | 2019 | \[73\] |
+| AHU                     | HMM                           | ASHRAE         |        |              | 2019 | \[74\] |
+| AHU                     | DMG                           |                |        |              | 2019 | \[75\] |
+| FCU                     | MC-SVM                        | ASHRAE         |        |              | 2018 | \[77\] |
 
 Some of the most used supervised modeling techniques in the HVAC field are Multi-Layer Perceptrons (MLPs) \[51,56,61,83\] and their specific deep learning (DL) derivatives, such as Convolutional Neural Networks (CNNs) \[47,60,72,82,84\] and Recurrent Neural Networks (RNNs) \[57\]. There are reports of combining MLPs with other ML models, such as regression trees \[61\]. Aguilar et al. \[56\] developed an autonomous cycle of data analysis (ACODAT) that uses Random Forests (RF) and linear regression for a binary classification task to detect deviations in the start-up process, followed by an Multi-Layer Perceptron (MLP) and RF model for behavior prediction. Support Vector Machine-based Multiscale Principal Component Analysis (SVM-MSPCA) was addressed in \[91\], where the MPSCA technique was used for feature extraction purposes and SVM was applied for fault diagnosis. In addition, various Bayes-based algorithms have been mentioned as successfully applied in the selected literature: Bayesian classifier \[90,92\], diagnostic Bayesian network \[86,94\], Bayesian inference with Markov Chain Monte Carlo \[85\], and Naive Bayes \[90\] with combination of decision trees (DTs) and RF \[55\]. Other popular models were: DTs elaborated in \[88,95\], RF \[68,87\], a hybrid RF with SVM \[59\], classifier chains integrated with RF \[58\], and multi-class SVM \[77\].
 
@@ -306,22 +318,23 @@ Unsupervised learning is used to find patterns in data when the data are unlabel
 Selected literature filtered by unsupervised learning type is shown in [Table 5](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t005). Clustering methods such as k-means with squared Euclidean distances, Ward’s linkage with Euclidean distances, and Gaussian mixture model (GMM) clustering have been utilized in \[45,65,70\]. Next, association rule mining (ARM) methods were utilized with FP-growth algorithm \[96,97\], episode-based association methods \[69\], Apriori, ECLAT, FP-growth \[95\] and TARM utilized with cSpade algorithm \[98\].
 
 **Table 5.** Unsupervised learning used in the research from the selected literature. For clarity, all acronyms are provided in the Abbreviations list.
-| Target (sub)System | Algorithm | Synthetic Data | Sample | Software | Year | Ref. |
+
+| Target (sub)System      | Algorithm                   | Synthetic Data | Sample | Software | Year | Ref.    |
 | ----------------------- | --------------------------- | -------------- | ------ | -------- | ---- | ------- |
-| Central water system | Autoencoder, LSTM | | | | 2021 | \[42\] |
-| AHU | Clustering | | | | 2021 | \[45\] |
-| AHU | unfold-PCA | | 15 m | | 2021 | \[48\] |
-| HVAC in transport | Fuzzy-Based RCM | | | | 2021 | \[99\] |
-| Heat pumps and chillers | hierarchy fuzzy post mining | | 10 m | | 2021 | \[96\] |
-| AHU | TBKSFA | ASHRAE 1312-RP | 1 m | | 2021 | \[52\] |
-| AHU | Clustering | | 1 h | | 2020 | \[65\] |
-| AC systems | IF, CF | | | | 2020 | \[62\] |
-| AHU | CWGAN, ensemble (SVM-RD-DT) | ASHRAE 1312-RP | 1 m | | 2020 | \[67\] |
-| AHU | SSIM | Y | | | 2020 | \[100\] |
-| AHU | PCA | Y | | HVACISM+ | 2020 | \[101\] |
-| FCU | Clustering | | | | 2020 | \[70\] |
-| HVAC | CPA | | | | 2020 | \[71\] |
-| Heat pumps and chillers | ARM FP-growth | | | | 2019 | \[97\] |
+| Central water system    | Autoencoder, LSTM           |                |        |          | 2021 | \[42\]  |
+| AHU                     | Clustering                  |                |        |          | 2021 | \[45\]  |
+| AHU                     | unfold-PCA                  |                | 15 m   |          | 2021 | \[48\]  |
+| HVAC in transport       | Fuzzy-Based RCM             |                |        |          | 2021 | \[99\]  |
+| Heat pumps and chillers | hierarchy fuzzy post mining |                | 10 m   |          | 2021 | \[96\]  |
+| AHU                     | TBKSFA                      | ASHRAE 1312-RP | 1 m    |          | 2021 | \[52\]  |
+| AHU                     | Clustering                  |                | 1 h    |          | 2020 | \[65\]  |
+| AC systems              | IF, CF                      |                |        |          | 2020 | \[62\]  |
+| AHU                     | CWGAN, ensemble (SVM-RD-DT) | ASHRAE 1312-RP | 1 m    |          | 2020 | \[67\]  |
+| AHU                     | SSIM                        | Y              |        |          | 2020 | \[100\] |
+| AHU                     | PCA                         | Y              |        | HVACISM+ | 2020 | \[101\] |
+| FCU                     | Clustering                  |                |        |          | 2020 | \[70\]  |
+| HVAC                    | CPA                         |                |        |          | 2020 | \[71\]  |
+| Heat pumps and chillers | ARM FP-growth               |                |        |          | 2019 | \[97\]  |
 
 Other more specific algorithms found in this context are the following: a feature extraction model called three-way data-based kernel Slow Feature Analysis (SFA) \[52\], conditional Wasserstein Generative Adversarial Nets with optimized ensemble learning quality control protocol \[67\], and autoencoders with long short-term memory (LSTM) \[42\].
 
@@ -336,19 +349,20 @@ Semi-supervised learning is not exclusively tied to GANs, but can also be combin
 Selected literature, grouped by type of semi-unsupervised learning, is listed in [Table 6](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t006).
 
 **Table 6.** Semi-supervised learning used in the research from the selected literature. For clarity, all acronyms are provided in the Abbreviations list.
-| Target Sub(System) | Algorithm | Synthetic Data | Sample | Software | Year | Ref. |
+
+| Target Sub(System)      | Algorithm              | Synthetic Data | Sample | Software     | Year | Ref.    |
 | ----------------------- | ---------------------- | -------------- | ------ | ------------ | ---- | ------- |
-| AHU | LSTM-SVDD | Y | | OpenModelica | 2022 | \[103\] |
-| AHU | self-MLP | | | | 2021 | \[43\] |
-| Heat pumps and chillers | KPCA | ASHRAE 1043-RP | | | 2021 | \[44\] |
-| AHU | MLP | ASHRAE 1312-RP | | | 2021 | \[49\] |
-| AC systems | Modified GAN, self-MLP | ASHRAE 1043-RP | | | 2021 | \[54\] |
-| Heat pumps and chillers | Clustering, ARM, DT | ASHRAE 1312-RP | | | 2021 | \[95\] |
-| Heat pumps and chillers | CWGAN, SVM, MLP | ASHRAE 1043-RP | | | 2020 | \[63\] |
-| AHU | TARM, CART | | | | 2020 | \[98\] |
-| AHU | OC-SVM | | | | 2020 | \[66\] |
-| HVAC | MSIPCA-SVM | Y | 1 h | TRNSYS | 2020 | \[102\] |
-| FCU | LMCSVM | | 15 m | | 2018 | \[76\] |
+| AHU                     | LSTM-SVDD              | Y              |        | OpenModelica | 2022 | \[103\] |
+| AHU                     | self-MLP               |                |        |              | 2021 | \[43\]  |
+| Heat pumps and chillers | KPCA                   | ASHRAE 1043-RP |        |              | 2021 | \[44\]  |
+| AHU                     | MLP                    | ASHRAE 1312-RP |        |              | 2021 | \[49\]  |
+| AC systems              | Modified GAN, self-MLP | ASHRAE 1043-RP |        |              | 2021 | \[54\]  |
+| Heat pumps and chillers | Clustering, ARM, DT    | ASHRAE 1312-RP |        |              | 2021 | \[95\]  |
+| Heat pumps and chillers | CWGAN, SVM, MLP        | ASHRAE 1043-RP |        |              | 2020 | \[63\]  |
+| AHU                     | TARM, CART             |                |        |              | 2020 | \[98\]  |
+| AHU                     | OC-SVM                 |                |        |              | 2020 | \[66\]  |
+| HVAC                    | MSIPCA-SVM             | Y              | 1 h    | TRNSYS       | 2020 | \[102\] |
+| FCU                     | LMCSVM                 |                | 15 m   |              | 2018 | \[76\]  |
 
 ### 3.4. Hybrid Approach
 
@@ -361,35 +375,36 @@ On the other hand, the literature suggests that the knowledge discovery approach
 The use of virtual/soft sensors \[80,81,92\] and residual analysis \[87,88,93,101,103,105\] are also techniques worth mentioning in the context of the hybrid approach. All examples from the selected literature dealing with the hybrid approach are listed in [Table 7](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t007).
 
 **Table 7.** Brief summary of related work addressing the hybrid approach in HVAC FDD. For clarity, all acronyms are provided in the Abbreviations list.
-| Target (sub)System | Technique | Software | Year | Ref. |
+
+| Target (sub)System      | Technique                   | Software     | Year | Ref.    |
 | ----------------------- | --------------------------- | ------------ | ---- | ------- |
-| AHU | LSTM-SVDD | OpenModelica | 2022 | \[103\] |
-| HVAC in transport | BRT | MATLAB | 2021 | \[80\] |
-| HVAC in transport | GPR, SVM, RF | MATLAB | 2021 | \[81\] |
-| AHU | 2-D CNN | TRNSYS | 2021 | \[82\] |
-| AHU | MLP | TRNSYS | 2021 | \[83\] |
-| AHU | RACNN | N/A | 2021 | \[84\] |
-| AC systems | Kalman filter | EnergyPlus | 2021 | \[104\] |
-| AHU | Bayesian inference | N/A | 2021 | \[85\] |
-| Heat pumps and chillers | Clustering, ARM, DT | N/A | 2021 | \[95\] |
-| Heat pumps and chillers | ARM FP-growth | N/A | 2019 | \[96\] |
-| HVAC in transport | Fuzzy-Based RCM | N/A | 2021 | \[99\] |
-| AHU | LSM | N/A | 2020 | \[106\] |
-| HVAC | MSIPCA | TRNSYS | 2020 | \[102\] |
-| AC systems | MSPCA, SVM | TRNSYS | 2020 | \[91\] |
-| AC systems | Bayesian classifier | N/A | 2020 | \[92\] |
-| AHU | Naive Bayes classifier | EnergyPlus | 2020 | \[90\] |
-| AHU | PCA | HVACSIM+ | 2020 | \[101\] |
-| Heat pumps and chillers | Multi agent system | N/A | 2020 | \[105\] |
-| AHU | ARX, RF | IDA ICE | 2020 | \[87\] |
-| FCU | DT | OpenModelica | 2020 | \[88\] |
-| AHU | SSIM | N/A | 2020 | \[100\] |
-| AHU | TARM, CART | N/A | 2020 | \[98\] |
-| AHU | DBN | N/A | 2020 | \[86\] |
-| Central water system | Bayesian method | N/A | 2020 | \[89\] |
-| AC systems | XGBoost | EnergyPlus | 2019 | \[93\] |
-| Heat pumps and chillers | DBN | N/A | 2019 | \[94\] |
-| Heat pumps and chillers | hierarchy fuzzy post mining | N/A | 2021 | \[97\] |
+| AHU                     | LSTM-SVDD                   | OpenModelica | 2022 | \[103\] |
+| HVAC in transport       | BRT                         | MATLAB       | 2021 | \[80\]  |
+| HVAC in transport       | GPR, SVM, RF                | MATLAB       | 2021 | \[81\]  |
+| AHU                     | 2-D CNN                     | TRNSYS       | 2021 | \[82\]  |
+| AHU                     | MLP                         | TRNSYS       | 2021 | \[83\]  |
+| AHU                     | RACNN                       | N/A          | 2021 | \[84\]  |
+| AC systems              | Kalman filter               | EnergyPlus   | 2021 | \[104\] |
+| AHU                     | Bayesian inference          | N/A          | 2021 | \[85\]  |
+| Heat pumps and chillers | Clustering, ARM, DT         | N/A          | 2021 | \[95\]  |
+| Heat pumps and chillers | ARM FP-growth               | N/A          | 2019 | \[96\]  |
+| HVAC in transport       | Fuzzy-Based RCM             | N/A          | 2021 | \[99\]  |
+| AHU                     | LSM                         | N/A          | 2020 | \[106\] |
+| HVAC                    | MSIPCA                      | TRNSYS       | 2020 | \[102\] |
+| AC systems              | MSPCA, SVM                  | TRNSYS       | 2020 | \[91\]  |
+| AC systems              | Bayesian classifier         | N/A          | 2020 | \[92\]  |
+| AHU                     | Naive Bayes classifier      | EnergyPlus   | 2020 | \[90\]  |
+| AHU                     | PCA                         | HVACSIM+     | 2020 | \[101\] |
+| Heat pumps and chillers | Multi agent system          | N/A          | 2020 | \[105\] |
+| AHU                     | ARX, RF                     | IDA ICE      | 2020 | \[87\]  |
+| FCU                     | DT                          | OpenModelica | 2020 | \[88\]  |
+| AHU                     | SSIM                        | N/A          | 2020 | \[100\] |
+| AHU                     | TARM, CART                  | N/A          | 2020 | \[98\]  |
+| AHU                     | DBN                         | N/A          | 2020 | \[86\]  |
+| Central water system    | Bayesian method             | N/A          | 2020 | \[89\]  |
+| AC systems              | XGBoost                     | EnergyPlus   | 2019 | \[93\]  |
+| Heat pumps and chillers | DBN                         | N/A          | 2019 | \[94\]  |
+| Heat pumps and chillers | hierarchy fuzzy post mining | N/A          | 2021 | \[97\]  |
 
 ## 4. Results Part II: State-of-the-Art Techniques Used in HVAC FDD Methods
 
@@ -542,24 +557,30 @@ After the target dataset has been cleaned and prepared, it is ready for feature 
 - Learning from unlabeled data can be performed using unsupervised learning techniques. Proposed methods include clustering and ARM. ARM is normally used when the main goal is to find connections between attributes in the data, whereas clustering is used when the goal is to find relationships within data points.
 - For labeled data, if there is an imbalance between classes, we recommend using XGBoost models or GANs. XGBoost models can deal with class imbalance by providing a way to tune the algorithm to pay more attention to minority class misclassification in datasets having a skewed class distribution. On the other hand, GANs can be used to augment the existing dataset by generating a larger amount of labeled and/or unlabeled data. In this way, all upcoming supervised learning techniques will achieve better results because their inputs will be class balanced. At this stage, there are a number of options for creating supervised models:
 
-  - If a binary classifier is needed, SVMs are advisable because they maximize the margin between the neighboring points of opposed classes. All the other models mentioned are also suitable for binary classification, but seeing that SVMs are inherently a binary classifier, it is advisable to try them first.
-  - If the number of data instances is not overwhelming, and multi-class classification is needed, DTs are likely the best option since they are highly interpretable, and are therefore reliable to implement in an actual HVAC system. As an alternative, it is advisable to compare DTs with models such as SVM, RF and XGBoost.
-  - If the underlying data distribution is highly non-linear in nature, then ANNs offer more flexibility—albeit at the expense of additional complexity—CNN models for spatial data, RNN/LSTM for temporal data, and MLP for everything else. If not, then an RF model may be more suitable for this purpose, because it requires tuning less hyperparameter values.
+  - – If a binary classifier is needed, SVMs are advisable because they maximize the margin between the neighboring points of opposed classes. All the other models mentioned are also suitable for binary classification, but seeing that SVMs are inherently a binary classifier, it is advisable to try them first.
+  - – If the number of data instances is not overwhelming, and multi-class classification is needed, DTs are likely the best option since they are highly interpretable, and are therefore reliable to implement in an actual HVAC system. As an alternative, it is advisable to compare DTs with models such as SVM, RF and XGBoost.
+  - – If the underlying data distribution is highly non-linear in nature, then ANNs offer more flexibility—albeit at the expense of additional complexity—CNN models for spatial data, RNN/LSTM for temporal data, and MLP for everything else. If not, then an RF model may be more suitable for this purpose, because it requires tuning less hyperparameter values.
 
 Although the workflow described above provides a simple way to select appropriate modeling techniques, in practice it may differ slightly depending on the type of the problem researchers are trying to solve. One rule cannot be applied to all FDD problems, so it is important to consider several other things when developing FDD solutions for HVAC systems. This leads us to a parametric and non-parametric categorization of such models. This is a fundamental ML concept for categorizing individual models based on their capabilities. The main difference is that parametric models have a fixed number of parameters, while non-parametric models have an increasing number of parameters related to the growth of the training data. Parametric models such as ANN, clustering, naive Bayes classifiers, and linear and logistic regression (LR) are faster to compute, but can tend to make stronger assumptions about the nature of the data distributions. Non-parametric models such as SVM, XGBoost, DT, CART, ARM and KNN classifier are more flexible, but can be computationally intensive for large datasets. It is also important to note that SVM can only be listed as a parametric method if it is used as a one-class or binary classifier. For highly flexible models (non-parametric models), it is also important to be careful not to overfit by not modeling all minor variations, as these often represent noise rather than important data \[121\]. This is usually circumvented by the use of regularization.
 
 In order to compare the main features of all the models mentioned, we have summarized their advantages and disadvantages in [Table 8](https://www.mdpi.com/1424-8220/23/1/1#sensors-23-00001-t008).
 
 **Table 8.** A summarized comparison of described ML models in the field of FDD for HVAC systems. While the first five listed models refer to supervised learning, the last two refer to unsupervised learning. For clarity, all acronyms are provided in the Abbreviations list.
-| Model | Advantages | Disadvantages |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SVM | <br>• Ability to seamlessly expand the feature space through the use of kernels.<br>• Modeling (non-linear) distributions with relatively high accuracy.<br>• Overall good performance due to maximum-margin separation. | <br>• Requires longer training times for learning from larger datasets.<br>• Low interpretability. |
-| ANN | <br>• Capable of learning complex spatially- and/or temporally-dependent fault nature.<br>• Capable of simultaneously learning both feature extraction and the objective in an end-to-end optimization process (i.e., deep learning).<br>• Ability to diagnose multiple faults simultaneously.<br>• Model learning can be parallelized. | <br>• Performance highly dependent on network architecture, which is influenced by numerous hyperparameters that need to be tuned manually.<br>• Deep architectures usually take longer to train.<br>• Low interpretability. |
-| DT | <br>• Ability to model highly complex representations, through input space partitioning.<br>• Can achieve excellent performance.<br>• Highly interpretable. | <br>• Model performance may not be guaranteed in complex multi-class faults.<br>• Susceptible to overfitting. |
-| RF | <br>• The best trade-off between model complexity and generalization ability.<br>• Usually is more accurate than DTs.<br>• Robust to outliers.<br>• Model learning can be parallelized. | <br>• High computational complexity due to ensembling.<br>• Low interpretability. |
-| XGBoost | <br>• Efficient with large datasets.<br>• Insensitive to distribution skewness. | <br>• Difficult to tune.<br>• Performs poorly on sparse and unstructured data.<br>• Low interpretability. |
-| Clustering | <br>• Ability to discover patterns among the data points.<br>• Can extract useful information from intra-cluster relationships. | <br>• More sensitive to data quality.<br>• Similarities can be difficult to find in practice, especially when classifying multiple faults.<br>• New faults that are not recognized as a member of created groups cannot be diagnosed properly.<br>• Low interpretability. |
-| ARM | <br>• Ability to identify strong rules in the data.<br>• Tool for finding inherent regularities in the data.<br>• Highly interpretable.<br>• Rule learning can be parallelized. | <br>• Usually requires categorical variables as input.<br>• The results often consist of a large amount of redundancy, which requires post-mining steps.<br>• The complex connections between multiple features can be challenging to interpret in comparison to supervised methods. |
+
+<table>
+<thead>
+<tr><th>Model</th><th>Advantages</th><th>Disadvantages</th></tr>
+</thead>
+<tbody>
+<tr><td>SVM</td><td><dl><dt>–</dt><dd><p>Ability to seamlessly expand the feature space through the use of kernels.</p></dd><dt>–</dt><dd><p>Modeling (non-linear) distributions with relatively high accuracy.</p></dd><dt>–</dt><dd><p>Overall good performance due to maximum-margin separation.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>Requires longer training times for learning from larger datasets.</p></dd><dt>–</dt><dd><p>Low interpretability.</p></dd></dl></td></tr>
+<tr><td>ANN</td><td><dl><dt>–</dt><dd><p>Capable of learning complex spatially- and/or temporally-dependent fault nature.</p></dd><dt>–</dt><dd><p>Capable of simultaneously learning both feature extraction and the objective in an end-to-end optimization process (i.e., deep learning).</p></dd><dt>–</dt><dd><p>Ability to diagnose multiple faults simultaneously.</p></dd><dt>–</dt><dd><p>Model learning can be parallelized.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>Performance highly dependent on network architecture, which is influenced by numerous hyperparameters that need to be tuned manually.</p></dd><dt>–</dt><dd><p>Deep architectures usually take longer to train.</p></dd><dt>–</dt><dd><p>Low interpretability.</p></dd></dl></td></tr>
+<tr><td>DT</td><td><dl><dt>–</dt><dd><p>Ability to model highly complex representations, through input space partitioning.</p></dd><dt>–</dt><dd><p>Can achieve excellent performance.</p></dd><dt>–</dt><dd><p>Highly interpretable.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>Model performance may not be guaranteed in complex multi-class faults.</p></dd><dt>–</dt><dd><p>Susceptible to overfitting.</p></dd></dl></td></tr>
+<tr><td>RF</td><td><dl><dt>–</dt><dd><p>The best trade-off between model complexity and generalization ability.</p></dd><dt>–</dt><dd><p>Usually is more accurate than DTs.</p></dd><dt>–</dt><dd><p>Robust to outliers.</p></dd><dt>–</dt><dd><p>Model learning can be parallelized.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>High computational complexity due to ensembling.</p></dd><dt>–</dt><dd><p>Low interpretability.</p></dd></dl></td></tr>
+<tr><td>XGBoost</td><td><dl><dt>–</dt><dd><p>Efficient with large datasets.</p></dd><dt>–</dt><dd><p>Insensitive to distribution skewness.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>Difficult to tune.</p></dd><dt>–</dt><dd><p>Performs poorly on sparse and unstructured data.</p></dd><dt>–</dt><dd><p>Low interpretability.</p></dd></dl></td></tr>
+<tr><td>Clustering</td><td><dl><dt>–</dt><dd><p>Ability to discover patterns among the data points.</p></dd><dt>–</dt><dd><p>Can extract useful information from intra-cluster relationships.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>More sensitive to data quality.</p></dd><dt>–</dt><dd><p>Similarities can be difficult to find in practice, especially when classifying multiple faults.</p></dd><dt>–</dt><dd><p>New faults that are not recognized as a member of created groups cannot be diagnosed properly.</p></dd><dt>–</dt><dd><p>Low interpretability.</p></dd></dl></td></tr>
+<tr><td>ARM</td><td><dl><dt>–</dt><dd><p>Ability to identify strong rules in the data.</p></dd><dt>–</dt><dd><p>Tool for finding inherent regularities in the data.</p></dd><dt>–</dt><dd><p>Highly interpretable.</p></dd><dt>–</dt><dd><p>Rule learning can be parallelized.</p></dd></dl></td><td><dl><dt>–</dt><dd><p>Usually requires categorical variables as input.</p></dd><dt>–</dt><dd><p>The results often consist of a large amount of redundancy, which requires post-mining steps.</p></dd><dt>–</dt><dd><p>The complex connections between multiple features can be challenging to interpret in comparison to supervised methods.</p></dd></dl></td></tr>
+</tbody>
+</table>
 
 ## 5. Conclusions
 
@@ -624,329 +645,487 @@ The authors declare no conflict of interest. The funders had no role in the desi
 
 The following abbreviations are used in this manuscript:
 
-| | |
-| --------- | ------------------------------------------------------------------------- |
-| AC | Air Conditioning Systems |
-| ACODAT | Autonomous Cycle of Data Analysis |
-| AHU | Air Handling Units |
-| ANN | Artificial Neural Network |
-| ARM | Association Rule Mining |
-| ARX | autoregressive |
-| ASHRAE | American Society of Heating, Refrigerating and Air-Conditioning Engineers |
-| BEMS | Building Energy Management System |
-| BPNN | Back Propagation Neural Network |
-| BRT | Boosted Regression Tree |
-| BT | Binary Tree |
-| CART | Classification and Regression Tree |
-| CC-RF | Classifier Chains-Random Forest |
-| CF | Cascade Forest |
-| CNN | Convolutional Neural Network |
-| CPA | Change Point Analysis |
-| CWGAN | Conditional Wasserstein Generative Adversarial Network |
-| DAG | Directed Acyclic Graph |
-| DANN | Domain Adversarial Neural Network |
-| DBN | Diagnostic Bayesian Network |
-| DL | Deep Learning |
-| DMG | Diagnostic Multi-Query Graph |
-| DRNN | Deep Recurrent Neural Networks |
-| DT | Decision Tree |
-| DTO-DRNN | Deep Transition Output-Deep Recurrent Neural Networks |
-| FCU | Fan Coil Units |
-| FDD | Fault Detection and Diagnosis |
-| FP | Frequent Pattern |
-| GAN | Generative Adversarial Network |
-| GMM | Gaussian Mixture Model |
-| GPR | Gaussian Process Regression |
-| Grad-CAM | Gradient-weighted Class Activation Mapping |
-| HMM | Hidden Markov Model |
-| HRF | Hybrid Random Forest |
-| HVAC | Heating, Ventilation, and Air Conditioning |
-| IEA | International Energy Agency |
-| IF | Isolation Forest |
-| Isomap | Isometric Feature Mapping |
-| KNN | K-Nearest Neighbors |
-| KPCA | Kernel Principal Component Analysis |
-| LLE | Locally Linear Embedding |
-| LMC-SVM | Linear Linear Multiclass Support Vector Machine |
-| LR | Logistic Regression |
-| LSM | Least-Squares Method |
-| LSTM-SVDD | Long Short-Term Memory |
-| MCNN | Multiscale Convolutional Neural Networks |
-| MC-SVM | Multiclass Support Vector Machine |
-| ML | Machine Learning |
-| MLP | Multi-Layer Perceptron |
-| MOC-RCE | Multi-Objective Clustering-Rapid Centroid Estimation |
-| MOPSO | Multiobjective Particle Swarm Optimization |
-| MPC | Model Predictive Control |
-| MSIPCA | Multiscale Interval Principal Component Analysis |
-| MSPCA | Multiscale PCA |
-| OAA | One-Against-All |
-| OAO | One-Against-One |
-| OC-SVM | One-class Support Vector Machine |
-| PCA | Principal Component Analysis |
-| RACNN | Rule and Convolutional Neural Networks |
-| RACNN | Rule-based method and Convolutional Neural Network |
-| RCM | Reliability-Centered Maintenance |
-| RCU | Refrigeration Compressor Rack Unit |
-| RF | Random Forests |
-| RNN | Recurrent Neural Networks |
-| RTU | Rooftop Units |
-| SAE | Supervised Auto-Encoder |
-| SFA | Slow Feature Analysis |
-| SLR | Systematic Literature Review |
-| SPE | Square Prediction Error Statistics |
-| SSIM | Structural Similarity Index Measure |
-| SVDD | Support Vector Data Description |
-| SVM | Support Vector Machine |
-| SVR | Support Vector Regression |
-| TARM | Temporal Association Rules Mining |
-| TBKSFA | Three-way Data Based Kernel Slow Feature Analysis |
-| TCN | Temporal Convolutional Network |
-| t-SNE | t-distributed Stochastic Neighbor Embedding |
-| VRF/VRV | Variable Refrigerant Flow / Volume Systems |
-| WGAN | Wasserstein Generative Adversarial Network |
-| XGBoost | Extreme Gradient Boosting |
+- AC
+
+  Air Conditioning Systems
+- ACODAT
+
+  Autonomous Cycle of Data Analysis
+- AHU
+
+  Air Handling Units
+- ANN
+
+  Artificial Neural Network
+- ARM
+
+  Association Rule Mining
+- ARX
+
+  autoregressive
+- ASHRAE
+
+  American Society of Heating, Refrigerating and Air-Conditioning Engineers
+- BEMS
+
+  Building Energy Management System
+- BPNN
+
+  Back Propagation Neural Network
+- BRT
+
+  Boosted Regression Tree
+- BT
+
+  Binary Tree
+- CART
+
+  Classification and Regression Tree
+- CC-RF
+
+  Classifier Chains-Random Forest
+- CF
+
+  Cascade Forest
+- CNN
+
+  Convolutional Neural Network
+- CPA
+
+  Change Point Analysis
+- CWGAN
+
+  Conditional Wasserstein Generative Adversarial Network
+- DAG
+
+  Directed Acyclic Graph
+- DANN
+
+  Domain Adversarial Neural Network
+- DBN
+
+  Diagnostic Bayesian Network
+- DL
+
+  Deep Learning
+- DMG
+
+  Diagnostic Multi-Query Graph
+- DRNN
+
+  Deep Recurrent Neural Networks
+- DT
+
+  Decision Tree
+- DTO-DRNN
+
+  Deep Transition Output-Deep Recurrent Neural Networks
+- FCU
+
+  Fan Coil Units
+- FDD
+
+  Fault Detection and Diagnosis
+- FP
+
+  Frequent Pattern
+- GAN
+
+  Generative Adversarial Network
+- GMM
+
+  Gaussian Mixture Model
+- GPR
+
+  Gaussian Process Regression
+- Grad-CAM
+
+  Gradient-weighted Class Activation Mapping
+- HMM
+
+  Hidden Markov Model
+- HRF
+
+  Hybrid Random Forest
+- HVAC
+
+  Heating, Ventilation, and Air Conditioning
+- IEA
+
+  International Energy Agency
+- IF
+
+  Isolation Forest
+- Isomap
+
+  Isometric Feature Mapping
+- KNN
+
+  K-Nearest Neighbors
+- KPCA
+
+  Kernel Principal Component Analysis
+- LLE
+
+  Locally Linear Embedding
+- LMC-SVM
+
+  Linear Linear Multiclass Support Vector Machine
+- LR
+
+  Logistic Regression
+- LSM
+
+  Least-Squares Method
+- LSTM-SVDD
+
+  Long Short-Term Memory
+- MCNN
+
+  Multiscale Convolutional Neural Networks
+- MC-SVM
+
+  Multiclass Support Vector Machine
+- ML
+
+  Machine Learning
+- MLP
+
+  Multi-Layer Perceptron
+- MOC-RCE
+
+  Multi-Objective Clustering-Rapid Centroid Estimation
+- MOPSO
+
+  Multiobjective Particle Swarm Optimization
+- MPC
+
+  Model Predictive Control
+- MSIPCA
+
+  Multiscale Interval Principal Component Analysis
+- MSPCA
+
+  Multiscale PCA
+- OAA
+
+  One-Against-All
+- OAO
+
+  One-Against-One
+- OC-SVM
+
+  One-class Support Vector Machine
+- PCA
+
+  Principal Component Analysis
+- RACNN
+
+  Rule and Convolutional Neural Networks
+- RACNN
+
+  Rule-based method and Convolutional Neural Network
+- RCM
+
+  Reliability-Centered Maintenance
+- RCU
+
+  Refrigeration Compressor Rack Unit
+- RF
+
+  Random Forests
+- RNN
+
+  Recurrent Neural Networks
+- RTU
+
+  Rooftop Units
+- SAE
+
+  Supervised Auto-Encoder
+- SFA
+
+  Slow Feature Analysis
+- SLR
+
+  Systematic Literature Review
+- SPE
+
+  Square Prediction Error Statistics
+- SSIM
+
+  Structural Similarity Index Measure
+- SVDD
+
+  Support Vector Data Description
+- SVM
+
+  Support Vector Machine
+- SVR
+
+  Support Vector Regression
+- TARM
+
+  Temporal Association Rules Mining
+- TBKSFA
+
+  Three-way Data Based Kernel Slow Feature Analysis
+- TCN
+
+  Temporal Convolutional Network
+- t-SNE
+
+  t-distributed Stochastic Neighbor Embedding
+- VRF/VRV
+
+  Variable Refrigerant Flow / Volume Systems
+- WGAN
+
+  Wasserstein Generative Adversarial Network
+- XGBoost
+
+  Extreme Gradient Boosting
 
 ## References (121 total, showing 121)
 
-1. Pérez-Lombard, L.; Ortiz, J.; Pout, C. A review on buildings energy consumption information. Energy Build. **2008**, 40, 394–398. https://doi.org/10.1016/j.enbuild.2007.03.007
+1. Pérez-Lombard, L.; Ortiz, J.; Pout, C. A review on buildings energy consumption information. *Energy Build.* **2008**, *40*, 394–398. [DOI](https://doi.org/10.1016/j.enbuild.2007.03.007)
 
-2. Delmastro, C.; Martinez-Gordon, R. Cooling. 2022. Available online: https://www.iea.org/reports/space-cooling (accessed on 10 September 2022).
+2. Delmastro, C.; Martinez-Gordon, R. Cooling. 2022. Available online: [https://www.iea.org/reports/space-cooling](https://www.iea.org/reports/space-cooling) (accessed on 10 September 2022).
 
-3. Goodson, T. Heating. 2022. Available online: https://www.iea.org/reports/heating (accessed on 10 September 2022).
+3. Goodson, T. Heating. 2022. Available online: [https://www.iea.org/reports/heating](https://www.iea.org/reports/heating) (accessed on 10 September 2022).
 
-4. The International Energy Agency (IEA). Net Zero by 2050—A Roadmap for the Global Energy Sector. 2021. Available online: https://www.iea.org/reports/net-zero-by-2050 (accessed on 10 September 2022).
+4. The International Energy Agency (IEA). Net Zero by 2050—A Roadmap for the Global Energy Sector. 2021. Available online: [https://www.iea.org/reports/net-zero-by-2050](https://www.iea.org/reports/net-zero-by-2050) (accessed on 10 September 2022).
 
-5. Lecamwasam, L.; Wilson, J.; Chokolich, D. Guide to Best Practice Maintenance & Operation of HVAC Systems for Energy Efficiency; Department of Climate Change and Energy Efficiency: Canberra, Australia, 2012.
+5. Lecamwasam, L.; Wilson, J.; Chokolich, D. *Guide to Best Practice Maintenance & Operation of HVAC Systems for Energy Efficiency*; Department of Climate Change and Energy Efficiency: Canberra, Australia, 2012.
 
-6. Li, G.; Hu, Y.; Liu, J.; Fang, X.; Kang, J. Review on Fault Detection and Diagnosis Feature Engineering in Building Heating, Ventilation, Air Conditioning and Refrigeration Systems. IEEE Access **2021**, 9, 2153–2187. https://doi.org/10.1109/access.2020.3040980
+6. Li, G.; Hu, Y.; Liu, J.; Fang, X.; Kang, J. Review on Fault Detection and Diagnosis Feature Engineering in Building Heating, Ventilation, Air Conditioning and Refrigeration Systems. *IEEE Access* **2021**, *9*, 2153–2187. [DOI](https://doi.org/10.1109/access.2020.3040980)
 
-7. Hosseini Gourabpasi, A.; Nik-Bakht, M. Knowledge Discovery by Analyzing the State of the Art of Data-Driven Fault Detection and Diagnostics of Building HVAC. CivilEng **2021**, 2, 986–1008. https://doi.org/10.3390/civileng2040053
+7. Hosseini Gourabpasi, A.; Nik-Bakht, M. Knowledge Discovery by Analyzing the State of the Art of Data-Driven Fault Detection and Diagnostics of Building HVAC. *CivilEng* **2021**, *2*, 986–1008. [DOI](https://doi.org/10.3390/civileng2040053)
 
-8. Himeur, Y.; Ghanem, K.; Alsalemi, A.; Bensaali, F.; Amira, A. Artificial intelligence based anomaly detection of energy consumption in buildings: A review, current trends and new perspectives. Appl. Energy **2021**, 287, 116601. https://doi.org/10.1016/j.apenergy.2021.116601
+8. Himeur, Y.; Ghanem, K.; Alsalemi, A.; Bensaali, F.; Amira, A. Artificial intelligence based anomaly detection of energy consumption in buildings: A review, current trends and new perspectives. *Appl. Energy* **2021**, *287*, 116601. [DOI](https://doi.org/10.1016/j.apenergy.2021.116601)
 
-9. Mirnaghi, M.S.; Haghighat, F. Fault detection and diagnosis of large-scale HVAC systems in buildings using data-driven methods: A comprehensive review. Energy Build. **2020**, 229, 110492. https://doi.org/10.1016/j.enbuild.2020.110492
+9. Mirnaghi, M.S.; Haghighat, F. Fault detection and diagnosis of large-scale HVAC systems in buildings using data-driven methods: A comprehensive review. *Energy Build.* **2020**, *229*, 110492. [DOI](https://doi.org/10.1016/j.enbuild.2020.110492)
 
-10. Picallo-Perez, A.; Lazzaretto, A.; Sala, J.M. Overview and implementation of dynamic thermoeconomic & diagnosis analyses in HVAC&R systems. J. Build. Eng. **2020**, 32, 101429. https://doi.org/10.1016/j.jobe.2020.101429
+10. Picallo-Perez, A.; Lazzaretto, A.; Sala, J.M. Overview and implementation of dynamic thermoeconomic & diagnosis analyses in HVAC&R systems. *J. Build. Eng.* **2020**, *32*, 101429. [DOI](https://doi.org/10.1016/j.jobe.2020.101429)
 
-11. Yu, Y.; Woradechjumroen, D.; Yu, D. A review of fault detection and diagnosis methodologies on air-handling units. Energy Build. **2014**, 82, 550–562. https://doi.org/10.1016/j.enbuild.2014.06.042
+11. Yu, Y.; Woradechjumroen, D.; Yu, D. A review of fault detection and diagnosis methodologies on air-handling units. *Energy Build.* **2014**, *82*, 550–562. [DOI](https://doi.org/10.1016/j.enbuild.2014.06.042)
 
-12. Park, Y.J.; Fan, S.K.S.; Hsu, C.Y. A review on fault detection and process diagnostics in industrial processes. Processes **2020**, 8, 1123. https://doi.org/10.3390/pr8091123
+12. Park, Y.J.; Fan, S.K.S.; Hsu, C.Y. A review on fault detection and process diagnostics in industrial processes. *Processes* **2020**, *8*, 1123. [DOI](https://doi.org/10.3390/pr8091123)
 
-13. Mariano-Hernández, D.; Hernández-Callejo, L.; Zorita-Lamadrid, A.; Duque-Pérez, O.; García, F.S. A review of strategies for building energy management system: Model predictive control, demand side management, optimization, and fault detect & diagnosis. J. Build. Eng. **2021**, 33, 101692.
+13. Mariano-Hernández, D.; Hernández-Callejo, L.; Zorita-Lamadrid, A.; Duque-Pérez, O.; García, F.S. A review of strategies for building energy management system: Model predictive control, demand side management, optimization, and fault detect & diagnosis. *J. Build. Eng.* **2021**, *33*, 101692.
 
-14. Chen, J.; Zhang, L.; Li, Y.; Shi, Y.; Gao, X.; Hu, Y. A review of computing-based automated fault detection and diagnosis of heating, ventilation and air conditioning systems. Renew. Sustain. Energy Rev. **2022**, 161, 112395. https://doi.org/10.1016/j.rser.2022.112395
+14. Chen, J.; Zhang, L.; Li, Y.; Shi, Y.; Gao, X.; Hu, Y. A review of computing-based automated fault detection and diagnosis of heating, ventilation and air conditioning systems. *Renew. Sustain. Energy Rev.* **2022**, *161*, 112395. [DOI](https://doi.org/10.1016/j.rser.2022.112395)
 
-15. Yang, H.; Zhang, T.; Li, H.; Woradechjumroen, D.; Liu, X. HVAC Equipment, Unitary: Fault Detection and Diagnosis. In Encyclopedia of Energy Engineering and Technology, 2nd ed.; CRC Press: Boca Raton, FL, USA, 2014; pp. 854–864. https://doi.org/10.1081/e-eee2-120051345
+15. Yang, H.; Zhang, T.; Li, H.; Woradechjumroen, D.; Liu, X. HVAC Equipment, Unitary: Fault Detection and Diagnosis. In *Encyclopedia of Energy Engineering and Technology*, 2nd ed.; CRC Press: Boca Raton, FL, USA, 2014; pp. 854–864. [DOI](https://doi.org/10.1081/e-eee2-120051345)
 
-16. Alzghoul, A.; Backe, B.; Löfstrand, M.; Byström, A.; Liljedahl, B. Comparing a knowledge-based and a data-driven method in querying data streams for system fault detection: A hydraulic drive system application. Comput. Ind. **2014**, 65, 1126–1135. https://doi.org/10.1016/j.compind.2014.06.003
+16. Alzghoul, A.; Backe, B.; Löfstrand, M.; Byström, A.; Liljedahl, B. Comparing a knowledge-based and a data-driven method in querying data streams for system fault detection: A hydraulic drive system application. *Comput. Ind.* **2014**, *65*, 1126–1135. [DOI](https://doi.org/10.1016/j.compind.2014.06.003)
 
-17. Katipamula, S.; Brambley, M.R. Review article: Methods for fault detection, diagnostics, and prognostics for building systems—A review, part I. HVAC R Res. **2005**, 11, 3–25. https://doi.org/10.1080/10789669.2005.10391123
+17. Katipamula, S.; Brambley, M.R. Review article: Methods for fault detection, diagnostics, and prognostics for building systems—A review, part I. *HVAC R Res.* **2005**, *11*, 3–25. [DOI](https://doi.org/10.1080/10789669.2005.10391123)
 
-18. Zhao, Y.; Zhang, C.; Zhang, Y.; Wang, Z.; Li, J. A review of data mining technologies in building energy systems: Load prediction, pattern identification, fault detection and diagnosis. Energy Built Environ. **2020**, 1, 149–164. https://doi.org/10.1016/j.enbenv.2019.11.003
+18. Zhao, Y.; Zhang, C.; Zhang, Y.; Wang, Z.; Li, J. A review of data mining technologies in building energy systems: Load prediction, pattern identification, fault detection and diagnosis. *Energy Built Environ.* **2020**, *1*, 149–164. [DOI](https://doi.org/10.1016/j.enbenv.2019.11.003)
 
-19. Trčka, M.; Hensen, J.L. Overview of HVAC system simulation. Autom. Constr. **2010**, 19, 93–99. https://doi.org/10.1016/j.autcon.2009.11.019
+19. Trčka, M.; Hensen, J.L. Overview of HVAC system simulation. *Autom. Constr.* **2010**, *19*, 93–99. [DOI](https://doi.org/10.1016/j.autcon.2009.11.019)
 
-20. Zhao, H.x.; Magoulès, F. A review on the prediction of building energy consumption. Renew. Sustain. Energy Rev. **2012**, 16, 3586–3592. https://doi.org/10.1016/j.rser.2012.02.049
+20. Zhao, H.x.; Magoulès, F. A review on the prediction of building energy consumption. *Renew. Sustain. Energy Rev.* **2012**, *16*, 3586–3592. [DOI](https://doi.org/10.1016/j.rser.2012.02.049)
 
-21. Melgaard, S.P.; Andersen, K.H.; Marszal-Pomianowska, A.; Jensen, R.L.; Heiselberg, P.K. Fault Detection and Diagnosis Encyclopedia for Building Systems: A Systematic Review. Energies **2022**, 15, 4366. https://doi.org/10.3390/en15124366
+21. Melgaard, S.P.; Andersen, K.H.; Marszal-Pomianowska, A.; Jensen, R.L.; Heiselberg, P.K. Fault Detection and Diagnosis Encyclopedia for Building Systems: A Systematic Review. *Energies* **2022**, *15*, 4366. [DOI](https://doi.org/10.3390/en15124366)
 
-22. Alghanmi, A.; Yunusa-Kaltungo, A.; Edwards, R. A comparative study of faults detection techniques on HVAC systems. In Proceedings of the 2021 IEEE PES/IAS PowerAfrica, Nairobi, Kenya, 23–27 August 2021; Institute of Electrical and Electronics Engineers Inc.: Piscataway, NJ, USA, 2021. https://doi.org/10.1109/powerafrica52236.2021.9543158
+22. Alghanmi, A.; Yunusa-Kaltungo, A.; Edwards, R. A comparative study of faults detection techniques on HVAC systems. In Proceedings of the 2021 IEEE PES/IAS PowerAfrica, Nairobi, Kenya, 23–27 August 2021; Institute of Electrical and Electronics Engineers Inc.: Piscataway, NJ, USA, 2021. [DOI](https://doi.org/10.1109/powerafrica52236.2021.9543158)
 
-23. Zhou, Z.; Li, G.; Wang, J.; Chen, H.; Zhong, H.; Cao, Z. A comparison study of basic data-driven fault diagnosis methods for variable refrigerant flow system. Energy Build. **2020**, 224, 110232. https://doi.org/10.1016/j.enbuild.2020.110232
+23. Zhou, Z.; Li, G.; Wang, J.; Chen, H.; Zhong, H.; Cao, Z. A comparison study of basic data-driven fault diagnosis methods for variable refrigerant flow system. *Energy Build.* **2020**, *224*, 110232. [DOI](https://doi.org/10.1016/j.enbuild.2020.110232)
 
-24. Guarino, F.; Filomena, V.; Maffei, L.; Sibilio, S.; Rosato, A. A Review of Fault Detection and Diagnosis Methodologies for Air-Handling Units. Glob. J. Energy Technol. Res. Updat. **2019**, 6, 26–40. https://doi.org/10.15377/2409-5818.2019.06.3
+24. Guarino, F.; Filomena, V.; Maffei, L.; Sibilio, S.; Rosato, A. A Review of Fault Detection and Diagnosis Methodologies for Air-Handling Units. *Glob. J. Energy Technol. Res. Updat.* **2019**, *6*, 26–40. [DOI](https://doi.org/10.15377/2409-5818.2019.06.3)
 
-25. Rosato, A.; Guarino, F.; Filomena, V.; Sibilio, S.; Maffei, L. Experimental calibration and validation of a simulation model for fault detection of HVAC systems and application to a case study. Energies **2020**, 13, 3948. https://doi.org/10.3390/en13153948
+25. Rosato, A.; Guarino, F.; Filomena, V.; Sibilio, S.; Maffei, L. Experimental calibration and validation of a simulation model for fault detection of HVAC systems and application to a case study. *Energies* **2020**, *13*, 3948. [DOI](https://doi.org/10.3390/en13153948)
 
-26. Shi, Y.; Augenbroe, G. High Resolution Model-based HVAC Fault Detection and Diagnosis (FDD) Considering Building Operation Uncertainty. In Proceedings of the Building Simulation Conference Proceedings, Rome, Italy, 2–4 September 2019; pp. 1832–1840. https://doi.org/10.26868/25222708.2019.210453
+26. Shi, Y.; Augenbroe, G. High Resolution Model-based HVAC Fault Detection and Diagnosis (FDD) Considering Building Operation Uncertainty. In Proceedings of the Building Simulation Conference Proceedings, Rome, Italy, 2–4 September 2019; pp. 1832–1840. [DOI](https://doi.org/10.26868/25222708.2019.210453)
 
-27. Martinčević, A.; Vašak, M.; Lešić, V. Identification of a control-oriented energy model for a system of fan coil units. Control Eng. Pract. **2019**, 91, 104100. https://doi.org/10.1016/j.conengprac.2019.07.018
+27. Martinčević, A.; Vašak, M.; Lešić, V. Identification of a control-oriented energy model for a system of fan coil units. *Control Eng. Pract.* **2019**, *91*, 104100. [DOI](https://doi.org/10.1016/j.conengprac.2019.07.018)
 
-28. Joe, J.; Im, P.; Dong, J. Empirical modeling of direct expansion (Dx) cooling system for multiple research use cases. Sustainability **2020**, 12, 8738. https://doi.org/10.3390/su12208738
+28. Joe, J.; Im, P.; Dong, J. Empirical modeling of direct expansion (Dx) cooling system for multiple research use cases. *Sustainability* **2020**, *12*, 8738. [DOI](https://doi.org/10.3390/su12208738)
 
-29. A, M.S.; Jain, T.; Yamé, J.J. Bilinear model-based diagnosis of lock-in-place failures of variable-air-volume HVAC systems of multizone buildings. J. Build. Eng. **2020**, 28, 101023. https://doi.org/10.1016/j.jobe.2019.101023
+29. A, M.S.; Jain, T.; Yamé, J.J. Bilinear model-based diagnosis of lock-in-place failures of variable-air-volume HVAC systems of multizone buildings. *J. Build. Eng.* **2020**, *28*, 101023. [DOI](https://doi.org/10.1016/j.jobe.2019.101023)
 
-30. Li, G.; Yao, Q.; Hu, Y.; Fang, X.; Wang, L. Investigating thermostat sensor offset impacts on operating performance and thermal comfort of three different HVAC systems in Wuhan, China. Case Stud. Therm. Eng. **2022**, 31, 101788. https://doi.org/10.1016/j.csite.2022.101788
+30. Li, G.; Yao, Q.; Hu, Y.; Fang, X.; Wang, L. Investigating thermostat sensor offset impacts on operating performance and thermal comfort of three different HVAC systems in Wuhan, China. *Case Stud. Therm. Eng.* **2022**, *31*, 101788. [DOI](https://doi.org/10.1016/j.csite.2022.101788)
 
-31. Wang, S.; Xing, J.; Jiang, Z.; Li, J. A decentralized sensor fault detection and self-repair method for HVAC systems. Build. Serv. Eng. Res. Technol. **2018**, 39, 667–678. https://doi.org/10.1177/0143624418775881
+31. Wang, S.; Xing, J.; Jiang, Z.; Li, J. A decentralized sensor fault detection and self-repair method for HVAC systems. *Build. Serv. Eng. Res. Technol.* **2018**, *39*, 667–678. [DOI](https://doi.org/10.1177/0143624418775881)
 
-32. Nehasil, O.; Dobiášová, L.; Mazanec, V.; Široký, J. Versatile AHU fault detection—Design, field validation and practical application. Energy Build. **2021**, 237, 110781. https://doi.org/10.1016/j.enbuild.2021.110781
+32. Nehasil, O.; Dobiášová, L.; Mazanec, V.; Široký, J. Versatile AHU fault detection—Design, field validation and practical application. *Energy Build.* **2021**, *237*, 110781. [DOI](https://doi.org/10.1016/j.enbuild.2021.110781)
 
-33. Lei, X.; Chen, Y.; Bergés, M.; Akinci, B. Formalized control logic fault definition with ontological reasoning for air handling units. Autom. Constr. **2021**, 129, 103781. https://doi.org/10.1016/j.autcon.2021.103781
+33. Lei, X.; Chen, Y.; Bergés, M.; Akinci, B. Formalized control logic fault definition with ontological reasoning for air handling units. *Autom. Constr.* **2021**, *129*, 103781. [DOI](https://doi.org/10.1016/j.autcon.2021.103781)
 
-34. Lin, G.; Pritoni, M.; Chen, Y.; Granderson, J. Development and implementation of fault-correction algorithms in fault detection and diagnostics tools. Energies **2020**, 13, 2598. https://doi.org/10.3390/en13102598
+34. Lin, G.; Pritoni, M.; Chen, Y.; Granderson, J. Development and implementation of fault-correction algorithms in fault detection and diagnostics tools. *Energies* **2020**, *13*, 2598. [DOI](https://doi.org/10.3390/en13102598)
 
-35. Chen, Y.; Lin, G.; Crowe, E.; Granderson, J. Development of a unified taxonomy for hvac system faults. Energies **2021**, 14, 5581. https://doi.org/10.3390/en14175581
+35. Chen, Y.; Lin, G.; Crowe, E.; Granderson, J. Development of a unified taxonomy for hvac system faults. *Energies* **2021**, *14*, 5581. [DOI](https://doi.org/10.3390/en14175581)
 
-36. Deshmukh, S.; Glicksman, L.; Norford, L. Case study results: Fault detection in air-handling units in buildings. Adv. Build. Energy Res. **2020**, 14, 305–321. https://doi.org/10.1080/17512549.2018.1545143
+36. Deshmukh, S.; Glicksman, L.; Norford, L. Case study results: Fault detection in air-handling units in buildings. *Adv. Build. Energy Res.* **2020**, *14*, 305–321. [DOI](https://doi.org/10.1080/17512549.2018.1545143)
 
-37. Woradechjumroen, D.; Leephakpreeda, T. Fault detection involving unfavorable interaction effects to enhance the fault diagnostics of refrigeration systems in commercial supermarkets. J. Braz. Soc. Mech. Sci. Eng. **2021**, 43. https://doi.org/10.1007/s40430-021-02980-z
+37. Woradechjumroen, D.; Leephakpreeda, T. Fault detection involving unfavorable interaction effects to enhance the fault diagnostics of refrigeration systems in commercial supermarkets. *J. Braz. Soc. Mech. Sci. Eng.* **2021**, *43*. [DOI](https://doi.org/10.1007/s40430-021-02980-z)
 
-38. Hietaharju, P.; Ruusunen, M.; Leiviskä, K. A dynamic model for indoor temperature prediction in buildings. Energies **2018**, 11, 1477. https://doi.org/10.3390/en11061477
+38. Hietaharju, P.; Ruusunen, M.; Leiviskä, K. A dynamic model for indoor temperature prediction in buildings. *Energies* **2018**, *11*, 1477. [DOI](https://doi.org/10.3390/en11061477)
 
-39. Kim, W.; Katipamula, S. A review of fault detection and diagnostics methods for building systems. Sci. Technol. Built Environ. **2018**, 24, 3–21. https://doi.org/10.1080/23744731.2017.1318008
+39. Kim, W.; Katipamula, S. A review of fault detection and diagnostics methods for building systems. *Sci. Technol. Built Environ.* **2018**, *24*, 3–21. [DOI](https://doi.org/10.1080/23744731.2017.1318008)
 
-40. Ghahramani, A.; Karvigh, S.A.; Becerik-Gerber, B. HVAC system energy optimization using an adaptive hybrid metaheuristic. Energy Build. **2017**, 152, 149–161. https://doi.org/10.1016/j.enbuild.2017.07.053
+40. Ghahramani, A.; Karvigh, S.A.; Becerik-Gerber, B. HVAC system energy optimization using an adaptive hybrid metaheuristic. *Energy Build.* **2017**, *152*, 149–161. [DOI](https://doi.org/10.1016/j.enbuild.2017.07.053)
 
 41. Adetola, V.; Bengea, S.; Kang, K.; Kelman, A.; Leonardi, F.; Li, P.; Lovett, T.; Sarkar, S.; Vichik, S. Model predictive control and fault detection and diagnostics of a building heating, ventilation, and air conditioning system. In Proceedings of the 2014 International High Performance Buildings Conference (IHPBC), Berkeley, CA, USA, 23–25 June 2014.
 
-42. Bouabdallaoui, Y.; Lafhaj, Z.; Yim, P.; Ducoulombier, L.; Bennadji, B. Predictive maintenance in building facilities: A machine learning-based approach. Sensors **2021**, 21, 1044. https://doi.org/10.3390/s21041044
+42. Bouabdallaoui, Y.; Lafhaj, Z.; Yim, P.; Ducoulombier, L.; Bennadji, B. Predictive maintenance in building facilities: A machine learning-based approach. *Sensors* **2021**, *21*, 1044. [DOI](https://doi.org/10.3390/s21041044)
 
-43. Fan, C.; Liu, Y.; Liu, X.; Sun, Y.; Wang, J. A study on semi-supervised learning in enhancing performance of AHU unseen fault detection with limited labeled data. Sustain. Cities Soc. **2021**, 70, 102874. https://doi.org/10.1016/j.scs.2021.102874
+43. Fan, C.; Liu, Y.; Liu, X.; Sun, Y.; Wang, J. A study on semi-supervised learning in enhancing performance of AHU unseen fault detection with limited labeled data. *Sustain. Cities Soc.* **2021**, *70*, 102874. [DOI](https://doi.org/10.1016/j.scs.2021.102874)
 
-44. Simmini, F.; Rampazzo, M.; Peterle, F.; Susto, G.A.; Beghi, A. A Self-Tuning KPCA-Based Approach to Fault Detection in Chiller Systems. IEEE Trans. Control. Syst. Technol. **2021**. https://doi.org/10.1109/tcst.2021.3107200
+44. Simmini, F.; Rampazzo, M.; Peterle, F.; Susto, G.A.; Beghi, A. A Self-Tuning KPCA-Based Approach to Fault Detection in Chiller Systems. *IEEE Trans. Control. Syst. Technol.* **2021**. [DOI](https://doi.org/10.1109/tcst.2021.3107200)
 
-45. Markus, A.A.; Hobson, B.W.; Gunay, H.B.; Bucking, S. A framework for a multi-source, data-driven building energy management toolkit. Energy Build. **2021**, 250, 111255. https://doi.org/10.1016/j.enbuild.2021.111255
+45. Markus, A.A.; Hobson, B.W.; Gunay, H.B.; Bucking, S. A framework for a multi-source, data-driven building energy management toolkit. *Energy Build.* **2021**, *250*, 111255. [DOI](https://doi.org/10.1016/j.enbuild.2021.111255)
 
-46. Zhang, S.; Zhu, X.; Anduv, B.; Jin, X.; Du, Z. Fault detection and diagnosis for the screw chillers using multi-region XGBoost model. Sci. Technol. Built Environ. **2021**, 27, 608–623. https://doi.org/10.1080/23744731.2021.1877966
+46. Zhang, S.; Zhu, X.; Anduv, B.; Jin, X.; Du, Z. Fault detection and diagnosis for the screw chillers using multi-region XGBoost model. *Sci. Technol. Built Environ.* **2021**, *27*, 608–623. [DOI](https://doi.org/10.1080/23744731.2021.1877966)
 
-47. Cheng, F.; Cai, W.; Zhang, X.; Liao, H.; Cui, C. Fault detection and diagnosis for Air Handling Unit based on multiscale convolutional neural networks. Energy Build. **2021**, 236, 110795. https://doi.org/10.1016/j.enbuild.2021.110795
+47. Cheng, F.; Cai, W.; Zhang, X.; Liao, H.; Cui, C. Fault detection and diagnosis for Air Handling Unit based on multiscale convolutional neural networks. *Energy Build.* **2021**, *236*, 110795. [DOI](https://doi.org/10.1016/j.enbuild.2021.110795)
 
-48. Burgas, L.; Colomer, J.; Melendez, J.; Gamero, F.I.; Herraiz, S. Integrated unfold-pca monitoring application for smart buildings: An ahu application example. Energies **2021**, 14, 235. https://doi.org/10.3390/en14010235
+48. Burgas, L.; Colomer, J.; Melendez, J.; Gamero, F.I.; Herraiz, S. Integrated unfold-pca monitoring application for smart buildings: An ahu application example. *Energies* **2021**, *14*, 235. [DOI](https://doi.org/10.3390/en14010235)
 
-49. Fan, C.; Liu, X.; Xue, P.; Wang, J. Statistical characterization of semi-supervised neural networks for fault detection and diagnosis of air handling units. Energy Build. **2021**, 234, 110733. https://doi.org/10.1016/j.enbuild.2021.110733
+49. Fan, C.; Liu, X.; Xue, P.; Wang, J. Statistical characterization of semi-supervised neural networks for fault detection and diagnosis of air handling units. *Energy Build.* **2021**, *234*, 110733. [DOI](https://doi.org/10.1016/j.enbuild.2021.110733)
 
-50. Li, C.; Shen, C.; Zhang, H.; Sun, H.; Meng, S. A novel temporal convolutional network via enhancing feature extraction for the chiller fault diagnosis. J. Build. Eng. **2021**, 42, 103014. https://doi.org/10.1016/j.jobe.2021.103014
+50. Li, C.; Shen, C.; Zhang, H.; Sun, H.; Meng, S. A novel temporal convolutional network via enhancing feature extraction for the chiller fault diagnosis. *J. Build. Eng.* **2021**, *42*, 103014. [DOI](https://doi.org/10.1016/j.jobe.2021.103014)
 
-51. Zhu, X.; Chen, K.; Anduv, B.; Jin, X.; Du, Z. Transfer learning based methodology for migration and application of fault detection and diagnosis between building chillers for improving energy efficiency. Build. Environ. **2021**, 200, 107957. https://doi.org/10.1016/j.buildenv.2021.107957
+51. Zhu, X.; Chen, K.; Anduv, B.; Jin, X.; Du, Z. Transfer learning based methodology for migration and application of fault detection and diagnosis between building chillers for improving energy efficiency. *Build. Environ.* **2021**, *200*, 107957. [DOI](https://doi.org/10.1016/j.buildenv.2021.107957)
 
-52. Zhang, H.; Li, C.; Li, D.; Zhang, Y.; Peng, W. Fault detection and diagnosis of the air handling unit via an enhanced kernel slow feature analysis approach considering the time-wise and batch-wise dynamics. Energy Build. **2021**, 253, 111467. https://doi.org/10.1016/j.enbuild.2021.111467
+52. Zhang, H.; Li, C.; Li, D.; Zhang, Y.; Peng, W. Fault detection and diagnosis of the air handling unit via an enhanced kernel slow feature analysis approach considering the time-wise and batch-wise dynamics. *Energy Build.* **2021**, *253*, 111467. [DOI](https://doi.org/10.1016/j.enbuild.2021.111467)
 
-53. Yun, W.S.; Hong, W.H.; Seo, H. A data-driven fault detection and diagnosis scheme for air handling units in building HVAC systems considering undefined states. J. Build. Eng. **2021**, 35, 102111. https://doi.org/10.1016/j.jobe.2020.102111
+53. Yun, W.S.; Hong, W.H.; Seo, H. A data-driven fault detection and diagnosis scheme for air handling units in building HVAC systems considering undefined states. *J. Build. Eng.* **2021**, *35*, 102111. [DOI](https://doi.org/10.1016/j.jobe.2020.102111)
 
-54. Li, B.; Cheng, F.; Cai, H.; Zhang, X.; Cai, W. A semi-supervised approach to fault detection and diagnosis for building HVAC systems based on the modified generative adversarial network. Energy Build. **2021**, 246, 111044. https://doi.org/10.1016/j.enbuild.2021.111044
+54. Li, B.; Cheng, F.; Cai, H.; Zhang, X.; Cai, W. A semi-supervised approach to fault detection and diagnosis for building HVAC systems based on the modified generative adversarial network. *Energy Build.* **2021**, *246*, 111044. [DOI](https://doi.org/10.1016/j.enbuild.2021.111044)
 
-55. Yang, C.; Gunay, B.; Shi, Z.; Shen, W. Machine Learning-Based Prognostics for Central Heating and Cooling Plant Equipment Health Monitoring. IEEE Trans. Autom. Sci. Eng. **2021**, 18, 346–355. https://doi.org/10.1109/tase.2020.2998586
+55. Yang, C.; Gunay, B.; Shi, Z.; Shen, W. Machine Learning-Based Prognostics for Central Heating and Cooling Plant Equipment Health Monitoring. *IEEE Trans. Autom. Sci. Eng.* **2021**, *18*, 346–355. [DOI](https://doi.org/10.1109/tase.2020.2998586)
 
-56. Aguilar, J.; Garces-Jimenez, A.; Gomez-Pulido, J.M.; Moreno, M.D.R.; De Mesa, J.A.G.; Gallego-Salvador, N. Autonomic Management of a Building’s Multi-HVAC System Start-Up. IEEE Access **2021**, 9, 70502–70515. https://doi.org/10.1109/access.2021.3078550
+56. Aguilar, J.; Garces-Jimenez, A.; Gomez-Pulido, J.M.; Moreno, M.D.R.; De Mesa, J.A.G.; Gallego-Salvador, N. Autonomic Management of a Building’s Multi-HVAC System Start-Up. *IEEE Access* **2021**, *9*, 70502–70515. [DOI](https://doi.org/10.1109/access.2021.3078550)
 
-57. Taheri, S.; Ahmadi, A.; Mohammadi-Ivatloo, B.; Asadi, S. Fault detection diagnostic for HVAC systems via deep learning algorithms. Energy Build. **2021**, 250, 111275. https://doi.org/10.1016/j.enbuild.2021.111275
+57. Taheri, S.; Ahmadi, A.; Mohammadi-Ivatloo, B.; Asadi, S. Fault detection diagnostic for HVAC systems via deep learning algorithms. *Energy Build.* **2021**, *250*, 111275. [DOI](https://doi.org/10.1016/j.enbuild.2021.111275)
 
-58. Wu, B.; Cai, W.; Chen, H.; Zhang, X. A hybrid data-driven simultaneous fault diagnosis model for air handling units. Energy Build. **2021**, 245, 111069. https://doi.org/10.1016/j.enbuild.2021.111069
+58. Wu, B.; Cai, W.; Chen, H.; Zhang, X. A hybrid data-driven simultaneous fault diagnosis model for air handling units. *Energy Build.* **2021**, *245*, 111069. [DOI](https://doi.org/10.1016/j.enbuild.2021.111069)
 
-59. Tun, W.; Wong, J.K.W.; Ling, S.H. Hybrid random forest and support vector machine modeling for hvac fault detection and diagnosis. Sensors **2021**, 21, 8163. https://doi.org/10.3390/s21248163
+59. Tun, W.; Wong, J.K.W.; Ling, S.H. Hybrid random forest and support vector machine modeling for hvac fault detection and diagnosis. *Sensors* **2021**, *21*, 8163. [DOI](https://doi.org/10.3390/s21248163)
 
-60. Li, G.; Yao, Q.; Fan, C.; Zhou, C.; Wu, G.; Zhou, Z.; Fang, X. An explainable one-dimensional convolutional neural networks based fault diagnosis method for building heating, ventilation and air conditioning systems. Build. Environ. **2021**, 203, 108057. https://doi.org/10.1016/j.buildenv.2021.108057
+60. Li, G.; Yao, Q.; Fan, C.; Zhou, C.; Wu, G.; Zhou, Z.; Fang, X. An explainable one-dimensional convolutional neural networks based fault diagnosis method for building heating, ventilation and air conditioning systems. *Build. Environ.* **2021**, *203*, 108057. [DOI](https://doi.org/10.1016/j.buildenv.2021.108057)
 
-61. Piscitelli, M.S.; Brandi, S.; Capozzoli, A.; Xiao, F. A data analytics-based tool for the detection and diagnosis of anomalous daily energy patterns in buildings. Build. Simul. **2021**, 14, 131–147. https://doi.org/10.1007/s12273-020-0650-1
+61. Piscitelli, M.S.; Brandi, S.; Capozzoli, A.; Xiao, F. A data analytics-based tool for the detection and diagnosis of anomalous daily energy patterns in buildings. *Build. Simul.* **2021**, *14*, 131–147. [DOI](https://doi.org/10.1007/s12273-020-0650-1)
 
-62. Zeng, Y.; Chen, H.; Xu, C.; Cheng, Y.; Gong, Q. A hybrid deep forest approach for outlier detection and fault diagnosis of variable refrigerant flow system. Int. J. Refrig. **2020**, 120, 104–118. https://doi.org/10.1016/j.ijrefrig.2020.08.014
+62. Zeng, Y.; Chen, H.; Xu, C.; Cheng, Y.; Gong, Q. A hybrid deep forest approach for outlier detection and fault diagnosis of variable refrigerant flow system. *Int. J. Refrig.* **2020**, *120*, 104–118. [DOI](https://doi.org/10.1016/j.ijrefrig.2020.08.014)
 
-63. Yan, K.; Chong, A.; Mo, Y. Generative adversarial network for fault detection diagnosis of chillers. Build. Environ. **2020**, 172, 106698. https://doi.org/10.1016/j.buildenv.2020.106698
+63. Yan, K.; Chong, A.; Mo, Y. Generative adversarial network for fault detection diagnosis of chillers. *Build. Environ.* **2020**, *172*, 106698. [DOI](https://doi.org/10.1016/j.buildenv.2020.106698)
 
-64. Han, H.; Zhang, Z.; Cui, X.; Meng, Q. Ensemble learning with member optimization for fault diagnosis of a building energy system. Energy Build. **2020**, 226, 110351. https://doi.org/10.1016/j.enbuild.2020.110351
+64. Han, H.; Zhang, Z.; Cui, X.; Meng, Q. Ensemble learning with member optimization for fault diagnosis of a building energy system. *Energy Build.* **2020**, *226*, 110351. [DOI](https://doi.org/10.1016/j.enbuild.2020.110351)
 
-65. Gunay, H.B.; Shi, Z. Cluster analysis-based anomaly detection in building automation systems. Energy Build. **2020**, 228, 110445. https://doi.org/10.1016/j.enbuild.2020.110445
+65. Gunay, H.B.; Shi, Z. Cluster analysis-based anomaly detection in building automation systems. *Energy Build.* **2020**, *228*, 110445. [DOI](https://doi.org/10.1016/j.enbuild.2020.110445)
 
-66. Martinez-Viol, V.; Urbano, E.M.; Kampouropoulos, K.; Delgado-Prieto, M.; Romeral, L. Support vector machine based novelty detection and FDD framework applied to building AHU systems. In Proceedings of the 2020 25th IEEE International Conference on Emerging Technologies and Factory Automation (ETFA), Vienna, Austria, 8–11 September 2020; Volume 1, pp. 1749–1754. https://doi.org/10.1109/etfa46521.2020.9212088
+66. Martinez-Viol, V.; Urbano, E.M.; Kampouropoulos, K.; Delgado-Prieto, M.; Romeral, L. Support vector machine based novelty detection and FDD framework applied to building AHU systems. In Proceedings of the 2020 25th IEEE International Conference on Emerging Technologies and Factory Automation (ETFA), Vienna, Austria, 8–11 September 2020; Volume 1, pp. 1749–1754. [DOI](https://doi.org/10.1109/etfa46521.2020.9212088)
 
-67. Yan, K.; Huang, J.; Shen, W.; Ji, Z. Unsupervised learning for fault detection and diagnosis of air handling units. Energy Build. **2020**, 210, 109689. https://doi.org/10.1016/j.enbuild.2019.109689
+67. Yan, K.; Huang, J.; Shen, W.; Ji, Z. Unsupervised learning for fault detection and diagnosis of air handling units. *Energy Build.* **2020**, *210*, 109689. [DOI](https://doi.org/10.1016/j.enbuild.2019.109689)
 
-68. Parzinger, M.; Wellisch, U.; Hanfstaengl, L.; Sigg, F.; Wirnsberger, M.; Spindler, U. Identifying faults in the building system based on model prediction and residuum analysis. E3S Web Conf. Edp Sci. **2020**, 172, 22001. https://doi.org/10.1051/e3sconf/202017222001
+68. Parzinger, M.; Wellisch, U.; Hanfstaengl, L.; Sigg, F.; Wirnsberger, M.; Spindler, U. Identifying faults in the building system based on model prediction and residuum analysis. *E3S Web Conf. Edp Sci.* **2020**, *172*, 22001. [DOI](https://doi.org/10.1051/e3sconf/202017222001)
 
-69. Chen, L.; Gunay, H.B.; Shi, Z.; Shen, W.; Li, X. A Metadata inference method for building automation systems with limited semantic information. IEEE Trans. Autom. Sci. Eng. **2020**, 17, 2107–2119. https://doi.org/10.1109/tase.2020.2990566
+69. Chen, L.; Gunay, H.B.; Shi, Z.; Shen, W.; Li, X. A Metadata inference method for building automation systems with limited semantic information. *IEEE Trans. Autom. Sci. Eng.* **2020**, *17*, 2107–2119. [DOI](https://doi.org/10.1109/tase.2020.2990566)
 
-70. Dey, M.; Rana, S.P.; Dudley, S. A case study based approach for remote fault detection using multi-level machine learning in a smart building. Smart Cities **2020**, 3, 401–419. https://doi.org/10.3390/smartcities3020021
+70. Dey, M.; Rana, S.P.; Dudley, S. A case study based approach for remote fault detection using multi-level machine learning in a smart building. *Smart Cities* **2020**, *3*, 401–419. [DOI](https://doi.org/10.3390/smartcities3020021)
 
-71. Li, W.; Koo, C.; Hong, T.; Oh, J.; Cha, S.H.; Wang, S. A novel operation approach for the energy efficiency improvement of the HVAC system in office spaces through real-time big data analytics. Renew. Sustain. Energy Rev. **2020**, 127, 109885. https://doi.org/10.1016/j.rser.2020.109885
+71. Li, W.; Koo, C.; Hong, T.; Oh, J.; Cha, S.H.; Wang, S. A novel operation approach for the energy efficiency improvement of the HVAC system in office spaces through real-time big data analytics. *Renew. Sustain. Energy Rev.* **2020**, *127*, 109885. [DOI](https://doi.org/10.1016/j.rser.2020.109885)
 
-72. Miyata, S.; Akashi, Y.; Lim, J.; Kuwahara, Y.; Tanaka, K. Model-based fault detection and diagnosis for HVAC systems using convolutional neural network. In Proceedings of the Building Simulation Conference Proceedings, International Building Performance Simulation Association, Rome, Italy, 2–4 September 2019; Volume 2, pp. 853–860. https://doi.org/10.26868/25222708.2019.210311
+72. Miyata, S.; Akashi, Y.; Lim, J.; Kuwahara, Y.; Tanaka, K. Model-based fault detection and diagnosis for HVAC systems using convolutional neural network. In Proceedings of the Building Simulation Conference Proceedings, International Building Performance Simulation Association, Rome, Italy, 2–4 September 2019; Volume 2, pp. 853–860. [DOI](https://doi.org/10.26868/25222708.2019.210311)
 
-73. Zhong, C.; Yan, K.; Dai, Y.; Jin, N.; Lou, B. Energy efficiency solutions for buildings: Automated fault diagnosis of air handling units using generative adversarial networks. Energies **2019**, 12, 527. https://doi.org/10.3390/en12030527
+73. Zhong, C.; Yan, K.; Dai, Y.; Jin, N.; Lou, B. Energy efficiency solutions for buildings: Automated fault diagnosis of air handling units using generative adversarial networks. *Energies* **2019**, *12*, 527. [DOI](https://doi.org/10.3390/en12030527)
 
-74. Li, D.; Zhou, Y.; Hu, G.; Spanos, C.J. Handling Incomplete Sensor Measurements in Fault Detection and Diagnosis for Building HVAC Systems. IEEE Trans. Autom. Sci. Eng. **2020**, 17, 833–846. https://doi.org/10.1109/tase.2019.2948101
+74. Li, D.; Zhou, Y.; Hu, G.; Spanos, C.J. Handling Incomplete Sensor Measurements in Fault Detection and Diagnosis for Building HVAC Systems. *IEEE Trans. Autom. Sci. Eng.* **2020**, *17*, 833–846. [DOI](https://doi.org/10.1109/tase.2019.2948101)
 
-75. Tabassam, N.; Amin, S.; Obermaisser, R. Fault detection and diagnosis in hvac systems using diagnostic multi-query graphs. In Proceedings of the Proceedings—2019 IEEE Intl Conf on Parallel and Distributed Processing with Applications, Big Data and Cloud Computing, Sustainable Computing and Communications, Social Computing and Networking, ISPA/BDCloud/SustainCom/SocialCom, Xiamen, China, 16–18 December 2019; Institute of Electrical and Electronics Engineers Inc.: Piscataway, NJ, USA, 2019; pp. 628–633. https://doi.org/10.1109/ispa-bdcloud-sustaincom-socialcom48970.2019.00095
+75. Tabassam, N.; Amin, S.; Obermaisser, R. Fault detection and diagnosis in hvac systems using diagnostic multi-query graphs. In *Proceedings of the Proceedings—2019 IEEE Intl Conf on Parallel and Distributed Processing with Applications, Big Data and Cloud Computing, Sustainable Computing and Communications, Social Computing and Networking, ISPA/BDCloud/SustainCom/SocialCom, Xiamen, China, 16–18 December 2019*; Institute of Electrical and Electronics Engineers Inc.: Piscataway, NJ, USA, 2019; pp. 628–633. [DOI](https://doi.org/10.1109/ispa-bdcloud-sustaincom-socialcom48970.2019.00095)
 
-76. Dey, M.; Rana, S.P.; Dudley, S. Semi-supervised learning techniques for automated fault detection and diagnosis of HVAC systems. In Proceedings of the Proceedings—International Conference on Tools with Artificial Intelligence, ICTAI, Volos, Greece, 5–7 November 2018; IEEE Computer Society: Washington, DC, USA, 2018; Volume 2018, pp. 872–877. https://doi.org/10.1109/ictai.2018.00136
+76. Dey, M.; Rana, S.P.; Dudley, S. Semi-supervised learning techniques for automated fault detection and diagnosis of HVAC systems. In *Proceedings of the Proceedings—International Conference on Tools with Artificial Intelligence, ICTAI, Volos, Greece, 5–7 November 2018*; IEEE Computer Society: Washington, DC, USA, 2018; Volume 2018, pp. 872–877. [DOI](https://doi.org/10.1109/ictai.2018.00136)
 
-77. Dey, M.; Rana, S.P.; Dudley, S. Smart building creation in large scale HVAC environments through automated fault detection and diagnosis. Future Gener. Comput. Syst. **2020**, 108, 950–966. https://doi.org/10.1016/j.future.2018.02.019
+77. Dey, M.; Rana, S.P.; Dudley, S. Smart building creation in large scale HVAC environments through automated fault detection and diagnosis. *Future Gener. Comput. Syst.* **2020**, *108*, 950–966. [DOI](https://doi.org/10.1016/j.future.2018.02.019)
 
-78. Wiggins, M.; Brodrick, J. HVAC fault detection. ASHRAE J. **2012**, 54, 78–80.
+78. Wiggins, M.; Brodrick, J. HVAC fault detection. *ASHRAE J.* **2012**, *54*, 78–80.
 
-79. James, G.; Witten, D.; Hastie, T.; Tibshirani, R. An Introduction to Statistical Learning; Springer: Berlin/Heidelberg, Germany, 2013; Volume 112.
+79. James, G.; Witten, D.; Hastie, T.; Tibshirani, R. *An Introduction to Statistical Learning*; Springer: Berlin/Heidelberg, Germany, 2013; Volume 112.
 
-80. Gálvez, A.; Diez-Olivan, A.; Seneviratne, D.; Galar, D. Fault detection and RUL estimation for railway HVAC systems using a hybrid model-based approach. Sustainability **2021**, 13, 6828. https://doi.org/10.3390/su13126828
+80. Gálvez, A.; Diez-Olivan, A.; Seneviratne, D.; Galar, D. Fault detection and RUL estimation for railway HVAC systems using a hybrid model-based approach. *Sustainability* **2021**, *13*, 6828. [DOI](https://doi.org/10.3390/su13126828)
 
-81. Gálvez, A.; Seneviratne, D.; Galar, D. Hybrid Model Development for HVAC System in Transportation. Technologies **2021**, 9, 18. https://doi.org/10.3390/technologies9010018
+81. Gálvez, A.; Seneviratne, D.; Galar, D. Hybrid Model Development for HVAC System in Transportation. *Technologies* **2021**, *9*, 18. [DOI](https://doi.org/10.3390/technologies9010018)
 
-82. Elnour, M.; Meskin, N. Novel Actuator Fault Diagnosis Framework for Multizone HVAC Systems Using 2-D Convolutional Neural Networks. IEEE Trans. Autom. Sci. Eng. **2021**. https://doi.org/10.1109/tase.2021.3067866
+82. Elnour, M.; Meskin, N. Novel Actuator Fault Diagnosis Framework for Multizone HVAC Systems Using 2-D Convolutional Neural Networks. *IEEE Trans. Autom. Sci. Eng.* **2021**. [DOI](https://doi.org/10.1109/tase.2021.3067866)
 
-83. Rosato, A.; Guarino, F.; Sibilio, S.; Entchev, E.; Masullo, M.; Maffei, L. Healthy and Faulty Experimental Performance of a Typical HVAC System under Italian Climatic Conditions: Artificial Neural Network-Based Model and Fault Impact Assessment. Energies **2021**, 14, 5362. https://doi.org/10.3390/en14175362
+83. Rosato, A.; Guarino, F.; Sibilio, S.; Entchev, E.; Masullo, M.; Maffei, L. Healthy and Faulty Experimental Performance of a Typical HVAC System under Italian Climatic Conditions: Artificial Neural Network-Based Model and Fault Impact Assessment. *Energies* **2021**, *14*, 5362. [DOI](https://doi.org/10.3390/en14175362)
 
-84. Liao, H.; Cai, W.; Cheng, F.; Dubey, S.; Rajesh, P.B. An online data-driven fault diagnosis method for air handling units by rule and convolutional neural networks. Sensors **2021**, 21, 4358. https://doi.org/10.3390/s21134358
+84. Liao, H.; Cai, W.; Cheng, F.; Dubey, S.; Rajesh, P.B. An online data-driven fault diagnosis method for air handling units by rule and convolutional neural networks. *Sensors* **2021**, *21*, 4358. [DOI](https://doi.org/10.3390/s21134358)
 
-85. Liu, Z.; Huang, Z.; Wang, J.; Yue, C.; Yoon, S. A novel fault diagnosis and self-calibration method for air-handling units using Bayesian Inference and virtual sensing. Energy Build. **2021**, 250, 111293. https://doi.org/10.1016/j.enbuild.2021.111293
+85. Liu, Z.; Huang, Z.; Wang, J.; Yue, C.; Yoon, S. A novel fault diagnosis and self-calibration method for air-handling units using Bayesian Inference and virtual sensing. *Energy Build.* **2021**, *250*, 111293. [DOI](https://doi.org/10.1016/j.enbuild.2021.111293)
 
-86. Taal, A.; Itard, L. Fault detection and diagnosis for indoor air quality in DCV systems: Application of 4S3F method and effects of DBN probabilities. Build. Environ. **2020**, 174, 106632. https://doi.org/10.1016/j.buildenv.2019.106632
+86. Taal, A.; Itard, L. Fault detection and diagnosis for indoor air quality in DCV systems: Application of 4S3F method and effects of DBN probabilities. *Build. Environ.* **2020**, *174*, 106632. [DOI](https://doi.org/10.1016/j.buildenv.2019.106632)
 
-87. Parzinger, M.; Hanfstaengl, L.; Sigg, F.; Spindler, U.; Wellisch, U.; Wirnsberger, M. Residual analysis of predictive modelling data for automated fault detection in building’s heating, ventilation and air conditioning systems. Sustainability **2020**, 12, 6758. https://doi.org/10.3390/su12176758
+87. Parzinger, M.; Hanfstaengl, L.; Sigg, F.; Spindler, U.; Wellisch, U.; Wirnsberger, M. Residual analysis of predictive modelling data for automated fault detection in building’s heating, ventilation and air conditioning systems. *Sustainability* **2020**, *12*, 6758. [DOI](https://doi.org/10.3390/su12176758)
 
-88. Ranade, A.; Provan, G.; El-Din Mady, A.; O’Sullivan, D. A computationally efficient method for fault diagnosis of fan-coil unit terminals in building Heating Ventilation and Air Conditioning systems. J. Build. Eng. **2020**, 27, 100955. https://doi.org/10.1016/j.jobe.2019.100955
+88. Ranade, A.; Provan, G.; El-Din Mady, A.; O’Sullivan, D. A computationally efficient method for fault diagnosis of fan-coil unit terminals in building Heating Ventilation and Air Conditioning systems. *J. Build. Eng.* **2020**, *27*, 100955. [DOI](https://doi.org/10.1016/j.jobe.2019.100955)
 
-89. Ng, K.H.; Yik, F.W.; Lee, P.; Lee, K.K.; Chan, D.C. Bayesian method for HVAC plant sensor fault detection and diagnosis. Energy Build. **2020**, 228, 110476. https://doi.org/10.1016/j.enbuild.2020.110476
+89. Ng, K.H.; Yik, F.W.; Lee, P.; Lee, K.K.; Chan, D.C. Bayesian method for HVAC plant sensor fault detection and diagnosis. *Energy Build.* **2020**, *228*, 110476. [DOI](https://doi.org/10.1016/j.enbuild.2020.110476)
 
-90. Dowling, C.P.; Zhang, B. Transfer learning for HVAC system fault detection. In Proceedings of the 2020 American Control Conference (ACC), Denver, CO, USA, 1–3 July 2020; pp. 3879–3885. https://doi.org/10.23919/acc45564.2020.9147772
+90. Dowling, C.P.; Zhang, B. Transfer learning for HVAC system fault detection. In Proceedings of the 2020 American Control Conference (ACC), Denver, CO, USA, 1–3 July 2020; pp. 3879–3885. [DOI](https://doi.org/10.23919/acc45564.2020.9147772)
 
-91. Gharsellaoui, S.; Mansouri, M.; Refaat, S.S.; Abu-Rub, H.; Messaoud, H. Multivariate features extraction and effective decision making using machine learning approaches. Energies **2020**, 13, 609. https://doi.org/10.3390/en13030609
+91. Gharsellaoui, S.; Mansouri, M.; Refaat, S.S.; Abu-Rub, H.; Messaoud, H. Multivariate features extraction and effective decision making using machine learning approaches. *Energies* **2020**, *13*, 609. [DOI](https://doi.org/10.3390/en13030609)
 
-92. Kim, W.; Braun, J.E. Development, implementation, and evaluation of a fault detection and diagnostics system based on integrated virtual sensors and fault impact models. Energy Build. **2020**, 228, 110368. https://doi.org/10.1016/j.enbuild.2020.110368
+92. Kim, W.; Braun, J.E. Development, implementation, and evaluation of a fault detection and diagnostics system based on integrated virtual sensors and fault impact models. *Energy Build.* **2020**, *228*, 110368. [DOI](https://doi.org/10.1016/j.enbuild.2020.110368)
 
-93. Chakraborty, D.; Elzarka, H. Early detection of faults in HVAC systems using an XGBoost model with a dynamic threshold. Energy Build. **2019**, 185, 326–344. https://doi.org/10.1016/j.enbuild.2018.12.032
+93. Chakraborty, D.; Elzarka, H. Early detection of faults in HVAC systems using an XGBoost model with a dynamic threshold. *Energy Build.* **2019**, *185*, 326–344. [DOI](https://doi.org/10.1016/j.enbuild.2018.12.032)
 
-94. Taal, A.; Itard, L.; Zeiler, W. A diagnostic Bayesian network method to diagnose building energy performance. In Proceedings of the Building Simulation Conference Proceedings, Rome, Italy, 2–4 September 2019; International Building Performance Simulation Association: Toronto, ON, Canada, 2019; Volume 2, pp. 893–899. https://doi.org/10.26868/25222708.2019.210945
+94. Taal, A.; Itard, L.; Zeiler, W. A diagnostic Bayesian network method to diagnose building energy performance. In *Proceedings of the Building Simulation Conference Proceedings, Rome, Italy, 2–4 September 2019*; International Building Performance Simulation Association: Toronto, ON, Canada, 2019; Volume 2, pp. 893–899. [DOI](https://doi.org/10.26868/25222708.2019.210945)
 
-95. Xu, Y.; Yan, C.; Shi, J.; Lu, Z.; Niu, X.; Jiang, Y.; Zhu, F. An anomaly detection and dynamic energy performance evaluation method for HVAC systems based on data mining. Sustain. Energy Technol. Assess. **2021**, 44, 101092. https://doi.org/10.1016/j.seta.2021.101092
+95. Xu, Y.; Yan, C.; Shi, J.; Lu, Z.; Niu, X.; Jiang, Y.; Zhu, F. An anomaly detection and dynamic energy performance evaluation method for HVAC systems based on data mining. *Sustain. Energy Technol. Assess.* **2021**, *44*, 101092. [DOI](https://doi.org/10.1016/j.seta.2021.101092)
 
-96. Zhang, C.; Zhao, Y.; Lu, J.; Li, T.; Zhang, X. Analytic hierarchy process-based fuzzy post mining method for operation anomaly detection of building energy systems. Energy Build. **2021**, 252, 111426. https://doi.org/10.1016/j.enbuild.2021.111426
+96. Zhang, C.; Zhao, Y.; Lu, J.; Li, T.; Zhang, X. Analytic hierarchy process-based fuzzy post mining method for operation anomaly detection of building energy systems. *Energy Build.* **2021**, *252*, 111426. [DOI](https://doi.org/10.1016/j.enbuild.2021.111426)
 
-97. Zhang, C.; Xue, X.; Zhao, Y.; Zhang, X.; Li, T. An improved association rule mining-based method for revealing operational problems of building heating, ventilation and air conditioning (HVAC) systems. Appl. Energy **2019**, 253, 113492. https://doi.org/10.1016/j.apenergy.2019.113492
+97. Zhang, C.; Xue, X.; Zhao, Y.; Zhang, X.; Li, T. An improved association rule mining-based method for revealing operational problems of building heating, ventilation and air conditioning (HVAC) systems. *Appl. Energy* **2019**, *253*, 113492. [DOI](https://doi.org/10.1016/j.apenergy.2019.113492)
 
-98. Piscitelli, M.S.; Mazzarelli, D.M.; Capozzoli, A. Enhancing operational performance of AHUs through an advanced fault detection and diagnosis process based on temporal association and decision rules. Energy Build. **2020**, 226, 110369. https://doi.org/10.1016/j.enbuild.2020.110369
+98. Piscitelli, M.S.; Mazzarelli, D.M.; Capozzoli, A. Enhancing operational performance of AHUs through an advanced fault detection and diagnosis process based on temporal association and decision rules. *Energy Build.* **2020**, *226*, 110369. [DOI](https://doi.org/10.1016/j.enbuild.2020.110369)
 
-99. Ciani, L.; Guidi, G.; Patrizi, G.; Galar, D. Condition-based maintenance of hvac on a high-speed train for fault detection. Electronics **2021**, 10, 1418. https://doi.org/10.3390/electronics10121418
+99. Ciani, L.; Guidi, G.; Patrizi, G.; Galar, D. Condition-based maintenance of hvac on a high-speed train for fault detection. *Electronics* **2021**, *10*, 1418. [DOI](https://doi.org/10.3390/electronics10121418)
 
 100. Novikova, E.; Bestuzhev, M. Exploration of the Anomalies in HVAC Data Using Image Similarity Assessment. In Proceedings of the 2020 9th Mediterranean Conference on Embedded Computing (MECO), Budva, Montenegro, 8–11 June 2020; pp. 1–4.
 
-101. Hassanpour, H.; Mhaskar, P.; House, J.M.; Salsbury, T.I. A hybrid modeling approach integrating first-principles knowledge with statistical methods for fault detection in HVAC systems. Comput. Chem. Eng. **2020**, 142, 107022. https://doi.org/10.1016/j.compchemeng.2020.107022
+101. Hassanpour, H.; Mhaskar, P.; House, J.M.; Salsbury, T.I. A hybrid modeling approach integrating first-principles knowledge with statistical methods for fault detection in HVAC systems. *Comput. Chem. Eng.* **2020**, *142*, 107022. [DOI](https://doi.org/10.1016/j.compchemeng.2020.107022)
 
-102. Gharsellaoui, S.; Mansouri, M.; Trabelsi, M.; Harkat, M.F.; Refaat, S.S.; Messaoud, H. Interval-valued features based machine learning technique for fault detection and diagnosis of uncertain HVAC systems. IEEE Access **2020**, 8, 171892–171902. https://doi.org/10.1109/access.2020.3019365
+102. Gharsellaoui, S.; Mansouri, M.; Trabelsi, M.; Harkat, M.F.; Refaat, S.S.; Messaoud, H. Interval-valued features based machine learning technique for fault detection and diagnosis of uncertain HVAC systems. *IEEE Access* **2020**, *8*, 171892–171902. [DOI](https://doi.org/10.1109/access.2020.3019365)
 
-103. Zhu, H.; Yang, W.; Li, S.; Pang, A. An Effective Fault Detection Method for HVAC Systems Using the LSTM-SVDD Algorithm. Buildings **2022**, 12, 246. https://doi.org/10.3390/buildings12020246
+103. Zhu, H.; Yang, W.; Li, S.; Pang, A. An Effective Fault Detection Method for HVAC Systems Using the LSTM-SVDD Algorithm. *Buildings* **2022**, *12*, 246. [DOI](https://doi.org/10.3390/buildings12020246)
 
-104. Chintala, R.; Winkler, J.; Jin, X. Automated fault detection of residential air-conditioning systems using thermostat drive cycles. Energy Build. **2021**, 236, 110691. https://doi.org/10.1016/j.enbuild.2020.110691
+104. Chintala, R.; Winkler, J.; Jin, X. Automated fault detection of residential air-conditioning systems using thermostat drive cycles. *Energy Build.* **2021**, *236*, 110691. [DOI](https://doi.org/10.1016/j.enbuild.2020.110691)
 
-105. Papadopoulos, P.M.; Reppa, V.; Polycarpou, M.M.; Panayiotou, C.G. Scalable distributed sensor fault diagnosis for smart buildings. IEEE/CAA J. Autom. Sin. **2020**, 7, 638–655. https://doi.org/10.1109/jas.2020.1003123
+105. Papadopoulos, P.M.; Reppa, V.; Polycarpou, M.M.; Panayiotou, C.G. Scalable distributed sensor fault diagnosis for smart buildings. *IEEE/CAA J. Autom. Sin.* **2020**, *7*, 638–655. [DOI](https://doi.org/10.1109/jas.2020.1003123)
 
-106. Ahamed, M.S.; Zmeureanu, R.; Cortrufo, N.; Candanedo, J. Gray-box virtual sensor of the supply air temperature of air handling units. Sci. Technol. Built Environ. **2020**, 26, 1151–1162. https://doi.org/10.1080/23744731.2020.1785812
+106. Ahamed, M.S.; Zmeureanu, R.; Cortrufo, N.; Candanedo, J. Gray-box virtual sensor of the supply air temperature of air handling units. *Sci. Technol. Built Environ.* **2020**, *26*, 1151–1162. [DOI](https://doi.org/10.1080/23744731.2020.1785812)
 
-107. Schlegl, T.; Seeböck, P.; Waldstein, S.M.; Schmidt-Erfurth, U.; Langs, G. Unsupervised anomaly detection with generative adversarial networks to guide marker discovery. In IPMI 2017: Information Processing in Medical Imaging; Springer: Berlin/Heidelberg, Germany, 2017; pp. 146–157.
+107. Schlegl, T.; Seeböck, P.; Waldstein, S.M.; Schmidt-Erfurth, U.; Langs, G. Unsupervised anomaly detection with generative adversarial networks to guide marker discovery. In *IPMI 2017: Information Processing in Medical Imaging*; Springer: Berlin/Heidelberg, Germany, 2017; pp. 146–157.
 
-108. Mirza, M.; Osindero, S. Conditional generative adversarial nets. arXiv **2014**, arXiv:1411.1784.
+108. Mirza, M.; Osindero, S. Conditional generative adversarial nets. *arXiv* **2014**, arXiv:1411.1784.
 
 109. Arjovsky, M.; Chintala, S.; Bottou, L. Wasserstein generative adversarial networks. In Proceedings of the International Conference on Machine Learning, Sydney, Australia, 6–11 August 2017; pp. 214–223.
 
-110. Smiti, A. A critical overview of outlier detection methods. Comput. Sci. Rev. **2020**, 38, 100306. https://doi.org/10.1016/j.cosrev.2020.100306
+110. Smiti, A. A critical overview of outlier detection methods. *Comput. Sci. Rev.* **2020**, *38*, 100306. [DOI](https://doi.org/10.1016/j.cosrev.2020.100306)
 
-111. Aleshinloye, A.; Manzoor, M.A.; Bais, A. Evaluation of Dimensionality Reduction Techniques for Load Profiling Application in Smart Grid Environment. IEEE Can. J. Electr. Comput. Eng. **2021**, 44, 41–49. https://doi.org/10.1109/icjece.2020.3018433
+111. Aleshinloye, A.; Manzoor, M.A.; Bais, A. Evaluation of Dimensionality Reduction Techniques for Load Profiling Application in Smart Grid Environment. *IEEE Can. J. Electr. Comput. Eng.* **2021**, *44*, 41–49. [DOI](https://doi.org/10.1109/icjece.2020.3018433)
 
-112. Kuhn, M.; Johnson, K. Feature Engineering and Selection: A Practical Approach for Predictive Models; CRC Press: Boca Raton, FL, USA, 2019.
+112. Kuhn, M.; Johnson, K. *Feature Engineering and Selection: A Practical Approach for Predictive Models*; CRC Press: Boca Raton, FL, USA, 2019.
 
-113. Zheng, A.; Casari, A. Feature Engineering for Machine Learning: Principles and Techniques for Data Scientists; O’Reilly Media, Inc.: Sebastopol, CA, USA, 2018.
+113. Zheng, A.; Casari, A. *Feature Engineering for Machine Learning: Principles and Techniques for Data Scientists*; O’Reilly Media, Inc.: Sebastopol, CA, USA, 2018.
 
-114. Solorio-Fernández, S.; Carrasco-Ochoa, J.A.; Martínez-Trinidad, J.F. A review of unsupervised feature selection methods. Artif. Intell. Rev. **2020**, 53, 907–948. https://doi.org/10.1007/s10462-019-09682-y
+114. Solorio-Fernández, S.; Carrasco-Ochoa, J.A.; Martínez-Trinidad, J.F. A review of unsupervised feature selection methods. *Artif. Intell. Rev.* **2020**, *53*, 907–948. [DOI](https://doi.org/10.1007/s10462-019-09682-y)
 
-115. Géron, A. Hands-on Machine Learning with Scikit-Learn, Keras, and TensorFlow; O’Reilly Media, Inc.: Sebastopol, CA, USA, 2022.
+115. Géron, A. *Hands-on Machine Learning with Scikit-Learn, Keras, and TensorFlow*; O’Reilly Media, Inc.: Sebastopol, CA, USA, 2022.
 
-116. Chamasemani, F.F.; Singh, Y.P. Multi-class Support Vector Machine (SVM) Classifiers—An Application in Hypothyroid Detection and Classification. In Proceedings of the 2011 Sixth International Conference on Bio-Inspired Computing: Theories and Applications, Penang, Malaysia, 27–29 September 2011; pp. 351–356. https://doi.org/10.1109/bic-ta.2011.51
+116. Chamasemani, F.F.; Singh, Y.P. Multi-class Support Vector Machine (SVM) Classifiers—An Application in Hypothyroid Detection and Classification. In Proceedings of the 2011 Sixth International Conference on Bio-Inspired Computing: Theories and Applications, Penang, Malaysia, 27–29 September 2011; pp. 351–356. [DOI](https://doi.org/10.1109/bic-ta.2011.51)
 
-117. Heo, J.; Heo, J.; Payne, W.V.; Domanski, P.A.; Du, Z. Self-Training of a Fault-Free Model for Residential Air Conditioner Fault Detection and Diagnostics; US Department of Commerce, National Institute of Standards and Technology: Gaithersburg, MD, USA, 2015.
+117. Heo, J.; Heo, J.; Payne, W.V.; Domanski, P.A.; Du, Z. *Self-Training of a Fault-Free Model for Residential Air Conditioner Fault Detection and Diagnostics*; US Department of Commerce, National Institute of Standards and Technology: Gaithersburg, MD, USA, 2015.
 
-118. Pang, X.; Zhou, Y.; Wang, P.; Lin, W.; Chang, V. An innovative neural network approach for stock market prediction. J. Supercomput. **2020**, 76, 2098–2118. https://doi.org/10.1007/s11227-017-2228-y
+118. Pang, X.; Zhou, Y.; Wang, P.; Lin, W.; Chang, V. An innovative neural network approach for stock market prediction. *J. Supercomput.* **2020**, *76*, 2098–2118. [DOI](https://doi.org/10.1007/s11227-017-2228-y)
 
-119. Witten, I.H.; Frank, E.; Hall, M.A. Data Mining: Practical Machine Learning Tools and Techniques, 3rd ed.; Morgan Kaufmann Series in Data Management Systems; Morgan Kaufmann: Amsterdam, The Netherlands, 2011.
+119. Witten, I.H.; Frank, E.; Hall, M.A. *Data Mining: Practical Machine Learning Tools and Techniques*, 3rd ed.; Morgan Kaufmann Series in Data Management Systems; Morgan Kaufmann: Amsterdam, The Netherlands, 2011.
 
 120. Chen, T.; Guestrin, C. Xgboost: A scalable tree boosting system. In Proceedings of the 22nd ACM Sigkdd International Conference on Knowledge Discovery and Data Mining, San Francisco, CA, USA, 13–17 August 2016; pp. 785–794.
 
-121. Murphy, K.P. Machine Learning: A Probabilistic Perspective; MIT Press: Cambridge, MA, USA, 2012.
+121. Murphy, K.P. *Machine Learning: A Probabilistic Perspective*; MIT Press: Cambridge, MA, USA, 2012.

@@ -1,7 +1,9 @@
 ---
 title: "A methodological assessment of extreme heat mortality modeling and heat vulnerability mapping in Dallas, Texas"
 authors: "Evan Mallen, Brian Stone, Kevin Lanza"
+journal: "Urban Climate"
 doi: "10.1016/j.uclim.2019.100528"
+publication_dates: [{"kind": "unspecified", "value": "2019/12/01", "source": "citation_publication_date"}, {"kind": "online", "value": "2019/08/31", "source": "citation_online_date"}]
 source: "elsevier_html"
 acquisition:
   provider: "elsevier"
@@ -12,10 +14,27 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10957
+token_estimate: 11149
 ---
 
 # A methodological assessment of extreme heat mortality modeling and heat vulnerability mapping in Dallas, Texas
+
+## Affiliations
+
+<a id="elsevier-af0005"></a>School of City & Regional Planning, Georgia Institute of Technology, Atlanta, GA, United States of America
+
+## Correspondence
+
+<a id="elsevier-cr0005"></a>Evan Mallen ⁎ Corresponding author.
+
+## Highlights
+
+<a id="elsevier-ab0010"></a>
+
+- Heat vulnerability index is compared to a temperature exposure-response function.
+- HVI scores were not found to correlate strongly with estimates of heat mortality.
+- HVI may provide useful information if components are mapped separately.
+- Methods can be combined to assess appropriate urban heat management strategies.
 
 ## Abstract
 
@@ -41,9 +60,7 @@ Urban planners and other urban decision makers play a key role in enhancing loca
 
 Extreme urban temperatures pose a significant risk to human health. Exposure to high temperatures can result in clinical syndromes of heat stroke, heat exhaustion, heat syncope, heat cramps, or even death ([Bouchama and Knochel, 2002](#elsevier-rf0030); [Kovats and Hajat, 2008](#elsevier-rf0110); [Luber and McGeehin, 2008](#elsevier-rf0115)). One study finds that heat-related mortality could increase by as much as 95% by 2050 in the New York region without proper risk mitigation steps ([Knowlton et al., 2007](#elsevier-rf0105)). For the United States as a whole, annual heat-related deaths may increase by 28,000–34,000 additional deaths by mid-century ([Voorhees et al., 2011](#elsevier-rf0165)).
 
-A population's vulnerability to environmental hazards can be characterized as a function of their exposure, sensitivity, and adaptive capacity (Eq. [(1)](#elsevier-fo0005)). In the case of heat-related deaths, exposure refers to the intensity and spatial distribution of elevated temperatures. Extreme heat exposure can vary temporally through a warming climate, as temperatures steadily rise over time, or spatially through the urban heat island effect, through which some zones of a city may be significantly hotter than others. Sensitivity refers to how well a population can cope with increased exposure, or the extent to which increased exposure will affect them physically. For example, those with heat-sensitive pre-existing conditions like diabetes will have greater sensitivity to heat than those without an underlying health condition ([Reid et al., 2009](#elsevier-rf0135)). A city's climate also influences local sensitivity due to acclimatization. For example, a southern city will be less sensitive to heat than a northern city, as these locations closer to the equator are more regularly exposed to higher temperatures ([Curriero et al., 2002](#elsevier-rf0040)). Lastly, adaptive capacity is the ability of a population to actively mitigate or cope with increased personal exposure ([Cutter et al., 2008](#elsevier-rf0045); [USGCRP, 2016](#elsevier-rf0160)). Individuals with access to mechanical air conditioning, for example, exhibit a greater adaptive capacity than those without air conditioning, independent of their sensitivity to heat. These three components of vulnerability have been shown to influence heat-related morbidity and mortality, and can be useful predictors of heat risk.
-
-<a id="elsevier-fo0005"></a>
+A population's vulnerability to environmental hazards can be characterized as a function of their exposure, sensitivity, and adaptive capacity (Eq. (1)). In the case of heat-related deaths, exposure refers to the intensity and spatial distribution of elevated temperatures. Extreme heat exposure can vary temporally through a warming climate, as temperatures steadily rise over time, or spatially through the urban heat island effect, through which some zones of a city may be significantly hotter than others. Sensitivity refers to how well a population can cope with increased exposure, or the extent to which increased exposure will affect them physically. For example, those with heat-sensitive pre-existing conditions like diabetes will have greater sensitivity to heat than those without an underlying health condition ([Reid et al., 2009](#elsevier-rf0135)). A city's climate also influences local sensitivity due to acclimatization. For example, a southern city will be less sensitive to heat than a northern city, as these locations closer to the equator are more regularly exposed to higher temperatures ([Curriero et al., 2002](#elsevier-rf0040)). Lastly, adaptive capacity is the ability of a population to actively mitigate or cope with increased personal exposure ([Cutter et al., 2008](#elsevier-rf0045); [USGCRP, 2016](#elsevier-rf0160)). Individuals with access to mechanical air conditioning, for example, exhibit a greater adaptive capacity than those without air conditioning, independent of their sensitivity to heat. These three components of vulnerability have been shown to influence heat-related morbidity and mortality, and can be useful predictors of heat risk.
 
 **(1)**
 
@@ -63,13 +80,13 @@ HVIs often combine these indicators using various statistical methods into a sin
 
 Researchers are increasingly using exposure-response functions to estimate the health impacts of environmental exposures than are difficult to directly measure ([Bobb et al., 2014](#elsevier-rf0020); [Gasparrini et al. (2015)](#elsevier-rf0070); [Kalkstein et al., 2011](#elsevier-rf0100); [Stone et al., 2014](#elsevier-rf0150)). For example, the number of deaths resulting from a heat wave is hard to determine directly, as the cause of death recorded on death certificates may be attributed to an underlying health condition exacerbated by extreme heat, such as a cardiovascular or respiratory illness ([Harlan et al., 2013](#elsevier-rf0080); [USGCRP, 2016](#elsevier-rf0160)). As an alternative to such direct attribution approaches to quantifying heat-related mortality, health researchers are increasingly developing heat exposure-response functions, based on the established association between observed temperature and all-cause mortality over time ([Bobb et al., 2014](#elsevier-rf0020); [Kalkstein et al., 2011](#elsevier-rf0100)). As illustrated in [Fig. 1](#elsevier-f0005), all-cause mortality is often found to increase significantly during heat wave events, such as in Paris during the summer of 2003. Exposure-response functions for heat mortality are statistically derived from the association between temperature and total mortality over a fixed period of time.
 
+<a id="elsevier-f0005"></a>
+
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr1_lrg.jpg)
 
-<a id="elsevier-f0005"></a>Fig. 1. Number of deaths during Paris heat wave ([Dousset et al., 2010](#elsevier-rf0060)).
+**Fig. 1**. Number of deaths during Paris heat wave ([Dousset et al., 2010](#elsevier-rf0060)).
 
-Eq. [(2)](#elsevier-fo0010) summarizes how a change in mortality for a population can be predicted based on a change in heat exposure, the historical rate of all-cause mortality for a location, and an established health-response function for heat, represented as the additional mortality expected per unit change in temperature.
-
-<a id="elsevier-fo0010"></a>
+Eq. (2) summarizes how a change in mortality for a population can be predicted based on a change in heat exposure, the historical rate of all-cause mortality for a location, and an established health-response function for heat, represented as the additional mortality expected per unit change in temperature.
 
 **(2)**
 
@@ -77,7 +94,7 @@ Eq. [(2)](#elsevier-fo0010) summarizes how a change in mortality for a populatio
 
 - Equation 2: Exposure-response function applied to heat-related mortality ([USGCRP, 2016](#elsevier-rf0160)).
 
-The recent development of global datasets on the association between temperature and mortality enables both historical and projected heat mortality to be estimated for many large cities around the world. For example, [Gasparrini et al. (2015)](#elsevier-rf0070) analyzed daily death counts and temperatures from 384 locations over several years to determine the relationship between mortality and temperature. From these observations, the authors determined the excess mortality per degree temperature change across the range of temperatures experienced by the locality for which the response function is derived, the third component in Eq. [(2)](#elsevier-fo0010). By determining a unique exposure-response function for each location, this procedure already takes into account any behavioral and physiological acclimatization to heat and cold in the local population. Such acclimatization characteristics are well established in the literature as critical components of a local population's sensitivity to extreme temperatures ([Boeckmann and Rohn, 2014](#elsevier-rf0025); [Davis et al., 2003](#elsevier-rf0050); [Hondula et al., 2014](#elsevier-rf0090); [Kalkstein and Davis, 1989](#elsevier-rf0095); [Knowlton et al., 2007](#elsevier-rf0105); [Robinson, 2001](#elsevier-rf0140); [Toloo et al., 2013](#elsevier-rf0155)). Using location-specific mortality rates and response functions provides a complete picture of a population's sensitivity to extreme temperatures and their adaptive capacity to cope with them.
+The recent development of global datasets on the association between temperature and mortality enables both historical and projected heat mortality to be estimated for many large cities around the world. For example, [Gasparrini et al. (2015)](#elsevier-rf0070) analyzed daily death counts and temperatures from 384 locations over several years to determine the relationship between mortality and temperature. From these observations, the authors determined the excess mortality per degree temperature change across the range of temperatures experienced by the locality for which the response function is derived, the third component in Eq. (2). By determining a unique exposure-response function for each location, this procedure already takes into account any behavioral and physiological acclimatization to heat and cold in the local population. Such acclimatization characteristics are well established in the literature as critical components of a local population's sensitivity to extreme temperatures ([Boeckmann and Rohn, 2014](#elsevier-rf0025); [Davis et al., 2003](#elsevier-rf0050); [Hondula et al., 2014](#elsevier-rf0090); [Kalkstein and Davis, 1989](#elsevier-rf0095); [Knowlton et al., 2007](#elsevier-rf0105); [Robinson, 2001](#elsevier-rf0140); [Toloo et al., 2013](#elsevier-rf0155)). Using location-specific mortality rates and response functions provides a complete picture of a population's sensitivity to extreme temperatures and their adaptive capacity to cope with them.
 
 Such functions can also be applied within cities to pinpoint areas that may be at risk of higher heat-related mortality, such as those with a greater urban heat island intensity. A significant impediment to developing such intra-urban scale estimates of heat mortality is an insufficient number of weather stations across cities to measure how heat exposure varies over space. While satellites provide accurate measurements of land surface temperatures, these surface temperatures have not been found to correlate highly with the near-surface air temperatures employed in heat exposure-response functions ([Ho et al., 2016](#elsevier-rf0085); [Weng et al., 2011](#elsevier-rf0170)).
 
@@ -104,7 +121,7 @@ In light of these observations, this paper seeks to answer the following questio
 
 <a id="elsevier-st0050"></a><a id="elsevier-s0035"></a>
 
-Our approach compares heat vulnerability scores from a principal components analysis (PCA) –derived HVI (Eq. [(1)](#elsevier-fo0005)) to response function-driven heat-related mortality estimates (Eq. [(2)](#elsevier-fo0010)). We then assess the extent to which HVIs can reproduce heat-related mortality via bivariate and multivariate regressions. We generated these models for the City of Dallas, Texas. High-resolution land cover datasets were provided by the City of Dallas and the Texas Trees Foundation to drive a regional climate model for the warm season of 2011, chosen for its unusually warm temperatures for the city.
+Our approach compares heat vulnerability scores from a principal components analysis (PCA) –derived HVI (Eq. (1)) to response function-driven heat-related mortality estimates (Eq. (2)). We then assess the extent to which HVIs can reproduce heat-related mortality via bivariate and multivariate regressions. We generated these models for the City of Dallas, Texas. High-resolution land cover datasets were provided by the City of Dallas and the Texas Trees Foundation to drive a regional climate model for the warm season of 2011, chosen for its unusually warm temperatures for the city.
 
 ### 2.2. Mortality estimates
 
@@ -124,13 +141,18 @@ We reconstructed a heat vulnerability index using the [Reid et al. (2009)](#else
 
 Table 1. Vulnerability indicators used in the principal components analysis.
 
-| Exposure       | Sensitivity                  | Adaptive capacity               |
-| -------------- | ---------------------------- | ------------------------------- |
-| No green space | Over age 65                  | Living below poverty line       |
-| No green space | Living alone                 | Less than high school education |
-| No green space | Over age 65 and living alone | No AC access                    |
-| No green space | Diabetes prevalence          | NO full AC access               |
-| No green space | Race other than white        |                                 |
+<table>
+<thead>
+<tr><th scope="col">Exposure</th><th scope="col">Sensitivity</th><th scope="col">Adaptive capacity</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="5">No green space</td><td>Over age 65</td><td>Living below poverty line</td></tr>
+<tr><td>Living alone</td><td>Less than high school education</td></tr>
+<tr><td>Over age 65 and living alone</td><td>No AC access</td></tr>
+<tr><td>Diabetes prevalence</td><td>NO full AC access</td></tr>
+<tr><td>Race other than white</td><td></td></tr>
+</tbody>
+</table>
 
 The primary pre-existing health variable, an indicator of population sensitivity, was diabetes prevalence. These data were downloaded from the CDC Chronic Disease and Health Promotion Open Data portal. The latest available diabetes prevalence data (2014) were used in this analysis. These data were only available for Dallas County, so tracts in the City of Dallas that lie outside Dallas County were removed from this analysis.
 
@@ -169,15 +191,19 @@ Mortality estimates and HVI results were compared using two methods. Bivariate r
 
 [Fig. 2](#elsevier-f0010) shows the gridded air temperature dataset produced by the WRF model alongside the population distribution in Dallas. The model shows that on average across the warm season, some areas of Dallas are regularly over 3.5 °F (1.9 °C) warmer than the coolest areas of the city. These areas are mostly downtown in the south-central section of the city, or in the industrial corridor on the west side. The cooler areas are more indicative of the less populated areas in the south and east. This clearly shows the thermal impacts of the urban heat island. These differences in warm season average temperature translate into much greater differences in temperatures on single hot days, exceeding 15 °F (8.3 °C) on some days.
 
+<a id="elsevier-f0010"></a>
+
 ![Figure 2](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr2_lrg.jpg)
 
-<a id="elsevier-f0010"></a>Fig. 2. WRF-generated gridded air temperature (left) and total population (right) used to estimate heat-related mortality.
+**Fig. 2**. WRF-generated gridded air temperature (left) and total population (right) used to estimate heat-related mortality.
 
 By adding the mortality estimates across all grid cells, the results of this analysis indicate that 112 deaths can be attributed to heat across the City of Dallas during the 2011 warm season. [Fig. 3](#elsevier-f0015) shows the gridded heat-related mortality estimates. This shows the influence of temperature on mortality, with warmer areas estimated to have higher heat-related mortality. These results are aggregated by census tract for comparison with the HVI results. Note that the mortality is heavily influenced by the population, but is modified by air temperature. This effect can be seen in the northwestern corridor that has very low population, but high heat. This means that though the population is low, the extreme temperatures put that population at much greater risk of heat exposure.
 
+<a id="elsevier-f0015"></a>
+
 ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr3_lrg.jpg)
 
-<a id="elsevier-f0015"></a>Fig. 3. Gridded heat-related mortality estimate results, reported as number of deaths per grid cell.
+**Fig. 3**. Gridded heat-related mortality estimate results, reported as number of deaths per grid cell.
 
 ### 3.2. Heat vulnerability index
 
@@ -189,18 +215,24 @@ The PCA grouped the vulnerability indicators into three independent components, 
 
 Table 3. Component loading results from the principal components analysis.
 
-| Variable                  | Component / 1 | Component / 2 | Component / 3 |
-| ------------------------- | ------------- | ------------- | ------------- |
-| No Full AC                | **0.866**     | −0.165        | −0.043        |
-| Diabetes                  | **0.825**     | −0.094        | 0.404         |
-| No AC                     | **0.800**     | 0.056         | 0.084         |
-| Living Below Poverty Line | **0.641**     | −0.388        | 0.399         |
-| Over 65 and Living Alone  | 0.062         | **0.903**     | −0.110        |
-| Over 65                   | 0.033         | **0.843**     | −0.140        |
-| Less than HS Education    | 0.568         | **−0.690**    | 0.013         |
-| Living Alone              | −0.262        | 0.595         | −0.014        |
-| Nonwhite                  | 0.429         | 0.008         | **0.763**     |
-| No Greenspace             | 0.026         | 0.148         | **−0.744**    |
+<table>
+<thead>
+<tr><td scope="col"></td><th colspan="3" scope="col">Component</th></tr>
+<tr><th scope="col">Variable</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr>
+</thead>
+<tbody>
+<tr><td>No Full AC</td><td><strong>0.866</strong></td><td>−0.165</td><td>−0.043</td></tr>
+<tr><td>Diabetes</td><td><strong>0.825</strong></td><td>−0.094</td><td>0.404</td></tr>
+<tr><td>No AC</td><td><strong>0.800</strong></td><td>0.056</td><td>0.084</td></tr>
+<tr><td>Living Below Poverty Line</td><td><strong>0.641</strong></td><td>−0.388</td><td>0.399</td></tr>
+<tr><td>Over 65 and Living Alone</td><td>0.062</td><td><strong>0.903</strong></td><td>−0.110</td></tr>
+<tr><td>Over 65</td><td>0.033</td><td><strong>0.843</strong></td><td>−0.140</td></tr>
+<tr><td>Less than HS Education</td><td>0.568</td><td><strong>−0.690</strong></td><td>0.013</td></tr>
+<tr><td>Living Alone</td><td>−0.262</td><td>0.595</td><td>−0.014</td></tr>
+<tr><td>Nonwhite</td><td>0.429</td><td>0.008</td><td><strong>0.763</strong></td></tr>
+<tr><td>No Greenspace</td><td>0.026</td><td>0.148</td><td><strong>−0.744</strong></td></tr>
+</tbody>
+</table>
 
 Bold indicates each component which is characterized by variables with a correlation of magnitude 0.6 or greater with that component.
 
@@ -208,9 +240,11 @@ While components 1 and 2 are strongly aligned with indicators of sensitivity and
 
 [Fig. 4](#elsevier-f0020) shows the PCA HVI results in comparison with the response function mortality estimates. Note that the HVI does not always track the population distribution shown in [Fig. 2](#elsevier-f0010). Rather, the HVI highlights new areas of the city that have a high proportion of vulnerable populations or a lack of green space. The HVI and response function results indicate different areas of the city as highly vulnerable to heat-related deaths. While the HVI results indicate greatest vulnerability in the south central areas of Dallas, the response function also includes areas in the north and east side of the city.
 
+<a id="elsevier-f0020"></a>
+
 ![Figure 4](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr4_lrg.jpg)
 
-<a id="elsevier-f0020"></a>Fig. 4. Vulnerability maps depicting total heat-related deaths (left), PCA HVI Score (right). Hollow tracts indicate incomplete data for HVI construction.
+**Fig. 4**. Vulnerability maps depicting total heat-related deaths (left), PCA HVI Score (right). Hollow tracts indicate incomplete data for HVI construction.
 
 [Table 4](#elsevier-t0020) shows the strength of the correlation between the two models. The bivariate spatial regressions show very little correlation between the total deaths from the response function and the HVI score, with an R<sup>2</sup> of 0.03. The multivariate regression that does not use PCA analysis shows greater correlation with the response function method with an R<sup>2</sup> of 0.4.
 
@@ -218,10 +252,15 @@ While components 1 and 2 are strongly aligned with indicators of sensitivity and
 
 Table 4. Resulting R<sup>2</sup> from bivariate and multivariate regressions.
 
-|               | Total deaths |
-| ------------- | ------------ |
-| Bivariate HVI | 0.03         |
-| Multivariate  | 0.4          |
+<table>
+<thead>
+<tr><td scope="col"></td><th scope="col">Total deaths</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Bivariate HVI</th><td>0.03</td></tr>
+<tr><th scope="row">Multivariate</th><td>0.4</td></tr>
+</tbody>
+</table>
 
 The multivariate regression identifies several significant predictors of total deaths, as shown in [Table 5](#elsevier-t0025). Elderly population and less than high school education are highly significant, and no full AC and diabetes prevalence were are also significant. However, the sign of some coefficients were unexpected, including those of diabetes and no full AC. All indicators were expected to have a positive correlation with mortality estimates, but these two indicators showed a negative correlation. This could be an artifact of the aggregation of mortality estimates to the tract level. This may also be a factor not well captured by the mortality estimates, as they account for only age and sex, not pre-existing conditions that can occur at any age. Additionally, it could be that no full AC at home may not accurately predict true exposures, as residents are not always at home.
 
@@ -241,13 +280,9 @@ Table 5. Multivariate spatial regression results using total deaths as dependent
 | Diabetes[<sup>⁎</sup>](#elsevier-tf0010)                | −1.14       | 0.67       | −1.71       | 0.09        |
 | No Full AC[<sup>⁎</sup>](#elsevier-tf0010)              | −0.12       | 0.07       | −1.77       | 0.08        |
 
-<a id="elsevier-tf0005"></a>⁎⁎
+<a id="elsevier-tf0005"></a>⁎⁎ Significant at ⍺ =0.05.
 
-Significant at ⍺ =0.05.
-
-<a id="elsevier-tf0010"></a>⁎
-
-Significant at ⍺ =0.1.
+<a id="elsevier-tf0010"></a>⁎ Significant at ⍺ =0.1.
 
 ## 4. Discussion
 
@@ -263,9 +298,11 @@ This study uses only one HVI method of many, but it highlights some important as
 
 One possible solution to retain this valuable information is to keep these components separate. [Fig. 5](#elsevier-f0025) shows the exposure and sensitivity/adaptive capacity components mapped separately, as each implies a different response strategy. The areas of highest exposure may need long-term planning strategies like tree planting or encouraging lighter building materials like white roofing as found by Stone et al., (2014). In areas of high sensitivity, it may be more appropriate to focus short-term emergency response strategies like opening cooling centers or distributing water during extreme heat events. This type of mapping exercise could be effectively employed in concert with an exposure-response function to assess the magnitude of heat risk by zone and the most suitable intervention.
 
+<a id="elsevier-f0025"></a>
+
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S2212095518300610-gr5_lrg.jpg)
 
-<a id="elsevier-f0025"></a>Fig. 5. HVI exposure (left) and sensitivity (right) components mapped separately.
+**Fig. 5**. HVI exposure (left) and sensitivity (right) components mapped separately.
 
 ## 5. Conclusions
 
@@ -289,78 +326,78 @@ None.
 
 ## Article notes
 
-1 Permanent address: Georgia Institute of Technology, School of City & Regional Planning, 245 Fourth Street, NW, Atlanta, GA, 30332-0155, USA.
+<sup>1</sup> Permanent address: Georgia Institute of Technology, School of City & Regional Planning, 245 Fourth Street, NW, Atlanta, GA, 30332-0155, USA.
 
 ## References (36 total, showing 36)
 
-1. <a id="elsevier-rf0005"></a>American Planning Association Policy Guide on Climate Change (2011) [American Planning Association, 2011]
+- <a id="elsevier-rf0005"></a>American Planning Association Policy Guide on Climate Change (2011) \[American Planning Association, 2011\]
 
-2. <a id="elsevier-rf0010"></a>J. Bao, X. Li, C. Yu The Construction and Validation of the Heat Vulnerability Index, a Review (2015), pp. 7220-7234, 10.3390/ijerph120707220 [Bao et al., 2015]
+- <a id="elsevier-rf0010"></a>J. Bao, X. Li, C. Yu The Construction and Validation of the Heat Vulnerability Index, a Review (2015), pp. 7220-7234, [10.3390/ijerph120707220](https://doi.org/10.3390/ijerph120707220) \[Bao et al., 2015\]
 
-3. <a id="elsevier-rf0015"></a>J. Berko, D. Ingram, S. Saha, J. Parker Deaths Attributed to Heat, Cold, and Other Weather Events in the United States, 2006–2010 National Health Statistics Reports no. 76, National Center for Health Statistics, Hyattsville, MD (2014) http://www.cdc.gov/nchs/data/nhsr/nhsr076.pdf [Berko et al., 2014]
+- <a id="elsevier-rf0015"></a>J. Berko, D. Ingram, S. Saha, J. Parker Deaths Attributed to Heat, Cold, and Other Weather Events in the United States, 2006–2010 National Health Statistics Reports no. 76, National Center for Health Statistics, Hyattsville, MD (2014) [http://www.cdc.gov/nchs/data/nhsr/nhsr076.pdf](http://www.cdc.gov/nchs/data/nhsr/nhsr076.pdf) \[Berko et al., 2014\]
 
-4. <a id="elsevier-rf0020"></a>J. Bobb, R. Peng, M. Bell, F. Dominici Heat-related mortality and adaptation to heat in the United States Environ. Health Perspect., 122 (2014), pp. 811-816, 10.1289/ehp.1307392 [Bobb et al., 2014]
+- <a id="elsevier-rf0020"></a>J. Bobb, R. Peng, M. Bell, F. Dominici Heat-related mortality and adaptation to heat in the United States Environ. Health Perspect., 122 (2014), pp. 811-816, [10.1289/ehp.1307392](https://doi.org/10.1289/ehp.1307392) \[Bobb et al., 2014\]
 
-5. <a id="elsevier-rf0025"></a>M. Boeckmann, I. Rohn Is planned adaptation to heat reducing heat-related mortality and illness? A systematic review BMC Public Health, 13 (1112) (2014), pp. 1-13 [Boeckmann and Rohn, 2014]
+- <a id="elsevier-rf0025"></a>M. Boeckmann, I. Rohn Is planned adaptation to heat reducing heat-related mortality and illness? A systematic review BMC Public Health, 13 (1112) (2014), pp. 1-13 \[Boeckmann and Rohn, 2014\]
 
-6. <a id="elsevier-rf0030"></a>A. Bouchama, J. Knochel Heat stroke N. Engl. J. Med., 346 (25) (2002), pp. 1978-1988 [Bouchama and Knochel, 2002]
+- <a id="elsevier-rf0030"></a>A. Bouchama, J. Knochel Heat stroke N. Engl. J. Med., 346 (25) (2002), pp. 1978-1988 \[Bouchama and Knochel, 2002\]
 
-7. <a id="elsevier-rf0035"></a>D.E. Bowler, L. Buyung-Ali, T.M. Knight, A.S. Pullin Urban greening to cool towns and cities: a systematic review of the empirical evidence Landsc. Urban Plan., 97 (3) (2010), pp. 147-155, 10.1016/j.landurbplan.2010.05.006 [Bowler et al., 2010]
+- <a id="elsevier-rf0035"></a>D.E. Bowler, L. Buyung-Ali, T.M. Knight, A.S. Pullin Urban greening to cool towns and cities: a systematic review of the empirical evidence Landsc. Urban Plan., 97 (3) (2010), pp. 147-155, [10.1016/j.landurbplan.2010.05.006](https://doi.org/10.1016/j.landurbplan.2010.05.006) \[Bowler et al., 2010\]
 
-8. <a id="elsevier-rf0040"></a>F.C. Curriero, K.S. Heiner, J.M. Samet, S.L. Zeger, L. Strug, J.A. Patz Temperature and mortality in 11 cities of the Eastern United States Am. J. Epidemiol., 155 (1) (2002), pp. 80-87 [Curriero et al., 2002]
+- <a id="elsevier-rf0040"></a>F.C. Curriero, K.S. Heiner, J.M. Samet, S.L. Zeger, L. Strug, J.A. Patz Temperature and mortality in 11 cities of the Eastern United States Am. J. Epidemiol., 155 (1) (2002), pp. 80-87 \[Curriero et al., 2002\]
 
-9. <a id="elsevier-rf2560"></a>S. Cutter, B. Boruff, W. Shirley Social Vulnerability to Environmental Hazards Social Science Quarterly, 84 (2) (2003), pp. 242-261. 10.1111/1540-6237.8402002 [Cutter et al., 2003]
+- <a id="elsevier-rf2560"></a>S. Cutter, B. Boruff, W. Shirley Social Vulnerability to Environmental Hazards Social Science Quarterly, 84 (2) (2003), pp. 242-261 \[Cutter et al., 2003\] [DOI](https://doi.org/10.1111/1540-6237.8402002)
 
-10. <a id="elsevier-rf0045"></a>S.L. Cutter, L. Barnes, M. Berry, C. Burton, E. Evans, E. Tate, J. Webb A place-based model for understanding community resilience to natural disasters Glob. Environ. Chang., 18 (4) (2008), pp. 598-606, 10.1016/j.gloenvcha.2008.07.013 [Cutter et al., 2008]
+- <a id="elsevier-rf0045"></a>S.L. Cutter, L. Barnes, M. Berry, C. Burton, E. Evans, E. Tate, J. Webb A place-based model for understanding community resilience to natural disasters Glob. Environ. Chang., 18 (4) (2008), pp. 598-606, [10.1016/j.gloenvcha.2008.07.013](https://doi.org/10.1016/j.gloenvcha.2008.07.013) \[Cutter et al., 2008\]
 
-11. <a id="elsevier-rf0050"></a>R. Davis, P. Knappenberger, P. Michaels, W. Novicoff Changing heat-related mortality in the United States Environ. Health Perspect., 111 (14) (2003), pp. 1712-1718, 10.1289/ehp.6336 [Davis et al., 2003]
+- <a id="elsevier-rf0050"></a>R. Davis, P. Knappenberger, P. Michaels, W. Novicoff Changing heat-related mortality in the United States Environ. Health Perspect., 111 (14) (2003), pp. 1712-1718, [10.1289/ehp.6336](https://doi.org/10.1289/ehp.6336) \[Davis et al., 2003\]
 
-12. <a id="elsevier-rf0055"></a>N.S. Diffenbaugh, M. Scherer Observational and model evidence of global emergence of permanent, unprecedented heat in the 20th and 21st centuries Clim. Chang., 107 (3) (2011), pp. 615-624, 10.1007/s10584-011-0112-y [Diffenbaugh and Scherer, 2011]
+- <a id="elsevier-rf0055"></a>N.S. Diffenbaugh, M. Scherer Observational and model evidence of global emergence of permanent, unprecedented heat in the 20th and 21st centuries Clim. Chang., 107 (3) (2011), pp. 615-624, [10.1007/s10584-011-0112-y](https://doi.org/10.1007/s10584-011-0112-y) \[Diffenbaugh and Scherer, 2011\]
 
-13. <a id="elsevier-rf0060"></a>B. Dousset, F. Gourmelon, K. Laaidi, A. Zeghnoun, E. Giraudet, P. Bretin, E. Mauri, S. Vandentorren Satellite monitoring of summer heat waves in the Paris metropolitan area Int. J. Climatol., 31 (2) (2010), pp. 313-323, 10.1002/joc.2222 [Dousset et al., 2010]
+- <a id="elsevier-rf0060"></a>B. Dousset, F. Gourmelon, K. Laaidi, A. Zeghnoun, E. Giraudet, P. Bretin, E. Mauri, S. Vandentorren Satellite monitoring of summer heat waves in the Paris metropolitan area Int. J. Climatol., 31 (2) (2010), pp. 313-323, [10.1002/joc.2222](https://doi.org/10.1002/joc.2222) \[Dousset et al., 2010\]
 
-14. <a id="elsevier-rf0065"></a>J. Gamble, M. Schmeltz, B. Hurley, J. Hseih, G. Jette, H. Wagner Mapping the Vulnerability of Human Health to Extreme Heat in the US (2018) [Gamble et al., 2018]
+- <a id="elsevier-rf0065"></a>J. Gamble, M. Schmeltz, B. Hurley, J. Hseih, G. Jette, H. Wagner Mapping the Vulnerability of Human Health to Extreme Heat in the US (2018) \[Gamble et al., 2018\]
 
-15. <a id="elsevier-rf0070"></a>A. Gasparrini, Y. Guo, M. Hashizume, E. Lavigne, A. Zanobetti, J. Schwartz, B. Armstrong Mortality risk attributable to high and low ambient temperature: a multicountry observational study Lancet, 386 (9991) (2015), pp. 369-375, 10.1016/S0140-6736(14)62114- [Gasparrini et al., 2015]
+- <a id="elsevier-rf0070"></a>A. Gasparrini, Y. Guo, M. Hashizume, E. Lavigne, A. Zanobetti, J. Schwartz, B. Armstrong Mortality risk attributable to high and low ambient temperature: a multicountry observational study Lancet, 386 (9991) (2015), pp. 369-375, [10.1016/S0140-6736(14)62114-](https://doi.org/10.1016/S0140-6736(14)62114-) \[Gasparrini et al., 2015\]
 
-16. <a id="elsevier-rf0075"></a>D. Habeeb, J. Vargo, B. Stone Rising heat wave trends in large US cities Nat. Hazards, 76 (3) (2015), pp. 1651-1665, 10.1007/s11069-014-1563-z [Habeeb et al., 2015]
+- <a id="elsevier-rf0075"></a>D. Habeeb, J. Vargo, B. Stone Rising heat wave trends in large US cities Nat. Hazards, 76 (3) (2015), pp. 1651-1665, [10.1007/s11069-014-1563-z](https://doi.org/10.1007/s11069-014-1563-z) \[Habeeb et al., 2015\]
 
-17. <a id="elsevier-rf0080"></a>Sharon L. Harlan, Juan H. Declet-Barreto, William L. Stefanov, Sarah Santana, D. Petitti Neighborhood effects on heat deaths: social and environmental determinants of vulnerable places Environ. Health Perspect., 121 (2) (2013), pp. 197-204, 10.1289/ehp.1104625 [Harlan et al., 2013]
+- <a id="elsevier-rf0080"></a>Sharon L. Harlan, Juan H. Declet-Barreto, William L. Stefanov, Sarah Santana, D. Petitti Neighborhood effects on heat deaths: social and environmental determinants of vulnerable places Environ. Health Perspect., 121 (2) (2013), pp. 197-204, [10.1289/ehp.1104625](https://doi.org/10.1289/ehp.1104625) \[Harlan et al., 2013\]
 
-18. <a id="elsevier-rf0085"></a>H. Ho, A. Knudby, Y. Xu, M. Hodul, M. Aminipouri A comparison of urban heat islands mapped using skin temperature, air temperature, and apparent temperature (Humidex), for the greater Vancouver area Sci. Total Environ., 544 (2016), pp. 929-938, 10.1016/j.scitotenv.2015.12.021 [Ho et al., 2016]
+- <a id="elsevier-rf0085"></a>H. Ho, A. Knudby, Y. Xu, M. Hodul, M. Aminipouri A comparison of urban heat islands mapped using skin temperature, air temperature, and apparent temperature (Humidex), for the greater Vancouver area Sci. Total Environ., 544 (2016), pp. 929-938, [10.1016/j.scitotenv.2015.12.021](https://doi.org/10.1016/j.scitotenv.2015.12.021) \[Ho et al., 2016\]
 
-19. <a id="elsevier-rf0090"></a>D. Hondula, J. Vanos, S. Gosling The SSC: a decade of climate–health research and future directions Int. J. Biometeorol., 58 (2014), pp. 109-120, 10.1007/s00484-012-0619-6 [Hondula et al., 2014]
+- <a id="elsevier-rf0090"></a>D. Hondula, J. Vanos, S. Gosling The SSC: a decade of climate–health research and future directions Int. J. Biometeorol., 58 (2014), pp. 109-120, [10.1007/s00484-012-0619-6](https://doi.org/10.1007/s00484-012-0619-6) \[Hondula et al., 2014\]
 
-20. <a id="elsevier-rf0095"></a>L. Kalkstein, R. Davis Weather and human mortality: an evaluation of demographic and interregional responses in the United States Ann. Assoc. Am. Geogr., 71 (1) (1989), pp. 44-64. 10.1111/j.1467-8306.1989.tb00249.x [Kalkstein and Davis, 1989]
+- <a id="elsevier-rf0095"></a>L. Kalkstein, R. Davis Weather and human mortality: an evaluation of demographic and interregional responses in the United States Ann. Assoc. Am. Geogr., 71 (1) (1989), pp. 44-64 \[Kalkstein and Davis, 1989\] [DOI](https://doi.org/10.1111/j.1467-8306.1989.tb00249.x)
 
-21. <a id="elsevier-rf0100"></a>L. Kalkstein, S. Greene, D. Mills, J. Samenow An evaluation of the progress in reducing heat-related human mortality in major US cities Nat. Hazards, 56 (2011), pp. 113-129, 10.1007/s11069-010-9552-3 [Kalkstein et al., 2011]
+- <a id="elsevier-rf0100"></a>L. Kalkstein, S. Greene, D. Mills, J. Samenow An evaluation of the progress in reducing heat-related human mortality in major US cities Nat. Hazards, 56 (2011), pp. 113-129, [10.1007/s11069-010-9552-3](https://doi.org/10.1007/s11069-010-9552-3) \[Kalkstein et al., 2011\]
 
-22. <a id="elsevier-rf0105"></a>K. Knowlton, B. Lynn, R. Goldberg, C. Rosenzweig, C. Hogrefe, J. Rosenthal, P. Kinney Projecting heat-related mortality impacts under a changing climate in the New York City region Am. J. Public Health, 97 (11) (2007), pp. 2028-2034, 10.2105/AJPH.2006.102947 [Knowlton et al., 2007]
+- <a id="elsevier-rf0105"></a>K. Knowlton, B. Lynn, R. Goldberg, C. Rosenzweig, C. Hogrefe, J. Rosenthal, P. Kinney Projecting heat-related mortality impacts under a changing climate in the New York City region Am. J. Public Health, 97 (11) (2007), pp. 2028-2034, [10.2105/AJPH.2006.102947](https://doi.org/10.2105/AJPH.2006.102947) \[Knowlton et al., 2007\]
 
-23. <a id="elsevier-rf0110"></a>R. Kovats, S. Hajat Heat stress and public health: a critical review Annu. Rev. Public Health, 29 (2008), pp. 41-55, 10.1146/annurev.publhealth.29.020907.090843 [Kovats and Hajat, 2008]
+- <a id="elsevier-rf0110"></a>R. Kovats, S. Hajat Heat stress and public health: a critical review Annu. Rev. Public Health, 29 (2008), pp. 41-55, [10.1146/annurev.publhealth.29.020907.090843](https://doi.org/10.1146/annurev.publhealth.29.020907.090843) \[Kovats and Hajat, 2008\]
 
-24. <a id="elsevier-rf0115"></a>G. Luber, M. McGeehin Climate change and extreme heat events Am. J. Prev. Med., 35 (5) (2008), pp. 429-435, 10.1016/j.amepre.2008.08.021 [Luber and McGeehin, 2008]
+- <a id="elsevier-rf0115"></a>G. Luber, M. McGeehin Climate change and extreme heat events Am. J. Prev. Med., 35 (5) (2008), pp. 429-435, [10.1016/j.amepre.2008.08.021](https://doi.org/10.1016/j.amepre.2008.08.021) \[Luber and McGeehin, 2008\]
 
-25. <a id="elsevier-rf0125"></a>A.P. Manangan, C.K. Uejio, S. Saha, P.J. Schramm, G.D. Marinucci, C.L. Brown, …, George Luber Assessing Health Vulnerability to Climate Change: A Guide for Health Departments Center for Disease Control and Prevention (2015) Retrieved from http://www.cdc.gov/climateandhealth/pubs/AssessingHealthVulnerabilitytoClimateChange.pdf [Manangan et al., 2015]
+- <a id="elsevier-rf0125"></a>A.P. Manangan, C.K. Uejio, S. Saha, P.J. Schramm, G.D. Marinucci, C.L. Brown, …, George Luber Assessing Health Vulnerability to Climate Change: A Guide for Health Departments Center for Disease Control and Prevention (2015) Retrieved from [http://www.cdc.gov/climateandhealth/pubs/AssessingHealthVulnerabilitytoClimateChange.pdf](http://www.cdc.gov/climateandhealth/pubs/AssessingHealthVulnerabilitytoClimateChange.pdf) \[Manangan et al., 2015\]
 
-26. <a id="elsevier-rf0130"></a>T.G. Measham, B.L. Preston, T.F. Smith, C. Brooke, R. Gorddard, G. Withycombe, C. Morrison Adapting to climate change through local municipal planning: barriers and challenges Mitig. Adapt. Strateg. Glob. Chang., 16 (8) (2011), pp. 889-909, 10.1007/s11027-011-9301-2 [Measham et al., 2011]
+- <a id="elsevier-rf0130"></a>T.G. Measham, B.L. Preston, T.F. Smith, C. Brooke, R. Gorddard, G. Withycombe, C. Morrison Adapting to climate change through local municipal planning: barriers and challenges Mitig. Adapt. Strateg. Glob. Chang., 16 (8) (2011), pp. 889-909, [10.1007/s11027-011-9301-2](https://doi.org/10.1007/s11027-011-9301-2) \[Measham et al., 2011\]
 
-27. <a id="elsevier-rf0135"></a>C. Reid, M. O'Neill, C. Gronlund, S. Brines, D. Brown, A. Diez-Roux, J. Schwartz Mapping community determinants of heat vulnerability Environ. Health Perspect., 117 (11) (2009), pp. 1730-1736, 10.1289/ehp.0900683 [Reid et al., 2009]
+- <a id="elsevier-rf0135"></a>C. Reid, M. O'Neill, C. Gronlund, S. Brines, D. Brown, A. Diez-Roux, J. Schwartz Mapping community determinants of heat vulnerability Environ. Health Perspect., 117 (11) (2009), pp. 1730-1736, [10.1289/ehp.0900683](https://doi.org/10.1289/ehp.0900683) \[Reid et al., 2009\]
 
-28. <a id="elsevier-rf0140"></a>P. Robinson On the definition of a heat wave J. Appl. Meteorol., 40 (2001), pp. 762-775 [Robinson, 2001]
+- <a id="elsevier-rf0140"></a>P. Robinson On the definition of a heat wave J. Appl. Meteorol., 40 (2001), pp. 762-775 \[Robinson, 2001\]
 
-29. <a id="elsevier-rf0145"></a>S.C. Sheridan A survey of public perception and response to heat warnings across four North American cities: an evaluation of municipal effectiveness Int. J. Biometeorol., 52 (2007), pp. 3-15, 10.1007/s00484-006-0052-9 [Sheridan, 2007]
+- <a id="elsevier-rf0145"></a>S.C. Sheridan A survey of public perception and response to heat warnings across four North American cities: an evaluation of municipal effectiveness Int. J. Biometeorol., 52 (2007), pp. 3-15, [10.1007/s00484-006-0052-9](https://doi.org/10.1007/s00484-006-0052-9) \[Sheridan, 2007\]
 
-30. <a id="elsevier-rf0150"></a>B. Stone, J. Vargo, P. Liu, D. Habeeb, A. DeLucia, M. Trail, Y. Hu, A. Russell Avoided heat-related mortality through climate adaptation strategies in three US cities PLoS One, 9 (6) (2014), 10.1371/journal.pone.0100852 [Stone et al., 2014]
+- <a id="elsevier-rf0150"></a>B. Stone, J. Vargo, P. Liu, D. Habeeb, A. DeLucia, M. Trail, Y. Hu, A. Russell Avoided heat-related mortality through climate adaptation strategies in three US cities PLoS One, 9 (6) (2014), [10.1371/journal.pone.0100852](https://doi.org/10.1371/journal.pone.0100852) \[Stone et al., 2014\]
 
-31. <a id="elsevier-rf0155"></a>G. Toloo, G. Fitzgerald, P. Aitken, K. Verrall, S. Tong Are heat warning systems effective? Environ. Health (27) (2013), p. 12, 10.1186/1476-069X-12-27 [Toloo et al., 2013]
+- <a id="elsevier-rf0155"></a>G. Toloo, G. Fitzgerald, P. Aitken, K. Verrall, S. Tong Are heat warning systems effective? Environ. Health (27) (2013), p. 12, [10.1186/1476-069X-12-27](https://doi.org/10.1186/1476-069X-12-27) \[Toloo et al., 2013\]
 
-32. <a id="elsevier-rf0160"></a>US Global Change Research Program The Impacts of Climate Change on Human Health in the United States: A Scientific Assessment. Washington DC (2016) [US Global Change Research Program, 2016]
+- <a id="elsevier-rf0160"></a>US Global Change Research Program The Impacts of Climate Change on Human Health in the United States: A Scientific Assessment. Washington DC (2016) \[US Global Change Research Program, 2016\]
 
-33. <a id="elsevier-rf0165"></a>A. Voorhees, N. Fann, C. Fulcher, P. Dolwick, B. Hubbell, B. Bierwagen, P. Morefield Climate change-related temperature impacts on warm season heat mortality: a proof-of-concept methodology using BenMAP Environ. Sci. Technol., 45 (2011), pp. 1450-1457 dx.doi.org/10.1021/es102820y [Voorhees et al., 2011]
+- <a id="elsevier-rf0165"></a>A. Voorhees, N. Fann, C. Fulcher, P. Dolwick, B. Hubbell, B. Bierwagen, P. Morefield Climate change-related temperature impacts on warm season heat mortality: a proof-of-concept methodology using BenMAP Environ. Sci. Technol., 45 (2011), pp. 1450-1457 [dx.doi.org/10.1021/es102820y](http://dx.doi.org/10.1021/es102820y) \[Voorhees et al., 2011\]
 
-34. <a id="elsevier-rf0170"></a>Q. Weng, U. Rajasekar, X. Hu Modeling urban heat islands and their relationship with impervious surface and vegetation abundance by using ASTER images IEEE Trans. Geosci. Remote Sens., 49 (10) (2011), pp. 4080-4089 [Weng et al., 2011]
+- <a id="elsevier-rf0170"></a>Q. Weng, U. Rajasekar, X. Hu Modeling urban heat islands and their relationship with impervious surface and vegetation abundance by using ASTER images IEEE Trans. Geosci. Remote Sens., 49 (10) (2011), pp. 4080-4089 \[Weng et al., 2011\]
 
-35. <a id="elsevier-rf0175"></a>J.A. Winkler, G.S. Guentchev, M. Liszewska, Perdinan, P.-N. Tan Climate scenario development and applications for local/regional climate change impact assessments: an overview for the non-climate scientist. Part II: considerations when using climate change scenarios Geogr. Compass, 5 (6) (2011), pp. 301-328, 10.1111/j.1749-8198.2011.00426.x [Winkler et al., 2011]
+- <a id="elsevier-rf0175"></a>J.A. Winkler, G.S. Guentchev, M. Liszewska, Perdinan, P.-N. Tan Climate scenario development and applications for local/regional climate change impact assessments: an overview for the non-climate scientist. Part II: considerations when using climate change scenarios Geogr. Compass, 5 (6) (2011), pp. 301-328, [10.1111/j.1749-8198.2011.00426.x](https://doi.org/10.1111/j.1749-8198.2011.00426.x) \[Winkler et al., 2011\]
 
-36. <a id="elsevier-rf0180"></a>T. Wolf, W. Chuang, G. Mcgregor On the science-policy bridge : do spatial heat vulnerability assessment studies influence policy? Int. J. Environ. Res. Public Health, 12 (2015), pp. 13321-13349, 10.3390/ijerph121013321 [Wolf et al., 2015]
+- <a id="elsevier-rf0180"></a>T. Wolf, W. Chuang, G. Mcgregor On the science-policy bridge : do spatial heat vulnerability assessment studies influence policy? Int. J. Environ. Res. Public Health, 12 (2015), pp. 13321-13349, [10.3390/ijerph121013321](https://doi.org/10.3390/ijerph121013321) \[Wolf et al., 2015\]

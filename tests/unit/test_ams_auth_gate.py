@@ -266,7 +266,9 @@ def test_fulltext_failure_requires_auth_only_for_site_blocks(
 
 def test_local_images_need_no_authentication(environment, tmp_path):
     local = tmp_path / "formula.png"
-    local.write_bytes(b"existing local asset")
+    from tests.support.asset_delivery_scenarios import PNG
+
+    local.write_bytes(PNG)
     state = targeted_assets.AssetContext(
         DOI,
         "ams",

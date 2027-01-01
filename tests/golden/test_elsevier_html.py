@@ -56,16 +56,14 @@ def test_authors_headings_and_paragraph_order_from_source(article, subtests):
     ]
     assert expected_authors == xml_names
     from paper_fetch.providers._article_markdown_elsevier_document import (
-        extract_article_authors,
+        build_article_structure,
     )
-    from paper_fetch.xml_security import parse_xml
 
-    assert (
-        extract_article_authors(
-            parse_xml(golden_criteria_asset(doi, "original.xml").read_bytes())
-        )
-        == xml_names
+    structure = build_article_structure(
+        metadata={"doi": doi},
+        xml_body=golden_criteria_asset(doi, "original.xml").read_bytes(),
     )
+    assert structure and structure.metadata["authors"] == xml_names
     headings = [
         (len(match[1]), _words(match[2]))
         for match in re.finditer(r"(?m)^(#{2,6}) (.+)$", markdown)
@@ -104,37 +102,49 @@ def test_reference_labels_content_doi_and_order_from_source(article, subtests):
     doi, source, _, markdown, extraction, _, _ = article
     entries = source.select("#references ol.references > li")
     assert len(extraction["references"]) == len(entries)
-    for index, (entry, actual) in enumerate(
-        zip(entries, extraction["references"], strict=True), 1
-    ):
+    for entry, actual in zip(entries, extraction["references"], strict=True):
         with subtests.test(doi=doi, label=actual["label"]):
             label = entry.select_one(".label")
             assert actual["label"] == (
                 " ".join(label.get_text(" ", strip=True).split()) if label else None
             )
+            from urllib.parse import unquote
+
+            from markdown_it import MarkdownIt
+
             clone = deepcopy(entry.select_one(".reference") or entry)
-            for node in clone.select("a.link, svg"):
+            for node in clone.select(".ReferenceLinks, svg"):
                 node.decompose()
-            raw = actual["raw"]
-            assert raw.startswith(f"{index}. ")
-            body = raw[len(f"{index}. ") :]
-            if label and not re.fullmatch(r"[\[\]()\d.\s]+", label.get_text()):
-                annotation = (
-                    " [" + " ".join(label.get_text(" ", strip=True).split()) + "]"
+            value = BeautifulSoup(
+                MarkdownIt("commonmark", {"html": True}).renderInline(actual["raw"]),
+                "lxml",
+            )
+            text = value.get_text(" ", strip=True)
+            caption = " ".join(label.get_text(" ", strip=True).split()) if label else ""
+            if caption and re.fullmatch(r"\d{1,3}[a-zA-Z]?", caption.strip("[](). ")):
+                prefix = caption + "." if caption.isdecimal() else caption
+                assert text.startswith(prefix + " ")
+                text = text.removeprefix(prefix + " ")
+            elif caption:
+                annotation = f" [{caption}]"
+                assert text.endswith(annotation)
+                text = text.removesuffix(annotation)
+            assert _words(clone.get_text(" ", strip=True)) == _words(text)
+            doi_link = entry.select_one('a[href*="doi.org/"]')
+            if doi_link:
+                href = doi_link["href"]
+                assert actual["raw_identifier"] == href
+                expected = "".join(
+                    unquote(href.split("doi.org/", 1)[1]).casefold().split()
                 )
-                assert body.endswith(annotation)
-                body = body.removesuffix(annotation)
-            body = re.sub(r'<a id="elsevier-[^"]+"></a>', "", body)
-            if actual["doi"] and actual["doi"].lower() not in clone.get_text().lower():
-                body = body.removesuffix(". " + actual["doi"])
-            assert _words(clone.get_text(" ", strip=True)) == _words(body)
-            doi_links = [
-                a["href"].split("doi.org/", 1)[1].lower()
-                for a in entry.select('a[href*="doi.org/"]')
-            ]
-            if doi_links and not re.search(r"\s", doi_links[0]):
-                assert actual["doi"] == doi_links[0]
-            assert _words(actual["raw"]) in _words(markdown)
+                assert actual["doi"] == actual["canonical_doi"] == expected
+                assert (
+                    unquote(actual["rendered_target"])
+                    .split("doi.org/", 1)[1]
+                    .casefold()
+                    == unquote(href).split("doi.org/", 1)[1].casefold().strip()
+                )
+            assert actual["raw"] in markdown
 
 
 def test_figures_tables_attachments_and_abstract_scopes_from_source(article, subtests):
@@ -145,8 +155,10 @@ def test_figures_tables_attachments_and_abstract_scopes_from_source(article, sub
         if caption is not None:
             with subtests.test(doi=doi, figure=figure.get("id")):
                 caption = deepcopy(caption)
-                for label in caption.select(".label"):
-                    label.decompose()
+                if label := caption.select_one("p > .label"):
+                    marker = " ".join(label.get_text().split())
+                    assert str(label.next_sibling).startswith(".")
+                    assert markdown.count(f"**{marker}**.") == 1
                 for math_node in caption.select("[data-paper-fetch-mathml], math"):
                     math_node.replace_with(" ELSEVIERCAPTIONMATHSPLIT ")
                 cursor = 0
@@ -172,8 +184,10 @@ def test_figures_tables_attachments_and_abstract_scopes_from_source(article, sub
     for note in source.select(".tables .footnotes, .tables .legend"):
         with subtests.test(doi=doi, table_note=note.get_text(" ", strip=True)[:80]):
             assert _words(note.get_text("", strip=False)) in normalized_md
-    body = _elsevier_html.extract_assets(html, url, asset_profile="body")
-    all_assets = _elsevier_html.extract_assets(html, url, asset_profile="all")
+    from paper_fetch.extraction.html.assets import filter_assets_for_profile
+
+    all_assets = extraction["extracted_assets"]
+    body = filter_assets_for_profile(all_assets, asset_profile="body")
     assert not any(a["kind"] == "supplementary" for a in body)
     for anchor in source.select(".e-component a[download][href]"):
         with subtests.test(doi=doi, attachment=anchor["href"]):
@@ -192,15 +206,19 @@ def test_figures_tables_attachments_and_abstract_scopes_from_source(article, sub
         )
         if high:
             with subtests.test(doi=doi, high_resolution=high):
-                assert any(a["url"] == high for a in body)
+                assert any(a.get("url") == high for a in body)
     if source.select_one(".graphical img") is not None:
         assert any(a.get("section") == "abstract" for a in body)
     if "edumed" in doi:
-        assert [a["heading"] for a in extraction["abstract_sections"]] == [
-            "Resumen",
-            "Abstract",
+        headings = source.select("#abstracts > .abstract.author :is(h2,h3,h4)")
+        records = extraction["abstract_sections"]
+        assert [s.heading for s in records] == [
+            n.get_text(" ", strip=True) for n in headings
         ]
-        assert extraction["abstract_sections"][1]["language"] == "en"
+        assert [s.language for s in records] == [
+            n.find_parent(lang=True)["lang"] for n in headings
+        ]
+        assert [s.heading for s in records if s.level == 2] == ["Resumen", "Abstract"]
 
 
 @pytest.mark.parametrize(
@@ -221,15 +239,18 @@ def test_declaration_role_in_both_archived_representations(doi, selector, kind):
     heading = source.h2.get_text(strip=True)
     url = json.loads(html_path.with_name("provenance.json").read_text())["final_url"]
     _, extraction = _elsevier_html.extract_markdown(html, url, metadata={"doi": doi})
-    (web,) = (s for s in extraction["body_sections"] if s["heading"] == heading)
+    (web,) = (s for s in extraction["body_sections"] if s.heading == heading)
     (xml,) = (
         s
         for s in build_article_from_fixture(golden_corpus_fixture_for_doi(doi)).sections
         if s.heading == heading
     )
-    assert web["kind"] == xml.kind == kind
-    assert web["source_selector"] == "#" + source.h2["id"]
-    assert xml.source_selector == selector
+    assert web.kind == xml.kind == kind
+    assert web.source_selector == "#" + source.h2["id"]
+    node = source_xml_soup(golden_criteria_asset(doi, "original.xml").read_bytes())
+    for tag, number in re.findall(r"/([^/\[]+)\[(\d+)\]", xml.source_selector):
+        node = node.find_all(tag, recursive=False)[int(number) - 1]
+    assert node.name == "section" and node["id"] == selector.removeprefix("#")
 
 
 def test_original_mathml_structure_and_equation_labels(article, subtests):
@@ -292,11 +313,130 @@ def test_saved_extraction_snapshots_match_their_existing_render_paths(article):
     ).read_text() == persisted_fixture_markdown(fixture, model)
 
 
+def _source_path(node):
+    """Native position in the archived tree, before any extraction edits."""
+    parts = []
+    while node.parent is not None:
+        index = 1 + len(node.find_previous_siblings(node.name))
+        parts.append(f"{node.name}[{index}]")
+        node = node.parent
+    return "/" + "/".join(reversed(parts))
+
+
+def _assert_paired_regions(source, xml, route, article):
+    from paper_fetch.models.segments import ObjectEmbed, walk_content
+
+    api = xml.select("article > body > sections section")
+    web = source.select("#body > div:not([class]) section")
+    assert [s["id"] for s in api] == [s["id"] for s in web]
+    sections = api if route == "xml" else web
+    api_paragraphs = {
+        s["id"]: [p["id"] for p in s.find_all("para", recursive=False)] for s in api
+    }
+    owners = {_source_path(s): s for s in sections}
+    seen = {}
+    for section in article.sections:
+        if not section.rich_heading:
+            continue
+        path = section.rich_heading[0].source.node_path.rsplit("/", 1)[0]
+        if path not in owners:
+            continue
+        node = owners[path]
+        parent = node.find_parent("section")
+        assert section.parent_id == (seen[parent["id"]] if parent else None)
+        assert node["id"] not in seen
+        seen[node["id"]] = section.section_id
+        paragraphs = node.find_all(
+            "para" if route == "xml" else ["div", "p"], recursive=False
+        )
+        # ScienceDirect wraps text and floats together when they share a paragraph.
+        if route == "html":
+            paragraphs = [
+                p
+                if p.has_attr("id")
+                else p.find(["div", "p"], id=True, recursive=False)
+                for p in paragraphs
+            ]
+        expected = {_source_path(p): p["id"] for p in paragraphs}
+        actual = []
+        for item in walk_content(section.segments):
+            p = item.source.node_path
+            for key in expected:
+                if p == key or p.startswith(key + "/"):
+                    if not actual or actual[-1] != key:
+                        actual.append(key)
+                    break
+        assert actual == list(expected)
+        assert list(expected.values()) == api_paragraphs[node["id"]]
+    assert list(seen) == [s["id"] for s in sections]
+
+    # Compare native positions within each representation. Nested list floats
+    # can precede the outer figure on the web and follow it in the XML.
+    locations = xml.select("article > body :is(float-anchor, figure, table)")
+    api_ids = [n.get("refid") or n["id"] for n in locations]
+    web_objects = source.select("#body figure, #body div.tables")
+    assert sorted(api_ids) == sorted(n["id"] for n in web_objects)
+    figures = locations if route == "xml" else web_objects
+    definitions = {
+        node["id"]: node
+        for node in xml.select(
+            "article > floats > :is(figure,table), article > body :is(figure,table)"
+        )
+    }
+    assert sorted(api_ids) == sorted(definitions)
+    expected = []
+    for node in figures:
+        key = node.get("refid") or node["id"]
+        physical = (
+            definitions[key].find_all("tgroup")
+            if route == "xml"
+            else node.select(".groups > table")
+        )
+        owner = node.find_parent("section")
+        region = "body" if owner["id"] in api_paragraphs else "appendix"
+        parts = [f"part-{i + 1}" for i in range(len(physical))] or [None]
+        for part in parts:
+            expected.append(
+                (_source_path(owner), _source_path(node), key, region, part)
+            )
+    api_graphics = xml.select("article > head abstract figure")
+    web_graphics = source.select(".graphical figure")
+    assert [n["id"] for n in api_graphics] == [n["id"] for n in web_graphics]
+    graphics = api_graphics if route == "xml" else web_graphics
+    observed_graphics = []
+    actual = []
+    for section in article.sections:
+        for item in walk_content(section.segments):
+            if not isinstance(item, ObjectEmbed) or item.role not in {
+                "figure",
+                "table_body",
+            }:
+                continue
+            obj = article.object_registry.objects[item.object_id]
+            assert obj.section_id == section.section_id
+            assert section.kind == obj.region
+            if section.kind == "abstract":
+                observed_graphics.append(
+                    (obj.origins[0].source.node_path, obj.reference_targets[0])
+                )
+                continue
+            anchor = next(
+                (o.source for o in obj.origins if o.source.role == "float_anchor"),
+                obj.origins[0].source,
+            )
+            owner = section.rich_heading[0].source.node_path.rsplit("/", 1)[0]
+            key = obj.source_anchor if route == "xml" else obj.reference_targets[0]
+            actual.append((owner, anchor.node_path, key, obj.region, item.part_id))
+    assert observed_graphics == [(_source_path(n), n["id"]) for n in graphics]
+    assert actual == expected
+
+
 def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_dois(
     article, tmp_path, subtests
 ):
     from paper_fetch.models.codec import article_from_payload
     from tests.support.elsevier_routes import replay_route
+    from tests.support.verification.source_audit import audit_source
 
     doi, source, xml, _, html_extraction, html, url = article
     metadata = {
@@ -308,8 +448,10 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
         route: replay_route(
             route=route,
             metadata=metadata,
-            html_text=html,
-            xml_body=golden_criteria_asset(doi, "original.xml").read_bytes(),
+            html_text=html if route == "html" else None,
+            xml_body=golden_criteria_asset(doi, "original.xml").read_bytes()
+            if route == "xml"
+            else None,
             output_dir=tmp_path / route,
         )
         for route in ("html", "xml")
@@ -322,7 +464,35 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
     }
     for route, result in results.items():
         assert result.article.source == f"elsevier_{route}"
-        restored = article_from_payload(result.article.to_dict())
+        restored = article_from_payload(json.loads(result.article.to_json()))
+        _assert_paired_regions(source, xml, route, restored)
+        if route == "html":
+            masthead = source.select_one("h1.content-title").parent
+            licenses = [
+                link["href"]
+                for link in masthead.select("a[href]")
+                if re.match(r"^https?://creativecommons\.org/licenses/", link["href"])
+            ]
+            assert restored.metadata.license_urls == licenses
+            expected_files = [
+                node["href"]
+                for node in source.select(".article-attachment > a[download][href]")
+            ]
+            material = [
+                obj
+                for obj in restored.object_registry.objects.values()
+                if obj.kind == "attachment"
+            ]
+            assert [obj.region for obj in material] == ["supplementary"] * len(
+                expected_files
+            )
+            assert [
+                obj.representation("attachment_file").source_locator["url"]
+                for obj in material
+            ] == expected_files
+            for target in expected_files:
+                assert rendered[route].count(target) == 1
+            assert not audit_source(result.content, restored)["checks"]["issues"]
         categories = (
             source.select("h1.content-title > .article-dochead")
             if route == "html"
@@ -344,6 +514,14 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
         if route == "xml":
             from tests.support.markdown_presentation import visible_markdown
 
+            for label in xml.select("figure > label:has(+ caption)"):
+                marker = " ".join(label.get_text().split())
+                # A native float anchor can put this entire figure in a list item.
+                pattern = (
+                    rf"(?m)^(?P<indent> *)\*\*{re.escape(marker)}\*\*\n\n(?P=indent)\S"
+                )
+                assert len(re.findall(pattern, rendered[route])) == 1
+
             notes = [
                 s
                 for s in restored.sections
@@ -361,7 +539,7 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
                 == apply_quality_assessment(without_notes).quality.body_metrics
             )
             source_notes = xml.select(
-                "head > miscellaneous, head author-group > correspondence"
+                "head > miscellaneous, head author-group > correspondence,head author-group > footnote"
             )
             for note, section in zip(source_notes, notes, strict=True):
                 content = note.find("text") if note.name == "correspondence" else note
@@ -530,11 +708,19 @@ def test_final_acquisition_routes_preserve_statements_abstracts_keywords_and_doi
             s.text for s in xml_article.sections if s.kind == "body"
         )
     assert "Empty Cell" not in rendered["html"]
-    for route in results:
-        assert all(
-            ref.raw.startswith(f"{i}. ")
-            for i, ref in enumerate(results[route].article.references, 1)
-        )
+    for route, entries in (("xml", original_refs), ("html", web_refs)):
+        for entry, ref in zip(entries, results[route].article.references, strict=True):
+            marker = (
+                entry.find("label", recursive=False)
+                if route == "xml"
+                else entry.find(class_="label", recursive=False)
+            )
+            expected = (
+                " ".join(marker.get_text(" ", strip=True).split()) if marker else ""
+            )
+            assert (ref.label or "") == expected
+            if expected.isdecimal() and len(expected) < 4:
+                assert ref.raw.startswith(expected + ". ")
         assert_numbering_and_list_structure(source, xml, rendered[route], route=route)
 
 
@@ -682,6 +868,9 @@ def _assert_sciencedirect_author_notes(source, doi, url, sections, markdown):
     script = source.find(
         "script", string=re.compile(r"^\s*window\.__PRELOADED_STATE__ =")
     )
+    from tests.support.verification.source_coverage import _inspect
+
+    origin = next(path for path, _, n in _inspect(source, "html") if n is script)
     state, _ = json.JSONDecoder().raw_decode(script.string.partition(" = ")[2])
     assert state["article"]["doi"].casefold() == doi.casefold()
     assert state["article"]["pii"] in url
@@ -695,7 +884,7 @@ def _assert_sciencedirect_author_notes(source, doi, url, sections, markdown):
     expected = []
     for gi, group in enumerate(state["authors"]["content"]):
         for index, note in enumerate(group["$$"]):
-            path = f"window.__PRELOADED_STATE__.authors.content[{gi}].$$[{index}]"
+            path = f"{origin}#/authors/content/{gi}/$$/{index}"
             if note["#name"] == "author" and (
                 identifier := note.get("$", {}).get("orcid")
             ):
@@ -735,11 +924,7 @@ def _assert_sciencedirect_author_notes(source, doi, url, sections, markdown):
                 filter(None, (", ".join(people), field(note, "label"), address))
             )
             expected.append((path, " ".join(value.split())))
-    panel = [
-        s
-        for s in sections
-        if str(s.source_selector).startswith("window.__PRELOADED_STATE__")
-    ]
+    panel = [s for s in sections if "#/authors/content/" in str(s.source_selector)]
     assert expected and all(s.kind == "front_matter" for s in panel)
     assert [(s.source_selector, visible_markdown(s.text)) for s in panel] == expected
     cursor = 0
@@ -777,7 +962,7 @@ def test_author_panel_edits_do_not_disrupt_sciencedirect_body(change):
     assert (address in markdown) == (change == "unrelated-field")
     assert (
         any(
-            str(s["source_selector"]).startswith("window.__PRELOADED_STATE__")
+            "#/authors/content/" in str(s.source_selector)
             for s in result["body_sections"]
         )
     ) == (change == "unrelated-field")
@@ -946,7 +1131,8 @@ def test_article_footnotes_preserve_neighboring_paragraphs(route, tmp_path):
     )
     article = article_from_payload(result.article.to_dict())
     note = next(s for s in article.sections if original in s.text)
-    assert note.heading == "Article notes" and note.kind == "back_matter"
+    assert note.heading == "Article notes"
+    assert note.kind == ("back_matter" if route == "html" else "front_matter")
     final = article.to_ai_markdown(
         include_refs="all", asset_profile="all", max_tokens="full_text"
     )
@@ -958,6 +1144,61 @@ def test_article_footnotes_preserve_neighboring_paragraphs(route, tmp_path):
     assert paragraphs == (
         [before, "1 " + original, after]
         if route == "html"
-        else ["1 " + before, original, after]
+        else ["Evan Mallen 1 " + before, original, after]
     )
     assert all(final.count(text) == 1 for text in (before, original, after))
+
+
+@pytest.mark.parametrize("route", ["html", "xml"])
+def test_appendix_table_index_slice_matches_its_native_grid(route, tmp_path):
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.providers.elsevier import ElsevierClient
+    from tests.support.browser_assets import browser_payload
+    from tests.support.elsevier_routes import build_elsevier_article
+    from tests.support.replay import freeze_reading_artifacts
+
+    doi = "10.1016/j.rse.2026.115369"
+    metadata = {"doi": doi}
+    if route == "html":
+        path = golden_criteria_asset(doi, "sciencedirect.html")
+        url = json.loads(path.with_name("provenance.json").read_bytes())["final_url"]
+        html = path.read_text()
+        table = BeautifulSoup(html, "lxml").select_one("#body .Appendices .tables")
+        client = ElsevierClient(None, {})
+        payload = browser_payload(client, html, url, metadata)
+        article = client.to_article_model(metadata, payload)
+    else:
+        xml = golden_criteria_asset(doi, "original.xml").read_bytes()
+        table = source_xml_soup(xml).select_one("body > appendices table")
+        article = build_elsevier_article(xml, metadata=metadata)
+
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "none", root=tmp_path
+    )
+    assert not checks.issues
+    index = json.loads(files["objects.json"])
+    (record,) = [
+        obj
+        for obj in index["objects"]
+        if obj["kind"] == "table" and table["id"] in obj["reference_targets"]
+    ]
+    assert record["region"] == "appendix"
+    (usage,) = [o for o in record["occurrences"] if o["role"] == "table_body"]
+    assert usage["section_id"] == record["section_id"]
+    body = files["body.md"]
+    grid = body[usage["start_byte"] : usage["end_byte"]].decode()
+    assert body.count(grid.encode()) == 1
+    assert "E (W/m<sup>2</sup>)" in grid and "10<br>100" in grid
+    actual = BeautifulSoup(MarkdownIt().enable("table").render(grid), "lxml")
+
+    def rows(root):
+        return [
+            [
+                " ".join(cell.get_text(" ", strip=True).split())
+                for cell in row.find_all(["th", "td", "entry"], recursive=False)
+            ]
+            for row in root.select("tr, row")
+        ]
+
+    assert rows(actual) == rows(table)

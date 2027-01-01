@@ -7,6 +7,7 @@ from unittest.mock import patch
 import paper_fetch.providers as providers_package
 from paper_fetch import reason_codes as canonical_reason_codes
 from paper_fetch.extraction.html._runtime import body_metrics
+from paper_fetch.models.schema import Section
 from paper_fetch.quality.html_availability import (
     HTML_CONTAINER_SCOPE_PAGE,
     FulltextAvailabilityDiagnostics,
@@ -936,8 +937,10 @@ class HtmlAvailabilityTests(unittest.TestCase):
         article = SimpleNamespace(
             quality=SimpleNamespace(has_fulltext=True),
             sections=[
-                SimpleNamespace(kind="abstract", text="Abstract only."),
-                SimpleNamespace(
+                Section("Abstract", 2, "abstract", "Abstract only."),
+                Section(
+                    heading="Perspective",
+                    level=2,
                     kind="commentary",
                     text=(
                         "This perspective section contains enough narrative detail to count as body text. "

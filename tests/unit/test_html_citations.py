@@ -68,12 +68,9 @@ class HtmlCitationsTests(unittest.TestCase):
             numeric_citation_payload_from_html_node(soup.select_one("#year"))
         )
 
-    def test_section_and_atypon_citation_payloads_match_for_italic_ranges(self) -> None:
+    def test_source_citation_payloads_keep_italic_ranges(self) -> None:
         from paper_fetch.extraction.markdown_render.sections import (
-            render_clean_text_from_html,
-        )
-        from paper_fetch.providers.atypon_browser_workflow.normalization import (
-            _render_non_table_inline_node,
+            render_retained_text_from_html,
         )
 
         soup = BeautifulSoup(
@@ -84,17 +81,13 @@ class HtmlCitationsTests(unittest.TestCase):
         )
 
         section = normalize_inline_citation_markdown(
-            render_clean_text_from_html(soup.p)
-        )
-        atypon = normalize_inline_citation_markdown(
-            _render_non_table_inline_node(soup.p)
+            render_retained_text_from_html(soup.p)
         )
 
         self.assertEqual(
             section,
             "Observed *[1](#core-collateral-R1) – [3](#core-collateral-R3)* in practice.",
         )
-        self.assertEqual(atypon, section)
 
     def test_clean_citation_markers_preserves_year_ranges(self) -> None:
         cleaned = clean_citation_markers(

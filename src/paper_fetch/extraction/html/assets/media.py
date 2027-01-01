@@ -2,12 +2,19 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import re
 from collections.abc import Mapping
 from typing import Any
 from urllib.parse import parse_qsl, unquote, urlsplit
 
+from ....arxiv_id import arxiv_id_from_url, canonical_arxiv_doi
+from ....publisher_identity import doi_matches_expected
+from ....xml_security import parse_xml
 from .dom import PREVIEW_URL_TOKENS, looks_like_full_size_asset_url
+
+_SVG_DATA = "data:image/svg+xml;base64,"
 
 _SIGNATURE = {"expires", "signature", "key-pair-id", "policy", "token", "sig"}
 _SIZE = re.compile(r"/(?:lw|w|m|h)\d+(?:h\d+)?/", re.I)
@@ -183,6 +190,40 @@ def media_conflict(asset: Mapping[str, Any], url: str, article: str = "") -> boo
     return False
 
 
+def _svg_origin(asset: Mapping[str, Any], article: str = "") -> str | None:
+    """The vector comes from an identified HTML element, not a separate download."""
+    page = asset.get("source_url") or ""
+    address = urlsplit(page)
+    image_id = asset.get("image_id") or asset.get("source_alt")
+    doi = canonical_arxiv_doi(arxiv_id_from_url(page))
+    if (
+        doi
+        and address.path.startswith("/html/")
+        and (not article or doi_matches_expected(canonical_arxiv_doi(article), doi))
+        and image_id
+        and unquote(address.fragment) == image_id
+        and (asset.get("url") or "").startswith(_SVG_DATA)
+    ):
+        return image_id
+    return None
+
+
+def inline_svg_matches(
+    asset: Mapping[str, Any], digest: str, *, article: str = ""
+) -> bool:
+    """Check the original data URI against the file's digest and the element ID."""
+    if not (image_id := _svg_origin(asset, article)):
+        return False
+    try:
+        data = base64.b64decode(asset["url"][len(_SVG_DATA) :], validate=True)
+        if hashlib.sha256(data).hexdigest() != digest:
+            return False
+        root = parse_xml(data, source="arXiv inline SVG")
+    except ValueError:
+        return False
+    return root.tag == "{http://www.w3.org/2000/svg}svg" and root.get("id") == image_id
+
+
 def image_binding(asset: Mapping[str, Any], article: str = "") -> str:
     """Resolve binding independently of file integrity and resolution."""
     status = asset.get("binding_status")
@@ -190,6 +231,8 @@ def image_binding(asset: Mapping[str, Any], article: str = "") -> str:
         return str(status)
     if asset.get("no_binary_required") or asset.get("kind") == "pdf_extracted_image":
         return "not_applicable"
+    if asset.get("source_kind") == "arxiv_inline_svg":
+        return "verified" if _svg_origin(asset, article) else "rejected"
     if asset.get("source_kind") == "arxiv_source":
         return (
             "verified"
@@ -221,10 +264,10 @@ def image_binding(asset: Mapping[str, Any], article: str = "") -> str:
 def verify_image_record(asset: dict[str, Any], article: str) -> None:
     """Use the same evidence on initial indexing and when reading a saved object."""
     asset["binding_status"] = image_binding(asset, article)
-    if (
-        asset.get("download_tier") == "full_size"
-        and asset.get("source_kind") != "arxiv_source"
-    ):
+    if asset.get("download_tier") == "full_size" and asset.get("source_kind") not in {
+        "arxiv_source",
+        "arxiv_inline_svg",
+    }:
         requested = asset.get("download_url") or asset.get("source_url") or ""
         asset["download_tier"] = image_tier(
             asset, requested, asset.get("source_url") or requested

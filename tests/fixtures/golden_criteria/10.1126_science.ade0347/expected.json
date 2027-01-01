@@ -4,7 +4,7 @@
     "authors": true,
     "abstract": true,
     "body": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "data_availability": true,
     "code_availability": false
@@ -12,8 +12,8 @@
   "counts": {
     "sections": 22,
     "abstract_sections": 1,
-    "body_sections": 3,
-    "figures": 0,
+    "body_sections": 1,
+    "figures": 4,
     "tables": 0,
     "references": 50
   },

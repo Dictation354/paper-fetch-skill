@@ -1,0 +1,62 @@
+{
+  "records": [
+    {
+      "doi": "10.59717/j.xinn-energy.2025.100124",
+      "provider": "innovation",
+      "route": "official_html",
+      "resource_id": "landing.html",
+      "parent_resource_id": "primary",
+      "transport": "HttpTransport",
+      "requested_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-energy.2025.100124",
+      "final_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-energy.2025.100124",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-31T08:20:51.234859+00:00",
+      "capture_time_basis": "End of the official HTTP request. Status code and headers were not archived.",
+      "body_file": "landing.html",
+      "size": 62992,
+      "sha256": "86915f79306fa3456284fa0df2b0ed174afc9243836bad4c64f2b15113012e26",
+      "original_sha256": "21c159d0f1a288f41ee6346bedf171e21939202c1e12f23ca38783ad88939b52",
+      "snapshot_sha256": "47b6af693e6e1282c62043c03aad88a87d9045177b36ee92ed0e538cefb3469f",
+      "access_conditions": "The Innovation publishes author credits on the landing page. The article links to https://creativecommons.org/licenses/by/4.0/. The dc.rights field gives http://creativecommons.org/licenses/by/3.0/. Both declarations are retained.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts, hidden inputs and active event attributes.",
+        "The landing page article identifier was masked in citation metadata and download controls.",
+        "Replaced correspondence addresses with distinct [redacted-N] placeholders in first-appearance order, including author links, data attributes, titles and displayed text."
+      ]
+    },
+    {
+      "doi": "10.59717/j.xinn-energy.2025.100124",
+      "provider": "innovation",
+      "route": "official_html",
+      "resource_id": "response.json",
+      "parent_resource_id": "landing.html",
+      "transport": "HttpTransport",
+      "requested_url": "https://www.the-innovation.org/data/article/html-content",
+      "final_url": "https://www.the-innovation.org/data/article/html-content",
+      "method": "POST",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "application/json",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-31T08:20:51.334124+00:00",
+      "capture_time_basis": "End of the official HTTP request. Status code and headers were not archived.",
+      "body_file": "response.json",
+      "size": 13359,
+      "sha256": "d6ead6c633ceba02eabfafad28559b3e25a6533e1b53be81e5709bc2dfe81849",
+      "original_sha256": "b160586d3e25e253d141b9badf5fc72908d061fb985945c2931620f1a25485b0",
+      "snapshot_sha256": "d6ead6c633ceba02eabfafad28559b3e25a6533e1b53be81e5709bc2dfe81849",
+      "access_conditions": "The Innovation publishes author credits on the landing page. The article links to https://creativecommons.org/licenses/by/4.0/. The dc.rights field gives http://creativecommons.org/licenses/by/3.0/. Both declarations are retained.",
+      "redactions": [
+        "SourceSnapshotBundle retained the sanitized htmlContent in the original JSON envelope.",
+        "The articleId query matched the DOI landing page at capture time and was omitted from the recorded URLs."
+      ],
+      "primary_field": "htmlContent",
+      "original_primary_sha256": "16425f8064c312967c3a5740074d378e0d42e9bd25359700f2932b5274b6d037",
+      "primary_sha256": "c57251780b2268302e9ccdab63a06628f415bcda7eae9052a77560a52113a72c"
+    }
+  ]
+}

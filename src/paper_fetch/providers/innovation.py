@@ -2,40 +2,45 @@
 
 import re
 from collections.abc import Mapping
+from copy import deepcopy
+from dataclasses import asdict
+from typing import Any
 from urllib.parse import quote, urljoin
 
 from bs4 import BeautifulSoup
 
 from ..config import build_publisher_user_agent, resolve_asset_download_concurrency
+from ..extraction.attachment_ledger import material_section_role
 from ..extraction.html import decode_html, merge_html_metadata, parse_html_metadata
+from ..extraction.html._metadata import include_licenses
 from ..extraction.html.assets import (
     FIGURE_KIND,
     AssetDownloadOptions,
     download_assets,
-    merge_extracted_and_downloaded_assets,
-)
-from ..extraction.html.assets.assembly import (
-    extract_scoped_html_assets as assemble_assets,
 )
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import ProviderHtmlRules
-from ..extraction.html.shared import ordered_image_scope
+from ..extraction.html.shared import source_selector
 from ..extraction.markdown_render.sections import (
-    render_retained_text_from_html,
+    BodyEvidence,
     render_source_sections,
-    render_source_table_cell,
-    source_section_markdown,
 )
+from ..extraction.references import reference_entry
+from ..extraction.rich_text import read_blocks, read_inline, source_ref
+from ..extraction.source_ledger import Resource, editable_html, mark_paths
+from ..extraction.source_objects import prepare_table
+from ..formula.validation import capture_formula_diagnostics
 from ..http import HttpRequestPolicy, HttpTransport, RequestFailure
 from ..http.json_payload import decode_json_object_response
 from ..http.provider_policy import provider_request_policy
-from ..markdown.math import render_inline_latex_markdown
-from ..metadata.types import ReferenceMetadata
+from ..models.attribution import AffiliationRecord, AuthorNoteRecord, AuthorRecord
 from ..models.builders import article_from_markdown
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..models.schema import Section
+from ..models.render import render_provider_preview
+from ..models.schema import Section, SemanticLosses
+from ..models.segments import Paragraph, Text, inline_text
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import (
     CONFIRMED_PAYWALL,
@@ -45,6 +50,7 @@ from ..quality.access_boundary import (
 from ..quality.html_availability import assess_html_fulltext_availability
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, OK, READY
 from ..tracing import fulltext_event
+from ._attribution import byline_payload
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._reference_doi import reference_doi
@@ -61,33 +67,149 @@ _DEFINITION = PROVIDER_DEFINITIONS["innovation"]
 _HOST = "www.the-innovation.org"
 
 
+def _byline(page):
+    affiliations = []
+    addresses = {}
+    for row in page.select("ul.addresswrap > li.article-author-address"):
+        label = row.span.get_text(strip=True)
+        key = source_selector(row)
+        addresses[label.rstrip(".")] = key
+        affiliations.append(
+            AffiliationRecord(key, label, row.p.get_text(" ", strip=True), key)
+        )
+
+    authors: list[AuthorRecord] = []
+    contacts = {}
+    note_markers: dict[str, list[AuthorRecord]] = {}
+    for name in page.select('ul.article-author > li > a[type="authors.authorNameEn"]'):
+        card = name.parent
+        key = source_selector(card)
+        author = AuthorRecord(
+            key, name.get_text(" ", strip=True), len(authors), source_selector=key
+        )
+        for marker in card.select("sup.authorTag .com-num[data-tagval]"):
+            for ref in marker["data-tagval"].split(","):
+                ref = ref.strip()
+                if ref in addresses:
+                    author.affiliation_ids.append(addresses[ref])
+                elif ref:
+                    note_markers.setdefault(ref, []).append(author)
+        authors.append(author)
+        if email := card.select_one("sup.authorTag a.com-mail[href]"):
+            author.corresponding = True
+            contacts[key] = email["href"]
+
+    notes = []
+    for row in page.select("ul.about-author1 > li:has(> p, a[href^='mailto:'])"):
+        key = source_selector(row)
+        links = [anchor["href"] for anchor in row.select("a[href]")]
+        text = row.get_text(" ", strip=True)
+        if row.select_one("a[href^='mailto:']"):
+            # The mail links, unlike the parenthetical initials, are explicit.
+            role = "correspondence"
+            owners = [a for a in authors if contacts.get(a.author_id) in links]
+        else:
+            role = "author_note"
+            marker = row.select_one(":scope > p > sup:first-child")
+            label = marker.get_text(strip=True) if marker else ""
+            owners = note_markers.get(label, [])
+            if len(owners) > 1 and text == f"{label} These authors contributed equally":
+                for owner in owners:
+                    owner.equal_contribution = True
+        for owner in owners:
+            owner.note_ids.append(key)
+        notes.append(
+            AuthorNoteRecord(key, role, [a.author_id for a in owners], text, links, key)
+        )
+    return byline_payload(authors, affiliations, notes)
+
+
 def _landing_metadata(html, page, url, doi, metadata):
-    fields = parse_html_metadata(html, url)
+    fields = parse_html_metadata(html, url, original=page)
     fields["authors"] = fields["raw_meta"].get("dc.creator") or fields["authors"]
     abstract = page.select_one("#Abstract .article-abstract")
     if abstract:
-        fields["abstract"] = render_retained_text_from_html(abstract, source_url=url)
-    merged = merge_html_metadata(metadata, fields)
+        fields["abstract"] = abstract.get_text(" ", strip=True)
+    terms = [
+        term.get_text(" ", strip=True)
+        for term in page.select(
+            '#Abstract > ul.article-keyword > li > a[type="keywords.keywordEn"]'
+        )
+    ]
+    # Both citation_keywords (one string) and keywords (individual terms)
+    # can duplicate the same ordered list shown beside the abstract.
+    if terms and fields["keywords"] == [", ".join(terms), *dict.fromkeys(terms)]:
+        fields["keywords"] = fields["keywords"][1:]
+    merged: dict[str, Any] = dict(merge_html_metadata(metadata, fields))
     merged["doi"] = doi
     merged["title"] = fields["title"] or merged["title"]
     merged["authors"] = fields["authors"] or merged["authors"]
+    merged.update(_byline(page))
+    include_licenses(merged, page, fields["raw_meta"], "innovation")
     merged["landing_page_url"] = url
-    references: list[ReferenceMetadata] = []
+    return merged
+
+
+def _read_landing(page, url, merged):
+    mark_paths(page)
+    references = []
     for entry in page.select("#References .reference-tab tr.document-box td.td2"):
         crossref = entry.select_one(".ref-btn a[href^='https://doi.org/']")
-        doi = reference_doi(str(crossref["href"])) if crossref else None
+        raw_doi = str(crossref["href"]) if crossref else None
         for controls in entry.select(".ref-btn"):
             controls.decompose()
-        raw = render_retained_text_from_html(entry, source_url=url)
         label = entry.find_previous_sibling("td", class_="td1")
+        location = source_ref(entry, "reference", "landing.html")
         references.append(
-            {
-                "raw": f"{label.get_text(strip=True)} {raw}" if label else raw,
-                "doi": doi or reference_doi(raw),
-            }
+            reference_entry(
+                read_blocks(entry, location, source_url=url),
+                source=location,
+                label=label.get_text(strip=True) if label else "",
+                raw_identifier=raw_doi,
+                doi=reference_doi(raw_doi or entry.get_text()),
+            )
         )
     merged["references"] = references
-    return merged
+    front: list[Section] = []
+    for panel in page.select("#graphicalAbstractInfoEn, #summaryInfo, #Abstract"):
+        kind = "front_matter"
+        if panel["id"] == "Abstract":
+            kind = "abstract"
+            content = panel.select_one(".article-abstract")
+        elif panel["id"] == "summaryInfo":
+            # The single outer li holds a bullet list with one paragraph per item.
+            content = panel.select_one("ol > li:has(> list[list-type=bullet])")
+        else:
+            content = panel.select_one(
+                ".graphicalAbstractBorder:has(> img.figure_img[src])"
+            )
+            if content and (buttons := content.select_one(":scope > .figure_button")):
+                buttons.decompose()
+        if not content:
+            continue
+        title = panel.select_one(":scope > h3.navTitle")
+        heading = (
+            read_inline(
+                title, source_ref(title, "heading", "landing.html"), source_url=url
+            )
+            if title
+            else ()
+        )
+        ref = source_ref(content, kind, "landing.html")
+        section = Section(
+            inline_text(heading)
+            if title
+            else ("Abstract" if kind == "abstract" else ""),
+            2,
+            kind,
+            rich_heading=heading,
+            source_selector=f"#{panel['id']}",
+            segments=read_blocks(content, ref, source_url=url),
+        )
+        if kind == "abstract":
+            merged["abstract"] = section.text
+        front.append(section)
+    return front
 
 
 # MathJax on these pages uses paired dollar delimiters inside a single prose node.
@@ -96,33 +218,100 @@ _TEX = re.compile(r"(?<![\\$])\$(?!\$)([^$\n]+?)(?<!\\)\$(?![\w$])")
 
 def _prepare_text_math(body, soup):
     for text in body.find_all(string=_TEX):
+        if text.find_parent(["code", "pre", "script", "math", "tex-math"]):
+            continue
+        path = source_ref(text.parent, "formula").node_path
         end = 0
         for match in _TEX.finditer(text):
             text.insert_before(text[end : match.start()])
-            span = soup.new_tag("span", attrs={"data-paper-fetch-markdown": "1"})
-            span.string = render_inline_latex_markdown(match[1].strip())
+            span = soup.new_tag(
+                "span", attrs={"class": "inline-formula", "data-paper-fetch-path": path}
+            )
+            tex = soup.new_tag("tex-math", attrs={"data-paper-fetch-path": path})
+            tex.string = match[1].strip()
+            span.append(tex)
             text.insert_before(span)
             end = match.end()
         text.replace_with(text[end:])
 
+    # A display occupies a single row, optionally followed by its number.
+    # Leave a grid with other content to the ordinary table reader.
+    for table in body.select("table.formula"):
+        expression = table.select_one(
+            ":scope > tr:only-child > td:first-child "
+            "> p.disp_formula:only-child > span.inline-formula:only-child"
+        )
+        number = table.select_one(":scope > tr > td.order-number:last-child")
+        if not expression:
+            continue
+        cells = [expression.get_text(strip=True)]
+        if number:
+            cells.append(number.get_text(strip=True))
+        if (
+            len(table.select("td, th")) == len(cells)
+            and list(table.stripped_strings) == cells
+        ):
+            expression["class"] = ["disp-formula"]
+            table["data-paper-fetch-layout"] = "equation"
+
+
+def _equation(row, source_url):
+    if row.name != "tr" or row.parent.get("data-paper-fetch-layout") != "equation":
+        return None
+    expression = row.select_one("p.disp_formula")
+    number = row.select_one("td.order-number")
+    content = read_inline(expression, source_url=source_url)
+    if number:
+        content += (
+            Text(source_ref(number, "formula_label"), number.get_text(strip=True)),
+        )
+    return Paragraph(source_ref(row, "equation"), content)
+
 
 def _extract_body(fragment, url, metadata, page):
     # The publisher inserts these sibling sections into #FullText in source order.
-    soup = BeautifulSoup(fragment, choose_parser())
+    soup = editable_html(fragment)
     body = soup.new_tag("article", id="FullText")
     region = soup.body or soup
+    parent = subsection = None
     for index, section in enumerate(region.find_all("section", recursive=False), 1):
-        body.append(section)
+        classes = section.get("class", ())
+        if "section2" in classes and parent and parent.get("id") in classes:
+            # Both depths share the section2 class and the top-level section ID.
+            if subsection and section.select_one(':scope > h5 > .sec-title[level="3"]'):
+                subsection.append(section)
+            else:
+                parent.append(section)
+                subsection = (
+                    section
+                    if section.select_one(':scope > h4 > .sec-title[level="2"]')
+                    else None
+                )
+        else:
+            body.append(section)
+            parent = section if "section1" in classes else None
+            subsection = None
         selector = f"#FullText > section:nth-of-type({index})"
         section["data-paper-fetch-source"] = selector
-        heading = section.find(["h3", "h4"], recursive=False)
+        container = section
+        if section.get("id") == "ack1-a":
+            section["data-paper-fetch-section-kind"] = "back_matter"
+            # The API places a single list item directly after its section heading.
+            if item := section.select_one(
+                ":scope > h3 + li:only-of-type, :scope > div:only-child > h3 + li:only-of-type"
+            ):
+                container = item.parent
+                if container is not section:
+                    selector += " > div"
+                listing = soup.new_tag("ul")
+                listing["data-paper-fetch-path"] = container["data-paper-fetch-path"]
+                item.wrap(listing)
+        heading = container.find(["h3", "h4", "h5"], recursive=False)
         if heading:
             heading["data-paper-fetch-source"] = f"{selector} > {heading.name}"
             heading.name = f"h{int(heading.name[1]) - 1}"
         if not {"section1", "section2"}.intersection(section.get("class", [])):
             section["data-paper-fetch-nonprose"] = "1"
-        if section.get("id") == "ack1-a":
-            section["data-paper-fetch-section-kind"] = "back_matter"
 
     _prepare_text_math(body, soup)
     targets = {
@@ -135,28 +324,45 @@ def _extract_body(fragment, url, metadata, page):
     prepare_retained_object_links(body, url, aliases=targets)
     for controls in body.select(".figure > .figure_button"):
         controls.decompose()
+    for table in body.select(".figure.table_new"):
+        title = table.select_one(".tableTitle")
+        label = title.select_one(".FigText") if title else None
+        if label:
+            title.insert_before(label.extract())
+        if wrapper := table.select_one(".article_table_fullText[ref]"):
+            table["id"] = wrapper["ref"]
+        prepare_table(
+            table, url, label=label, captions=[title] if title else [], notes=[]
+        )
     for figure in body.select("div._figclass.figure"):
         figure.name = "figure"
+        if marker := figure.select_one(".FigText[id]"):
+            figure["data-paper-fetch-reference-targets"] = marker["id"]
+        elif (
+            len(
+                images := figure.select(
+                    ".figure_fulltext > a[img_ref] > img.figure_img[id]"
+                )
+            )
+            == 1
+            and (identity := images[0]["id"])
+            and images[0].parent["img_ref"] == "#Fig-" + identity
+            and len(body.find_all(id=identity, limit=2)) == 1
+        ):
+            # A captionless box can still be the explicit target of a figure link.
+            figure["data-paper-fetch-reference-targets"] = identity
         caption = figure.select_one(".figure_caption")
         if caption:
             caption.name = "figcaption"
         for link in figure.select("a[img_ref]"):
             link.unwrap()
-    for image in body.select("img[src]"):
-        image["src"] = urljoin(url, str(image["src"]))
-    assets = assemble_assets(
-        ordered_image_scope(str(body)),
-        url,
-        asset_profile="body",
-    )
-    evidence: list[Section] = []
+    evidence: list[BodyEvidence] = []
     sections = render_source_sections(
         body,
         source_url=url,
         evidence=evidence,
-        render_table_cell=render_source_table_cell,
     )
-    markdown = source_section_markdown(sections, title=metadata.get("title"))
+    markdown = render_provider_preview(sections, title=metadata.get("title"))
     availability = assess_html_fulltext_availability(
         markdown,
         metadata,
@@ -165,7 +371,7 @@ def _extract_body(fragment, url, metadata, page):
         container_tag="article",
         final_url=url,
     ).to_dict()
-    return sections, markdown, availability, assets
+    return sections, markdown, availability
 
 
 class InnovationClient(ProviderClient):
@@ -279,15 +485,53 @@ class InnovationClient(ProviderClient):
             context=context,
         )
         return self._extract_html_payload(
-            doi, url, html, fragment, page, merged, response["url"]
+            doi, url, html, fragment, page, merged, response["url"], response["body"]
         )
 
-    def _extract_html_payload(self, doi, url, html, fragment, page, merged, body_url):
+    fetch_image_source = fetch_raw_fulltext
+
+    def _extract_html_payload(
+        self, doi, url, html, fragment, page, merged, body_url, original_response
+    ):
         from ..source_snapshot import SourceInputs
 
-        sections, markdown, availability, assets = _extract_body(
-            fragment, url, merged, page
+        inputs = SourceInputs(
+            primary=fragment.encode(),
+            resources={"landing.html": html.encode()},
+            parameters={"body_url": body_url},
         )
+        sources = inputs.sources
+        sources.add(Resource("primary", "html", fragment.encode(), url))
+        sources.add(
+            Resource(
+                "landing.html",
+                "html",
+                html.encode(),
+                url,
+                sources.request("landing.html", url),
+            ),
+            root=page,
+        )
+        if original_response is not None:
+            inputs.resources["response.json"] = original_response
+            parent = None
+            if trigger := page.select_one("#FullText"):
+                parent = sources.request(
+                    "response.json",
+                    body_url,
+                    origin="landing.html",
+                    path=source_ref(trigger, "request").node_path,
+                )
+            sources.add(
+                Resource("response.json", "json", original_response, body_url, parent)
+            )
+        with sources.extract(self.name, doi, "official_html"):
+            front = _read_landing(deepcopy(page), url, merged)
+            sections, markdown, availability = _extract_body(
+                fragment, url, merged, page
+            )
+            losses = SemanticLosses()
+            capture_formula_diagnostics(losses, count_fallbacks=True)
         return build_provider_payload(
             provider=self.name,
             route_kind="html",
@@ -295,18 +539,16 @@ class InnovationClient(ProviderClient):
             source_url=url,
             content_type="text/html",
             body=fragment.encode(),
-            source_inputs=SourceInputs(
-                resources={"landing.html": html.encode()},
-                parameters={"body_url": body_url},
-            ),
+            source_inputs=inputs,
             markdown_text=markdown,
-            body_sections=sections,
-            extracted_assets=assets,
+            body_sections=[*front, *sections] if sections else [],
+            extracted_assets=sources.ordered_asset_rows(front_matter="landing.html"),
             merged_metadata=merged,
             diagnostics={
                 "response_doi": doi,
                 "body_response_url": body_url,
                 "availability_diagnostics": availability,
+                "semantic_losses": asdict(losses),
             },
             trace_events=[
                 fulltext_event(
@@ -335,9 +577,11 @@ class InnovationClient(ProviderClient):
             metadata=merged,
             markdown_text=content.markdown_text or "",
             body_sections=content.body_sections,
-            assets=merge_extracted_and_downloaded_assets(
-                content.extracted_assets, downloaded_assets
-            ),
+            semantic_losses=content.diagnostics["semantic_losses"],
+            registry=content.source_inputs.sources.registry,
+            asset_profile=context.download_profile if context else None,
+            asset_failures=asset_failures,
+            assets=[*content.extracted_assets, *(downloaded_assets or ())],
             warnings=raw_payload.warnings,
             trace=raw_payload.trace,
             availability_diagnostics=availability,
@@ -376,8 +620,12 @@ class InnovationClient(ProviderClient):
 PROVIDER_BUNDLE = ProviderBundle(
     catalog=_DEFINITION.catalog,
     client_factory=InnovationClient,
+    attachment_role=material_section_role,
+    html_equation=_equation,
     html_rules=ProviderHtmlRules(
         name=_DEFINITION.rules_name,
+        license_scope=".articleEn > .articleType > .op-color",
+        prefer_stated_license=True,
         availability=AvailabilityPolicy(
             paywall_body_selector="#FullText",
         ),

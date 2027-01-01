@@ -1,5 +1,76 @@
 {
-  "schema_version": 3,
+  "schema_version": 5,
+  "fidelity": {
+    "status": "passed",
+    "coverage_level": "deep",
+    "global_gate": "passed",
+    "gates": {
+      "G1": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 7243,
+        "checked": 7243,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G2": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 2053,
+        "checked": 2053,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G3": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 140,
+        "checked": 140,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G4": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 1974,
+        "checked": 1974,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G5": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 631,
+        "checked": 631,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G6": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 220,
+        "checked": 220,
+        "issue_codes": [],
+        "reason": null
+      }
+    },
+    "deep_scope": {
+      "status": "passed",
+      "templates": [
+        {
+          "provider": "elsevier",
+          "route": "browser_html",
+          "template": "sciencedirect",
+          "resource_id": "primary",
+          "rule_version": "1",
+          "status": "passed",
+          "issue_codes": []
+        }
+      ]
+    },
+    "issue_codes": [],
+    "snapshot_status": "not_requested"
+  },
   "overall": "degraded",
   "target": "paper",
   "identity": {
@@ -22,7 +93,7 @@
     "status": "fulltext",
     "has_fulltext": true,
     "has_abstract": true,
-    "token_estimate": 9586,
+    "token_estimate": 9800,
     "semantic_losses": {
       "table_fallback_count": 0,
       "table_layout_degraded_count": 0,
@@ -76,14 +147,31 @@
           "style_degradations": []
         }
       ]
-    }
+    },
+    "formula_summary": null
   },
   "asset": {
     "requested": false,
     "profile": "none",
+    "observations": [],
+    "object_counts": {
+      "abstract": {
+        "figure": 1
+      },
+      "body": {
+        "figure": 9
+      }
+    },
+    "media_obligations": {
+      "body": 0,
+      "supplementary": 0
+    },
+    "media_files": 0,
+    "pdf_exports": {},
     "audited": false,
+    "discovery_status": null,
     "expected": null,
-    "discovered": 0,
+    "discovered": 10,
     "attempted": 0,
     "local": 0,
     "full_size": 0,
@@ -92,8 +180,8 @@
     "failed": 0,
     "placeholder_suspected": 0,
     "not_archived": 0,
-    "remote_link_count": 0,
-    "remote_only_count": 0,
+    "remote_link_count": 10,
+    "remote_only_count": 10,
     "body_assets": {
       "discovered": 0,
       "attempted": 0,

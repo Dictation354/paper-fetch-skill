@@ -181,7 +181,7 @@ def test_ddpm_algorithms_keep_their_source_sections_and_order():
         assert node.find_parent("section")["id"] == section
         label = node.find("figcaption").get_text(" ", strip=True)
         assert label.startswith(f"Algorithm {number}")
-        position = markdown.index(f"**Algorithm {number}.")
+        position = markdown.index(f"**{label.split(str(number))[0]}{number}**")
         positions.append(position)
     assert positions == sorted(positions)
     assert (
@@ -196,7 +196,11 @@ def test_ddpm_algorithms_keep_their_source_sections_and_order():
         < positions[3]
         < markdown.index("When applied to")
     )
-    assert extracted.diagnostics["extraction"]["semantic_block_appended_count"] == 0
+    assert (
+        extracted.diagnostics["extraction"]["listing_block_count"]
+        == len(soup.select("div.ltx_listing"))
+        == 4
+    )
     from markdown_it import MarkdownIt
 
     rendered = BeautifulSoup(MarkdownIt().render(markdown), "lxml")
@@ -220,7 +224,7 @@ def test_algorithm_keeps_notes_between_its_marked_lines():
     )
     _, markdown = graphic_article(client, extracted, payload)
     algorithm = visible_markdown(
-        markdown.split("**Algorithm 1.", 1)[1].split("**Algorithm 2.", 1)[0]
+        markdown.split("**Algorithm 1**", 1)[1].split("**Algorithm 2**", 1)[0]
     )
     assert algorithm.count(note.string) == 1
     assert algorithm.index(first.get_text(" ", strip=True)) < algorithm.index(
@@ -343,3 +347,43 @@ def test_bibliography_link_panel_preserves_identifiers_and_adjacent_note(tmp_pat
         str(note.string),
         icons,
     )
+
+
+def test_theorem_labels_keep_the_original_single_separator(tmp_path):
+    import json
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import (
+        build_article_from_fixture,
+        freeze_reading_artifacts,
+    )
+
+    fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06556v1")
+    original = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    labels = [
+        item.previous_sibling.get_text()
+        for item in original.select(
+            "h6.ltx_title_theorem > .ltx_tag_theorem + .ltx_font_bold"
+        )
+        if item.get_text() == " " and str(item.next_sibling).startswith("(")
+    ]
+    assert len(labels) == 7
+    article = build_article_from_fixture(fixture)
+    restored = article_from_payload(json.loads(article.to_json()))
+    assert restored.sections == article.sections
+    files, _ = freeze_reading_artifacts(
+        restored, tmp_path / "reading", "all", root=tmp_path
+    )
+    body = files["body.md"]
+    index = json.loads(files["sections.json"])["sections"]
+    positions = []
+    for label in labels:
+        prefix = f"**{label}** ("
+        (section,) = [s for s in article.sections if s.heading.startswith(prefix)]
+        (entry,) = [s for s in index if s["section_id"] == section.section_id]
+        assert entry["heading"] == section.heading
+        start = entry["start_byte"]
+        assert body[start:].startswith(("###### " + prefix).encode())
+        positions.append(start)
+    assert positions == sorted(positions)

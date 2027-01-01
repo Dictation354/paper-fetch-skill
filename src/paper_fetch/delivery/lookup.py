@@ -8,21 +8,19 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from ..manifest import ManifestRecord
+from .._scoped_fs import read_scoped_file
+from ..manifest import ManifestRecord, eligible_record
 from ..models.tokens import TRUNCATION_WARNING
 from ..provider_catalog import accepts_attached_supplementary
 from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..workflow.acceptance import IdentityAcceptanceStatus, OverallAcceptanceStatus
 from ..workflow.batch_routing import expected_doi_from_query
-from ._scoped_fs import _scoped_file, read_scoped_file
 from .archive_index import manifest_paths, reading_dois
 from .archive_reader import (
-    asset_file_evidence,
+    asset_checks,
     bound_record,
     load_manifest,
     owner_directory,
-    read_artifact,
-    verified_json,
 )
 from .receipts import (
     CLI_RECEIPT_SCHEMA_VERSION,
@@ -62,14 +60,7 @@ def accepted_reading(
 ) -> ManifestRecord | None:
     identity = record.acceptance.identity
     if (
-        (
-            pinned
-            or (
-                record.reused_from_manifest is None
-                and record.archive_fallback is None
-                and record.resumed_from is None
-            )
-        )
+        (pinned or (record.archive_fallback is None and record.resumed_from is None))
         and record.acceptance.target == "paper"
         and identity.status == IdentityAcceptanceStatus.RESOLVED
         and (
@@ -145,6 +136,7 @@ def _find_verified_reading_records(
         record, _, _, root = candidate
         demoted = complete_source and record.acceptance.overall != "complete"
         return (
+            not eligible_record(record),
             demoted,
             -(record.extraction_revision or 0),
             priority[root],
@@ -166,6 +158,7 @@ def _find_verified_reading_records(
             ordered.append(
                 (
                     (
+                        not eligible_record(record),
                         -record.acquired_at.timestamp(),
                         position,
                         priority[root],
@@ -174,21 +167,15 @@ def _find_verified_reading_records(
                     record,
                     matches,
                     path,
-                    root,
                 )
             )
     results = {}
-    for _, record, matches, path, root in sorted(ordered, key=lambda row: row[0]):
+    for _, record, matches, path in sorted(ordered, key=lambda row: row[0]):
         matches = matches & unresolved
         if not matches:
             continue
-        body = reading_body_artifact(record)
-        sections = section_index_artifact(record)
-        if all(
-            artifact is not None
-            and read_artifact(root, artifact, verify_only=True) is not None
-            for artifact in (body, sections)
-        ):
+        # bound_record already verified the bytes for this reading.
+        if reading_body_artifact(record) and section_index_artifact(record):
             for query in matches:
                 results[query] = (record, path)
             unresolved.difference_update(matches)
@@ -222,58 +209,22 @@ def lookup_receipts(
     }
 
 
-def _asset_checks(root: Path, record: ManifestRecord) -> list[dict[str, Any]]:
-    index = next((a for a in record.output_artifacts if a.kind == "object_index"), None)
-    if not index:
-        return [{"status": "unverified"}]
-    data = verified_json(root, record, index)
-    bindings = {m["media_id"]: m for m in data["media_files"]}
-    expected = {
-        rep["media_id"]
-        for obj in data["objects"]
-        for rep in obj["representations"]
-        if rep["acquisition_status"] == "available"
-    }
-    evidence = asset_file_evidence(record, data)
-    checks: list[dict[str, Any]] = []
-    for path_text, (size, digest) in evidence.items():
-        path = _scoped_file(root, path_text)
-        status = "unverified"
-        if path is None:
-            status = "missing"
-        elif digest:
-            status = (
-                "verified"
-                if read_scoped_file(
-                    root,
-                    path_text,
-                    expected_size=size,
-                    expected_sha256=digest,
-                    verify_only=True,
-                )
-                else "corrupt"
-            )
-        checks.append({"path": str(root / path_text), "status": status})
-    for mid in expected:
-        media = bindings.get(mid)
-        if (
-            not media
-            or media["verification_status"] != "verified"
-            or evidence.get(media["path"]) != (media["byte_count"], media["sha256"])
-        ):
-            checks.append({"media_id": mid, "status": "unverified"})
-    return checks
-
-
 def verified_snapshot(
     doi: str | None, path: Path
 ) -> tuple[ManifestRecord, Path] | None:
     """Bind retained body and sections to this exact manifest and canonical location."""
     try:
         root, record = load_manifest(path)
-        expected = expected_doi_from_query(record.request.query)
     except (ValueError, TypeError, KeyError, AttributeError):
         return None
+    return _pinned_paper(doi, root, record)
+
+
+def _pinned_paper(
+    doi: str | None, root: Path, record: ManifestRecord
+) -> tuple[ManifestRecord, Path] | None:
+    """Apply paper identity requirements after load_manifest verified the files."""
+    expected = expected_doi_from_query(record.request.query)
     observed = normalize_doi(record.acceptance.identity.doi)
     if (
         accepted_reading(record, pinned=True) is None
@@ -285,8 +236,6 @@ def verified_snapshot(
     body = reading_body_artifact(record)
     sections = section_index_artifact(record)
     if body is None or sections is None:
-        return None
-    if any(read_artifact(root, a, verify_only=True) is None for a in (body, sections)):
         return None
     return record, root / owner_directory(record) / "manifest.json"
 
@@ -319,24 +268,24 @@ def verify_manifest(
         receipt = receipt_from_record(record, path)
         receipt["lookup"] = {"fulltext_verified": False, "supplementary_verified": True}
         if verify_assets:
-            checks = _asset_checks(root, record)
+            checks = asset_checks(root, record)
             receipt["lookup"].update(
                 assets=checks,
-                supplementary_verified=all(c["status"] == "verified" for c in checks),
+                supplementary_verified=receipt["target_satisfied"]
+                and all(c["status"] == "verified" for c in checks),
             )
         return receipt
-    result = verified_snapshot(doi, path)
+    result = _pinned_paper(doi, root, record)
     if result is None:
         return failure
     record, path = result
-    root = path.parents[3]
     receipt = _verified_receipt(record, path)
     lookup = receipt.setdefault("lookup", {})
     lookup["fulltext_verified"] = True
     if verify_assets:
         from .asset_audit import audit_assets
 
-        lookup["assets"] = _asset_checks(root, record)
+        lookup["assets"] = asset_checks(root, record)
         lookup["asset_audit"] = audit_assets(
             record, path, evidence_dirs, checks=lookup["assets"]
         ).report

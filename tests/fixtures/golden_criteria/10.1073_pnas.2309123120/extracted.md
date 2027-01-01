@@ -1,12 +1,20 @@
 ---
 title: "Amazon deforestation causes strong regional warming"
 authors: "Edward W. Butt, Jessica C. A. Baker, Francisco G. Silva Bezerra, Celso von Randow, Ana P. D. Aguiar, Dominick V. Spracklen"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2309123120"
+publication_dates: [{"kind": "unspecified", "value": "2023/11/07", "source": "citation_publication_date"}, {"kind": "online", "value": "2023/10/30", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2023-10-30", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11885
+token_estimate: 11887
 ---
 
 # Amazon deforestation causes strong regional warming
@@ -41,15 +49,15 @@ We combined a number of remote-sensed datasets to quantify and predict changes i
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2309123120/asset/3f537f5c-31b7-4e4a-85d1-a94ad1f40b73/assets/images/large/pnas.2309123120fig01.jpg)
 
-**Figure 1.** Forest loss and surface temperature change during 2001 to 2020. (*A*) Percentage point loss (%) in forest fraction. (*B*) Change in surface temperature (Δ<em>T</em>, Kelvin) of the driest month. Change in forest fraction and Δ<em>T</em> over 2001 to 2020 is calculated as the difference between the mean of the first 3-y and the last 3-y of the study period (i.e., 2001–2003 versus 2018–2020). Data are shown for the Amazon basin with the boundary of the Brazilian Amazon biome also shown.
+**Fig. 1.** Forest loss and surface temperature change during 2001 to 2020. (*A*) Percentage point loss (%) in forest fraction. (*B*) Change in surface temperature (Δ<em>T</em>, Kelvin) of the driest month. Change in forest fraction and Δ<em>T</em> over 2001 to 2020 is calculated as the difference between the mean of the first 3-y and the last 3-y of the study period (i.e., 2001–2003 versus 2018–2020). Data are shown for the Amazon basin with the boundary of the Brazilian Amazon biome also shown.
 
 ### Observed Δ<em>T</em> as a Function of Forest Loss at Local and Regional Scales.
 
-[Fig. 2](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig02) shows observed Δ<em>T</em> for varying amounts of local and regional forest loss. In locations with little or no forest loss (<10 percentage points forest loss), median Δ<em>T</em> is 0.3 K, which we consider a background rate. Locations with 10–20% local forest loss but little regional forest loss (i.e., <10 percentage points forest loss at regional scales from 2 to 100 km), experience median warming of 0.6 K, or double the background rate. Locations with 40–50% local forest but little regional forest loss experience a median warming of 1.3 K, more than quadruple the background rate. Warming over locations with both local and regional forest loss is even greater. Locations with 10–20% local forest loss and 10–20% regional forest loss at scales of 2–10 km experience a warming of 0.9 K, triple the background rate. When both local and regional forest loss is 40–50%, median warming is 6 times the background rate (1.9 K). When the regional scale of forest loss extends to 100 km, warming is 3.5 times (1.1 K) to 14 times (4.4 K) greater for 10–20% and 40–50% forest loss, respectively. Warming exceeding 4 K that is observed over regions with strong local and regional forest loss is at the upper end of that reported in previous studies of tropical deforestation ([5](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r5)–[13](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r13)). Dry-season warming of 3 K has been reported for regions of large-scale deforestation in the southern Amazon ([16](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r16)). Together this suggests that large-scale forest loss leads to substantially greater warming.
+[Fig. 2](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig02) shows observed Δ<em>T</em> for varying amounts of local and regional forest loss. In locations with little or no forest loss (&lt;10 percentage points forest loss), median Δ<em>T</em> is 0.3 K, which we consider a background rate. Locations with 10–20% local forest loss but little regional forest loss (i.e., &lt;10 percentage points forest loss at regional scales from 2 to 100 km), experience median warming of 0.6 K, or double the background rate. Locations with 40–50% local forest but little regional forest loss experience a median warming of 1.3 K, more than quadruple the background rate. Warming over locations with both local and regional forest loss is even greater. Locations with 10–20% local forest loss and 10–20% regional forest loss at scales of 2–10 km experience a warming of 0.9 K, triple the background rate. When both local and regional forest loss is 40–50%, median warming is 6 times the background rate (1.9 K). When the regional scale of forest loss extends to 100 km, warming is 3.5 times (1.1 K) to 14 times (4.4 K) greater for 10–20% and 40–50% forest loss, respectively. Warming exceeding 4 K that is observed over regions with strong local and regional forest loss is at the upper end of that reported in previous studies of tropical deforestation ([5](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r5)–[13](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r13)). Dry-season warming of 3 K has been reported for regions of large-scale deforestation in the southern Amazon ([16](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r16)). Together this suggests that large-scale forest loss leads to substantially greater warming.
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2309123120/asset/ef690f17-c6e1-4430-aa30-0b160a958b5a/assets/images/large/pnas.2309123120fig02.jpg)
 
-**Figure 2.** Change in observed dry season surface temperature (Δ<em>T</em>, Kelvin) as a function of forest loss at different length scales. Δ<em>T</em> is shown from left to right: Local (0–2 km) forest loss only (i.e., less <10% forest loss at regional scales from 2 to 100 km), local plus regional forest loss at 2–10 km (i.e., less <10% forest loss at regional scales from 10 to 100 km), and local plus regional forest loss at 2–100 km. Labeled central values are the median of the distribution. Figure is restricted to displaying forest loss <50%.
+**Fig. 2.** Change in observed dry season surface temperature (Δ<em>T</em>, Kelvin) as a function of forest loss at different length scales. Δ<em>T</em> is shown from left to right: Local (0–2 km) forest loss only (i.e., less &lt;10% forest loss at regional scales from 2 to 100 km), local plus regional forest loss at 2–10 km (i.e., less &lt;10% forest loss at regional scales from 10 to 100 km), and local plus regional forest loss at 2–100 km. Labeled central values are the median of the distribution. Figure is restricted to displaying forest loss &lt;50%.
 
 ### Machine Learning Prediction.
 
@@ -57,15 +65,15 @@ To understand the relative roles of local and regional forest loss on Δ<em>T</e
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2309123120/asset/8acfbd4c-bcbe-4421-87d4-f32d95e8a85e/assets/images/large/pnas.2309123120fig03.jpg)
 
-**Figure 3.** Prediction of surface temperature change due to forest loss. (*A*) Mean absolute error, (*B*) RMSE, (*C*) coefficient of determination. Model prediction metrics on the test dataset (*n* = 184,582). Simulations include no information on forest fraction loss (Non-FF), local forest loss (Δ0–2 km) only, local forest loss and information of regional forest loss at scales of 2 to 100 km added to the model incrementally (solid blue line). The blue dashed line represents adding dummy halo features incrementally populated with random values between 0 and 1. (*D*) Model prediction of Δ<em>T</em> with local and all regional forest loss features (2–100 km) included compared to observations from the test dataset.
+**Fig. 3.** Prediction of surface temperature change due to forest loss. (*A*) Mean absolute error, (*B*) RMSE, (*C*) coefficient of determination. Model prediction metrics on the test dataset (*n* = 184,582). Simulations include no information on forest fraction loss (Non-FF), local forest loss (Δ0–2 km) only, local forest loss and information of regional forest loss at scales of 2 to 100 km added to the model incrementally (solid blue line). The blue dashed line represents adding dummy halo features incrementally populated with random values between 0 and 1. (*D*) Model prediction of Δ<em>T</em> with local and all regional forest loss features (2–100 km) included compared to observations from the test dataset.
 
 #### Δ<em>T</em> Prediction as a Function of Forest Loss at Local and Regional Scales.
 
-[Fig. 4](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04) shows predicted Δ<em>T</em> as a function of local and nonlocal forest loss. Warming over regions with only local forest loss increases from <0.2 K over regions with less than 5% local forest loss to 0.7 K when local forest loss reaches 40% ([Fig. 4<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04)). In regions with both local and regional (2–10 km) forest loss, warming increases to 1.6 K when forest loss reaches 40%. When the regional extent of forest loss extends further to 100 km, warming in areas of 40% forest loss increases to 2.8 K ([Fig. 4<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04)). For each 10-percentage points of forest loss, warming increases by an average of 0.16 K for local forest loss only, to 0.4 K for local and regional (2–10 km) forest loss, and to 0.71 K for local and regional (2–100 km) forest loss. Our results therefore show that regional forest loss at scales up to 100 km increases the warming due deforestation by more than a factor of 4. Our modeling results provide further evidence that both local and nonlocal forest losses are contributing to the climate responses observed across the Amazon biome. Importantly, our results show that previous estimates may underestimate the warming from tropical forest loss ([6](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r6)–[10](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r10), [15](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r15)) as they do not fully account for the contribution from regional forest loss ([Fig. 4<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04)). Many of these studies apply a nearest neighbor or difference-in-difference approach to separate temperature changes from climate change to those from deforestation. However, such approaches may remove the regional climate signal from the analysis, implicitly assuming that it is a signal of climate variability or change rather than a regional response to deforestation as we show here. Our analysis focused on the dry season. Tropical deforestation leads to local warming across all seasons ([6](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r6), [16](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r16)) and future work is needed to assess the nonlocal climate impacts of Amazon deforestation outside of the dry season.
+[Fig. 4](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04) shows predicted Δ<em>T</em> as a function of local and nonlocal forest loss. Warming over regions with only local forest loss increases from &lt;0.2 K over regions with less than 5% local forest loss to 0.7 K when local forest loss reaches 40% ([Fig. 4<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04)). In regions with both local and regional (2–10 km) forest loss, warming increases to 1.6 K when forest loss reaches 40%. When the regional extent of forest loss extends further to 100 km, warming in areas of 40% forest loss increases to 2.8 K ([Fig. 4<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04)). For each 10-percentage points of forest loss, warming increases by an average of 0.16 K for local forest loss only, to 0.4 K for local and regional (2–10 km) forest loss, and to 0.71 K for local and regional (2–100 km) forest loss. Our results therefore show that regional forest loss at scales up to 100 km increases the warming due deforestation by more than a factor of 4. Our modeling results provide further evidence that both local and nonlocal forest losses are contributing to the climate responses observed across the Amazon biome. Importantly, our results show that previous estimates may underestimate the warming from tropical forest loss ([6](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r6)–[10](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r10), [15](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r15)) as they do not fully account for the contribution from regional forest loss ([Fig. 4<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#fig04)). Many of these studies apply a nearest neighbor or difference-in-difference approach to separate temperature changes from climate change to those from deforestation. However, such approaches may remove the regional climate signal from the analysis, implicitly assuming that it is a signal of climate variability or change rather than a regional response to deforestation as we show here. Our analysis focused on the dry season. Tropical deforestation leads to local warming across all seasons ([6](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r6), [16](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r16)) and future work is needed to assess the nonlocal climate impacts of Amazon deforestation outside of the dry season.
 
 ![Figure 4](https://www.pnas.org/cms/10.1073/pnas.2309123120/asset/36542f4c-2e9d-4e05-823d-7d9793ab2b52/assets/images/large/pnas.2309123120fig04.jpg)
 
-**Figure 4.** Model simulated surface temperature change (Δ<em>T</em>) due to forest loss. (*A*) Model predicted Δ<em>T</em> from 693 simulations covering the full range of local and regional forest loss. Median predicted values are calculated using dataset average values for latitude, elevation, and distance to coast. (*B*) Model predicted Δ<em>T</em> as a function of increasing local only (blue) and local plus regional (orange and red) forest loss. Observed Δ<em>T</em> as a function of increasing tropical forest loss are from three different observational studies ([6](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r6), [15](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r15), [30](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r30)). (*C*) Observed (2000 to 2020) and model predicted (2020 to 2050) Δ<em>T</em> for the Brazilian Amazon biome. Predicted Δ<em>T</em> for future land cover change under a middle-of-the-road scenario (SSP2\_RCP45) and a strong Inequality scenario (SSP1\_RCP70). Median Δ<em>T</em> values are provided on each boxplot. (*D*) Observed (2000 to 2020) and model predicted (2020 to 2050) Δ<em>T</em> for two Brazilian states located in the southern Brazilian Amazon biome: Rondônia (blue polygon) and Mato Grosso (red polygon).
+**Fig. 4.** Model simulated surface temperature change (Δ<em>T</em>) due to forest loss. (*A*) Model predicted Δ<em>T</em> from 693 simulations covering the full range of local and regional forest loss. Median predicted values are calculated using dataset average values for latitude, elevation, and distance to coast. (*B*) Model predicted Δ<em>T</em> as a function of increasing local only (blue) and local plus regional (orange and red) forest loss. Observed Δ<em>T</em> as a function of increasing tropical forest loss are from three different observational studies ([6](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r6), [15](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r15), [30](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r30)). (*C*) Observed (2000 to 2020) and model predicted (2020 to 2050) Δ<em>T</em> for the Brazilian Amazon biome. Predicted Δ<em>T</em> for future land cover change under a middle-of-the-road scenario (SSP2\_RCP45) and a strong Inequality scenario (SSP1\_RCP70). Median Δ<em>T</em> values are provided on each boxplot. (*D*) Observed (2000 to 2020) and model predicted (2020 to 2050) Δ<em>T</em> for two Brazilian states located in the southern Brazilian Amazon biome: Rondônia (blue polygon) and Mato Grosso (red polygon).
 
 #### Warming Associated with Future Deforestation.
 
@@ -115,7 +123,9 @@ Large forest losses occur not only at local scales (0–2 km), but also at nonlo
 
 We used a supervised machine learning (ML) model to predict Δ<em>T</em>. All data was regridded to 0.01° resolution. [Table 1](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#t01) provides details of the features used in the model including ΔT, local and regional forest cover at the start and end of the analysis period, latitude, elevation above sea level, and distance to the nearest coast. We used a gradient-boosting decision tree algorithm (XGBoost) ([65](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r65)) as our model of choice, well suited to the regression problem with tabular data. Briefly, the XGBoost algorithm adds decision tree models to an ensemble that are fit to correct errors made by prior decision tree models. Models are fit using a loss function and gradient descent optimization algorithm whereby the loss gradient is minimized as the model is fitted to training data (gradient boosting). The algorithm is computationally efficient and highly effective, as well as being found to dominate regression problems using tabular datasets on the Kaggle competitive data science platform ([65](https://www.pnas.org/doi/full/10.1073/pnas.2309123120#r65)).
 
-**Table 1.** Description of model features
+**Table 1.**
+
+Description of model features
 
 | Feature name               | Distance  | Description                                                                                                                                                                                                      | Units                                            |
 | -------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -209,127 +219,127 @@ Institute for Climate and Atmospheric Science, School of Earth and Environment, 
 
 ## References (66 total, showing 66)
 
-1. G. B. Bonan, Forests and climate change: Forcings, feedbacks, and the climate benefits of forests. *Science* **320**, 1444–1449 (2008). https://doi.org/10.1126/science.1155121
+1. G. B. Bonan, Forests and climate change: Forcings, feedbacks, and the climate benefits of forests. *Science* **320**, 1444–1449 (2008). [DOI](https://doi.org/10.1126/science.1155121)
 
-2. D. Lawrence, K. Vandecar, Effects of tropical deforestation on climate and agriculture. *Nat. Clim. Change* **5**, 27–36 (2015). https://doi.org/10.1038/nclimate2430
+2. D. Lawrence, K. Vandecar, Effects of tropical deforestation on climate and agriculture. *Nat. Clim. Change* **5**, 27–36 (2015). [DOI](https://doi.org/10.1038/nclimate2430)
 
 3. G. Jia et al., “Land–climate interactions. Climate change and land: An IPCC Special Report on climate change, desertification, land degradation, sustainable land management” in *Food Security, and Greenhouse Gas Fluxes in Terrestrial Ecosystems* (2019), pp. 1–186.
 
-4. J. Winckler et al., Robust identification of local biogeophysical effects of land-cover change in a global climate model. *J. Clim.* **30**, 1159–1176 (2017). https://doi.org/10.1175/jcli-d-16-0067.1
+4. J. Winckler et al., Robust identification of local biogeophysical effects of land-cover change in a global climate model. *J. Clim.* **30**, 1159–1176 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0067.1)
 
 5. M. H. Costa, P. M. Brando, J. A. Marengo, S. R. Saleska, L. V. Gatti, *Chapter 7: Biogeophysical Cycles: Water et al. Amazon Assessment Report* (United Nations Sustainable Development Solutions Network, New York, NY, 2021).
 
-6. R. Alkama, A. Cescatti, Biophysical climate impacts of recent changes in global forest cover. *Science* **351**, 600–604 (2016). https://doi.org/10.1126/science.aac8083
+6. R. Alkama, A. Cescatti, Biophysical climate impacts of recent changes in global forest cover. *Science* **351**, 600–604 (2016). [DOI](https://doi.org/10.1126/science.aac8083)
 
-7. J. A. Prevedello et al., Impacts of forestation and deforestation on local temperature across the globe. *PLoS ONE* **14**, e0213368 (2019). https://doi.org/10.1371/journal.pone.0213368
+7. J. A. Prevedello et al., Impacts of forestation and deforestation on local temperature across the globe. *PLoS ONE* **14**, e0213368 (2019). [DOI](https://doi.org/10.1371/journal.pone.0213368)
 
-8. G. Duveiller et al., A dataset mapping the potential biophysical effects of vegetation cover change. *Sci. Data* **5**, 1–15 (2018). https://doi.org/10.1038/sdata.2018.14
+8. G. Duveiller et al., A dataset mapping the potential biophysical effects of vegetation cover change. *Sci. Data* **5**, 1–15 (2018). [DOI](https://doi.org/10.1038/sdata.2018.14)
 
 9. Y. Li et al., Local cooling and warming effects of forests based on satellite observations. *Nat. Commun.* **6**, 1–8 (2015).
 
-10. R. M. Bright et al., Local temperature response to land cover and management change driven by non-radiative processes. *Nat. Clim. Change.* **7**, 296–302 (2017). https://doi.org/10.1038/nclimate3250
+10. R. M. Bright et al., Local temperature response to land cover and management change driven by non-radiative processes. *Nat. Clim. Change.* **7**, 296–302 (2017). [DOI](https://doi.org/10.1038/nclimate3250)
 
-11. M. Zhang et al., Response of surface air temperature to small-scale land clearing across latitudes. *Environ. Res. Lett.* **9**, 034002 (2014). https://doi.org/10.1088/1748-9326/9/3/034002
+11. M. Zhang et al., Response of surface air temperature to small-scale land clearing across latitudes. *Environ. Res. Lett.* **9**, 034002 (2014). [DOI](https://doi.org/10.1088/1748-9326/9/3/034002)
 
-12. G. Duveiller et al., The mark of vegetation change on Earth’s surface energy balance. *Nat. Commun.* **9**, 679 (2018). https://doi.org/10.1038/s41467-017-02810-8
+12. G. Duveiller et al., The mark of vegetation change on Earth’s surface energy balance. *Nat. Commun.* **9**, 679 (2018). [DOI](https://doi.org/10.1038/s41467-017-02810-8)
 
-13. D. Lawrence et al., The unseen effects of deforestation: Biophysical effects on climate. *Front. For. Global Change* **49**, 756115 (2022). https://doi.org/10.3389/ffgc.2022.756115
+13. D. Lawrence et al., The unseen effects of deforestation: Biophysical effects on climate. *Front. For. Global Change* **49**, 756115 (2022). [DOI](https://doi.org/10.3389/ffgc.2022.756115)
 
-14. L. Zhu et al., Comparable biophysical and biogeochemical feedbacks on warming from tropical moist forest degradation. *Nat. Geosci.* **16**, 244–249 (2023). https://doi.org/10.1038/s41561-023-01137-y
+14. L. Zhu et al., Comparable biophysical and biogeochemical feedbacks on warming from tropical moist forest degradation. *Nat. Geosci.* **16**, 244–249 (2023). [DOI](https://doi.org/10.1038/s41561-023-01137-y)
 
-15. J. Baker, D. Spracklen, Climate benefits of intact Amazon forests and the biophysical consequences of disturbance. *Front. For. Global Change* **2**, 47 (2019). https://doi.org/10.3389/ffgc.2019.00047
+15. J. Baker, D. Spracklen, Climate benefits of intact Amazon forests and the biophysical consequences of disturbance. *Front. For. Global Change* **2**, 47 (2019). [DOI](https://doi.org/10.3389/ffgc.2019.00047)
 
-16. E. E. Maeda et al., Large-scale commodity agriculture exacerbates the climatic impacts of Amazonian deforestation. *Proc. Natl. Acad. Sci. U.S.A.* **118**, e2023787118 (2021).
+16. E. E. Maeda et al., Large-scale commodity agriculture exacerbates the climatic impacts of Amazonian deforestation. *Proc. Natl. Acad. Sci. U.S.A.* **118**, e2023787118 (2021). [DOI](https://doi.org/10.1073/pnas.2023787118)
 
-17. N. H. Wolff et al., Impacts of tropical deforestation on local temperature and human well-being perceptions. *Global Environ. Change* **52**, 181–189 (2018). https://doi.org/10.1016/j.gloenvcha.2018.07.004
+17. N. H. Wolff et al., Impacts of tropical deforestation on local temperature and human well-being perceptions. *Global Environ. Change* **52**, 181–189 (2018). [DOI](https://doi.org/10.1016/j.gloenvcha.2018.07.004)
 
-18. J. Winckler et al., Nonlocal effects dominate the global mean surface temperature response to the biogeophysical effects of deforestation. *Geophys. Res. Lett.* **46**, 745–755 (2019). https://doi.org/10.1029/2018gl080211
+18. J. Winckler et al., Nonlocal effects dominate the global mean surface temperature response to the biogeophysical effects of deforestation. *Geophys. Res. Lett.* **46**, 745–755 (2019). [DOI](https://doi.org/10.1029/2018gl080211)
 
-19. L. Chen, P. Dirmeyer, Reconciling the disagreement between observed and simulated temperature responses to deforestation. *Nat. Commun.* **11**, 202 (2020). https://doi.org/10.1038/s41467-019-14017-0
+19. L. Chen, P. Dirmeyer, Reconciling the disagreement between observed and simulated temperature responses to deforestation. *Nat. Commun.* **11**, 202 (2020). [DOI](https://doi.org/10.1038/s41467-019-14017-0)
 
-20. L. R. V. Zeppetello et al., Large scale tropical deforestation drives extreme warming. *Environ. Res. Lett.* **15**, 084012 (2020). https://doi.org/10.1088/1748-9326/ab96d2
+20. L. R. V. Zeppetello et al., Large scale tropical deforestation drives extreme warming. *Environ. Res. Lett.* **15**, 084012 (2020). [DOI](https://doi.org/10.1088/1748-9326/ab96d2)
 
-21. A. S. Cohn et al., Forest loss in Brazil increases maximum temperatures within 50 km. *Environ. Res. Lett.* **14**, 084047 (2019). https://doi.org/10.1088/1748-9326/ab31fb
+21. A. S. Cohn et al., Forest loss in Brazil increases maximum temperatures within 50 km. *Environ. Res. Lett.* **14**, 084047 (2019). [DOI](https://doi.org/10.1088/1748-9326/ab31fb)
 
-22. O. Crompton et al., Deforestation-induced surface warming is influenced by the fragmentation and spatial extent of forest loss in Maritime Southeast Asia. *Environ. Res. Lett.* **16**, 114018 (2021). https://doi.org/10.1088/1748-9326/ac2fdc
+22. O. Crompton et al., Deforestation-induced surface warming is influenced by the fragmentation and spatial extent of forest loss in Maritime Southeast Asia. *Environ. Res. Lett.* **16**, 114018 (2021). [DOI](https://doi.org/10.1088/1748-9326/ac2fdc)
 
-23. M. C. Hansen et al., High-resolution global maps of 21st-century forest cover change. *Science* **342**, 850–853 (2013). https://doi.org/10.1126/science.1244693
+23. M. C. Hansen et al., High-resolution global maps of 21st-century forest cover change. *Science* **342**, 850–853 (2013). [DOI](https://doi.org/10.1126/science.1244693)
 
-24. M. J. van Marle et al., Fire and deforestation dynamics in Amazonia (1973–2014). *Global Biogeochem. Cycles* **31**, 24–38 (2017). https://doi.org/10.1002/2016gb005445
+24. M. J. van Marle et al., Fire and deforestation dynamics in Amazonia (1973–2014). *Global Biogeochem. Cycles* **31**, 24–38 (2017). [DOI](https://doi.org/10.1002/2016gb005445)
 
-25. L. E. Aragao et al., Environmental change and the carbon balance of Amazonian forests. *Biol. Rev.* **89**, 913–931 (2014). https://doi.org/10.1111/brv.12088
+25. L. E. Aragao et al., Environmental change and the carbon balance of Amazonian forests. *Biol. Rev.* **89**, 913–931 (2014). [DOI](https://doi.org/10.1111/brv.12088)
 
 26. S.P.f.t. Amazon, *Executive Summary of the Amazon Assessment Report 2021* (United Nations, New York, NY, 2021).
 
 27. B. Soares-Filho et al., *LBA-ECO LC-14 Modeled Deforestation Scenarios, Amazon Basin: 2002–2050* (ORNL DAAC, 2013).
 
-28. Z. Zeng et al., Deforestation-induced warming over tropical mountain regions regulated by elevation. *Nat. Geosci.* **14**, 23–29 (2021). https://doi.org/10.1038/s41561-020-00666-0
+28. Z. Zeng et al., Deforestation-induced warming over tropical mountain regions regulated by elevation. *Nat. Geosci.* **14**, 23–29 (2021). [DOI](https://doi.org/10.1038/s41561-020-00666-0)
 
-29. C. M. Taylor et al., “Late-stage” deforestation enhances storm trends in coastal West Africa. *Proc. Natl. Acad. Sci. U.S.A.* **119**, e2109285119 (2022).
+29. C. M. Taylor et al., “Late-stage” deforestation enhances storm trends in coastal West Africa. *Proc. Natl. Acad. Sci. U.S.A.* **119**, e2109285119 (2022). [DOI](https://doi.org/10.1073/pnas.2109285119)
 
-30. G. Duveiller et al., Local biophysical effects of land use and land cover change: Towards an assessment tool for policy makers. *Land Use Policy* **91**, 104382 (2020). https://doi.org/10.1016/j.landusepol.2019.104382
+30. G. Duveiller et al., Local biophysical effects of land use and land cover change: Towards an assessment tool for policy makers. *Land Use Policy* **91**, 104382 (2020). [DOI](https://doi.org/10.1016/j.landusepol.2019.104382)
 
-31. F. G. Silva Bezerra et al., New land-use change scenarios for Brazil: Refining global SSPs with a regional spatially-explicit allocation model. *PLoS ONE* **17**, e0256052 (2022). https://doi.org/10.1371/journal.pone.0256052
+31. F. G. Silva Bezerra et al., New land-use change scenarios for Brazil: Refining global SSPs with a regional spatially-explicit allocation model. *PLoS ONE* **17**, e0256052 (2022). [DOI](https://doi.org/10.1371/journal.pone.0256052)
 
-32. T. E. Lovejoy, C. Nobre, *Amazon Tipping Point* (American Association for the Advancement of Science, 2018). https://doi.org/10.1126/sciadv.aat2340
+32. T. E. Lovejoy, C. Nobre, *Amazon Tipping Point* (American Association for the Advancement of Science, 2018). [DOI](https://doi.org/10.1126/sciadv.aat2340)
 
-33. C. Mora et al., Global risk of deadly heat. *Nat. Clim. Change* **7**, 501–506 (2017). https://doi.org/10.1038/nclimate3322
+33. C. Mora et al., Global risk of deadly heat. *Nat. Clim. Change* **7**, 501–506 (2017). [DOI](https://doi.org/10.1038/nclimate3322)
 
-34. B. F. Alves de Oliveira et al., Deforestation and climate change are projected to increase heat stress risk in the Brazilian Amazon. *Commun. Earth Environ.* **2**, 1–8 (2021). https://doi.org/10.1038/s43247-021-00275-8
+34. B. F. Alves de Oliveira et al., Deforestation and climate change are projected to increase heat stress risk in the Brazilian Amazon. *Commun. Earth Environ.* **2**, 1–8 (2021). [DOI](https://doi.org/10.1038/s43247-021-00275-8)
 
-35. L. A. Parsons et al., Tropical deforestation accelerates local warming and loss of safe outdoor working hours. *One Earth.* **4**, 1730–1740 (2021). https://doi.org/10.1016/j.oneear.2021.11.016
+35. L. A. Parsons et al., Tropical deforestation accelerates local warming and loss of safe outdoor working hours. *One Earth.* **4**, 1730–1740 (2021). [DOI](https://doi.org/10.1016/j.oneear.2021.11.016)
 
-36. N. H. Wolff et al., The effect of deforestation and climate change on all-cause mortality and unsafe work conditions due to heat exposure in Berau, Indonesia: A modelling study. *Lancet Planet. Health* **5**, e882–e892 (2021). https://doi.org/10.1016/s2542-5196(21)00279-5
+36. N. H. Wolff et al., The effect of deforestation and climate change on all-cause mortality and unsafe work conditions due to heat exposure in Berau, Indonesia: A modelling study. *Lancet Planet. Health* **5**, e882–e892 (2021). [DOI](https://doi.org/10.1016/s2542-5196(21)00279-5)
 
-37. R. Flach et al., Conserving the Cerrado and Amazon biomes of Brazil protects the soy economy from damaging warming. *World Dev.* **146**, 105582 (2021). https://doi.org/10.1016/j.worlddev.2021.105582
+37. R. Flach et al., Conserving the Cerrado and Amazon biomes of Brazil protects the soy economy from damaging warming. *World Dev.* **146**, 105582 (2021). [DOI](https://doi.org/10.1016/j.worlddev.2021.105582)
 
-38. A. T. Leite-Filho et al., Deforestation reduces rainfall and agricultural revenues in the Brazilian Amazon. *Nat. Commun.* **12**, 1–7 (2021). https://doi.org/10.1038/s41467-021-22840-7
+38. A. T. Leite-Filho et al., Deforestation reduces rainfall and agricultural revenues in the Brazilian Amazon. *Nat. Commun.* **12**, 1–7 (2021). [DOI](https://doi.org/10.1038/s41467-021-22840-7)
 
-39. C. Smith et al., Tropical deforestation causes large reductions in observed precipitation. *Nature* **615**, 270–275 (2023). https://doi.org/10.1038/s41586-022-05690-1
+39. C. Smith et al., Tropical deforestation causes large reductions in observed precipitation. *Nature* **615**, 270–275 (2023). [DOI](https://doi.org/10.1038/s41586-022-05690-1)
 
-40. Y. Li et al., Deforestation-induced climate change reduces carbon storage in remaining tropical forests. *Nat. Commun.* **13**, 1964 (2022). https://doi.org/10.1038/s41467-022-29601-0
+40. Y. Li et al., Deforestation-induced climate change reduces carbon storage in remaining tropical forests. *Nat. Commun.* **13**, 1964 (2022). [DOI](https://doi.org/10.1038/s41467-022-29601-0)
 
-41. M. J. Sullivan et al., Long-term thermal sensitivity of Earth’s tropical forests. *Science* **368**, 869–874 (2020). https://doi.org/10.1126/science.aaw7578
+41. M. J. Sullivan et al., Long-term thermal sensitivity of Earth’s tropical forests. *Science* **368**, 869–874 (2020). [DOI](https://doi.org/10.1126/science.aaw7578)
 
-42. L. E. Aragão et al., 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 1–12 (2018). https://doi.org/10.1038/s41467-017-02771-y
+42. L. E. Aragão et al., 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 1–12 (2018). [DOI](https://doi.org/10.1038/s41467-017-02771-y)
 
 43. E. W. Butt et al., Achieving Brazil’s deforestation target will reduce fire and deliver air quality and public health benefits. *Earth's Future* **10**, e2022EF003048 (2022).
 
-44. C. H. S. Junior et al., The Brazilian Amazon deforestation rate in 2020 is the greatest of the decade. *Nat. Ecol. Evol.* **5**, 144–145 (2020). https://doi.org/10.1038/s41559-020-01368-x
+44. C. H. S. Junior et al., The Brazilian Amazon deforestation rate in 2020 is the greatest of the decade. *Nat. Ecol. Evol.* **5**, 144–145 (2020). [DOI](https://doi.org/10.1038/s41559-020-01368-x)
 
-45. L. V. Gatti et al., Amazonia as a carbon source linked to deforestation and climate change. *Nature* **595**, 388–393 (2021). https://doi.org/10.1038/s41586-021-03629-6
+45. L. V. Gatti et al., Amazonia as a carbon source linked to deforestation and climate change. *Nature* **595**, 388–393 (2021). [DOI](https://doi.org/10.1038/s41586-021-03629-6)
 
 46. D. M. Lapola et al., The drivers and impacts of Amazon forest degradation. *Science* **379**, eabp8622 (2023).
 
-47. D. Fawcett et al., Declining Amazon biomass due to deforestation and subsequent degradation losses exceeding gains. *Global Change Biol.* **29**, 1106–1118 (2023). https://doi.org/10.1111/gcb.16513
+47. D. Fawcett et al., Declining Amazon biomass due to deforestation and subsequent degradation losses exceeding gains. *Global Change Biol.* **29**, 1106–1118 (2023). [DOI](https://doi.org/10.1111/gcb.16513)
 
 48. T. O. Assis et al., Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon. *Sci. Adv.* **8**, eabj3309 (2022).
 
-49. M. Longo et al., Impacts of degradation on water, energy, and carbon cycling of the Amazon tropical forests. *J. Geophys. Res. Biogeosci.* **125**, e2020JG005677 (2020). https://doi.org/10.1029/2020jg005677
+49. M. Longo et al., Impacts of degradation on water, energy, and carbon cycling of the Amazon tropical forests. *J. Geophys. Res. Biogeosci.* **125**, e2020JG005677 (2020). [DOI](https://doi.org/10.1029/2020jg005677)
 
-50. V. H. Heinrich et al., The carbon sink of secondary and degraded humid tropical forests. *Nature* **615**, 436–442 (2023). https://doi.org/10.1038/s41586-022-05679-w
+50. V. H. Heinrich et al., The carbon sink of secondary and degraded humid tropical forests. *Nature* **615**, 436–442 (2023). [DOI](https://doi.org/10.1038/s41586-022-05679-w)
 
 51. C. Vancutsem et al., Long-term (1990–2019) monitoring of forest cover changes in the humid tropics. *Sci. Adv.* **7**, eabe1603 (2021).
 
-52. C. A. Nobre et al., Land-use and climate change risks in the Amazon and the need of a novel sustainable development paradigm. *Proc. Natl. Acad. Sci. U.S.A.* **113**, 10759–10768 (2016).
+52. C. A. Nobre et al., Land-use and climate change risks in the Amazon and the need of a novel sustainable development paradigm. *Proc. Natl. Acad. Sci. U.S.A.* **113**, 10759–10768 (2016). [DOI](https://doi.org/10.1073/pnas.1605516113)
 
-53. A. J. Hartley et al., Simulation of vegetation feedbacks on local and regional scale precipitation in West Africa. *Agric. For. Meteorol.* **222**, 59–70 (2016). https://doi.org/10.1016/j.agrformet.2016.03.001
+53. A. J. Hartley et al., Simulation of vegetation feedbacks on local and regional scale precipitation in West Africa. *Agric. For. Meteorol.* **222**, 59–70 (2016). [DOI](https://doi.org/10.1016/j.agrformet.2016.03.001)
 
-54. J. Khanna et al., Regional dry-season climate changes due to three decades of Amazonian deforestation. *Nat. Clim. Change* **7**, 200–204 (2017). https://doi.org/10.1038/nclimate3226
+54. J. Khanna et al., Regional dry-season climate changes due to three decades of Amazonian deforestation. *Nat. Clim. Change* **7**, 200–204 (2017). [DOI](https://doi.org/10.1038/nclimate3226)
 
-55. R. Xu et al., Contrasting impacts of forests on cloud cover based on satellite observations. *Nat. Commun.* **13**, 670 (2022). https://doi.org/10.1038/s41467-022-28161-7
+55. R. Xu et al., Contrasting impacts of forests on cloud cover based on satellite observations. *Nat. Commun.* **13**, 670 (2022). [DOI](https://doi.org/10.1038/s41467-022-28161-7)
 
-56. R. Bassett et al., Observations of urban heat island advection from a high-density monitoring network. *Q. J. R. Meteorol. Soc.* **142**, 2434–2441 (2016). https://doi.org/10.1002/qj.2836
+56. R. Bassett et al., Observations of urban heat island advection from a high-density monitoring network. *Q. J. R. Meteorol. Soc.* **142**, 2434–2441 (2016). [DOI](https://doi.org/10.1002/qj.2836)
 
 57. D. Zhou et al., The footprint of urban heat island effect in China. *Sci. Rep.* **5**, 1–11 (2015).
 
-58. L. R. Boysen et al., Global climate response to idealized deforestation in CMIP6 models. *Biogeosciences* **17**, 5615–5638 (2020). https://doi.org/10.5194/bg-17-5615-2020
+58. L. R. Boysen et al., Global climate response to idealized deforestation in CMIP6 models. *Biogeosciences* **17**, 5615–5638 (2020). [DOI](https://doi.org/10.5194/bg-17-5615-2020)
 
-59. S. J. De Hertog et al., The biogeophysical effects of idealized land cover and land management changes in Earth system models. *Earth Syst. Dyn.* **14**, 629–667 (2023). https://doi.org/10.5194/esd-14-629-2023
+59. S. J. De Hertog et al., The biogeophysical effects of idealized land cover and land management changes in Earth system models. *Earth Syst. Dyn.* **14**, 629–667 (2023). [DOI](https://doi.org/10.5194/esd-14-629-2023)
 
-60. J. Crook et al., Effects on early monsoon rainfall in West Africa due to recent deforestation in a convection-permitting ensemble. *Weather Clim. Dyn.* **4**, 229–248 (2023). https://doi.org/10.5194/wcd-4-229-2023
+60. J. Crook et al., Effects on early monsoon rainfall in West Africa due to recent deforestation in a convection-permitting ensemble. *Weather Clim. Dyn.* **4**, 229–248 (2023). [DOI](https://doi.org/10.5194/wcd-4-229-2023)
 
-61. R. Trancoso et al., Converting tropical forests to agriculture increases fire risk by fourfold. *Environ. Res. Lett.* **17**, 104019 (2022). https://doi.org/10.1088/1748-9326/ac8f5c
+61. R. Trancoso et al., Converting tropical forests to agriculture increases fire risk by fourfold. *Environ. Res. Lett.* **17**, 104019 (2022). [DOI](https://doi.org/10.1088/1748-9326/ac8f5c)
 
 62. Collection 5 of the annual land use land cover maps of Brazil \[Online database\] (2020).
 

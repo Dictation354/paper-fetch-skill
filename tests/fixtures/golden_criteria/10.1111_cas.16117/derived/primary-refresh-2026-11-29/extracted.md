@@ -1,12 +1,20 @@
 ---
 title: "Cell cycle heterogeneity and plasticity of colorectal cancer stem cells"
 authors: "Tsunaki Higa, Keiichi I. Nakayama"
+journal: "Cancer Science"
 doi: "10.1111/cas.16117"
+publication_dates: [{"kind": "unspecified", "value": "2024/05/01", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/02/27", "source": "citation_online_date"}]
 source: "wiley_browser"
+acquisition:
+  provider: "wiley"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9394
+token_estimate: 9392
 ---
 
 # Cell cycle heterogeneity and plasticity of colorectal cancer stem cells
@@ -53,7 +61,7 @@ Numerous studies performed with genetically engineered mouse and organoid models
 
 ![Figure 1](https://onlinelibrary.wiley.com/cms/asset/3c4d7aae-d18a-470f-b5a4-bbea0017e31c/cas16117-fig-0001-m.jpg)
 
-**Figure 1.** Cell cycle heterogeneity among colorectal cancer (CRC) stem cell populations. (A) Normal intestinal stem cell (ISC) populations. Lgr5<sup>+</sup> crypt base columnar cells (CBCs) reside at the crypt base and divide rapidly to drive homeostatic epithelial turnover. The existence of quiescent +4 ISCs has also been indicated by analysis of several markers. (B) Cell cycle heterogeneity of Lgr5<sup>+</sup> CSCs that underlies therapeutic resistance of CRC. Quiescent CSCs expressing markers such as Mex3a, p27, and p57 persist during conventional anticancer therapies, and their subsequent activation initiates post-therapeutic tumor regrowth. (C) Our scRNA-seq analysis of mouse CRC. Cell cycle analysis shows that Lgr5<sup>+</sup> CSCs are divided into actively cycling (cluster 2) and quiescent (cluster 4) populations.
+**FIGURE 1** Cell cycle heterogeneity among colorectal cancer (CRC) stem cell populations. (A) Normal intestinal stem cell (ISC) populations. Lgr5<sup>+</sup> crypt base columnar cells (CBCs) reside at the crypt base and divide rapidly to drive homeostatic epithelial turnover. The existence of quiescent +4 ISCs has also been indicated by analysis of several markers. (B) Cell cycle heterogeneity of Lgr5<sup>+</sup> CSCs that underlies therapeutic resistance of CRC. Quiescent CSCs expressing markers such as Mex3a, p27, and p57 persist during conventional anticancer therapies, and their subsequent activation initiates post-therapeutic tumor regrowth. (C) Our scRNA-seq analysis of mouse CRC. Cell cycle analysis shows that Lgr5<sup>+</sup> CSCs are divided into actively cycling (cluster 2) and quiescent (cluster 4) populations.
 
 Loss of Apc in Lgr5<sup>+</sup> ISCs was found to result in the rapid development of tubular adenoma,<sup>[31](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0031)</sup> whereas that in differentiated cells failed to initiate tumor formation and induced apoptosis,<sup>[31](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0031), [32](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0032)</sup> suggesting that normal Lgr5<sup>+</sup> ISCs serve as predominant CRC-initiating cells. Lineage tracing experiments in established adenoma of Apc mutant mice showed that intratumoral Lgr5<sup>+</sup> cells function as CSCs that are capable of both self-renewal and differentiation and which maintain long-term tumor growth.<sup>[33](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0033)</sup> A recent large-scale single-cell RNA-sequencing (scRNA-seq) analysis of human CRC revealed marked upregulation of Lgr5<sup>+</sup> ISC signature genes in tubular adenoma.<sup>[23](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0023)</sup> These findings suggest that, at least in the case of tubular adenoma-related CRC, Lgr5-expressing cell populations include the CSCs that drive cancer growth and that these CSCs likely share similar biological properties with normal ISCs. Attempts to develop antibody–drug conjugates that target Lgr5<sup>+</sup> CSCs have shown that such agents substantially prolong the survival of tumor-bearing mice.<sup>[34](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0034), [35](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0035)</sup>
 
@@ -67,7 +75,7 @@ Several groups have reported the existence of quiescent CSCs within the last two
 
 ![Figure 2](https://onlinelibrary.wiley.com/cms/asset/df4b669d-0cef-41b2-a840-9beaa4379389/cas16117-fig-0002-m.jpg)
 
-**Figure 2.** Mechanisms underlying the quiescence and therapy resistance of colorectal cancer (CRC) stem cells. (A) The cyclin-dependent kinase (CDK) inhibitors p21, p27, and p57 directly inhibit the activity of cyclin–CDK complexes and maintain cells in a quiescent state. All of these CDK inhibitors are thought to be particularly important to inhibit the G<sub>1</sub> cyclin–CDK complexes such as Cyclin C–CDK3, Cyclin D–CDK4/6 or Cyclin E–CDK2. (B) Mechanism for regulation of dormancy and reactivation of quiescent Lgr5<sup>+</sup> CSCs by the cell–matrix interface. In the steady state, COL17A1, which anchors cells to the basement membrane, mediates constitutive inhibition of FAK activity and thereby maintains p27 expression in CSCs. Chemotherapy disrupts this cell–matrix interface and activates a FAK–YAP–TEAD signaling axis that breaks the dormancy of cancer step cell (CSC) and thereby promotes post-therapeutic tumor regrowth. RTK, receptor tyrosine kinase. (C) Our scRNA-seq analysis of mouse CRC revealed that the p57 gene is specifically expressed in the quiescent subpopulation of Lgr5<sup>+</sup> CSCs. This expression has been shown by others to be upregulated by a Wnt-TCF1-PROX1 axis in Lgr5<sup>+</sup> CSCs.<sup>[46](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0046)</sup>
+**FIGURE 2** Mechanisms underlying the quiescence and therapy resistance of colorectal cancer (CRC) stem cells. (A) The cyclin-dependent kinase (CDK) inhibitors p21, p27, and p57 directly inhibit the activity of cyclin–CDK complexes and maintain cells in a quiescent state. All of these CDK inhibitors are thought to be particularly important to inhibit the G<sub>1</sub> cyclin–CDK complexes such as Cyclin C–CDK3, Cyclin D–CDK4/6 or Cyclin E–CDK2. (B) Mechanism for regulation of dormancy and reactivation of quiescent Lgr5<sup>+</sup> CSCs by the cell–matrix interface. In the steady state, COL17A1, which anchors cells to the basement membrane, mediates constitutive inhibition of FAK activity and thereby maintains p27 expression in CSCs. Chemotherapy disrupts this cell–matrix interface and activates a FAK–YAP–TEAD signaling axis that breaks the dormancy of cancer step cell (CSC) and thereby promotes post-therapeutic tumor regrowth. RTK, receptor tyrosine kinase. (C) Our scRNA-seq analysis of mouse CRC revealed that the p57 gene is specifically expressed in the quiescent subpopulation of Lgr5<sup>+</sup> CSCs. This expression has been shown by others to be upregulated by a Wnt-TCF1-PROX1 axis in Lgr5<sup>+</sup> CSCs.<sup>[46](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0046)</sup>
 
 ## 5 REPLENISHMENT OF THE CANCER STEM CELL POOL DUE TO PLASTICITY OF NON-CANCER STEM CELLS
 
@@ -77,7 +85,7 @@ Cell plasticity as a regenerative response is also implicated in colorectal carc
 
 ![Figure 3](https://onlinelibrary.wiley.com/cms/asset/e0319abd-af6e-4330-adea-31402f160fb7/cas16117-fig-0003-m.jpg)
 
-**Figure 3.** Plasticity of stem cell systems in the normal intestine and colorectal cancer (CRC). (A) p57<sup>+</sup> enteroendocrine cells in normal intestinal crypts do not manifest stem cell activity in the steady state. However, they dedifferentiate after injury and acquire stem cell potential to drive postinjury epithelial regeneration. (B and C) Plasticity promotes therapy resistance and metastasis of CRC. Lgr5<sup>−</sup> cells that persist after anticancer therapies (B) or that metastasize (C) replenish or generate Lgr5<sup>+</sup> cancer step cells (CSCs) through dedifferentiation and thereby initiate new tumor growth.
+**FIGURE 3** Plasticity of stem cell systems in the normal intestine and colorectal cancer (CRC). (A) p57<sup>+</sup> enteroendocrine cells in normal intestinal crypts do not manifest stem cell activity in the steady state. However, they dedifferentiate after injury and acquire stem cell potential to drive postinjury epithelial regeneration. (B and C) Plasticity promotes therapy resistance and metastasis of CRC. Lgr5<sup>−</sup> cells that persist after anticancer therapies (B) or that metastasize (C) replenish or generate Lgr5<sup>+</sup> cancer step cells (CSCs) through dedifferentiation and thereby initiate new tumor growth.
 
 The cancer cell plasticity that gives rise to the replenishment of lost CSCs represents a major obstacle to the eradication of CRC. A study based on a xenograft model with human malignant CRC organoids revealed that genetic ablation of Lgr5<sup>+</sup> CSCs was compensated for by the reversion of relatively differentiated tumor cells expressing the keratin protein KRT20, rendering the therapeutic effect of such ablation only transient (Figure [3B](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-fig-0003)).<sup>[12](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0012)</sup> Plasticity also plays a key role in CRC metastasis. Although Lgr5<sup>+</sup> CSCs were shown to be indispensable for the formation of liver metastases,<sup>[54](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0054)</sup> recent intravital imaging studies have revealed that most cells that initially migrate from the primary tumor and play a major role in metastasis formation do not express Lgr5.<sup>[55](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0055), [56](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0056)</sup> These findings suggest that an Lgr5<sup>−</sup> cell population is essential for the initiation of metastasis and that these cells as a result of their plasticity subsequently give rise to Lgr5<sup>+</sup> CSCs that contribute to the maintenance of metastatic tumors (Figure [3C](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-fig-0003)). Although the targeting of such highly flexible cells would appear to pose a substantial challenge, the recent finding that the extent of protein synthesis activity is a major determinant of both stemness and plasticity, irrespective of Lgr5 expression,<sup>[36](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0036)</sup> suggests that taking aim at the cellular machinery that dictates such high biosynthetic activity might offer a therapeutic strategy to simultaneously target both CSCs and cellular plasticity.
 
@@ -87,7 +95,7 @@ The dedifferentiation process induced by ISC loss was initially explained by the
 
 ![Figure 4](https://onlinelibrary.wiley.com/cms/asset/b9839d98-12a9-499e-a4bc-2a38a27b8e31/cas16117-fig-0004-m.jpg)
 
-**Figure 4.** Mechanisms underlying the plasticity of intestinal stem cell (ISC) and cancer step cell (CSC) systems. Fetal-like as well as metaplasia-like transcriptomic changes underlie injury-induced dedifferentiation and RSC induction in the normal intestinal epithelium. Such regenerative programs are also activated in CRC. The balance between CBC-like and RSC-like CSCs is dynamically altered depending on various selective pressures such as anticancer therapies, mutations, and signaling pathways.
+**FIGURE 4** Mechanisms underlying the plasticity of intestinal stem cell (ISC) and cancer step cell (CSC) systems. Fetal-like as well as metaplasia-like transcriptomic changes underlie injury-induced dedifferentiation and RSC induction in the normal intestinal epithelium. Such regenerative programs are also activated in CRC. The balance between CBC-like and RSC-like CSCs is dynamically altered depending on various selective pressures such as anticancer therapies, mutations, and signaling pathways.
 
 Several molecular mechanisms have been implicated in fetal-like reversion and the induction of RSCs. Induction of Sca-1<sup>+</sup> RSCs in the small intestinal epithelium was thus found to be dependent on interferon-γ (IFN-γ) secreted from immune cells after injury.<sup>[49](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0049)</sup> In contrast, two other studies have shown that injury-induced activation of the transcriptional co-activators YAP and TAZ is required and sufficient for the generation of Clu<sup>+</sup> RSCs<sup>[57](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0057)</sup> or Sca-1<sup>+</sup> RSCs<sup>[59](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0059)</sup> in the context of radiation-mediated damage to the small intestine or of DSS-induced colitis. In particular, YAP/TAZ activation in epithelial cells and subsequent induction of Sca-1<sup>+</sup> RSCs in colitis are triggered by inflammation-dependent remodeling of extracellular matrix in the colonic epithelium to a collagen-rich state.<sup>[59](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0059)</sup> YAP activation and concurrent fetal-like RSC induction have also been shown to take place in CRC after chemotherapy<sup>[11](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0011)</sup> as well as the liver metastasis.<sup>[56](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0056)</sup> In addition, secretion of TGF-β1 from monocyte–macrophage populations after tissue damage was recently found to be essential for postinjury YAP activation and consequent RSC induction in the normal intestine.<sup>[60](https://onlinelibrary.wiley.com/doi/10.1111/cas.16117#cas16117-bib-0060)</sup> Collectively, these various observations suggest that extraepithelial factors, such as inflammatory signals from immune cells or mechanotransduction from extracellular matrix, might play an important role in the induction of RSCs. It remains elusive whether cell plasticity might also be induced in an epithelial cell–autonomous manner.
 
@@ -125,124 +133,124 @@ Animal studies: N/A.
 
 ## References (61 total, showing 61)
 
-1. Reya T, Morrison SJ, Clarke MF, Weissman IL. Stem cells, cancer, and cancer stem cells. *Nature*. 2001; 414: 105-111. https://doi.org/10.1038/35102167
+1. Reya T, Morrison SJ, Clarke MF, Weissman IL. Stem cells, cancer, and cancer stem cells. *Nature*. 2001; 414: 105-111. [DOI](https://doi.org/10.1038/35102167)
 
-2. Lapidot T, Sirard C, Vormoor J, et al. A cell initiating human acute myeloid leukaemia after transplantation into SCID mice. *Nature*. 1994; 367: 645-648. https://doi.org/10.1038/367645a0
+2. Lapidot T, Sirard C, Vormoor J, et al. A cell initiating human acute myeloid leukaemia after transplantation into SCID mice. *Nature*. 1994; 367: 645-648. [DOI](https://doi.org/10.1038/367645a0)
 
-3. Batlle E, Clevers H. Cancer stem cells revisited. *Nat Med*. 2017; 23: 1124-1134. https://doi.org/10.1038/nm.4409
+3. Batlle E, Clevers H. Cancer stem cells revisited. *Nat Med*. 2017; 23: 1124-1134. [DOI](https://doi.org/10.1038/nm.4409)
 
-4. Takeishi S, Nakayama KI. To wake up cancer stem cells, or to let them sleep, that is the question. *Cancer Sci*. 2016; 107: 875-881. https://doi.org/10.1111/cas.12958
+4. Takeishi S, Nakayama KI. To wake up cancer stem cells, or to let them sleep, that is the question. *Cancer Sci*. 2016; 107: 875-881. [DOI](https://doi.org/10.1111/cas.12958)
 
-5. Baldominos P, Barbera-Mourelle A, Barreiro O, et al. Quiescent cancer cells resist T cell attack by forming an immunosuppressive niche. *Cell*. 2022; 185: 1694-1708.e19. https://doi.org/10.1016/j.cell.2022.03.033
+5. Baldominos P, Barbera-Mourelle A, Barreiro O, et al. Quiescent cancer cells resist T cell attack by forming an immunosuppressive niche. *Cell*. 2022; 185: 1694-1708.e19. [DOI](https://doi.org/10.1016/j.cell.2022.03.033)
 
-6. Sanchez-Danes A, Larsimont JC, Liagre M, et al. A slow-cycling LGR5 tumour population mediates basal cell carcinoma relapse after therapy. *Nature*. 2018; 562: 434-438. https://doi.org/10.1038/s41586-018-0603-3
+6. Sanchez-Danes A, Larsimont JC, Liagre M, et al. A slow-cycling LGR5 tumour population mediates basal cell carcinoma relapse after therapy. *Nature*. 2018; 562: 434-438. [DOI](https://doi.org/10.1038/s41586-018-0603-3)
 
-7. Shimizu H, Takeishi S, Nakatsumi H, Nakayama KI. Prevention of cancer dormancy by Fbxw7 ablation eradicates disseminated tumor cells. *JCI Insight*. 2019; 4:e125138. https://doi.org/10.1172/jci.insight.125138
+7. Shimizu H, Takeishi S, Nakatsumi H, Nakayama KI. Prevention of cancer dormancy by Fbxw7 ablation eradicates disseminated tumor cells. *JCI Insight*. 2019; 4:e125138. [DOI](https://doi.org/10.1172/jci.insight.125138)
 
-8. Gehart H, Clevers H. Tales from the crypt: new insights into intestinal stem cells. *Nat Rev Gastroenterol Hepatol*. 2019; 16: 19-34. https://doi.org/10.1038/s41575-018-0081-y
+8. Gehart H, Clevers H. Tales from the crypt: new insights into intestinal stem cells. *Nat Rev Gastroenterol Hepatol*. 2019; 16: 19-34. [DOI](https://doi.org/10.1038/s41575-018-0081-y)
 
-9. Oka T, Higa T, Sugahara O, Koga D, Nakayama S, Nakayama KI. Ablation of p57+ quiescent cancer stem cells suppresses recurrence after chemotherapy of intestinal tumors. *Cancer Res*. 2023; 83: 1393-1409. https://doi.org/10.1158/0008-5472.can-22-2578
+9. Oka T, Higa T, Sugahara O, Koga D, Nakayama S, Nakayama KI. Ablation of p57+ quiescent cancer stem cells suppresses recurrence after chemotherapy of intestinal tumors. *Cancer Res*. 2023; 83: 1393-1409. [DOI](https://doi.org/10.1158/0008-5472.can-22-2578)
 
-10. Ohta Y, Fujii M, Takahashi S, et al. Cell-matrix interface regulates dormancy in human colon cancer stem cells. *Nature*. 2022; 608: 784-794. https://doi.org/10.1038/s41586-022-05043-y
+10. Ohta Y, Fujii M, Takahashi S, et al. Cell-matrix interface regulates dormancy in human colon cancer stem cells. *Nature*. 2022; 608: 784-794. [DOI](https://doi.org/10.1038/s41586-022-05043-y)
 
-11. Alvarez-Varela A, Novellasdemunt L, Barriga FM, et al. Mex3a marks drug-tolerant persister colorectal cancer cells that mediate relapse after chemotherapy. *Nat Can*. 2022; 3: 1052-1070. https://doi.org/10.1038/s43018-022-00402-0
+11. Alvarez-Varela A, Novellasdemunt L, Barriga FM, et al. Mex3a marks drug-tolerant persister colorectal cancer cells that mediate relapse after chemotherapy. *Nat Can*. 2022; 3: 1052-1070. [DOI](https://doi.org/10.1038/s43018-022-00402-0)
 
-12. Shimokawa M, Ohta Y, Nishikori S, et al. Visualization and targeting of LGR5(+) human colon cancer stem cells. *Nature*. 2017; 545: 187-192. https://doi.org/10.1038/nature22081
+12. Shimokawa M, Ohta Y, Nishikori S, et al. Visualization and targeting of LGR5(+) human colon cancer stem cells. *Nature*. 2017; 545: 187-192. [DOI](https://doi.org/10.1038/nature22081)
 
-13. Higa T, Okita Y, Matsumoto A, et al. Spatiotemporal reprogramming of differentiated cells underlies regeneration and neoplasia in the intestinal epithelium. *Nat Commun*. 2022; 13: 1500. https://doi.org/10.1038/s41467-022-29165-z
+13. Higa T, Okita Y, Matsumoto A, et al. Spatiotemporal reprogramming of differentiated cells underlies regeneration and neoplasia in the intestinal epithelium. *Nat Commun*. 2022; 13: 1500. [DOI](https://doi.org/10.1038/s41467-022-29165-z)
 
-14. Clevers H, Watt FM. Defining adult stem cells by function, not by phenotype. *Annu Rev Biochem*. 2018; 87: 1015-1027. https://doi.org/10.1146/annurev-biochem-062917-012341
+14. Clevers H, Watt FM. Defining adult stem cells by function, not by phenotype. *Annu Rev Biochem*. 2018; 87: 1015-1027. [DOI](https://doi.org/10.1146/annurev-biochem-062917-012341)
 
-15. Beumer J, Clevers H. Regulation and plasticity of intestinal stem cells during homeostasis and regeneration. *Development*. 2016; 143: 3639-3649. https://doi.org/10.1242/dev.133132
+15. Beumer J, Clevers H. Regulation and plasticity of intestinal stem cells during homeostasis and regeneration. *Development*. 2016; 143: 3639-3649. [DOI](https://doi.org/10.1242/dev.133132)
 
-16. Strum WB. Colorectal Adenomas. *N Engl J Med*. 2016; 374: 1065-1075. https://doi.org/10.1056/nejmra1513581
+16. Strum WB. Colorectal Adenomas. *N Engl J Med*. 2016; 374: 1065-1075. [DOI](https://doi.org/10.1056/nejmra1513581)
 
-17. Tomasetti C, Vogelstein B, Cancer etiology. Variation in cancer risk among tissues can be explained by the number of stem cell divisions. *Science*. 2015; 347: 78-81. https://doi.org/10.1126/science.1260825
+17. Tomasetti C, Vogelstein B, Cancer etiology. Variation in cancer risk among tissues can be explained by the number of stem cell divisions. *Science*. 2015; 347: 78-81. [DOI](https://doi.org/10.1126/science.1260825)
 
-18. Mezzapesa M, Losurdo G, Celiberto F, et al. Serrated colorectal lesions: an up-to-Date review from histological pattern to molecular pathogenesis. *Int J Mol Sci*. 2022; 23:4461. https://doi.org/10.3390/ijms23084461
+18. Mezzapesa M, Losurdo G, Celiberto F, et al. Serrated colorectal lesions: an up-to-Date review from histological pattern to molecular pathogenesis. *Int J Mol Sci*. 2022; 23:4461. [DOI](https://doi.org/10.3390/ijms23084461)
 
-19. Clevers H, Nusse R. Wnt/beta-catenin signaling and disease. *Cell*. 2012; 149: 1192-1205. https://doi.org/10.1016/j.cell.2012.05.012
+19. Clevers H, Nusse R. Wnt/beta-catenin signaling and disease. *Cell*. 2012; 149: 1192-1205. [DOI](https://doi.org/10.1016/j.cell.2012.05.012)
 
-20. Fearon ER. Molecular genetics of colorectal cancer. *Annu Rev Pathol*. 2011; 6: 479-507. https://doi.org/10.1146/annurev-pathol-011110-130235
+20. Fearon ER. Molecular genetics of colorectal cancer. *Annu Rev Pathol*. 2011; 6: 479-507. [DOI](https://doi.org/10.1146/annurev-pathol-011110-130235)
 
-21. Sato T, Vries RG, Snippert HJ, et al. Single Lgr5 stem cells build crypt-villus structures in vitro without a mesenchymal niche. *Nature*. 2009; 459: 262-265. https://doi.org/10.1038/nature07935
+21. Sato T, Vries RG, Snippert HJ, et al. Single Lgr5 stem cells build crypt-villus structures in vitro without a mesenchymal niche. *Nature*. 2009; 459: 262-265. [DOI](https://doi.org/10.1038/nature07935)
 
-22. Drost J, van Jaarsveld RH, Ponsioen B, et al. Sequential cancer mutations in cultured human intestinal stem cells. *Nature*. 2015; 521: 43-47. https://doi.org/10.1038/nature14415
+22. Drost J, van Jaarsveld RH, Ponsioen B, et al. Sequential cancer mutations in cultured human intestinal stem cells. *Nature*. 2015; 521: 43-47. [DOI](https://doi.org/10.1038/nature14415)
 
-23. Chen B, Scurrah CR, McKinley ET, et al. Differential pre-malignant programs and microenvironment chart distinct paths to malignancy in human colorectal polyps. *Cell*. 2021; 184: 6262-6280.e26. https://doi.org/10.1016/j.cell.2021.11.031
+23. Chen B, Scurrah CR, McKinley ET, et al. Differential pre-malignant programs and microenvironment chart distinct paths to malignancy in human colorectal polyps. *Cell*. 2021; 184: 6262-6280.e26. [DOI](https://doi.org/10.1016/j.cell.2021.11.031)
 
-24. Crockett SD, Nagtegaal ID. Terminology, molecular features, epidemiology, and Management of Serrated Colorectal Neoplasia. *Gastroenterology*. 2019; 157: 949-966.e4. https://doi.org/10.1053/j.gastro.2019.06.041
+24. Crockett SD, Nagtegaal ID. Terminology, molecular features, epidemiology, and Management of Serrated Colorectal Neoplasia. *Gastroenterology*. 2019; 157: 949-966.e4. [DOI](https://doi.org/10.1053/j.gastro.2019.06.041)
 
-25. De Sousa EMF, Wang X, Jansen M, et al. Poor-prognosis colon cancer is defined by a molecularly distinct subtype and develops from serrated precursor lesions. *Nat Med*. 2013; 19: 614-618. https://doi.org/10.1038/nm.3174
+25. De Sousa EMF, Wang X, Jansen M, et al. Poor-prognosis colon cancer is defined by a molecularly distinct subtype and develops from serrated precursor lesions. *Nat Med*. 2013; 19: 614-618. [DOI](https://doi.org/10.1038/nm.3174)
 
-26. Tong K, Pellon-Cardenas O, Sirihorachai VR, et al. Degree of tissue differentiation dictates susceptibility to BRAF-driven colorectal cancer. *Cell Rep*. 2017; 21: 3833-3845. https://doi.org/10.1016/j.celrep.2017.11.104
+26. Tong K, Pellon-Cardenas O, Sirihorachai VR, et al. Degree of tissue differentiation dictates susceptibility to BRAF-driven colorectal cancer. *Cell Rep*. 2017; 21: 3833-3845. [DOI](https://doi.org/10.1016/j.celrep.2017.11.104)
 
-27. Sakamoto N, Feng Y, Stolfi C, et al. BRAF(V600E) cooperates with CDX2 inactivation to promote serrated colorectal tumorigenesis. *elife*. 2017; 6:e20331. https://doi.org/10.7554/elife.20331
+27. Sakamoto N, Feng Y, Stolfi C, et al. BRAF(V600E) cooperates with CDX2 inactivation to promote serrated colorectal tumorigenesis. *elife*. 2017; 6:e20331. [DOI](https://doi.org/10.7554/elife.20331)
 
-28. Rad R, Cadinanos J, Rad L, et al. A genetic progression model of Braf(V600E)-induced intestinal tumorigenesis reveals targets for therapeutic intervention. *Cancer Cell*. 2013; 24: 15-29. https://doi.org/10.1016/j.ccr.2013.05.014
+28. Rad R, Cadinanos J, Rad L, et al. A genetic progression model of Braf(V600E)-induced intestinal tumorigenesis reveals targets for therapeutic intervention. *Cancer Cell*. 2013; 24: 15-29. [DOI](https://doi.org/10.1016/j.ccr.2013.05.014)
 
-29. Barker N, van Es JH, Kuipers J, et al. Identification of stem cells in small intestine and colon by marker gene Lgr5. *Nature*. 2007; 449: 1003-1007. https://doi.org/10.1038/nature06196
+29. Barker N, van Es JH, Kuipers J, et al. Identification of stem cells in small intestine and colon by marker gene Lgr5. *Nature*. 2007; 449: 1003-1007. [DOI](https://doi.org/10.1038/nature06196)
 
-30. Snippert HJ, van der Flier LG, Sato T, et al. Intestinal crypt homeostasis results from neutral competition between symmetrically dividing Lgr5 stem cells. *Cell*. 2010; 143: 134-144. https://doi.org/10.1016/j.cell.2010.09.016
+30. Snippert HJ, van der Flier LG, Sato T, et al. Intestinal crypt homeostasis results from neutral competition between symmetrically dividing Lgr5 stem cells. *Cell*. 2010; 143: 134-144. [DOI](https://doi.org/10.1016/j.cell.2010.09.016)
 
-31. Barker N, Ridgway RA, van Es JH, et al. Crypt stem cells as the cells-of-origin of intestinal cancer. *Nature*. 2009; 457: 608-611. https://doi.org/10.1038/nature07602
+31. Barker N, Ridgway RA, van Es JH, et al. Crypt stem cells as the cells-of-origin of intestinal cancer. *Nature*. 2009; 457: 608-611. [DOI](https://doi.org/10.1038/nature07602)
 
-32. Schwitalla S, Fingerle AA, Cammareri P, et al. Intestinal tumorigenesis initiated by dedifferentiation and acquisition of stem-cell-like properties. *Cell*. 2013; 152: 25-38. https://doi.org/10.1016/j.cell.2012.12.012
+32. Schwitalla S, Fingerle AA, Cammareri P, et al. Intestinal tumorigenesis initiated by dedifferentiation and acquisition of stem-cell-like properties. *Cell*. 2013; 152: 25-38. [DOI](https://doi.org/10.1016/j.cell.2012.12.012)
 
-33. Schepers AG, Snippert HJ, Stange DE, et al. Lineage tracing reveals Lgr5+ stem cell activity in mouse intestinal adenomas. *Science*. 2012; 337: 730-735. https://doi.org/10.1126/science.1224676
+33. Schepers AG, Snippert HJ, Stange DE, et al. Lineage tracing reveals Lgr5+ stem cell activity in mouse intestinal adenomas. *Science*. 2012; 337: 730-735. [DOI](https://doi.org/10.1126/science.1224676)
 
-34. Gong X, Azhdarinia A, Ghosh SC, et al. LGR5-targeted antibody-drug conjugate eradicates gastrointestinal tumors and prevents recurrence. *Mol Cancer Ther*. 2016; 15: 1580-1590. https://doi.org/10.1158/1535-7163.mct-16-0114
+34. Gong X, Azhdarinia A, Ghosh SC, et al. LGR5-targeted antibody-drug conjugate eradicates gastrointestinal tumors and prevents recurrence. *Mol Cancer Ther*. 2016; 15: 1580-1590. [DOI](https://doi.org/10.1158/1535-7163.mct-16-0114)
 
-35. Junttila MR, Mao W, Wang X, et al. Targeting LGR5+ cells with an antibody-drug conjugate for the treatment of colon cancer. *Sci Transl Med*. 2015; 7:314ra186. https://doi.org/10.1126/scitranslmed.aac7433
+35. Junttila MR, Mao W, Wang X, et al. Targeting LGR5+ cells with an antibody-drug conjugate for the treatment of colon cancer. *Sci Transl Med*. 2015; 7:314ra186. [DOI](https://doi.org/10.1126/scitranslmed.aac7433)
 
-36. Morral C, Stanisavljevic J, Hernando-Momblona X, et al. Zonation of ribosomal DNA transcription defines a stem cell hierarchy in colorectal cancer. *Cell Stem Cell*. 2020; 26: 845-861.e12. https://doi.org/10.1016/j.stem.2020.04.012
+36. Morral C, Stanisavljevic J, Hernando-Momblona X, et al. Zonation of ribosomal DNA transcription defines a stem cell hierarchy in colorectal cancer. *Cell Stem Cell*. 2020; 26: 845-861.e12. [DOI](https://doi.org/10.1016/j.stem.2020.04.012)
 
-37. Kawasaki K, Fujii M, Sugimoto S, et al. Chromosome engineering of human colon-derived organoids to develop a model of traditional serrated adenoma. *Gastroenterology*. 2020; 158: 638-651.e8. https://doi.org/10.1053/j.gastro.2019.10.009
+37. Kawasaki K, Fujii M, Sugimoto S, et al. Chromosome engineering of human colon-derived organoids to develop a model of traditional serrated adenoma. *Gastroenterology*. 2020; 158: 638-651.e8. [DOI](https://doi.org/10.1053/j.gastro.2019.10.009)
 
-38. Takeishi S, Matsumoto A, Onoyama I, Naka K, Hirao A, Nakayama KI. Ablation of Fbxw7 eliminates leukemia-initiating cells by preventing quiescence. *Cancer Cell*. 2013; 23: 347-361. https://doi.org/10.1016/j.ccr.2013.01.026
+38. Takeishi S, Matsumoto A, Onoyama I, Naka K, Hirao A, Nakayama KI. Ablation of Fbxw7 eliminates leukemia-initiating cells by preventing quiescence. *Cancer Cell*. 2013; 23: 347-361. [DOI](https://doi.org/10.1016/j.ccr.2013.01.026)
 
-39. Matsumoto A, Takeishi S, Kanie T, et al. p57 is required for quiescence and maintenance of adult hematopoietic stem cells. *Cell Stem Cell*. 2011; 9: 262-271. https://doi.org/10.1016/j.stem.2011.06.014
+39. Matsumoto A, Takeishi S, Kanie T, et al. p57 is required for quiescence and maintenance of adult hematopoietic stem cells. *Cell Stem Cell*. 2011; 9: 262-271. [DOI](https://doi.org/10.1016/j.stem.2011.06.014)
 
-40. Li L, Clevers H. Coexistence of quiescent and active adult stem cells in mammals. *Science*. 2010; 327: 542-545. https://doi.org/10.1126/science.1180794
+40. Li L, Clevers H. Coexistence of quiescent and active adult stem cells in mammals. *Science*. 2010; 327: 542-545. [DOI](https://doi.org/10.1126/science.1180794)
 
-41. Sangiorgi E, Capecchi MR. Bmi1 is expressed in vivo in intestinal stem cells. *Nat Genet*. 2008; 40: 915-920. https://doi.org/10.1038/ng.165
+41. Sangiorgi E, Capecchi MR. Bmi1 is expressed in vivo in intestinal stem cells. *Nat Genet*. 2008; 40: 915-920. [DOI](https://doi.org/10.1038/ng.165)
 
-42. Powell AE, Wang Y, Li Y, et al. The pan-ErbB negative regulator Lrig1 is an intestinal stem cell marker that functions as a tumor suppressor. *Cell*. 2012; 149: 146-158. https://doi.org/10.1016/j.cell.2012.02.042
+42. Powell AE, Wang Y, Li Y, et al. The pan-ErbB negative regulator Lrig1 is an intestinal stem cell marker that functions as a tumor suppressor. *Cell*. 2012; 149: 146-158. [DOI](https://doi.org/10.1016/j.cell.2012.02.042)
 
-43. Montgomery RK, Carlone DL, Richmond CA, et al. Mouse telomerase reverse transcriptase (mTert) expression marks slowly cycling intestinal stem cells. *Proc Natl Acad Sci USA*. 2011; 108: 179-184. https://doi.org/10.1073/pnas.1013004108
+43. Montgomery RK, Carlone DL, Richmond CA, et al. Mouse telomerase reverse transcriptase (mTert) expression marks slowly cycling intestinal stem cells. *Proc Natl Acad Sci USA*. 2011; 108: 179-184. [DOI](https://doi.org/10.1073/pnas.1013004108)
 
-44. Takeda N, Jain R, LeBoeuf MR, Wang Q, Lu MM, Epstein JA. Interconversion between intestinal stem cell populations in distinct niches. *Science*. 2011; 334: 1420-1424. https://doi.org/10.1126/science.1213214
+44. Takeda N, Jain R, LeBoeuf MR, Wang Q, Lu MM, Epstein JA. Interconversion between intestinal stem cell populations in distinct niches. *Science*. 2011; 334: 1420-1424. [DOI](https://doi.org/10.1126/science.1213214)
 
-45. Furutachi S, Miya H, Watanabe T, et al. Slowly dividing neural progenitors are an embryonic origin of adult neural stem cells. *Nat Neurosci*. 2015; 18: 657-665. https://doi.org/10.1038/nn.3989
+45. Furutachi S, Miya H, Watanabe T, et al. Slowly dividing neural progenitors are an embryonic origin of adult neural stem cells. *Nat Neurosci*. 2015; 18: 657-665. [DOI](https://doi.org/10.1038/nn.3989)
 
-46. Shiokawa D, Sakai H, Ohata H, et al. Slow-cycling cancer stem cells regulate progression and Chemoresistance in colon cancer. *Cancer Res*. 2020; 80: 4451-4464. https://doi.org/10.1158/0008-5472.can-20-0378
+46. Shiokawa D, Sakai H, Ohata H, et al. Slow-cycling cancer stem cells regulate progression and Chemoresistance in colon cancer. *Cancer Res*. 2020; 80: 4451-4464. [DOI](https://doi.org/10.1158/0008-5472.can-20-0378)
 
-47. Tetteh PW, Basak O, Farin HF, et al. Replacement of lost Lgr5-positive stem cells through plasticity of their enterocyte-lineage daughters. *Cell Stem Cell*. 2016; 18: 203-213. https://doi.org/10.1016/j.stem.2016.01.001
+47. Tetteh PW, Basak O, Farin HF, et al. Replacement of lost Lgr5-positive stem cells through plasticity of their enterocyte-lineage daughters. *Cell Stem Cell*. 2016; 18: 203-213. [DOI](https://doi.org/10.1016/j.stem.2016.01.001)
 
-48. Buczacki SJ, Zecchini HI, Nicholson AM, et al. Intestinal label-retaining cells are secretory precursors expressing Lgr5. *Nature*. 2013; 495: 65-69. https://doi.org/10.1038/nature11965
+48. Buczacki SJ, Zecchini HI, Nicholson AM, et al. Intestinal label-retaining cells are secretory precursors expressing Lgr5. *Nature*. 2013; 495: 65-69. [DOI](https://doi.org/10.1038/nature11965)
 
-49. Nusse YM, Savage AK, Marangoni P, et al. Parasitic helminths induce fetal-like reversion in the intestinal stem cell niche. *Nature*. 2018; 559: 109-113. https://doi.org/10.1038/s41586-018-0257-1
+49. Nusse YM, Savage AK, Marangoni P, et al. Parasitic helminths induce fetal-like reversion in the intestinal stem cell niche. *Nature*. 2018; 559: 109-113. [DOI](https://doi.org/10.1038/s41586-018-0257-1)
 
-50. de Sousa EMF, de Sauvage FJ. Cellular plasticity in intestinal homeostasis and disease. *Cell Stem Cell*. 2019; 24: 54-64. https://doi.org/10.1016/j.stem.2018.11.019
+50. de Sousa EMF, de Sauvage FJ. Cellular plasticity in intestinal homeostasis and disease. *Cell Stem Cell*. 2019; 24: 54-64. [DOI](https://doi.org/10.1016/j.stem.2018.11.019)
 
-51. Westphalen CB, Asfaha S, Hayakawa Y, et al. Long-lived intestinal tuft cells serve as colon cancer-initiating cells. *J Clin Invest*. 2014; 124: 1283-1295. https://doi.org/10.1172/jci73434
+51. Westphalen CB, Asfaha S, Hayakawa Y, et al. Long-lived intestinal tuft cells serve as colon cancer-initiating cells. *J Clin Invest*. 2014; 124: 1283-1295. [DOI](https://doi.org/10.1172/jci73434)
 
-52. Shimomura K, Hattori N, Iida N, et al. Sleeping beauty transposon mutagenesis identified genes and pathways involved in inflammation-associated colon tumor development. *Nat Commun*. 2023; 14: 6514. https://doi.org/10.1038/s41467-023-42228-z
+52. Shimomura K, Hattori N, Iida N, et al. Sleeping beauty transposon mutagenesis identified genes and pathways involved in inflammation-associated colon tumor development. *Nat Commun*. 2023; 14: 6514. [DOI](https://doi.org/10.1038/s41467-023-42228-z)
 
-53. Rothwell PM, Fowkes FG, Belch JF, Ogawa H, Warlow CP, Meade TW. Effect of daily aspirin on long-term risk of death due to cancer: analysis of individual patient data from randomised trials. *Lancet*. 2011; 377: 31-41. https://doi.org/10.1016/s0140-6736(10)62110-1
+53. Rothwell PM, Fowkes FG, Belch JF, Ogawa H, Warlow CP, Meade TW. Effect of daily aspirin on long-term risk of death due to cancer: analysis of individual patient data from randomised trials. *Lancet*. 2011; 377: 31-41. [DOI](https://doi.org/10.1016/s0140-6736(10)62110-1)
 
-54. de Sousa EMF, Kurtova AV, Harnoss JM, et al. A distinct role for Lgr5(+) stem cells in primary and metastatic colon cancer. *Nature*. 2017; 543: 676-680. https://doi.org/10.1038/nature21713
+54. de Sousa EMF, Kurtova AV, Harnoss JM, et al. A distinct role for Lgr5(+) stem cells in primary and metastatic colon cancer. *Nature*. 2017; 543: 676-680. [DOI](https://doi.org/10.1038/nature21713)
 
-55. Fumagalli A, Oost KC, Kester L, et al. Plasticity of Lgr5-negative cancer cells drives metastasis in colorectal cancer. *Cell Stem Cell*. 2020; 26: 569-578.e7. https://doi.org/10.1016/j.stem.2020.02.008
+55. Fumagalli A, Oost KC, Kester L, et al. Plasticity of Lgr5-negative cancer cells drives metastasis in colorectal cancer. *Cell Stem Cell*. 2020; 26: 569-578.e7. [DOI](https://doi.org/10.1016/j.stem.2020.02.008)
 
-56. Heinz MC, Peters NA, Oost KC, et al. Liver colonization by colorectal cancer metastases requires YAP-controlled plasticity at the micrometastatic stage. *Cancer Res*. 2022; 82: 1953-1968. https://doi.org/10.1158/0008-5472.can-21-0933
+56. Heinz MC, Peters NA, Oost KC, et al. Liver colonization by colorectal cancer metastases requires YAP-controlled plasticity at the micrometastatic stage. *Cancer Res*. 2022; 82: 1953-1968. [DOI](https://doi.org/10.1158/0008-5472.can-21-0933)
 
-57. Ayyaz A, Kumar S, Sangiorgi B, et al. Single-cell transcriptomes of the regenerating intestine reveal a revival stem cell. *Nature*. 2019; 569: 121-125. https://doi.org/10.1038/s41586-019-1154-y
+57. Ayyaz A, Kumar S, Sangiorgi B, et al. Single-cell transcriptomes of the regenerating intestine reveal a revival stem cell. *Nature*. 2019; 569: 121-125. [DOI](https://doi.org/10.1038/s41586-019-1154-y)
 
-58. Vasquez EG, Nasreddin N, Valbuena GN, et al. Dynamic and adaptive cancer stem cell population admixture in colorectal neoplasia. *Cell Stem Cell*. 2022; 29: 1213-1228.e8. https://doi.org/10.1016/j.stem.2022.07.008
+58. Vasquez EG, Nasreddin N, Valbuena GN, et al. Dynamic and adaptive cancer stem cell population admixture in colorectal neoplasia. *Cell Stem Cell*. 2022; 29: 1213-1228.e8. [DOI](https://doi.org/10.1016/j.stem.2022.07.008)
 
-59. Yui S, Azzolin L, Maimets M, et al. YAP/TAZ-dependent reprogramming of colonic epithelium links ECM remodeling to tissue regeneration. *Cell Stem Cell*. 2018; 22: 35-49.e7. https://doi.org/10.1016/j.stem.2017.11.001
+59. Yui S, Azzolin L, Maimets M, et al. YAP/TAZ-dependent reprogramming of colonic epithelium links ECM remodeling to tissue regeneration. *Cell Stem Cell*. 2018; 22: 35-49.e7. [DOI](https://doi.org/10.1016/j.stem.2017.11.001)
 
-60. Chen L, Qiu X, Dupre A, et al. TGFB1 induces fetal reprogramming and enhances intestinal regeneration. *Cell Stem Cell*. 2023; 30: 1520-1537. https://doi.org/10.1016/j.stem.2023.09.015
+60. Chen L, Qiu X, Dupre A, et al. TGFB1 induces fetal reprogramming and enhances intestinal regeneration. *Cell Stem Cell*. 2023; 30: 1520-1537. [DOI](https://doi.org/10.1016/j.stem.2023.09.015)
 
-61. Kim JH, Kim KJ, Rhee YY, et al. Gastric-type expression signature in serrated pathway-associated colorectal tumors. *Hum Pathol*. 2015; 46: 643-656. https://doi.org/10.1016/j.humpath.2015.01.003
+61. Kim JH, Kim KJ, Rhee YY, et al. Gastric-type expression signature in serrated pathway-associated colorectal tumors. *Hum Pathol*. 2015; 46: 643-656. [DOI](https://doi.org/10.1016/j.humpath.2015.01.003)

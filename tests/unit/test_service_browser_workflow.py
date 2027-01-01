@@ -25,6 +25,23 @@ from tests.support._service_support import _typed_payload
 from tests.support.trace import trace_facts
 
 
+def _article_with_figure(provider, resolved, title, url, *, attachment=""):
+    from paper_fetch.providers._registry import provider_bundle
+    from tests.support.browser_assets import asset_fragment_page
+    from tests.support.silverchair import build_html_payload
+
+    client = provider_bundle(provider).client_factory(HttpTransport(), {})
+    html = asset_fragment_page(
+        provider,
+        f"<article><h1>{title}</h1><h2>Results</h2>"
+        f'<figure id="f1"><img src="{url}"><figcaption><span class="label">Figure 1</span> '
+        f"Caption body for the browser HTML figure.</figcaption></figure>{attachment}</article>",
+    )
+    return build_html_payload(
+        client, html, resolved.landing_url, {"doi": resolved.doi, "title": title}
+    )
+
+
 class ServiceBrowserWorkflowTests(unittest.TestCase):
     def test_wiley_provider_failure_returns_metadata_only_without_generic_html_fallback(
         self,
@@ -155,6 +172,12 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmpdir:
                 asset_path = Path(tmpdir) / "science-figure.png"
                 asset_path.write_bytes(b"science-figure")
+                payload = _article_with_figure(
+                    "science",
+                    resolved,
+                    "Science Example",
+                    "https://www.science.org/images/large/figure1.png",
+                )
                 envelope = paper_fetch.fetch_paper(
                     "10.1126/science.aeg3511",
                     modes={"article", "markdown"},
@@ -167,31 +190,16 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                                     "not_supported",
                                     "Science metadata probe is route-only.",
                                 ),
-                                raw_payload=_typed_payload(
-                                    provider="science",
-                                    source_url=resolved.landing_url,
-                                    content_type="text/html",
-                                    body=b"<html />",
-                                    route_kind="html",
-                                    markdown_text="# Science Example\n\n## Results\n\n"
-                                    + ("Body text " * 80),
-                                    events=[
-                                        trace_event("fulltext", "science_html", "ok")
-                                    ],
-                                ),
+                                raw_payload=payload,
                                 article_factory=science_provider.ScienceClient(
                                     HttpTransport(), {}
                                 ).to_article_model,
                                 related_assets={
                                     "assets": [
-                                        {
-                                            "kind": "figure",
-                                            "heading": "Figure 1",
-                                            "caption": "Science figure",
-                                            "path": str(asset_path),
-                                            "source_url": "https://www.science.org/images/large/figure1.png",
-                                            "section": "body",
-                                        }
+                                        dict(
+                                            payload.content.extracted_assets[0],
+                                            path=str(asset_path),
+                                        )
                                     ],
                                     "asset_failures": [],
                                 },
@@ -247,6 +255,12 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmpdir:
                 asset_path = Path(tmpdir) / "wiley-figure.png"
                 asset_path.write_bytes(b"wiley-figure")
+                payload = _article_with_figure(
+                    "wiley",
+                    resolved,
+                    "Wiley HTML Article",
+                    "https://example.test/wiley/figure1.png",
+                )
                 article = fetch_paper_model(
                     "10.1111/test",
                     asset_profile="body",
@@ -256,29 +270,16 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                             metadata=ProviderFailure(
                                 "not_supported", "No official metadata."
                             ),
-                            raw_payload=_typed_payload(
-                                provider="wiley",
-                                source_url=resolved.landing_url,
-                                content_type="text/html",
-                                body=b"<html></html>",
-                                route_kind="html",
-                                markdown_text="# Wiley HTML Article\n\n## Results\n\n"
-                                + ("Body text " * 80),
-                                events=[trace_event("fulltext", "wiley_html", "ok")],
-                            ),
+                            raw_payload=payload,
                             article_factory=WileyClient(
                                 HttpTransport(), {}
                             ).to_article_model,
                             related_assets={
                                 "assets": [
-                                    {
-                                        "kind": "figure",
-                                        "heading": "Figure 1",
-                                        "caption": "Wiley figure",
-                                        "path": str(asset_path),
-                                        "source_url": "https://example.test/wiley/figure1.png",
-                                        "section": "body",
-                                    }
+                                    dict(
+                                        payload.content.extracted_assets[0],
+                                        path=str(asset_path),
+                                    )
                                 ],
                                 "asset_failures": [],
                             },
@@ -328,6 +329,13 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 figure_path.write_bytes(b"pnas-figure")
                 supplementary_path = Path(tmpdir) / "pnas-supp.pdf"
                 supplementary_path.write_bytes(b"%PDF-pnas-supp")
+                payload = _article_with_figure(
+                    "pnas",
+                    resolved,
+                    "PNAS HTML Article",
+                    "https://www.pnas.org/images/figure1.png",
+                    attachment='<section class="core-supplementary-materials"><div class="core-link"><a href="https://www.pnas.org/supp/s1.pdf" download>Supplementary Data</a></div></section>',
+                )
                 article = fetch_paper_model(
                     "10.1073/pnas.test",
                     asset_profile="all",
@@ -337,37 +345,20 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                             metadata=ProviderFailure(
                                 "not_supported", "PNAS metadata probe is route-only."
                             ),
-                            raw_payload=_typed_payload(
-                                provider="pnas",
-                                source_url=resolved.landing_url,
-                                content_type="text/html",
-                                body=b"<html></html>",
-                                route_kind="html",
-                                markdown_text="# PNAS HTML Article\n\n## Results\n\n"
-                                + ("Body text " * 80),
-                                events=[trace_event("fulltext", "pnas_html", "ok")],
-                            ),
+                            raw_payload=payload,
                             article_factory=pnas_provider.PnasClient(
                                 HttpTransport(), {}
                             ).to_article_model,
                             related_assets={
                                 "assets": [
-                                    {
-                                        "kind": "figure",
-                                        "heading": "Figure 1",
-                                        "caption": "PNAS figure",
-                                        "path": str(figure_path),
-                                        "source_url": "https://www.pnas.org/images/figure1.png",
-                                        "section": "body",
-                                    },
-                                    {
-                                        "kind": "supplementary",
-                                        "heading": "Supplementary Data",
-                                        "caption": "PNAS supplementary",
-                                        "path": str(supplementary_path),
-                                        "source_url": "https://www.pnas.org/supp/s1.pdf",
-                                        "section": "supplementary",
-                                    },
+                                    dict(
+                                        payload.content.extracted_assets[0],
+                                        path=str(figure_path),
+                                    ),
+                                    dict(
+                                        payload.content.extracted_assets[1],
+                                        path=str(supplementary_path),
+                                    ),
                                 ],
                                 "asset_failures": [],
                             },
@@ -462,6 +453,12 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         asset_path.write_bytes(
                             f"{case['provider_name']}-figure".encode()
                         )
+                        payload = _article_with_figure(
+                            case["provider_name"],
+                            resolved,
+                            case["title"],
+                            case["remote_url"],
+                        )
                         envelope = paper_fetch.fetch_paper(
                             case["doi"],
                             modes={"article", "markdown"},
@@ -474,40 +471,14 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                                             "not_supported",
                                             "Browser-workflow provider metadata is route-only.",
                                         ),
-                                        raw_payload=_typed_payload(
-                                            provider=case["provider_name"],
-                                            source_url=case["landing_url"],
-                                            content_type="text/html",
-                                            body=b"<html></html>",
-                                            route_kind="html",
-                                            markdown_text="\n\n".join(
-                                                [
-                                                    f"# {case['title']}",
-                                                    "## Results",
-                                                    ("Body text " * 80).strip(),
-                                                    f"![Figure 1]({case['remote_url']})",
-                                                    "**Figure 1.** Caption body for the browser HTML figure.",
-                                                ]
-                                            ),
-                                            events=[
-                                                trace_event(
-                                                    "fulltext",
-                                                    f"{case['provider_name']}_html",
-                                                    "ok",
-                                                )
-                                            ],
-                                        ),
+                                        raw_payload=payload,
                                         article_factory=case["article_factory"],
                                         related_assets={
                                             "assets": [
-                                                {
-                                                    "kind": "figure",
-                                                    "heading": "Figure 1",
-                                                    "caption": "Caption body for the browser HTML figure.",
-                                                    "path": str(asset_path),
-                                                    "source_url": case["remote_url"],
-                                                    "section": "body",
-                                                }
+                                                dict(
+                                                    payload.content.extracted_assets[0],
+                                                    path=str(asset_path),
+                                                )
                                             ],
                                             "asset_failures": [],
                                         },

@@ -17,11 +17,9 @@ def test_reader_keeps_iop_nested_math_and_arxiv_currency_inline(tmp_path):
         pytest.skip("requires the explicitly selected installed LitRoot reader")
     from bs4 import BeautifulSoup
 
-    from paper_fetch.extraction.markdown_render.formulas import (
-        render_html_formula_container,
-        render_inline_latex_markdown,
-    )
-    from paper_fetch.providers._arxiv_authors import _arxiv_math_markdown
+    from paper_fetch.extraction.rich_text import read_inline
+    from paper_fetch.markdown.math import render_inline_latex_markdown
+    from paper_fetch.models.segments import inline_text
 
     nested = (
         r"m\overset{\lower0.2em\hbox{$\smash{\scriptscriptstyle\rightharpoonup}$}} {g}"
@@ -38,8 +36,8 @@ def test_reader_keeps_iop_nested_math_and_arxiv_currency_inline(tmp_path):
     )
     expressions = [nested, r"\$75", r"\text{for $x>1$}", r"\$"]
     rendered = [
-        render_html_formula_container(iop.span),
-        _arxiv_math_markdown(arxiv.math),
+        inline_text(read_inline(iop.span)),
+        inline_text(read_inline(arxiv.math)),
         render_inline_latex_markdown(expressions[2]),
         render_inline_latex_markdown(expressions[3]),
     ]
@@ -66,16 +64,11 @@ def test_reader_keeps_iop_nested_math_and_arxiv_currency_inline(tmp_path):
     assert "katex" not in data
     assert "mhchem" in data["extensions"]
     row = data["files"][0]
-    assert (row["formulas"], row["inline"], row["display"]) == (3, 3, 0)
+    assert (row["formulas"], row["inline"], row["display"]) == (4, 4, 0)
     assert row["errors"] == []
     assert row["warnings"] == []
-    assert row["delimiterCandidates"] == [
-        {"line": 3, "column": 1, "text": "Before $75 after."}
-    ]
-    assert rendered[1] == expressions[1]  # Currency remains ordinary escaped prose.
-    assert [rendered[0], rendered[2]] == [
-        "$$" + tex + "$$" for tex in [expressions[0], expressions[2]]
-    ]
+    assert row["delimiterCandidates"] == []
+    assert rendered[:3] == ["$$" + tex + "$$" for tex in expressions[:3]]
     assert rendered[3] == r"$$ \$ $$"
 
 
@@ -83,20 +76,17 @@ def test_reader_parses_tex_norms_in_gfm_table_cells(tmp_path):
     reader = os.environ.get("PAPER_FETCH_REVIEW_READER_ROOT")
     if not reader or not shutil.which("node"):
         pytest.skip("requires the explicitly selected installed LitRoot reader")
-    from paper_fetch.extraction.markdown_render.table_format import (
-        render_aligned_markdown_table,
-    )
+    from paper_fetch.extraction.markdown_render.table_format import pipe_fragment
+    from paper_fetch.models.render_map import Fragment
 
     path = tmp_path / "table.md"
     path.write_text(
-        "\n".join(
-            render_aligned_markdown_table(
-                [
-                    ["Objective", "Value"],
-                    [r"$\|x-y\|^2$", "1"],
-                ]
-            )
-        )
+        pipe_fragment(
+            [
+                [Fragment("Objective"), Fragment("Value")],
+                [Fragment(r"$\|x-y\|^2$"), Fragment("1")],
+            ]
+        ).text
     )
     report = tmp_path / "report.json"
     result = subprocess.run(

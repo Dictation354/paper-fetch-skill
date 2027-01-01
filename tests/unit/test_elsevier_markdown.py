@@ -5,25 +5,24 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 from paper_fetch.extraction import xml_nodes
 from paper_fetch.extraction.mathml import render_presentation_mathml
-from paper_fetch.models.builders import article_from_structure
-from paper_fetch.models.schema import Section
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
 from paper_fetch.providers import _elsevier_assets, _elsevier_xml
-from paper_fetch.providers import (
-    _elsevier_objects as elsevier_objects,
-)
 from paper_fetch.providers import (
     _elsevier_xml_rules as elsevier_rules,
 )
 from paper_fetch.providers._article_markdown_common import render_inline_text
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_scenario_asset
-from tests.support.elsevier_routes import build_elsevier_markdown
-from tests.support.elsevier_structure import assert_markdown_table_row
+from tests.support.elsevier_routes import (
+    build_elsevier_article,
+    build_elsevier_markdown,
+)
 
 
 def _load_elsevier_scenario_xml(name: str) -> bytes:
@@ -72,8 +71,8 @@ class ElsevierMarkdownTests(unittest.TestCase):
                 )
                 resource.text = f"https://example.test/{style}.jpg"
 
-                references = elsevier_objects.extract_elsevier_object_references(
-                    root, elsevier_objects.elsevier_formula_locators(root)
+                references = _elsevier_assets.extract_elsevier_asset_references(
+                    b"", xml_root=root
                 )
 
                 self.assertEqual(len(references), 1)
@@ -123,8 +122,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         structure = elsevier_document.build_article_structure(
             metadata={"doi": "10.1016/test"},
             xml_body=b"<article>",
-            xml_path=Path("invalid.xml"),
-            assets=[],
         )
         self.assertIsNone(structure)
 
@@ -180,7 +177,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
 """
         )
 
-        references = elsevier_document.extract_elsevier_references(root)
+        root.tag = "article"
+        ET.SubElement(root, "body").append(ET.fromstring("<para>A test body.</para>"))
+        references = build_elsevier_article(ET.tostring(root)).references
 
         self.assertEqual(len(references), 3)
         self.assertTrue(
@@ -194,10 +193,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
         self.assertEqual(
             references[2].raw,
-            '3. <a id="elsevier-bib3"></a>[Reference text unavailable]',
+            '3. <a id="elsevier-bib3"></a>\\[Reference text unavailable\\]',
         )
 
-    def test_article_from_structure_preserves_inline_elsevier_figures(self) -> None:
+    def test_article_preserves_inline_elsevier_figures(self) -> None:
         xml_body = b"""<?xml version="1.0"?>
 <full-text-retrieval-response xmlns="http://www.elsevier.com/xml/svapi/article/dtd" xmlns:ce="http://www.elsevier.com/xml/common/dtd">
   <body>
@@ -219,13 +218,8 @@ class ElsevierMarkdownTests(unittest.TestCase):
   </body>
 </full-text-retrieval-response>
 """
-        structure = elsevier_document.build_article_structure(
-            metadata={
-                "doi": "10.1016/figure-preserve",
-                "title": "Elsevier Figure Preserve",
-            },
-            xml_body=xml_body,
-            xml_path=Path("10.1016_figure-preserve.xml"),
+        article = build_elsevier_article(
+            xml_body,
             assets=[
                 {
                     "asset_type": "image",
@@ -234,27 +228,8 @@ class ElsevierMarkdownTests(unittest.TestCase):
                 }
             ],
         )
-
-        assert structure is not None
-        self.assertEqual(len(structure.figure_entries), 1)
-        self.assertEqual(len(structure.used_figure_keys), 1)
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={
-                "doi": "10.1016/figure-preserve",
-                "title": "Elsevier Figure Preserve",
-            },
-            doi="10.1016/figure-preserve",
-            abstract_lines=structure.abstract_lines,
-            body_sections=structure.body_sections,
-            abstract_sections=structure.abstract_sections,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
-            inline_figure_keys=sorted(structure.used_figure_keys),
-            inline_table_keys=sorted(structure.used_table_keys),
-        )
+        self.assertEqual(len(article.assets), 1)
+        self.assertEqual(article.assets[0].render_state, "inline")
         rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 
         self.assertEqual(
@@ -263,7 +238,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertIn("Observed response figure.", rendered)
         self.assertNotIn("## Additional Figures", rendered)
 
-    def test_article_from_structure_preserves_remote_elsevier_figure_links_without_local_assets(
+    def test_article_preserves_remote_elsevier_figure_links_without_local_assets(
         self,
     ) -> None:
         xml_body = b"""<?xml version="1.0"?>
@@ -290,42 +265,12 @@ class ElsevierMarkdownTests(unittest.TestCase):
         remote_url = (
             "https://api.elsevier.com/content/object/eid/gr1?httpAccept=%2A%2F%2A"
         )
-        structure = elsevier_document.build_article_structure(
-            metadata={
-                "doi": "10.1016/figure-preserve",
-                "title": "Elsevier Figure Preserve",
-            },
-            xml_body=xml_body,
-            xml_path=Path("10.1016_figure-preserve.xml"),
-            assets=[
-                {
-                    "asset_type": "image",
-                    "source_ref": "gr1",
-                    "source_url": remote_url,
-                }
-            ],
-        )
-
-        assert structure is not None
-        self.assertEqual(structure.figure_entries[0]["link"], remote_url)
-        self.assertNotIn("path", structure.figure_entries[0])
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={
-                "doi": "10.1016/figure-preserve",
-                "title": "Elsevier Figure Preserve",
-            },
-            doi="10.1016/figure-preserve",
-            abstract_lines=structure.abstract_lines,
-            body_sections=structure.body_sections,
-            abstract_sections=structure.abstract_sections,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
-            inline_figure_keys=sorted(structure.used_figure_keys),
-            inline_table_keys=sorted(structure.used_table_keys),
-        )
+        root = ET.fromstring(xml_body)
+        ET.SubElement(
+            root, "object", ref="gr1", type="IMAGE-HIGH-RES"
+        ).text = remote_url
+        article = build_elsevier_article(ET.tostring(root))
+        self.assertIsNone(article.assets[0].path)
         rendered = article.to_ai_markdown(asset_profile="none", max_tokens="full_text")
 
         self.assertEqual(rendered.count(f"![Figure 1]({remote_url})"), 1)
@@ -383,8 +328,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
                 "landing_page_url": "https://example.test/article",
             },
             xml_body=xml_body,
-            xml_path=Path("10.1016_formula-missing.xml"),
-            assets=[],
         )
 
         assert structure is not None
@@ -422,19 +365,17 @@ class ElsevierMarkdownTests(unittest.TestCase):
         structure = elsevier_document.build_article_structure(
             metadata={"doi": "10.1016/formula-images", "title": "Formula images"},
             xml_body=xml_body,
-            xml_path=Path("10.1016_formula-images.xml"),
-            assets=references,
         )
 
         assert structure is not None
-        markdown = "\n".join(section.text for section in structure.body_sections)
+        markdown = build_elsevier_markdown(xml_body)
         self.assertIn("![Formula](https://example.test/fx1-large.jpg)", markdown)
         self.assertIn("![Formula](https://example.test/fx2-large.jpg)", markdown)
         self.assertNotIn("fx1-small.jpg", markdown)
         self.assertNotIn("[Formula unavailable", markdown)
         self.assertEqual(structure.semantic_losses.formula_fallback_count, 2)
         self.assertEqual(structure.semantic_losses.formula_missing_count, 0)
-        self.assertEqual(structure.figure_entries, [])
+        self.assertEqual([a["kind"] for a in structure.assets], ["formula", "formula"])
         self.assertEqual(
             {reference["asset_type"] for reference in references},
             {"image"},
@@ -458,8 +399,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         structure = elsevier_document.build_article_structure(
             metadata={"doi": "10.1016/formula-missing-object", "title": "Missing"},
             xml_body=xml_body,
-            xml_path=Path("10.1016_formula-missing-object.xml"),
-            assets=[],
         )
 
         assert structure is not None
@@ -563,21 +502,32 @@ class ElsevierMarkdownTests(unittest.TestCase):
         structure = elsevier_document.build_article_structure(
             metadata={"doi": "10.1016/grouped-table", "title": "Grouped table"},
             xml_body=xml_body,
-            xml_path=Path("10.1016_grouped-table.xml"),
-            assets=[],
         )
 
         assert structure is not None
-        markdown = "\n".join(section.text for section in structure.body_sections)
+        markdown = build_elsevier_markdown(xml_body)
         self.assertEqual(markdown.count("Table 1"), 1)
         self.assertEqual(markdown.count("Grouped risks."), 1)
-        self.assertLess(markdown.index("(a) WBGT"), markdown.index("| Day"))
-        self.assertLess(markdown.index("- Day: 2; T: 30"), markdown.index("(c) AT"))
-        self.assertLess(markdown.index("(c) AT"), markdown.rindex("| Day"))
-        self.assertEqual(structure.semantic_losses.table_fallback_count, 1)
+        self.assertLess(markdown.index("(a) WBGT"), markdown.index("<th>Day"))
+        self.assertLess(
+            markdown.index('data-grid-status="unresolved"'), markdown.index("(c) AT")
+        )
+        self.assertEqual(markdown.count('data-grid-status="unresolved"'), 1)
+        tables = BeautifulSoup(markdown, "html.parser").find_all("table")
+        self.assertEqual(len(tables), 3)
+        self.assertEqual(
+            [t.get("data-grid-status") for t in tables], [None, "unresolved", None]
+        )
+        self.assertEqual([t.th.get("colspan") for t in tables], ["2", None, "3"])
+        unresolved = tables[1]
+        self.assertEqual(
+            [c.get_text(strip=True) for c in unresolved.find_all("td")], ["2", "30"]
+        )
+        self.assertLess(markdown.index("(c) AT"), markdown.rindex("<th>Day"))
+        self.assertEqual(structure.semantic_losses.table_fallback_count, 0)
         self.assertEqual(structure.semantic_losses.table_layout_degraded_count, 1)
 
-    def test_elsevier_overlapping_cals_columns_use_readable_list_fallback(
+    def test_elsevier_overlapping_cals_columns_retain_original_unresolved_rows(
         self,
     ) -> None:
         xml_body = b"""
@@ -604,19 +554,26 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         markdown = build_elsevier_markdown(xml_body)
 
-        self.assertIn("- A: 1; B: 2", markdown)
+        table = BeautifulSoup(markdown, "html.parser").table
+        self.assertEqual(table["data-grid-status"], "unresolved")
+        self.assertEqual(
+            [
+                [c.get_text(strip=True) for c in tr.find_all(["th", "td"])]
+                for tr in table.find_all("tr")
+            ],
+            [["A", "B"], ["1", "2"]],
+        )
+        self.assertNotIn("- A: 1; B: 2", markdown)
         structure = elsevier_document.build_article_structure(
             metadata={"doi": "10.1016/test", "title": "Table fallback"},
             xml_body=xml_body,
-            xml_path=Path("10.1016_test.xml"),
-            assets=[],
         )
         assert structure is not None
         self.assertIn(
-            "cell text was retained as a readable list",
+            "Table 1",
             "\n".join(structure.conversion_notes),
         )
-        self.assertEqual(structure.semantic_losses.table_fallback_count, 1)
+        self.assertEqual(structure.semantic_losses.table_fallback_count, 0)
         self.assertEqual(structure.semantic_losses.table_layout_degraded_count, 1)
         self.assertEqual(structure.semantic_losses.table_semantic_loss_count, 0)
 
@@ -650,7 +607,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         text = render_inline_text(fragment)
 
-        self.assertEqual(text, "*r* =1.00; *T<sub>leaf <</sub> T<sub>air</sub>*.")
+        self.assertEqual(text, "*r* =1.00; *T<sub>leaf &lt;</sub> T<sub>air</sub>*.")
         self.assertNotIn("*r*\n=", text)
         self.assertNotIn("<\n", text)
 
@@ -677,10 +634,10 @@ refers to the tie.</ce:para>
         markdown = build_elsevier_markdown(xml_body)
 
         self.assertIn(
-            "where <em>x</em> *i* and <em>x</em> *j* represent the grid unit values",
+            "where *x* *i* and *x* *j* represent the grid unit values",
             markdown,
         )
-        self.assertIn("<em>t</em> *m* refers to the tie.", markdown)
+        self.assertIn("*t* *m* refers to the tie.", markdown)
         self.assertNotIn("where *x*\n*i*", markdown)
         self.assertNotIn("and *x*\n*j*", markdown)
 
@@ -855,34 +812,22 @@ refers to the tie.</ce:para>
         structure = elsevier_document.build_article_structure(
             metadata={"abstract": "Metadata fallback must not replace XML abstracts."},
             xml_body=xml_body,
-            xml_path=Path("article.xml"),
-            assets=[],
         )
 
         self.assertIsNotNone(structure)
         assert structure is not None
         self.assertEqual(
-            structure.abstract_lines,
+            [(s.heading, s.level, s.text) for s in structure.abstract_sections],
             [
-                "### Abstract",
-                "",
-                "Introduccion breve.",
-                "",
-                "#### Objetivo",
-                "",
-                "Evaluar *habilidades*.",
-                "",
-                "### Abstract",
-                "",
-                "#### Introduction",
-                "",
-                "Short introduction.",
-                "",
-                "#### Objective",
-                "",
-                "Assess *skills*.",
-                "",
+                ("Abstract", 2, "Introduccion breve."),
+                ("Objetivo", 3, "Evaluar *habilidades*."),
+                ("Abstract", 2, ""),
+                ("Introduction", 3, "Short introduction."),
+                ("Objective", 3, "Assess *skills*."),
             ],
+        )
+        self.assertEqual(
+            [s.language for s in structure.abstract_sections[-3:]], ["en"] * 3
         )
         self.assertEqual(
             [section.text for section in structure.body_sections], ["Body text."]
@@ -927,14 +872,13 @@ refers to the tie.</ce:para>
                 "landing_page_url": "https://example.test/article",
             },
             xml_body=xml_body,
-            xml_path=Path("10.1016_test-authors.xml"),
-            assets=[],
         )
 
         self.assertIsNotNone(structure)
         assert structure is not None
         self.assertEqual(
-            structure.authors, ["Jane Doe", "Smith, J.", "Open Climate Consortium"]
+            structure.metadata["authors"],
+            ["Jane Doe", "Smith, J.", "Open Climate Consortium"],
         )
 
     def test_elsevier_inline_math_symbols_stay_inline(self) -> None:
@@ -952,14 +896,19 @@ refers to the tie.</ce:para>
 
         markdown = build_elsevier_markdown(xml_body)
 
-        assert_markdown_table_row(
-            self, markdown, ["Station group", "Station group", "Value"]
+        table = BeautifulSoup(markdown, "html.parser").table
+        self.assertEqual(table.find("th", string="Station group")["colspan"], "2")
+        self.assertEqual(table.find("td", string="Hydrometric")["rowspan"], "2")
+        self.assertEqual(
+            [
+                [c.get_text(strip=True) for c in tr.find_all("td")]
+                for tr in table.tbody.find_all("tr")
+            ],
+            [["Hydrometric", "Station A", "10"], ["Station B", "20"]],
         )
-        assert_markdown_table_row(self, markdown, ["Hydrometric", "Station A", "10"])
-        assert_markdown_table_row(self, markdown, ["Hydrometric", "Station B", "20"])
         self.assertNotIn("Merged table spans were semantically expanded", markdown)
 
-    def test_supplementary_display_is_omitted_from_body_and_listed_with_caption(
+    def test_supplementary_display_keeps_source_section_and_caption(
         self,
     ) -> None:
         xml_body = _load_elsevier_scenario_xml("elsevier_supplementary_display")
@@ -981,9 +930,11 @@ refers to the tie.</ce:para>
         self.assertIn("Core body text.", markdown)
         self.assertNotIn("### Supplementary data", markdown)
         self.assertNotIn("$$", markdown)
-        self.assertIn("## Supplementary Materials", markdown)
+        self.assertEqual(markdown.count("## Supplementary data"), 1)
+        self.assertEqual(markdown.count(f"[Supplementary material 1]({asset_path})"), 1)
         self.assertIn(
-            f"[Supplementary material 1]({asset_path}): Extra dataset.", markdown
+            f"## Supplementary data\n\n[Supplementary material 1]({asset_path})\n\nExtra dataset.",
+            markdown,
         )
 
     def test_supplementary_asset_without_display_is_listed_as_supplementary_material(
@@ -991,19 +942,24 @@ refers to the tie.</ce:para>
     ) -> None:
         xml_body = _load_elsevier_scenario_xml("elsevier_supplementary_asset_only")
 
+        # The archived scenario has no source anchor.  A download alone cannot
+        # create one.  Add the publisher object as a separate minimal variant.
         with tempfile.TemporaryDirectory() as tmpdir:
             asset_path = Path(tmpdir) / "dataset.xlsx"
-            markdown = build_elsevier_markdown(
-                xml_body,
-                assets=[
-                    {
-                        "asset_type": "supplementary",
-                        "source_ref": "mmc2",
-                        "path": str(asset_path),
-                    }
-                ],
-            )
-
+            downloads = [
+                {
+                    "asset_type": "supplementary",
+                    "source_ref": "mmc2",
+                    "path": str(asset_path),
+                }
+            ]
+            unbound = build_elsevier_markdown(xml_body, assets=downloads)
+            self.assertNotIn("dataset.xlsx", unbound)
+            root = ET.fromstring(xml_body)
+            ET.SubElement(
+                root, "object", ref="mmc2", type="APPLICATION"
+            ).text = "https://example.test/dataset.xlsx"
+            markdown = build_elsevier_markdown(ET.tostring(root), assets=downloads)
         self.assertIn("Core body text.", markdown)
         self.assertIn("## Supplementary Materials", markdown)
         self.assertIn(f"[dataset.xlsx]({asset_path})", markdown)
@@ -1027,56 +983,284 @@ def test_elsevier_mathml_altimg_does_not_create_supplements_from_either_represen
 
 
 def test_supplement_identity_survives_asset_order_and_article_rendering(tmp_path):
-    from paper_fetch.providers._article_markdown_elsevier import (
-        elsevier_supplement_entries,
-    )
-
-    root = ET.fromstring("""<article>
+    xml = b"""<article><body><para>Body text.</para>
       <e-component><label>Supporting DOCX</label><caption>Methods</caption><link locator="mmc1"/></e-component>
       <e-component><label>Supporting PDF</label><caption>Data</caption><link locator="mmc2"/></e-component>
-    </article>""")
+    </body></article>"""
     assets = [
         {"asset_type": "supplementary", "source_ref": ref, "path": str(tmp_path / name)}
         for ref, name in [("mmc1", "methods.docx"), ("mmc2", "data.pdf")]
     ]
     for ordered in (assets, assets[::-1]):
-        entries = elsevier_supplement_entries(
-            root, ordered, tmp_path / "article.md", object_lookup={}
-        )
-        assert [(e["heading"], e["link"], e["path"]) for e in entries] == [
-            ("Supporting DOCX", "methods.docx", str(tmp_path / "methods.docx")),
-            ("Supporting PDF", "data.pdf", str(tmp_path / "data.pdf")),
+        article = build_elsevier_article(xml, assets=ordered)
+        assert [item.heading for item in article.assets] == [
+            "Supporting DOCX",
+            "Supporting PDF",
         ]
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": "10.1016/test", "title": "Test"},
-            doi="10.1016/test",
-            abstract_lines=[],
-            body_sections=[Section("", 2, "body", "Body text.")],
-            figure_entries=[],
-            table_entries=[],
-            supplement_entries=entries,
-            conversion_notes=[],
-        )
         assert [a.path for a in article.assets] == [a["path"] for a in assets]
         markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
         assert f"[Supporting DOCX]({tmp_path / 'methods.docx'})" in markdown
         assert f"[Supporting PDF]({tmp_path / 'data.pdf'})" in markdown
 
 
-def test_elsevier_download_diagnostics_survive_structure_and_article():
-    from paper_fetch.providers._article_markdown_elsevier import (
-        build_elsevier_asset_lookup,
-        elsevier_figure_registry,
-        elsevier_supplement_entries,
-        elsevier_table_registry,
+def test_enunciations_and_note_continuations_stay_in_their_source_sections():
+    from copy import deepcopy
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers._payloads import build_provider_payload
+    from paper_fetch.providers.elsevier import ElsevierClient
+    from tests.support.verification.source_audit import audit_source
+
+    xml = b"""<full-text-retrieval-response><originalText><article><head/><body><sections>
+        <section><label>3</label><section-title>Study</section-title>
+        <para>First:<enunciation><label>RQ<sup>1</sup></label>
+        <para>Which?</para></enunciation>Next:<enunciation><label>RQ2</label>
+        <para>When?</para></enunciation>End.</para>
+        <section><section-title>Measures</section-title>
+        <para>Before.<footnote id="fn1"><label>1.</label>
+        <note-para>Note.</note-para></footnote>After.</para></section>
+        <section><section-title>Results</section-title><para>Next.</para></section>
+        </section></sections></body></article></originalText></full-text-retrieval-response>"""
+    doi = "10.1016/example"
+    raw = build_provider_payload(
+        provider="elsevier",
+        route_kind="xml",
+        source_url="https://api.elsevier.com/content/article/doi/" + doi,
+        content_type="text/xml",
+        body=xml,
+    )
+    model = ElsevierClient(None, {}).to_article_model({"doi": doi}, raw)
+    article = article_from_payload(model.to_dict())
+    section, child, note, continued, sibling = article.sections
+    assert section.heading == "3 Study"
+    assert section.text.split("\n\n") == [
+        "First:",
+        "RQ<sup>1</sup>",
+        "Which?",
+        "Next:",
+        "RQ2",
+        "When?",
+        "End.",
+    ]
+    for i, marker in enumerate(section.segments[1::3], start=1):
+        assert marker.source.node_path.endswith(f"/enunciation[{i}]/label[1]")
+    assert (child.text, note.text, continued.text) == ("Before.", "1. Note.", "After.")
+    assert (
+        child.parent_id
+        == continued.parent_id
+        == sibling.parent_id
+        == section.section_id
+    )
+    assert continued.continuation_of == child.section_id
+    assert continued.source_scope_id == child.source_scope_id != sibling.source_scope_id
+
+    def errors(candidate):
+        return {
+            i["code"] for i in audit_source(raw.content, candidate)["checks"]["issues"]
+        }
+
+    assert not errors(article)
+    missing = deepcopy(article)
+    missing.sections[0].segments = section.segments[:1] + section.segments[2:]
+    assert "block_boundary_lost" in errors(missing)
+    moved = deepcopy(article)
+    moved.sections[3].source_scope_id = sibling.source_scope_id
+    assert "section_owner_mismatch" in errors(moved)
+    lost_note = deepcopy(article)
+    lost_note.sections[2].segments = ()
+    assert "block_boundary_lost" in errors(lost_note)
+
+
+def test_journal_title_styling_ends_before_its_plain_tail_and_volume():
+    xml = b"""<article><body><section><section-title>Study</section-title>
+        <para>Test.</para></section></body><tail><bibliography><bib-reference>
+        <reference><contribution><title><maintitle>Report</maintitle></title></contribution>
+        <host><issue><series><title><maintitle><italic>Safety</italic> Science</maintitle></title>
+        <volume-nr>49</volume-nr></series></issue></host>
+        </reference></bib-reference></bibliography></tail></article>"""
+    article = build_elsevier_article(xml)
+    (ref,) = article.references
+    assert ref.raw == "Report. *Safety* Science, 49"
+    assert ref.raw in article.to_ai_markdown(max_tokens="full_text", include_refs="all")
+
+
+def test_native_doi_link_needs_its_own_complete_target():
+    from paper_fetch.models.schema import Reference
+    from paper_fetch.models.segments import Link, Paragraph, SourceRef, Text
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.markdown_evidence import check_reference
+
+    key = "10.2802/92077"
+    label = f"http://dx.doi.org/{key}"
+    source = SourceRef("primary", "/textref[1]", "reference")
+    for target in (
+        f"doi:{key}",
+        f"doi:{key}x",
+        f"doi://doi.org/{key}",
+        f"urn:{key}",
+        f"ftp://doi.org/{key}",
+    ):
+        item = Link(source, target, (Text(source, label),))
+        ref = Reference(
+            raw=f"[{label}]({target})",
+            doi=key,
+            segments=(Paragraph(source, (item,)),),
+        )
+        checks = Checks()
+        check_reference(
+            checks, ref, "- " + ref.raw, source="references/0", target="body.md"
+        )
+        if target == f"doi:{key}":
+            assert not checks.issues
+        else:
+            assert any(i.code == "reference_target_mismatch" for i in checks.issues)
+
+
+def test_preamble_is_a_sibling_of_sections_and_panels_keep_distinct_locators():
+    xml = b"""<article><objects>
+        <object ref="gr1b" type="IMAGE-HIGH-RES">https://example.test/b.jpg</object>
+        <object ref="gr1" type="IMAGE-HIGH-RES">https://example.test/main.jpg</object>
+        <object ref="gr1a" type="IMAGE-THUMBNAIL">https://example.test/thumb.gif</object>
+        <object ref="gr1a" type="IMAGE-HIGH-RES">https://example.test/a.jpg</object>
+        </objects><body><sections><para>Before.</para>
+        <section><section-title>Study</section-title>
+        <para>Inside.<float-anchor refid="f"/><float-anchor refid="fa"/>
+        <float-anchor refid="fb"/></para>
+        <section><section-title>Results</section-title><para>Nested.</para></section>
+        </section></sections></body><floats>
+        <figure id="f"><link locator="gr1"/></figure>
+        <figure id="fa"><link locator="gr1a"/></figure>
+        <figure id="fb"><link locator="gr1b"/></figure>
+        </floats></article>"""
+    article = build_elsevier_article(xml)
+    intro, study, results = article.sections
+    assert intro.text == "Before." and study.parent_id is None
+    assert results.parent_id == study.section_id
+    assert [
+        (rep.source_locator["source_ref"], rep.source_locator["source_url"])
+        for figure in article.object_registry.objects.values()
+        for rep in figure.representations
+    ] == [
+        ("gr1", "https://example.test/main.jpg"),
+        ("gr1a", "https://example.test/a.jpg"),
+        ("gr1b", "https://example.test/b.jpg"),
+    ]
+
+
+def test_explicit_cell_labels_distinguish_numbered_items_and_preserve_order():
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import check_content, source_events
+
+    original = ET.fromstring(
+        "<entry><list><list-item><label>1.</label><para>A</para></list-item>"
+        "<list-item><label>3.</label><para>B</para></list-item></list></entry>"
+    )
+    first = "<dt>1.</dt><dd><p>A</p></dd>"
+    second = "<dt>3.</dt><dd><p>B</p></dd>"
+
+    def issues(items):
+        html = f"<table><tr><td><dl>{items}</dl></td></tr></table>"
+        cell = BeautifulSoup(html, "lxml").td
+        checks = Checks()
+        check_content(
+            checks,
+            "entry",
+            "body.md",
+            source_events(original),
+            source_events(cell, rendered=True),
+            rendered=True,
+            cell=True,
+        )
+        return checks.issues
+
+    assert not issues(first + second)
+    assert issues(first)
+    assert issues(first + second.replace("3.", ""))
+    assert issues(second + first)
+
+
+def test_float_moved_beyond_its_list_is_detected_even_when_citation_survives():
+    from paper_fetch.extraction.source_ledger import Resource
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import ListBlock
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.source_coverage import source_elements
+    from tests.support.verification.xml_objects import check_float_anchors
+
+    xml = b"""<article><body><section><section-title>Study</section-title>
+        <para>See <cross-ref refid="f">Fig. 1</cross-ref><float-anchor refid="f"/>, then:
+        <list><list-item><para>Measure the sample.</para></list-item></list></para>
+        </section></body><floats><figure id="f"><label>Fig. 1</label>
+        <caption><simple-para>Apparatus.</simple-para></caption><link locator="gr1"/>
+        </figure></floats></article>"""
+    resource = Resource("primary", "xml", xml)
+    nodes = dict(source_elements(resource.parse()))
+    article = article_from_payload(build_elsevier_article(xml).to_dict())
+    checks = Checks()
+    check_float_anchors(checks, resource, nodes, article)
+    assert not checks.issues
+    block = next(s for s in article.sections if s.heading == "Study")
+    assert "See [Fig. 1](#elsevier-f), then:" in block.text
+    assert isinstance(block.segments[-1], ListBlock)
+    first, *definition, listing = block.segments
+    block.segments = (first, listing, *definition)
+    check_float_anchors(checks, resource, nodes, article)
+    assert any(
+        issue.gate == "G4" and issue.source.endswith("/float-anchor[1]")
+        for issue in checks.issues
     )
 
-    root = ET.fromstring("""<article>
+
+def test_component_label_precedes_alt_text_but_both_remain_bound_to_the_link():
+    from paper_fetch.extraction.source_ledger import Resource
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import xml_targets
+    from tests.support.verification.source_coverage import source_elements
+    from tests.support.verification.xml_objects import check_xml_objects
+
+    xml = b"""<article><object ref="mmc1" type="APPLICATION">https://example.org/a.docx</object>
+      <object ref="mmc2" type="APPLICATION">https://example.org/b.docx</object>
+      <body><para>Methods.</para>
+      <e-component id="a"><label>Data</label><alt-text>Observation set</alt-text><link locator="mmc1"/></e-component>
+      <e-component id="b"><alt-text>Image 1</alt-text><link locator="mmc2"/></e-component></body></article>"""
+    resource = Resource("primary", "xml", xml)
+    nodes = dict(source_elements(resource.parse()))
+    article = article_from_payload(build_elsevier_article(xml).to_dict())
+    registry = article.object_registry
+
+    def problems():
+        checks = Checks()
+        check_xml_objects(checks, resource, nodes, registry, xml_targets(nodes))
+        return checks.issues
+
+    assert not problems()
+    data, image = registry.objects.values()
+    assert (data.label, data.source_alt) == ("Data", "Observation set")
+    assert (image.label, image.source_alt) == ("Image 1", "Image 1")
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert "[Data](https://example.org/a.docx)" in markdown
+    assert "[Image 1](https://example.org/b.docx)" in markdown
+    data.source_alt = None
+    image.label = "b.docx"
+    assert {(i.gate, i.code, i.target) for i in problems()} == {
+        ("G4", "object_binding_unresolved", o.object_id) for o in (data, image)
+    }
+
+
+def test_elsevier_download_diagnostics_survive_structure_and_article():
+    xml = b"""<article>
+      <object ref="gr1" type="IMAGE-HIGH-RES">https://example.test/gr1.png</object>
+      <object ref="gr2" type="IMAGE-HIGH-RES">https://example.test/gr2.png</object>
+      <object ref="tbl1" type="IMAGE-HIGH-RES">https://example.test/tbl1.png</object>
+      <object ref="mmc1" type="APPLICATION">https://example.test/mmc1.png</object>
+      <object ref="mmc2" type="APPLICATION">https://example.test/mmc2.png</object>
+      <body><para>Body text.</para>
       <figure id="f1"><label>Figure 1</label><link locator="gr1"/></figure>
+      <figure id="f2"><label>Figure 2</label><link locator="gr2"/></figure>
       <table id="t1"><label>Table 1</label><link locator="tbl1"/></table>
       <e-component><label>Data</label><link locator="mmc1"/></e-component>
-    </article>""")
+      </body></article>"""
     diagnostics = {
         "asset_timing": {"total_ms": 123.5, "body_stream_ms": 100.0, "status": "saved"},
         "download_tier": "object_reference",
@@ -1102,28 +1286,7 @@ def test_elsevier_download_diagnostics_survive_structure_and_article():
             ("supplementary", "mmc2"),
         ]
     ]
-    _, figures = elsevier_figure_registry(
-        root,
-        assets,
-        Path("/tmp/article.md"),
-        image_assets=build_elsevier_asset_lookup(assets, asset_types={"image"}),
-        formula_locator_keys=frozenset(),
-    )
-    _, tables = elsevier_table_registry(root, assets, Path("/tmp/article.md"))
-    supplements = elsevier_supplement_entries(
-        root, assets, Path("/tmp/article.md"), object_lookup={}
-    )
-    article, _ = article_from_structure(
-        source="elsevier_xml",
-        metadata={"title": "Example"},
-        doi="10.1016/test",
-        abstract_lines=[],
-        body_sections=[Section("", 2, "body", "Body")],
-        figure_entries=figures,
-        table_entries=tables,
-        supplement_entries=supplements,
-        conversion_notes=[],
-    )
+    article = build_elsevier_article(xml, assets=assets)
     assert len(article.assets) == 5
     for asset in article.assets:
         assert {
@@ -1133,6 +1296,88 @@ def test_elsevier_download_diagnostics_survive_structure_and_article():
         assert asset.final_fetcher == "direct_http"
         assert asset.downloaded_bytes == 1024
         assert asset.width == 640 and asset.height == 480
-    assert figures[0]["heading"] == "Figure 1"
-    assert tables[0]["heading"] == "Table 1"
-    assert supplements[0]["heading"] == "Data"
+    assert [a.heading for a in article.assets if a.kind == "figure"] == [
+        "Figure 1",
+        "Figure 2",
+    ]
+    assert [a.heading for a in article.assets if a.kind == "table"] == ["Table 1"]
+    assert (
+        next(a for a in article.assets if a.kind == "supplementary").heading == "Data"
+    )
+
+
+def test_shared_image_locator_does_not_identify_the_downloaded_figure():
+    from paper_fetch.providers._payloads import build_provider_payload
+    from paper_fetch.providers.elsevier import ElsevierClient
+
+    doi = "10.1016/test"
+    meta = {"doi": doi, "title": "Steps"}
+    xml = b"""<article><object ref="gr1" type="IMAGE-HIGH-RES">https://example.test/plate.png</object><body>
+      <figure id="a"><label>Fig. A</label><link locator="gr1"/></figure>
+      <figure id="b"><label>Fig. B</label><link locator="gr1"/></figure></body></article>"""
+    raw = build_provider_payload(
+        provider="elsevier",
+        route_kind="xml",
+        source_url="https://api.elsevier.com/content/article/doi/" + doi,
+        content_type="text/xml",
+        body=xml,
+    )
+    client = ElsevierClient(None, {})
+    a = client.to_article_model(meta, raw)
+    rows = raw.content.extracted_assets
+    first, second = rows
+    assert first["source_ref"] == second["source_ref"] == "gr1"
+    assert first["object_id"] != second["object_id"]
+    assert first["representation_id"] != second["representation_id"]
+    assert [o.label for o in a.object_registry.objects.values()] == ["Fig. A", "Fig. B"]
+
+    unbound = client.to_article_model(
+        meta,
+        raw,
+        downloaded_assets=[{"kind": "figure", "source_ref": "gr1", "path": "b.png"}],
+    )
+    assert not unbound.object_registry.discovery_complete
+    assert [item.path for item in unbound.assets] == [None, None]
+
+    from paper_fetch.models.codec import article_from_payload
+
+    bound = client.to_article_model(
+        meta, raw, downloaded_assets=[dict(second, path="b.png")]
+    )
+    article = article_from_payload(bound.to_dict())
+    assert article.object_registry.discovery_complete
+    assert [item.path for item in article.assets] == [None, "b.png"]
+    markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+    assert (
+        "![Figure](https://example.test/plate.png)\n\nFig. A\n\n![Figure](b.png)\n\nFig. B"
+        in markdown
+    )
+
+
+def test_explicit_attachment_eid_is_counted_without_a_file_basename():
+    from paper_fetch.extraction.attachment_ledger import discover_attachments
+    from tests.support.verification.attachment_fidelity import (
+        check_attachment_sources,
+    )
+    from tests.support.verification.fidelity import Checks
+
+    xml = b"""<article><attachment>
+    <attachment-eid>24680</attachment-eid><attachment-type>Supplementary</attachment-type>
+    </attachment></article>"""
+    args = dict(
+        provider="elsevier", source_url="https://api.elsevier.com/content/article"
+    )
+    entries = discover_attachments(ET.fromstring(xml), **args)
+    assert [item.targets for item in entries] == [("24680",)]
+    checks = Checks()
+    assert check_attachment_sources(
+        checks, root=ET.fromstring(xml), entries=entries, **args
+    )
+    assert not checks.issues
+    assert not check_attachment_sources(
+        checks, root=ET.fromstring(xml), entries=(), **args
+    )
+    assert any(
+        issue.gate == "G1" and issue.source.endswith("/attachment[1]")
+        for issue in checks.issues
+    )

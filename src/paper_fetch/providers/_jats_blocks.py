@@ -1,507 +1,288 @@
-"""JATS blocks."""
+"""Source-ordered figure and material definitions shared by the JATS routes."""
 
 from __future__ import annotations
 
 import re
-import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterable, Iterator
-from copy import deepcopy
-from itertools import groupby
+from collections import defaultdict
+from dataclasses import replace
+from pathlib import PurePosixPath
 from typing import Any
+from urllib.parse import urlsplit
+from xml.etree.ElementTree import Element
 
-from ..extraction.markdown_render import MarkdownList, render_list
-from ..extraction.xml_formulas import FormulaRenderResult, render_display_formula_result
+from ..extraction.rich_text import read_blocks, read_container, read_inline, source_ref
+from ..extraction.source_ledger import DocumentSources, local_name
+from ..extraction.source_objects import _declare
+from ..extraction.xml_tables import read_xml_table
+from ..models.objects import ObjectOrigin
+from ..models.segments import (
+    Inline,
+    Link,
+    ObjectEmbed,
+    Paragraph,
+    Segment,
+    SourceRef,
+    Styled,
+    Text,
+    segment_text,
+)
 from ..publisher_identity import normalize_doi
 from ..utils import normalize_text
 from ._article_markdown_common import (
-    _normalize_xml_character_data,
+    XLINK_TITLE,
     child_text,
     first_child,
-    first_descendant,
     iter_children,
-    join_xml_inline_parts,
-    normalize_inline_markup_text,
-    normalize_lines,
-    render_figure_block,
-    render_inline_text,
-    render_table_block,
-    split_xml_inline_blocks,
-    xml_local_name,
 )
-from ._article_markdown_jats_blocks import (
-    _GRAPHICS,
-    JATS_BLOCK_LOCAL_NAMES,
-    _element_id,
-    _figure_entries,
-    _heading_text,
-    _object_text_nodes,
-    _render_supplementary_materials,
-    _representation_key,
-    _table_entry,
-    _table_grid,
-)
-from ._jats_front import _note_heading
+from ._article_markdown_jats_blocks import _element_id, _figure_entries, _graphic_nodes
 
 
-def _flush_paragraph_parts(lines: list[str], parts: list[str]) -> None:
-    text = normalize_inline_markup_text(join_xml_inline_parts(parts))
-    parts.clear()
-    if text:
-        lines.extend([text, ""])
-
-
-def _render_jats_object(
-    owner: ET.Element,
-    *,
-    source_url: str,
-    assets: list[dict[str, Any]],
-    table_entries: list[dict[str, Any]],
-    formula_renders: list[FormulaRenderResult],
-) -> list[str]:
-    kind = xml_local_name(owner.tag)
-    figures = (
-        _figure_entries(
-            owner,
-            source_url,
-            fallback_key=owner.get("data-paper-fetch-figure-key", ""),
-        )
-        if kind == "fig"
-        else {}
+def section_selector(node: Element) -> str:
+    """Keep the public relative selector and the absolute segment path consistent."""
+    path = source_ref(node, "section").node_path.removeprefix("/article[1]")
+    return "." + re.sub(
+        r"^/(front\[1\]/article-meta|body|back)\[1\]/",
+        lambda m: "/" + m[1].replace("[1]", "") + "/",
+        path,
     )
-    table_key = _element_id(owner) or f"jats:table:{len(assets) + 1}"
-    grids: list[dict[str, Any]] = []
-    captions = []
-    notes = []
-    lines = []
+
+
+def xml_materials(sources: DocumentSources, provider: str) -> list[dict[str, Any]]:
+    """Use the registered file controls. Captions and their links are descriptive."""
+    url = sources.resources["primary"].url
+    owners = {
+        p: e
+        for e, p in sources.xml_paths.items()
+        if local_name(e) in {"supplementary-material", "inline-supplementary-material"}
+    }
+    entries = defaultdict(list)
+    for candidate in sources.attachment_entries(provider):
+        if candidate.rule != "jats.material":
+            continue
+        match = re.match(
+            r"(.+?/(?:inline-)?supplementary-material\[\d+\])",
+            candidate.source.node_path,
+        )
+        if match:
+            entries[match[1]].append(candidate)
+    rows = []
+    for path, candidates in entries.items():
+        owner = owners[path]
+        owner_key = _element_id(owner) or path
+        label = (
+            child_text(owner, "label")
+            or owner.get(XLINK_TITLE)
+            or owner.get("content-type")
+        )
+        description = tuple(
+            block
+            for child in owner
+            if local_name(child) == "caption"
+            for block in read_blocks(child, source_url=url)
+        )
+        body = normalize_text(owner.text or "")
+        for number, entry in enumerate(candidates, 1):
+            control = entry.control
+            assert isinstance(control, Element)
+            href, target = entry.targets
+            title = (
+                control.get(XLINK_TITLE)
+                or control.get("content-type")
+                or label
+                or body
+                or PurePosixPath(urlsplit(href).path).name
+                or "Supplementary material"
+            )
+            key = _element_id(control) or (
+                owner_key if len(candidates) == 1 else f"{owner_key}-{number}"
+            )
+            # Inline file controls belong to the original sentence. The outer
+            # wrapper can also contain independent media controls.
+            inline = (
+                local_name(control) in {"inline-supplementary-material", "ext-link"}
+                and "/p[" in entry.source.node_path
+            )
+            ref = SourceRef(
+                "primary", entry.source.node_path if inline else path, "material"
+            )
+            origins = (
+                ObjectOrigin(ref, "supplementary", None, "definition"),
+                ObjectOrigin(entry.source, "supplementary", None, "attachment_file"),
+            )
+            row: dict[str, Any] = dict(
+                kind="supplementary",
+                key=key,
+                anchor_key=key,
+                heading=title,
+                section="supplementary",
+                link=target,
+                url=target,
+                original_url=target,
+                source_href=href,
+                source_control_selector=entry.source.node_path,
+                origins=origins,
+                binding_status="bound",
+                content_type=control.get("mimetype") or control.get("mime-type"),
+                attachment_index=number,
+                reference_targets=[key],
+            )
+            if number == 1:
+                row["rich_caption"] = description
+                row["caption"] = "\n\n".join(
+                    segment_text(
+                        s, sources.registry.resolve if sources.registry else None
+                    )
+                    for s in description
+                ) or (body if body != title else "")
+            rows.append(row)
+    assert sources.registry is not None
+    sources.registry.declare(rows)
+    return rows
+
+
+def material_blocks(
+    node: Element, entries: list[dict[str, Any]], url: str
+) -> tuple[Segment, ...]:
+    ref = source_ref(node, "material")
+    records = [r for r in entries if r["origins"][0].source == ref]
+    blocks: list[Segment] = []
+    components: dict[str, tuple[Segment, ...]] = {}
+    for row in records:
+        obj = _declare(row)
+        control = obj.origins[-1].source
+        link = Paragraph(control, (ObjectEmbed(control, obj.object_id, "attachment"),))
+        if control.node_path == ref.node_path:
+            blocks.append(link)
+        else:
+            components[control.node_path] = (link,)
+    owner = _declare(records[0]) if records else None
+    for child in node:
+        name = local_name(child)
+        source = source_ref(child, name)
+        if name == "label" and owner and owner.label == child_text(node, name):
+            components[source.node_path] = ()
+        elif name == "caption" and owner:
+            components[source.node_path] = tuple(
+                ObjectEmbed(
+                    replace(part.source, role="figure_caption", ordinal=i),
+                    owner.object_id,
+                    "caption",
+                )
+                for i, part in enumerate(owner.rich_caption)
+                if part.source.node_path == source.node_path
+                or part.source.node_path.startswith(source.node_path + "/")
+            )
+        elif name in {"label", "long-desc", "alt-text", "attrib", "permissions"}:
+            components[source.node_path] = read_blocks(child, source, source_url=url)
+        elif name == "table-wrap":
+            components[source.node_path] = read_xml_table(
+                child, source_url=url, region="supplementary"
+            )
+    read_container(node, blocks, source=ref, source_url=url, components=components)
+    return tuple(blocks)
+
+
+def heading(node: Element, url: str) -> tuple[Inline, ...]:
+    parts: list[Inline] = []
+    for name in ("label", "title"):
+        part = first_child(node, name)
+        if part is None:
+            continue
+        content = read_inline(part, source_url=url)
+        if content:
+            if parts:
+                parts.append(Text(source_ref(part, "separator"), " "))
+            parts.extend(content)
+    return tuple(parts)
+
+
+def figure_blocks(
+    node: Element, url: str, region: str, materials: list[dict[str, Any]]
+) -> tuple[Segment, ...]:
+    ref = source_ref(node, "figure")
+    entries = _figure_entries(node, url, fallback_key=ref.node_path)
+    first = next(iter(entries.values()))
+    key = first["anchor_key"]
     doi_node = next(
         (
-            node
-            for node in iter_children(owner, "object-id")
-            if node.get("pub-id-type") == "doi"
+            child
+            for child in iter_children(node, "object-id")
+            if child.get("pub-id-type") == "doi"
         ),
         None,
     )
-    object_doi = normalize_doi(doi_node.text) if doi_node is not None else ""
-    children = [owner] if kind == "table" else _source_children(owner)
-    for child in children:
-        name = xml_local_name(child.tag)
-        if name == "object-id":
-            if child is doi_node and object_doi and first_child(owner, "label") is None:
-                lines.extend([f"[{object_doi}](https://doi.org/{object_doi})", ""])
-            continue
-        if name == "label":
-            label = render_inline_text(child, source_url=source_url)
-            if label:
-                if object_doi:
-                    label = f"[{label}](https://doi.org/{object_doi})"
-                lines.extend([f"**{label}**" if kind == "fig" else label, ""])
-        elif child in figures:
-            panel = figures[child]
-            assets.append(panel)
-            if panel.get("link"):
-                lines.extend(render_figure_block(panel))
-        elif kind != "fig" and name in {"table", "alternatives", *_GRAPHICS}:
-            if not grids and not _element_id(owner):
-                table_key = _element_id(_table_grid(child)) or table_key
-            key = _representation_key(table_key, child, len(grids) + 1)
-            entry = _table_entry(owner, child, source_url, key=key, caption="")
-            if entry is not None:
-                assets.append(entry)
-                grids.append(entry)
-                table_entries.append(entry)
-                # The owner's label and notes are rendered at their XML positions.
-                # The renderer's leading label is still needed as the image alt.
-                rendered = render_table_block(entry)
-                lines.extend(
-                    rendered[2:]
-                    if first_child(owner, "label") is not None or len(grids) > 1
-                    else rendered
+    identifier = (doi_node.text or "").strip() if doi_node is not None else ""
+    doi = normalize_doi(identifier)
+    components: dict[str, tuple[Segment, ...]] = {}
+    captions: list[Segment] = []
+    for child in iter_children(node):
+        name = local_name(child)
+        location = source_ref(child, name)
+        if name == "caption":
+            fragments = read_blocks(child, location, source_url=url)
+            captions.extend(fragments)
+            components[location.node_path] = fragments
+        elif name in {"supplementary-material", "inline-supplementary-material"}:
+            components[location.node_path] = material_blocks(child, materials, url)
+        elif name == "object-id":
+            components[location.node_path] = ()
+            if child is doi_node and doi and first_child(node, "label") is None:
+                source = source_ref(child, "doi")
+                link = Link(
+                    source, "https://doi.org/" + doi, (Text(source, identifier),)
                 )
-        elif name in JATS_BLOCK_LOCAL_NAMES:
-            _append_embedded_block(
-                child,
-                lines=lines,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
+                components[location.node_path] = (Paragraph(source, (link,)),)
+        elif name == "label":
+            label = read_inline(child, location, source_url=url)
+            if doi:
+                label = (Link(location, "https://doi.org/" + doi, label),)
+            components[location.node_path] = (
+                Paragraph(location, (Styled(location, "strong", label),)),
             )
+    first.update(rich_caption=tuple(captions), caption_bound=bool(captions))
+    for part, row in entries.items():
+        base = ref if part is None or row is first else source_ref(part, "panel")
+        origins = [ObjectOrigin(base, region, None, "definition")]
+        targets = [_element_id(node)] if row is first else []
+        if part is not None:
+            row["source_alt"] = child_text(part, "alt-text") or None
+            for image in _graphic_nodes(part):
+                origins.append(
+                    ObjectOrigin(source_ref(image, "image"), region, None, "image")
+                )
+                targets.append(_element_id(image))
+        row.update(
+            section=region,
+            origins=tuple(origins),
+            reference_targets=tuple(dict.fromkeys(x for x in targets if x)),
+            binding_status="bound",
+        )
+        if row is not first:
+            row.update(parent_anchor=key, parent_role="panel")
+        if row.get("link"):
+            row.update(url=row["link"])
         else:
-            for part in _object_text_nodes(child):
-                block = _render_paragraph_block(
-                    part,
-                    source_url=source_url,
-                    assets=assets,
-                    table_entries=table_entries,
-                    formula_renders=formula_renders,
+            row.update(no_binary_required=True)
+        obj = _declare(row)
+        if row is first:
+            index = 0
+            for path, group in components.items():
+                if not group or "/caption[" not in path:
+                    continue
+                components[path] = tuple(
+                    ObjectEmbed(
+                        replace(s.source, role="figure_caption", ordinal=index + j),
+                        obj.object_id,
+                        "caption",
+                    )
+                    for j, s in enumerate(group)
                 )
-                lines.extend(block)
-                text = normalize_lines(block).strip()
-                if name == "caption" and text:
-                    captions.append(text)
-                elif name in {"table-wrap-foot", "fn"} and text:
-                    notes.append(text)
-
-    caption = normalize_text("\n\n".join(captions))
-    if figures:
-        next(iter(figures.values()))["caption"] = caption
-        if None in figures:
-            assets.append(figures[None])
-    elif not grids and kind != "fig" and caption:
-        entry = _table_entry(owner, None, source_url, key=table_key, caption=caption)
-        assert entry is not None
-        assets.append(entry)
-        grids.append(entry)
-        table_entries.append(entry)
-        lines.extend([entry["fallback_message"], ""])
-    if grids:
-        grids[0].update(caption=caption, footnotes=notes)
-    return lines
-
-
-def _append_embedded_block(
-    node: ET.Element,
-    *,
-    lines: list[str],
-    source_url: str,
-    assets: list[dict[str, Any]],
-    table_entries: list[dict[str, Any]],
-    formula_renders: list[FormulaRenderResult],
-) -> bool:
-    local_name = xml_local_name(node.tag)
-    if local_name in {"fig", "table-wrap", "table"}:
-        lines.extend(
-            _render_jats_object(
-                node,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
+                index += len(group)
+        if part is not None:
+            image_source = source_ref(part, "image")
+            components[image_source.node_path] = (
+                ObjectEmbed(image_source, obj.object_id, "figure"),
             )
-        )
-        return True
-    if local_name == "supplementary-material":
-        content = _render_supplementary_materials(node, source_url)
-        lines.extend(
-            content[2:] or [render_inline_text(node, source_url=source_url), ""]
-        )
-        return True
-    if local_name == "disp-formula":
-        result = render_display_formula_result(node, source_url=source_url)
-        if result.lines:
-            formula_renders.append(result)
-            owner = _element_id(node) or f"jats:formula:{len(assets) + 1}"
-            for index, formula in enumerate(result.assets, 1):
-                key = owner if len(result.assets) == 1 else f"{owner}:{index}"
-                assets.append(dict(formula, key=key, anchor_key=key))
-            lines.extend(result.lines)
-        return True
-    if local_name == "list":
-        list_type = normalize_text(str(node.get("list-type") or "")).lower()
-        lines.extend(
-            _render_list(
-                node,
-                ordered=list_type in {"order", "ordered", "decimal"},
-                source_url=source_url,
-                render_contents=lambda item: _render_blocks(
-                    _source_children(item),
-                    heading_level=2,
-                    source_url=source_url,
-                    assets=assets,
-                    table_entries=table_entries,
-                    formula_renders=formula_renders,
-                ),
-            )
-        )
-        return True
-    return False
-
-
-def _pure_code_paragraph(paragraph: ET.Element) -> str | None:
-    children = list(paragraph)
-    if xml_local_name(paragraph.tag) != "p" or not children:
-        return None
-    if (paragraph.text or "").strip() or not all(
-        xml_local_name(child.tag) in {"monospace", "break"}
-        and not (child.tail or "").strip()
-        for child in children
-    ):
-        return None
-    return "".join(
-        "\n" if xml_local_name(child.tag) == "break" else "".join(child.itertext())
-        for child in children
-    )
-
-
-def _code_block(code: str) -> list[str]:
-    fence = "`" * max(
-        3, max((len(m[0]) + 1 for m in re.finditer(r"`+", code)), default=0)
-    )
-    return [fence, code, fence, ""]
-
-
-def _render_paragraph_block(
-    paragraph: ET.Element,
-    *,
-    source_url: str,
-    assets: list[dict[str, Any]],
-    table_entries: list[dict[str, Any]],
-    formula_renders: list[FormulaRenderResult],
-) -> list[str]:
-    code = _pure_code_paragraph(paragraph)
-    if code is not None:
-        return _code_block(code)
-
-    blocks = {
-        n
-        for n in paragraph.iter()
-        if isinstance(n.tag, str) and xml_local_name(n.tag) in JATS_BLOCK_LOCAL_NAMES
-    }
-
-    def render_inline(node: ET.Element) -> str:
-        start = len(formula_renders)
-        text = render_inline_text(
-            node,
-            skip_local_names=JATS_BLOCK_LOCAL_NAMES,
-            formula_renders=formula_renders,
-            source_url=source_url,
-        )
-        for result in formula_renders[start:]:
-            for formula in result.assets:
-                key = f"jats:inline-formula:{len(assets) + 1}"
-                assets.append(dict(formula, key=key, anchor_key=key))
-        return text
-
-    if not blocks:
-        text = render_inline(paragraph)
-        return [text, ""] if text else []
-
-    lines: list[str] = []
-    for piece in split_xml_inline_blocks(paragraph, blocks):
-        if piece in blocks:
-            _append_embedded_block(
-                piece,
-                lines=lines,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-            continue
-        paragraph_parts = [_normalize_xml_character_data(piece.text)]
-        for child in iter_children(piece):
-            wrapper = ET.Element("p")
-            tail = child.tail
-            child.tail = None
-            wrapper.append(child)
-            paragraph_parts.append(render_inline(wrapper))
-            paragraph_parts.append(_normalize_xml_character_data(tail))
-        _flush_paragraph_parts(lines, paragraph_parts)
-    return lines
-
-
-def _render_list(
-    node: ET.Element,
-    *,
-    ordered: bool,
-    source_url: str,
-    render_contents: Callable[[ET.Element], list[str]],
-) -> list[str]:
-    def children(parent: ET.Element) -> Iterator[ET.Element]:
-        for child in _source_children(parent):
-            if (
-                xml_local_name(child.tag) != "list-item"
-                and first_descendant(child, "list-item") is not None
-            ):
-                yield from children(child)
-            else:
-                yield child
-
-    lines = []
-    for is_items, group in groupby(
-        children(node), lambda n: xml_local_name(n.tag) == "list-item"
-    ):
-        if not is_items:
-            for child in group:
-                lines.extend(render_contents(child))
-            continue
-        items = []
-        has_labels = False
-        for item in group:
-            label = render_inline_text(
-                first_child(item, "label"), source_url=source_url
-            )
-            if label:
-                has_labels = True
-                label = re.sub(r"^(\d{1,9})([.)])$", r"\1\\\2", label)
-            content = "\n".join(render_contents(item)).strip()
-            items.append(" ".join(filter(None, (label, content))))
-        if node.get("list-type") == "simple":
-            lines.extend(line for item in items if item for line in (item, ""))
-        else:
-            lines.extend(
-                render_list(
-                    MarkdownList(items=items, ordered=ordered and not has_labels)
-                )
-            )
-    return lines
-
-
-def _render_blocks(
-    children: Iterable[ET.Element],
-    *,
-    heading_level: int,
-    source_url: str,
-    assets: list[dict[str, Any]],
-    table_entries: list[dict[str, Any]],
-    formula_renders: list[FormulaRenderResult],
-) -> list[str]:
-    lines: list[str] = []
-    code_parts: list[str] = []
-    for child in children:
-        code = _pure_code_paragraph(child)
-        if code is not None:
-            code_parts.append(code)
-            continue
-        if code_parts:
-            lines.extend(_code_block("\n".join(code_parts)))
-            code_parts.clear()
-        local_name = xml_local_name(child.tag)
-        if local_name in {"title", "label"}:
-            continue
-        if local_name == "disp-quote":
-            quote = _render_blocks(
-                _source_children(child),
-                heading_level=heading_level,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-            lines.extend(
-                [
-                    *(
-                        f"> {line}".rstrip()
-                        for line in normalize_lines(quote).strip().splitlines()
-                    ),
-                    "",
-                ]
-            )
-            continue
-        if local_name == "term":
-            term = render_inline_text(child, source_url=source_url)
-            if term:
-                lines.extend([f"**{term}**", ""])
-            continue
-        if local_name == "sec":
-            child_lines = _render_blocks(
-                _source_children(child),
-                heading_level=heading_level + 1,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-            heading = _heading_text(child)
-            if heading and child_lines:
-                lines.extend([f"{'#' * heading_level} {heading}", ""])
-            lines.extend(child_lines)
-            continue
-        if local_name == "p":
-            lines.extend(
-                _render_paragraph_block(
-                    child,
-                    source_url=source_url,
-                    assets=assets,
-                    table_entries=table_entries,
-                    formula_renders=formula_renders,
-                )
-            )
-            continue
-        if local_name in {"fig", "table-wrap", "table", "disp-formula"}:
-            _append_embedded_block(
-                child,
-                lines=lines,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-            continue
-        if local_name in {"supplementary-material", "inline-supplementary-material"}:
-            continue
-        if local_name == "list":
-            list_type = normalize_text(str(child.get("list-type") or "")).lower()
-            lines.extend(
-                _render_list(
-                    child,
-                    ordered=list_type in {"order", "ordered", "decimal"},
-                    source_url=source_url,
-                    render_contents=lambda item: _render_blocks(
-                        _source_children(item),
-                        heading_level=heading_level,
-                        source_url=source_url,
-                        assets=assets,
-                        table_entries=table_entries,
-                        formula_renders=formula_renders,
-                    ),
-                )
-            )
-            continue
-        if local_name in {"notes", "ack", "app"}:
-            heading = normalize_text(child_text(child, "title")) or _note_heading(child)
-            child_lines = _render_blocks(
-                _source_children(child),
-                heading_level=heading_level + 1,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-            if heading and child_lines:
-                lines.extend([f"{'#' * heading_level} {heading}", ""])
-            lines.extend(child_lines)
-            continue
-        lines.extend(
-            _render_blocks(
-                _source_children(child),
-                heading_level=heading_level,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-        )
-    if code_parts:
-        lines.extend(_code_block("\n".join(code_parts)))
-    return lines
-
-
-def _source_children(parent: ET.Element) -> Iterator[ET.Element]:
-    """Keep mixed character data and inline markup around structural children."""
-    paragraph = ET.Element("p")
-    paragraph.text = parent.text
-    for child in iter_children(parent):
-        if xml_local_name(child.tag) in {
-            "italic",
-            "bold",
-            "ext-link",
-            "xref",
-            "sub",
-            "sup",
-            "inline-formula",
-            "monospace",
-            "named-content",
-            "styled-content",
-            "email",
-            "break",
-        }:
-            paragraph.append(deepcopy(child))
-            continue
-        if len(paragraph) or (paragraph.text or "").strip():
-            yield paragraph
-        yield child
-        paragraph = ET.Element("p")
-        paragraph.text = child.tail
-    if len(paragraph) or (paragraph.text or "").strip():
-        yield paragraph
+    blocks: list[Segment] = []
+    read_container(node, blocks, source=ref, source_url=url, components=components)
+    return tuple(blocks)

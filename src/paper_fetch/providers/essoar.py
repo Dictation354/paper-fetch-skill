@@ -34,7 +34,6 @@ class EssoarClient(BrowserWorkflowClient):
     name = _DEFINITION.catalog.name
     profile = ProviderBrowserProfile(
         catalog=_DEFINITION.catalog,
-        fallback_author_extractor=None,
         html_readiness=BrowserHtmlReadiness(
             wait_for_article_body=False, selector="article h1", require_selector=True
         ),

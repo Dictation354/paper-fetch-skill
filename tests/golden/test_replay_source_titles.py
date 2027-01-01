@@ -79,9 +79,7 @@ def test_legacy_replay_json_yaml_h1_use_original_title(
             map(_words, expected_headings)
         )
         body_headings = [s.heading for s in article.sections if s.kind == "body"]
-        # Existing Springer normalization calls the source's Online Methods
-        # section Methods; this repair does not change that convention.
-        expected_headings[2] = "Methods"
+        assert "## Online Methods" in markdown.splitlines()
         retained = [
             "Acknowledgements",
             soup.select_one("#affiliations").get_text(strip=True),
@@ -132,26 +130,28 @@ def test_plos_scientific_identifier_survives_source_to_yaml_and_rendered_title()
 
     from markdown_it import MarkdownIt
 
-    from paper_fetch.models.builders import article_from_markdown
-    from paper_fetch.providers.plos import parse_plos_xml
+    from paper_fetch.providers.plos import PlosClient, _plos_journal_path
     from tests.golden_criteria import golden_criteria_asset
+    from tests.support._paper_fetch_support import FixtureHtmlTransport
 
     doi = "10.1371/journal.pone.0026949"
     raw = golden_criteria_asset(doi, "original.xml").read_bytes()
     source_title = ET.fromstring(raw).find(".//article-title")
     expected_title = "".join(source_title.itertext())
     assert "(HLA)-DRB1*01:01" in expected_title
-    extraction = parse_plos_xml(
+    client = PlosClient(FixtureHtmlTransport({}), {})
+    metadata = {"doi": doi}
+    payload = client._extract_xml_payload(
+        doi,
+        metadata,
         raw,
-        source_url=f"https://journals.plos.org/plosone/article/file?id={doi}&type=manuscript",
+        f"https://journals.plos.org/plosone/article/file?id={doi}&type=manuscript",
+        "application/xml",
+        _plos_journal_path(doi),
+        "versioned_mapping",
     )
-    assert extraction.metadata["doi"] == doi
-    article = article_from_markdown(
-        source="plos_xml",
-        metadata=extraction.metadata,
-        doi=doi,
-        markdown_text=extraction.markdown_text,
-    )
+    assert payload.content.merged_metadata["doi"] == doi
+    article = client.to_article_model(metadata, payload)
     markdown = article.to_ai_markdown(max_tokens="full_text", include_refs="all")
     _, frontmatter, content = markdown.split("---", 2)
     fields = yaml.safe_load(frontmatter)

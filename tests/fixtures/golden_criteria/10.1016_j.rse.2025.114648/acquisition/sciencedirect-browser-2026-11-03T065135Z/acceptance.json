@@ -1,5 +1,76 @@
 {
-  "schema_version": 3,
+  "schema_version": 5,
+  "fidelity": {
+    "status": "passed",
+    "coverage_level": "deep",
+    "global_gate": "passed",
+    "gates": {
+      "G1": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 16523,
+        "checked": 16523,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G2": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 3586,
+        "checked": 3586,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G3": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 256,
+        "checked": 256,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G4": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 3121,
+        "checked": 3121,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G5": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 919,
+        "checked": 919,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G6": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 346,
+        "checked": 346,
+        "issue_codes": [],
+        "reason": null
+      }
+    },
+    "deep_scope": {
+      "status": "passed",
+      "templates": [
+        {
+          "provider": "elsevier",
+          "route": "browser_html",
+          "template": "sciencedirect",
+          "resource_id": "primary",
+          "rule_version": "1",
+          "status": "passed",
+          "issue_codes": []
+        }
+      ]
+    },
+    "issue_codes": [],
+    "snapshot_status": "not_requested"
+  },
   "overall": "degraded",
   "target": "paper",
   "identity": {
@@ -22,7 +93,7 @@
     "status": "fulltext",
     "has_fulltext": true,
     "has_abstract": true,
-    "token_estimate": 15011,
+    "token_estimate": 15295,
     "semantic_losses": {
       "table_fallback_count": 0,
       "table_layout_degraded_count": 0,
@@ -33,7 +104,7 @@
         {
           "node_id": "formula-1",
           "source_tex": "",
-          "final_latex": "\\mathit{VPD} = c_{1} \\times \\mathit{exp}\\left(\\frac{c_{2} \\times T}{c_{3} + T} \\right) - c_{1} \\times \\mathit{exp}\\left(\\frac{c_{2} \\times T_{d}}{c_{3} + T_{d}} \\right)",
+          "final_latex": "T",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -42,7 +113,7 @@
         {
           "node_id": "formula-2",
           "source_tex": "",
-          "final_latex": "\\mathit{NDVI} = \\frac{B_{4} - B_{3}}{B_{4} + B_{3}}",
+          "final_latex": "T_{d}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -51,7 +122,7 @@
         {
           "node_id": "formula-3",
           "source_tex": "",
-          "final_latex": "\\mathit{EVI} = 2.5 \\times \\frac{B_{4} - B_{3}}{B_{4} + 6 \\times B_{3} - 7.5 \\times B_{1} + 1}",
+          "final_latex": "\\mathit{PRE}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -60,7 +131,7 @@
         {
           "node_id": "formula-4",
           "source_tex": "",
-          "final_latex": "C(d) = \\sum_{i = 1\\mathit{Jan}}^{d}Q_{i} - \\overline{Q}",
+          "final_latex": "\\mathit{RAD}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -69,7 +140,7 @@
         {
           "node_id": "formula-5",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}\\mathit{NDVI} = \\mathit{NDVI} - \\overline{\\mathit{NDVI}}",
+          "final_latex": "\\mathit{VSW}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -78,7 +149,7 @@
         {
           "node_id": "formula-6",
           "source_tex": "",
-          "final_latex": "\\mathit{NDVI}_{d - w} = \\overline{\\mathit{NDVI}_{\\mathit{dry}}} - \\overline{\\mathit{NDVI}_{\\mathit{wet}}}",
+          "final_latex": "\\mathit{SWC}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -87,7 +158,7 @@
         {
           "node_id": "formula-7",
           "source_tex": "",
-          "final_latex": "Y_{\\mathit{NDVI}} = \\gamma_{T} \\times \\mathrm{\\Delta}_{T} + \\gamma_{\\mathit{SWC}} \\times \\mathrm{\\Delta}_{\\mathit{SWC}} + \\gamma_{\\mathit{RAD}} \\times \\mathrm{\\Delta}_{\\mathit{RAD}} + \\gamma_{\\mathit{VPD}} \\times \\mathrm{\\Delta}_{\\mathit{VPD}} + \\varepsilon",
+          "final_latex": "\\mathit{VPD}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -96,7 +167,7 @@
         {
           "node_id": "formula-8",
           "source_tex": "",
-          "final_latex": "e = \\sigma \\times \\mathit{factor}",
+          "final_latex": "\\mathit{VPD} = c_{1} \\times \\mathit{exp}\\left(\\frac{c_{2} \\times T}{c_{3} + T} \\right) - c_{1} \\times \\mathit{exp}\\left(\\frac{c_{2} \\times T_{d}}{c_{3} + T_{d}} \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -105,7 +176,7 @@
         {
           "node_id": "formula-9",
           "source_tex": "",
-          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{cli}} = \\mathit{NDVI}_{\\mathit{dry}}' - \\mathit{NDVI}_{\\mathit{wet}}",
+          "final_latex": "c_{1}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -114,7 +185,7 @@
         {
           "node_id": "formula-10",
           "source_tex": "",
-          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{sen}} = {\\mathit{NDVI}_{d - w}}_{\\mathit{total}} - {\\mathit{NDVI}_{d - w}}_{\\mathit{cli}}",
+          "final_latex": "c_{2}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -123,7 +194,7 @@
         {
           "node_id": "formula-11",
           "source_tex": "",
-          "final_latex": "\\mathit{NDVI}_{\\mathit{dry}}' = \\gamma_{T_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{T_{\\mathit{dry}}} + \\gamma_{\\mathit{SWC}_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{\\mathit{SWC}_{\\mathit{dry}}} + \\gamma_{\\mathit{RAD}_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{\\mathit{RAD}_{\\mathit{dry}}} + \\gamma_{\\mathit{VPD}_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{\\mathit{VPD}_{\\mathit{dry}}} + \\varepsilon",
+          "final_latex": "c_{3}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -132,7 +203,7 @@
         {
           "node_id": "formula-12",
           "source_tex": "",
-          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{total}} = \\mathit{NDVI}_{\\mathit{dry}} - \\mathit{NDVI}_{\\mathit{wet}}",
+          "final_latex": "e_{s}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -141,7 +212,7 @@
         {
           "node_id": "formula-13",
           "source_tex": "",
-          "final_latex": "\\mathit{NDVI}_{d - w}",
+          "final_latex": "e_{a}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -150,7 +221,7 @@
         {
           "node_id": "formula-14",
           "source_tex": "",
-          "final_latex": "T",
+          "final_latex": "\\mathit{NDVI} = \\frac{B_{4} - B_{3}}{B_{4} + B_{3}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -159,7 +230,7 @@
         {
           "node_id": "formula-15",
           "source_tex": "",
-          "final_latex": "\\mathit{SWC}",
+          "final_latex": "B_{3}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -168,7 +239,7 @@
         {
           "node_id": "formula-16",
           "source_tex": "",
-          "final_latex": "\\mathit{RAD}",
+          "final_latex": "B_{4}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -177,7 +248,7 @@
         {
           "node_id": "formula-17",
           "source_tex": "",
-          "final_latex": "\\mathit{VPD}",
+          "final_latex": "\\mathit{EVI} = 2.5 \\times \\frac{B_{4} - B_{3}}{B_{4} + 6 \\times B_{3} - 7.5 \\times B_{1} + 1}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -186,7 +257,7 @@
         {
           "node_id": "formula-18",
           "source_tex": "",
-          "final_latex": "\\gamma_{T}",
+          "final_latex": "B_{1}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -195,7 +266,7 @@
         {
           "node_id": "formula-19",
           "source_tex": "",
-          "final_latex": "\\gamma_{\\mathit{SWC}}",
+          "final_latex": "C(d) = \\sum_{i = 1\\mathit{Jan}}^{d}Q_{i} - \\overline{Q}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -204,7 +275,7 @@
         {
           "node_id": "formula-20",
           "source_tex": "",
-          "final_latex": "\\gamma_{\\mathit{RAD}}",
+          "final_latex": "C(d)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -213,7 +284,7 @@
         {
           "node_id": "formula-21",
           "source_tex": "",
-          "final_latex": "\\gamma_{\\mathit{VPD}}",
+          "final_latex": "Q_{i}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -222,7 +293,7 @@
         {
           "node_id": "formula-22",
           "source_tex": "",
-          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{cli}}",
+          "final_latex": "\\overline{Q}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -231,7 +302,7 @@
         {
           "node_id": "formula-23",
           "source_tex": "",
-          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{sen}}",
+          "final_latex": "C_{\\mathit{min}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -240,7 +311,7 @@
         {
           "node_id": "formula-24",
           "source_tex": "",
-          "final_latex": "\\mathit{EVI}_{d - w}",
+          "final_latex": "C_{\\mathit{max}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -249,7 +320,7 @@
         {
           "node_id": "formula-25",
           "source_tex": "",
-          "final_latex": "T_{d}",
+          "final_latex": "\\mathrm{\\Delta}\\mathit{NDVI}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -258,7 +329,7 @@
         {
           "node_id": "formula-26",
           "source_tex": "",
-          "final_latex": "\\mathit{PRE}",
+          "final_latex": "\\mathit{NDVI}_{d - w}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -267,7 +338,7 @@
         {
           "node_id": "formula-27",
           "source_tex": "",
-          "final_latex": "\\mathit{VSW}",
+          "final_latex": "\\mathrm{\\Delta}\\mathit{NDVI} = \\mathit{NDVI} - \\overline{\\mathit{NDVI}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -276,7 +347,7 @@
         {
           "node_id": "formula-28",
           "source_tex": "",
-          "final_latex": "c_{1}",
+          "final_latex": "\\mathit{NDVI}_{d - w} = \\overline{\\mathit{NDVI}_{\\mathit{dry}}} - \\overline{\\mathit{NDVI}_{\\mathit{wet}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -285,7 +356,7 @@
         {
           "node_id": "formula-29",
           "source_tex": "",
-          "final_latex": "c_{2}",
+          "final_latex": "\\mathit{NDVI}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -294,7 +365,7 @@
         {
           "node_id": "formula-30",
           "source_tex": "",
-          "final_latex": "c_{3}",
+          "final_latex": "\\overline{\\mathit{NDVI}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -303,7 +374,7 @@
         {
           "node_id": "formula-31",
           "source_tex": "",
-          "final_latex": "e_{s}",
+          "final_latex": "\\overline{\\mathit{NDVI}_{\\mathit{dry}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -312,7 +383,7 @@
         {
           "node_id": "formula-32",
           "source_tex": "",
-          "final_latex": "e_{a}",
+          "final_latex": "\\overline{\\mathit{NDVI}_{\\mathit{wet}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -321,7 +392,7 @@
         {
           "node_id": "formula-33",
           "source_tex": "",
-          "final_latex": "B_{3}",
+          "final_latex": "Y_{\\mathit{NDVI}} = \\gamma_{T} \\times \\mathrm{\\Delta}_{T} + \\gamma_{\\mathit{SWC}} \\times \\mathrm{\\Delta}_{\\mathit{SWC}} + \\gamma_{\\mathit{RAD}} \\times \\mathrm{\\Delta}_{\\mathit{RAD}} + \\gamma_{\\mathit{VPD}} \\times \\mathrm{\\Delta}_{\\mathit{VPD}} + \\varepsilon",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -330,7 +401,7 @@
         {
           "node_id": "formula-34",
           "source_tex": "",
-          "final_latex": "B_{4}",
+          "final_latex": "Y_{\\mathit{NDVI}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -339,7 +410,7 @@
         {
           "node_id": "formula-35",
           "source_tex": "",
-          "final_latex": "B_{1}",
+          "final_latex": "\\mathrm{\\Delta}_{T}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -348,7 +419,7 @@
         {
           "node_id": "formula-36",
           "source_tex": "",
-          "final_latex": "C(d)",
+          "final_latex": "\\mathrm{\\Delta}_{\\mathit{SWC}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -357,7 +428,7 @@
         {
           "node_id": "formula-37",
           "source_tex": "",
-          "final_latex": "Q_{i}",
+          "final_latex": "\\mathrm{\\Delta}_{\\mathit{RAD}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -366,7 +437,7 @@
         {
           "node_id": "formula-38",
           "source_tex": "",
-          "final_latex": "\\overline{Q}",
+          "final_latex": "\\mathrm{\\Delta}_{\\mathit{VPD}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -375,7 +446,7 @@
         {
           "node_id": "formula-39",
           "source_tex": "",
-          "final_latex": "C_{\\mathit{min}}",
+          "final_latex": "\\gamma_{T}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -384,7 +455,7 @@
         {
           "node_id": "formula-40",
           "source_tex": "",
-          "final_latex": "C_{\\mathit{max}}",
+          "final_latex": "\\gamma_{\\mathit{SWC}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -393,7 +464,7 @@
         {
           "node_id": "formula-41",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}\\mathit{NDVI}",
+          "final_latex": "\\gamma_{\\mathit{RAD}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -402,7 +473,7 @@
         {
           "node_id": "formula-42",
           "source_tex": "",
-          "final_latex": "\\mathit{NDVI}",
+          "final_latex": "\\gamma_{\\mathit{VPD}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -411,7 +482,7 @@
         {
           "node_id": "formula-43",
           "source_tex": "",
-          "final_latex": "\\overline{\\mathit{NDVI}}",
+          "final_latex": "\\varepsilon",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -420,7 +491,7 @@
         {
           "node_id": "formula-44",
           "source_tex": "",
-          "final_latex": "\\overline{\\mathit{NDVI}_{\\mathit{dry}}}",
+          "final_latex": "e",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -429,7 +500,7 @@
         {
           "node_id": "formula-45",
           "source_tex": "",
-          "final_latex": "\\overline{\\mathit{NDVI}_{\\mathit{wet}}}",
+          "final_latex": "e = \\sigma \\times \\mathit{factor}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -438,7 +509,7 @@
         {
           "node_id": "formula-46",
           "source_tex": "",
-          "final_latex": "Y_{\\mathit{NDVI}}",
+          "final_latex": "\\sigma",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -447,7 +518,7 @@
         {
           "node_id": "formula-47",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{T}",
+          "final_latex": "\\mathit{factor}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -456,7 +527,7 @@
         {
           "node_id": "formula-48",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{\\mathit{SWC}}",
+          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{cli}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -465,7 +536,7 @@
         {
           "node_id": "formula-49",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{\\mathit{RAD}}",
+          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{sen}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -474,7 +545,7 @@
         {
           "node_id": "formula-50",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{\\mathit{VPD}}",
+          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{cli}} = \\mathit{NDVI}_{\\mathit{dry}}' - \\mathit{NDVI}_{\\mathit{wet}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -483,7 +554,7 @@
         {
           "node_id": "formula-51",
           "source_tex": "",
-          "final_latex": "\\varepsilon",
+          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{sen}} = {\\mathit{NDVI}_{d - w}}_{\\mathit{total}} - {\\mathit{NDVI}_{d - w}}_{\\mathit{cli}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -492,7 +563,7 @@
         {
           "node_id": "formula-52",
           "source_tex": "",
-          "final_latex": "e",
+          "final_latex": "\\mathit{NDVI}_{\\mathit{dry}}' = \\gamma_{T_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{T_{\\mathit{dry}}} + \\gamma_{\\mathit{SWC}_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{\\mathit{SWC}_{\\mathit{dry}}} + \\gamma_{\\mathit{RAD}_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{\\mathit{RAD}_{\\mathit{dry}}} + \\gamma_{\\mathit{VPD}_{\\mathit{wet}}} \\times \\mathrm{\\Delta}_{\\mathit{VPD}_{\\mathit{dry}}} + \\varepsilon",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -501,7 +572,7 @@
         {
           "node_id": "formula-53",
           "source_tex": "",
-          "final_latex": "\\sigma",
+          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{total}} = \\mathit{NDVI}_{\\mathit{dry}} - \\mathit{NDVI}_{\\mathit{wet}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -510,7 +581,7 @@
         {
           "node_id": "formula-54",
           "source_tex": "",
-          "final_latex": "\\mathit{factor}",
+          "final_latex": "\\mathit{NDVI}_{\\mathit{dry}}'",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -519,7 +590,7 @@
         {
           "node_id": "formula-55",
           "source_tex": "",
-          "final_latex": "\\mathit{NDVI}_{\\mathit{dry}}'",
+          "final_latex": "\\gamma_{T_{\\mathit{wet}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -528,7 +599,7 @@
         {
           "node_id": "formula-56",
           "source_tex": "",
-          "final_latex": "\\gamma_{T_{\\mathit{wet}}}",
+          "final_latex": "\\gamma_{\\mathit{SWC}_{\\mathit{wet}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -537,7 +608,7 @@
         {
           "node_id": "formula-57",
           "source_tex": "",
-          "final_latex": "\\gamma_{\\mathit{SWC}_{\\mathit{wet}}}",
+          "final_latex": "\\gamma_{\\mathit{RAD}_{\\mathit{wet}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -546,7 +617,7 @@
         {
           "node_id": "formula-58",
           "source_tex": "",
-          "final_latex": "\\gamma_{\\mathit{RAD}_{\\mathit{wet}}}",
+          "final_latex": "\\gamma_{\\mathit{VPD}_{\\mathit{wet}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -555,7 +626,7 @@
         {
           "node_id": "formula-59",
           "source_tex": "",
-          "final_latex": "\\gamma_{\\mathit{VPD}_{\\mathit{wet}}}",
+          "final_latex": "\\mathrm{\\Delta}_{T_{\\mathit{dry}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -564,7 +635,7 @@
         {
           "node_id": "formula-60",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{T_{\\mathit{dry}}}",
+          "final_latex": "\\mathrm{\\Delta}_{\\mathit{SWC}_{\\mathit{dry}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -573,7 +644,7 @@
         {
           "node_id": "formula-61",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{\\mathit{SWC}_{\\mathit{dry}}}",
+          "final_latex": "\\mathrm{\\Delta}_{\\mathit{RAD}_{\\mathit{dry}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -582,7 +653,7 @@
         {
           "node_id": "formula-62",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{\\mathit{RAD}_{\\mathit{dry}}}",
+          "final_latex": "\\mathrm{\\Delta}_{\\mathit{VPD}_{\\mathit{dry}}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -591,7 +662,7 @@
         {
           "node_id": "formula-63",
           "source_tex": "",
-          "final_latex": "\\mathrm{\\Delta}_{\\mathit{VPD}_{\\mathit{dry}}}",
+          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{total}}\\hspace{0.25em}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -600,21 +671,38 @@
         {
           "node_id": "formula-64",
           "source_tex": "",
-          "final_latex": "{\\mathit{NDVI}_{d - w}}_{\\mathit{total}}\\hspace{0.25em}",
+          "final_latex": "\\mathit{EVI}_{d - w}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
           "style_degradations": []
         }
       ]
-    }
+    },
+    "formula_summary": null
   },
   "asset": {
     "requested": false,
     "profile": "none",
+    "observations": [],
+    "object_counts": {
+      "body": {
+        "figure": 11
+      },
+      "appendix": {
+        "figure": 7
+      }
+    },
+    "media_obligations": {
+      "body": 0,
+      "supplementary": 0
+    },
+    "media_files": 0,
+    "pdf_exports": {},
     "audited": false,
+    "discovery_status": null,
     "expected": null,
-    "discovered": 0,
+    "discovered": 18,
     "attempted": 0,
     "local": 0,
     "full_size": 0,
@@ -623,8 +711,8 @@
     "failed": 0,
     "placeholder_suspected": 0,
     "not_archived": 0,
-    "remote_link_count": 0,
-    "remote_only_count": 0,
+    "remote_link_count": 18,
+    "remote_only_count": 18,
     "body_assets": {
       "discovered": 0,
       "attempted": 0,

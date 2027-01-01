@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
@@ -34,7 +34,6 @@ class BrowserWorkflowBootstrapResult:
 @dataclass(frozen=True)
 class ProviderBrowserProfile:
     catalog: ProviderSpec
-    fallback_author_extractor: Callable[[str], list[str]] | None
     prefer_trusted_landing: bool = False
     html_readiness: BrowserHtmlReadiness | None = None
     blocked_resource_types: tuple[str, ...] = ()

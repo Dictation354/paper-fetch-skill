@@ -72,9 +72,9 @@ def test_plos_eight_inline_graphics_keep_original_identity_and_position(
         assert assert_object_position(
             original.parent, markdown, image.start, image.end, runs
         )
-    assert set(expected) <= {
-        a.url or a.original_url for a in article.assets if a.kind == "formula"
-    }
+    assets = [a for a in article.assets if a.kind == "formula"]
+    assert set(expected) <= {a.source_url for a in assets}
+    assert {g["xlink:href"] for g in formulas} <= {a.original_url for a in assets}
     assert article.quality.semantic_losses.formula_missing_count == 0
     graphic_formulas = soup.select(
         "body inline-formula > inline-graphic, body disp-formula > graphic"
@@ -117,7 +117,10 @@ def test_copernicus_all_83_empty_xrefs_keep_their_101_bibliography_targets():
                 if node.get("id", "").startswith("paren.")
                 else " (" + year
             )
-            links.append(f"[{label}]({source}#{rid})")
+            if node.find_parent("table"):
+                links.append(f'<a href="{source}#{rid}">{label}</a>')
+            else:
+                links.append(f"[{label}]({source}#{rid})")
         prefix = "".join(
             n.get_text() for n in node.select('named-content[content-type="pre"]')
         ).rstrip()
@@ -166,7 +169,8 @@ def test_copernicus_all_83_empty_xrefs_keep_their_101_bibliography_targets():
         targets = [rid for n in restored for rid in n["rid"].split()]
         assert len(targets) == 111
         assert (
-            re.findall(re.escape(source) + r"#(bib1\.bibx\d+)\)", markdown) == targets
+            re.findall(re.escape(source) + r'#(bib1\.bibx\d+)(?:\)|")', markdown)
+            == targets
         )
 
 
@@ -221,15 +225,31 @@ def test_copernicus_dates_follow_the_source_calendar_fields():
     import json
     from datetime import date
 
+    from tests.golden_corpus import build_article_from_fixture
     from tests.golden_criteria import iter_manifest_samples
+    from tests.support.acquired_publisher_inputs import CapturedSourceFixture, _record
 
     count = 0
+    captured = set()
     for sample in iter_manifest_samples(fixture_family="golden"):
         assets = sample["assets"]
         if sample["publisher"] != "copernicus" or sample.get("route_kind") != "xml":
             continue
-        soup = source_xml_soup((REPO_ROOT / assets["original.xml"]).read_bytes())
-        markdown = (REPO_ROOT / assets["extracted.md"]).read_text()
+        if "acquisition/original.xml" in assets:
+            filename = "acquisition/original.xml"
+            _, xml = _record(sample["doi"], filename)
+            soup = source_xml_soup(xml)
+            fixture = CapturedSourceFixture(
+                sample["sample_id"], dict(sample, captured_source_path=assets[filename])
+            )
+            markdown = build_article_from_fixture(fixture).to_ai_markdown(
+                include_refs="all", max_tokens="full_text", asset_profile="all"
+            )
+            captured.add(sample["doi"])
+        else:
+            soup = source_xml_soup((REPO_ROOT / assets["original.xml"]).read_bytes())
+            markdown = (REPO_ROOT / assets["extracted.md"]).read_text()
+            count += 1
         dates = json.loads(
             next(
                 line.removeprefix("publication_dates: ")
@@ -248,5 +268,56 @@ def test_copernicus_dates_follow_the_source_calendar_fields():
                 int(node.year.string), number, int(node.day.string)
             ).isoformat()
             assert value in [item["value"] for item in dates]
-        count += 1
     assert count == 8
+    assert captured == {
+        "10.5194/acp-26-16047-2026",
+        "10.5194/essd-18-8865-2026",
+        "10.5194/gmd-9-1937-2016",
+    }
+
+
+def test_incomplete_doi_link_and_external_suffix_stay_separate(tmp_path):
+    """Both captured versions of reference 24 stop the link at the DOI prefix."""
+    import hashlib
+    import json
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture = golden_corpus_fixture_for_doi("10.5194/essd-16-1-2024")
+    root = fixture.raw_path.parent
+    records = json.loads((root / "acquisition/provenance.json").read_bytes())["records"]
+    (landing,) = [item for item in records if item["body_file"].endswith(".html")]
+    page = (root / landing["body_file"]).read_bytes()
+    assert hashlib.sha256(page).hexdigest() == landing["sha256"]
+    xml = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
+    link = xml.find("ref", id="bib1.bib24").find("ext-link")
+    other = BeautifulSoup(page, "lxml").find("p", id="bib1.bib24").a
+    assert link["xlink:href"] == other["href"] == "https://doi.org/10.1007/"
+    assert link.get_text() == "10.1007/"
+    tail = " s10546-005-9020-x, 2006."
+    assert str(link.next_sibling).startswith(tail)
+    assert str(other.next_sibling).startswith(tail)
+
+    content, original = replay_with_content(fixture, asset_profile="none")
+    model = article_from_payload(json.loads(original.to_json()))
+    ref = model.references[23]
+    assert ref.label == "24" and not ref.doi and not ref.canonical_doi
+    assert ref.raw.endswith("[10.1007/](https://doi.org/10.1007/)" + tail)
+    assert audit_source(content, model)["checks"]["issues"] == [
+        dict(
+            gate="G4",
+            code="reference_target_mismatch",
+            source="/article[1]/back[1]/ref-list[1]/ref[24]/mixed-citation[1]/ext-link[1]",
+            target="references[23]",
+        )
+    ]
+    files, checks = freeze_reading_artifacts(
+        model, tmp_path / "read", "none", root=tmp_path
+    )
+    assert not checks.issues
+    assert ref.raw in files["body.md"].decode()

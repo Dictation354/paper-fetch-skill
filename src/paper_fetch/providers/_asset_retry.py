@@ -3,39 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
-from itertools import chain
 from typing import Any
 
+from ..extraction.html.asset_fields import asset_key
 from ..utils import normalize_text
 from ._retry_categories import (
     DEFAULT_RETRYABLE_ASSET_ERROR_CATEGORIES,
     NETWORK_RETRYABLE_REASON_TOKENS,
 )
-
-
-@dataclass(frozen=True)
-class AssetRetryPolicy:
-    key_fn: Callable[[Mapping[str, Any]], tuple[Any, ...]]
-    retryable_failure: Callable[[Mapping[str, Any]], bool]
-    failure_match: Callable[[Mapping[str, Any], Mapping[str, Any]], bool] | None = None
-
-
-def _has_key_value(key: tuple[Any, ...]) -> bool:
-    return any(value not in (None, "") for value in key)
-
-
-def matches_asset_failure(
-    asset: Mapping[str, Any],
-    failure: Mapping[str, Any],
-    *,
-    policy: AssetRetryPolicy,
-) -> bool:
-    if policy.failure_match is not None:
-        return policy.failure_match(asset, failure)
-    asset_key = policy.key_fn(asset)
-    failure_key = policy.key_fn(failure)
-    return _has_key_value(asset_key) and asset_key == failure_key
 
 
 def is_retryable_asset_failure(
@@ -52,86 +27,62 @@ def is_retryable_asset_failure(
     return any(token in reason for token in NETWORK_RETRYABLE_REASON_TOKENS)
 
 
+def _merge_attempts(
+    records: Sequence[Mapping[str, Any]],
+    *,
+    preserve_fields: bool,
+) -> list[dict[str, Any]]:
+    merged: list[dict[str, Any]] = []
+    positions: dict[tuple[str, str], int] = {}
+    for record in records:
+        key = asset_key(record)
+        if key is None or key not in positions:
+            if key is not None:
+                positions[key] = len(merged)
+            merged.append(dict(record))
+        elif preserve_fields:
+            merged[positions[key]].update(record)
+        else:
+            merged[positions[key]] = dict(record)
+    return merged
+
+
 def merge_asset_retry_results(
     previous: Sequence[Mapping[str, Any]],
     retry: Sequence[Mapping[str, Any]],
-    *,
-    policy: AssetRetryPolicy,
 ) -> list[dict[str, Any]]:
-    """Merge asset results with retry values taking precedence by policy key."""
-    merged: list[dict[str, Any]] = []
-    by_key: dict[tuple[Any, ...], int] = {}
-
-    for item in chain(previous, retry):
-        asset = dict(item)
-        key = policy.key_fn(asset)
-        existing_index = by_key.get(key) if _has_key_value(key) else None
-        if existing_index is None:
-            if _has_key_value(key):
-                by_key[key] = len(merged)
-            merged.append(asset)
-            continue
-        merged[existing_index] = {**merged[existing_index], **asset}
-    return merged
+    """Keep the original declaration and overlay the successful transfer."""
+    return _merge_attempts([*previous, *retry], preserve_fields=True)
 
 
 def assets_for_network_retry(
     assets: Sequence[Mapping[str, Any]],
     failures: Sequence[Mapping[str, Any]],
     *,
-    policy: AssetRetryPolicy,
+    retryable: Callable[[Mapping[str, Any]], bool] = is_retryable_asset_failure,
 ) -> list[dict[str, Any]]:
-    """Return original assets corresponding to retryable failures."""
-    retry_assets: list[dict[str, Any]] = []
-    seen: set[tuple[Any, ...]] = set()
-    retry_failures = [
-        failure for failure in failures if policy.retryable_failure(failure)
-    ]
+    """Return each failed representation once, in source order."""
+    pending = {key for f in failures if retryable(f) and (key := asset_key(f))}
+    retry = []
     for asset in assets:
-        if not any(
-            matches_asset_failure(asset, failure, policy=policy)
-            for failure in retry_failures
-        ):
-            continue
-        key = policy.key_fn(asset)
-        if _has_key_value(key):
-            if key in seen:
-                continue
-            seen.add(key)
-        retry_assets.append(dict(asset))
-    return retry_assets
+        if (key := asset_key(asset)) and key in pending:
+            retry.append(dict(asset))
+            pending.remove(key)
+    return retry
 
 
 def merge_asset_failures(
     previous_failures: Sequence[Mapping[str, Any]],
     retry_failures: Sequence[Mapping[str, Any]],
     *,
-    policy: AssetRetryPolicy,
-    retried_assets: Sequence[Mapping[str, Any]] | None = None,
+    retryable: Callable[[Mapping[str, Any]], bool] = is_retryable_asset_failure,
+    retried_assets: Sequence[Mapping[str, Any]] = (),
 ) -> list[dict[str, Any]]:
-    """Merge asset failures with retry failures taking precedence by policy key."""
-    merged: list[dict[str, Any]] = []
-    by_key: dict[tuple[Any, ...], int] = {}
-    retained = (
+    """A retry replaces its previous failure; unbound failures remain visible."""
+    retried = {key for asset in retried_assets if (key := asset_key(asset))}
+    retained = [
         failure
         for failure in previous_failures
-        if not (
-            retried_assets
-            and policy.retryable_failure(failure)
-            and any(
-                matches_asset_failure(asset, failure, policy=policy)
-                for asset in retried_assets
-            )
-        )
-    )
-    for item in chain(retained, retry_failures):
-        failure = dict(item)
-        key = policy.key_fn(failure)
-        existing_index = by_key.get(key) if _has_key_value(key) else None
-        if existing_index is None:
-            if _has_key_value(key):
-                by_key[key] = len(merged)
-            merged.append(failure)
-            continue
-        merged[existing_index] = failure
-    return merged
+        if asset_key(failure) not in retried or not retryable(failure)
+    ]
+    return _merge_attempts([*retained, *retry_failures], preserve_fields=False)

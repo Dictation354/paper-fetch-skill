@@ -23,7 +23,7 @@ from paper_fetch.extraction.html.assets import (
 )
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.provider_catalog import SOURCE_PROVIDER_MAP
-from tests.asset_collection import discover_assets, source_markdown
+from tests.asset_collection import collection_fixture, discover_assets, xml_payload
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_manifest
 from tests.paths import REPO_ROOT
 from tests.support._paper_fetch_support import FixtureHtmlTransport
@@ -33,6 +33,7 @@ from tests.support.acquired_publisher_inputs import (
     capture_url_identity,
 )
 from tests.support.markdown_links import local_markdown_paths
+from tests.support.replay import freeze_reading_artifacts, replay_with_content
 
 ROWS = [
     sample["asset_collection"]
@@ -133,11 +134,12 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
         assert [t["asset"]["dom_id"] for t in targets] == [
             f"gcb16414-fig-{i:04d}" for i in range(1, 7)
         ]
-    if not targets:
-        pytest.skip("No verified binary; actual failures remain in provenance")
+    assert targets
     responses = {}
+    evidence = {}
     for target in targets:
         record, body = _record(row["doi"], target["record"])
+        evidence[target["download_url"]] = hashlib.sha256(body).hexdigest()
         responses[target["download_url"]] = {
             "status_code": record["status_code"]
             if record["status_code"] is not None
@@ -148,30 +150,79 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
         }
     transport = FixtureHtmlTransport(responses)
     downloaded = []
-    for kind in (FIGURE_KIND, SUPPLEMENTARY_KIND):
-        group = [
-            t
-            for t in targets
-            if (t["asset"]["kind"] == "supplementary") == (kind == SUPPLEMENTARY_KIND)
-        ]
-        if not group:
-            continue
-        assets = [dict(t["asset"], download_url=t["download_url"]) for t in group]
-        result = download_assets(
-            kind,
-            transport,
-            article_id=row["doi"],
-            assets=assets,
-            output_dir=tmp_path,
-            user_agent="offline captured collection replay",
-            asset_profile="all",
-            options=AssetDownloadOptions(
-                asset_download_concurrency=1, provider_name=row["provider"]
-            ),
+    expected_files = set()
+    requested = set()
+
+    def identities(asset):
+        return {
+            capture_url_identity(asset[k], provider=row["provider"])
+            for k in (
+                "url",
+                "download_url",
+                "full_size_url",
+                "original_url",
+                "source_url",
+                "preview_url",
+                "figure_page_url",
+            )
+            if asset.get(k)
+        }
+
+    def replay_download(client, metadata, payload):
+        if row["provider"] == "elsevier":
+            from paper_fetch.providers.base import PreparedFetchResultPayload
+
+            assert client._official_payload_is_usable(
+                metadata, PreparedFetchResultPayload(raw_payload=payload)
+            )
+        requested.update(
+            asset["object_id"]
+            for asset in payload.content.extracted_assets
+            if asset.get("url")
         )
-        assert not result["asset_failures"], result["asset_failures"]
-        assert len(result["assets"]) == len(group)
-        downloaded.extend(result["assets"])
+        for kind in (FIGURE_KIND, SUPPLEMENTARY_KIND):
+            group = [
+                t
+                for t in targets
+                if (t["asset"]["kind"] == "supplementary")
+                == (kind == SUPPLEMENTARY_KIND)
+            ]
+            if not group:
+                continue
+            assets = []
+            for target in group:
+                expected = identities(
+                    dict(target["asset"], download_url=target["download_url"])
+                )
+                (match,) = [
+                    a
+                    for a in payload.content.extracted_assets
+                    if expected & identities(a)
+                ]
+                expected_files.add(
+                    (match["object_id"], evidence[target["download_url"]])
+                )
+                assets.append(dict(match, download_url=target["download_url"]))
+            result = download_assets(
+                kind,
+                transport,
+                article_id=row["doi"],
+                assets=assets,
+                output_dir=tmp_path,
+                user_agent="offline captured collection replay",
+                asset_profile="all",
+                options=AssetDownloadOptions(
+                    asset_download_concurrency=1, provider_name=row["provider"]
+                ),
+            )
+            assert not result["asset_failures"], result["asset_failures"]
+            assert len(result["assets"]) == len(group)
+            downloaded.extend(result["assets"])
+        return downloaded
+
+    source, article = replay_with_content(
+        collection_fixture(row), asset_profile="all", download=replay_download
+    )
     assert len(downloaded) == len(targets)
     hashes = {
         hashlib.sha256(
@@ -182,26 +233,56 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
     assert {
         hashlib.sha256(Path(a["path"]).read_bytes()).hexdigest() for a in downloaded
     } == hashes
-    markdown = source_markdown(row)
-    article = article_from_markdown(
-        source=next(
-            s
-            for s, owner in SOURCE_PROVIDER_MAP.items()
-            if owner == row["provider"] and not s.endswith("_pdf")
-        ),
-        doi=row["doi"],
-        metadata={"title": row["doi"]},
-        markdown_text=markdown,
-        assets=downloaded,
+    original = source.source_inputs.sources.resources["primary"]
+    assert original.sha256 == row["source_sha256"]
+    dest = tmp_path / "reading"
+    artifacts, checks = freeze_reading_artifacts(
+        article, dest, "all", root=tmp_path, include_refs="none"
     )
-    rendered = article.to_ai_markdown(
-        include_refs="none", max_tokens="full_text", asset_profile="all"
-    )
-    article_path = tmp_path / "article.md"
-    article_path.write_text(rendered, encoding="utf-8")
-    persisted = article_path.read_text(encoding="utf-8")
+    persisted = artifacts["body.md"].decode()
+    links = local_markdown_paths(persisted, base_dir=dest)
     for asset in downloaded:
-        assert asset["path"] in persisted
+        assert Path(asset["path"]).resolve() in links
+    index = json.loads(artifacts["objects.json"])
+    files = {file["media_id"]: file for file in index["media_files"]}
+    actual = {
+        (obj["object_id"], files[rep["media_id"]]["sha256"])
+        for obj in index["objects"]
+        for rep in obj["representations"]
+        if rep["media_id"]
+    }
+    assert actual == expected_files
+    # The historical collection intentionally withheld supplementary bytes.
+    # Every unavailable source URL must fail G5, including failed body captures.
+    missing = requested - {oid for oid, _ in expected_files}
+    sources = source.source_inputs.sources
+    controls = {
+        (entry.source.resource_id, entry.source.node_path)
+        for entries in sources.attachments.values()
+        for entry in entries
+        if entry.source.role not in {"index", "peer_review"}
+    }
+    # Some XML packages also declare an author manuscript outside the
+    # supplementary list. The all profile requires this separate file.
+    if row["provider"] == "elsevier":
+        controls.update(
+            ("primary", sources.xml_paths[node])
+            for node in sources.roots["primary"].iter()
+            if node.get("type") == "AAM-PDF"
+        )
+    materials = {
+        obj.object_id
+        for obj in article.object_registry.objects.values()
+        for origin in obj.origins
+        if (origin.source.resource_id, origin.source.node_path) in controls
+    }
+    assert sorted((i.gate, i.code, i.source) for i in checks.issues) == [
+        *(("G5", "media_evidence_missing", oid) for oid in sorted(missing)),
+        *(
+            ("G6", "supplementary_not_archived", oid)
+            for oid in sorted(missing & materials)
+        ),
+    ]
     receipt = {
         "doi": row["doi"],
         "source_input": row["source_input"],
@@ -219,7 +300,7 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
                 "download_tier": a.get("download_tier"),
                 "width": a.get("width"),
                 "height": a.get("height"),
-                "final_article_link_verified": a["path"] in persisted,
+                "final_article_link_verified": Path(a["path"]).resolve() in links,
             }
             for a in downloaded
         ],
@@ -244,14 +325,10 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
 )
 def test_xml_provider_owns_the_complete_download_and_article_chain(doi, tmp_path):
     from paper_fetch.providers import (
-        _frontiers_assets,
-        _frontiers_xml,
         elsevier,
         frontiers,
         plos,
     )
-    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.runtime import RuntimeContext
 
     row = next(r for r in ROWS if r["doi"] == doi)
@@ -266,7 +343,6 @@ def test_xml_provider_owns_the_complete_download_and_article_chain(doi, tmp_path
         record, body = _record(doi, target["record"])
         responses[target["download_url"]] = _response(record, body)
     transport = FixtureHtmlTransport(responses)
-    raw = (REPO_ROOT / row["source_input"]).read_bytes()
     metadata = {"doi": doi}
     client_type = {
         "frontiers": frontiers.FrontiersClient,
@@ -274,34 +350,7 @@ def test_xml_provider_owns_the_complete_download_and_article_chain(doi, tmp_path
         "elsevier": elsevier.ElsevierClient,
     }[provider]
     client = client_type(transport, {"ELSEVIER_API_KEY": "offline-placeholder"})
-    extracted = []
-    markdown = None
-    if provider != "elsevier":
-        extraction = parse_jats_xml(
-            raw, source_url=row["source_url"], base_metadata=metadata
-        )
-        metadata = extraction.metadata
-        extracted = extraction.assets
-        markdown = extraction.markdown_text
-        if provider == "frontiers":
-            extracted, replacements = (
-                _frontiers_assets._normalize_frontiers_extracted_assets(
-                    extracted, doi=doi, landing_url=row["source_url"]
-                )
-            )
-            markdown = _frontiers_xml._replace_markdown_urls(markdown, replacements)
-    payload = RawFulltextPayload(
-        provider=provider,
-        content=ProviderContent(
-            route_kind="xml",
-            source_url=row["source_url"],
-            content_type="text/xml",
-            body=raw,
-            merged_metadata=metadata,
-            markdown_text=markdown,
-            extracted_assets=extracted,
-        ),
-    )
+    payload = xml_payload(row, client)
     with RuntimeContext(
         env={"ELSEVIER_API_KEY": "offline-placeholder"}, transport=transport
     ) as context:

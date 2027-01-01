@@ -2,60 +2,45 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
+from dataclasses import dataclass, field
 
 from ..http import redact_url_for_cache
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
 
 
-def cached_ieee_multimedia_assets(
+@dataclass(frozen=True, slots=True)
+class MultimediaResponse:
+    body: bytes = field(repr=False)
+    url: str = field(repr=False)
+
+
+def cached_multimedia_response(
     runtime_context: RuntimeContext | None,
     *,
     article_number: str,
     multimedia_url: str,
-) -> list[dict[str, str]] | None:
+) -> MultimediaResponse | None:
     if runtime_context is None:
         return None
-    cached = runtime_context.get_session_cache(
-        _multimedia_cache_key(article_number, multimedia_url),
-        copy_value=True,
+    return runtime_context.get_session_cache(
+        _multimedia_cache_key(article_number, multimedia_url)
     )
-    if not isinstance(cached, list):
-        return None
-    return [dict(asset) for asset in cached if isinstance(asset, Mapping)]
 
 
-def cache_ieee_multimedia_assets(
+def cache_multimedia_response(
     runtime_context: RuntimeContext | None,
     *,
     article_number: str,
     multimedia_url: str,
-    assets: list[dict[str, Any]],
+    body: bytes,
+    response_url: str,
 ) -> None:
-    if runtime_context is None or not assets:
-        return
-    runtime_context.set_session_cache(
-        _multimedia_cache_key(article_number, multimedia_url),
-        [dict(asset) for asset in assets],
-        copy_value=True,
-    )
-
-
-def ieee_asset_key(asset: Mapping[str, Any]) -> str:
-    for field in (
-        "full_size_url",
-        "url",
-        "download_url",
-        "source_url",
-        "preview_url",
-        "original_url",
-        "figure_page_url",
-    ):
-        if value := normalize_text(str(asset.get(field) or "")):
-            return value
-    return ""
+    if runtime_context is not None:
+        runtime_context.set_session_cache(
+            _multimedia_cache_key(article_number, multimedia_url),
+            MultimediaResponse(body, response_url),
+        )
 
 
 def _multimedia_cache_key(article_number: str, multimedia_url: str) -> tuple[str, ...]:
@@ -68,7 +53,6 @@ def _multimedia_cache_key(article_number: str, multimedia_url: str) -> tuple[str
 
 
 __all__ = [
-    "cache_ieee_multimedia_assets",
-    "cached_ieee_multimedia_assets",
-    "ieee_asset_key",
+    "cache_multimedia_response",
+    "cached_multimedia_response",
 ]

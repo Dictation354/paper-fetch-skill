@@ -10,7 +10,7 @@ from typing import Any
 from ...http import DEFAULT_TIMEOUT_SECONDS, HttpRequestPolicy, HttpTransport
 from ...metadata.types import HtmlMetadata
 from ._metadata import parse_html_metadata
-from ._runtime import decode_html
+from .parsing import decode_html
 
 REDIRECT_STATUS_CODES = frozenset({301, 302, 303, 307, 308})
 

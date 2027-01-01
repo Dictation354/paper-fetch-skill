@@ -43,9 +43,7 @@ def test_science_label_promotion_is_idempotent_and_semantic(heading, kind):
         < source_text.index("Thanks.")
     )
     _, payload = science_section_payload(soup)
-    assert [h["kind"] for h in payload["section_hints"] if h["heading"] == heading] == [
-        kind
-    ]
+    assert [s.kind for s in payload["body_sections"] if s.heading == heading] == [kind]
     assert _science_html.science_classify_heading(heading) == kind
 
 
@@ -101,6 +99,7 @@ def test_oup_table_notes_follow_table_before_next_paragraph(notes):
 
 def test_science_retained_statement_does_not_supply_primary_body():
     from paper_fetch.extraction.html._runtime import body_metrics
+    from paper_fetch.models.sections import iter_body_text
 
     soup = BeautifulSoup(
         '<article><section id="acknowledgments"><h2>Acknowledgments</h2>'
@@ -112,5 +111,5 @@ def test_science_retained_statement_does_not_supply_primary_body():
     before = body_metrics("## Acknowledgments\n\n" + soup.p.get_text(), {})
     markdown, payload = science_section_payload(soup)
     assert "Available from the repository." in markdown
-    after = body_metrics(markdown, {}, section_hints=payload["section_hints"])
-    assert before["word_count"] == after["word_count"] == 0
+    assert before["word_count"] == 0
+    assert not list(iter_body_text(payload["body_sections"]))

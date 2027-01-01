@@ -1,0 +1,23 @@
+{
+  "records": [
+    {
+      "doi": "10.1021/acsomega.2c06856",
+      "provider": "acs",
+      "route": "browser_html",
+      "requested_url": "https://pubs.acs.org/doi/full/10.1021/acsomega.2c06856",
+      "final_url": "https://pubs.acs.org/acsodf/article/8/7/6492/408126/New-Method-of-NPOH-Equation-Based-to-Estimate-the",
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "captured_at_utc": "2026-12-31T05:23:50.247847+00:00",
+      "capture_time_basis": "UTC recorded after the managed browser reported a ready article DOM.",
+      "body_file": "acquisition/original.html",
+      "size": 1887319,
+      "sha256": "cc17965f7c1d8f58fe2ab4e904f3bebac08cf5a7dee446bf29c6e696b50d679a",
+      "source_sha256": "0c04d2ced8e439d37fa97895b209d3f46bcb3fcf8c7168570a65cdf53356fa7b",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "AcsClient via managed Scrapling Chromium",
+      "access_conditions": "The Authors. Published by American Chemical Society. The article declares CC BY-NC-ND 4.0 at http://creativecommons.org/licenses/by-nc-nd/4.0.",
+      "redactions": "SourceSnapshotBundle sanitized active page content and private URL parameters. Only the ready article DOM was retained. No figure or supporting file is included."
+    }
+  ]
+}

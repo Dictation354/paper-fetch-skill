@@ -177,3 +177,189 @@ def test_mixed_title_requires_joint_evidence_and_existing_margin(monkeypatch, ca
     assert result.doi == (candidate["doi"] if case == "matched" else None)
     if case == "tie":
         assert len(result.candidates) == 2
+
+
+def test_article_metadata_provenance_survives_round_trip_and_is_checked_against_source():
+    import json
+    from copy import deepcopy
+
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from paper_fetch.providers.pnas import PnasClient
+    from tests.support.browser_assets import browser_payload
+    from tests.support.verification.source_audit import audit_source
+
+    resolver = {
+        "title": "A north-south gradient",
+        "doi": "10.1073/example",
+        "article_type": "journal-article",
+        "keywords": ["terrain"],
+        "relations": [{"kind": "is-related-to", "doi": "10.1073/prior"}],
+        "field_conflicts": [],
+    }
+    original = deepcopy(resolver)
+    url = "https://www.pnas.org/doi/full/10.1073/example"
+    license_url = "https://creativecommons.org/licenses/by/4.0/"
+    html = f"""
+    <meta name="citation_title" content="A north–south gradient">
+    <meta name="citation_online_date" content="2025/03/01">
+    <meta name="citation_publication_date" content="2025/03/01">
+    <meta name="citation_article_type" content="Research Article">
+    <meta name="keywords" content="hydrology, rain">
+    <meta name="DC.relation" content="10.1073/compare">
+    <meta name="DC.relation" content="10.1073/example">
+    <article><h1 property="name">A north–south gradient</h1>
+    <section id="bodymatter"><h2>Results</h2>
+    <p>{"The full distribution was mapped year by year for all monitoring stations. " * 7}</p></section>
+    <div id="tab-information"><section class="core-copyright">
+    <p><a href="{license_url}">Terms of reuse</a></p></section></div></article>"""
+    client = PnasClient(HttpTransport(), {})
+    raw = browser_payload(client, html, url, resolver)
+    model = client.to_article_model(resolver, raw)
+    assert resolver == original
+    encoded = json.loads(json.dumps(model_to_payload(model)))
+    restored = article_from_payload(encoded)
+    data = restored.metadata
+    assert data.title == "A north–south gradient"
+    assert {
+        tuple(d[k] for k in ("kind", "source", "value")) for d in data.publication_dates
+    } == {
+        ("online", "citation_online_date", "2025/03/01"),
+        ("unspecified", "citation_publication_date", "2025/03/01"),
+    }
+    assert data.keywords == ["terrain", "hydrology", "rain"]
+    assert data.article_type == "journal-article"
+    assert data.license_urls == [license_url]
+    assert [r["doi"] for r in data.relations] == ["10.1073/prior", "10.1073/compare"]
+    assert [c["field"] for c in data.field_conflicts] == ["title", "article_type"]
+
+    def mismatches(article):
+        return [
+            issue["target"]
+            for issue in audit_source(raw.content, article)["checks"]["issues"]
+            if issue["code"] == "metadata_mismatch"
+        ]
+
+    assert not mismatches(restored)
+    for field, row, key, replacement, target in (
+        ("publication_dates", 0, "kind", "online", "publication_dates"),
+        ("publication_dates", 1, "source", "citation_date", "publication_dates"),
+        ("publication_dates", 1, "value", "2025/04/01", "publication_dates"),
+        ("relations", 1, "doi", "10.1073/other", "relations"),
+        ("field_conflicts", 0, "selected_source", "#other", "field_conflicts"),
+        ("field_conflicts", 1, "alternative", "Review", "article_type"),
+    ):
+        changed = article_from_payload(deepcopy(encoded))
+        getattr(changed.metadata, field)[row][key] = replacement
+        assert mismatches(changed) == ["metadata." + target]
+    for field in ("license_urls", "keywords"):
+        changed = article_from_payload(deepcopy(encoded))
+        getattr(changed.metadata, field).pop()
+        assert mismatches(changed) == ["metadata." + field]
+
+
+def test_mdpi_article_license_records_metadata_conflict_and_ignores_unrelated_credits():
+    from paper_fetch.providers.mdpi import MdpiClient
+    from tests.support.browser_assets import browser_payload
+    from tests.support.verification.source_audit import audit_source
+
+    url = "https://www.mdpi.com/0000-0000/1/1/1"
+    current = "https://creativecommons.org/licenses/by/4.0/"
+    old = "https://creativecommons.org/licenses/by/3.0/"
+    html = f"""<head><meta name="DC.Rights" content="{old}"></head>
+    <article id="article-contents"><h1>Energy emissions</h1><h2>Results</h2>
+    <p>{"Measured emissions and energy demand were compared. " * 32}</p>
+    <p>Input data are licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">BY-SA</a>.</p>
+    <section id="html-copyright"><p>Licensed under <a href="{current}">CC BY</a>.</p></section>
+    </article>"""
+    metadata = {"title": "Energy emissions", "doi": "10.3390/example"}
+    client = MdpiClient(None, {})
+    raw = browser_payload(client, html, url, metadata)
+    article = client.to_article_model(metadata, raw)
+    restored = metadata_from_payload(asdict(article.metadata))
+    assert restored.license_urls == [current]
+    assert restored.field_conflicts == [
+        {
+            "field": "license_urls",
+            "selected": current,
+            "selected_source": "#html-copyright",
+            "alternative": old,
+            "alternative_source": "meta[dc.rights]",
+            "reason": "article_license_statement",
+        }
+    ]
+    assert not any(
+        i["code"] == "metadata_mismatch"
+        for i in audit_source(raw.content, article)["checks"]["issues"]
+    )
+    article.metadata.field_conflicts.clear()
+    assert any(
+        i["target"] == "metadata.license_urls"
+        for i in audit_source(raw.content, article)["checks"]["issues"]
+    )
+
+
+def test_aip_title_projection_distinguishes_access_controls_from_authored_words():
+    from paper_fetch.providers.aip import AipClient
+    from tests.support.browser_assets import browser_payload
+
+    metadata = {"title": "Open Access x-ray astronomy", "doi": "10.1063/example"}
+    published = "Open Access x‐ray astronomy"
+    html = f"""<meta name="citation_title" content="{published}">
+        <article><div class="widget-ArticleTopInfo"><h1 class="wi-article-title" id="heading">{published}
+        <i class="icon-availability_open" title="Open Access"><span class="screenreader-text">Open Access</span></i>
+        </h1></div><section property="articleBody"><h2>Observations</h2>
+        <p>{"The observations of the extended sources were compared to their measured positions. " * 11}</p>
+        </section></article>"""
+    client = AipClient(None, {})
+    raw = browser_payload(client, html, "https://pubs.aip.org/example", metadata)
+    model = client.to_article_model(metadata, raw)
+    assert model.metadata.title == published
+    [conflict] = model.metadata.field_conflicts
+    assert (conflict["selected_source"], conflict["alternative"]) == (
+        "#heading",
+        metadata["title"],
+    )
+    assert model.to_ai_markdown(max_tokens="full_text").count("# " + published) == 1
+
+
+def test_article_metadata_is_local_to_the_exact_response(monkeypatch):
+    from paper_fetch.extraction.html import _metadata
+    from paper_fetch.extraction.source_ledger import html_document
+
+    url = "https://example.org/lookup"
+    article = """<title>Study &amp;notin;</title>
+      <meta name="citation_online_date" content="2025-02-03">
+      <meta name="citation_keyword" content="Heat &amp;notin; mass">
+      <link rel="canonical" href="https://example.org/article?x=1&amp;notin">
+      <meta name="citation_fulltext_html_url" content="/full?x=1&amp;notin">
+      <article><p>Measurements.</p></article>"""
+    truncated = """<meta HTTP-EQUIV="refresh" content="0; URL=/redirect?q=1&amp;b=2">
+      <meta name="citation_title" content="Redirected &amp;notin;">
+      <meta name="citation_online_date" content="2022-04-05"><article"""
+    # The standalone lookup and a different document inside an active
+    # extraction use the lightweight reader. Only the captured input has a DOM.
+    inputs = []
+    feed = _metadata._MetaParser.feed
+
+    def observe(self, html):
+        inputs.append(html)
+        feed(self, html)
+
+    monkeypatch.setattr(_metadata._MetaParser, "feed", observe)
+    early = parse_html_metadata(article, url)
+    with html_document("iop", article, url) as sources:
+        current = parse_html_metadata(article, url)
+        redirect = parse_html_metadata(truncated, url)
+        assert sources.roots["primary"].title.get_text() == "Study &notin;"
+    assert inputs == [article, truncated]
+    assert early == current
+    assert current["title"] == "Study &notin;"
+    assert current["keywords"] == ["Heat &notin; mass"]
+    assert current["landing_page_url"] == "https://example.org/article?x=1&notin"
+    assert current["citation_fulltext_html_url"] == "https://example.org/full?x=1&notin"
+    assert current["publication_dates"][0]["value"] == "2025-02-03"
+    assert redirect["title"] == "Redirected &notin;"
+    assert redirect["publication_dates"][0]["value"] == "2022-04-05"
+    assert redirect["lookup_redirect_url"] == "https://example.org/redirect?q=1&b=2"
+    assert not redirect["keywords"]

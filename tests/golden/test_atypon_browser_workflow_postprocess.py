@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import re
 import unittest
+
+from bs4 import BeautifulSoup
 
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._browser_workflow_deps import extract_atypon_fixture_markdown
@@ -31,9 +34,15 @@ SCIADV_ADM9732_FIXTURE = golden_criteria_asset(
 
 
 class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
-    def _assert_equation_blocks_are_normalized(self, markdown: str) -> None:
-        self.assertRegex(markdown, r"\*\*Equation \d+[A-Za-z]?\.\*\*\n\n\$\$\n")
-        self.assertNotRegex(markdown, r"\*\*Equation \d+[A-Za-z]?\.\*\*\$\$")
+    def _assert_equation_blocks_are_normalized(
+        self, markdown: str, source: BeautifulSoup
+    ) -> None:
+        labels = [
+            s.get_text(strip=True) for s in source.select(".display-formula > .label")
+        ]
+        self.assertTrue(labels)
+        seen = re.findall(r"^\*\*(.+?)\*\*\n\n\$\$\n", markdown, re.M)
+        self.assertEqual([visible_markdown(number) for number in seen], labels)
         self.assertNotRegex(markdown, r"\$\$(?=[^\s\n])")
 
     def _assert_pnas_table_inline_semantics(self, markdown: str) -> None:
@@ -90,14 +99,14 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self.assertIn("- **AI** artificial intelligence\n", markdown)
         self.assertIn("- **LLM** large language model\n", markdown)
         self.assertIn(
-            "**Table 1.** AI-SaMD approved as a medical device in the field of oncology in Japan (as of May 2024).",
+            "**TABLE 1.** AI-SaMD approved as a medical device in the field of oncology in Japan (as of May 2024).",
             markdown,
         )
         self.assertLess(
             markdown.index("### Abbreviations"), markdown.index("## 1 INTRODUCTION")
         )
         self.assertLess(
-            markdown.index("### Abbreviations"), markdown.index("**Table 1.**")
+            markdown.index("### Abbreviations"), markdown.index("**TABLE 1.**")
         )
 
     def test_wiley_real_fixture_keeps_methods_subcontent_in_body(self) -> None:
@@ -147,8 +156,6 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             "10.1073/pnas.2406303121",
         )
 
-        from bs4 import BeautifulSoup
-
         source = BeautifulSoup(PNAS_FULL_FIXTURE.read_bytes(), "lxml")
         headings = [
             h.get_text(" ", strip=True) for h in source.select("#bodymatter h3")
@@ -159,12 +166,17 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         ]:
             self.assertIn(heading, headings)
             self.assertIn(f"### {heading}\n", markdown)
-        self.assertIn("**Equation 1.**", markdown)
-        self.assertIn("**Equation 2.**", markdown)
+        self.assertEqual(
+            [
+                s.get_text(strip=True)
+                for s in source.select(".display-formula > .label")
+            ][:2],
+            ["[1]", "[2]"],
+        )
         self.assertIn("$$", markdown)
         self.assertIn("![Figure 1](", markdown)
-        self.assertIn("**Figure 1.**", markdown)
-        self._assert_equation_blocks_are_normalized(markdown)
+        self.assertIn("**Fig. 1.**", markdown)
+        self._assert_equation_blocks_are_normalized(markdown, source)
         self.assertNotIn(
             "$$Previously published data were used for this work", markdown
         )
@@ -178,7 +190,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         )
 
         self.assertIn(
-            "**Table 1.** Estimated population parameters for the DDRCM with humoral immune response",
+            "**Table 1.**\n\nEstimated population parameters for the DDRCM with humoral immune response",
             markdown,
         )
         self._assert_pnas_table_inline_semantics(markdown)
@@ -213,12 +225,14 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             "10.1126/science.adp0212",
         )
 
-        self._assert_equation_blocks_are_normalized(markdown)
-        self.assertRegex(markdown, r"\*\*Equation 1\.\*\*\n\n\$\$\n\\sigma P")
+        self._assert_equation_blocks_are_normalized(
+            markdown, BeautifulSoup(SCIENCE_FORMULA_FIXTURE.read_bytes(), "lxml")
+        )
+        self.assertRegex(markdown, r"\*\*\(1\)\*\*\n\n\$\$\n\\sigma P")
         self.assertRegex(markdown, r"\n\$\$\n\nwhere \*P\* is precipitation")
         self.assertIn(
             visible_markdown(
-                "**Figure 2.** Regional change in daily precipitation variability from 1900 to 2020. Time series"
+                "**Fig. 2**. Regional change in daily precipitation variability from 1900 to 2020. Time series"
             ),
             visible_markdown(markdown),
         )
@@ -264,7 +278,9 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
                     doi,
                 )
 
-                self._assert_equation_blocks_are_normalized(markdown)
+                self._assert_equation_blocks_are_normalized(
+                    markdown, BeautifulSoup(fixture_path.read_bytes(), "lxml")
+                )
 
     def test_science_real_frontmatter_fixture_preserves_structured_summaries_and_main_text(
         self,
@@ -306,7 +322,12 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         )
         self.assertNotIn("**Figure 2.** Box 1.", markdown)
         self.assertEqual(markdown.count("![Figure 2]("), 1)
-        self.assertEqual(markdown.count("**Figure 2.**"), 1)
+        source = BeautifulSoup(SCIENCE_FRONTMATTER_FIXTURE.read_bytes(), "lxml")
+        caption = source.select_one("figure#F2 > figcaption > .caption")
+        label = caption.select_one(".heading").get_text()
+        punctuation, title = caption.get_text().removeprefix(label).split(" ", 1)
+        self.assertEqual(label + punctuation, "Fig. 2.")
+        self.assertEqual(markdown.count(f"**{label}{punctuation}** {title}"), 1)
         self.assertLess(
             markdown.index("## Losing the Amazon"),
             markdown.index("## Structured Abstract"),

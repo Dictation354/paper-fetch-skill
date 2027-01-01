@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
+from .._scoped_fs import _scoped_file_stat, read_scoped_file
 from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
@@ -19,7 +20,6 @@ from ..workflow.acceptance import (
     IdentityAcceptanceStatus,
     OverallAcceptanceStatus,
 )
-from ._scoped_fs import _scoped_file_stat, read_scoped_file
 from .archive_index import manifest_paths, reading_dois
 from .archive_reader import bound_record
 from .batch_resume import (
@@ -125,7 +125,7 @@ def _readings(
 
 
 def paper_grade(acceptance: FetchAcceptanceReport) -> int:
-    if not acceptance.content.has_fulltext:
+    if not acceptance.content.has_fulltext or acceptance.fidelity.status == "degraded":
         return 0
     if acceptance.overall == OverallAcceptanceStatus.COMPLETE:
         return 2
@@ -190,8 +190,7 @@ def owns_primary_file(
             continue
         identity = record.acceptance.identity
         if (
-            record.reused_from_manifest is not None
-            or record.resumed_from is not None
+            record.resumed_from is not None
             or record.archive_fallback is not None
             or record.acceptance.target != "paper"
             or identity.status != IdentityAcceptanceStatus.RESOLVED

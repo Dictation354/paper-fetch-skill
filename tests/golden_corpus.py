@@ -3,30 +3,29 @@
 from __future__ import annotations
 
 import json
-from dataclasses import asdict, dataclass
+from collections import Counter
+from contextlib import nullcontext
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from bs4 import BeautifulSoup
 
+from paper_fetch.acquisition import is_pdf_article
 from paper_fetch.extraction.html._metadata import (
     merge_html_metadata,
     parse_html_metadata,
 )
-from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
 from paper_fetch.http import HttpTransport
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.schema import AssetProfile
 from paper_fetch.providers import (
-    _arxiv_html,
     _elsevier_xml,
     _frontiers_assets,
     _frontiers_routes,
     _frontiers_xml,
     _ieee_html,
     _ieee_metadata,
-    _oxfordacademic_html,
-    _springer_dom,
-    _springer_markdown,
 )
 from paper_fetch.providers import (
     acs as acs_provider,
@@ -85,7 +84,6 @@ from paper_fetch.providers.browser_workflow.asset_download import (
 )
 from paper_fetch.providers.ieee import IeeeClient
 from paper_fetch.publisher_identity import normalize_doi, validate_extracted_identity
-from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from paper_fetch.utils import normalize_text
@@ -108,6 +106,7 @@ from tests.golden_criteria import (
 class GoldenCorpusFixture:
     sample_id: str
     sample: dict[str, Any]
+    asset_profile: AssetProfile | None = None
 
     @property
     def provider(self) -> str:
@@ -325,79 +324,43 @@ def _build_pdf_article(fixture: GoldenCorpusFixture, client_type):
     return client_type(HttpTransport(), {}).to_article_model(metadata, payload)
 
 
+def _replay_article(
+    fixture, client, metadata, payload, *, downloaded_assets=None, context=None
+):
+    """A requested profile applies to acquisition and assembly in the same replay."""
+    with (
+        RuntimeContext(asset_profile=fixture.asset_profile)
+        if fixture.asset_profile is not None and context is None
+        else nullcontext(context)
+    ) as context:
+        return client.to_article_model(
+            metadata, payload, downloaded_assets=downloaded_assets, context=context
+        )
+
+
 def _build_elsevier_article(fixture: GoldenCorpusFixture):
     metadata = _base_metadata(fixture)
     body = fixture.raw_path.read_bytes()
-    identity = _elsevier_xml.extract_elsevier_xml_identity(body)
-    metadata = _merge_replay_source_metadata(
-        metadata, dict(identity.get("identity_evidence") or {})
-    )
-    raw_payload = RawFulltextPayload(
-        provider="elsevier",
-        content=ProviderContent(
-            route_kind="xml",
-            source_url=fixture.source_url,
-            content_type=fixture.content_type or "text/xml",
-            body=body,
-            merged_metadata=metadata,
-        ),
-        trace=[trace_event("fulltext", "elsevier_xml", "ok")],
-    )
-    client = elsevier_provider.ElsevierClient(HttpTransport(), {})
-    return client.to_article_model(metadata, raw_payload)
-
-
-def _build_springer_inline_article(fixture: GoldenCorpusFixture):
-    metadata = _base_metadata(fixture)
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    html_metadata = _springer_dom.parse_html_metadata(html_text, fixture.source_url)
-    merged_metadata = _merge_replay_source_metadata(metadata, dict(html_metadata))
-    if not merged_metadata.get("doi"):
-        merged_metadata["doi"] = fixture.doi
-    extraction_payload = _springer_markdown.extract_html_payload(
-        html_text,
-        source_url=fixture.source_url,
-    )
-    abstract_sections = list(extraction_payload["abstract_sections"])
-    section_hints = list(extraction_payload["section_hints"])
-    diagnostics = assess_html_fulltext_availability(
-        extraction_payload["markdown_text"],
-        merged_metadata,
-        provider="springer",
-        html_text=html_text,
-        title=str(merged_metadata.get("title") or fixture.title),
-        final_url=fixture.source_url,
-        section_hints=section_hints,
-    )
-    raw_payload = RawFulltextPayload(
-        provider="springer",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=fixture.source_url,
-            content_type="text/html",
-            body=html_text.encode("utf-8"),
-            markdown_text=extraction_payload["markdown_text"],
-            body_sections=extraction_payload.get("body_sections"),
-            merged_metadata=merged_metadata,
-            diagnostics={
-                "availability_diagnostics": diagnostics.to_dict(),
-                "extraction": {
-                    "abstract_text": normalize_text(abstract_sections[0]["text"])
-                    if abstract_sections
-                    else None,
-                    "abstract_sections": abstract_sections,
-                    "section_hints": section_hints,
-                    "extracted_authors": list(
-                        extraction_payload.get("extracted_authors") or []
-                    ),
-                    "references": list(extraction_payload.get("references") or []),
-                },
-            },
-        ),
-        trace=[trace_event("fulltext", "springer_html", "ok")],
-    )
-    client = springer_provider.SpringerClient(HttpTransport(), {})
-    return client.to_article_model(merged_metadata, raw_payload)
+    with RuntimeContext(asset_profile=fixture.asset_profile) as context:
+        identity = _elsevier_xml.extract_elsevier_xml_identity(
+            body, context=context, source_url=fixture.source_url
+        )
+        metadata = _merge_replay_source_metadata(
+            metadata, dict(identity.get("identity_evidence") or {})
+        )
+        raw_payload = RawFulltextPayload(
+            provider="elsevier",
+            content=ProviderContent(
+                route_kind="xml",
+                source_url=fixture.source_url,
+                content_type=fixture.content_type or "text/xml",
+                body=body,
+                merged_metadata=metadata,
+            ),
+            trace=[trace_event("fulltext", "elsevier_xml", "ok")],
+        )
+        client = elsevier_provider.ElsevierClient(HttpTransport(), {})
+        return _replay_article(fixture, client, metadata, raw_payload, context=context)
 
 
 def _build_springer_article(fixture: GoldenCorpusFixture):
@@ -405,16 +368,7 @@ def _build_springer_article(fixture: GoldenCorpusFixture):
         if fixture.sample.get("fallback_replay"):
             return replay_springer_pdf_fallback(fixture)[0]
         return _build_pdf_article(fixture, springer_provider.SpringerClient)
-    from tests.support.springer_table_pages import captured_table_pages
-
-    captured = captured_table_pages(fixture)
-    if (
-        fixture.baseline_input.get("acquisition_route") != "direct_html"
-        and not list(golden_criteria_dir_for_doi(fixture.doi).glob("table*.html"))
-        and not captured
-    ):
-        return _build_springer_inline_article(fixture)
-    return replay_springer_direct_html(fixture, captured)[0]
+    return replay_springer_direct_html(fixture)[0]
 
 
 def replay_springer_direct_html(fixture, captured=None):
@@ -434,9 +388,7 @@ def replay_springer_direct_html(fixture, captured=None):
 
         captured = captured_table_pages(fixture)
     responses.update(captured)
-    landing = springer_provider.choose_public_landing_page_url(
-        fixture.landing_url, fixture.source_url
-    )
+    _, landing = springer_provider._springer_request(fixture.doi, metadata)
     responses[landing] = {**responses[fixture.source_url], "url": fixture.source_url}
     soup = BeautifulSoup(body, "lxml")
     for anchor in soup.select("a[href]"):
@@ -450,11 +402,16 @@ def replay_springer_direct_html(fixture, captured=None):
                     "headers": {"content-type": "text/html"},
                 }
     client = springer_provider.SpringerClient(FixtureHtmlTransport(responses), {})
-    with RuntimeContext(asset_profile="all") as context:
+    with RuntimeContext(asset_profile=fixture.asset_profile or "all") as context:
         raw_payload = client.fetch_raw_fulltext(fixture.doi, metadata, context=context)
         assets = _captured_body_assets(fixture, raw_payload.content.extracted_assets)
-        article = client.to_article_model(
-            metadata, raw_payload, downloaded_assets=assets, context=context
+        article = _replay_article(
+            fixture,
+            client,
+            metadata,
+            raw_payload,
+            downloaded_assets=assets,
+            context=context,
         )
     return article, raw_payload
 
@@ -565,12 +522,14 @@ def _build_browser_workflow_article(fixture: GoldenCorpusFixture):
         )
         return client.to_article_model(metadata, raw_payload)
 
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
     from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+    from tests.support.silverchair import build_html_payload
 
+    # read_text() would translate CRLF before the source ledger sees the capture.
+    html_text = fixture.raw_path.read_bytes().decode("utf-8")
     try:
-        markdown_text, extraction = client.extract_markdown(
-            html_text, fixture.source_url, metadata=metadata
+        raw_payload = build_html_payload(
+            client, html_text, fixture.source_url, metadata
         )
     except HtmlExtractionFailure as exc:
         if (
@@ -582,43 +541,26 @@ def _build_browser_workflow_article(fixture: GoldenCorpusFixture):
         return _build_pdf_article(
             golden_corpus_fixture_for_doi(fixture.doi, historical=True), type(client)
         )
-    extracted_assets = list(extraction.get("extracted_assets") or [])
+    extracted_assets = raw_payload.content.extracted_assets
     downloaded_assets = _captured_body_assets(fixture, extracted_assets)
     if fixture.provider == "tandf":
         downloaded_assets = [asset for asset in downloaded_assets if asset.get("path")]
-    if fixture.provider in {"acs", "aip"}:
-        with RuntimeContext(env={}) as context:
-            plan = plan_browser_asset_download(
-                article_id=fixture.doi,
-                output_dir=fixture.raw_path.parent,
-                html_text=html_text,
-                source_url=fixture.source_url,
-                client=client,
-                context=context,
-                asset_profile="body",
-                assets=client.inventory_for_profile(extraction, "body"),
-            )
+    if fixture.provider in {"acs", "aip"} and fixture.asset_profile != "none":
+        profile = fixture.asset_profile or "body"
+        plan = plan_browser_asset_download(
+            article_id=fixture.doi,
+            output_dir=fixture.raw_path.parent,
+            client=client,
+            asset_profile=profile,
+            assets=extracted_assets,
+        )
         downloaded_assets = _captured_body_assets(fixture, plan.body_assets)
-    raw_payload = RawFulltextPayload(
-        provider=fixture.provider,
-        content=ProviderContent(
-            route_kind="html",
-            route_name="browser_html" if fixture.provider == "rsc" else None,
-            source_url=fixture.source_url,
-            content_type="text/html",
-            body=html_text.encode("utf-8"),
-            markdown_text=markdown_text,
-            diagnostics={
-                "extraction": extraction,
-                "availability_diagnostics": extraction.get("availability_diagnostics"),
-            },
-            merged_metadata=metadata,
-            extracted_assets=list(extraction.get("extracted_assets") or []),
-        ),
-        trace=[trace_event("fulltext", f"{fixture.provider}_html", "ok")],
+    raw_payload.content = replace(
+        raw_payload.content,
+        merged_metadata=metadata,
     )
-    return client.to_article_model(
-        metadata, raw_payload, downloaded_assets=downloaded_assets
+    return _replay_article(
+        fixture, client, metadata, raw_payload, downloaded_assets=downloaded_assets
     )
 
 
@@ -627,6 +569,8 @@ def _captured_body_assets(
     extracted_assets: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Keep source links and attach only captured original image responses."""
+    if fixture.asset_profile == "none":
+        return []
     import hashlib
 
     from tests.support.acquired_publisher_inputs import capture_url_identity
@@ -677,6 +621,21 @@ def _captured_body_assets(
         media_type = (record.get("response_headers") or {}).get("content-type", "")
         path = fixture_dir / record["body_file"]
         if (
+            record.get("capture_kind") == "official_cli_downloaded_asset"
+            and record.get("provider") == fixture.provider
+            and str(record.get("doi", "")).casefold() == fixture.doi.casefold()
+            and (url := record.get("requested_url"))
+            and (record.get("content_type") or "").startswith("image/")
+        ):
+            # These are verified CLI files. A recorded HTTP response takes
+            # precedence when both witnesses refer to the same rendition.
+            from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
+
+            media_type = image_mime_type_from_bytes(path.read_bytes())
+            assert media_type == record["content_type"].split(";")[0]
+            responses.setdefault(identity(url), (path, record, media_type))
+            continue
+        if (
             fixture.provider == "arxiv"
             and record.get("capture_kind") == "archive_member"
             and record.get("requested_url")
@@ -712,10 +671,12 @@ def _captured_body_assets(
                 candidate = extract_full_size_figure_image_url(path.read_text(), url)
                 if candidate and identity(candidate) in responses:
                     originals[url] = candidate
-    downloaded = []
-    for item in extracted_assets:
+    # Keep the captured request's complete source inventory, including
+    # unavailable responses. A hit supplies bytes only for the row that requested it.
+    inventory = [dict(item) for item in extracted_assets]
+    for item in inventory:
         if original := originals.get(item.get("figure_page_url")):
-            item = {**item, "full_size_url": original}
+            item["full_size_url"] = original
 
         if item.get("kind") not in {"figure", "table", "formula"}:
             continue
@@ -728,41 +689,42 @@ def _captured_body_assets(
             data = path.read_bytes()
             assert len(data) == record["size"]
             assert hashlib.sha256(data).hexdigest() == record["sha256"]
-            downloaded.append(
-                dict(
-                    item,
-                    path=golden_criteria_repo_path(path),
-                    download_url=url,
-                    source_url=url,
-                    content_type=media_type,
-                    downloaded_bytes=len(data),
-                    download_tier="preview" if key == "preview_url" else "full_size",
-                )
+            item.update(
+                path=(
+                    str(path.resolve())
+                    if fixture.asset_profile
+                    else golden_criteria_repo_path(path)
+                ),
+                download_url=url,
+                source_url=url,
+                content_type=media_type,
+                downloaded_bytes=len(data),
+                download_tier="preview" if key == "preview_url" else "full_size",
             )
             break
-    return merge_extracted_and_downloaded_assets(extracted_assets, downloaded)
+    return inventory
 
 
-def _ieee_fixture_metadata(fixture: GoldenCorpusFixture) -> dict[str, Any]:
+def _ieee_fixture_metadata(fixture: GoldenCorpusFixture, inputs) -> dict[str, Any]:
+    from tests.support.acquired_publisher_inputs import ieee_reference_pages
+
     article_number = str(fixture.sample.get("article_number") or "")
     landing_metadata = _ieee_metadata._parse_landing_metadata(
         golden_criteria_asset(fixture.doi, "landing.html").read_text(
             encoding="utf-8", errors="ignore"
         )
     )
+    inputs.add_json("landing.json", _ieee_metadata.landing_input(landing_metadata))
     metadata = _ieee_metadata._merge_ieee_metadata(
         _base_metadata(fixture),
         landing_metadata,
         fixture.landing_url,
     )
-    references_path = golden_criteria_asset(fixture.doi, "references.json")
-    if references_path.exists():
-        references_payload = json.loads(references_path.read_text(encoding="utf-8"))
-        references = _ieee_metadata._references_from_ieee_reference_payload(
-            references_payload
-        )
-        if references:
-            metadata["references"] = references
+    pages = ieee_reference_pages(fixture)
+    inputs.add_json("references.json", pages)
+    metadata["references"] = _ieee_metadata.replay_references(
+        pages, int(landing_metadata.get("referenceCount") or 0)
+    )
     if not metadata.get("doi"):
         metadata["doi"] = fixture.doi
     if article_number:
@@ -774,12 +736,16 @@ def _ieee_fixture_metadata(fixture: GoldenCorpusFixture) -> dict[str, Any]:
 def _build_ieee_article(fixture: GoldenCorpusFixture):
     if fixture.route_kind == "pdf_fallback":
         return _build_pdf_article(fixture, IeeeClient)
-    metadata = _ieee_fixture_metadata(fixture)
+    from paper_fetch.source_snapshot import SourceInputs
+
+    inputs = SourceInputs(primary=fixture.raw_path.read_bytes())
+    metadata = _ieee_fixture_metadata(fixture, inputs)
     html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
     extraction = _ieee_html._extract_ieee_html(
         html_text,
         fixture.source_url,
         metadata=metadata,
+        inputs=inputs,
     )
     body = extraction.html_text.encode("utf-8")
     raw_payload = RawFulltextPayload(
@@ -789,13 +755,14 @@ def _build_ieee_article(fixture: GoldenCorpusFixture):
             source_url=fixture.source_url,
             content_type=fixture.content_type or "text/html",
             body=body,
+            source_inputs=extraction.source_inputs,
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=metadata,
             diagnostics={
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
+                    "semantic_losses": extraction.semantic_losses,
                     "marker_counts": extraction.marker_counts,
                 }
             },
@@ -805,7 +772,9 @@ def _build_ieee_article(fixture: GoldenCorpusFixture):
         trace=[trace_event("fulltext", "ieee_html", "ok")],
     )
     client = IeeeClient(HttpTransport(), {})
-    return client.to_article_model(
+    return _replay_article(
+        fixture,
+        client,
         {"doi": fixture.doi},
         raw_payload,
         downloaded_assets=_captured_body_assets(fixture, extraction.extracted_assets),
@@ -840,45 +809,23 @@ def _build_oxfordacademic_article(fixture: GoldenCorpusFixture):
             ],
         )
 
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    metadata = _oxfordacademic_html.merge_metadata_with_html(
-        base_metadata,
-        html_text,
-        fixture.source_url,
-        doi=fixture.doi,
-    )
-    extraction = _oxfordacademic_html.extract_markdown(
-        html_text,
-        fixture.source_url,
-        metadata=metadata,
-    )
     from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
+    from tests.support.oxford_html import build_oxford_html_payload
 
-    payload = RawFulltextPayload(
-        provider="oxfordacademic",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=fixture.source_url,
-            content_type="text/html",
-            body=html_text.encode(),
-            markdown_text=extraction.markdown_text,
-            merged_metadata=extraction.metadata,
-            extracted_assets=extraction.extracted_assets,
-            diagnostics={
-                "extraction": {
-                    "abstract_sections": extraction.abstract_sections,
-                    "body_sections": extraction.body_sections,
-                    "section_hints": extraction.section_hints,
-                    "source_mathml_error_count": extraction.source_mathml_error_count,
-                }
-            },
-        ),
-        trace=[trace_event("fulltext", "oxfordacademic_html", "ok")],
+    payload = build_oxford_html_payload(
+        fixture.raw_path.read_bytes().decode("utf-8"),
+        fixture.source_url,
+        fixture.doi,
+        metadata=base_metadata,
     )
-    return OxfordAcademicClient(HttpTransport(), {}).to_article_model(
-        metadata,
+    return _replay_article(
+        fixture,
+        OxfordAcademicClient(HttpTransport(), {}),
+        payload.content.merged_metadata,
         payload,
-        downloaded_assets=_captured_body_assets(fixture, extraction.extracted_assets),
+        downloaded_assets=_captured_body_assets(
+            fixture, payload.content.extracted_assets
+        ),
     )
 
 
@@ -930,36 +877,15 @@ def _build_copernicus_article(fixture: GoldenCorpusFixture):
         )
         client = copernicus_provider.CopernicusClient(HttpTransport(), {})
         return client.to_article_model(metadata, raw_payload)
-    extraction = copernicus_provider.parse_copernicus_xml(
-        body,
-        source_url=fixture.source_url,
-        base_metadata=metadata,
-    )
-    metadata = dict(extraction.metadata)
-    raw_payload = RawFulltextPayload(
-        provider="copernicus",
-        content=ProviderContent(
-            route_kind="xml",
-            source_url=fixture.source_url,
-            content_type=fixture.content_type or "application/xml",
-            body=body,
-            markdown_text=extraction.markdown_text,
-            body_sections=extraction.body_sections,
-            merged_metadata=metadata,
-            diagnostics={
-                "extraction": {
-                    "fixture": "golden_corpus",
-                    "abstract_sections": extraction.abstract_sections,
-                    "references": extraction.references,
-                    "semantic_losses": extraction.semantic_losses,
-                }
-            },
-            extracted_assets=extraction.assets,
-        ),
-        trace=[trace_event("fulltext", "copernicus_xml", "ok")],
-    )
     client = copernicus_provider.CopernicusClient(HttpTransport(), {})
-    return client.to_article_model(metadata, raw_payload)
+    payload, _ = client._extract_xml_payload(
+        fixture.doi,
+        metadata,
+        body,
+        fixture.source_url,
+        fixture.content_type or "application/xml",
+    )
+    return _replay_article(fixture, client, metadata, payload)
 
 
 def _build_royalsocietypublishing_article(fixture: GoldenCorpusFixture):
@@ -1031,32 +957,19 @@ def _build_plos_article(fixture: GoldenCorpusFixture):
             ],
         )
 
-    extraction = plos_provider.parse_plos_xml(
+    client = plos_provider.PlosClient(HttpTransport(), {})
+    payload = client._extract_xml_payload(
+        fixture.doi,
+        metadata,
         body,
-        source_url=fixture.source_url,
-        base_metadata=metadata,
+        fixture.source_url,
+        fixture.content_type or "application/xml",
+        plos_provider._plos_journal_path(fixture.doi),
+        "versioned_mapping",
     )
-    if extraction is None:
-        raise ValueError(f"PLOS fixture is not parseable JATS XML: {fixture.doi}")
-    article_metadata = dict(extraction.metadata)
-    if extraction.references:
-        article_metadata["references"] = list(extraction.references)
-    downloaded_assets = _downloaded_plos_body_assets(fixture, list(extraction.assets))
-    assets = (
-        merge_extracted_and_downloaded_assets(extraction.assets, downloaded_assets)
-        if downloaded_assets
-        else extraction.assets
-    )
-    return article_from_markdown(
-        source="plos_xml",
-        metadata=article_metadata,
-        doi=normalize_doi(str(article_metadata.get("doi") or fixture.doi)),
-        markdown_text=extraction.markdown_text,
-        body_sections=extraction.body_sections,
-        abstract_sections=extraction.abstract_sections,
-        assets=assets,
-        trace=[trace_event("fulltext", "plos_xml", "ok")],
-        semantic_losses=extraction.semantic_losses,
+    downloaded = _downloaded_plos_body_assets(fixture, payload.content.extracted_assets)
+    return _replay_article(
+        fixture, client, metadata, payload, downloaded_assets=downloaded
     )
 
 
@@ -1084,21 +997,20 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
             ],
         )
 
-    extraction = _frontiers_xml.parse_frontiers_xml(
+    from tests.support._paper_fetch_support import FixtureHtmlTransport
+    from tests.support.acquired_publisher_inputs import _record, _response
+
+    transport = FixtureHtmlTransport({})
+    client = frontiers_provider.FrontiersClient(transport, {})
+    payload = _frontiers_xml.extract_xml_payload(
+        client,
+        fixture.doi,
+        metadata,
         body,
-        source_url=fixture.source_url,
-        base_metadata=metadata,
-    )
-    if extraction is None:
-        raise ValueError(f"Frontiers fixture is not parseable JATS XML: {fixture.doi}")
-    article_metadata = dict(extraction.metadata)
-    article_metadata.setdefault("landing_page_url", fixture.landing_url)
-    normalized_assets, replacements = (
-        _frontiers_assets._normalize_frontiers_extracted_assets(
-            extraction.assets,
-            doi=fixture.doi,
-            landing_url=fixture.landing_url,
-        )
+        fixture.source_url,
+        fixture.content_type or "text/xml",
+        fixture.landing_url,
+        "canonical",
     )
     landing_capture = golden_criteria_asset(
         fixture.doi, "acquisition/regression-2026-09-16/landing-response.bin"
@@ -1107,61 +1019,29 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
         original_graphics = _frontiers_routes._frontiers_original_graphics_from_landing(
             landing_capture.read_text()
         )
-        normalized_assets, promoted = (
-            _frontiers_assets._promote_frontiers_original_graphics(
-                normalized_assets, original_graphics=original_graphics
-            )
+        payload.content = _frontiers_assets.apply_original_graphics(
+            payload.content, original_graphics
         )
-        replacements.update(promoted)
-    from tests.support._paper_fetch_support import FixtureHtmlTransport
-    from tests.support.acquired_publisher_inputs import _record, _response
-
-    transport = FixtureHtmlTransport({})
-    api_capture = golden_criteria_asset(
+    if golden_criteria_asset(
         fixture.doi, "acquisition/supplemental-data.json"
-    )
-    if api_capture.exists():
+    ).exists():
         record, data = _record(fixture.doi, "acquisition/supplemental-data.json")
         transport.responses[record["requested_url"]] = _response(record, data)
-        normalized_assets = frontiers_provider.FrontiersClient(
-            transport, {}
-        )._resolve_supplementary_urls(normalized_assets, fixture.doi)
-    raw_payload = RawFulltextPayload(
-        provider="frontiers",
-        content=ProviderContent(
-            route_kind="xml",
-            source_url=fixture.source_url,
-            content_type=fixture.content_type or "text/xml",
-            body=body,
-            markdown_text=_frontiers_xml._replace_markdown_urls(
-                extraction.markdown_text,
-                replacements,
-            ),
-            body_sections=_frontiers_assets._rewrite_section_links(
-                extraction.body_sections, replacements
-            ),
-            merged_metadata=article_metadata,
-            diagnostics={
-                "extraction": {
-                    "abstract_sections": extraction.abstract_sections,
-                    "references": extraction.references,
-                    "semantic_losses": asdict(extraction.semantic_losses),
-                }
-            },
-            extracted_assets=normalized_assets,
-        ),
-        trace=[trace_event("fulltext", "frontiers_xml", "ok")],
-    )
-    return frontiers_provider.FrontiersClient(HttpTransport(), {}).to_article_model(
-        article_metadata,
-        raw_payload,
-    )
+        assets = client._resolve_supplementary_urls(
+            payload.content.extracted_assets,
+            fixture.doi,
+            inputs=payload.content.source_inputs,
+        )
+        payload.content = replace(payload.content, extracted_assets=assets)
+    return _replay_article(fixture, client, metadata, payload)
 
 
 def _downloaded_plos_body_assets(
     fixture: GoldenCorpusFixture,
     extracted_assets: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
+    if fixture.asset_profile == "none":
+        return []
     downloaded: list[dict[str, Any]] = []
     assets_dir = golden_criteria_asset(fixture.doi, "body_assets")
     if not assets_dir.is_dir():
@@ -1193,7 +1073,11 @@ def _downloaded_plos_body_assets(
         )
         downloaded_asset.update(
             {
-                "path": golden_criteria_repo_path(asset_path),
+                "path": (
+                    str(asset_path.resolve())
+                    if fixture.asset_profile
+                    else golden_criteria_repo_path(asset_path)
+                ),
                 "download_url": image_url,
                 "source_url": image_url,
                 "content_type": "image/png",
@@ -1254,44 +1138,32 @@ def _build_arxiv_article(fixture: GoldenCorpusFixture):
         )
         return client.to_article_model(metadata, raw_payload)
 
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    extraction = _arxiv_html._extract_arxiv_html_markdown(
-        html_text,
+    metadata.setdefault("arxiv_id", fixture.doi.split("arxiv.", 1)[1])
+    raw_payload = client._extract_html_payload(
+        metadata,
+        fixture.raw_path.read_bytes(),
         fixture.source_url,
-        metadata=metadata,
+        fixture.content_type or "text/html",
     )
-    raw_payload = RawFulltextPayload(
-        provider="arxiv",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=fixture.source_url,
-            content_type=fixture.content_type or "text/html",
-            body=html_text.encode("utf-8"),
-            markdown_text=extraction.markdown_text,
-            body_sections=extraction.body_sections,
-            merged_metadata=extraction.merged_metadata,
-            diagnostics={
-                "availability_diagnostics": extraction.diagnostics,
-                "extraction": extraction.diagnostics.get("extraction"),
-                "semantic_losses": extraction.diagnostics.get("semantic_losses"),
-            },
-            reason="Loaded arXiv official HTML golden fixture.",
-            extracted_assets=extraction.extracted_assets,
-        ),
-        trace=[trace_event("fulltext", "arxiv_html", "ok")],
-        warnings=extraction.warnings,
-    )
-    return client.to_article_model(
-        extraction.merged_metadata,
+    return _replay_article(
+        fixture,
+        client,
+        raw_payload.content.merged_metadata,
         raw_payload,
-        downloaded_assets=_captured_body_assets(fixture, extraction.extracted_assets),
+        downloaded_assets=_captured_body_assets(
+            fixture, raw_payload.content.extracted_assets
+        ),
     )
 
 
-def build_article_from_fixture(fixture: GoldenCorpusFixture):
+def build_article_from_fixture(
+    fixture: GoldenCorpusFixture, *, asset_profile: AssetProfile | None = None
+):
     from tests.support.layer_policy import reject
 
     reject("full-paper replay builder")
+    if asset_profile is not None:
+        fixture = replace(fixture, asset_profile=asset_profile)
     return golden_corpus_adapter(fixture.provider).build_article(fixture)
 
 
@@ -1687,12 +1559,13 @@ def expected_summary_from_article(article) -> dict[str, Any]:
     code_sections = [
         section for section in article.sections if section.kind == "code_availability"
     ]
-    figure_assets = [
-        asset for asset in article.assets if getattr(asset, "kind", "") == "figure"
-    ]
-    table_assets = [
-        asset for asset in article.assets if getattr(asset, "kind", "") == "table"
-    ]
+    if is_pdf_article(article):
+        counts = Counter(asset.kind for asset in article.assets)
+    else:
+        # A logical table/figure has one owner, even with multiple versions,
+        # separate panels or no download. The asset projection is not the inventory.
+        assert article.object_registry is not None
+        counts = Counter(obj.kind for obj in article.object_registry.objects.values())
     return {
         "has": {
             "title": bool(normalize_text(article.metadata.title)),
@@ -1700,7 +1573,7 @@ def expected_summary_from_article(article) -> dict[str, Any]:
             "abstract": bool(normalize_text(article.metadata.abstract))
             or bool(abstract_sections),
             "body": bool(body_sections),
-            "figures": bool(figure_assets),
+            "figures": bool(counts["figure"]),
             "references": bool(article.references),
             "data_availability": bool(data_sections),
             "code_availability": bool(code_sections),
@@ -1709,8 +1582,8 @@ def expected_summary_from_article(article) -> dict[str, Any]:
             "sections": len(article.sections),
             "abstract_sections": len(abstract_sections),
             "body_sections": len(body_sections),
-            "figures": len(figure_assets),
-            "tables": len(table_assets),
+            "figures": counts["figure"],
+            "tables": counts["table"],
             "references": len(article.references),
         },
         "expected_content_kind": article.quality.content_kind,

@@ -5,16 +5,19 @@ from __future__ import annotations
 import hashlib
 import re
 import urllib.parse
-from collections.abc import Mapping
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
+from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
 from ..config import resolve_asset_download_concurrency
-from ..extraction.html._runtime import decode_html
+from ..extraction.attachment_ledger import AttachmentEntry, attachment_scope
 from ..extraction.html.assets import (
     FIGURE_KIND,
     FULL_SIZE_IMAGE_ATTRS,
@@ -26,59 +29,85 @@ from ..extraction.html.assets import (
     looks_like_full_size_asset_url,
     split_body_and_supplementary_assets,
 )
-from ..extraction.html.assets import (
-    extract_figure_assets as extract_generic_figure_assets,
-)
-from ..extraction.html.assets import (
-    extract_formula_assets as extract_generic_formula_assets,
-)
-from ..extraction.html.assets import (
-    extract_supplementary_assets as extract_generic_supplementary_assets,
-)
-from ..extraction.html.assets.assembly import (
-    extract_scoped_html_assets as assemble_assets,
-)
 from ..extraction.html.assets.figures import (
     _direct_image_link,
     extract_full_size_figure_image_url,
 )
-from ..extraction.html.parsing import choose_parser
-from ..extraction.html.semantics import normalize_section_title
-from ..extraction.html.shared import ordered_image_scope, source_selector
-from ..extraction.html.ui_tokens import SPRINGER_NATURE_SOURCE_DATA_LABEL
+from ..extraction.html.assets.supplementary import material_asset
+from ..extraction.html.parsing import choose_parser, decode_html
+from ..extraction.rich_text import read_blocks, read_heading, read_inline, source_ref
 from ..http.headers import header_value
 from ..http.ranges import RangeDownloads
 from ..http.transport import HttpTransport
+from ..models.objects import source_kind
+from ..models.segments import Inline, Link, Segment, Text
 from ..utils import normalize_text
 from ._springer_dom import (
-    SPRINGER_EXTENDED_DATA_SECTION_TITLES,
     SPRINGER_FIGURE_TITLE_SELECTOR,
-    SPRINGER_PEER_REVIEW_TOKENS,
     SPRINGER_TABLE_LABEL_PATTERN,
-    _clean_springer_asset_caption,
-    _springer_collect_asset_sections,
     _springer_expected_table_number,
-    _springer_figure_caption,
-    _springer_figure_contexts,
-    _springer_figure_heading,
-    _springer_figure_page_url,
-    _springer_section_title_key,
     _springer_table_image_candidate_score,
     _springer_table_image_candidate_urls,
     _springer_table_image_roots,
     promote_springer_media_url_to_full_size,
+    strip_figure_controls,
+)
+from .html_springer_nature import (
+    _normalize_springer_nature_inline_mathjax,
+    supplement_download_suffix,
 )
 
 
-def extract_springer_table_image_url(
-    html_text: str,
+def springer_attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
+    """Classify Nature and SpringerLink controls before the profile filters assets."""
+    url = urllib.parse.urljoin(source_url, str(link.get("href") or "").strip())
+    path = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
+    item = link.find_parent(class_="c-article-supplementary__item")
+    marker = link.get("data-test")
+    explicit = (
+        marker == "supp-info-link"
+        or link.find_parent(class_="c-article-supplementary__title")
+        or (item and link.has_attr("data-supp-info-image"))
+    )
+    if not explicit and not (
+        marker == "table-link" and (item or attachment_scope(link))
+    ):
+        if not (
+            "/MediaObjects/" in path
+            or link.has_attr("download")
+            or path.lower().endswith((".csv", ".zip", ".pdf", ".xlsx", ".mp4"))
+        ):
+            return None
+        if not attachment_scope(link):
+            return None
+    if re.search(r"/tables/\d+$", path):
+        return "table", "springer.extended_table"
+    if re.search(r"/figures/\d+$", path):
+        return "figure", "springer.extended_figure"
+    label = " ".join(link.get_text(" ", strip=True).casefold().split())
+    if re.match(
+        r"^(?:transparent )?peer review(?:er)?(?: file| information| reports?)?(?:$| \()",
+        label,
+    ):
+        return "peer_review", "springer.peer_review"
+    if label.startswith("source data") or attachment_scope(link) == "source data":
+        return "source_data", "springer.source_data"
+    return "attachment", "springer.supplementary"
+
+
+def extract_springer_table_image(
+    html_text: str | BeautifulSoup,
     source_url: str,
     *,
     label: str = "",
     table_url: str = "",
-) -> str | None:
-    """Return a trusted image fallback for a Springer/Nature table page."""
-    soup = BeautifulSoup(html_text, choose_parser())
+) -> tuple[str, Tag] | None:
+    """Identify a trusted bitmap and its original node on a table page."""
+    soup = (
+        html_text
+        if isinstance(html_text, BeautifulSoup)
+        else BeautifulSoup(html_text, choose_parser())
+    )
     table_number = _springer_expected_table_number(label, table_url or source_url)
     requested = urllib.parse.urlparse(table_url or source_url)
     final = urllib.parse.urlparse(source_url)
@@ -130,7 +159,7 @@ def extract_springer_table_image_url(
         and not article_link_matches
     ):
         return None
-    scored_candidates: list[tuple[int, int, str]] = []
+    scored_candidates: list[tuple[int, int, str, Tag]] = []
     order = 0
 
     seen_roots: set[int] = set()
@@ -172,212 +201,199 @@ def extract_springer_table_image_url(
                 ),
             )
             if score >= 0:
-                scored_candidates.append((score, order, candidate_url))
+                scored_candidates.append((score, order, candidate_url, tag))
                 order += 1
 
     if not scored_candidates:
         return None
     scored_candidates.sort(key=lambda item: (-item[0], item[1]))
-    return scored_candidates[0][2]
+    return scored_candidates[0][2:]
 
 
-def extract_formula_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
-    # In old Nature prose the publisher's MediaObjects key identifies
-    # the inline image. Keep the enclosing formula's MathML authoritative.
-    if "_IEq" in html_text:
-        soup = BeautifulSoup(html_text, choose_parser())
-        article = urllib.parse.urlsplit(source_url).path.rstrip("/").rsplit("/", 1)[-1]
-        for image in soup.select('img[src*="_IEq"]'):
-            url = urllib.parse.urlsplit(image["src"])
-            if url.hostname == "media.springernature.com" and re.search(
-                rf"/springer-static/image/art%3A10\.\d+%2F{re.escape(article)}/MediaObjects/[^/]+_IEq\d+_HTML\.(?:jpg|png|gif)$",
-                url.path,
-                re.I,
-            ):
-                image["class"] = [*image.get("class", []), "inline-formula"]
-        html_text = str(soup)
-    return extract_generic_formula_assets(
-        html_text, source_url, noise_profile="springer_nature"
-    )
+def prepare_image_sources(article: Tag, source_url: str) -> None:
+    """Describe acquisition tiers on the nodes read by the shared object reader."""
 
+    def renditions(image: Tag, preview: str, full: str) -> None:
+        if preview:
+            image["data-paper-fetch-preview-url"] = urllib.parse.urljoin(
+                source_url, preview
+            )
+            full = full or promote_springer_media_url_to_full_size(preview) or ""
+        if full:
+            image["data-paper-fetch-full-size-url"] = urllib.parse.urljoin(
+                source_url, full
+            )
+        if full or preview:
+            image["data-paper-fetch-inline-src"] = urllib.parse.urljoin(
+                source_url, full or preview
+            )
 
-def extract_figure_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
-    soup = BeautifulSoup(html_text, choose_parser())
+    for image in article.select(".c-article-box__content > img[src]"):
+        renditions(image, str(image["src"]), "")
 
-    order = {
-        id(item): i
-        for i, item in enumerate(
-            soup.select("figure, img, .c-article-section__figure-item")
-        )
-    }
+    slug = urllib.parse.urlsplit(source_url).path.rstrip("/").rsplit("/", 1)[-1]
+    for image in article.select("img[src]"):
+        target = urllib.parse.urlsplit(image["src"])
+        if target.hostname == "media.springernature.com" and re.search(
+            rf"/springer-static/image/art%3A10\.\d+%2F{re.escape(slug)}/MediaObjects/[^/]+_IEq\d+_HTML\.(?:jpg|png|gif)$",
+            target.path,
+            re.I,
+        ):
+            image["class"] = [*image.get("class", []), "inline-formula"]
+    for equation in article.select(".c-article-equation, .c-article-equation__content"):
+        if equation.select_one("img, math, tex-math"):
+            equation["class"] = [*equation.get("class", []), "disp-formula"]
+            if equation.get("id"):
+                equation["data-paper-fetch-label"] = equation["id"]
     controls: dict[str, list[Tag]] = {}
-    for anchor in soup.select("a[href][aria-controls]"):
-        for target in str(anchor["aria-controls"]).split():
-            controls.setdefault(target, []).append(anchor)
-    assets = []
-    for node in soup.select("figure, .c-article-section__figure-item"):
-        if node.name != "figure" and (
-            node.find_parent("figure") or node.find("figure")
-        ):
-            continue
+    for anchor in article.select("a[href][aria-controls]"):
+        for target_id in str(anchor["aria-controls"]).split():
+            controls.setdefault(target_id, []).append(anchor)
+    for figure in article.select("figure"):
+        caption = figure.find("figcaption", recursive=False)
+        title = caption.select_one(SPRINGER_FIGURE_TITLE_SELECTOR) if caption else None
+        if title:
+            from ..extraction.source_objects import mark_figure_title
+
+            mark_figure_title(title)
         images = [
-            img
-            for img in node.find_all("img")
-            if img.find_parent("figure") is (node if node.name == "figure" else None)
-            and not img.find_parent("figcaption")
-            and not img.find_parent(class_="c-article-section__figure-description")
+            i
+            for i in figure.select("img")
+            if i.find_parent("figure") is figure
+            and not i.find_parent("figcaption")
+            and not i.find_parent(class_="c-article-section__figure-description")
         ]
-        if not images and node.find("figure"):
-            continue
-        for image in images or [None]:
-            source = image.find_parent("picture") if image else node
-            source = source.find("source") if source else None
-            asset = _springer_media_asset(
-                node, image, source, soup, source_url, single_image=len(images) <= 1
-            )
-            if asset:
-                asset["anchor_key"] = source_selector(
-                    image if image and (image.get("id") or len(images) > 1) else node
+        for image in images:
+            picture = image.find_parent("picture")
+            source = picture.find("source") if picture else None
+            preview = _soup_attr_url(image, *PREVIEW_IMAGE_ATTRS)
+            full = _soup_attr_url(image, *FULL_SIZE_IMAGE_ATTRS)
+            if source:
+                preview = preview or _soup_attr_url(source, "srcset", "data-srcset")
+                full = full or _soup_attr_url(source, *FULL_SIZE_IMAGE_ATTRS)
+            for owner in (image, figure) if len(images) == 1 else (image,):
+                for control in controls.get(owner.get("id"), ()):
+                    url = urllib.parse.urljoin(source_url, str(control["href"]))
+                    if _direct_image_link(url):
+                        full = url
+                    elif "/figures/" in urllib.parse.urlsplit(url).path:
+                        figure["data-paper-fetch-viewer-url"] = url
+                        figure["data-paper-fetch-viewer-path"] = control.get(
+                            "data-paper-fetch-path", ""
+                        )
+            renditions(image, preview, full)
+
+
+def extended_figure_caption(node: Tag, source_url: str) -> tuple[Segment, ...]:
+    caption = deepcopy(node)
+    strip_figure_controls(caption)
+    prepare_image_sources(caption, source_url)
+    _normalize_springer_nature_inline_mathjax(caption)
+    return read_blocks(caption, source_ref(node, "caption"), source_url=source_url)
+
+
+def _extended_title(
+    link: Tag,
+    source_url: str,
+    source_path: str,
+    headings: dict[str, tuple[Inline, ...]],
+) -> tuple[str | None, tuple[Inline, ...]]:
+    """The viewer link and its article heading share a single rich source."""
+    if link.parent.name in {"h2", "h3", "h4", "h5", "h6"}:
+        path = source_path.rsplit("/", 1)[0]
+        if path not in headings:
+            title = deepcopy(link.parent)
+            title["data-paper-fetch-path"] = path
+            prepare_image_sources(title, source_url)
+            _normalize_springer_nature_inline_mathjax(title)
+            headings[path] = read_heading(title, source_url=source_url)
+        items = headings[path]
+    else:
+        items = read_inline(link, source_ref(link, "link"), source_url=source_url)
+    for part in items:
+        if isinstance(part, Link) and part.source.node_path == source_path:
+            children = part.children
+            if (
+                children
+                and isinstance(first := children[0], Text)
+                and (
+                    number := re.match(
+                        r"^(?:(?:Extended Data|Supplementary) )?Fig(?:ure)?\.?\s*[A-Za-z]?\d+[a-z]?\b[.:]?",
+                        first.value,
+                        re.I,
+                    )
                 )
-                targets = [image.get("id")] if image else []
-                if len(images) <= 1:
-                    targets.append(node.get("id"))
-                for target in targets:
-                    for control in controls.get(target, []):
-                        href = urllib.parse.urljoin(source_url, str(control["href"]))
-                        if _direct_image_link(href):
-                            asset["url"] = asset["full_size_url"] = href
-                        elif "/figures/" in urllib.parse.urlsplit(href).path:
-                            asset["figure_page_url"] = href
-                if image and image.has_attr("data-paper-fetch-order"):
-                    asset["source_order"] = str(image["data-paper-fetch-order"])
-                assets.append((order[id(image or node)], asset))
-    return [
-        asset for _, asset in sorted(assets, key=lambda item: item[0])
-    ] or extract_generic_figure_assets(html_text, source_url)
+            ):
+                rest = first.value[number.end() :].lstrip()
+                content = children[1:]
+                if rest:
+                    content = (replace(first, value=rest), *content)
+                return number[0], content
+            return None, children
+    return None, items
 
 
-def _figure_title(text: str) -> str:
-    return re.sub(
-        r"^(?:(?:Extended Data|Supplementary) )?Fig(?:ure)?\.?\s*[A-Za-z]?\d+[a-z]?\b[.:]?\s*",
-        "",
-        text,
-        flags=re.I,
-    ).lstrip(": ")
+def project_material_fields(assets: Sequence[dict], rows: Sequence[dict]) -> None:
+    """Bind transfer rows to their declarations, including viewer-backed tables."""
+    by_source = {(source_kind(row), row["source_anchor"]): row for row in rows}
+    for item in assets:
+        projection = by_source[source_kind(item), item["source_anchor"]]
+        for key in ("object_id", "asset_id", "representation_id"):
+            if key in projection:
+                item[key] = projection[key]
+        if item["kind"] == "figure":
+            for key in ("title", "caption"):
+                item.pop("rich_" + key, None)
+                item[key] = projection.get(key)
 
 
-def _springer_media_asset(node, image, source, soup, source_url, *, single_image):
-    preview_url = _soup_attr_url(image, *PREVIEW_IMAGE_ATTRS) if image else ""
-    if not preview_url:
-        preview_url = _soup_attr_url(source, "srcset", "data-srcset") if source else ""
-    full_size_url = _soup_attr_url(image, *FULL_SIZE_IMAGE_ATTRS) if image else ""
-    if not full_size_url:
-        full_size_url = _soup_attr_url(source, *FULL_SIZE_IMAGE_ATTRS) if source else ""
-    absolute_preview = (
-        urllib.parse.urljoin(source_url, preview_url) if preview_url else ""
-    )
-    absolute_full = (
-        urllib.parse.urljoin(source_url, full_size_url) if full_size_url else ""
-    )
-    promoted_preview = promote_springer_media_url_to_full_size(absolute_preview)
-    figure_page_url = _springer_figure_page_url(
-        node, image, source_url, single_image=single_image
-    )
-    figcaption = node.find("figcaption", recursive=False)
-    title_node = (
-        figcaption.select_one(SPRINGER_FIGURE_TITLE_SELECTOR) if figcaption else None
-    )
-    title = normalize_text(title_node.get_text()) if title_node else ""
-    caption = _springer_figure_caption(node, image, soup, source_url)
-    if not caption and figcaption:
-        caption = _clean_springer_asset_caption(figcaption, source_url)
-    alt_text = (
-        normalize_text(str(image.get("alt") or "")) if isinstance(image, Tag) else ""
-    )
-    heading = _springer_figure_heading(
-        figure_page_url,
-        caption=title or caption,
-        alt_text=alt_text,
-    )
-    if (
-        not absolute_preview
-        and not absolute_full
-        and not figure_page_url
-        and not caption
-        and not title
-    ):
-        return None
-    asset: dict[str, Any] = {
-        "kind": "figure",
-        "heading": heading,
-        "caption": caption if title else caption or alt_text,
-        "url": absolute_full or promoted_preview or absolute_preview,
-        "section": "body",
+def springer_material_assets(
+    entries: Sequence[AttachmentEntry],
+    source_url: str,
+    *,
+    tables: Sequence[Mapping[str, Any]] = (),
+    headings: dict[str, tuple[Inline, ...]],
+) -> list[dict[str, Any]]:
+    """Bind pre-profile material controls to tables and extended figures in order."""
+    viewers = {
+        origin["source"]["node_path"]: table
+        for table in tables
+        if table.get("section") == "supplementary"
+        for origin in table.get("origins", ())
+        if origin["role"] == "viewer_entry"
     }
-    if title:
-        asset["title"] = _figure_title(title) or None
-    asset["caption_bound"] = bool(caption)
-    asset["reference_targets"] = list(
-        dict.fromkeys(
-            str(target["id"])
-            for target in (
-                image,
-                *_springer_figure_contexts(node),
-                figcaption,
-                title_node,
-            )
-            if target and target.get("id")
-        )
+    counts = Counter(
+        entry.targets[0]
+        for entry in entries
+        if entry.source.role == "figure" and entry.targets
     )
-    if absolute_preview:
-        asset["preview_url"] = absolute_preview
-    if absolute_full:
-        asset["full_size_url"] = absolute_full
-    elif promoted_preview:
-        asset["full_size_url"] = promoted_preview
-    if figure_page_url:
-        asset["figure_page_url"] = figure_page_url
-    return asset
-
-
-def extract_supplementary_assets(
-    html_text: str, source_url: str
-) -> list[dict[str, str]]:
-    assets: list[dict[str, str]] = []
-    soup = BeautifulSoup(html_text, choose_parser())
-    extended_figures: dict[str, Tag] = {}
-    for link in soup.select(".c-article-supplementary__title a[href]"):
-        if re.match(
-            r"Extended Data Fig(?:ure)?\.?\s+\d",
-            link.get_text(" ", strip=True),
-            re.IGNORECASE,
-        ):
-            page_url = urllib.parse.urljoin(source_url, str(link.get("href") or ""))
-            if re.search(r"/figures/\d+$", urllib.parse.urlparse(page_url).path):
-                extended_figures[page_url] = link
-    for asset in extract_generic_supplementary_assets(
-        html_text, source_url, noise_profile="springer_nature"
-    ):
-        heading = normalize_text(str(asset.get("heading") or ""))
-        if _springer_asset_is_source_data(heading) or _springer_asset_is_peer_review(
-            heading
-        ):
+    emitted = set()
+    assets = []
+    for entry in entries:
+        role = entry.source.role
+        if role == "peer_review" or not entry.targets:
             continue
-        item: dict[str, Any] = dict(asset)
-        url = item.get("url", "")
-        parsed_url = urllib.parse.urlparse(url)
-        if (
-            parsed_url.fragment
-            and url.split("#", 1)[0] == source_url.split("#", 1)[0]
-            and re.match(r"Extended Data Fig", heading, re.IGNORECASE)
-        ):
+        if role == "table":
+            table = viewers.get(entry.source.node_path)
+            if table and table["anchor_key"] not in emitted:
+                emitted.add(table["anchor_key"])
+                assets.append(dict(table))
             continue
-        link = extended_figures.get(url)
-        if link is not None:
+        asset = material_asset(entry, source_url)
+        link = entry.control
+        assert isinstance(link, Tag)
+        if suffix := supplement_download_suffix(link):
+            asset["heading"] = normalize_text(
+                link.get_text().removesuffix(suffix + ")")
+            )
+        if role == "figure":
+            url = entry.targets[0]
+            owner = link.find_parent(class_="c-article-supplementary__item")
             preview = str(link.get("data-supp-info-image") or "").strip()
             preview_url = urllib.parse.urljoin(source_url, preview) if preview else ""
-            owner = link.find_parent(class_="c-article-supplementary__item")
-            title = normalize_text(link.get_text())
+            label, title = _extended_title(
+                link, source_url, entry.source.node_path, headings
+            )
             descriptions = (
                 owner.select(
                     ":scope > .c-article-supplementary__description, :scope > p"
@@ -385,236 +401,39 @@ def extract_supplementary_assets(
                 if owner
                 else []
             )
-            caption = "\n\n".join(
-                _clean_springer_asset_caption(d, source_url) for d in descriptions
+            caption = tuple(
+                block
+                for d in descriptions
+                for block in extended_figure_caption(d, source_url)
             )
-            item.update(
+            asset.update(
                 kind="figure",
-                anchor_key=url,
+                anchor_key=url
+                if counts[url] == 1
+                else f"primary:{entry.source.node_path}",
                 figure_page_url=url,
                 url=preview_url,
-                heading=_springer_figure_heading(url, caption=title, alt_text=""),
-                title=_figure_title(title) or None,
-                caption=caption,
+                heading=label,
+                rich_title=title,
+                rich_caption=caption,
                 caption_bound=bool(caption),
                 reference_targets=[str(owner["id"])]
                 if owner and owner.get("id")
                 else [],
             )
             if preview_url:
-                item["preview_url"] = preview_url
-                promoted_url = promote_springer_media_url_to_full_size(preview_url)
-                if promoted_url:
-                    item["full_size_url"] = promoted_url
-                    item["url"] = promoted_url
-        assets.append(item)
-    return _dedupe_springer_supplementary_assets(assets)
-
-
-def _springer_asset_is_source_data(text: str) -> bool:
-    normalized = normalize_section_title(text)
-    return bool(normalized) and normalized.startswith(SPRINGER_NATURE_SOURCE_DATA_LABEL)
-
-
-def _springer_asset_is_peer_review(text: str) -> bool:
-    normalized = normalize_section_title(text)
-    return any(token in normalized for token in SPRINGER_PEER_REVIEW_TOKENS)
-
-
-def _mark_source_data_assets(
-    assets: list[dict[str, str]],
-) -> list[dict[str, str]]:
-    marked_assets: list[dict[str, str]] = []
-    for asset in assets:
-        heading = normalize_text(str(asset.get("heading") or ""))
-        if _springer_asset_is_peer_review(heading):
-            continue
-        marked_asset = dict(asset)
-        marked_asset["kind"] = "supplementary"
-        marked_asset["section"] = "supplementary"
-        marked_asset["asset_kind"] = "source_data"
-        marked_assets.append(marked_asset)
-    return marked_assets
-
-
-def _anchor_text_candidates(anchor: Any) -> list[str]:
-    if not isinstance(anchor, Tag):
-        return []
-    candidates = [
-        normalize_text(anchor.get_text(" ", strip=True)),
-        normalize_text(str(anchor.get("aria-label") or "")),
-        normalize_text(str(anchor.get("title") or "")),
-        normalize_text(str(anchor.get("data-track-label") or "")),
-    ]
-    return [candidate for candidate in candidates if candidate]
-
-
-def _anchor_mentions_source_data(anchor: Any) -> bool:
-    return any(
-        _springer_asset_is_source_data(candidate)
-        for candidate in _anchor_text_candidates(anchor)
+                asset["preview_url"] = preview_url
+                if promoted := promote_springer_media_url_to_full_size(preview_url):
+                    asset.update(full_size_url=promoted, url=promoted)
+        assets.append(asset)
+    # A table with a missing or untrusted control remains an explicit failed object.
+    assets.extend(
+        dict(table)
+        for table in tables
+        if table.get("section") == "supplementary"
+        and table["anchor_key"] not in emitted
     )
-
-
-def _anchor_target_id(anchor: Any) -> str:
-    if not isinstance(anchor, Tag):
-        return ""
-    href = normalize_text(str(anchor.get("href") or ""))
-    if not href:
-        return ""
-    parsed = urllib.parse.urlparse(href)
-    return normalize_text(urllib.parse.unquote(parsed.fragment or ""))
-
-
-def extract_source_data_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    root = soup.body or soup
-    supplementary_sections, source_data_sections = _springer_collect_asset_sections(
-        root.find_all(["section", "div"])
-    )
-    assets: list[dict[str, str]] = []
-
-    for section in source_data_sections:
-        assets.extend(
-            _mark_source_data_assets(
-                extract_generic_supplementary_assets(
-                    str(section), source_url, noise_profile="springer_nature"
-                )
-            )
-        )
-
-    for section in supplementary_sections:
-        title_key = _springer_section_title_key(section)
-        if (
-            normalize_section_title(title_key)
-            not in SPRINGER_EXTENDED_DATA_SECTION_TITLES
-        ):
-            continue
-        for anchor in section.find_all("a", href=True):
-            if not isinstance(anchor, Tag) or not _anchor_mentions_source_data(anchor):
-                continue
-            target_id = _anchor_target_id(anchor)
-            if target_id:
-                target = soup.find(id=target_id)
-                if isinstance(target, Tag):
-                    assets.extend(
-                        _mark_source_data_assets(
-                            extract_generic_supplementary_assets(
-                                str(target),
-                                source_url,
-                                noise_profile="springer_nature",
-                            )
-                        )
-                    )
-                continue
-            assets.extend(
-                _mark_source_data_assets(
-                    extract_generic_supplementary_assets(
-                        str(anchor), source_url, noise_profile="springer_nature"
-                    )
-                )
-            )
-
-    return _dedupe_springer_supplementary_assets(assets)
-
-
-def _springer_asset_identity(asset: Mapping[str, Any]) -> str:
-    for field in (
-        "figure_page_url",
-        "full_size_url",
-        "preview_url",
-        "download_url",
-        "url",
-        "source_url",
-    ):
-        candidate = normalize_text(str(asset.get(field) or ""))
-        if candidate:
-            return candidate
-    return normalize_text(str(asset.get("heading") or ""))
-
-
-def _springer_asset_priority(asset: Mapping[str, Any]) -> int:
-    if normalize_text(str(asset.get("asset_kind") or "")).lower() == "source_data":
-        return 20
-    if normalize_text(str(asset.get("kind") or "")).lower() == "supplementary":
-        return 10
-    return 0
-
-
-def _dedupe_springer_supplementary_assets(
-    assets: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    deduped: list[dict[str, Any]] = []
-    by_identity: dict[str | tuple[Any, str], int] = {}
-
-    for item in assets:
-        asset = dict(item)
-        identity = (
-            (asset.get("kind"), asset["anchor_key"])
-            if asset.get("anchor_key") and asset.get("kind") != "supplementary"
-            else _springer_asset_identity(asset)
-        )
-        if not identity:
-            deduped.append(asset)
-            continue
-        existing_index = by_identity.get(identity)
-        if existing_index is None:
-            by_identity[identity] = len(deduped)
-            deduped.append(asset)
-            continue
-        existing = deduped[existing_index]
-        if _springer_asset_priority(asset) > _springer_asset_priority(existing):
-            merged = dict(existing)
-            merged.update(asset)
-            deduped[existing_index] = merged
-        else:
-            for key, value in asset.items():
-                if key not in existing or existing[key] in ("", None, [], {}):
-                    existing[key] = value
-
-    return deduped
-
-
-def extract_html_assets(
-    html_text: str,
-    source_url: str,
-    *,
-    asset_profile,
-) -> list[dict[str, str]]:
-    from ._springer_markdown import extract_html_payload
-
-    body_html, supplementary_html, source_data_html = extract_html_payload(
-        html_text, source_url
-    )["asset_scopes"]
-    return extract_scoped_html_assets(
-        body_html,
-        source_url,
-        asset_profile=asset_profile,
-        supplementary_html_text=supplementary_html,
-        source_data_html_text=source_data_html,
-    )
-
-
-def extract_scoped_html_assets(
-    body_html_text: str,
-    source_url: str,
-    *,
-    asset_profile,
-    supplementary_html_text: str | None = None,
-    source_data_html_text: str | None = None,
-) -> list[dict[str, str]]:
-    assets = assemble_assets(
-        ordered_image_scope(body_html_text),
-        source_url,
-        asset_profile=asset_profile,
-        supplementary_html_text=supplementary_html_text,
-        figure_extractor=extract_figure_assets,
-        formula_extractor=extract_formula_assets,
-        supplementary_extractor=extract_supplementary_assets,
-    )
-    if asset_profile == "all" and source_data_html_text:
-        assets.extend(extract_source_data_assets(source_data_html_text, source_url))
-    return _dedupe_springer_supplementary_assets(assets)
+    return assets
 
 
 def _known_figure_candidates(asset: Mapping[str, Any]) -> list[str]:
@@ -695,22 +514,26 @@ def download_assets_for_springer(
     asset_download_concurrency = resolve_asset_download_concurrency(
         getattr(runtime_context, "env", None)
     )
-    body_assets, supplementary_assets = split_body_and_supplementary_assets(assets)
     missing_tables = [
         asset
-        for asset in supplementary_assets
-        if asset_profile == "all"
-        and asset.get("kind") == "table"
+        for asset in assets
+        if asset.get("kind") == "table"
+        and not asset.get("no_binary_required")
         and not asset.get("url")
+        and (asset.get("section") != "supplementary" or asset_profile == "all")
     ]
-    supplementary_assets = [
-        asset for asset in supplementary_assets if asset not in missing_tables
-    ]
+    body_assets, supplementary_assets = split_body_and_supplementary_assets(
+        [
+            a
+            for a in assets
+            if not a.get("no_binary_required") and a not in missing_tables
+        ]
+    )
     if asset_profile == "all":
         supplementary_images = [
             asset
             for asset in supplementary_assets
-            if asset.get("kind") in {"figure", "table"}
+            if asset.get("kind") in {"figure", "formula", "table"}
             and (asset.get("url") or asset.get("kind") == "figure")
         ]
         body_assets.extend(supplementary_images)
@@ -798,10 +621,10 @@ def download_assets_for_springer(
         ],
         "asset_failures": [
             *[
-                SUPPLEMENTARY_KIND.failure_template(
+                FIGURE_KIND.failure_template(
                     asset,
                     asset.get("source_url", ""),
-                    reason="Springer extended table page did not provide a verified table image or table body.",
+                    reason="Springer table page did not provide a verified table image or table body.",
                 )
                 for asset in missing_tables
             ],
@@ -813,8 +636,7 @@ def download_assets_for_springer(
 
 __all__ = [
     "download_assets_for_springer",
-    "extract_html_assets",
-    "extract_scoped_html_assets",
-    "extract_springer_table_image_url",
+    "extract_springer_table_image",
     "figure_download_candidates",
+    "springer_attachment_role",
 ]

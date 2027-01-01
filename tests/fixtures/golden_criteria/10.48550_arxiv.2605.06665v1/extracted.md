@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16494
+token_estimate: 16168
 ---
 
 # UniPool: A Globally Shared Expert Pool for Mixture-of-Experts
@@ -41,7 +41,7 @@ Mixture-of-Experts (MoE) models have become a mainstream technique for scaling l
 
 ![Figure 1](acquisition/asset-evidence-2026-09-18/d531deeb6f4dbf847b.svg)
 
-**Figure 1.** **UniPool** **overview.** Vanilla MoE allocates a private expert set to each transformer layer, tying expert parameters to depth and preventing cross-layer reuse. UniPool replaces layer-private ownership with a single global expert pool while keeping independent per-layer routers. Pool-level balancing aggregates utilization over the shared pool, preventing globally unused experts without forcing every layer to use every expert.
+**Figure 1:** **UniPool** **overview.** Vanilla MoE allocates a private expert set to each transformer layer, tying expert parameters to depth and preventing cross-layer reuse. UniPool replaces layer-private ownership with a single global expert pool while keeping independent per-layer routers. Pool-level balancing aggregates utilization over the shared pool, preventing globally unused experts without forcing every layer to use every expert.
 
 Despite its widespread adoption, this allocation rule can be wasteful: *experts at different layers cannot be shared or reused*, even when they learn similar transformations. Section [3](https://arxiv.org/html/2605.06665v1#S3) synthesizes recent analyses of within-layer expert redundancy with our own routing-randomization probe on three production MoE models, where replacing the learned router in a single deep-half MoE layer with uniform random assignment drops downstream accuracy by only $1.0$–$1.6$ points. These observations suggest that standard MoE training may duplicate expert functions across layer-private budgets rather than allocating expert capacity where it is most useful. This raises a fundamental question: *can expert capacity be treated as a global architectural budget shared across depth, while preserving layer-specific routing?* In this work, we propose **UniPool** (<strong>Uni</strong>fied Expert **Pool**), a MoE architecture with a globally shared expert pool, as illustrated in Fig. [1](https://arxiv.org/html/2605.06665v1#S1.F1). This is non-trivial due to two key challenges.
 
@@ -74,17 +74,22 @@ Cross-layer parameter sharing has been explored as a way to improve parameter ef
 
 Recent analyses of trained MoEs document substantial within-layer expert redundancy from multiple angles: same-layer expert weight matrices in Qwen and DeepSeek MoEs share a dominant subspace with pairwise cosine similarity above $0.9$ \[[20](https://arxiv.org/html/2605.06665v1#bib.bib40)\], tokens re-routed to the most-similar same-layer expert preserve accuracy with up to $2{\times}$ decoding speedup on Qwen1.5-MoE, DeepSeek-V2-Lite, Qwen3-30B-A3B, and OLMoE \[[54](https://arxiv.org/html/2605.06665v1#bib.bib39)\], and pruning roughly half the experts in Mixtral 8$\times$7B costs only $\sim$8% relative quality, with the strongest intra-layer similarity concentrated in deep layers \[[1](https://arxiv.org/html/2605.06665v1#bib.bib41)\]. These works characterize redundancy in expert *parameters* and *outputs*, but treat it as a target for post-hoc compression while keeping per-layer expert ownership intact. We complement this picture by probing the *router* itself: if a deep layer’s experts carry distinct specializations, randomizing the routing decision should noticeably hurt accuracy. On three production MoEs (Qwen1.5-MoE, DeepSeek-V2-Lite, Qwen3-30B-A3B) we replace the learned top-$k$ router in a single deep-half MoE layer with uniform random assignment, sweep the intervention over every deep-half layer, and report the average downstream accuracy in Table [1](https://arxiv.org/html/2605.06665v1#S3.T1), where Top-K denotes the original learned router and Random the single-layer deep-half randomization.
 
-**Table 1.** Routing redundancy under single-layer randomization in production MoE models. Accuracy (%) is reported on five downstream benchmarks. Top-K: original learned top-$k$ routing; Random: mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers. Avg is the unweighted mean, with drops measured relative to Top-K.
+**Table 1:** Routing redundancy under single-layer randomization in production MoE models. Accuracy (%) is reported on five downstream benchmarks. Top-K: original learned top-$k$ routing; Random: mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers. Avg is the unweighted mean, with drops measured relative to Top-K.
 
-| **Model**               | **Routing** | **ARC-E** | **ARC-C** | **PIQA** | **HellaSwag** | **WinoGrande** | **Avg**        |
-| ----------------------- | ----------- | --------- | --------- | -------- | ------------- | -------------- | -------------- |
-| *Production MoE models* |             |           |           |          |               |                |                |
-| Qwen1.5-MoE             | Top-K       | 69.23     | 44.20     | 80.47    | 77.30         | 68.43          | 67.92          |
-| Qwen1.5-MoE             | Random      | 66.76     | 42.19     | 79.07    | 76.08         | 67.34          | 66.29 ($-1.6$) |
-| DeepSeek-V2-Lite        | Top-K       | 58.59     | 33.02     | 67.57    | 56.82         | 54.93          | 54.19          |
-| DeepSeek-V2-Lite        | Random      | 57.23     | 32.08     | 65.88    | 55.41         | 54.57          | 53.03 ($-1.2$) |
-| Qwen3-30B-A3B           | Top-K       | 79.50     | 55.97     | 80.79    | 77.70         | 71.11          | 73.02          |
-| Qwen3-30B-A3B           | Random      | 78.67     | 54.98     | 79.71    | 76.85         | 70.10          | 72.06 ($-1.0$) |
+<table>
+<thead>
+<tr><th><strong>Model</strong></th><th><strong>Routing</strong></th><th><strong>ARC-E</strong></th><th><strong>ARC-C</strong></th><th><strong>PIQA</strong></th><th><strong>HellaSwag</strong></th><th><strong>WinoGrande</strong></th><th><strong>Avg</strong></th></tr>
+<tr><th colspan="8"><em>Production MoE models</em></th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="2">Qwen1.5-MoE</th><th>Top-K</th><td>69.23</td><td>44.20</td><td>80.47</td><td>77.30</td><td>68.43</td><td>67.92</td></tr>
+<tr><th>Random</th><td>66.76</td><td>42.19</td><td>79.07</td><td>76.08</td><td>67.34</td><td>66.29 ($-1.6$)</td></tr>
+<tr><th rowspan="2">DeepSeek-V2-Lite</th><th>Top-K</th><td>58.59</td><td>33.02</td><td>67.57</td><td>56.82</td><td>54.93</td><td>54.19</td></tr>
+<tr><th>Random</th><td>57.23</td><td>32.08</td><td>65.88</td><td>55.41</td><td>54.57</td><td>53.03 ($-1.2$)</td></tr>
+<tr><th rowspan="2">Qwen3-30B-A3B</th><th>Top-K</th><td>79.50</td><td>55.97</td><td>80.79</td><td>77.70</td><td>71.11</td><td>73.02</td></tr>
+<tr><th>Random</th><td>78.67</td><td>54.98</td><td>79.71</td><td>76.85</td><td>70.10</td><td>72.06 ($-1.0$)</td></tr>
+</tbody>
+</table>
 
 **The drop is only $1.0$–$1.6$ points across all three models**: the choice among same-layer experts carries limited local information at depth, indicating that the per-layer router is not committing to a sharp functional partition over its private expert set. This routing observation aligns with the parameter- and output-level evidence above: same-layer expert parameters and outputs are highly similar \[[20](https://arxiv.org/html/2605.06665v1#bib.bib40), [54](https://arxiv.org/html/2605.06665v1#bib.bib39), [1](https://arxiv.org/html/2605.06665v1#bib.bib41)\] with the strongest similarity in deep layers \[[1](https://arxiv.org/html/2605.06665v1#bib.bib41)\], and the router that selects among them adds little task-level signal at those depths (Table [1](https://arxiv.org/html/2605.06665v1#S3.T1)). Together, these signals suggest that strict per-layer ownership encourages every block to independently rediscover similar transformations from a thin gradient signal, producing the deep-layer redundancy that pruning and similar-expert re-routing methods then remove post hoc—addressing the symptom rather than the cause. The structural alternative is to drop the ownership constraint entirely and route every layer into a single shared pool of experts: each expert then accumulates gradients from $L$ layers rather than one, depth-induced redundancy is converted into architectural reuse instead of being trimmed away after training, and the total expert-parameter count decouples from depth. We return to this question empirically in Section [6.1](https://arxiv.org/html/2605.06665v1#S6.SS1), where the same routing-randomization probe applied to our own UniPool models shows a substantially larger drop than on vanilla MoE—consistent with the view that sharing actively breaks the redundancy that single-layer randomization fails to disrupt; Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11) reports per-task results.
 
@@ -180,25 +185,32 @@ After computing scores via Eq. ([7](https://arxiv.org/html/2605.06665v1#S4.E7)),
 
 ### 5.1 Experimental Setup
 
-| **Scale** | **Arch.** | **Method**  | **Loss** $\downarrow$ | **PPL** $\downarrow$ |
-| --------- | --------- | ----------- | --------------------- | -------------------- |
-| 182M      | 12/768    | Dense       | 2.042                 | 7.708                |
-| 182M      | 12/768    | Vanilla MoE | 1.9317                | 6.9012               |
-| 182M      | 12/768    | UniPool     | **1.9029**            | **6.7058**           |
-| 469M      | 24/1024   | Dense       | 1.886                 | 6.593                |
-| 469M      | 24/1024   | Vanilla MoE | 1.7982                | 6.0388               |
-| 469M      | 24/1024   | UniPool     | **1.7636**            | **5.8334**           |
-| 650M      | 36/1024   | Dense       | 1.8318                | 6.2453               |
-| 650M      | 36/1024   | Vanilla MoE | 1.7568                | 5.7940               |
-| 650M      | 36/1024   | UniPool     | **1.7260**            | **5.6186**           |
-| 830M      | 48/1024   | Dense       | 1.8032                | 6.0694               |
-| 830M      | 48/1024   | Vanilla MoE | 1.7309                | 5.6458               |
-| 830M      | 48/1024   | UniPool     | **1.6923**            | **5.4320**           |
-| 978M      | 24/1536   | Dense       | 1.822                 | 6.184                |
-| 978M      | 24/1536   | Vanilla MoE | 1.7171                | 5.5683               |
-| 978M      | 24/1536   | UniPool     | **1.6999**            | **5.4736**           |
+<table>
+<thead>
+<tr><th><strong>Scale</strong></th><th><strong>Arch.</strong></th><th><strong>Method</strong></th><th><strong>Loss</strong> $\downarrow$</th><th><strong>PPL</strong> $\downarrow$</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="3">182M</td><td rowspan="3">12/768</td><td>Dense</td><td>2.042</td><td>7.708</td></tr>
+<tr><td>Vanilla MoE</td><td>1.9317</td><td>6.9012</td></tr>
+<tr><td>UniPool</td><td><strong>1.9029</strong></td><td><strong>6.7058</strong></td></tr>
+<tr><td rowspan="3">469M</td><td rowspan="3">24/1024</td><td>Dense</td><td>1.886</td><td>6.593</td></tr>
+<tr><td>Vanilla MoE</td><td>1.7982</td><td>6.0388</td></tr>
+<tr><td>UniPool</td><td><strong>1.7636</strong></td><td><strong>5.8334</strong></td></tr>
+<tr><td rowspan="3">650M</td><td rowspan="3">36/1024</td><td>Dense</td><td>1.8318</td><td>6.2453</td></tr>
+<tr><td>Vanilla MoE</td><td>1.7568</td><td>5.7940</td></tr>
+<tr><td>UniPool</td><td><strong>1.7260</strong></td><td><strong>5.6186</strong></td></tr>
+<tr><td rowspan="3">830M</td><td rowspan="3">48/1024</td><td>Dense</td><td>1.8032</td><td>6.0694</td></tr>
+<tr><td>Vanilla MoE</td><td>1.7309</td><td>5.6458</td></tr>
+<tr><td>UniPool</td><td><strong>1.6923</strong></td><td><strong>5.4320</strong></td></tr>
+<tr><td rowspan="3">978M</td><td rowspan="3">24/1536</td><td>Dense</td><td>1.822</td><td>6.184</td></tr>
+<tr><td>Vanilla MoE</td><td>1.7171</td><td>5.5683</td></tr>
+<tr><td>UniPool</td><td><strong>1.6999</strong></td><td><strong>5.4736</strong></td></tr>
+</tbody>
+</table>
 
-**Table 2.** Main results after 30B training tokens under the default 8E/top-1 MoE configuration.
+<br>
+
+**Table 2:** Main results after 30B training tokens under the default 8E/top-1 MoE configuration.
 
 ![Figure 2](acquisition/asset-evidence-2026-09-18/c4a3f9db641cdf25fe.svg)
 
@@ -208,7 +220,7 @@ After computing scores via Eq. ([7](https://arxiv.org/html/2605.06665v1#S4.E7)),
 
 **(b)**
 
-**Figure 2.** Efficiency and granularity sweeps for UniPool.
+**Figure 2:** Efficiency and granularity sweeps for UniPool.
 
 #### Model architecture.
 
@@ -228,26 +240,29 @@ To test whether UniPool composes with finer expert granularity, we run an additi
 
 ### 5.2 Main Results: UniPool vs. Vanilla MoE
 
-**Table 3.** Zero-shot downstream evaluation (accuracy %). The top block reports default 8E/top-1 results across model scales; the bottom block reports expert-granularity sweeps on the 182M backbone. **Bold** marks the better method; “Avg” is the unweighted mean.
+**Table 3:** Zero-shot downstream evaluation (accuracy %). The top block reports default 8E/top-1 results across model scales; the bottom block reports expert-granularity sweeps on the 182M backbone. **Bold** marks the better method; “Avg” is the unweighted mean.
 
-| **Setting**                            | **Scale** | **Method**  | **ARC-E** $\uparrow$ | **ARC-C** $\uparrow$ | **PIQA** $\uparrow$ | **HellaSwag** $\uparrow$ | **WinoGrande** $\uparrow$ | **LAMBADA** $\uparrow$ | **RACE** $\uparrow$ | **Avg** $\uparrow$ |
-| -------------------------------------- | --------- | ----------- | -------------------- | -------------------- | ------------------- | ------------------------ | ------------------------- | ---------------------- | ------------------- | ------------------ |
-| *Main scales (default 8E / top-1 MoE)* |           |             |                      |                      |                     |                          |                           |                        |                     |                    |
-| 8E / top-1                             | 182M      | Vanilla MoE | 45.71                | 19.97                | 63.11               | 29.98                    | **50.99**                 | 32.78                  | 28.61               | 38.74              |
-| 8E / top-1                             | 182M      | UniPool     | **46.72**            | **20.48**            | **64.36**           | **30.66**                | **50.99**                 | **34.56**              | **29.47**           | **39.61**          |
-| 8E / top-1                             | 469M      | Vanilla MoE | 50.51                | 21.08                | 66.32               | 32.72                    | 51.14                     | 40.21                  | 29.38               | 41.62              |
-| 8E / top-1                             | 469M      | UniPool     | **53.16**            | **21.42**            | **67.30**           | **33.90**                | **52.72**                 | **42.19**              | **31.10**           | **43.11**          |
-| 8E / top-1                             | 650M      | Vanilla MoE | 51.94                | 21.25                | 67.03               | 34.53                    | **53.04**                 | 43.74                  | 29.76               | 43.04              |
-| 8E / top-1                             | 650M      | UniPool     | **52.02**            | **22.61**            | **67.90**           | **35.55**                | 52.49                     | **44.28**              | **31.67**           | **43.79**          |
-| 8E / top-1                             | 830M      | Vanilla MoE | 52.53                | 23.89                | **68.93**           | 35.36                    | 52.33                     | 43.14                  | 30.53               | 43.82              |
-| 8E / top-1                             | 830M      | UniPool     | **56.57**            | **25.00**            | 68.77               | **36.90**                | **52.49**                 | **47.37**              | **32.63**           | **45.67**          |
-| 8E / top-1                             | 978M      | Vanilla MoE | 53.24                | **23.21**            | 68.01               | 35.83                    | 52.01                     | 44.63                  | **30.43**           | 43.91              |
-| 8E / top-1                             | 978M      | UniPool     | **54.34**            | 22.27                | **69.21**           | **36.19**                | **52.17**                 | **44.94**              | 29.38               | **44.07**          |
-| *Expert-granularity sweep at 182M*     |           |             |                      |                      |                     |                          |                           |                        |                     |                    |
-| 16E / top-2                            | 182M      | Vanilla MoE | 48.82                | **21.59**            | 65.07               | 31.83                    | 49.72                     | 36.48                  | 28.80               | 40.33              |
-| 16E / top-2                            | 182M      | UniPool     | **49.24**            | 20.22                | **65.45**           | **32.33**                | **54.22**                 | **37.86**              | **29.19**           | **41.22**          |
-| 32E / top-4                            | 182M      | Vanilla MoE | 50.08                | 21.08                | 66.43               | 32.91                    | **51.54**                 | 39.41                  | 29.00               | 41.49              |
-| 32E / top-4                            | 182M      | UniPool     | **52.44**            | **22.27**            | **67.41**           | **34.32**                | 50.51                     | **40.77**              | **30.62**           | **42.62**          |
+<table>
+<tbody>
+<tr><td><strong>Setting</strong></td><td><strong>Scale</strong></td><td><strong>Method</strong></td><td><strong>ARC-E</strong> $\uparrow$</td><td><strong>ARC-C</strong> $\uparrow$</td><td><strong>PIQA</strong> $\uparrow$</td><td><strong>HellaSwag</strong> $\uparrow$</td><td><strong>WinoGrande</strong> $\uparrow$</td><td><strong>LAMBADA</strong> $\uparrow$</td><td><strong>RACE</strong> $\uparrow$</td><td><strong>Avg</strong> $\uparrow$</td></tr>
+<tr><td colspan="11"><em>Main scales (default 8E / top-1 MoE)</em></td></tr>
+<tr><td rowspan="2">8E / top-1</td><td rowspan="2">182M</td><td>Vanilla MoE</td><td>45.71</td><td>19.97</td><td>63.11</td><td>29.98</td><td><strong>50.99</strong></td><td>32.78</td><td>28.61</td><td>38.74</td></tr>
+<tr><td>UniPool</td><td><strong>46.72</strong></td><td><strong>20.48</strong></td><td><strong>64.36</strong></td><td><strong>30.66</strong></td><td><strong>50.99</strong></td><td><strong>34.56</strong></td><td><strong>29.47</strong></td><td><strong>39.61</strong></td></tr>
+<tr><td rowspan="2">8E / top-1</td><td rowspan="2">469M</td><td>Vanilla MoE</td><td>50.51</td><td>21.08</td><td>66.32</td><td>32.72</td><td>51.14</td><td>40.21</td><td>29.38</td><td>41.62</td></tr>
+<tr><td>UniPool</td><td><strong>53.16</strong></td><td><strong>21.42</strong></td><td><strong>67.30</strong></td><td><strong>33.90</strong></td><td><strong>52.72</strong></td><td><strong>42.19</strong></td><td><strong>31.10</strong></td><td><strong>43.11</strong></td></tr>
+<tr><td rowspan="2">8E / top-1</td><td rowspan="2">650M</td><td>Vanilla MoE</td><td>51.94</td><td>21.25</td><td>67.03</td><td>34.53</td><td><strong>53.04</strong></td><td>43.74</td><td>29.76</td><td>43.04</td></tr>
+<tr><td>UniPool</td><td><strong>52.02</strong></td><td><strong>22.61</strong></td><td><strong>67.90</strong></td><td><strong>35.55</strong></td><td>52.49</td><td><strong>44.28</strong></td><td><strong>31.67</strong></td><td><strong>43.79</strong></td></tr>
+<tr><td rowspan="2">8E / top-1</td><td rowspan="2">830M</td><td>Vanilla MoE</td><td>52.53</td><td>23.89</td><td><strong>68.93</strong></td><td>35.36</td><td>52.33</td><td>43.14</td><td>30.53</td><td>43.82</td></tr>
+<tr><td>UniPool</td><td><strong>56.57</strong></td><td><strong>25.00</strong></td><td>68.77</td><td><strong>36.90</strong></td><td><strong>52.49</strong></td><td><strong>47.37</strong></td><td><strong>32.63</strong></td><td><strong>45.67</strong></td></tr>
+<tr><td rowspan="2">8E / top-1</td><td rowspan="2">978M</td><td>Vanilla MoE</td><td>53.24</td><td><strong>23.21</strong></td><td>68.01</td><td>35.83</td><td>52.01</td><td>44.63</td><td><strong>30.43</strong></td><td>43.91</td></tr>
+<tr><td>UniPool</td><td><strong>54.34</strong></td><td>22.27</td><td><strong>69.21</strong></td><td><strong>36.19</strong></td><td><strong>52.17</strong></td><td><strong>44.94</strong></td><td>29.38</td><td><strong>44.07</strong></td></tr>
+<tr><td colspan="11"><em>Expert-granularity sweep at 182M</em></td></tr>
+<tr><td rowspan="2">16E / top-2</td><td rowspan="2">182M</td><td>Vanilla MoE</td><td>48.82</td><td><strong>21.59</strong></td><td>65.07</td><td>31.83</td><td>49.72</td><td>36.48</td><td>28.80</td><td>40.33</td></tr>
+<tr><td>UniPool</td><td><strong>49.24</strong></td><td>20.22</td><td><strong>65.45</strong></td><td><strong>32.33</strong></td><td><strong>54.22</strong></td><td><strong>37.86</strong></td><td><strong>29.19</strong></td><td><strong>41.22</strong></td></tr>
+<tr><td rowspan="2">32E / top-4</td><td rowspan="2">182M</td><td>Vanilla MoE</td><td>50.08</td><td>21.08</td><td>66.43</td><td>32.91</td><td><strong>51.54</strong></td><td>39.41</td><td>29.00</td><td>41.49</td></tr>
+<tr><td>UniPool</td><td><strong>52.44</strong></td><td><strong>22.27</strong></td><td><strong>67.41</strong></td><td><strong>34.32</strong></td><td>50.51</td><td><strong>40.77</strong></td><td><strong>30.62</strong></td><td><strong>42.62</strong></td></tr>
+</tbody>
+</table>
 
 Table [2](https://arxiv.org/html/2605.06665v1#S5.T2) reports the validation loss and perplexity for the dense baseline, vanilla MoE, and UniPool at five model scales. UniPool consistently outperforms both baselines across all scales.
 
@@ -257,7 +272,7 @@ The improvement from UniPool over vanilla MoE is consistent at all five scales, 
 
 ## Notes
 
-<sup>1</sup> Appendix Table [6](https://arxiv.org/html/2605.06665v1#A2.T6) reports the stored UniPool parameter counts: 5.081B/5.742B for the 830M/978M configurations.
+<sup>1</sup>   Appendix Table [6](https://arxiv.org/html/2605.06665v1#A2.T6) reports the stored UniPool parameter counts: 5.081B/5.742B for the 830M/978M configurations.
 
 #### Total-parameter efficiency: matching the baseline with a smaller pool.
 
@@ -285,34 +300,46 @@ Table [5](https://arxiv.org/html/2605.06665v1#S6.T5) summarizes the component ab
 
 ## 6 Analysis
 
-| **Model**          | **Routing**        | **Avg**        |
-| ------------------ | ------------------ | -------------- |
-| Vanilla MoE (469M) | Top-K              | 45.10          |
-| Vanilla MoE (469M) | Random             | 43.83 ($-1.3$) |
-| UniPool (469M)     | Top-K              | 47.16          |
-| UniPool (469M)     | Random<sup>†</sup> | 43.10 ($-4.1$) |
-| Vanilla MoE (978M) | Top-K              | 48.13          |
-| Vanilla MoE (978M) | Random             | 46.64 ($-1.5$) |
-| UniPool (978M)     | Top-K              | 48.35          |
-| UniPool (978M)     | Random<sup>†</sup> | 44.25 ($-4.1$) |
+<table>
+<thead>
+<tr><th><strong>Model</strong></th><th><strong>Routing</strong></th><th><strong>Avg</strong></th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Vanilla MoE (469M)</td><td>Top-K</td><td>45.10</td></tr>
+<tr><td>Random</td><td>43.83 ($-1.3$)</td></tr>
+<tr><td rowspan="2">UniPool (469M)</td><td>Top-K</td><td>47.16</td></tr>
+<tr><td>Random<sup>†</sup></td><td>43.10 ($-4.1$)</td></tr>
+<tr><td rowspan="2">Vanilla MoE (978M)</td><td>Top-K</td><td>48.13</td></tr>
+<tr><td>Random</td><td>46.64 ($-1.5$)</td></tr>
+<tr><td rowspan="2">UniPool (978M)</td><td>Top-K</td><td>48.35</td></tr>
+<tr><td>Random<sup>†</sup></td><td>44.25 ($-4.1$)</td></tr>
+</tbody>
+</table>
 
-**Table 4.** Avg-only routing-randomization results on our trained models. <sup>†</sup> denotes the matched top-8 random protocol for UniPool. Full per-task values are in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
+<br>
 
-| Configuration                      | Loss       | $\Delta$ |
-| ---------------------------------- | ---------- | -------- |
-| *Components and sharing endpoints* |            |          |
-| Vanilla MoE + softmax ($G{=}12$)   | 1.9317     | -        |
-| Vanilla MoE + NormRouter           | 1.9375     | +0.0058  |
-| V-MoE, sigmoid, aux-free           | 1.9239     | -0.0078  |
-| Shared + layer aux + softmax       | 1.9480     | +0.0163  |
-| Shared + pool aux + softmax        | 1.9180     | -0.0137  |
-| UniPool ($G{=}1$)                  | **1.9029** | -0.0288  |
-| *Intermediate sharing scope*       |            |          |
-| $G{=}6$                            | 1.9121     | -0.0196  |
-| $G{=}4$                            | 1.9099     | -0.0218  |
-| $G{=}2$                            | 1.9213     | -0.0104  |
+**Table 4:** Avg-only routing-randomization results on our trained models. <sup>†</sup> denotes the matched top-8 random protocol for UniPool. Full per-task values are in Appendix Table [11](https://arxiv.org/html/2605.06665v1#A6.T11).
 
-**Table 5.** Ablation study at 182M; $\Delta$ is relative to vanilla MoE. Endpoint rows also correspond to the $G{=}12$ and $G{=}1$ sharing-scope settings.
+<table>
+<tbody>
+<tr><th>Configuration</th><td>Loss</td><td>$\Delta$</td></tr>
+<tr><th colspan="3"><em>Components and sharing endpoints</em></th></tr>
+<tr><th>Vanilla MoE + softmax ($G{=}12$)</th><td>1.9317</td><td>-</td></tr>
+<tr><th>Vanilla MoE + NormRouter</th><td>1.9375</td><td>+0.0058</td></tr>
+<tr><th>V-MoE, sigmoid, aux-free</th><td>1.9239</td><td>-0.0078</td></tr>
+<tr><th>Shared + layer aux + softmax</th><td>1.9480</td><td>+0.0163</td></tr>
+<tr><th>Shared + pool aux + softmax</th><td>1.9180</td><td>-0.0137</td></tr>
+<tr><th>UniPool ($G{=}1$)</th><td><strong>1.9029</strong></td><td>-0.0288</td></tr>
+<tr><th colspan="3"><em>Intermediate sharing scope</em></th></tr>
+<tr><th>$G{=}6$</th><td>1.9121</td><td>-0.0196</td></tr>
+<tr><th>$G{=}4$</th><td>1.9099</td><td>-0.0218</td></tr>
+<tr><th>$G{=}2$</th><td>1.9213</td><td>-0.0104</td></tr>
+</tbody>
+</table>
+
+<br>
+
+**Table 5:** Ablation study at 182M; $\Delta$ is relative to vanilla MoE. Endpoint rows also correspond to the $G{=}12$ and $G{=}1$ sharing-scope settings.
 
 Beyond the main results, we provide three analytical lenses on UniPool’s behavior: a routing-randomization comparison with vanilla MoE (Section [6.1](https://arxiv.org/html/2605.06665v1#S6.SS1)), an expert-reuse and budget-allocation view of cross-layer sharing (Section [6.2](https://arxiv.org/html/2605.06665v1#S6.SS2)), and an empirical study of expert utilization and routing diversity under the shared pool (Section [6.3](https://arxiv.org/html/2605.06665v1#S6.SS3)).
 
@@ -342,7 +369,7 @@ Figure [3](https://arxiv.org/html/2605.06665v1#S6.F3) illustrates why pool-level
 
 **(b)** UniPool (shared pool + NormRouter + pool aux loss)
 
-**Figure 3.** Expert utilization at the 182M scale: per-layer auxiliary loss leads to global expert collapse, while UniPool restores balanced shared-pool usage.
+**Figure 3:** Expert utilization at the 182M scale: per-layer auxiliary loss leads to global expert collapse, while UniPool restores balanced shared-pool usage.
 
 ## 7 Conclusion
 
@@ -364,7 +391,7 @@ We evaluate on seven zero-shot benchmarks (Section [5.3](https://arxiv.org/html/
 
 ## Appendix B Model and MoE Configurations
 
-**Table 6.** Backbone configurations for the five evaluation scales. All models use dense-width FFNs (or expert FFNs for MoE variants) with intermediate size ($4\times H$) and SwiGLU activation. “Active scale” denotes the dense-equivalent active parameter budget including embeddings; “Total Params” reports stored UniPool parameters. MoE variants store additional expert parameters, with vanilla MoE and UniPool matched in total expert budget.
+**Table 6:** Backbone configurations for the five evaluation scales. All models use dense-width FFNs (or expert FFNs for MoE variants) with intermediate size ($4\times H$) and SwiGLU activation. “Active scale” denotes the dense-equivalent active parameter budget including embeddings; “Total Params” reports stored UniPool parameters. MoE variants store additional expert parameters, with vanilla MoE and UniPool matched in total expert budget.
 
 | **Scale** | **Layers** | **Hidden** | **Heads** | **KV Heads** | **Seq Len** | **Active Scale** | **Total Params** |
 | --------- | ---------- | ---------- | --------- | ------------ | ----------- | ---------------- | ---------------- |
@@ -374,19 +401,22 @@ We evaluate on seven zero-shot benchmarks (Section [5.3](https://arxiv.org/html/
 | 830M      | 48         | 1024       | 16        | 4            | 1024        | $\sim$830M       | 5.081B           |
 | 978M      | 24         | 1536       | 16        | 4            | 1024        | $\sim$978M       | 5.742B           |
 
-**Table 7.** MoE configuration comparison between vanilla MoE and UniPool. The two variants are matched in total expert FFNs and per-token expert FLOPs.
+**Table 7:** MoE configuration comparison between vanilla MoE and UniPool. The two variants are matched in total expert FFNs and per-token expert FLOPs.
 
-|                        | **Vanilla MoE**   | **UniPool**               |
-| ---------------------- | ----------------- | ------------------------- |
-| Expert ownership       | Per-layer         | Global shared pool        |
-| Number of experts      | 8 per layer       | $8\times L$ (global pool) |
-| Total expert FFNs      | $8L$              | $8L$                      |
-| Expert evals per token | $L$               | $L$                       |
-| Routing                | Top-1, softmax    | Top-1, NormRouter         |
-| Per-layer aux loss     | $1\times 10^{-2}$ | 0                         |
-| Pool aux loss          | —                 | $1$–$2\times 10^{-2}$     |
-| Expert parallelism     | 1                 | 1                         |
-| Grouped GEMM           | ✓                 | ✓                         |
+<table>
+<tbody>
+<tr><th></th><td><strong>Vanilla MoE</strong></td><td><strong>UniPool</strong></td></tr>
+<tr><th>Expert ownership</th><td>Per-layer</td><td>Global shared pool</td></tr>
+<tr><th>Number of experts</th><td>8 per layer</td><td>$8\times L$ (global pool)</td></tr>
+<tr><th>Total expert FFNs</th><td>$8L$</td><td>$8L$</td></tr>
+<tr><th>Expert evals per token</th><td>$L$</td><td>$L$</td></tr>
+<tr><th>Routing</th><td>Top-1, softmax</td><td>Top-1, NormRouter</td></tr>
+<tr><th>Per-layer aux loss</th><td>$1\times 10^{-2}$</td><td>0</td></tr>
+<tr><th>Pool aux loss</th><td>—</td><td>$1$–$2\times 10^{-2}$</td></tr>
+<tr><th>Expert parallelism</th><td>1</td><td>1</td></tr>
+<tr><th>Grouped GEMM</th><td>✓</td><td>✓</td></tr>
+</tbody>
+</table>
 
 ## Appendix C Additional Training Curves
 
@@ -410,46 +440,49 @@ Panel (d) reports the 182M sharing-scope ablation over training. The trajectory 
 
 **(d)** Sharing scope ablation (182M)
 
-**Figure 4.** **Validation loss curves.** Panels (a)–(c) compare UniPool with vanilla MoE at 182M, 469M, and 650M over 30B Pile tokens. Panel (d) shows the 182M sharing-scope ablation, where $G{=}1$ is full UniPool and $G{=}12$ is vanilla MoE; grouped configurations interpolate between the endpoints.
+**Figure 4:** **Validation loss curves.** Panels (a)–(c) compare UniPool with vanilla MoE at 182M, 469M, and 650M over 30B Pile tokens. Panel (d) shows the 182M sharing-scope ablation, where $G{=}1$ is full UniPool and $G{=}12$ is vanilla MoE; grouped configurations interpolate between the endpoints.
 
 ## Appendix D Hyperparameter Details
 
 Table [8](https://arxiv.org/html/2605.06665v1#A4.T8) provides complete hyperparameter details for all experimental configurations.
 
-**Table 8.** Full hyperparameter details for all model scales.
+**Table 8:** Full hyperparameter details for all model scales.
 
-| **Hyperparameter**         | **182M**          | **469M**          | **650M**          | **830M**          | **978M**          |
-| -------------------------- | ----------------- | ----------------- | ----------------- | ----------------- | ----------------- |
-| *Architecture*             |                   |                   |                   |                   |                   |
-| Number of layers           | 12                | 24                | 36                | 48                | 24                |
-| Hidden size                | 768               | 1024              | 1024              | 1024              | 1536              |
-| FFN intermediate size      | 3072              | 4096              | 4096              | 4096              | 6144              |
-| Attention heads            | 12                | 16                | 16                | 16                | 16                |
-| KV heads (GQA)             | 4                 | 4                 | 4                 | 4                 | 4                 |
-| Sequence length            | 1024              | 1024              | 1024              | 1024              | 1024              |
-| Normalization              | RMSNorm           | RMSNorm           | RMSNorm           | RMSNorm           | RMSNorm           |
-| Activation                 | SwiGLU            | SwiGLU            | SwiGLU            | SwiGLU            | SwiGLU            |
-| Position embedding         | RoPE (base 1M)    | RoPE (base 1M)    | RoPE (base 1M)    | RoPE (base 1M)    | RoPE (base 1M)    |
-| Total parameters (UniPool) | 777.9M            | 2.588B            | 3.834B            | 5.081B            | 5.742B            |
-| *MoE (UniPool)*            |                   |                   |                   |                   |                   |
-| Global expert pool size    | 96                | 192               | 288               | 384               | 192               |
-| Router top-$k$             | 1                 | 1                 | 1                 | 1                 | 1                 |
-| Pool aux loss coeff        | $1\times 10^{-2}$ | $2\times 10^{-2}$ | $2\times 10^{-2}$ | $2\times 10^{-2}$ | $2\times 10^{-2}$ |
-| Per-layer aux loss coeff   | 0                 | 0                 | 0                 | 0                 | 0                 |
-| NormRouter                 | ✓                 | ✓                 | ✓                 | ✓                 | ✓                 |
-| Router init                | Monte Carlo       | Monte Carlo       | Monte Carlo       | Monte Carlo       | Monte Carlo       |
-| *Training*                 |                   |                   |                   |                   |                   |
-| Global batch size          | 512               | 512               | 512               | 512               | 512               |
-| Micro batch size           | 16                | 16                | 16                | 16                | 16                |
-| Training iterations        | 60,000            | 60,000            | 60,000            | 60,000            | 60,000            |
-| Total tokens               | $\sim$30B         | $\sim$30B         | $\sim$30B         | $\sim$30B         | $\sim$30B         |
-| Learning rate              | $5\times 10^{-4}$ | $5\times 10^{-4}$ | $5\times 10^{-4}$ | $5\times 10^{-4}$ | $5\times 10^{-4}$ |
-| Min learning rate          | $5\times 10^{-5}$ | $5\times 10^{-5}$ | $5\times 10^{-5}$ | $5\times 10^{-5}$ | $5\times 10^{-5}$ |
-| LR schedule                | Cosine            | Cosine            | Cosine            | Cosine            | Cosine            |
-| Warmup fraction            | 0.01              | 0.01              | 0.01              | 0.01              | 0.01              |
-| Gradient clipping          | 1.0               | 1.0               | 1.0               | 1.0               | 1.0               |
-| Precision                  | bf16              | bf16              | bf16              | bf16              | bf16              |
-| Init std                   | 0.01              | 0.01              | 0.01              | 0.01              | 0.01              |
+<table>
+<tbody>
+<tr><th><strong>Hyperparameter</strong></th><td><strong>182M</strong></td><td><strong>469M</strong></td><td><strong>650M</strong></td><td><strong>830M</strong></td><td><strong>978M</strong></td></tr>
+<tr><th colspan="6"><em>Architecture</em></th></tr>
+<tr><th>Number of layers</th><td>12</td><td>24</td><td>36</td><td>48</td><td>24</td></tr>
+<tr><th>Hidden size</th><td>768</td><td>1024</td><td>1024</td><td>1024</td><td>1536</td></tr>
+<tr><th>FFN intermediate size</th><td>3072</td><td>4096</td><td>4096</td><td>4096</td><td>6144</td></tr>
+<tr><th>Attention heads</th><td>12</td><td>16</td><td>16</td><td>16</td><td>16</td></tr>
+<tr><th>KV heads (GQA)</th><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><th>Sequence length</th><td>1024</td><td>1024</td><td>1024</td><td>1024</td><td>1024</td></tr>
+<tr><th>Normalization</th><td>RMSNorm</td><td>RMSNorm</td><td>RMSNorm</td><td>RMSNorm</td><td>RMSNorm</td></tr>
+<tr><th>Activation</th><td>SwiGLU</td><td>SwiGLU</td><td>SwiGLU</td><td>SwiGLU</td><td>SwiGLU</td></tr>
+<tr><th>Position embedding</th><td>RoPE (base 1M)</td><td>RoPE (base 1M)</td><td>RoPE (base 1M)</td><td>RoPE (base 1M)</td><td>RoPE (base 1M)</td></tr>
+<tr><th>Total parameters (UniPool)</th><td>777.9M</td><td>2.588B</td><td>3.834B</td><td>5.081B</td><td>5.742B</td></tr>
+<tr><th colspan="6"><em>MoE (UniPool)</em></th></tr>
+<tr><th>Global expert pool size</th><td>96</td><td>192</td><td>288</td><td>384</td><td>192</td></tr>
+<tr><th>Router top-$k$</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th>Pool aux loss coeff</th><td>$1\times 10^{-2}$</td><td>$2\times 10^{-2}$</td><td>$2\times 10^{-2}$</td><td>$2\times 10^{-2}$</td><td>$2\times 10^{-2}$</td></tr>
+<tr><th>Per-layer aux loss coeff</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th>NormRouter</th><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><th>Router init</th><td>Monte Carlo</td><td>Monte Carlo</td><td>Monte Carlo</td><td>Monte Carlo</td><td>Monte Carlo</td></tr>
+<tr><th colspan="6"><em>Training</em></th></tr>
+<tr><th>Global batch size</th><td>512</td><td>512</td><td>512</td><td>512</td><td>512</td></tr>
+<tr><th>Micro batch size</th><td>16</td><td>16</td><td>16</td><td>16</td><td>16</td></tr>
+<tr><th>Training iterations</th><td>60,000</td><td>60,000</td><td>60,000</td><td>60,000</td><td>60,000</td></tr>
+<tr><th>Total tokens</th><td>$\sim$30B</td><td>$\sim$30B</td><td>$\sim$30B</td><td>$\sim$30B</td><td>$\sim$30B</td></tr>
+<tr><th>Learning rate</th><td>$5\times 10^{-4}$</td><td>$5\times 10^{-4}$</td><td>$5\times 10^{-4}$</td><td>$5\times 10^{-4}$</td><td>$5\times 10^{-4}$</td></tr>
+<tr><th>Min learning rate</th><td>$5\times 10^{-5}$</td><td>$5\times 10^{-5}$</td><td>$5\times 10^{-5}$</td><td>$5\times 10^{-5}$</td><td>$5\times 10^{-5}$</td></tr>
+<tr><th>LR schedule</th><td>Cosine</td><td>Cosine</td><td>Cosine</td><td>Cosine</td><td>Cosine</td></tr>
+<tr><th>Warmup fraction</th><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td></tr>
+<tr><th>Gradient clipping</th><td>1.0</td><td>1.0</td><td>1.0</td><td>1.0</td><td>1.0</td></tr>
+<tr><th>Precision</th><td>bf16</td><td>bf16</td><td>bf16</td><td>bf16</td><td>bf16</td></tr>
+<tr><th>Init std</th><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td><td>0.01</td></tr>
+</tbody>
+</table>
 
 All models use RMSNorm \[[58](https://arxiv.org/html/2605.06665v1#bib.bib25)\], SwiGLU activation \[[43](https://arxiv.org/html/2605.06665v1#bib.bib24)\], rotary positional embeddings (RoPE) \[[47](https://arxiv.org/html/2605.06665v1#bib.bib23)\], grouped query attention with 4 KV heads, and untied input/output embeddings. Training uses Megatron-LM with sequence parallelism and distributed optimizer. Activation checkpointing with MoE layer recompute is enabled for the 469M, 650M, 830M, and 978M scales.
 
@@ -467,7 +500,7 @@ $$
 
 We report the validation-set average $\mathbb{E}_{x}[U(x)]$ and the normalized fraction $\mathbb{E}_{x}[U(x)]/L$ in Table [9](https://arxiv.org/html/2605.06665v1#A5.T9). This metric summarizes how much cross-layer expert reuse emerges in the shared pool.
 
-**Table 9.** Unique experts touched per token under top-1 routing; $M$ is the shared-pool size.
+**Table 9:** Unique experts touched per token under top-1 routing; $M$ is the shared-pool size.
 
 | Setting      | $L$ | $M$ | Unique$/L$       |
 | ------------ | --- | --- | ---------------- |
@@ -485,35 +518,43 @@ We report the validation-set average $\mathbb{E}_{x}[U(x)]$ and the normalized f
 
 Table [10](https://arxiv.org/html/2605.06665v1#A6.T10) reports per-task downstream accuracy under the single-layer deep-half random-routing intervention for the three production MoE models discussed in Section [3](https://arxiv.org/html/2605.06665v1#S3). Top-K denotes the model’s original learned top-$k$ router and Random denotes the mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers; Avg is the unweighted mean and drops are measured relative to Top-K.
 
-**Table 10.** Routing redundancy under single-layer randomization in production MoE models. Accuracy (%) is reported on five downstream benchmarks.
+**Table 10:** Routing redundancy under single-layer randomization in production MoE models. Accuracy (%) is reported on five downstream benchmarks.
 
-| **Model**        | **Routing** | **ARC-E** | **ARC-C** | **PIQA** | **HellaSwag** | **WinoGrande** | **Avg**        |
-| ---------------- | ----------- | --------- | --------- | -------- | ------------- | -------------- | -------------- |
-| Qwen1.5-MoE      | Top-K       | 69.23     | 44.20     | 80.47    | 77.30         | 68.43          | 67.92          |
-| Qwen1.5-MoE      | Random      | 66.76     | 42.19     | 79.07    | 76.08         | 67.34          | 66.29 ($-1.6$) |
-| DeepSeek-V2-Lite | Top-K       | 58.59     | 33.02     | 67.57    | 56.82         | 54.93          | 54.19          |
-| DeepSeek-V2-Lite | Random      | 57.23     | 32.08     | 65.88    | 55.41         | 54.57          | 53.03 ($-1.2$) |
-| Qwen3-30B-A3B    | Top-K       | 79.50     | 55.97     | 80.79    | 77.70         | 71.11          | 73.02          |
-| Qwen3-30B-A3B    | Random      | 78.67     | 54.98     | 79.71    | 76.85         | 70.10          | 72.06 ($-1.0$) |
+<table>
+<thead>
+<tr><th><strong>Model</strong></th><th><strong>Routing</strong></th><th><strong>ARC-E</strong></th><th><strong>ARC-C</strong></th><th><strong>PIQA</strong></th><th><strong>HellaSwag</strong></th><th><strong>WinoGrande</strong></th><th><strong>Avg</strong></th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="2">Qwen1.5-MoE</th><th>Top-K</th><td>69.23</td><td>44.20</td><td>80.47</td><td>77.30</td><td>68.43</td><td>67.92</td></tr>
+<tr><th>Random</th><td>66.76</td><td>42.19</td><td>79.07</td><td>76.08</td><td>67.34</td><td>66.29 ($-1.6$)</td></tr>
+<tr><th rowspan="2">DeepSeek-V2-Lite</th><th>Top-K</th><td>58.59</td><td>33.02</td><td>67.57</td><td>56.82</td><td>54.93</td><td>54.19</td></tr>
+<tr><th>Random</th><td>57.23</td><td>32.08</td><td>65.88</td><td>55.41</td><td>54.57</td><td>53.03 ($-1.2$)</td></tr>
+<tr><th rowspan="2">Qwen3-30B-A3B</th><th>Top-K</th><td>79.50</td><td>55.97</td><td>80.79</td><td>77.70</td><td>71.11</td><td>73.02</td></tr>
+<tr><th>Random</th><td>78.67</td><td>54.98</td><td>79.71</td><td>76.85</td><td>70.10</td><td>72.06 ($-1.0$)</td></tr>
+</tbody>
+</table>
 
 #### Matched randomization for shared experts.
 
 For vanilla MoE, the random-routing intervention samples uniformly from the 8 private experts owned by the selected layer. For UniPool, uniform sampling over the full shared pool would not be comparable, because each layer can choose from $M=L\times 8$ experts rather than from 8 private experts. We therefore first identify each layer’s top-8 most-used shared experts on a held-out Pile validation split, then sample uniformly from that per-layer top-8 set during the intervention. This keeps the randomized choice set the same size as vanilla MoE while respecting the fact that different UniPool layers can prefer different regions of the global pool. We also report the standard full-pool random protocol, where UniPool samples uniformly from all shared experts.
 
-**Table 11.** Routing-randomization results on our trained models. Accuracy (%) is reported on five downstream benchmarks. Top-K: learned top-$k$ routing; Random: mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers. For UniPool, <sup>†</sup> denotes the matched top-8 random protocol and unmarked Random denotes the standard full-pool random protocol.
+**Table 11:** Routing-randomization results on our trained models. Accuracy (%) is reported on five downstream benchmarks. Top-K: learned top-$k$ routing; Random: mean accuracy after randomizing one deep-half MoE layer at a time and averaging across layers. For UniPool, <sup>†</sup> denotes the matched top-8 random protocol and unmarked Random denotes the standard full-pool random protocol.
 
-| **Model**          | **Routing**        | **ARC-E** | **ARC-C** | **PIQA** | **HellaSwag** | **WinoGrande** | **Avg**        |
-| ------------------ | ------------------ | --------- | --------- | -------- | ------------- | -------------- | -------------- |
-| Vanilla MoE (469M) | Top-K              | 44.70     | 25.09     | 65.94    | 38.63         | 51.14          | 45.10          |
-| Vanilla MoE (469M) | Random             | 43.05     | 24.82     | 63.43    | 37.73         | 50.12          | 43.83 ($-1.3$) |
-| UniPool (469M)     | Top-K              | 47.39     | 25.94     | 69.10    | 40.64         | 52.72          | 47.16          |
-| UniPool (469M)     | Random             | 42.06     | 24.76     | 60.30    | 37.26         | 52.32          | 43.34 ($-3.8$) |
-| UniPool (469M)     | Random<sup>†</sup> | 41.61     | 25.21     | 60.62    | 37.46         | 50.61          | 43.10 ($-4.1$) |
-| Vanilla MoE (978M) | Top-K              | 48.65     | 26.45     | 68.88    | 44.24         | 52.41          | 48.13          |
-| Vanilla MoE (978M) | Random             | 46.06     | 26.36     | 66.11    | 42.69         | 52.00          | 46.64 ($-1.5$) |
-| UniPool (978M)     | Top-K              | 49.03     | 25.60     | 70.24    | 44.73         | 52.17          | 48.35          |
-| UniPool (978M)     | Random             | 43.21     | 25.59     | 62.40    | 40.30         | 50.39          | 44.38 ($-4.0$) |
-| UniPool (978M)     | Random<sup>†</sup> | 42.33     | 25.29     | 62.13    | 40.40         | 51.10          | 44.25 ($-4.1$) |
+<table>
+<tbody>
+<tr><th><strong>Model</strong></th><th><strong>Routing</strong></th><td><strong>ARC-E</strong></td><td><strong>ARC-C</strong></td><td><strong>PIQA</strong></td><td><strong>HellaSwag</strong></td><td><strong>WinoGrande</strong></td><td><strong>Avg</strong></td></tr>
+<tr><th rowspan="2">Vanilla MoE (469M)</th><th>Top-K</th><td>44.70</td><td>25.09</td><td>65.94</td><td>38.63</td><td>51.14</td><td>45.10</td></tr>
+<tr><th>Random</th><td>43.05</td><td>24.82</td><td>63.43</td><td>37.73</td><td>50.12</td><td>43.83 ($-1.3$)</td></tr>
+<tr><th rowspan="3">UniPool (469M)</th><th>Top-K</th><td>47.39</td><td>25.94</td><td>69.10</td><td>40.64</td><td>52.72</td><td>47.16</td></tr>
+<tr><th>Random</th><td>42.06</td><td>24.76</td><td>60.30</td><td>37.26</td><td>52.32</td><td>43.34 ($-3.8$)</td></tr>
+<tr><th>Random<sup>†</sup></th><td>41.61</td><td>25.21</td><td>60.62</td><td>37.46</td><td>50.61</td><td>43.10 ($-4.1$)</td></tr>
+<tr><th rowspan="2">Vanilla MoE (978M)</th><th>Top-K</th><td>48.65</td><td>26.45</td><td>68.88</td><td>44.24</td><td>52.41</td><td>48.13</td></tr>
+<tr><th>Random</th><td>46.06</td><td>26.36</td><td>66.11</td><td>42.69</td><td>52.00</td><td>46.64 ($-1.5$)</td></tr>
+<tr><th rowspan="3">UniPool (978M)</th><th>Top-K</th><td>49.03</td><td>25.60</td><td>70.24</td><td>44.73</td><td>52.17</td><td>48.35</td></tr>
+<tr><th>Random</th><td>43.21</td><td>25.59</td><td>62.40</td><td>40.30</td><td>50.39</td><td>44.38 ($-4.0$)</td></tr>
+<tr><th>Random<sup>†</sup></th><td>42.33</td><td>25.29</td><td>62.13</td><td>40.40</td><td>51.10</td><td>44.25 ($-4.1$)</td></tr>
+</tbody>
+</table>
 
 ## Appendix G Pool Auxiliary Loss: Detailed Derivation
 
@@ -529,13 +570,13 @@ $$
 
 $$
 \begin{aligned}
-\displaystyle=\alpha_{\text{pool}}\cdot M\cdot\sum_{i=1}^{M}\overline{f}_{i}\cdot\frac{1}{L}\sum_{l=1}^{L}P_{i}^{(l)}
+ & \displaystyle=\alpha_{\text{pool}}\cdot M\cdot\sum_{i=1}^{M}\overline{f}_{i}\cdot\frac{1}{L}\sum_{l=1}^{L}P_{i}^{(l)}
 \end{aligned}\tag{10}
 $$
 
 $$
 \begin{aligned}
-\displaystyle=\frac{1}{L}\sum_{l=1}^{L}\alpha_{\text{pool}}\cdot M\cdot\sum_{i=1}^{M}\overline{f}_{i}\cdot P_{i}^{(l)}.
+ & \displaystyle=\frac{1}{L}\sum_{l=1}^{L}\alpha_{\text{pool}}\cdot M\cdot\sum_{i=1}^{M}\overline{f}_{i}\cdot P_{i}^{(l)}.
 \end{aligned}\tag{11}
 $$
 
@@ -557,7 +598,7 @@ $$
 
 where $y_{(j)}$ denotes the $j$-th largest component of $y$. Algorithm [1](https://arxiv.org/html/2605.06665v1#algorithm1) estimates this expectation by Monte Carlo sampling at initialization time.
 
-**Algorithm 1.** Monte Carlo estimation of NormRouter scale constant $c$
+**Algorithm 1** Monte Carlo estimation of NormRouter scale constant $c$
 
 **Input:** Number of experts $E$, top-$k$ hyperparameter $k$, number of samples $N=10^{5}$
 
@@ -565,7 +606,7 @@ where $y_{(j)}$ denotes the $j$-th largest component of $y$. Algorithm [1](https
 
 $\text{A set of samples}~\mathcal{S}\leftarrow\varnothing$;
 
-**for** <em>$n=1$ <strong>to</strong> $N$</em> **do**
+**for** <em>$n=1$ **to** $N$</em> **do**
 
 Sample $\mathbf{x}\sim\mathcal{N}(0,\mathbf{I}_{E})$;
 
@@ -585,134 +626,134 @@ $c\leftarrow\text{mean}(\mathcal{S})$;
 
 ## References (66 total, showing 66)
 
-- \[1\] S. Bai, H. Li, J. Zhang, Z. Hong, and S. Guo (2025) DiEP: adaptive mixture-of-experts compression through differentiable expert pruning. arXiv preprint arXiv:2509.16105.
+- \[1\] S. Bai, H. Li, J. Zhang, Z. Hong, and S. Guo (2025)  DiEP: adaptive mixture-of-experts compression through differentiable expert pruning.  arXiv preprint arXiv:2509.16105.
 
-- \[2\] Y. Bisk, R. Zellers, J. Gao, Y. Choi, et al. (2020) PIQA: reasoning about physical intuition by question answering. In Proceedings of the AAAI Conference on Artificial Intelligence, Vol. 34, pp. 7432–7439.
+- \[2\] Y. Bisk, R. Zellers, J. Gao, Y. Choi, et al. (2020)  PIQA: reasoning about physical intuition by question answering.  In Proceedings of the AAAI Conference on Artificial Intelligence,  Vol. 34, pp. 7432–7439.
 
-- \[3\] A. Clark, D. d. l. Casas, A. Guy, A. Sherrington, M. Saber, J. Sherburn, J. Sherrington, M. Sherrington, et al. (2022) Unified scaling laws for routed language models. arXiv preprint arXiv:2202.01169.
+- \[3\] A. Clark, D. d. l. Casas, A. Guy, A. Sherrington, M. Saber, J. Sherburn, J. Sherrington, M. Sherrington, et al. (2022)  Unified scaling laws for routed language models.  arXiv preprint arXiv:2202.01169.
 
-- \[4\] C. Clark, K. Lee, M. Chang, T. Kwiatkowski, M. Collins, and K. Toutanova (2019) BoolQ: exploring the surprising difficulty of natural yes/no questions. In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics, pp. 2924–2936.
+- \[4\] C. Clark, K. Lee, M. Chang, T. Kwiatkowski, M. Collins, and K. Toutanova (2019)  BoolQ: exploring the surprising difficulty of natural yes/no questions.  In Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics,  pp. 2924–2936.
 
-- \[5\] P. Clark, I. Cowhey, O. Etzioni, T. Khot, A. Sabharwal, C. Schoenick, and O. Tafjord (2018) Think you have solved question answering? try ARC, the AI2 reasoning challenge. arXiv preprint arXiv:1803.05457.
+- \[5\] P. Clark, I. Cowhey, O. Etzioni, T. Khot, A. Sabharwal, C. Schoenick, and O. Tafjord (2018)  Think you have solved question answering? try ARC, the AI2 reasoning challenge.  arXiv preprint arXiv:1803.05457.
 
-- \[6\] R. Csordás, K. Irie, J. Schmidhuber, C. Potts, and C. D. Manning (2024) MoEUT: mixture-of-experts universal transformers. In Advances in Neural Information Processing Systems,
+- \[6\] R. Csordás, K. Irie, J. Schmidhuber, C. Potts, and C. D. Manning (2024)  MoEUT: mixture-of-experts universal transformers.  In Advances in Neural Information Processing Systems,
 
-- \[7\] D. Dai, C. Deng, C. Zhao, R.X. Xu, H. Gao, D. Chen, J. Li, W. Zeng, X. Yu, Y. Wu, et al. (2024) DeepSeekMoE: towards ultimate expert specialization in mixture-of-experts language models. arXiv preprint arXiv:2401.06066.
+- \[7\] D. Dai, C. Deng, C. Zhao, R.X. Xu, H. Gao, D. Chen, J. Li, W. Zeng, X. Yu, Y. Wu, et al. (2024)  DeepSeekMoE: towards ultimate expert specialization in mixture-of-experts language models.  arXiv preprint arXiv:2401.06066.
 
-- \[8\] DeepSeek-AI (2024) DeepSeek-V2: a strong, economical, and efficient mixture-of-experts language model. arXiv preprint arXiv:2405.04434.
+- \[8\] DeepSeek-AI (2024)  DeepSeek-V2: a strong, economical, and efficient mixture-of-experts language model.  arXiv preprint arXiv:2405.04434.
 
-- \[9\] DeepSeek-AI (2024) DeepSeek-V3 technical report. arXiv preprint arXiv:2412.19437.
+- \[9\] DeepSeek-AI (2024)  DeepSeek-V3 technical report.  arXiv preprint arXiv:2412.19437.
 
-- \[10\] M. Dehghani, S. Gouws, O. Vinyals, J. Uszkoreit, and Ł. Kaiser (2019) Universal transformers. In International Conference on Learning Representations,
+- \[10\] M. Dehghani, S. Gouws, O. Vinyals, J. Uszkoreit, and Ł. Kaiser (2019)  Universal transformers.  In International Conference on Learning Representations,
 
-- \[11\] W. Fedus, B. Zoph, and N. Shazeer (2022) Switch transformers: scaling to trillion parameter models with simple and efficient sparsity. Journal of Machine Learning Research 23 (120), pp. 1–39.
+- \[11\] W. Fedus, B. Zoph, and N. Shazeer (2022)  Switch transformers: scaling to trillion parameter models with simple and efficient sparsity.  Journal of Machine Learning Research 23 (120), pp. 1–39.
 
-- \[12\] K. Fukushima (1980) Neocognitron: a self-organizing neural network model for a mechanism of pattern recognition unaffected by shift in position. Biological cybernetics 36 (4), pp. 193–202.
+- \[12\] K. Fukushima (1980)  Neocognitron: a self-organizing neural network model for a mechanism of pattern recognition unaffected by shift in position.  Biological cybernetics 36 (4), pp. 193–202.
 
-- \[13\] K. Fukushima (2007) Visual feature extraction by a multilayered network of analog threshold elements. IEEE Transactions on Systems Science and Cybernetics 5 (4), pp. 322–333.
+- \[13\] K. Fukushima (2007)  Visual feature extraction by a multilayered network of analog threshold elements.  IEEE Transactions on Systems Science and Cybernetics 5 (4), pp. 322–333.
 
-- \[14\] T. Gale, D. Narayanan, C. Young, and M. Zaharia (2023) MegaBlocks: efficient sparse training with mixture-of-experts. Proceedings of Machine Learning and Systems 5.
+- \[14\] T. Gale, D. Narayanan, C. Young, and M. Zaharia (2023)  MegaBlocks: efficient sparse training with mixture-of-experts.  Proceedings of Machine Learning and Systems 5.
 
-- \[15\] L. Gao, S. Biderman, S. Black, L. Golding, T. Hoppe, C. Foster, J. Phang, H. He, A. Thite, N. Nabeshima, et al. (2020) The Pile: an 800GB dataset of diverse text for language modeling. arXiv preprint arXiv:2101.00027.
+- \[15\] L. Gao, S. Biderman, S. Black, L. Golding, T. Hoppe, C. Foster, J. Phang, H. He, A. Thite, N. Nabeshima, et al. (2020)  The Pile: an 800GB dataset of diverse text for language modeling.  arXiv preprint arXiv:2101.00027.
 
-- \[16\] M. Geva, R. Schuster, J. Berant, and O. Levy (2020) Transformer feed-forward layers are key-value memories. arXiv preprint arXiv:2012.14913.
+- \[16\] M. Geva, R. Schuster, J. Berant, and O. Levy (2020)  Transformer feed-forward layers are key-value memories.  arXiv preprint arXiv:2012.14913.
 
-- \[17\] X. O. He (2024) Mixture of a million experts. arXiv preprint arXiv:2407.04153.
+- \[17\] X. O. He (2024)  Mixture of a million experts.  arXiv preprint arXiv:2407.04153.
 
-- \[18\] D. Hendrycks and K. Gimpel (2016) Gaussian error linear units (gelus). arXiv preprint arXiv:1606.08415.
+- \[18\] D. Hendrycks and K. Gimpel (2016)  Gaussian error linear units (gelus).  arXiv preprint arXiv:1606.08415.
 
-- \[19\] A. S. Householder (1941) A theory of steady-state activity in nerve-fiber networks: i. definitions and preliminary lemmas. The bulletin of mathematical biophysics 3 (2), pp. 63–69.
+- \[19\] A. S. Householder (1941)  A theory of steady-state activity in nerve-fiber networks: i. definitions and preliminary lemmas.  The bulletin of mathematical biophysics 3 (2), pp. 63–69.
 
-- \[20\] R. Huang, F. Dong, X. Zhang, H. Cao, Z. Huang, A. Chen, J. Zhou, M. Chen, Y. Yang, M. Dong, et al. (2026) SD-moe: spectral decomposition for effective expert specialization. arXiv preprint arXiv:2602.12556.
+- \[20\] R. Huang, F. Dong, X. Zhang, H. Cao, Z. Huang, A. Chen, J. Zhou, M. Chen, Y. Yang, M. Dong, et al. (2026)  SD-moe: spectral decomposition for effective expert specialization.  arXiv preprint arXiv:2602.12556.
 
-- \[21\] C. Hwang, W. Cui, Y. Xiong, Z. Yang, Z. Liu, H. Hu, Z. Wang, R. Salas, J. Jose, P. Ram, et al. (2023) Tutel: adaptive mixture-of-experts at scale. Proceedings of Machine Learning and Systems 5.
+- \[21\] C. Hwang, W. Cui, Y. Xiong, Z. Yang, Z. Liu, H. Hu, Z. Wang, R. Salas, J. Jose, P. Ram, et al. (2023)  Tutel: adaptive mixture-of-experts at scale.  Proceedings of Machine Learning and Systems 5.
 
-- \[22\] R. A. Jacobs, M. I. Jordan, S. J. Nowlan, and G. E. Hinton (1991) Adaptive mixtures of local experts. Neural Computation 3 (1), pp. 79–87. [Document](https://dx.doi.org/10.1162/neco.1991.3.1.79)
+- \[22\] R. A. Jacobs, M. I. Jordan, S. J. Nowlan, and G. E. Hinton (1991)  Adaptive mixtures of local experts.  Neural Computation 3 (1), pp. 79–87.  [Document](https://dx.doi.org/10.1162/neco.1991.3.1.79)
 
-- \[23\] A. Q. Jiang, A. Sablayrolles, A. Roux, A. Mensch, B. Savary, C. Bamford, D. S. Chaplot, D. d. l. Casas, E. B. Hanna, F. Bressand, et al. (2024) Mixtral of experts. arXiv preprint arXiv:2401.04088.
+- \[23\] A. Q. Jiang, A. Sablayrolles, A. Roux, A. Mensch, B. Savary, C. Bamford, D. S. Chaplot, D. d. l. Casas, E. B. Hanna, F. Bressand, et al. (2024)  Mixtral of experts.  arXiv preprint arXiv:2401.04088.
 
-- \[24\] J. Kaplan, S. McCandlish, T. Henighan, T. B. Brown, B. Chess, R. Child, S. Gray, A. Radford, J. Wu, and D. Amodei (2020) Scaling laws for neural language models. arXiv preprint arXiv:2001.08361.
+- \[24\] J. Kaplan, S. McCandlish, T. Henighan, T. B. Brown, B. Chess, R. Child, S. Gray, A. Radford, J. Wu, and D. Amodei (2020)  Scaling laws for neural language models.  arXiv preprint arXiv:2001.08361.
 
-- \[25\] J. Krajewski, J. Ludziejewski, K. Adamczewski, M. Piontkowski, P. Piotrowski, S. Antoniak, et al. (2024) Scaling laws for fine-grained mixture of experts. arXiv preprint arXiv:2402.07871.
+- \[25\] J. Krajewski, J. Ludziejewski, K. Adamczewski, M. Piontkowski, P. Piotrowski, S. Antoniak, et al. (2024)  Scaling laws for fine-grained mixture of experts.  arXiv preprint arXiv:2402.07871.
 
-- \[26\] G. Lai, Q. Xie, H. Liu, Y. Yang, and E. Hovy (2017) RACE: large-scale reading comprehension dataset from examinations. In Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing, pp. 785–794.
+- \[26\] G. Lai, Q. Xie, H. Liu, Y. Yang, and E. Hovy (2017)  RACE: large-scale reading comprehension dataset from examinations.  In Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing,  pp. 785–794.
 
-- \[27\] Z. Lan, M. Chen, S. Goodman, K. Gimpel, P. Sharma, and R. Soricut (2020) ALBERT: a lite BERT for self-supervised learning of language representations. In International Conference on Learning Representations,
+- \[27\] Z. Lan, M. Chen, S. Goodman, K. Gimpel, P. Sharma, and R. Soricut (2020)  ALBERT: a lite BERT for self-supervised learning of language representations.  In International Conference on Learning Representations,
 
-- \[28\] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen (2021) GShard: scaling giant models with conditional computation and automatic sharding. arXiv preprint arXiv:2006.16668.
+- \[28\] D. Lepikhin, H. Lee, Y. Xu, D. Chen, O. Firat, Y. Huang, M. Krikun, N. Shazeer, and Z. Chen (2021)  GShard: scaling giant models with conditional computation and automatic sharding.  arXiv preprint arXiv:2006.16668.
 
-- \[29\] M. Lewis, S. Bhosale, T. Dettmers, N. Goyal, and L. Zettlemoyer (2021) BASE layers: simplifying training of large, sparse models. In International Conference on Machine Learning,
+- \[29\] M. Lewis, S. Bhosale, T. Dettmers, N. Goyal, and L. Zettlemoyer (2021)  BASE layers: simplifying training of large, sparse models.  In International Conference on Machine Learning,
 
-- \[30\] Z. Liu, T. Dettmers, X. Lin, V. Stoyanov, and X. Li (2023) Towards a unified view of sparse feed-forward network in pretraining large language model. In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, H. Bouamor, J. Pino, and K. Bali (Eds.), Singapore, pp. 15038–15061. [Link](https://aclanthology.org/2023.emnlp-main.930/), [Document](https://dx.doi.org/10.18653/v1/2023.emnlp-main.930)
+- \[30\] Z. Liu, T. Dettmers, X. Lin, V. Stoyanov, and X. Li (2023)  Towards a unified view of sparse feed-forward network in pretraining large language model.  In Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, H. Bouamor, J. Pino, and K. Bali (Eds.),  Singapore, pp. 15038–15061.  [Link](https://aclanthology.org/2023.emnlp-main.930/), [Document](https://dx.doi.org/10.18653/v1/2023.emnlp-main.930)
 
-- \[31\] I. Loshchilov and F. Hutter (2019) Decoupled weight decay regularization. arXiv preprint arXiv:1711.05101.
+- \[31\] I. Loshchilov and F. Hutter (2019)  Decoupled weight decay regularization.  arXiv preprint arXiv:1711.05101.
 
-- \[32\] N. Muennighoff, L. S. Yang, D. Groeneveld, K. Lo, J. Morrison, P. Izsak, et al. (2024) OLMoE: open mixture-of-experts language models. arXiv preprint arXiv:2409.02060.
+- \[32\] N. Muennighoff, L. S. Yang, D. Groeneveld, K. Lo, J. Morrison, P. Izsak, et al. (2024)  OLMoE: open mixture-of-experts language models.  arXiv preprint arXiv:2409.02060.
 
-- \[33\] E. A. Nadaraya (1964) On estimating regression. Theory of Probability & Its Applications 9 (1), pp. 141–142.
+- \[33\] E. A. Nadaraya (1964)  On estimating regression.  Theory of Probability & Its Applications 9 (1), pp. 141–142.
 
-- \[34\] V. Nair and G. E. Hinton (2010) Rectified linear units improve restricted boltzmann machines. In Proceedings of the 27th International Conference on Machine Learning, pp. 807–814.
+- \[34\] V. Nair and G. E. Hinton (2010)  Rectified linear units improve restricted boltzmann machines.  In Proceedings of the 27th International Conference on Machine Learning,  pp. 807–814.
 
-- \[35\] H. Nguyen, N. Ho, and A. Rinaldo (2024) On least square estimation in softmax gating mixture of experts. arXiv preprint arXiv:2402.02952.
+- \[35\] H. Nguyen, N. Ho, and A. Rinaldo (2024)  On least square estimation in softmax gating mixture of experts.  arXiv preprint arXiv:2402.02952.
 
-- \[36\] D. Paperno, G. Kruszewski, A. Dufter, Q. Pham, R. Bernardi, and M. Baroni (2016) The LAMBADA dataset: word prediction requiring a broad discourse context. In Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics, pp. 1525–1534.
+- \[36\] D. Paperno, G. Kruszewski, A. Dufter, Q. Pham, R. Bernardi, and M. Baroni (2016)  The LAMBADA dataset: word prediction requiring a broad discourse context.  In Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics,  pp. 1525–1534.
 
-- \[37\] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, I. Sutskever, et al. (2019) Language models are unsupervised multitask learners. OpenAI blog 1 (8), pp. 9.
+- \[37\] A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, I. Sutskever, et al. (2019)  Language models are unsupervised multitask learners.  OpenAI blog 1 (8), pp. 9.
 
-- \[38\] J. W. Rae, S. Borgeaud, T. Cai, K. Millican, J. Hoffmann, F. Song, J. Aslanides, S. Henderson, R. Ring, S. Young, et al. (2021) Scaling language models: methods, analysis & insights from training gopher. arXiv preprint arXiv:2112.11446.
+- \[38\] J. W. Rae, S. Borgeaud, T. Cai, K. Millican, J. Hoffmann, F. Song, J. Aslanides, S. Henderson, R. Ring, S. Young, et al. (2021)  Scaling language models: methods, analysis & insights from training gopher.  arXiv preprint arXiv:2112.11446.
 
-- \[39\] S. Rajbhandari, C. Li, Z. Yao, M. Zhang, R. Y. Aminabadi, A. A. Awan, J. Rasley, and Y. He (2022) DeepSpeed-MoE: advancing mixture-of-experts inference and training to power next-generation AI scale. arXiv preprint arXiv:2201.05596.
+- \[39\] S. Rajbhandari, C. Li, Z. Yao, M. Zhang, R. Y. Aminabadi, A. A. Awan, J. Rasley, and Y. He (2022)  DeepSpeed-MoE: advancing mixture-of-experts inference and training to power next-generation AI scale.  arXiv preprint arXiv:2201.05596.
 
-- \[40\] S. Roller, S. Sukhbaatar, A. Szlam, and J. Weston (2021) Hash layers for large sparse models. Advances in Neural Information Processing Systems 34.
+- \[40\] S. Roller, S. Sukhbaatar, A. Szlam, and J. Weston (2021)  Hash layers for large sparse models.  Advances in Neural Information Processing Systems 34.
 
-- \[41\] K. Sakaguchi, R. L. Bras, C. Bhagavatula, and Y. Choi (2021) Winogrande: an adversarial winograd schema challenge at scale. Communications of the ACM 64 (9), pp. 99–106.
+- \[41\] K. Sakaguchi, R. L. Bras, C. Bhagavatula, and Y. Choi (2021)  Winogrande: an adversarial winograd schema challenge at scale.  Communications of the ACM 64 (9), pp. 99–106.
 
-- \[42\] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean (2017) Outrageously large neural networks: the sparsely-gated mixture-of-experts layer. arXiv preprint arXiv:1701.06538.
+- \[42\] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton, and J. Dean (2017)  Outrageously large neural networks: the sparsely-gated mixture-of-experts layer.  arXiv preprint arXiv:1701.06538.
 
-- \[43\] N. Shazeer (2020) GLU variants improve transformer. arXiv preprint arXiv:2002.05202.
+- \[43\] N. Shazeer (2020)  GLU variants improve transformer.  arXiv preprint arXiv:2002.05202.
 
-- \[44\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2019) Megatron-lm: training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053.
+- \[44\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2019)  Megatron-lm: training multi-billion parameter language models using model parallelism.  arXiv preprint arXiv:1909.08053.
 
-- \[45\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2020) Megatron-LM: training multi-billion parameter language models using model parallelism. arXiv preprint arXiv:1909.08053.
+- \[45\] M. Shoeybi, M. Patwary, R. Puri, P. LeGresley, J. Casper, and B. Catanzaro (2020)  Megatron-LM: training multi-billion parameter language models using model parallelism.  arXiv preprint arXiv:1909.08053.
 
-- \[46\] L. Soldaini, R. Kinney, A. Bhagia, D. Schwenk, D. Atkinson, R. Authur, B. Bogin, K. Chandu, J. Dumas, Y. Elazar, V. Hofmann, A. Jha, S. Kumar, L. Lucy, X. Lyu, N. Lambert, I. Magnusson, J. Morrison, N. Muennighoff, A. Naik, C. Nam, M. Peters, A. Ravichander, K. Richardson, Z. Shen, E. Strubell, N. Subramani, O. Tafjord, E. Walsh, L. Zettlemoyer, N. Smith, H. Hajishirzi, I. Beltagy, D. Groeneveld, J. Dodge, and K. Lo (2024) Dolma: an open corpus of three trillion tokens for language model pretraining research. In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), L. Ku, A. Martins, and V. Srikumar (Eds.), Bangkok, Thailand, pp. 15725–15788. [Link](https://aclanthology.org/2024.acl-long.840/), [Document](https://dx.doi.org/10.18653/v1/2024.acl-long.840)
+- \[46\] L. Soldaini, R. Kinney, A. Bhagia, D. Schwenk, D. Atkinson, R. Authur, B. Bogin, K. Chandu, J. Dumas, Y. Elazar, V. Hofmann, A. Jha, S. Kumar, L. Lucy, X. Lyu, N. Lambert, I. Magnusson, J. Morrison, N. Muennighoff, A. Naik, C. Nam, M. Peters, A. Ravichander, K. Richardson, Z. Shen, E. Strubell, N. Subramani, O. Tafjord, E. Walsh, L. Zettlemoyer, N. Smith, H. Hajishirzi, I. Beltagy, D. Groeneveld, J. Dodge, and K. Lo (2024)  Dolma: an open corpus of three trillion tokens for language model pretraining research.  In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), L. Ku, A. Martins, and V. Srikumar (Eds.),  Bangkok, Thailand, pp. 15725–15788.  [Link](https://aclanthology.org/2024.acl-long.840/), [Document](https://dx.doi.org/10.18653/v1/2024.acl-long.840)
 
-- \[47\] J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu (2024) RoFormer: enhanced transformer with rotary position embedding. Neurocomputing 568, pp. 127063.
+- \[47\] J. Su, M. Ahmed, Y. Lu, S. Pan, W. Bo, and Y. Liu (2024)  RoFormer: enhanced transformer with rotary position embedding.  Neurocomputing 568, pp. 127063.
 
-- \[48\] K. Team, Y. Bai, Y. Bao, G. Chen, J. Chen, N. Chen, R. Chen, Y. Chen, Y. Chen, Y. Chen, et al. (2025) Kimi k2: open agentic intelligence. arXiv preprint arXiv:2507.20534.
+- \[48\] K. Team, Y. Bai, Y. Bao, G. Chen, J. Chen, N. Chen, R. Chen, Y. Chen, Y. Chen, Y. Chen, et al. (2025)  Kimi k2: open agentic intelligence.  arXiv preprint arXiv:2507.20534.
 
-- \[49\] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M. Lachaux, T. Lacroix, B. Rozière, N. Goyal, E. Hambro, F. Azhar, et al. (2023) LLaMA: open and efficient foundation language models. arXiv preprint arXiv:2302.13971.
+- \[49\] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M. Lachaux, T. Lacroix, B. Rozière, N. Goyal, E. Hambro, F. Azhar, et al. (2023)  LLaMA: open and efficient foundation language models.  arXiv preprint arXiv:2302.13971.
 
-- \[50\] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, and I. Polosukhin (2017) Attention is all you need. Advances in Neural Information Processing Systems 30.
+- \[50\] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, and I. Polosukhin (2017)  Attention is all you need.  Advances in Neural Information Processing Systems 30.
 
-- \[51\] L. Wang, H. Gao, C. Zhao, X. Sun, and D. Dai (2024) Auxiliary-loss-free load balancing strategy for mixture-of-experts. arXiv preprint arXiv:2408.15664.
+- \[51\] L. Wang, H. Gao, C. Zhao, X. Sun, and D. Dai (2024)  Auxiliary-loss-free load balancing strategy for mixture-of-experts.  arXiv preprint arXiv:2408.15664.
 
-- \[52\] G. S. Watson (1964) Smooth regression analysis. Sankhyā: The Indian Journal of Statistics, Series A, pp. 359–372.
+- \[52\] G. S. Watson (1964)  Smooth regression analysis.  Sankhyā: The Indian Journal of Statistics, Series A, pp. 359–372.
 
-- \[53\] J. Welbl, N. F. Liu, and M. Gardner (2017) Crowdsourcing multiple choice science questions. In Proceedings of the 3rd Workshop on Noisy User-generated Text, L. Derczynski, W. Xu, A. Ritter, and T. Baldwin (Eds.), Copenhagen, Denmark, pp. 94–106. [Link](https://aclanthology.org/W17-4413/), [Document](https://dx.doi.org/10.18653/v1/W17-4413)
+- \[53\] J. Welbl, N. F. Liu, and M. Gardner (2017)  Crowdsourcing multiple choice science questions.  In Proceedings of the 3rd Workshop on Noisy User-generated Text, L. Derczynski, W. Xu, A. Ritter, and T. Baldwin (Eds.),  Copenhagen, Denmark, pp. 94–106.  [Link](https://aclanthology.org/W17-4413/), [Document](https://dx.doi.org/10.18653/v1/W17-4413)
 
-- \[54\] J. Wu, J. Cheng, F. Lv, O. Dan, and L. Yuan (2026) SERE: similarity-based expert re-routing for efficient batch decoding in moe models. arXiv preprint arXiv:2602.07616.
+- \[54\] J. Wu, J. Cheng, F. Lv, O. Dan, and L. Yuan (2026)  SERE: similarity-based expert re-routing for efficient batch decoding in moe models.  arXiv preprint arXiv:2602.07616.
 
-- \[55\] M. Xia, T. Gao, Z. Zeng, and D. Chen (2024) Sheared LLaMA: accelerating language model pre-training via structured pruning. In The Twelfth International Conference on Learning Representations, [Link](https://openreview.net/forum?id=09iOdaeOzp)
+- \[55\] M. Xia, T. Gao, Z. Zeng, and D. Chen (2024)  Sheared LLaMA: accelerating language model pre-training via structured pruning.  In The Twelfth International Conference on Learning Representations,  [Link](https://openreview.net/forum?id=09iOdaeOzp)
 
-- \[56\] F. Xue, Z. Zheng, Y. Fu, J. Ni, Z. Zheng, W. Zhou, and Y. You (2024) OpenMoE: an early effort on open mixture-of-experts language models. arXiv preprint arXiv:2402.01739.
+- \[56\] F. Xue, Z. Zheng, Y. Fu, J. Ni, Z. Zheng, W. Zhou, and Y. You (2024)  OpenMoE: an early effort on open mixture-of-experts language models.  arXiv preprint arXiv:2402.01739.
 
-- \[57\] R. Zellers, A. Holtzman, Y. Bisk, A. Farhadi, and Y. Choi (2019) HellaSwag: can a machine really finish your sentence?. In Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics, pp. 4791–4800.
+- \[57\] R. Zellers, A. Holtzman, Y. Bisk, A. Farhadi, and Y. Choi (2019)  HellaSwag: can a machine really finish your sentence?.  In Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics,  pp. 4791–4800.
 
-- \[58\] B. Zhang and R. Sennrich (2019) Root mean square layer normalization. Advances in Neural Information Processing Systems 32.
+- \[58\] B. Zhang and R. Sennrich (2019)  Root mean square layer normalization.  Advances in Neural Information Processing Systems 32.
 
-- \[59\] P. Zhang, G. Zeng, T. Wang, and W. Lu (2024) Tinyllama: an open-source small language model. arXiv preprint arXiv:2401.02385.
+- \[59\] P. Zhang, G. Zeng, T. Wang, and W. Lu (2024)  Tinyllama: an open-source small language model.  arXiv preprint arXiv:2401.02385.
 
-- \[60\] S. Zhang, S. Roller, N. Goyal, M. Artetxe, M. Chen, S. Chen, C. Dewan, M. Diab, X. Li, X. V. Lin, et al. (2022) Opt: open pre-trained transformer language models. arXiv preprint arXiv:2205.01068.
+- \[60\] S. Zhang, S. Roller, N. Goyal, M. Artetxe, M. Chen, S. Chen, C. Dewan, M. Diab, X. Li, X. V. Lin, et al. (2022)  Opt: open pre-trained transformer language models.  arXiv preprint arXiv:2205.01068.
 
-- \[61\] Z. Zhao, E. Wallace, S. Feng, D. Klein, and S. Singh (2021) Calibrate before use: improving few-shot performance of language models. In International conference on machine learning, pp. 12697–12706.
+- \[61\] Z. Zhao, E. Wallace, S. Feng, D. Klein, and S. Singh (2021)  Calibrate before use: improving few-shot performance of language models.  In International conference on machine learning,  pp. 12697–12706.
 
-- \[62\] C. Zheng, J. Sun, Y. Gao, E. Xie, Y. Wang, P. Wang, T. Xu, M. Chang, L. Ren, J. Li, et al. (2025) Understanding the mixture-of-experts with nadaraya-watson kernel. arXiv preprint arXiv:2509.25913.
+- \[62\] C. Zheng, J. Sun, Y. Gao, E. Xie, Y. Wang, P. Wang, T. Xu, M. Chang, L. Ren, J. Li, et al. (2025)  Understanding the mixture-of-experts with nadaraya-watson kernel.  arXiv preprint arXiv:2509.25913.
 
-- \[63\] S. Zhong, M. Xu, T. Ao, and G. Shi (2025) Understanding transformer from the perspective of associative memory. arXiv preprint arXiv:2505.19488.
+- \[63\] S. Zhong, M. Xu, T. Ao, and G. Shi (2025)  Understanding transformer from the perspective of associative memory.  arXiv preprint arXiv:2505.19488.
 
-- \[64\] Y. Zhou, T. Lei, H. Liu, N. Du, Y. Huang, V. Zhao, A. Dai, Z. Chen, Q. Le, and J. Laudon (2022) Mixture-of-experts with expert choice routing. Advances in Neural Information Processing Systems 35.
+- \[64\] Y. Zhou, T. Lei, H. Liu, N. Du, Y. Huang, V. Zhao, A. Dai, Z. Chen, Q. Le, and J. Laudon (2022)  Mixture-of-experts with expert choice routing.  Advances in Neural Information Processing Systems 35.
 
-- \[65\] T. Zhu, X. Qu, D. Dong, J. Ruan, J. Tong, C. He, and Y. Cheng (2024) LLaMA-MoE: building mixture-of-experts from LLaMA with continual pre-training. In Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing, Y. Al-Onaizan, M. Bansal, and Y. Chen (Eds.), Miami, Florida, USA, pp. 15913–15923. [Link](https://aclanthology.org/2024.emnlp-main.890/), [Document](https://dx.doi.org/10.18653/v1/2024.emnlp-main.890)
+- \[65\] T. Zhu, X. Qu, D. Dong, J. Ruan, J. Tong, C. He, and Y. Cheng (2024)  LLaMA-MoE: building mixture-of-experts from LLaMA with continual pre-training.  In Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing, Y. Al-Onaizan, M. Bansal, and Y. Chen (Eds.),  Miami, Florida, USA, pp. 15913–15923.  [Link](https://aclanthology.org/2024.emnlp-main.890/), [Document](https://dx.doi.org/10.18653/v1/2024.emnlp-main.890)
 
-- \[66\] B. Zoph, I. Bello, S. Kumar, N. Du, Y. Huang, J. Dean, N. Shazeer, and W. Fedus (2022) ST-MoE: designing stable and transferable sparse expert models. arXiv preprint arXiv:2202.08906.
+- \[66\] B. Zoph, I. Bello, S. Kumar, N. Du, Y. Huang, J. Dean, N. Shazeer, and W. Fedus (2022)  ST-MoE: designing stable and transferable sparse expert models.  arXiv preprint arXiv:2202.08906.

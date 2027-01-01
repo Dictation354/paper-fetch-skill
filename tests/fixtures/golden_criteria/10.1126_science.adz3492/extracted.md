@@ -1,12 +1,20 @@
 ---
 title: "New demand goals for energy and climate resilience"
 authors: "N. Bento, A. Grubler, N. Nakicenovic"
+journal: "Science"
 doi: "10.1126/science.adz3492"
+publication_dates: [{"kind": "unspecified", "value": "2026-04-23", "source": "dc.date"}]
 source: "science"
+acquisition:
+  provider: "science"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5306
+token_estimate: 5303
 ---
 
 # New demand goals for energy and climate resilience
@@ -47,9 +55,11 @@ Tripling the growth of electricity’s share enhances efficiency, by enabling wi
 
 Taxes on energy consumption in excess of 300 GJ/year (final energy per capita) should triple to discourage overconsumption and fund implementation of the energy goals. Energy use is highly unequal, which reflects, among other things, income differences. These differences can be staggering when explicitly considering the high consumption of the wealthiest (see the figure) (box S3 and fig. S6), which is usually “hidden” in aggregate statistics of high-middle-class income categories. Energy use by the wealthiest 1%—notably through private jets, yachts, luxury vehicles, and oversized homes—produces more than twice the CO2 emissions of the poorest 50% ([*8*](https://www.science.org/doi/10.1126/science.adz3492#R8)) of the world population combined (box S2).
 
-**Figure 1.** Inequalities in final energy consumption This area chart reflects the distribution of final energy consumption across the global population. Each segment corresponds to a group sharing the same level of per-capita consumption, with segment width proportional to group size. The area of each segment (size of population × per-capita energy consumption) reflects total energy consumed by that group. Segments are sorted by decreasing per-capita consumption. Estimates of consumption from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) were augmented by data from ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) to adjust for sample omission bias, particularly at the highest consumption levels, for five Annex 1 and four non–Annex 1 countries. “Unclassified” reflects similar estimates to account for omission bias among the highest consumption levels in all other countries except the nine mentioned above. This combination of data from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) and ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) yields a dataset representing 6.1 billion people (~78% of the world population in 2019) and 309 EJ (~74% of the global final energy in 2019). See supplementary materials for details.
+Inequalities in final energy consumption
 
-![Figure 1](https://www.science.org/cms/10.1126/science.adz3492/asset/5b0bd6a0-ee3b-43af-aff8-6d8423ba4e21/assets/graphic/science.adz3492-f1.svg)
+This area chart reflects the distribution of final energy consumption across the global population. Each segment corresponds to a group sharing the same level of per-capita consumption, with segment width proportional to group size. The area of each segment (size of population × per-capita energy consumption) reflects total energy consumed by that group. Segments are sorted by decreasing per-capita consumption. Estimates of consumption from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) were augmented by data from ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) to adjust for sample omission bias, particularly at the highest consumption levels, for five Annex 1 and four non–Annex 1 countries. “Unclassified” reflects similar estimates to account for omission bias among the highest consumption levels in all other countries except the nine mentioned above. This combination of data from ([*13*](https://www.science.org/doi/10.1126/science.adz3492#R13)) and ([*14*](https://www.science.org/doi/10.1126/science.adz3492#R14)) yields a dataset representing 6.1 billion people (~78% of the world population in 2019) and 309 EJ (~74% of the global final energy in 2019). See supplementary materials for details.
+
+![Figure](https://www.science.org/cms/10.1126/science.adz3492/asset/5b0bd6a0-ee3b-43af-aff8-6d8423ba4e21/assets/graphic/science.adz3492-f1.svg)
 
 CREDITS: (GRAPHIC) V. PENNEY/*SCIENCE*; (DATA) L. CHANCEL, *NAT. SUSTAIN.* **5**, 931 (2022); Y. OSWALD, A. OWEN, J. K. STEINBERGER, *NAT. ENERGY* **5**, 231 (2020)
 
@@ -81,7 +91,7 @@ The authors acknowledge support under the EDITS Project for part of the research
 
 science.org/doi/10.1126/science.adz3492
 
-[science.adz3492\_sm.pdf, PDF (1.46 MB)](https://www.science.org/doi/suppl/10.1126/science.adz3492/suppl_file/science.adz3492_sm.pdf)
+[Download, PDF (1.46 MB)](https://www.science.org/doi/suppl/10.1126/science.adz3492/suppl_file/science.adz3492_sm.pdf)
 
 **N. Bento**
 
@@ -109,26 +119,26 @@ Email: [nuno.bento@iscte.pt](mailto:nuno.bento@iscte.pt)
 
 3. F. Creutzig et al., in *Climate Change 2022: Mitigation of Climate Change. Contribution of Working Group III to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*, P. R. Shukla et al., Eds. (Cambridge Univ. Press, 2022), pp. 503–612.
 
-4. A. Grubler et al., *Nat. Energy* **3**, 515 (2018). https://doi.org/10.1038/s41560-018-0172-6
+4. A. Grubler et al., *Nat. Energy* **3**, 515 (2018). [DOI](https://doi.org/10.1038/s41560-018-0172-6)
 
-5. N. D. Rao, J. Min, *Soc. Indic. Res.* **138**, 225 (2018). https://doi.org/10.1007/s11205-017-1650-0
+5. N. D. Rao, J. Min, *Soc. Indic. Res.* **138**, 225 (2018). [DOI](https://doi.org/10.1007/s11205-017-1650-0)
 
-6. J. Koomey, Z. Schmidt, H. Hummel, J. Weyant, *Environ. Model. Softw.* **111**, 268 (2019). https://doi.org/10.1016/j.envsoft.2018.08.019
+6. J. Koomey, Z. Schmidt, H. Hummel, J. Weyant, *Environ. Model. Softw.* **111**, 268 (2019). [DOI](https://doi.org/10.1016/j.envsoft.2018.08.019)
 
 7. IEA, “Energy Efficiency 2024” (2024); [https://www.iea.org/reports/energy-efficiency-2024](https://www.iea.org/reports/energy-efficiency-2024).
 
 8. A. Khalfan et al., Climate Equality: A planet for the 99% (Oxfam International, 2023); [https://doi.org/10.21201/2023.000001](https://doi.org/10.21201/2023.000001).
 
-9. M. J. Burke, *Energies* **13**, 2444 (2020). https://doi.org/10.3390/en13102444
+9. M. J. Burke, *Energies* **13**, 2444 (2020). [DOI](https://doi.org/10.3390/en13102444)
 
-10. M. L. Ross, C. Hazlett, P. Mahdavi, *Nat. Energy* **2**, 16201 (2017). https://doi.org/10.1038/nenergy.2016.201
+10. M. L. Ross, C. Hazlett, P. Mahdavi, *Nat. Energy* **2**, 16201 (2017). [DOI](https://doi.org/10.1038/nenergy.2016.201)
 
 11. S. Black, A. A. Liu, I. W. H. Parry, “IMF fossil fuel subsidies data: 2023 update” (International Monetary Fund, working paper no. 2023/169, 2023); [https://doi.org/10.5089/9798400249006.001](https://doi.org/10.5089/9798400249006.001).
 
-12. I. Stoddard et al., *Annu. Rev. Environ. Resour.* **46**, 653 (2021). https://doi.org/10.1146/annurev-environ-012220-011104
+12. I. Stoddard et al., *Annu. Rev. Environ. Resour.* **46**, 653 (2021). [DOI](https://doi.org/10.1146/annurev-environ-012220-011104)
 
-13. Y. Oswald, A. Owen, J. K. Steinberger, *Nat. Energy* **5**, 231 (2020). https://doi.org/10.1038/s41560-020-0579-8
+13. Y. Oswald, A. Owen, J. K. Steinberger, *Nat. Energy* **5**, 231 (2020). [DOI](https://doi.org/10.1038/s41560-020-0579-8)
 
-14. L. Chancel, *Nat. Sustain.* **5**, 931 (2022). https://doi.org/10.1038/s41893-022-00955-z
+14. L. Chancel, *Nat. Sustain.* **5**, 931 (2022). [DOI](https://doi.org/10.1038/s41893-022-00955-z)
 
 15. N. Bento, A. Grubler, N. Nakicenovic, Data and Supplementary Materials for “New demand goals for energy and climate resilience,” *Zenodo* (2026); [https://doi.org/10.5281/zenodo.19397167](https://doi.org/10.5281/zenodo.19397167).

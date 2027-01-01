@@ -3,38 +3,44 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Iterator
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from typing import Any
 
-from ..extraction.xml_formulas import FormulaRenderResult
+from ..extraction.rich_text import read_blocks, read_container, read_inline, source_ref
+from ..extraction.source_ledger import DocumentSources, local_name
+from ..extraction.xml_tables import read_xml_table
 from ..models.schema import Section, SemanticLosses
+from ..models.sections import bind_section_scopes
+from ..models.segments import (
+    CodeBlock,
+    Paragraph,
+    Segment,
+    Styled,
+    inline_text,
+)
 from ..reason_codes import (
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
     STRUCTURED_MISSING_BODY_SECTIONS,
 )
 from ..utils import normalize_text
 from ._article_markdown_common import (
-    first_child,
     iter_children,
-    normalize_lines,
-    render_inline_text,
-    xml_local_name,
 )
-from ._article_markdown_jats_blocks import (
-    JATS_BLOCK_LOCAL_NAMES,
-    _heading_text,
-    _render_supplementary_materials,
+from ._jats_blocks import (
+    figure_blocks,
+    heading,
+    material_blocks,
+    section_selector,
+    xml_materials,
 )
-from ._jats_blocks import _render_blocks, _source_children
 from ._jats_front import _front_sections, _note_heading
 
 
 @dataclass(frozen=True)
 class JatsExtraction:
     metadata: dict[str, Any]
-    abstract_sections: list[dict[str, Any]]
-    markdown_text: str
+    abstract_sections: list[Section]
+    sources: DocumentSources
     assets: list[dict[str, Any]]
     references: list[dict[str, Any]]
     semantic_losses: SemanticLosses
@@ -141,226 +147,190 @@ _SECTION_TYPES = {
 }
 
 
-def _main_paragraph_parts(node: ET.Element) -> tuple[str, list[ET.Element]]:
-    """Only narrative character data contributes to the JATS main-body threshold."""
-    parts: list[str] = []
-    lists: list[ET.Element] = []
-
-    def visit(parent: ET.Element) -> None:
-        parts.append(parent.text or "")
-        for child in iter_children(parent):
-            name = xml_local_name(child.tag)
-            if name == "list":
-                lists.append(child)
-            elif (
-                name not in JATS_BLOCK_LOCAL_NAMES
-                and name
-                not in {
-                    "inline-supplementary-material",
-                    "fn",
-                    "ref-list",
-                    "app",
-                    "ack",
-                    "notes",
-                }
-                and child.get("sec-type") not in _SECTION_TYPES
-            ):
-                visit(child)
-            parts.append(child.tail or "")
-
-    visit(node)
-    return normalize_text("".join(parts)), lists
-
-
-def _narrative_paragraphs(node: ET.Element) -> Iterator[str]:
-    if xml_local_name(node.tag) == "p":
-        text, embedded_lists = _main_paragraph_parts(node)
-        if text:
-            yield text
-        for listing in embedded_lists:
-            yield from _narrative_paragraphs(listing)
-        return
-    for child in _source_children(node):
-        if xml_local_name(child.tag) not in {
-            "fig",
-            "table",
-            "table-wrap",
-            "disp-formula",
-            "supplementary-material",
-            "fn",
-            "title",
-            "label",
-            "term",
-            "attrib",
-        }:
-            yield from _narrative_paragraphs(child)
-
-
 def _source_sections(
-    root: ET.Element,
-    *,
-    source_url: str,
-    assets: list[dict[str, Any]],
-    table_entries: list[dict[str, Any]],
-    formula_renders: list[FormulaRenderResult],
-) -> tuple[list[Section], list[dict[str, Any]], list[str], int]:
-    def block_text(children: Iterable[ET.Element], depth: int) -> str:
-        return normalize_lines(
-            _render_blocks(
-                children,
-                heading_level=depth,
-                source_url=source_url,
-                assets=assets,
-                table_entries=table_entries,
-                formula_renders=formula_renders,
-            )
-        ).strip()
-
-    sections: list[Section] = []
-    abstracts: list[dict[str, Any]] = []
+    root: ET.Element, sources: DocumentSources, labels: dict[ET.Element, str]
+) -> tuple[list[Section], list[Section], list[str], int]:
+    registry = sources.registry
+    assert registry is not None
+    url = registry.source_url
+    materials = xml_materials(sources, registry.provider)
+    appendices = set(root.findall("{*}back/{*}app-group/{*}app"))
     body_paragraphs: list[str] = []
     body_section_count = 0
-    for order, section in enumerate(
-        _front_sections(
-            root,
-            source_url,
-            render_front_blocks=lambda n: block_text(_source_children(n), 3),
-        )
-    ):
-        if section.kind == "abstract":
-            abstracts.append(dict(asdict(section), order=order))
-        else:
-            sections.append(section)
+    sections: list[Section] = []
+    abstracts: list[Section] = []
 
-    def walk(node: ET.Element, current: Section, path: str, depth: int) -> None:
-        nonlocal body_section_count
-        run: list[ET.Element] = []
+    def walk(node: ET.Element, current: Section, depth: int) -> None:
+        run: list[Segment] = []
+        current.source_scope_id = source_ref(node, "section").node_path
 
         def flush() -> None:
             nonlocal current
-            start = len(assets)
-            text = block_text(run, depth)
-            if current.kind == "supplementary":
-                for obj in assets[start:]:
-                    obj["section"] = "supplementary"
-            if text or current.heading:
-                section_id = f"jats-{len(sections) + 1}"
-                sections.append(replace(current, text=text, section_id=section_id))
+            if run or current.heading:
+                uid = f"jats-{len(sections) + 1}"
+                sections.append(replace(current, segments=tuple(run), section_id=uid))
                 current = replace(
                     current,
                     heading="",
-                    continuation_of=current.continuation_of or section_id,
+                    rich_heading=(),
+                    continuation_of=current.continuation_of or uid,
                 )
             run.clear()
 
-        def visit(parent: ET.Element, parent_path: str) -> None:
+        def boundary(child: ET.Element, blocks: list[Segment]) -> None:
             nonlocal body_section_count
-            indices: dict[str, int] = {}
-            for child in _source_children(parent):
-                name = xml_local_name(child.tag)
-                indices[name] = indices.get(name, 0) + 1
-                child_path = (
-                    child.get("data-paper-fetch-source")
-                    or f"{parent_path}/{name}[{indices[name]}]"
-                )
-                if name in {"title", "label", "ref"}:
-                    continue
-                if name in {
-                    "sec",
-                    "notes",
-                    "ack",
-                    "app",
-                    "ref-list",
-                    "boxed-text",
-                    "glossary",
-                    "fn-group",
-                    "fn",
-                }:
-                    flush()
-                    kind = _SECTION_TYPES.get(child.get("sec-type", ""), current.kind)
-                    if name in {"notes", "ack", "app", "ref-list", "fn-group", "fn"}:
-                        kind = {
-                            "dataavailability": "data_availability",
-                            "codeavailability": "code_availability",
-                            "codedataavailability": "code_availability",
-                        }.get(child.get("notes-type", ""), "back_matter")
-                    if name == "sec" and kind == "body":
-                        body_section_count += 1
-                    heading = _heading_text(child) or _note_heading(child)
-                    if name == "ref-list":
-                        # Bibliographic entries have a separate output path.
-                        # Independent notes share their container.
-                        heading = ""
-                    walk(
-                        child,
+            name = local_name(child)
+            flush()
+            path = child.get("data-paper-fetch-source") or section_selector(child)
+            if name == "supplementary-material":
+                fragments = material_blocks(child, materials, url)
+                if fragments:
+                    sections.append(
                         Section(
-                            heading,
+                            ""
+                            if current.kind == "supplementary"
+                            else "Supplementary Materials",
                             depth,
-                            kind,
-                            "",
-                            child_path,
+                            "supplementary",
+                            source_selector=path,
+                            source_scope_id=source_ref(child, "section").node_path,
                             parent_id=current.continuation_of or current.parent_id,
-                        ),
-                        child_path,
-                        depth + 1,
-                    )
-                elif name in {
-                    "supplementary-material",
-                    "inline-supplementary-material",
-                }:
-                    flush()
-                    lines = _render_supplementary_materials(child, source_url)
-                    text = (
-                        normalize_lines(lines[2:])
-                        if lines
-                        else render_inline_text(child, source_url=source_url)
-                    )
-                    if text:
-                        sections.append(
-                            Section(
-                                ""
-                                if current.kind == "supplementary"
-                                else "Supplementary Materials",
-                                depth,
-                                "supplementary",
-                                text.strip(),
-                                child_path,
-                            )
+                            segments=fragments,
                         )
-                elif name == "p" and any(
-                    xml_local_name(part.tag)
-                    in {"supplementary-material", "inline-supplementary-material"}
-                    for part in iter_children(child)
-                ):
-                    visit(child, child_path)
-                elif name in {
-                    "p",
-                    "list",
-                    "fig",
-                    "table-wrap",
-                    "table",
-                    "disp-quote",
-                    "def-list",
-                    "disp-formula",
-                }:
-                    run.append(child)
-                    if current.kind == "body" and name in {
-                        "p",
-                        "list",
-                        "disp-quote",
-                        "def-list",
-                    }:
-                        body_paragraphs.extend(_narrative_paragraphs(child))
-                else:
-                    visit(child, child_path)
+                    )
+                return
+            kind = _SECTION_TYPES.get(child.get("sec-type", ""), current.kind)
+            if child in appendices:
+                kind = "appendix"
+            elif name in {"notes", "ack", "app", "ref-list", "fn-group", "fn"}:
+                kind = {
+                    "dataavailability": "data_availability",
+                    "codeavailability": "code_availability",
+                    "codedataavailability": "code_availability",
+                }.get(child.get("notes-type", ""), "back_matter")
+            if name == "sec" and kind == "body":
+                body_section_count += 1
+            rich = heading(child, url) if name != "ref-list" else ()
+            title = inline_text(rich, registry.resolve) or _note_heading(child)
+            walk(
+                child,
+                Section(
+                    title,
+                    depth,
+                    kind,
+                    source_selector=path,
+                    rich_heading=rich,
+                    parent_id=current.continuation_of or current.parent_id,
+                ),
+                depth + 1,
+            )
 
-        visit(node, path)
+        def block(child: ET.Element, blocks: list[Segment]) -> None:
+            name = local_name(child)
+            if name == "fig":
+                blocks.extend(
+                    figure_blocks(
+                        child,
+                        url,
+                        current.kind
+                        if current.kind in {"appendix", "supplementary"}
+                        else "body",
+                        materials,
+                    )
+                )
+            elif name == "table-wrap":
+                blocks.extend(read_xml_table(child, source_url=url, region="appendix"))
+            elif name == "term":
+                ref = source_ref(child, "term")
+                blocks.append(
+                    Paragraph(
+                        ref,
+                        (Styled(ref, "strong", read_inline(child, source_url=url)),),
+                    )
+                )
+            elif name == "disp-quote":
+                for part in read_blocks(child, source_url=url, xml_blocks=handlers):
+                    if isinstance(part, Paragraph):
+                        part = replace(part, source=replace(part.source, role="quote"))
+                    blocks.append(part)
+            elif name == "p":
+                if (
+                    len(child)
+                    and not (child.text or "").strip()
+                    and all(
+                        local_name(c) in {"monospace", "break"}
+                        and not (c.tail or "").strip()
+                        for c in child
+                    )
+                ):
+                    code = "".join(
+                        "\n" if local_name(c) == "break" else "".join(c.itertext())
+                        for c in child
+                    )
+                    if blocks and isinstance(previous := blocks[-1], CodeBlock):
+                        blocks[-1] = replace(
+                            previous,
+                            text=previous.text + "\n" + code,
+                            continuations=(
+                                *previous.continuations,
+                                source_ref(child, "code"),
+                            ),
+                        )
+                    else:
+                        blocks.append(CodeBlock(source_ref(child, "code"), code))
+                else:
+                    # Only the prose flushed by this p counts. Embedded lists
+                    # dispatch their own paragraphs. Object captions never enter here.
+                    prose: list[str] = []
+                    read_container(
+                        child,
+                        blocks,
+                        source_url=url,
+                        xml_blocks=handlers,
+                        record_paragraph=prose.append
+                        if current.kind == "body"
+                        else None,
+                    )
+                    if value := normalize_text(" ".join(prose)):
+                        body_paragraphs.append(value)
+            elif name in {"title", "label"} and child not in node:
+                blocks.extend(read_blocks(child, source_url=url))
+
+        handlers = dict.fromkeys(
+            (
+                "sec",
+                "notes",
+                "ack",
+                "app",
+                "ref-list",
+                "boxed-text",
+                "glossary",
+                "fn-group",
+                "fn",
+                "supplementary-material",
+            ),
+            boundary,
+        )
+        handlers.update(
+            dict.fromkeys(
+                ("p", "fig", "disp-quote", "term", "title", "label", "ref"), block
+            )
+        )
+        if current.kind == "appendix":
+            handlers["table-wrap"] = block
+        read_container(node, run, source_url=url, xml_blocks=handlers)
         flush()
 
-    body = first_child(root, "body")
-    if body is not None:
-        walk(body, Section("", 2, "body", "", "./body"), "./body", 2)
-    back = first_child(root, "back")
-    if back is not None:
-        walk(back, Section("", 2, "back_matter", "", "./back"), "./back", 2)
+    for order, section in enumerate(_front_sections(root, url, labels)):
+        section.source_order = order
+        if section.kind == "abstract":
+            abstracts.append(section)
+        else:
+            sections.append(section)
+    for part in iter_children(root):
+        name = local_name(part)
+        if name in {"body", "back", "floats-group"}:
+            kind = "back_matter" if name == "back" else "body"
+            walk(part, Section("", 2, kind, source_selector=f"./{name}"), 2)
+    bind_section_scopes(sections)
     return sections, abstracts, body_paragraphs, body_section_count

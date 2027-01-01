@@ -2,11 +2,14 @@
 
 import hashlib
 import json
+import mimetypes
 from copy import deepcopy
 from dataclasses import asdict, replace
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
+from zipfile import ZipFile
 
 import pytest
 from bs4 import BeautifulSoup
@@ -32,10 +35,8 @@ from paper_fetch.providers.copernicus import parse_copernicus_xml
 from paper_fetch.providers.supplementary import (
     _ieee_index,
     attached_supplementary,
+    fetch_provider_supplementary,
     finish_attached_supplementary,
-    inspect_springer_landing,
-    parse_html_metadata,
-    supplementary_result_from_index,
 )
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
@@ -47,12 +48,11 @@ from tests.golden_criteria import (
 from tests.support._paper_fetch_support import (
     FixtureHtmlTransport,
     build_envelope,
+    build_pdf_bytes,
     http_response,
     sample_article,
 )
 from tests.support.acquired_publisher_inputs import (
-    _record,
-    _response,
     capture_url_identity,
 )
 
@@ -69,13 +69,68 @@ ROWS += [
     ("frontiers", "10.3389/fmars.2023.1101972"),
 ]
 ROOT = Path("tests/fixtures/golden_criteria")
-PAYLOAD = b"simulated attachment bytes\n" * 256
+
+
+def _simulated_response(asset, url):
+    """Exercise physical verification with typed files, including publisher filenames."""
+    name = asset.get("filename_hint") or urlsplit(url).path
+    suffix = Path(name).suffix.lower()
+    if suffix in {".docx", ".xlsx", ".zip"}:
+        content = BytesIO()
+        member = {
+            ".docx": "word/document.xml",
+            ".xlsx": "xl/workbook.xml",
+            ".zip": "data.csv",
+        }[suffix]
+        with ZipFile(content, "w") as archive:
+            if suffix != ".zip":
+                archive.writestr("[Content_Types].xml", "<Types/>")
+            archive.writestr(
+                member,
+                "value\n12\n" if suffix == ".zip" else "<document>sample</document>",
+            )
+        body = content.getvalue()
+    elif suffix == ".csv":
+        body = b"t,value\n1,12\n"
+    elif suffix == ".mpg":
+        body = bytes.fromhex("000001b316012013ffffe018000001b7")
+    elif suffix == ".nb":
+        body = b'(* Content-type: application/vnd.wolfram.mathematica *)\nNotebook[{Cell["Sample","Text"]}]'
+    else:
+        body = build_pdf_bytes(["Simulated supplementary file"])
+        suffix = ".pdf"
+    return http_response(url, body, mimetypes.guess_type("sample" + suffix)[0])
 
 
 def test_inventory_scope_follows_capabilities():
     assert {p for p, _ in ROWS} == {
         p for p in PROVIDER_CATALOG if provider_supports_supplementary(p)
     }
+
+
+def _pnas_pdf_index(client, doi, landing, context, monkeypatch):
+    # The historical PNAS HTML is a subscription landing page, not the paper.
+    sample = golden_criteria_sample_for_doi(doi)
+    monkeypatch.setattr(
+        "paper_fetch.providers.supplementary._fetch_browser_index",
+        lambda *args, **kwargs: SimpleNamespace(
+            html=landing.body.decode(),
+            final_url=landing.source_url,
+            browser_context_seed=None,
+        ),
+    )
+    paper = RawFulltextPayload(
+        client.name,
+        ProviderContent(
+            route_kind=sample["route_kind"],
+            source_url=sample["source_url"],
+            content_type=sample["content_type"],
+            body=Path(sample["source_selection"]["source"]).read_bytes(),
+        ),
+    )
+    index = attached_supplementary(client, doi, {"doi": doi}, paper, None, context)
+    index.operation = "download"
+    return index
 
 
 def _replay(client, doi, context, output, monkeypatch):
@@ -100,6 +155,7 @@ def _replay(client, doi, context, output, monkeypatch):
         t["download_url"]
         for t in row.get("targets", [])
         if t["asset"]["kind"] == "supplementary"
+        and t["file_role"] != "accepted_manuscript_object"
     ]
     if provider == "arxiv":
         arxiv_id = "0811.2625v2"
@@ -113,6 +169,12 @@ def _replay(client, doi, context, output, monkeypatch):
             )
         _, discovery = discover_arxiv_ancillary_assets(
             transport, arxiv_id, user_agent="offline", context=context
+        )
+        raw.content = replace(
+            raw.content,
+            route_kind="pdf_fallback",
+            content_type="application/pdf",
+            body=(folder / "original.pdf").read_bytes(),
         )
         raw.content.diagnostics["arxiv_ancillary"] = discovery
         expected = [
@@ -134,7 +196,28 @@ def _replay(client, doi, context, output, monkeypatch):
             "11417163",
             _ieee_metadata._parse_landing_metadata(landing),
         )
+        from paper_fetch.providers._ieee_html_payload import (
+            apply_multimedia,
+            build_ieee_html_payload,
+        )
+
+        body = (folder / "original.html").read_bytes()
+        raw = build_ieee_html_payload(
+            provider_name=provider,
+            landing_attempt=attempt,
+            context=context,
+            source_bytes=body,
+            html_text=body.decode(),
+            source_url=source,
+            requested_url=source,
+            response_status=200,
+            response_headers={"content-type": "text/html"},
+            browser_context_seed={},
+            reason="Archived IEEE REST response",
+        )
+        attempt = replace(attempt, source_inputs=raw.content.source_inputs)
         index = _ieee_index(client, doi, metadata, context, attempt)
+        apply_multimedia(raw, index.content.extracted_assets)
         context.set_session_cache(("ieee-supplementary", doi), index, copy_value=False)
     else:
         path = (
@@ -144,17 +227,22 @@ def _replay(client, doi, context, output, monkeypatch):
         )
         body = path.read_bytes()
         raw.content = replace(raw.content, body=body)
+        if provider == "pnas":
+            return (
+                raw,
+                _pnas_pdf_index(client, doi, raw.content, context, monkeypatch),
+                expected,
+            )
         if provider == "springer":
-            landing = SimpleNamespace(
-                html_text=body.decode(),
-                final_url=source,
-                status_code=200,
-                headers={},
-                metadata=parse_html_metadata(body.decode(), source),
+            monkeypatch.setattr(
+                client,
+                "_fetch_html_response",
+                lambda *args, **kwargs: (
+                    http_response(source, body, "text/html"),
+                    source,
+                ),
             )
-            result = supplementary_result_from_index(
-                inspect_springer_landing(client, metadata, landing, context)
-            )
+            result = attached_supplementary(client, doi, metadata, raw, None, context)
             # Four extended-data images have their own body byte replay.
             assert len([a for a in result.assets if a["kind"] == "figure"]) == 4
             result.assets = [a for a in result.assets if a["kind"] == "supplementary"]
@@ -162,9 +250,8 @@ def _replay(client, doi, context, output, monkeypatch):
             return raw, result, expected
         if xml:
             if provider == "elsevier":
-                raw.content = replace(
-                    raw.content, merged_metadata=extract_elsevier_xml_identity(body)
-                )
+                identity = extract_elsevier_xml_identity(body)
+                client.to_article_model(identity, raw, context=context)
             else:
                 parser = (
                     parse_copernicus_xml if provider == "copernicus" else parse_jats_xml
@@ -178,7 +265,7 @@ def _replay(client, doi, context, output, monkeypatch):
                         api, data, "application/json"
                     )
                     expected = [entry["downloadUrl"] for entry in json.loads(data)]
-                    assets, _ = _normalize_frontiers_extracted_assets(
+                    assets = _normalize_frontiers_extracted_assets(
                         assets, doi=doi, landing_url=source
                     )
                 raw.content = replace(
@@ -226,6 +313,8 @@ def _replay(client, doi, context, output, monkeypatch):
                     "#supplementary-materials-tab a[download]"
                 )
             ]
+        if not xml:
+            raw = client.ensure_html_markdown(raw, metadata, context=context)
     result = attached_supplementary(client, doi, metadata, raw, output, context)
     return raw, result, expected
 
@@ -245,6 +334,9 @@ def test_attached_inventory_and_delivery(provider, doi, tmp_path, monkeypatch):
             inventory.discovery_failures
         )
         assert expected and len(inventory.assets) == len(expected)
+        assert all(
+            a.get("object_id") and a.get("representation_id") for a in inventory.assets
+        ), raw.warnings
         urls = [
             a.get("download_url")
             or a.get("original_url")
@@ -266,24 +358,13 @@ def test_attached_inventory_and_delivery(provider, doi, tmp_path, monkeypatch):
             directory = tmp_path / str(success)
             transport = FixtureHtmlTransport(
                 {
-                    url: http_response(url, PAYLOAD, "application/octet-stream")
-                    for url in (urls if success else urls[1:])
+                    url: _simulated_response(asset, url)
+                    for index, (url, asset) in enumerate(
+                        zip(urls, inventory.assets, strict=True)
+                    )
+                    if success or index
                 }
             )
-            if provider == "elsevier":
-                # AAM-PDF is an archived manuscript object in the provider's all scope.
-                # The distinct mmc1 file is the simulated supplementary response.
-                targets = golden_criteria_sample_for_doi(doi)["asset_collection"][
-                    "targets"
-                ]
-                manuscript = next(
-                    t for t in targets if t["file_role"] == "accepted_manuscript_object"
-                )
-                if manuscript["download_url"] in transport.responses:
-                    record, body = _record(doi, manuscript["record"])
-                    transport.responses[manuscript["download_url"]] = _response(
-                        record, body
-                    )
             downloaded = download_assets(
                 SUPPLEMENTARY_KIND,
                 transport,
@@ -367,6 +448,14 @@ def test_frontiers_empty_api_is_incomplete_for_both_inventories(
         for index in (original, standalone):
             assert index.discovery_complete
             assert [asset["download_url"] for asset in index.assets] == expected
+        # This detached XML input has no captured API response. SM1 is a
+        # relative filename, even after the first inventory resolved its URL.
+        (control,) = [
+            a for a in raw.content.extracted_assets if a.get("anchor_key") == "SM1"
+        ]
+        assert control["source_href"] == "Table_1.docx"
+        assert control["archive_state"] == "not_archived"
+        assert not control.get("download_url")
         api = "https://www.frontiersin.org/api/v4/articles/1101972/supplemental-data"
         transport.responses[api] = http_response(api, b"[]", "application/json")
         attached = attached_supplementary(client, doi, metadata, raw, output, context)
@@ -386,6 +475,7 @@ def test_frontiers_empty_api_is_incomplete_for_both_inventories(
                 assert failure["source_href"] == asset["source_href"]
                 assert failure["message"] == asset["not_archived_reason"]
             assert not _summarize_supplementary(index, None).satisfies(allow_empty=True)
+        assert [item["download_url"] for item in original.assets] == expected
 
 
 @pytest.mark.parametrize(
@@ -404,7 +494,6 @@ def test_independent_attachment_nodes_sharing_a_url(
         html_asset_identity_key as key,
     )
     from paper_fetch.extraction.html.assets.state import AssetFetchResponse
-    from paper_fetch.providers.supplementary import fetch_provider_supplementary
 
     dest = tmp_path
 
@@ -444,9 +533,16 @@ def test_independent_attachment_nodes_sharing_a_url(
         raw.content = replace(
             raw.content,
             body=str(html).encode(),
+            source_inputs=None,
+            body_sections=None,
+            extracted_assets=[],
             content_type="text/html; charset=utf-8",
         )
-        result = attached_supplementary(client, doi, {"doi": doi}, raw, dest, ctx)
+        if provider == "pnas":
+            result = _pnas_pdf_index(client, doi, raw.content, ctx, monkeypatch)
+        else:
+            raw = client.ensure_html_markdown(raw, {"doi": doi}, context=ctx)
+            result = attached_supplementary(client, doi, {"doi": doi}, raw, dest, ctx)
         before = fields(result.assets)
         finish_attached_supplementary(client, result, archive(result.assets), [])
         monkeypatch.setattr(
@@ -481,6 +577,14 @@ def test_independent_attachment_nodes_sharing_a_url(
         standalone, _ = fetch_provider_supplementary(
             client, doi, {"doi": doi}, dest, context=ctx
         )
+        # The paper result detaches transfer credentials after the attached
+        # operation, while the independent endpoint already returns public links.
+        result.strip_transfer_credentials()
+        if provider == "oxfordacademic":
+            from tests.support.silverchair import public_cdn_link
+
+            assert url == anchor["href"]
+            url = public_cdn_link(url)
         for mode, final in [("attached", result), ("standalone", standalone)]:
             after = fields(final.assets)
             paths = [a.get("path") for a in final.assets if key(a) == url]

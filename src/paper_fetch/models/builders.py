@@ -11,7 +11,6 @@ from bs4 import BeautifulSoup
 
 from ..markdown.citations import normalize_inline_citation_markdown
 from ..publication_dates import normalize_publication_dates
-from ..publisher_identity import DOI_PATTERN, normalize_doi
 from ..quality.access_boundary import confirmed_paywall, paywall_failure
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text, safe_text
@@ -19,40 +18,32 @@ from .markdown import (
     NUMBERED_REFERENCE_PATTERN,
     normalize_abstract_text,
     normalize_authors,
+    normalize_document_title,
     normalize_inline_html_text,
     normalize_markdown_text,
     strip_leading_markdown_title_heading,
-    strip_markdown_images,
 )
+from .objects import ObjectRegistry
 from .quality import (
     apply_quality_assessment,
     coerce_asset_integer,
     coerce_asset_provenance,
     coerce_asset_timing,
 )
-from .render import rewrite_markdown_asset_blocks, rewrite_markdown_asset_links
+from .render import rewrite_markdown_asset_links
 from .schema import (
     ArticleModel,
     Asset,
-    ExtractedAbstractBlock,
     Metadata,
     Quality,
     Reference,
     Section,
-    SectionHint,
     SemanticLosses,
     SourceKind,
 )
 from .sections import (
-    _abstract_sections_from_blocks,
-    _abstract_sections_from_lines,
-    _has_old_nature_methods_summary_structure,
-    _normalize_inline_citations_in_section,
-    _promote_stripped_methods_summary_section,
-    _section_matches_explicit_abstract,
-    _strip_leading_explicit_abstract_paragraphs,
     first_abstract_text,
-    lines_to_sections,
+    plain_text_sections,
     split_leading_inline_abstract,
 )
 
@@ -109,7 +100,8 @@ def _asset_from_entry(
 
         preview_accepted = preview_asset_is_accepted(entry)
     return Asset(
-        kind=kind,
+        # Source data keeps its distinct object role but is delivered as a supplement.
+        kind="supplementary" if kind == "source_data" else kind,
         heading=safe_text(entry.get("heading") or heading_fallback) or heading_fallback,
         caption=safe_text(entry.get("caption")) or None,
         url=url,
@@ -153,24 +145,6 @@ def _asset_from_entry(
     )
 
 
-def _apply_provider_render_policy(
-    markdown_text: str,
-    assets: list[Asset],
-    *,
-    source: SourceKind,
-    doi: str | None,
-) -> str:
-    if not assets or "![" not in markdown_text:
-        return markdown_text
-
-    from ..provider_catalog import provider_render_policy_for_source
-
-    policy = provider_render_policy_for_source(source)
-    if policy is not None and policy.rewrite_asset_links is not None:
-        return policy.rewrite_asset_links(markdown_text, assets, doi)
-    return rewrite_markdown_asset_links(markdown_text, assets)
-
-
 def _plain_metadata_abstract(value: Any) -> str:
     text = safe_text(value)
     if re.search(r"</?[a-z][^>]*>", text, re.I):
@@ -178,31 +152,34 @@ def _plain_metadata_abstract(value: Any) -> str:
     return text
 
 
-def build_metadata(metadata: Mapping[str, Any]) -> Metadata:
+def build_metadata(
+    metadata: Mapping[str, Any], *, document_title: bool = False
+) -> Metadata:
+    from dataclasses import fields, is_dataclass
+
+    from ..redaction import redact_prose
     from .attribution import attribution_fields
 
-    return Metadata(
+    title = normalize_document_title if document_title else normalize_inline_html_text
+    # In a typed document the source reader has already decoded character data.
+    field = safe_text if document_title else normalize_inline_html_text
+    abstract = _plain_metadata_abstract(metadata.get("abstract"))
+    result = Metadata(
         **attribution_fields(metadata),
-        title=normalize_inline_html_text(metadata.get("title")) or None,
-        authors=normalize_authors(metadata.get("authors")),
-        abstract=normalize_abstract_text(
-            _plain_metadata_abstract(metadata.get("abstract"))
-        )
+        title=title(metadata.get("title")) or None,
+        authors=normalize_authors(metadata.get("authors"), decoded=document_title),
+        abstract=(abstract if document_title else normalize_abstract_text(abstract))
         or None,
-        journal=normalize_inline_html_text(
-            metadata.get("journal_title") or metadata.get("journal")
-        )
-        or None,
-        article_type=normalize_inline_html_text(metadata.get("article_type")) or None,
+        journal=field(metadata.get("journal_title") or metadata.get("journal")) or None,
+        article_type=field(metadata.get("article_type")) or None,
         publication_dates=normalize_publication_dates(
             metadata.get("publication_dates")
         ),
         relations=list(metadata.get("relations") or []),
         update_to=list(metadata.get("update_to") or []),
+        field_conflicts=list(metadata.get("field_conflicts") or []),
         keywords=[
-            normalize_inline_html_text(item)
-            for item in (metadata.get("keywords") or [])
-            if normalize_inline_html_text(item)
+            value for item in (metadata.get("keywords") or []) if (value := field(item))
         ],
         license_urls=[
             safe_text(item)
@@ -211,6 +188,25 @@ def build_metadata(metadata: Mapping[str, Any]) -> Metadata:
         ],
         landing_page_url=safe_text(metadata.get("landing_page_url")) or None,
     )
+    if not document_title:
+        return result
+
+    def public(value: Any) -> Any:
+        # Detach the selected fields from the source and resolver. Attribution
+        # records can contain both displayed prose and separate link targets.
+        if isinstance(value, str):
+            return redact_prose(value)
+        if isinstance(value, list):
+            return [public(v) for v in value]
+        if isinstance(value, dict):
+            return {k: public(v) for k, v in value.items()}
+        if is_dataclass(value) and not isinstance(value, type):
+            return replace(
+                value, **{f.name: public(getattr(value, f.name)) for f in fields(value)}
+            )
+        return value
+
+    return public(result)
 
 
 def metadata_only_article(
@@ -248,13 +244,22 @@ def build_references(raw_references: Any) -> list[Reference]:
         return references
     for item in raw_references:
         if isinstance(item, Mapping):
-            raw = _normalized_reference_raw(item)
+            raw = (
+                str(item["raw"])
+                if item.get("segments")
+                else _normalized_reference_raw(item)
+            )
             if not raw:
                 continue
             references.append(
                 Reference(
                     raw=raw,
-                    doi=_normalized_reference_doi(safe_text(item.get("doi"))),
+                    doi=safe_text(item.get("doi")) or None,
+                    label=str(item.get("label") or "").strip() or None,
+                    raw_identifier=item.get("raw_identifier"),
+                    canonical_doi=item.get("canonical_doi"),
+                    rendered_target=item.get("rendered_target"),
+                    segments=item.get("segments", ()),
                     title=safe_text(item.get("title")) or None,
                     year=safe_text(item.get("year")) or None,
                     group_intro=str(item.get("group_intro") or "").strip() or None,
@@ -265,18 +270,6 @@ def build_references(raw_references: Any) -> list[Reference]:
             if raw:
                 references.append(Reference(raw=raw))
     return references
-
-
-def _normalized_reference_doi(value: str) -> str | None:
-    # In a structured DOI field, a balanced closing parenthesis belongs to
-    # the identifier itself, even at the end of the field.
-    if (
-        value.endswith(")")
-        and value.count("(") == value.count(")")
-        and DOI_PATTERN.fullmatch(value)
-    ):
-        return value.lower()
-    return normalize_doi(value) or None
 
 
 def _normalized_reference_raw(item: Mapping[str, Any]) -> str:
@@ -311,162 +304,18 @@ def _normalized_reference_raw(item: Mapping[str, Any]) -> str:
 def _check_access_diagnostics(
     metadata: Mapping[str, Any],
     diagnostics: Mapping[str, Any] | None,
-    abstract_sections: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section]
-    | None,
-    abstract_lines: list[str] | None = None,
+    abstract_sections: Sequence[Section] | None,
 ) -> None:
     if not diagnostics or not confirmed_paywall(diagnostics):
         return
     received = {**metadata, **dict(diagnostics.get("received_metadata") or {})}
     abstract = first_abstract_text(
         abstract_text=None,
-        sections=_abstract_sections_from_blocks(abstract_sections)
-        or _abstract_sections_from_lines(abstract_lines or []),
+        sections=abstract_sections or (),
     )
     if abstract:
         received["abstract"] = abstract
     raise paywall_failure({**diagnostics, "received_metadata": received})
-
-
-def _insert_source_abstracts(
-    sections: list[Section],
-    abstracts: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section] | None,
-) -> None:
-    for index, block in enumerate(abstracts or ()):
-        if isinstance(block, Section) and block.source_selector:
-            sections.insert(index, replace(block))
-        elif isinstance(block, Mapping) and block.get("source_selector"):
-            sections.insert(
-                int(block.get("order", index)),
-                Section(
-                    heading=block.get("heading", "Abstract"),
-                    level=int(block.get("level", 2)),
-                    kind="abstract",
-                    text=block["text"],
-                    source_selector=block["source_selector"],
-                    language=block.get("language"),
-                    section_id=block.get("section_id"),
-                    parent_id=block.get("parent_id"),
-                    continuation_of=block.get("continuation_of"),
-                    source_order=block.get("source_order", 0),
-                    source_scope_id=block.get("source_scope_id", ""),
-                    source_heading_level=block.get("source_heading_level"),
-                    region=block.get("region", ""),
-                ),
-            )
-        else:
-            sections[index:index] = _abstract_sections_from_blocks([block])
-
-
-def article_from_structure(
-    *,
-    source: SourceKind,
-    metadata: Mapping[str, Any],
-    doi: str | None,
-    abstract_lines: list[str],
-    abstract_sections: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section]
-    | None = None,
-    body_sections: Sequence[Section],
-    figure_entries: Sequence[Mapping[str, Any]],
-    table_entries: Sequence[Mapping[str, Any]],
-    supplement_entries: Sequence[Mapping[str, Any]],
-    conversion_notes: list[str],
-    references: list[Reference] | None = None,
-    warnings: list[str] | None = None,
-    trace: list[TraceEvent] | None = None,
-    availability_diagnostics: Mapping[str, Any] | None = None,
-    semantic_losses: SemanticLosses | Mapping[str, Any] | None = None,
-    quality_flags: Sequence[str] | None = None,
-    inline_figure_keys: Sequence[str] | None = None,
-    inline_table_keys: Sequence[str] | None = None,
-) -> tuple[ArticleModel, Mapping[str, Any]]:
-    _check_access_diagnostics(
-        metadata, availability_diagnostics, abstract_sections, abstract_lines
-    )
-    article_metadata = build_metadata(metadata)
-    sections = list(body_sections)
-    _insert_source_abstracts(
-        sections, abstract_sections or _abstract_sections_from_lines(abstract_lines)
-    )
-    abstract_text = first_abstract_text(abstract_text=None, sections=sections)
-    if abstract_text:
-        article_metadata.abstract = abstract_text
-
-    if conversion_notes:
-        sections.append(
-            Section(
-                heading="Conversion Notes",
-                level=2,
-                kind="diagnostics",
-                text=normalize_text("\n".join(conversion_notes)),
-            )
-        )
-
-    assets: list[Asset] = []
-    consumed_figure_keys = {
-        normalize_text(key) for key in inline_figure_keys or [] if normalize_text(key)
-    }
-    consumed_table_keys = {
-        normalize_text(key) for key in inline_table_keys or [] if normalize_text(key)
-    }
-    for entry in figure_entries:
-        key = normalize_text(entry.get("key"))
-        assets.append(
-            _asset_from_entry(
-                entry,
-                kind="figure",
-                heading_fallback="Figure",
-                render_state="inline" if key in consumed_figure_keys else "appendix",
-            )
-        )
-    for entry in table_entries:
-        key = normalize_text(entry.get("key"))
-        assets.append(
-            _asset_from_entry(
-                entry,
-                kind="table",
-                heading_fallback="Table",
-                render_state="inline" if key in consumed_table_keys else "appendix",
-            )
-        )
-    for entry in supplement_entries:
-        assets.append(
-            _asset_from_entry(
-                entry, kind="supplementary", heading_fallback="Supplementary Material"
-            )
-        )
-
-    normalized_references = list(
-        references or build_references(metadata.get("references"))
-    )
-    article = ArticleModel(
-        _assess_quality=False,
-        doi=doi or safe_text(metadata.get("doi")) or None,
-        source=source,
-        metadata=article_metadata,
-        sections=sections,
-        references=normalized_references,
-        assets=assets,
-        trace=list(trace or []),
-        quality=Quality(warnings=list(warnings or [])),
-    )
-    diagnostics_payload = availability_diagnostics
-    if diagnostics_payload is None:
-        from ..quality.html_availability import (
-            assess_structured_article_fulltext_availability,
-        )
-
-        diagnostics_payload = assess_structured_article_fulltext_availability(
-            article, title=article_metadata.title
-        ).to_dict()
-    apply_quality_assessment(
-        article,
-        availability_diagnostics=diagnostics_payload,
-        semantic_losses=semantic_losses,
-        extra_flags=quality_flags,
-        recompute_tokens=False,
-    )
-    return article, diagnostics_payload
 
 
 def article_from_markdown(
@@ -474,11 +323,9 @@ def article_from_markdown(
     source: SourceKind,
     metadata: Mapping[str, Any],
     doi: str | None,
-    markdown_text: str,
+    markdown_text: str = "",
     body_sections: Sequence[Section] | None = None,
-    abstract_sections: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section]
-    | None = None,
-    section_hints: Sequence[SectionHint | Mapping[str, Any]] | None = None,
+    abstract_sections: Sequence[Section] | None = None,
     assets: Sequence[Mapping[str, Any]] | None = None,
     warnings: list[str] | None = None,
     trace: list[TraceEvent] | None = None,
@@ -487,10 +334,60 @@ def article_from_markdown(
     quality_flags: Sequence[str] | None = None,
     allow_downgrade_from_diagnostics: bool = False,
     pdf_representation: bool = False,
+    registry: ObjectRegistry | None = None,
+    asset_profile: str | None = None,
+    asset_failures: Sequence[Mapping[str, Any]] | None = None,
 ) -> ArticleModel:
     is_pdf = pdf_representation or source.endswith("_pdf")
     _check_access_diagnostics(metadata, availability_diagnostics, abstract_sections)
-    article_metadata = build_metadata(metadata)
+    article_metadata = build_metadata(
+        metadata, document_title=body_sections is not None and not is_pdf
+    )
+    if body_sections is not None and not is_pdf:
+        sections = [replace(s) for s in body_sections]
+        for section in abstract_sections or ():
+            sections.insert(section.source_order, replace(section))
+        if registry is None:
+            registry = next(
+                (
+                    bound
+                    for s in sections
+                    if (bound := getattr(s.__dict__["resolver"], "__self__", None))
+                    and isinstance(bound, ObjectRegistry)
+                ),
+                None,
+            )
+        if registry is not None:
+            from .sections import bind_section_scopes
+
+            bind_section_scopes(sections)
+            registry = registry.for_article(
+                sections, assets or (), asset_failures or (), asset_profile
+            )
+            for section in sections:
+                section.__dict__["resolver"] = registry.resolve
+            # Source media remain visible even if discovery or transfer lost a row.
+            # Structured-only entries can also be part of the provider inventory.
+            included = {row.get("object_id") for row in assets or ()}
+            included.update(
+                oid
+                for oid, obj in registry.objects.items()
+                if any(
+                    rep.selected and rep.role in {"image", "attachment_file"}
+                    for rep in obj.representations
+                )
+            )
+            assets = (
+                [row for row in registry.asset_rows() if row["object_id"] in included]
+                if included
+                else []
+            )
+        article_metadata.abstract = (
+            first_abstract_text(
+                abstract_text=article_metadata.abstract, sections=sections
+            )
+            or None
+        )
     normalized_assets = [
         _asset_from_entry(
             item,
@@ -500,104 +397,39 @@ def article_from_markdown(
         )
         for item in (assets or [])
     ]
+    normalized = markdown_text
     if is_pdf:
         # Converter output is opaque body text, including its own bibliography.
-        normalized = markdown_text
         sections = [Section(heading="", level=2, kind="body", text=normalized)]
         for asset in normalized_assets:
             asset.render_state = "inline"
     elif body_sections is not None:
-        sections = list(body_sections)
-        _insert_source_abstracts(sections, abstract_sections)
-        fields = iter(
-            rewrite_markdown_asset_blocks(
-                [
-                    field
-                    for section in sections
-                    for field in (section.heading, section.text)
-                ],
-                normalized_assets,
-                mark_inline=True,
-            )
-        )
-        sections = [
-            replace(section, heading=next(fields), text=next(fields))
-            for section in sections
-        ]
-        article_metadata.abstract = (
-            first_abstract_text(
-                abstract_text=article_metadata.abstract, sections=sections
-            )
-            or None
-        )
-        normalized = "\n\n".join(section.text for section in sections)
+        from ..redaction import redact_prose
+        from ..source_snapshot import public_data
+        from ..targeted_assets import URL_FIELDS
+
+        for asset in normalized_assets:
+            asset.recovery_attempts = public_data(asset.recovery_attempts)
+            for key in (*URL_FIELDS, "source_href", "caption", "title", "heading"):
+                if value := getattr(asset, key):
+                    setattr(asset, key, redact_prose(value))
     else:
         normalized = normalize_inline_citation_markdown(
             strip_leading_markdown_title_heading(
                 markdown_text, title=article_metadata.title
             )
         )
-        normalized = _apply_provider_render_policy(
-            normalized, normalized_assets, source=source, doi=doi
-        )
+        if normalized_assets and "![" in normalized:
+            normalized = rewrite_markdown_asset_links(normalized, normalized_assets)
         normalized = normalize_markdown_text(normalized)
-        parsed_sections = lines_to_sections(
-            normalized.splitlines(),
-            fallback_heading="",
-            preserve_images=True,
-            section_hints=section_hints,
-        )
-        parsed_sections = [
-            _normalize_inline_citations_in_section(section)
-            for section in parsed_sections
-        ]
-        normalize_methods_summary = _has_old_nature_methods_summary_structure(
-            parsed_sections, section_hints
-        )
-        explicit_abstract_sections = [
-            _normalize_inline_citations_in_section(section)
-            for section in _abstract_sections_from_blocks(abstract_sections)
-        ]
-        for section in explicit_abstract_sections:
-            if "![" in section.text:
-                section.text = rewrite_markdown_asset_links(
-                    section.text, normalized_assets
-                )
-        sections = list(explicit_abstract_sections)
-        extracted_abstract = first_abstract_text(
-            abstract_text=None, sections=explicit_abstract_sections
-        )
-        for section in parsed_sections:
-            if (
-                explicit_abstract_sections
-                and normalize_text(section.kind).lower() == "abstract"
-            ):
-                continue
-            if _section_matches_explicit_abstract(section, explicit_abstract_sections):
-                continue
-            original_section = section
-            stripped_section = _strip_leading_explicit_abstract_paragraphs(
-                section, explicit_abstract_sections
-            )
-            promoted_section = _promote_stripped_methods_summary_section(
-                original_section,
-                stripped_section,
-                normalize_methods_summary=normalize_methods_summary,
-            )
-            if promoted_section is None:
-                continue
-            section = promoted_section
-            if section.text != original_section.text:
-                section = _normalize_inline_citations_in_section(section)
-            if section.kind == "abstract" and not extracted_abstract:
-                extracted_abstract = strip_markdown_images(section.text)
-            sections.append(section)
+        sections = plain_text_sections(normalized)
         inline_abstract, sections = split_leading_inline_abstract(sections)
-        if inline_abstract:
-            extracted_abstract = normalize_inline_citation_markdown(inline_abstract)
         article_metadata.abstract = (
             normalize_inline_citation_markdown(
-                extracted_abstract or article_metadata.abstract or ""
+                inline_abstract
+                or first_abstract_text(
+                    abstract_text=article_metadata.abstract, sections=sections
+                )
             )
             or None
         )
@@ -609,9 +441,13 @@ def article_from_markdown(
         metadata=article_metadata,
         sections=sections,
         references=references,
+        object_registry=registry,
         assets=normalized_assets,
         trace=list(trace or []),
-        quality=Quality(warnings=list(warnings or [])),
+        quality=Quality(
+            warnings=list(warnings or []),
+            asset_failures=[dict(record) for record in asset_failures or ()],
+        ),
     )
     if is_pdf and not source.endswith("_pdf"):
         from ..provider_catalog import (
@@ -624,16 +460,23 @@ def article_from_markdown(
         )
     diagnostics_payload = availability_diagnostics
     has_provider_diagnostics = diagnostics_payload is not None
-    if diagnostics_payload is None:
+    if diagnostics_payload is None and body_sections is not None and not is_pdf:
+        from ..quality.html_availability import (
+            assess_structured_article_fulltext_availability,
+        )
+
+        diagnostics_payload = assess_structured_article_fulltext_availability(
+            article, title=article_metadata.title
+        ).to_dict()
+    elif diagnostics_payload is None:
         from ..quality.html_availability import assess_plain_text_fulltext_availability
 
         diagnostics_payload = assess_plain_text_fulltext_availability(
             normalized,
             article_metadata.__dict__,
             title=article_metadata.title,
-            section_hints=section_hints,
         ).to_dict()
-    return apply_quality_assessment(
+    apply_quality_assessment(
         article,
         availability_diagnostics=diagnostics_payload,
         semantic_losses=semantic_losses,
@@ -642,11 +485,15 @@ def article_from_markdown(
         allow_downgrade_from_diagnostics=allow_downgrade_from_diagnostics
         and has_provider_diagnostics,
     )
+    if registry is not None:
+        from ..quality.formulas import audit_formula_images
+
+        audit_formula_images(article)
+    return article
 
 
 __all__ = [
     "article_from_markdown",
-    "article_from_structure",
     "build_metadata",
     "build_references",
     "local_asset_link",

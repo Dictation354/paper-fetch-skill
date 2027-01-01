@@ -7,12 +7,6 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.models.builders import article_from_markdown
-from paper_fetch.models.schema import Section
-from paper_fetch.providers import (
-    _ams_assets,
-    _ams_markdown,
-)
 from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
@@ -56,7 +50,7 @@ def _fixture_html(doi: str) -> str:
 
 
 def _equation_labels(markdown: str) -> list[str]:
-    return re.findall(r"\*\*Equation ([0-9]+[A-Za-z]?)\.\*\*", markdown)
+    return re.findall(r"^\*\*\(([0-9]+[A-Za-z]?)\)\*\*$", markdown, re.MULTILINE)
 
 
 @cache
@@ -69,16 +63,36 @@ def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, object]]:
     )
 
 
+def _article(doi: str, assets=None):
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.runtime import RuntimeContext
+
+    source = _fixture_html(doi)
+    metadata = _fixture_metadata(doi)
+    raw = RawFulltextPayload(
+        "ams",
+        ProviderContent(
+            route_kind="html",
+            source_url=_fixture_source_url(doi),
+            content_type="text/html",
+            body=source.encode(),
+            merged_metadata=metadata,
+        ),
+    )
+    client = AmsClient(None, {})
+    with RuntimeContext(env={}, asset_profile="body") as context:
+        raw = client.ensure_html_markdown(raw, metadata, context=context)
+        return client.to_article_model(
+            metadata, raw, downloaded_assets=assets, context=context
+        )
+
+
 class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
     def test_ams_fixture_extracts_mixed_tiff_and_eps_download_figure_sources(
         self,
     ) -> None:
         doi = "10.1175/jamc-d-24-0048.1"
-        assets = _ams_assets.scoped_asset_extractor(
-            _fixture_html(doi),
-            _fixture_source_url(doi),
-            asset_profile="body",
-        )
+        assets = _extract_fixture_markdown(doi)[1]["extracted_assets"]
         figures = [asset for asset in assets if asset.get("kind") == "figure"]
 
         figure1 = next(
@@ -166,16 +180,15 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertNotIn("\n\nhttps://git-scm.com/docs.\n\n", markdown)
         self.assertNotIn("Fig .", markdown)
         self.assertNotIn("<sup><sup>", markdown)
-        self.assertNotIn("<sup>,</sup>", markdown)
-
-        article = article_from_markdown(
-            source="ams_html",
-            metadata=_fixture_metadata(doi),
-            doi=doi,
-            markdown_text=markdown,
-            body_sections=[Section(**s) for s in extraction["body_sections"]],
-            abstract_sections=extraction["abstract_sections"],
+        source = BeautifulSoup(_fixture_html(doi), "lxml")
+        self.assertEqual(
+            markdown.count("<sup>,</sup>"),
+            sum(
+                n.get_text(strip=True) == "," for n in source.select("#articleBody sup")
+            ),
         )
+
+        article = _article(doi)
         rendered = article.to_ai_markdown(max_tokens="full_text")
 
         self.assertIn("## Acknowledgments", rendered)
@@ -225,11 +238,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 )
                 full_size_url = urljoin(_fixture_source_url(doi), full_size_path)
                 markdown, _ = _extract_fixture_markdown(doi)
-                assets = _ams_assets.scoped_asset_extractor(
-                    _fixture_html(doi),
-                    _fixture_source_url(doi),
-                    asset_profile="body",
-                )
+                assets = _extract_fixture_markdown(doi)[1]["extracted_assets"]
                 table_assets = [
                     asset for asset in assets if asset.get("kind") == "table"
                 ]
@@ -275,7 +284,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertEqual(figure2_image_blocks, [figure2_image])
         self.assertLess(markdown.index("**Table 1.**"), markdown.index(table_image))
         self.assertLess(markdown.index(table_image), markdown.index(figure2_image))
-        self.assertLess(markdown.index(figure2_image), markdown.index("**Figure 2.**"))
+        self.assertLess(markdown.index(figure2_image), markdown.index("\nFig. 2.\n"))
 
     def test_ams_figures_are_inline_with_complete_caption_without_chrome(self) -> None:
         markdown, _ = _extract_fixture_markdown("10.1175/jamc-d-24-0048.1")
@@ -283,13 +292,13 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             "![Figure 2](https://journals.ametsoc.org/view/journals/apme/63/12/"
             "full-JAMC-D-24-0048.1-f2.jpg)"
         )
-        caption = "**Figure 2.** U-Net model architecture is shown here."
+        caption = "Fig. 2.\n\nU-Net model architecture is shown here."
 
         self.assertIn(image, markdown)
         self.assertIn(caption, markdown)
         self.assertLess(markdown.index(image), markdown.index(caption))
         self.assertEqual(markdown.count(image), 1)
-        self.assertEqual(markdown.count("**Figure 2.**"), 1)
+        self.assertEqual(markdown.count("\nFig. 2.\n"), 1)
         for noise in ("Fig .", "Download Figure", "View Full Size", "PowerPoint"):
             self.assertNotIn(noise, markdown)
         self.assertNotIn("\n## Figures\n", markdown)
@@ -300,7 +309,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
         self.assertIn("\\text{YJ}", markdown)
         self.assertIn("\\text{BLPW}", jamc_markdown)
-        self.assertNotIn("**Equation 1.**\n\nwhere", jamc_markdown)
+        self.assertNotIn("**(1)**\n\nwhere", jamc_markdown)
         for noise in (
             "YJ(x;λ)=",
             "ifλ",
@@ -360,9 +369,9 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 self.assertEqual(len(labels), len(set(labels)))
 
         jpo_markdown, _ = _extract_fixture_markdown("10.1175/jpo-d-23-0234.1")
-        self.assertEqual(jpo_markdown.count("**Equation 1.**"), 1)
-        self.assertEqual(jpo_markdown.count("**Equation 14.**"), 1)
-        self.assertEqual(jpo_markdown.count("**Equation 15.**"), 1)
+        self.assertEqual(jpo_markdown.count("**(1)**"), 1)
+        self.assertEqual(jpo_markdown.count("**(14)**"), 1)
+        self.assertEqual(jpo_markdown.count("**(15)**"), 1)
 
     def test_ams_aies_fixture_preserves_inline_mathml_formulas(self) -> None:
         markdown, _ = _extract_fixture_markdown("10.1175/aies-d-23-0093.1")
@@ -395,7 +404,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         )
         self.assertIn("(*μ<sub>n</sub>*, $\\sigma_{n}^{2}$)", markdown)
         self.assertIn("climatology: $\\text{BSS}", markdown)
-        self.assertIn("*ν<sub>n</sub>* &gt; 0", markdown)
+        self.assertIn("*ν<sub>n</sub>* > 0", markdown)
         self.assertIn("*α<sub>n</sub>*<sub>,1</sub>", markdown)
 
     def test_ams_caption_inline_markup_is_preserved(self) -> None:
@@ -473,12 +482,8 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
     def test_ams_inline_spacing_repairs_prose_parentheses_conservatively(self) -> None:
         """ """
-        jpo_markdown, jpo_extraction = _extract_fixture_markdown(
-            "10.1175/jpo-d-23-0234.1"
-        )
-        mwr_markdown, mwr_extraction = _extract_fixture_markdown(
-            "10.1175/mwr-d-24-0060.1"
-        )
+        jpo_markdown, _ = _extract_fixture_markdown("10.1175/jpo-d-23-0234.1")
+        mwr_markdown, _ = _extract_fixture_markdown("10.1175/mwr-d-24-0060.1")
 
         for forbidden in (
             "</sub>(i.e.",
@@ -516,29 +521,21 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             visible_markdown("*K*<sub>DP</sub>"), visible_markdown(mwr_markdown)
         )
 
-        normalized = _ams_markdown._normalize_ams_markdown_text(
-            "*Z*<sub>H</sub>(Montazeri et al. 2025) and *f*<sub>n</sub>(x)."
+        from paper_fetch.extraction.rich_text import read_blocks, source_ref
+        from paper_fetch.models.segments import segment_text
+
+        source = BeautifulSoup(
+            "<p><i>Z</i><sub>H</sub> (Montazeri et al. 2025) and <i>f</i><sub>n</sub>(x).</p>",
+            "lxml",
         )
-        self.assertIn(
-            visible_markdown("*Z*<sub>H</sub> (Montazeri et al. 2025)"),
-            visible_markdown(normalized),
-        )
-        self.assertIn(
-            visible_markdown("*f*<sub>n</sub>(x)"), visible_markdown(normalized)
+        [block] = read_blocks(source.p, source_ref(source.p, "paragraph"))
+        self.assertEqual(
+            segment_text(block),
+            "*Z*<sub>H</sub> (Montazeri et al. 2025) and *f*<sub>n</sub>(x).",
         )
 
-        for doi, markdown, extraction in (
-            ("10.1175/jpo-d-23-0234.1", jpo_markdown, jpo_extraction),
-            ("10.1175/mwr-d-24-0060.1", mwr_markdown, mwr_extraction),
-        ):
-            article = article_from_markdown(
-                source="ams_html",
-                metadata=_fixture_metadata(doi),
-                doi=doi,
-                markdown_text=markdown,
-                body_sections=[Section(**s) for s in extraction["body_sections"]],
-                abstract_sections=extraction["abstract_sections"],
-            )
+        for doi in ("10.1175/jpo-d-23-0234.1", "10.1175/mwr-d-24-0060.1"):
+            article = _article(doi)
             rendered = article.to_ai_markdown(max_tokens="full_text")
             for forbidden in (
                 "</sub>(i.e.",
@@ -562,14 +559,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                     markdown.index("## Data availability statement"),
                     markdown.index("## APPENDIX"),
                 )
-                article = article_from_markdown(
-                    source="ams_html",
-                    metadata=_fixture_metadata(doi),
-                    doi=doi,
-                    markdown_text=markdown,
-                    body_sections=[Section(**s) for s in extraction["body_sections"]],
-                    abstract_sections=extraction["abstract_sections"],
-                )
+                article = _article(doi)
                 rendered = article.to_ai_markdown(max_tokens="full_text")
                 self.assertLess(
                     rendered.index("## Acknowledgments"),
@@ -585,11 +575,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
     ) -> None:
         doi = "10.1175/jamc-d-24-0048.1"
         markdown, extraction = _extract_fixture_markdown(doi)
-        assets = _ams_assets.scoped_asset_extractor(
-            _fixture_html(doi),
-            _fixture_source_url(doi),
-            asset_profile="body",
-        )
+        assets = _extract_fixture_markdown(doi)[1]["extracted_assets"]
         selected = [
             asset
             for asset in assets
@@ -605,20 +591,11 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         tmpdir = self.enterContext(tempfile.TemporaryDirectory())
         downloaded_assets = download_captured_images(doi, selected, Path(tmpdir))
 
-        article = article_from_markdown(
-            source="ams_html",
-            metadata=_fixture_metadata(doi),
-            doi=doi,
-            markdown_text=markdown,
-            body_sections=[Section(**s) for s in extraction["body_sections"]],
-            abstract_sections=extraction["abstract_sections"],
-            assets=downloaded_assets,
-        )
+        article = _article(doi, downloaded_assets)
         rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 
-        for asset, label in zip(
-            downloaded_assets, ("Figure 2", "Table 1"), strict=True
-        ):
+        for asset in downloaded_assets:
+            label = "Figure 2" if asset["url"].endswith("-f2.jpg") else "Table 1"
             self.assertIn(f"![{label}]({asset['path']})", rendered)
             self.assertEqual(rendered.count(f"]({asset['path']})"), 1)
         self.assertNotIn("\n## Figures\n", rendered)
@@ -626,12 +603,9 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
 
 def test_ams_inline_supplements_are_scoped_to_parent_and_deduplicated() -> None:
-    body, supplements = AmsClient.extract_asset_html_scopes(
-        _fixture_html(AMS_DOI), AMS_LANDING_URL
-    )
-    assets = _ams_assets.scoped_asset_extractor(
-        body, AMS_LANDING_URL, asset_profile="all", supplementary_html_text=supplements
-    )
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+
+    assets = _extract_fixture_markdown(AMS_DOI)[1]["extracted_assets"]
     found = [a for a in assets if a["kind"] == "supplementary"]
     assert len(found) == 1
     assert found[0]["url"].endswith("10.1175_JCLI-D-23-0738.s1.pdf")
@@ -642,15 +616,11 @@ def test_ams_inline_supplements_are_scoped_to_parent_and_deduplicated() -> None:
         AMS_PDF_URL,
         "javascript:;",
     ]
-    assert (
-        _ams_assets._extract_ams_supplementary_assets(
-            "".join(
-                f'<a href="{href}">Supplementary material</a>' for href in rejected
-            ),
-            AMS_LANDING_URL,
-        )
-        == []
+    inputs = _material_inputs(
+        "".join(f'<a href="{href}">Supplementary material</a>' for href in rejected),
+        AMS_LANDING_URL,
     )
+    assert _html_assets(inputs, "ams") == ([], [])
 
 
 def test_numbered_research_steps_keep_labels_and_stay_in_body(tmp_path):
@@ -729,7 +699,10 @@ def test_author_affiliations_keep_popup_owner_and_exclude_search_controls():
         raw = field.get_text("", strip=False).split("Search for other papers by", 1)[0]
         address = " ".join(raw.split())
         [note] = [s for s in article.sections if s.source_selector == "#" + card["id"]]
-        assert (note.kind, note.text) == ("front_matter", f"**{name}** {address}")
+        assert note.kind == "front_matter"
+        assert note.text.split("\n\n")[0] == f"**{name}**"
+        actual = " ".join(note.text.split("\n\n")[1].replace("<br>", " ").split())
+        assert actual == address
         assert output.count(note.text) == 1
         previous = output.index(note.text, previous) + len(note.text)
     assert previous < output.index("## Abstract")
@@ -780,12 +753,10 @@ def test_ams_full_size_popovers_keep_object_notes_and_links(tmp_path):
     variant = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
     model = article_from_payload(build_article_from_fixture(variant).to_dict())
     markdown = model.to_ai_markdown(max_tokens="full_text", asset_profile="body")
-    assets = _ams_assets.scoped_asset_extractor(
-        str(source), fixture.source_url, asset_profile="body"
-    )
-    [extra] = [a for a in assets if a["url"] == extra_image]
+    assets = model.object_registry.asset_rows()
+    [extra] = [a for a in assets if a.get("url") == extra_image]
     assert "download_url" not in extra
-    [primary] = [a for a in assets if a["url"] == cases[0][0]]
+    [primary] = [a for a in assets if a.get("url") == cases[0][0]]
     assert primary["download_url"].endswith("-f1.tif")
     assert (
         sum(image.url == extra_image for image in iter_markdown_images(markdown)) == 1
@@ -836,3 +807,254 @@ def test_keyword_panel_retains_linked_research_note(tmp_path):
     text = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
     assert text.count(f"[{note.string}]({target})") == 1
     assert text.index(target) < text.index("## 1. Introduction")
+
+
+def test_correspondence_keeps_both_addresses_without_guessing_from_a_shorter_name():
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture = golden_corpus_fixture_for_doi("10.1175/jhm-d-23-0228.1")
+    page = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    original = page.select_one(".container-fulltext-display contributor-notes corresp")
+    first, other = original.select('a[href^="mailto:"]')
+    labels = [str(a.previous_sibling).strip(" :;,") for a in (first, other)]
+    cards = page.select(
+        "#mainContent .type-index-card:has(h1) .contributor-details-pop-up-name"
+    )
+    assert cards[0].get_text(" ", strip=True) == labels[0]
+    assert labels[1] not in [card.get_text(" ", strip=True) for card in cards]
+
+    content, raw = replay_with_content(fixture)
+    article = article_from_payload(model_to_payload(raw))
+    author, second = article.metadata.author_records[:2]
+    (note,) = article.metadata.author_notes
+    assert note.links == [first["href"], other["href"]]
+    assert note.source_text == original.get_text(" ", strip=True)
+    assert page.select_one(note.source_selector) is original
+    assert note.author_ids == [author.author_id]
+    assert author.corresponding and author.note_ids == [note.record_id]
+    assert second.corresponding is None and second.note_ids == []
+    assert not audit_source(content, article)["checks"]["issues"]
+
+    note.author_ids.append(second.author_id)
+    second.note_ids.append(note.record_id)
+    second.corresponding = True
+    assert {
+        issue["code"] for issue in audit_source(content, article)["checks"]["issues"]
+    } == {"attribution_mismatch"}
+
+
+def test_ams_corrigendum_keeps_unheaded_prose_without_a_license_figure(tmp_path):
+    import json
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import ListBlock, ObjectEmbed, Paragraph
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_coverage import source_elements
+
+    fixture = golden_corpus_fixture_for_doi("10.1175/jcli-d-25-0547.1", historical=True)
+    root = BeautifulSoup(fixture.raw_path.read_bytes().decode(), "lxml")
+    paths = {id(node): path for path, node in source_elements(root)}
+    tab = root.select_one(".container-fulltext-display")
+    notice = tab.select_one("contributor-notes #n102 > p")
+    assert notice.img["src"].endswith("/full-creativecommons.gif") and not notice.a
+    body = tab.select_one("#articleBody")
+    prose = [
+        p for p in body.select(":scope > p, :scope > ol") if p.get_text(strip=True)
+    ]
+    listing = body.select_one(":scope > ol")
+    items = listing.find_all("li", recursive=False)
+    assert len(prose) == 6 and prose[4] is listing and len(items) == 2
+    figure = body.select_one("#fig8 > figure")
+    content, original = replay_with_content(fixture, asset_profile="none")
+    assert content.source_inputs.primary == fixture.raw_path.read_bytes()
+    article = article_from_payload(json.loads(original.to_json()))
+    (section,) = [s for s in article.sections if s.kind == "body"]
+    assert not section.heading
+    assert [
+        p.source.node_path
+        for p in section.segments
+        if isinstance(p, (Paragraph, ListBlock))
+    ] == [paths[id(p)] for p in prose]
+    ordered = section.segments[4]
+    assert ordered.ordered and len(ordered.items) == 2
+    (obj,) = article.object_registry.objects.values()
+    assert obj.kind == "figure" and obj.origins[0].source.node_path == paths[id(figure)]
+    assert all(
+        isinstance(seg, ObjectEmbed) and seg.object_id == obj.object_id
+        for seg in section.segments[6:]
+    )
+    assert (
+        len(article.references) == len(body.select(".reference > p.citationText")) == 5
+    )
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues and not checks.publication.issues
+    (index,) = [
+        s
+        for s in json.loads(files["sections.json"])["sections"]
+        if s["section_id"] == section.section_id
+    ]
+    data = files["body.md"]
+    region = data[index["start_byte"] : index["end_byte"]].decode()
+    assert b"full-creativecommons.gif" not in data
+    assert data.decode().count(notice.get_text(strip=False).strip()) == 1
+    for n, item in enumerate(items, 1):
+        link = urljoin(fixture.source_url, item.a["href"])
+        marker = f"{n}. In [{item.a.get_text()}]({link})"
+        assert region.count(marker) == 1
+    (record,) = json.loads(files["objects.json"])["objects"]
+    (image,) = [o for o in record["occurrences"] if o["role"] == "inline_media"]
+    assert image["section_id"] == section.section_id
+    assert data[image["start_byte"] : image["end_byte"]].startswith(b"![Figure 8](")
+
+
+def _ams_math_replay(doi, tmp_path):
+    import json
+    import os
+    import xml.etree.ElementTree as ET
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import MathInline, walk_content
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from paper_fetch.xml_security import parse_mathml_fragment
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+    from tests.support.verification.source_coverage import source_elements
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    root = BeautifulSoup(fixture.raw_path.read_bytes().decode(), "lxml")
+    paths = {id(node): path for path, node in source_elements(root)}
+    content, original = replay_with_content(fixture, asset_profile="none")
+    assert content.source_inputs.primary == fixture.raw_path.read_bytes()
+    snapshot = SourceSnapshotBundle.capture("ams", doi, {"doi": doi}, content)
+    assert snapshot.primary and b'type="math/mml"' not in snapshot.primary
+    fields = json.loads(snapshot.resources["article-math.json"])
+    assert fields["doi"] == doi
+    scripts = root.select('.container-fulltext-display script[type="math/mml"]')
+    assert list(fields["math"]) == [paths[id(s.parent)] for s in scripts]
+    for script in scripts:
+        owner = script.parent
+        frame = owner.find(id=script["id"] + "-Frame")
+        path = paths[id(owner)]
+        owner_id, frame_id, xml = fields["math"][path]
+        assert (owner_id, frame_id) == (owner["id"], frame["id"])
+        expression = parse_mathml_fragment(script.string.strip().replace("&nbsp;", " "))
+        assert frame.select_one(".mjx-math")["id"] == expression.attrib["id"]
+        assert ET.tostring(expression) == ET.tostring(parse_mathml_fragment(xml))
+
+    tools = ("PAPER_FETCH_FORMULA_TOOLS_DIR", "MATHML_TO_LATEX_NODE_BIN")
+    env = {key: os.environ[key] for key in tools if key in os.environ}
+    with RuntimeContext(env=env, asset_profile="none") as context:
+        client = AmsClient(None, env)
+        payload = extract_source_payload(client, snapshot, context)
+        rebuilt = client.to_article_model(snapshot.metadata, payload, context=context)
+    restored = article_from_payload(json.loads(rebuilt.to_json()))
+    assert restored.sections == original.sections
+    assert restored.references == original.references
+    assert restored.object_registry == original.object_registry
+    # The independently read raw DOM still contains the original expressions.
+    assert not audit_source(content, restored)["checks"]["issues"]
+    assert not audit_source(payload.content, restored)["checks"]["issues"]
+    expressions = [
+        v
+        for s in restored.sections
+        for v in walk_content(s.segments)
+        if isinstance(v, MathInline)
+    ]
+    captions = [
+        v
+        for o in restored.object_registry.objects.values()
+        for v in walk_content(o.rich_caption)
+        if isinstance(v, MathInline)
+    ]
+    for actual, caption in ((expressions, False), (captions, True)):
+        expected = [
+            s.parent for s in scripts if bool(s.find_parent("figure")) == caption
+        ]
+        assert [(v.source.node_path, v.display) for v in actual] == [
+            (paths[id(p)], p.name == "div") for p in expected
+        ]
+    files, checks = freeze_reading_artifacts(
+        restored, tmp_path / "offline", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues and not checks.publication.issues
+    assert all(x.latex.encode() in files["body.md"] for x in expressions + captions)
+    return root, paths, restored, files, snapshot
+
+
+def test_ams_math_and_supplement_controls_survive_sanitization(tmp_path):
+    import json
+
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+
+    root, paths, article, files, snapshot = _ams_math_replay(
+        "10.1175/aies-d-23-0093.1", tmp_path
+    )
+    (control,) = root.select("ul.List > li.ListItem > a.counterFiveOther")
+    inline = root.select("#articleBody a.inline-supplement")
+    assert len(inline) == 11 and "?" in control["href"]
+    page = snapshot.info["source_url"]
+    (stable,) = {urljoin(page, a["href"]) for a in inline}
+    assert "?" not in stable and "/supplemental//" in stable
+    (attachment,) = [
+        o for o in article.object_registry.objects.values() if o.kind == "attachment"
+    ]
+    assert [(x.role, x.source.node_path) for x in attachment.origins] == [
+        ("definition", paths[id(control)]),
+        *(("reference", paths[id(n)]) for n in inline),
+    ]
+    (rep,) = attachment.representations
+    assert rep.source_locator["url"] == stable
+    (asset,), rejected = _html_assets(
+        _material_inputs(snapshot.primary.decode(), page), "ams"
+    )
+    assert not rejected and asset["url"] == stable
+    (record,) = [
+        o
+        for o in json.loads(files["objects.json"])["objects"]
+        if o["object_id"] == attachment.object_id
+    ]
+    assert [x["role"] for x in record["occurrences"]] == [
+        *("cross_reference" for _ in inline),
+        "attachment",
+    ]
+    for event, source in zip(record["occurrences"], [*inline, control], strict=True):
+        target = files["body.md"][event["start_byte"] : event["end_byte"]]
+        label = " ".join(source.get_text().split())
+        assert target == f"[{label}]({stable})".encode()
+
+
+def test_ams_appendix_algorithm_keeps_source_indent_and_caption_math(tmp_path):
+    import json
+
+    root, paths, article, files, _ = _ams_math_replay(
+        "10.1175/jpo-d-23-0234.1", tmp_path
+    )
+    indented = [
+        p
+        for p in root.select("#articleBody app p")
+        if p.contents and str(p.contents[0]).startswith("\u2003")
+    ]
+    assert len(indented) == 12
+    (section,) = [
+        s
+        for s in article.sections
+        if any(v.source.node_path == paths[id(indented[0])] for v in s.segments)
+    ]
+    (record,) = [
+        r
+        for r in json.loads(files["sections.json"])["sections"]
+        if r["section_id"] == section.section_id
+    ]
+    data = files["body.md"][record["start_byte"] : record["end_byte"]].decode()
+    assert re.findall(r"^\u2003+", data, re.M) == [
+        re.match(r"\u2003+", p.contents[0]).group() for p in indented
+    ]

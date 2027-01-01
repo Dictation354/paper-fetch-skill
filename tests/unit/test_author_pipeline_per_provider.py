@@ -4,11 +4,11 @@ import json
 from collections.abc import Callable
 
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.providers import (
     _ams_authors,
     _arxiv_authors,
-    _arxiv_html,
     _ieee_metadata,
     _pnas_html,
     _science_html,
@@ -191,7 +191,7 @@ def test_provider_author_pipelines_fall_back_by_step(
 
 
 def test_arxiv_author_pipeline_prefers_multiple_creator_nodes() -> None:
-    soup = _arxiv_html.BeautifulSoup(
+    soup = BeautifulSoup(
         """
         <article>
           <div class="ltx_creator ltx_role_author">
@@ -206,14 +206,14 @@ def test_arxiv_author_pipeline_prefers_multiple_creator_nodes() -> None:
         "html.parser",
     )
 
-    assert _arxiv_authors.extract_arxiv_authors(soup.article) == [
+    assert _arxiv_authors.arxiv_byline(soup.article, "")["authors"] == [
         "Ada Lovelace",
         "Grace Hopper",
     ]
 
 
 def test_arxiv_author_pipeline_falls_back_to_person_boundary_split() -> None:
-    soup = _arxiv_html.BeautifulSoup(
+    soup = BeautifulSoup(
         """
         <article>
           <span class="ltx_personname">
@@ -226,7 +226,7 @@ def test_arxiv_author_pipeline_falls_back_to_person_boundary_split() -> None:
         "html.parser",
     )
 
-    assert _arxiv_authors.extract_arxiv_authors(soup.article) == [
+    assert _arxiv_authors.arxiv_byline(soup.article, "")["authors"] == [
         "Katherine Johnson",
         "Alan Turing",
         "Alonzo Church",
@@ -244,7 +244,9 @@ def test_ieee_author_pipeline_handles_metadata_author_shapes() -> None:
         ]
     }
 
-    assert _ieee_metadata._extract_ieee_authors(metadata) == [
+    assert _ieee_metadata._merge_ieee_metadata(
+        {}, metadata, "https://ieeexplore.ieee.org/document/123"
+    )["authors"] == [
         "Ada Preferred",
         "Grace Hopper",
         "Alan Turing",
@@ -258,7 +260,9 @@ def test_ieee_author_pipeline_uses_authors_before_authors_list() -> None:
         "authorsList": [{"name": "Fallback Author"}],
     }
 
-    assert _ieee_metadata._extract_ieee_authors(metadata) == ["Primary Author"]
+    assert _ieee_metadata._merge_ieee_metadata(
+        {}, metadata, "https://ieeexplore.ieee.org/document/123"
+    )["authors"] == ["Primary Author"]
 
 
 def test_ieee_author_pipeline_falls_back_to_authors_list_container() -> None:
@@ -271,7 +275,9 @@ def test_ieee_author_pipeline_falls_back_to_authors_list_container() -> None:
         }
     }
 
-    assert _ieee_metadata._extract_ieee_authors(metadata) == [
+    assert _ieee_metadata._merge_ieee_metadata(
+        {}, metadata, "https://ieeexplore.ieee.org/document/123"
+    )["authors"] == [
         "List Author",
         "Second Author",
     ]

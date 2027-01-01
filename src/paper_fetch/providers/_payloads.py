@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from ..http import PDF_MIME_TYPE
@@ -194,10 +194,9 @@ def article_from_provider_payload(
     empty_warning: str,
     downloaded_assets: list[Mapping[str, Any]] | None,
     asset_failures: list[Mapping[str, Any]] | None,
-    prepare_sections: Callable[..., list[Section] | None] | None = None,
+    asset_profile: str | None = None,
 ):
     """Assemble XML sections or PDF Markdown with the retained provider evidence."""
-    from ..extraction.html.assets import merge_extracted_and_downloaded_assets
     from ..models.builders import article_from_markdown, metadata_only_article
 
     content = raw_payload.content
@@ -233,20 +232,20 @@ def article_from_provider_payload(
         ]
     abstract_sections = diagnostics.get("abstract_sections")
     semantic_losses = diagnostics.get("semantic_losses")
-    assets = merge_extracted_and_downloaded_assets(
-        list(content.extracted_assets),
-        list(downloaded_assets or []),
-    )
+    assets = [*content.extracted_assets, *(downloaded_assets or ())]
     sections = content.body_sections
-    if prepare_sections:
-        sections = prepare_sections(content, assets, doi)
     availability = content.diagnostics.get("availability_diagnostics")
-    article = article_from_markdown(
+    return article_from_markdown(
         source=source,
         metadata=article_metadata,
         doi=doi or None,
         markdown_text=markdown_text,
         body_sections=sections,
+        asset_profile=asset_profile,
+        registry=content.source_inputs.sources.registry
+        if content.source_inputs
+        else None,
+        asset_failures=asset_failures,
         availability_diagnostics=availability
         if isinstance(availability, Mapping)
         else None,
@@ -262,9 +261,6 @@ def article_from_provider_payload(
         if isinstance(semantic_losses, Mapping)
         else None,
     )
-    if asset_failures:
-        article.quality.asset_failures = [dict(item) for item in asset_failures]
-    return article
 
 
 __all__ = [

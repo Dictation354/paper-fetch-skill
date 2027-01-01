@@ -10,6 +10,7 @@ from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._atypon_browser_workflow_provider_support import png_header
 from tests.support.springer_table_pages import TablePageTransport
+from tests.support.wiley_page_assets import png_bytes
 
 SPRINGER_NATURE_DOI = "10.1038/s43247-024-01295-w"
 SPRINGER_NATURE_TITLE = "Hydrological drought forecasts using precipitation data depend on catchment properties and human activities"
@@ -56,23 +57,13 @@ class SpringerHtmlTableTests(unittest.TestCase):
                 route_kind="html",
                 source_url=SPRINGER_NATURE_LANDING_URL,
                 content_type="text/html",
-                body=b"<html></html>",
-                markdown_text=(
-                    f"# {SPRINGER_NATURE_TITLE}\n\n"
-                    "## Results\n\n"
-                    "Figure 1 summarizes the basin response.\n\n"
-                    f"![Figure 1]({figure_url})\n\n"
-                    "**Figure 1.** Basin response."
-                ),
-                extracted_assets=[
-                    {
-                        "kind": "figure",
-                        "heading": "Figure 1",
-                        "caption": "Basin response.",
-                        "url": figure_url,
-                        "section": "body",
-                    }
-                ],
+                body=(
+                    f"<html><body><article><h1>{SPRINGER_NATURE_TITLE}</h1>"
+                    "<h2>Results</h2><p>Figure 1 summarizes the basin response.</p>"
+                    f'<figure id="Fig1"><img src="{figure_url}" alt="Figure 1">'
+                    "<figcaption><b>Figure 1.</b> Basin response.</figcaption></figure>"
+                    "</article></body></html>"
+                ).encode(),
             ),
         )
 
@@ -103,7 +94,19 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertEqual(result["assets"][0]["downloaded_bytes"], len(image_body))
         self.assertEqual(saved_bytes, image_body)
         self.assertTrue(saved_exists)
-        self.assertIn(f"![Figure 1]({saved_path})", rendered)
+        (figure_id,) = article.object_registry.objects
+        self.assertEqual(
+            raw_payload.content.extracted_assets[0]["object_id"], figure_id
+        )
+        self.assertEqual(result["assets"][0]["asset_id"], figure_id)
+        self.assertEqual(article.assets[0].object_id, figure_id)
+        self.assertEqual(rendered.count(f"![Figure 1]({saved_path})"), 1)
+        self.assertLess(
+            rendered.index("summarizes the basin"), rendered.index(str(saved_path))
+        )
+        self.assertLess(
+            rendered.index(str(saved_path)), rendered.index("Basin response.")
+        )
         self.assertNotIn(figure_url, rendered)
 
     def test_supplementary_section_titles_derive_only_asset_scopes_from_back_matter(
@@ -205,7 +208,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
             },
             GENERIC_EXTENDED_TABLE_URL: {
                 "headers": {"content-type": "image/png"},
-                "body": b"\x89PNG\r\n\x1a\ntable-image",
+                "body": png_bytes(640, 480),
                 "url": table_image_url,
                 "status_code": 200,
             },
@@ -217,7 +220,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
             f"![Extended Data Table 1]({table_image_url})", attempt.markdown_text
         )
         self.assertIn(
-            "**Extended Data Table 1.** Observed water yield at long-term lysimeter stations",
+            "**Extended Data Table 1** Observed water yield at long-term lysimeter stations",
             attempt.markdown_text,
         )
         self.assertEqual(len(attempt.inline_table_assets), 1)
@@ -226,6 +229,49 @@ class SpringerHtmlTableTests(unittest.TestCase):
             attempt.inline_table_assets[0].get("heading"), "Extended Data Table 1"
         )
         self.assertEqual(attempt.inline_table_assets[0].get("url"), table_image_url)
+
+        from paper_fetch.providers._springer_attempt import (
+            _springer_html_payload_from_attempt,
+        )
+        from paper_fetch.providers._springer_html import replay_springer_html
+        from paper_fetch.source_snapshot import SourceSnapshotBundle
+        from paper_fetch.workflow.acceptance.source_coverage import audit_snapshot
+        from tests.support.verification.source_audit import audit_source
+
+        raw = _springer_html_payload_from_attempt(
+            attempt, trace_events=[], reason="test"
+        )
+        snapshot = SourceSnapshotBundle.capture(
+            "springer", GENERIC_EXTENDED_TABLE_DOI, attempt.merged_metadata, raw.content
+        )
+        client = springer_provider.SpringerClient(TablePageTransport({}), {})
+        with RuntimeContext(env={}, asset_profile="all") as context:
+            replay = replay_springer_html(client, snapshot, context)
+            article = client.to_article_model(
+                attempt.merged_metadata, replay, context=context
+            )
+        key = "subresources/table-001.image"
+        original = responses[GENERIC_EXTENDED_TABLE_URL]["body"]
+        child = replay.content.source_inputs.sources.resources[key]
+        self.assertEqual(child.body, original)
+        self.assertEqual(child.parent.role, "table_page")
+        self.assertEqual(child.request_url, GENERIC_EXTENDED_TABLE_URL)
+        [table] = [
+            o for o in article.object_registry.objects.values() if o.kind == "table"
+        ]
+        self.assertEqual(
+            table.representation("image").source_locator["source"]["resource_id"], key
+        )
+        report = audit_source(replay.content, article)
+        self.assertFalse(
+            [i for i in report["checks"]["issues"] if i["gate"] in {"G1", "G3"}]
+        )
+        self.assertFalse(audit_snapshot(raw.content, snapshot).issues)
+        snapshot.resources["table-001.image"] = png_bytes(1, 1)
+        self.assertIn(
+            "snapshot_redaction_mismatch",
+            audit_snapshot(raw.content, snapshot).codes("projection"),
+        )
 
     def test_generic_extended_data_table_rejects_social_image_alone(
         self,
@@ -352,8 +398,12 @@ class SpringerHtmlTableTests(unittest.TestCase):
         attempt = self._prepare_generic_extended_table_attempt(responses)
 
         self.assertIn(
-            f"**Extended Data Table 1.** Observed water yield at long-term lysimeter stations [Full table]({GENERIC_EXTENDED_TABLE_URL}) [Table body unavailable:",
+            "**Extended Data Table 1** Observed water yield at long-term lysimeter stations",
             attempt.markdown_text,
+        )
+        self.assertIn("Table body unavailable.", attempt.markdown_text)
+        self.assertIn(
+            f"[View source table]({GENERIC_EXTENDED_TABLE_URL})", attempt.markdown_text
         )
         self.assertNotIn(
             "header-86f1267ea01eccd46b530284be10585e.svg",
@@ -389,11 +439,20 @@ class SpringerHtmlTableTests(unittest.TestCase):
         attempt = self._prepare_generic_extended_table_attempt(responses)
 
         self.assertIn(
-            f"**Table 1.** Observed water yield at long-term lysimeter stations [Full table]({GENERIC_EXTENDED_TABLE_URL}) [Table body unavailable:",
+            "**Table 1** Observed water yield at long-term lysimeter stations",
             attempt.markdown_text,
         )
+        self.assertIn("Table body unavailable.", attempt.markdown_text)
+        self.assertIn(
+            f"[View source table]({GENERIC_EXTENDED_TABLE_URL})", attempt.markdown_text
+        )
         self.assertNotIn(f"![Table 1]({table_image_url})", attempt.markdown_text)
-        self.assertEqual(attempt.inline_table_assets, [])
+        [table] = attempt.inline_table_assets
+        self.assertEqual(table["kind"], "table")
+        self.assertEqual(table["section"], "body")
+        self.assertEqual(table["viewer_status"], "failed")
+        self.assertEqual(table["table_body_status"], "missing")
+        self.assertFalse(table.get("url"))
 
 
 class SpringerOriginalFirstTests(unittest.TestCase):
@@ -519,15 +578,13 @@ NATURE13006_TABLE_HTML = f"""
 
 
 def test_nature_legacy_table_image_requires_matching_page_and_article():
-    from paper_fetch.providers._springer_assets import extract_springer_table_image_url
+    from paper_fetch.providers._springer_assets import extract_springer_table_image
 
     url = NATURE13006_URL + "/tables/2"
-    assert (
-        extract_springer_table_image_url(
-            NATURE13006_TABLE_HTML, url, label="Extended Data Table 1", table_url=url
-        )
-        == NATURE13006_TABLE_IMAGE
+    image_url, image = extract_springer_table_image(
+        NATURE13006_TABLE_HTML, url, label="Extended Data Table 1", table_url=url
     )
+    assert image_url == image["src"] == NATURE13006_TABLE_IMAGE
     for html, final_url in [
         (
             NATURE13006_TABLE_HTML.replace(
@@ -565,7 +622,7 @@ def test_nature_legacy_table_image_requires_matching_page_and_article():
         (NATURE13006_TABLE_HTML, url.replace("nature13006", "nature13376")),
     ]:
         assert (
-            extract_springer_table_image_url(
+            extract_springer_table_image(
                 html, final_url, label="Extended Data Table 1", table_url=url
             )
             is None
@@ -574,7 +631,7 @@ def test_nature_legacy_table_image_requires_matching_page_and_article():
 
 def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
     from paper_fetch.models.schema import FetchEnvelope
-    from paper_fetch.providers import _springer_assets
+    from paper_fetch.providers import _springer_downloads
     from paper_fetch.quality.assets import build_asset_quality_summary
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 
@@ -695,6 +752,11 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
                     result["asset_failures"][0]["source_url"]
                     == NATURE13006_URL + "/tables/2"
                 )
+                table = next(a for a in assets if a["kind"] == "table")
+                assert (
+                    result["asset_failures"][0]["source_anchor"]
+                    == table["source_anchor"]
+                )
             article = client.to_article_model(
                 metadata,
                 payload,
@@ -736,8 +798,8 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
                 assert table_asset["path"] in rendered
             assert all(
                 "Extended Data" not in asset.get("heading", "")
-                for asset in _springer_assets.extract_html_assets(
-                    article_html, NATURE13006_URL, asset_profile="body"
+                for asset in _springer_downloads._filter_springer_assets_for_profile(
+                    assets, asset_profile="body"
                 )
             )
 
@@ -762,14 +824,22 @@ def test_article_fallback_replaces_only_inline_table_title():
     )
     client = springer_provider.SpringerClient(transport, {})
     with RuntimeContext(env={}, transport=client.transport) as context:
-        prepared, _, tables = client._prepare_html_with_inline_tables(
-            html, url, context=context
-        )
+        from paper_fetch.extraction.source_ledger import Resource
+        from paper_fetch.source_snapshot import SourceInputs
+
+        inputs = SourceInputs(primary=html.encode())
+        inputs.sources.add(Resource("primary", "html", inputs.primary, url))
+        with inputs.sources.extract("springer", url, "direct_html"):
+            prepared, _, tables = client._prepare_html_with_inline_tables(
+                html, url, context=context, inputs=inputs
+            )
+            projected = extract_html_payload(html, url, prepared=prepared)[
+                "markdown_text"
+            ]
         [table] = tables
         assert table["no_binary_required"] and table["anchor_key"] == table_url
         assert table["title"] == "Calibration" and "url" not in table
-    for source in [html, prepared]:
-        output = extract_html_payload(source, url)["markdown_text"]
+    for output in [extract_html_payload(html, url)["markdown_text"], projected]:
         assert (
             output.count("Calibration") == output.count("Independent table note.") == 1
         )
@@ -779,40 +849,58 @@ def test_article_fallback_replaces_only_inline_table_title():
 
 def test_reference_targets_follow_unique_same_article_links_only():
     from paper_fetch.models.render_map import RenderMap
-    from paper_fetch.providers._springer_attempt import _cached_springer_scoped_assets
+    from paper_fetch.providers._springer_markdown import extract_html_payload
 
     url = "https://www.nature.com/articles/test"
     source = """<figure id="one"><figcaption><b id="Fig1">Fig. 1: Rate.</b></figcaption>
         <img src="/one.jpg"><div class="c-article-section__figure-description"><p>Rate in μm.</p><p>Second paragraph.</p></div></figure>
         <figure id="two"><figcaption><b id="dup">Fig. 2</b></figcaption><img src="/two.jpg"></figure>
         <figure id="three"><figcaption><b id="dup">Fig. 3</b></figcaption><img src="/three.jpg"></figure>"""
-    with RuntimeContext(env={}) as context:
-
-        def read():
-            return _cached_springer_scoped_assets(
-                context,
-                source,
-                url,
-                supplementary_html_text="",
-                source_data_html_text="",
-                asset_profile="body",
-            )
-
-        initial = read()
-        initial[0]["reference_targets"].clear()
-        figures = read()
+    raw = f"<article><section>{source}</section></article>"
+    initial = extract_html_payload(raw, url)["extracted_assets"]
+    initial[0]["reference_targets"].clear()
+    figures = extract_html_payload(raw, url)["extracted_assets"]
     assert figures[0]["anchor_key"] == "#one"
-    assert figures[0]["title"] == "Rate."
-    md = (
-        f"[1a](#Fig1) [1a]({url}#Fig1) [2](/articles/other#Fig1) "
-        "[1](#dup) [1](#unknown) [3](https://other.org/articles/test#Fig1)\n\n"
-        "**Figure 1.** **Rate.**\n\nRate in μm.\n\nSecond paragraph.\n\nIndependent paragraph."
+    assert figures[0]["title"] == "**Rate.**"
+    from paper_fetch.models.builders import article_from_markdown
+
+    raw = f"""<article><div class="c-article-body"><div class="main-content">
+        <section><h2>Measurements</h2><p>
+        <a href="#Fig1">1a</a> <a href="{url}#Fig1">1b</a>
+        <a href="/articles/other#Fig1">2</a> <a href="#dup">1</a>
+        <a href="#unknown">1</a> <a href="https://other.org/articles/test#Fig1">3</a>
+        </p>{source}<p>Independent paragraph.</p></section></div></div></article>"""
+    payload = extract_html_payload(raw, url)
+    article = article_from_markdown(
+        source="springer_html",
+        metadata={"title": "Measurements"},
+        doi=None,
+        markdown_text=payload["markdown_text"],
+        body_sections=payload["body_sections"],
     )
     cursors = RenderMap()
-    cursors.mark_objects(md, figures, source_url=url)
-    assert [(i, role, md[a:b]) for a, b, i, role in cursors.occurrences] == [
-        (0, "cross_reference", "[1a](#Fig1)"),
-        (0, "cross_reference", f"[1a]({url}#Fig1)"),
-        (0, "caption", "**Figure 1.** **Rate.**"),
-        (0, "caption", "Rate in μm.\n\nSecond paragraph."),
+    md, _ = article._render_markdown(
+        include_refs="all", asset_profile="all", max_tokens="full_text", cursors=cursors
+    )
+    [one] = [
+        o for o in article.object_registry.objects.values() if o.source_anchor == "#one"
+    ]
+    references = [
+        (c.object_id, md[c.start : c.end])
+        for c in cursors.components
+        if c.role == "cross_reference"
+    ]
+    assert references == [
+        (one.object_id, f"[1a]({url}#Fig1)"),
+        (one.object_id, f"[1b]({url}#Fig1)"),
+    ]
+    captions = [
+        (c.role, md[c.start : c.end])
+        for c in cursors.components
+        if c.role in {"caption", "description"} and c.object_id == one.object_id
+    ]
+    assert captions == [
+        ("caption", "**Fig. 1:** **Rate.**"),
+        ("description", "Rate in μm."),
+        ("description", "Second paragraph."),
     ]

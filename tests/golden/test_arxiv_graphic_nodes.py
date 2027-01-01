@@ -129,6 +129,47 @@ def test_captured_graphic_nodes_keep_source_identity_and_original_position(arxiv
     )
 
 
+def test_appendix_foreignobject_vectors_keep_source_content_and_index_order(tmp_path):
+    import json
+
+    from paper_fetch.models.objects import descriptors
+    from tests.support.replay import freeze_reading_artifacts
+
+    version = "2605.06663v1"
+    root = BeautifulSoup(graphic_source(version).read_bytes(), "lxml")
+    originals = root.select(
+        ".ltx_appendix .ltx_inline-block svg.ltx_picture:has(foreignobject)"
+    )
+    assert len(originals) == 21
+    assert all(not svg.find_parent("figure") for svg in originals)
+    article, _ = graphic_article(*graphic_payload(version))
+    artifacts, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "body", root=tmp_path, operation="index"
+    )
+    assert not checks.issues and not checks.publication.issues
+    index = json.loads(artifacts["objects.json"])
+    by_id = {obj["object_id"]: obj for obj in index["objects"]}
+    vectors = [
+        item
+        for item in descriptors(index)
+        if item.get("source_kind") == "arxiv_inline_svg"
+    ]
+    starts = []
+    for source, item in zip(originals, vectors, strict=True):
+        assert item["image_id"] == item["dom_id"] == source["id"]
+        assert item["url"].startswith(INLINE_SVG_PREFIX)
+        raw = base64.b64decode(item["url"][len(INLINE_SVG_PREFIX) :], validate=True)
+        assert_svg_content(svg_content_signature(source), raw)
+        obj = by_id[item["object_id"]]
+        assert not obj["parent_object_id"]
+        (position,) = obj["occurrences"]
+        assert obj["section_id"] == position["section_id"]
+        start, end = position["start_byte"], position["end_byte"]
+        starts.append(start)
+        assert item["url"].encode() in artifacts["body.md"][start:end]
+    assert starts == sorted(set(starts))
+
+
 def test_captured_gan_title_yaml_h1_and_meaningful_body():
     client, extracted, payload = graphic_payload("1406.2661v1")
     article, markdown = graphic_article(client, extracted, payload)
@@ -166,7 +207,11 @@ def test_captured_ddpm_source_figures_13_14_are_legitimate_separate_occurrences(
     for node_id, number in (("S0.F1", 1), ("S4.F6", 6), ("A4.F13", 13), ("A4.F14", 14)):
         figure = source.find(id=node_id)
         assert figure is not None
-        assert markdown.count(f"**Figure {number}.") == 1
+        assert (
+            figure.select_one(".ltx_tag_figure").get_text(strip=True)
+            == f"Figure {number}:"
+        )
+        assert markdown.count(f"**Figure {number}:**") == 1
         for image in figure.select("img[src]"):
             url = urljoin(payload.content.source_url, image["src"])
             source_urls.append(url)
@@ -249,21 +294,28 @@ def test_captured_ddpm_all_five_inline_vectors_publish_and_assemble(tmp_path):
 
 
 def test_ddpm_model_and_final_image_index_cover_every_source_object(tmp_path):
-    from paper_fetch.delivery.receipts import _image_body_positions
+    import json
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
     from paper_fetch.models.codec import article_from_payload
-    from paper_fetch.targeted_assets import discover_content_images
+    from paper_fetch.models.objects import descriptors
+    from paper_fetch.models.schema import RenderOptions
+    from paper_fetch.workflow.rendering import build_fetch_envelope
 
     client, extracted, payload = graphic_payload("2006.11239v2")
     article, _ = graphic_article(client, extracted, payload)
     article = article_from_payload(article.to_dict())
-    markdown = article.to_ai_markdown(
-        include_refs="all", asset_profile="body", max_tokens="full_text"
+    env = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(
+            include_refs="all", asset_profile="body", max_tokens="full_text"
+        ),
     )
-    indexed = _image_body_positions(
-        discover_content_images(payload.content, provider="arxiv"),
-        markdown,
-        body=tmp_path / "body.md",
-    )
+    save_reading_artifacts(tmp_path, envelope=env)
+    markdown = (tmp_path / "body.md").read_text()
+    index = json.loads((tmp_path / "objects.json").read_bytes())
+    indexed = list(descriptors(index))
     soup = BeautifulSoup(payload.content.body, "lxml")
     nodes = soup.select("article figure img[src], article figure svg.ltx_picture")
     parents = [
@@ -273,6 +325,8 @@ def test_ddpm_model_and_final_image_index_cover_every_source_object(tmp_path):
     ]
     tables = [item for item in indexed if item["kind"] == "table"]
     assert [soup.select_one(t["anchor_key"])["id"] for t in tables] == [
+        "S4.T1",
+        "S4.T2",
         "Ax1.T3",
         "Ax1.T4",
     ]
@@ -288,13 +342,55 @@ def test_ddpm_model_and_final_image_index_cover_every_source_object(tmp_path):
                 "img[src], svg.ltx_picture"
             )
         ]
-    assert len(parents) == len(
-        [
-            f
-            for f in soup.select("article figure")
-            if len(f.select("img[src], svg.ltx_picture")) > 1
+    # Five composites have a common caption. The remaining float is a
+    # layout for two independently numbered and captioned figures.
+    groups = [
+        f
+        for f in soup.select("article figure")
+        if len(f.select("img[src], svg.ltx_picture")) > 1
+    ]
+    composite = [f for f in groups if f.find("figcaption", recursive=False)]
+    assert [f["id"] for f in composite] == [
+        "S0.F1",
+        "S4.F5",
+        "A4.F10",
+        "A4.F12",
+        "A4.F15",
+    ]
+    assert [soup.select_one(p["anchor_key"])["id"] for p in parents] == [
+        f["id"] for f in composite
+    ]
+    by_id = {o["object_id"]: o for o in index["objects"]}
+    for group, parent in zip(composite, parents, strict=True):
+        caption = group.find("figcaption", recursive=False)
+        label = caption.select_one(".ltx_tag_figure").get_text(strip=True)
+        record = by_id[parent["object_id"]]
+        (rep,) = record["representations"]
+        assert rep["role"] == "structured_markdown"
+        (use,) = [p for p in record["occurrences"] if p["role"] != "cross_reference"]
+        assert use["representation_id"] == rep["representation_id"]
+        assert record["section_id"] == use["section_id"]
+        visible = markdown.encode()[use["start_byte"] : use["end_byte"]].decode()
+        assert "".join(visible_markdown(visible).split()).startswith(
+            "".join(label.split())
+        )
+    (layout,) = [f for f in groups if not f.find("figcaption", recursive=False)]
+    assert layout["id"] == "S4.F4"
+    separate = layout.find_all("figure")
+    assert [f["id"] for f in separate] == ["S4.F4.fig1", "S4.F4.fig2"]
+    for figure, label in zip(separate, ("Figure 3", "Figure 4"), strict=True):
+        assert "".join(figure.figcaption.get_text().split()).startswith(
+            label.replace(" ", "") + ":"
+        )
+        (entry,) = [
+            o for o in index["objects"] if figure["id"] in o["reference_targets"]
         ]
-    )
+        assert entry["kind"] == "figure" and not entry["parent_object_id"]
+        assert entry["label"] == label
+        assert (layout["id"] in entry["reference_targets"]) == (label == "Figure 4")
+        assert [
+            u["role"] for u in entry["occurrences"] if u["role"] != "cross_reference"
+        ] == ["inline_media", "description"]
     indexed = [item for item in indexed if not item.get("no_binary_required")]
     assert len(nodes) == len(article.assets) == len(indexed) == 25
     assert len({item["url"] for item in indexed}) == 23

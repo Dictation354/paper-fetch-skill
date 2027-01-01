@@ -13,7 +13,6 @@ from paper_fetch.models.schema import (
     Quality,
     Section,
 )
-from paper_fetch.providers import _ams_assets
 from paper_fetch.quality.assets import (
     build_asset_quality_summary,
     logical_asset_kind,
@@ -25,6 +24,7 @@ from paper_fetch.workflow.acceptance import (
     OverallAcceptanceStatus,
     evaluate_fetch_acceptance,
 )
+from tests.support.browser_assets import fragment_assets
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "golden_criteria"
 VALID_PNG = (
@@ -314,9 +314,33 @@ def test_missing_path_and_explicit_failure_are_definite_and_classified(
     assert summary.diagnostics[0].failure_code == "missing_path"
 
 
+def test_failure_tracks_one_representation_even_with_shared_anchors_and_urls() -> None:
+    shared = {
+        "kind": "table",
+        "url": "https://example.test/table",
+        "path": str(VALID_PNG),
+        "source_anchor": "primary:/figure[1]:0",
+    }
+    rows = [
+        dict(shared, object_id=obj, representation_id=rep)
+        for obj, rep in (("t1", "a"), ("t2", "b"), ("t1", "b"))
+    ]
+    for index, row in enumerate(rows):
+        summary = build_asset_quality_summary(
+            rows,
+            asset_failures=[dict(row, reason="viewer_unavailable")],
+            asset_profile="all",
+            archive_enabled=True,
+        )
+        assert summary.failed == 1 and summary.discovered == 3
+        assert summary.diagnostics[index].failure_code == "viewer_unavailable"
+        assert summary.diagnostics[index].object_id == row["object_id"]
+
+
 def test_ams_body_figures_formulas_and_tables_keep_separate_kinds() -> None:
     source_url = "https://journals.ametsoc.org/view/journals/clim/37/24/article.xml"
-    ams_assets = _ams_assets.scoped_asset_extractor(
+    ams_assets = fragment_assets(
+        "ams",
         """
         <article><section>
           <figure id="fig1">

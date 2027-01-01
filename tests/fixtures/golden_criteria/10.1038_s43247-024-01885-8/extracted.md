@@ -8,16 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12763
+token_estimate: 12012
 ---
 
 # Embedding machine-learnt sub-grid variability improves climate model precipitation patterns
-
-**Daniel Giles** · [ORCID: orcid.org/0000-0002-3668-1851](https://orcid.org/0000-0002-3668-1851)
-
-**James Briant** · [ORCID: orcid.org/0000-0002-7329-3161](https://orcid.org/0000-0002-7329-3161)
-
-**Cyril J. Morcrette** · [ORCID: orcid.org/0000-0002-4240-8472](https://orcid.org/0000-0002-4240-8472)
 
 ## Abstract
 
@@ -33,13 +27,13 @@ Improving the known biases in climate model simulations is an area of ongoing re
 
 This study explores the use of coarse-grained high-resolution simulations and machine learning to improve the fidelity of a coarse-resolution climate model. Differing from refs. <sup>[14](https://www.nature.com/articles/s43247-024-01885-8#ref-CR14),[15](https://www.nature.com/articles/s43247-024-01885-8#ref-CR15)</sup>, the high-resolution simulation data is not used here to infer and learn a thermodynamic tendency that is applied to the coarse model. Instead, an alternative approach to stochastic parametrization is explored: rather than perturbing the temperature (*T*) and specific humidity (*Q*) tendencies coming out of a parametrization scheme \[e.g. refs. <sup>[21](https://www.nature.com/articles/s43247-024-01885-8#ref-CR21),[22](https://www.nature.com/articles/s43247-024-01885-8#ref-CR22)</sup>\] or perturbing uncertain parameters within a certain scheme \[e.g. refs. <sup>[23](https://www.nature.com/articles/s43247-024-01885-8#ref-CR23),[24](https://www.nature.com/articles/s43247-024-01885-8#ref-CR24)</sup>\], the high-resolution data is used as training data to quantify the temperature and humidity variability that occurs on scales smaller than the coarse-model grid and the thermodynamic profiles are perturbed within that predicted envelope. A Multi-Output Gaussian Process (MOGP) is used to predict the profiles of temperature and humidity variability. Key benefits of MOGP models over traditional neural network based approaches are: more stability when sampling outside of training distribution, fewer training samples and crucially the inherent uncertainty estimate<sup>[25](https://www.nature.com/articles/s43247-024-01885-8#ref-CR25)</sup>. The MOGP model is trained on coarse-grained high-resolution outputs from the UK Met Office’s Unified Model<sup>[26](https://www.nature.com/articles/s43247-024-01885-8#ref-CR26)</sup>. Eighty regional models, which sample the globe evenly, are used to run simulations for 10 days with a spatial resolution of 1.5 km<sup>[27](https://www.nature.com/articles/s43247-024-01885-8#ref-CR27)</sup>. Details on the high-resolution model runs and the coarse-graining procedures are outlined in Section “Data generation, coarse-graining and training design”. Further, validation results of the trained MOGP are outlined in Section “MOGP”. Figure [1](https://www.nature.com/articles/s43247-024-01885-8#Fig1) showcases the patterns of variation that the trained MOGP model predicts in the temperature and specific humidity fields at 925 hPa at two different time points which fall within the 10 year experimental window (00 UTC 1st January and 12 UTC 1st June 1987). For both time points, the MOGP predicts larger variability in temperature over land than the ocean and the effect of the seasons can be seen in the specific humidity variability estimates. Synoptic wave patterns can also be seen for both variables. It should be noted that the MOGP model operates on a GCM column-by-column basis and therefore has not explicitly learned these spatial covariances but can clearly predict spatially coherent patterns that vary in time and space.
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig1_HTML.png)
+**Fig. 1:** **Spatio-temporal predictions of temperature and specific humidity standard deviations.**
 
-**Figure 1.** **Spatio-temporal predictions of temperature and specific humidity standard deviations.**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig1_HTML.png)
 
 Examples of MOGP predictions of temperature and humidity standard deviation at 00 UTC 1 January and 12 UTC 1 June 1987 at 925 hPa.
 
-In this work, the trained MOGP model is two-way coupled with a simplified GCM, SPEEDY. SPEEDY (Simplified Parameterizations primitivE-Equation DYnamics) is an atmospheric GCM which consists of a spectral primitive-equation dynamic core along with a set of simplified physical parametrization schemes<sup>[28](https://www.nature.com/articles/s43247-024-01885-8#ref-CR28)</sup> and is the same GCM used in the hybrid studies of Arcomano et al.<sup>[18](https://www.nature.com/articles/s43247-024-01885-8#ref-CR18),[19](https://www.nature.com/articles/s43247-024-01885-8#ref-CR19)</sup>. The prognostic variables are the zonal and meridional components of wind (*u*, *v*), temperature (*T*), specific humidity (*Q*) and surface pressure (*p*<sub><em>s</em></sub>). A T30 grid resolution is used yielding an approximate grid length of 333 km at the equator. The model has 8 vertical layers, defined by sigma levels, where the pressure is normalized by the surface pressure (*p*/*p*<sub><em>s</em></sub>). SPEEDY is used here to explore the feasibility and impact of two-way coupling of machine-learnt elements into a GCM in order to affect its dynamical evolution and provides motivation for extending this work within a fully-fledged GCM.
+In this work, the trained MOGP model is two-way coupled with a simplified GCM, SPEEDY. SPEEDY (Simplified Parameterizations primitivE-Equation DYnamics) is an atmospheric GCM which consists of a spectral primitive-equation dynamic core along with a set of simplified physical parametrization schemes<sup>[28](https://www.nature.com/articles/s43247-024-01885-8#ref-CR28)</sup> and is the same GCM used in the hybrid studies of Arcomano et al.<sup>[18](https://www.nature.com/articles/s43247-024-01885-8#ref-CR18),[19](https://www.nature.com/articles/s43247-024-01885-8#ref-CR19)</sup>. The prognostic variables are the zonal and meridional components of wind (*u*, *v*), temperature (*T*), specific humidity (*Q*) and surface pressure (*p*<sub>*s*</sub>). A T30 grid resolution is used yielding an approximate grid length of 333 km at the equator. The model has 8 vertical layers, defined by sigma levels, where the pressure is normalized by the surface pressure (*p*/*p*<sub>*s*</sub>). SPEEDY is used here to explore the feasibility and impact of two-way coupling of machine-learnt elements into a GCM in order to affect its dynamical evolution and provides motivation for extending this work within a fully-fledged GCM.
 
 Details on the two-way coupling of SPEEDY with the trained MOGP can be found in Section “Two-way coupling of GCM and MOGP”. The resultant impact of this fusion of data-science techniques to represent sub-grid thermodynamic variability within a climate model is further explored here. To showcase the improvements of the proposed technique, the precipitation outputs from a 10-year hybrid and control simulation are compared to the satellite-derived monthly precipitation data from the Global Precipitation Climatology Project (GPCP)<sup>[29](https://www.nature.com/articles/s43247-024-01885-8#ref-CR29)</sup> (Section “Global mean precipitation over 10-year simulation (1982–1992)”). Details on the experimental set-up can be found in Section “Experimental set up”. The stability of the method, influence on climatic drift and physical justifications for the observed improvement in precipitation errors are explored in Section “Assessment of long-term drift and physical explanation for precipitation changes”. Finally, future directions and concluding remarks are outlined in Section “Discussion”.
 
@@ -55,9 +49,9 @@ This combination of a global and regional versions of the MetUM is known to perf
 
 In this study, the nesting suite is extended to cope with 80 separate LAMs, each defined to be 512 × 512 grid-points in the horizontal with a grid-length of 1.5 km<sup>[27](https://www.nature.com/articles/s43247-024-01885-8#ref-CR27)</sup>. The locations of the 80 nested LAMs are shown by the black polygons in Fig. [2](https://www.nature.com/articles/s43247-024-01885-8#Fig2) and these were chosen to ensure an even distribution over the Earth’s sphere. For consistency, all the LAMs use the same Regional Atmosphere and Land configuration \[RAL1-T<sup>[31](https://www.nature.com/articles/s43247-024-01885-8#ref-CR31)</sup>\]. The global driving model is re-initialised every 24 h using 00Z operational MetUM atmospheric analyses and each of the 80 nests is free-running, with 3-hourly updated lateral boundary conditions, for 10 days covering the start of January 2020. Global daily sea surface temperatures are provided by the OSTIA system<sup>[36](https://www.nature.com/articles/s43247-024-01885-8#ref-CR36)</sup>. The LAM diagnostics are outputted 4 times per day (00, 06, 12 and 18 UTC).
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig2_HTML.png)
+**Fig. 2:** **Nested limited-area models used to generate the training data.**
 
-**Figure 2.** **Nested limited-area models used to generate the training data.**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig2_HTML.png)
 
 **a** Location of the 80 limited-area models (LAMs) across the globe. Each LAM is then split into a 2 × 2 array of patches where coarse-graining is performed. An average or a standard deviation can be calculated over these patches, as shown by the shading which, as an example, represents the standard deviation of near-surface temperature \[K\] at 00 UTC on 1 Jan 2020. Examples of the 1.5 km surface temperature data are shown for (**b**) the Arabian Sea and (**c**) Southern India and Sri Lanka, while examples of their standard deviation are shown in (**d**) and (**e**).
 
@@ -73,39 +67,48 @@ The data selected to train the MOGP are sampled using a design which enforces eq
 
 A 10-year simulation of the global atmosphere is carried out using both the SPEEDY control and hybrid (SPEEDY and MOGP) models. The 10-year period covers 1st January 1982 to 1st January 1992. The resultant mean precipitation is then compared to the precipitation data from the GPCP<sup>[29](https://www.nature.com/articles/s43247-024-01885-8#ref-CR29)</sup> for the same period. To ensure robustness in the results three independent hybrid simulations are carried out, details on the experimental set-up are outlined in Section “Experimental set up”. Figure [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3) shows the 10-year mean precipitation from the SPEEDY control and one of the hybrid runs (randomly selected) (top row), note the reduction in the presence of the double Inter-Tropical Convergence Zone (ITCZ). The double ITCZ is a vexing problem in atmospheric GCM models where erroneous precipitation bands in the southern hemisphere are present.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig3_HTML.png)
+**Fig. 3:** **Precipitation comparisons.**
 
-**Figure 3.** **Precipitation comparisons.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig3_HTML.png)
 
 Top row: Maps of the 10 year mean precipitation for the SPEEDY control (left) and hybrid experiment (right). Middle row: Precipitation error for the SPEEDY control (left) and the hybrid experiment (right) versus GPCP data for the same period. The area weighted RMSE values are included in the titles. Bottom row: The difference in the absolute errors of the SPEEDY control and hybrid runs (left) and the difference in precipitation standard deviation (*σ*<sub>Hybrid</sub> − *σ*<sub>SPEEDY</sub>) (right).
 
 Differences between the control and hybrid runs against the GPCP data are shown in the middle row. A 17% reduction in the global area-weighted root means squared error (RMSE) and a 19.9% reduction in the area-weighted RMSE within the tropics region ( ±23.5° latitude) are calculated for the time-mean over the 10-year simulation (Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1)). Figure [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3) (bottom left) shows the difference in the absolute errors between the hybrid and control run, note the difference in positive and negative range. As a whole, the hybrid model improves upon the RMSE of the control run. In the bottom right of Fig. [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3), the difference in precipitation standard deviation are plotted with the tropics in the hybrid model exhibiting larger standard deviations.
 
-**Table 1.** Area-weighted root-mean-squared-errors (RMSE)
+**Table 1** Area-weighted root-mean-squared-errors (RMSE)
 
-| Ground truth source / Data field | Global area-weighted RMSE / IPCP / Precipitation / \[mm/day\] | Global area-weighted RMSE / ERA5 / T / \[K\] | Global area-weighted RMSE / ERA5 / Q / \[kg/kg\] / ×10<sup>−3</sup> | Tropics area-weighted RMSE / IPCP / Precipitation / \[mm/day\] | Tropics area-weighted RMSE / ERA5 / T / \[K\] | Tropics area-weighted RMSE / ERA5 / Q / \[kg/kg\] / ×10<sup>−3</sup> |
-| -------------------------------- | ------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- |
-| SPEEDY control                   | 1.702                                                         | 3.352                                        | 1.657                                                               | 3.104                                                          | 3.450                                         | 2.489                                                                |
-| Hybrid                           | 1.412 (17.01%)                                                | 3.397                                        | 1.638                                                               | 2.487 (19.87%)                                                 | 3.691                                         | 2.474                                                                |
-| Hybrid                           | 1.411 (17.06%)                                                | 3.394                                        | 1.637                                                               | 2.495 (19.61%)                                                 | 3.691                                         | 2.469                                                                |
-| Hybrid                           | 1.420 (16.50%)                                                | 3.410                                        | 1.637                                                               | 2.514 (19.01%)                                                 | 3.688                                         | 2.467                                                                |
-| Naive (*ϵ* = 0.01)               | 1.584 (6.92%)                                                 | 3.520                                        | 1.580                                                               | 2.860 (7.87%)                                                  | 3.991                                         | 2.316                                                                |
-| Naive (*ϵ* = 0.01)               | 1.590 (6.56%)                                                 | 3.538                                        | 1.583                                                               | 2.872 (7.48%)                                                  | 3.995                                         | 2.318                                                                |
-| Naive (*ϵ* = 0.01)               | 1.580 (7.16%)                                                 | 3.534                                        | 1.582                                                               | 2.857 (7.96%)                                                  | 3.996                                         | 2.321                                                                |
-| Naive (*ϵ* = 0.05)               | 5.049                                                         | 3.563                                        | 1.213                                                               | 8.917                                                          | 4.811                                         | 2.111                                                                |
-| Naive (*ϵ* = 0.05)               | 5.044                                                         | 3.577                                        | 1.213                                                               | 8.902                                                          | 4.842                                         | 2.115                                                                |
-| Naive (*ϵ* = 0.05)               | 5.037                                                         | 3.574                                        | 1.204                                                               | 8.885                                                          | 4.849                                         | 2.095                                                                |
-| Naive (*ϵ* = 0.1)                | N/A                                                           | N/A                                          | N/A                                                                 | N/A                                                            | N/A                                           | N/A                                                                  |
+<table>
+<thead>
+<tr><th></th><th colspan="3"><p>Global area-weighted RMSE</p></th><th colspan="3"><p>Tropics area-weighted RMSE</p></th></tr>
+<tr><th><p>Ground truth source</p></th><th><p>IPCP</p></th><th><p>ERA5</p></th><th><p>ERA5</p></th><th><p>IPCP</p></th><th><p>ERA5</p></th><th><p>ERA5</p></th></tr>
+<tr><th><p>Data field</p></th><th><p>Precipitation</p></th><th><p>T</p></th><th><p>Q</p></th><th><p>Precipitation</p></th><th><p>T</p></th><th><p>Q</p></th></tr>
+<tr><th></th><th><p>[mm/day]</p></th><th><p>[K]</p></th><th><p>[kg/kg]</p></th><th><p>[mm/day]</p></th><th><p>[K]</p></th><th><p>[kg/kg]</p></th></tr>
+<tr><th></th><th></th><th></th><th><p>×10<sup>−3</sup></p></th><th></th><th></th><th><p>×10<sup>−3</sup></p></th></tr>
+</thead>
+<tbody>
+<tr><td><p>SPEEDY control</p></td><td><p>1.702</p></td><td><p>3.352</p></td><td><p>1.657</p></td><td><p>3.104</p></td><td><p>3.450</p></td><td><p>2.489</p></td></tr>
+<tr><td rowspan="3"><p>Hybrid</p></td><td><p>1.412 (17.01%)</p></td><td><p>3.397</p></td><td><p>1.638</p></td><td><p>2.487 (19.87%)</p></td><td><p>3.691</p></td><td><p>2.474</p></td></tr>
+<tr><td><p>1.411 (17.06%)</p></td><td><p>3.394</p></td><td><p>1.637</p></td><td><p>2.495 (19.61%)</p></td><td><p>3.691</p></td><td><p>2.469</p></td></tr>
+<tr><td><p>1.420 (16.50%)</p></td><td><p>3.410</p></td><td><p>1.637</p></td><td><p>2.514 (19.01%)</p></td><td><p>3.688</p></td><td><p>2.467</p></td></tr>
+<tr><td rowspan="3"><p>Naive (<em>ϵ</em> = 0.01)</p></td><td><p>1.584 (6.92%)</p></td><td><p>3.520</p></td><td><p>1.580</p></td><td><p>2.860 (7.87%)</p></td><td><p>3.991</p></td><td><p>2.316</p></td></tr>
+<tr><td><p>1.590 (6.56%)</p></td><td><p>3.538</p></td><td><p>1.583</p></td><td><p>2.872 (7.48%)</p></td><td><p>3.995</p></td><td><p>2.318</p></td></tr>
+<tr><td><p>1.580 (7.16%)</p></td><td><p>3.534</p></td><td><p>1.582</p></td><td><p>2.857 (7.96%)</p></td><td><p>3.996</p></td><td><p>2.321</p></td></tr>
+<tr><td rowspan="3"><p>Naive (<em>ϵ</em> = 0.05)</p></td><td><p>5.049</p></td><td><p>3.563</p></td><td><p>1.213</p></td><td><p>8.917</p></td><td><p>4.811</p></td><td><p>2.111</p></td></tr>
+<tr><td><p>5.044</p></td><td><p>3.577</p></td><td><p>1.213</p></td><td><p>8.902</p></td><td><p>4.842</p></td><td><p>2.115</p></td></tr>
+<tr><td><p>5.037</p></td><td><p>3.574</p></td><td><p>1.204</p></td><td><p>8.885</p></td><td><p>4.849</p></td><td><p>2.095</p></td></tr>
+<tr><td><p>Naive (<em>ϵ</em> = 0.1)</p></td><td><p>N/A</p></td><td><p>N/A</p></td><td><p>N/A</p></td><td><p>N/A</p></td><td><p>N/A</p></td><td><p>N/A</p></td></tr>
+</tbody>
+</table>
 
-Global and tropics area weighted precipitation, temperature (*T* at 925 hPa) and specific humidity (*Q* at 925 hPa) RMSE values against GPCP and ERA5 data for the control SPEEDY, hybrid and naively perturbed runs. For cases of improvement the percentage relative error against the SPEEDY control run are also calculated. Note that for *ϵ* = 0.05 there is a large degradation in the precipitation RMSE despite having lower RMSE values for *Q*.
+1. Global and tropics area weighted precipitation, temperature (*T* at 925 hPa) and specific humidity (*Q* at 925 hPa) RMSE values against GPCP and ERA5 data for the control SPEEDY, hybrid and naively perturbed runs. For cases of improvement the percentage relative error against the SPEEDY control run are also calculated. Note that for *ϵ* = 0.05 there is a large degradation in the precipitation RMSE despite having lower RMSE values for *Q*.
 
 To test the utility of the MOGP predictions, naively perturbed runs form a baseline model. Stochastic noise is introduced at the same time intervals as the hybrid model and various levels of noise are trialled. Full details on the implementation of the naive stochastic models can be found in Section “Naive stochastic perturbations”. At 1% noise level, the global and tropical area-weighted RMSE improvement is up to 7.2% and 8%, respectively (Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1)) when compared to the control run. Note that selecting 5% noise level for the naively perturbed runs results in a degradation in the performance. To give a sense of the magnitude of these RMSE reductions, the massive update from CESM1 to CESM2<sup>[37](https://www.nature.com/articles/s43247-024-01885-8#ref-CR37)</sup> resulted in a reduction of the RMSE in precipitation of around 20%, with all atmospheric parameterizations updated across several teams over October 2015 to April 2018. Areas of particular change in Fig. [3](https://www.nature.com/articles/s43247-024-01885-8#Fig3) are the reduction in error in the Arabian Sea, Western Pacific Ocean, and off the west coast of Central America.
 
 To further explore these results Fig. [4](https://www.nature.com/articles/s43247-024-01885-8#Fig4) highlights the differences between mean precipitation, outgoing long-wave radiation, top-of-the-atmosphere net downward solar radiation and cloud cover between the hybrid and SPEEDY control run. In all four subplots a pixel-wise Welch’s *t*-test (2<em>σ</em> level) has been used to mask regions (shaded white) that exhibit statistically insignificant changes. This operation ensures the subsequent analyses consider only the true signal of the changes made by our hybrid method. Welch’s method is chosen over Student’s *t*-test as Welch’s allows for unequal variance between the distributions.
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig4_HTML.png)
+**Fig. 4:** **Field differences between the Hybrid and SPEEDY control model (Hybrid minus SPEEDY).**
 
-**Figure 4.** **Field differences between the Hybrid and SPEEDY control model (Hybrid minus SPEEDY).**
+![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig4_HTML.png)
 
 Differences in mean precipitation, top-of-atmosphere outgoing long-wave radiation, top-of-atmosphere net downward short-wave radiation and cloud cover between the hybrid and SPEEDY control simulations. Statistically insignificant results are masked. The red star and box mark out areas of particular interest in the top left sub-figure.
 
@@ -117,17 +120,17 @@ Informed by the high-resolution variability training data, the perturbations the
 
 To assess the climatic stability of this hybrid approach, the monthly means of the temperature and specific humidity fields at each level of the atmosphere are plotted through time in Fig. [5](https://www.nature.com/articles/s43247-024-01885-8#Fig5). The different pressure levels in the atmosphere are denoted by the colour scale. There is no climatic drift when comparing the SPEEDY control and hybrid runs. The hybrid model does however introduce both higher temperatures and specific humidity values in the mid-levels (700 hPa and 500 hPa). The lack of overall climatic drift is further validated by comparing the temperature and specific humidity fields at 925 hPa with data from ERA5<sup>[39](https://www.nature.com/articles/s43247-024-01885-8#ref-CR39)</sup> for the same ten-year period, see Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1) for area-weighted RMSE values. The global area weighted RMSE values exhibit on the order of 1% difference when comparing the hybrid to SPEEDY control run.
 
-![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig5_HTML.png)
+**Fig. 5:** **Comparison of monthly global averages.**
 
-**Figure 5.** **Comparison of monthly global averages.**
+![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig5_HTML.png)
 
 Monthly global averages of temperature (top) and specific humidity (bottom) across the different vertical levels for the SPEEDY control and hybrid simulations. In both panels the higher values are near the surface and the lines are ordered top to bottom with data at 925, 850, 700, 500, 300, 200, 100 and 30 hPa.
 
 Turning to the physical explanations for the precipitation changes, Fig. [6](https://www.nature.com/articles/s43247-024-01885-8#Fig6) shows a skew-T log-p diagram<sup>[40](https://www.nature.com/articles/s43247-024-01885-8#ref-CR40)</sup> for the tropical Pacific off the coast of Central America where the precipitation has reduced in the hybrid simulation (region highlighted as a red box in the top left sub-figure of Fig. [4](https://www.nature.com/articles/s43247-024-01885-8#Fig4)). In the boundary layer, the temperatures and humidities are similar leading to similar lifting condensation levels for the SPEEDY control (black dot) and hybrid experiment (cyan cross) and similar moist adiabats for the ascents. However, as a result of the different tropospheric temperature profiles, the fates of the two ascents are quite different.
 
-![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig6_HTML.png)
+**Fig. 6:** **Comparison of thermodynamic profiles and lifted index/precipitation histograms.**
 
-**Figure 6.** **Comparison of thermodynamic profiles and lifted index/precipitation histograms.**
+![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig6_HTML.png)
 
 Left panel: Skew-T log-p diagram for the thermodynamic profiles in the tropical east Pacific (1.856°N and zonally-averaged from 168.75°W to 78.75°W) for the SPEEDY control (solid) and hybrid (dashed) simulations. Dry-bulb temperature in blue, dew-point in green and surface-parcel ascent in orange. Right panels, top row: Lifted index histograms for both the SPEEDY control and hybrid simulation in central Africa (33.75°E, −1.856°S) and, bottom row, precipitation histograms with the zero counts removed.
 
@@ -151,7 +154,7 @@ Secondly, the MOGP could be coupled to more complex GCMs to confirm that the app
 
 Finally, the manner in which the predicted uncertainty is sampled should be investigated. At present, the mean profiles of *T* and *Q* are perturbed based on the predicted standard deviation, with a correlation imposed on the samples drawn at each height. In this study, the perturbations between levels are independent whereas within any given vertical level the *T* and *Q* perturbations are perfectly correlated. That is they use the same quantile in their samples. This ensures the temperature and humidity changes within the given cell do not deviate from each other in a non-physical manner. Although some coherence between *T* and *Q* perturbations at each height is possible and some vertical coherence is also likely, it is also reasonable to assume that *T* and *Q* perturbations may not always be perfectly correlated or that some vertical decorrelation should be allowed. As a result, it would be interesting to study how these correlations affect the results. These correlations are likely to depend on the details of the local meteorology. Most interestingly, it would be useful to investigate how to make these correlations be something that is learnt from the high-resolution training data.
 
-## Methods
+## Online methods
 
 ### MOGP
 
@@ -185,9 +188,9 @@ The training is carried out using a workstation (16x Intel(R) Core(TM) i7-9800X 
 
 To ensure the MOGP has been trained successfully, its predictions are compared to ground truth values on a test dataset. In Figs. [7](https://www.nature.com/articles/s43247-024-01885-8#Fig7) and [8](https://www.nature.com/articles/s43247-024-01885-8#Fig8) the predicted versus ground truth values can be seen. The uncertainty on the MOGP predictions are included as error bars. Included in these figures are also the performance of the naive perturbation approach at differing noise level as outlined in Section “Naive stochastic perturbations”. It can be seen that the MOGP captures the overall trend the best but is over confident in its predictions, especially for the specific humidity estimates.
 
-![Figure 7](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig7_HTML.png)
+**Fig. 7:** **Multi-output Gaussian process and naive approach validation for temperature.**
 
-**Figure 7.** **Multi-output Gaussian process and naive approach validation for temperature.**
+![Figure 7](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig7_HTML.png)
 
 MOGP validation and predictions from the naive perturbations on the test dataset. The predicted temperature standard deviation is plotted against the ground truth value for each level of the SPEEDY atmosphere. The MOGP uncertainty is denoted by the red error bars.
 
@@ -203,11 +206,11 @@ A 1-year control simulation starting from 1st January 1981 provides spin-up init
 
 ### Naive stochastic perturbations
 
-Perturbing the profiles in a naive manner acts as the baseline model to compare against. In this naive approach the profiles are perturbed by using the same coupling framework as in Section “Two-way coupling of GCM and MOGP”. However, instead of predicting the standard deviation of *T* and *Q* at each level using the MOGP model the profiles are perturbed by additive Gaussian noise given by ${{\mathcal{N}}}(0,\,\epsilon {\mu }_{T/Q})$, where *μ*<sub><em>T</em>/<em>Q</em></sub> is the mean values and *ϵ* ∈ \{0.01, 0.05, 0.1\}. The stochastically perturbed simulation with *ϵ* = 0.1 fails to run due to non-physical profiles being produced. To assess the skill of this approach Figs. [7](https://www.nature.com/articles/s43247-024-01885-8#Fig7) and [8](https://www.nature.com/articles/s43247-024-01885-8#Fig8) showcase the predicted standard deviation of temperature and specific humidity against the ground truth for the different *ϵ* values. Further, the area-weighted RMSE values are given in Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1).
+Perturbing the profiles in a naive manner acts as the baseline model to compare against. In this naive approach the profiles are perturbed by using the same coupling framework as in Section “Two-way coupling of GCM and MOGP”. However, instead of predicting the standard deviation of *T* and *Q* at each level using the MOGP model the profiles are perturbed by additive Gaussian noise given by ${{\mathcal{N}}}(0,\,\epsilon {\mu }_{T/Q})$, where *μ*<sub>*T*/*Q*</sub> is the mean values and *ϵ* ∈ \{0.01, 0.05, 0.1\}. The stochastically perturbed simulation with *ϵ* = 0.1 fails to run due to non-physical profiles being produced. To assess the skill of this approach Figs. [7](https://www.nature.com/articles/s43247-024-01885-8#Fig7) and [8](https://www.nature.com/articles/s43247-024-01885-8#Fig8) showcase the predicted standard deviation of temperature and specific humidity against the ground truth for the different *ϵ* values. Further, the area-weighted RMSE values are given in Table [1](https://www.nature.com/articles/s43247-024-01885-8#Tab1).
+
+**Fig. 8:** **Multi-output Gaussian process and naive approach validation for specific humidity.**
 
 ![Figure 8](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs43247-024-01885-8/MediaObjects/43247_2024_1885_Fig8_HTML.png)
-
-**Figure 8.** **Multi-output Gaussian process and naive approach validation for specific humidity.**
 
 MOGP validation and predictions from the naive perturbations on the test dataset. The predicted specific humidity standard deviation is plotted against the ground truth value for each level of the SPEEDY atmosphere. The MOGP uncertainty is denoted by the red error bars.
 
@@ -270,94 +273,94 @@ The authors declare no competing interests.
 
 2. Krueger, S. K. *Cloud System Modeling*, 605–640 (Academic Press, 2000).
 
-3. Lean, H. W. et al. Characteristics of high-resolution versions of the Met Office Unified Model for forecasting convection over the United Kingdom. *Mon. Weather Rev.* **136**, 3408–3424 (2008). https://doi.org/10.1175/2008mwr2332.1
+3. Lean, H. W. et al. Characteristics of high-resolution versions of the Met Office Unified Model for forecasting convection over the United Kingdom. *Mon. Weather Rev.* **136**, 3408–3424 (2008). [DOI](https://doi.org/10.1175/2008mwr2332.1)
 
-4. Kendon, E. J. et al. Do convection-permitting regional climate models improve projections of future precipitation change? *Bull. Am. Meteorol. Soc.* **98**, 79–93 (2017). https://doi.org/10.1175/bams-d-15-0004.1
+4. Kendon, E. J. et al. Do convection-permitting regional climate models improve projections of future precipitation change? *Bull. Am. Meteorol. Soc.* **98**, 79–93 (2017). [DOI](https://doi.org/10.1175/bams-d-15-0004.1)
 
-5. Slingo, J. et al. Ambitious partnership needed for reliable climate prediction. *Nat. Clim. Change* **12**, 499–503 (2022). https://doi.org/10.1038/s41558-022-01384-8
+5. Slingo, J. et al. Ambitious partnership needed for reliable climate prediction. *Nat. Clim. Change* **12**, 499–503 (2022). [DOI](https://doi.org/10.1038/s41558-022-01384-8)
 
 6. Stensrud, D. J. *Parameterization Schemes: Keys to Understanding Numerical Weather Prediction Models* (Cambridge University Press, 2007).
 
-7. Smith, R. N. B. A scheme for predicting layer clouds and their water content in a general circulation model. *Q. J. R. Meteorol. Soc.* **116**, 435–460 (1990). https://doi.org/10.1002/qj.49711649210
+7. Smith, R. N. B. A scheme for predicting layer clouds and their water content in a general circulation model. *Q. J. R. Meteorol. Soc.* **116**, 435–460 (1990). [DOI](https://doi.org/10.1002/qj.49711649210)
 
 8. Pincus, R., Barker, H. W. & Morcrette, J.-J. A fast, flexible, approximate technique for computing radiative transfer in inhomogeneous cloud fields. *J. Geophys. Res*. **108**, 4376 (2003).
 
 9. Tompkins, A. M. The parametrization of cloud cover. *European Centre for Medium-Range Weather Forecasts, Numerical Weather Prediction Course: Parameterization of Diabatic Processes*, (ECMWF Technical Memoranda, 2005).
 
-10. Van Weverberg, K., Boutle, I. A., Morcrette, C. J. & Newsom, R. K. Towards retrieving critical relative humidity from ground-based remote-sensing observations. *Q. J. R. Meteorol. Soc.* **142**, 2867–2881 (2016). https://doi.org/10.1002/qj.2874
+10. Van Weverberg, K., Boutle, I. A., Morcrette, C. J. & Newsom, R. K. Towards retrieving critical relative humidity from ground-based remote-sensing observations. *Q. J. R. Meteorol. Soc.* **142**, 2867–2881 (2016). [DOI](https://doi.org/10.1002/qj.2874)
 
 11. Ukkonen, P., Pincus, R., Hogan, R. J., Nielsen, K. P. & Kaas, E. Accelerating radiation computations for dynamical models with targeted machine learning and code optimization. *J. Adv. Model. Earth Syst.* **12**, e2020MS002226 (2020).
 
-12. Lagerquist, R., Turner, D., Ebert-Uphoff, I., Stewart, J. & Hagerty, V. Using deep learning to emulate and accelerate a radiative transfer model. *J. Atmos. Ocean. Technol.* **38**, 1673–1696 (2021).
+12. Lagerquist, R., Turner, D., Ebert-Uphoff, I., Stewart, J. & Hagerty, V. Using deep learning to emulate and accelerate a radiative transfer model. *J. Atmos. Ocean. Technol.* **38**, 1673 – 1696 (2021).
 
 13. Beucler, T., Ebert-Uphoff, I., Rasp, S., Pritchard, M. & Gentine, P. *Machine Learning for Clouds and Climate*, Ch. 16, 325–345 (American Geophysical Union (AGU), 2023).
 
-14. Brenowitz, N. D. & Bretherton, C. S. Prognostic validation of a neural network unified physics parameterization. *Geophys. Res. Lett.* **45**, 6289–6298 (2018). https://doi.org/10.1029/2018gl078510
+14. Brenowitz, N. D. & Bretherton, C. S. Prognostic validation of a neural network unified physics parameterization. *Geophys. Res. Lett.* **45**, 6289–6298 (2018). [DOI](https://doi.org/10.1029/2018gl078510)
 
-15. Brenowitz, N. D. & Bretherton, C. S. Spatially extended tests of a neural network parametrization trained by coarse-graining. *J. Adv. Model. Earth Syst.* **11**, 2728–2744 (2019). https://doi.org/10.1029/2019ms001711
+15. Brenowitz, N. D. & Bretherton, C. S. Spatially extended tests of a neural network parametrization trained by coarse-graining. *J. Adv. Model. Earth Syst.* **11**, 2728–2744 (2019). [DOI](https://doi.org/10.1029/2019ms001711)
 
-16. Bretherton, C. S. et al. Correcting coarse-grid weather and climate models by machine learning from global storm-resolving simulations. *J. Adv. Model. Earth Syst.* **14**, e2021MS002794 (2022). https://doi.org/10.1029/2021ms002794
+16. Bretherton, C. S. et al. Correcting coarse-grid weather and climate models by machine learning from global storm-resolving simulations. *J. Adv. Model. Earth Syst.* **14**, e2021MS002794 (2022). [DOI](https://doi.org/10.1029/2021ms002794)
 
-17. Shamekh, S., Lamb, K. D., Huang, Y. & Gentine, P. Implicit learning of convective organization explains precipitation stochasticity. *Proc. Natl Acad. Sci. USA* **120**, 1–11 (2023). https://doi.org/10.1073/pnas.2216158120
+17. Shamekh, S., Lamb, K. D., Huang, Y. & Gentine, P. Implicit learning of convective organization explains precipitation stochasticity. *Proc. Natl Acad. Sci. USA* **120**, 1–11 (2023). [DOI](https://doi.org/10.1073/pnas.2216158120)
 
-18. Arcomano, T. et al. A hybrid approach to atmospheric modeling that combines machine learning with a physics-based numerical model. *J. Adv. Model. Earth Syst.* **14**, 1–21 (2022). https://doi.org/10.1029/2021ms002712
+18. Arcomano, T. et al. A hybrid approach to atmospheric modeling that combines machine learning with a physics-based numerical model. *J. Adv. Model. Earth Syst.* **14**, 1–21 (2022). [DOI](https://doi.org/10.1029/2021ms002712)
 
-19. Arcomano, T., Szunyogh, I., Wikner, A., Hunt, B. R. & Ott, E. A hybrid atmospheric model incorporating machine learning can capture dynamical processes not captured by its physics-based component. *Geophys. Res. Lett.* **50**, 1–10 (2023). https://doi.org/10.1029/2022gl102649
+19. Arcomano, T., Szunyogh, I., Wikner, A., Hunt, B. R. & Ott, E. A hybrid atmospheric model incorporating machine learning can capture dynamical processes not captured by its physics-based component. *Geophys. Res. Lett.* **50**, 1–10 (2023). [DOI](https://doi.org/10.1029/2022gl102649)
 
 20. Kochkov, D. et al. Neural general circulation models for weather and climate. *Nature* **632**, 1060–1066 (2024).
 
-21. Buizza, R., Miller, M. & Palmer, T. N. Stochastic representation of model uncertainties in the ECMWF ensemble prediction system. *Q. J. R. Meteorol. Soc.* **125**, 2887–2908 (1999). https://doi.org/10.1002/qj.49712556006
+21. Buizza, R., Miller, M. & Palmer, T. N. Stochastic representation of model uncertainties in the ECMWF ensemble prediction system. *Q. J. R. Meteorol. Soc.* **125**, 2887–2908 (1999). [DOI](https://doi.org/10.1002/qj.49712556006)
 
-22. Christensen, H. M., Lock, S.-J., Moroz, I. M. & Palmer, T. N. Introducing independent patterns into the Stochastically Perturbed Parametrization Tendencies (SPPT) scheme. *Q. J. R. Meteorol. Soc.* **143**, 2168–2181 (2017). https://doi.org/10.1002/qj.3075
+22. Christensen, H. M., Lock, S.-J., Moroz, I. M. & Palmer, T. N. Introducing independent patterns into the Stochastically Perturbed Parametrization Tendencies (SPPT) scheme. *Q. J. R. Meteorol. Soc.* **143**, 2168–2181 (2017). [DOI](https://doi.org/10.1002/qj.3075)
 
-23. Bowler, N. E., Arribas, A., Mylne, K. R., Robertson, K. B. & Beare, S. E. The MOGREPS short-range ensemble prediction system. *Q. J. R. Meteorol. Soc.* **134**, 703–722 (2008). https://doi.org/10.1002/qj.234
+23. Bowler, N. E., Arribas, A., Mylne, K. R., Robertson, K. B. & Beare, S. E. The MOGREPS short-range ensemble prediction system. *Q. J. R. Meteorol. Soc.* **134**, 703–722 (2008). [DOI](https://doi.org/10.1002/qj.234)
 
-24. Jankov, I. et al. Stochastically perturbed parameterizations in an HRRR-based ensemble. *Mon. Weather Rev.* **147**, 153–173 (2019). https://doi.org/10.1175/mwr-d-18-0092.1
+24. Jankov, I. et al. Stochastically perturbed parameterizations in an HRRR-based ensemble. *Mon. Weather Rev.* **147**, 153 – 173 (2019). [DOI](https://doi.org/10.1175/mwr-d-18-0092.1)
 
-25. Watson-Parris, D. Machine learning for weather and climate are worlds apart. *Philos. Trans. R. Soc. A* **379**, 20200098 (2021). https://doi.org/10.1098/rsta.2020.0098
+25. Watson-Parris, D. Machine learning for weather and climate are worlds apart. *Philos. Trans. R. Soc. A* **379**, 20200098 (2021). [DOI](https://doi.org/10.1098/rsta.2020.0098)
 
-26. Walters, D. N. et al. The met office unified model global atmosphere 3.0/3.1 and JULES Global Land 3.0/3.1 configurations. *Geosci. Model Dev.* **4**, 919–941 (2011). https://doi.org/10.5194/gmd-4-919-2011
+26. Walters, D. N. et al. The met office unified model global atmosphere 3.0/3.1 and JULES Global Land 3.0/3.1 configurations. *Geosci. Model Dev.* **4**, 919–941 (2011). [DOI](https://doi.org/10.5194/gmd-4-919-2011)
 
 27. Morcrette, C. J. et al. Scale-aware parameterization of cloud fraction and condensate for a global atmospheric model machine-learnt from coarse-grained kilometer-scale simulations. *ESS Open Arch.* (2024). [https://doi.org/10.22541/essoar.172462453.32373495/v1](https://doi.org/10.22541/essoar.172462453.32373495/v1).
 
-28. Molteni, F. Atmospheric simulations using a GCM with simplified physical parametrizations. I: model climatology and variability in multi-decadal experiments. *Clim. Dyn.* **20**, 175–191 (2003).
+28. Molteni, F. Atmospheric simulations using a GCM with simplified physical parametrizations. I: model climatology and variability in multi-decadal experiments. *Clim. Dyn.* **20**, 175–191 (2003). [DOI](https://doi.org/10.1007/s00382-002-0268-2)
 
 29. Adler, R. et al. *Global Precipitation Climatology Project (GPCP)*. (Climate Data Record (cdr), 2016).
 
-30. Walters, D. et al. The met office unified model global atmosphere 6.0/6.1 and JULES global land 6.0/6.1 configurations. *Geosci. Model Dev.* **10**, 1487–1520 (2017). https://doi.org/10.5194/gmd-10-1487-2017
+30. Walters, D. et al. The met office unified model global atmosphere 6.0/6.1 and JULES global land 6.0/6.1 configurations. *Geosci. Model Dev.* **10**, 1487–1520 (2017). [DOI](https://doi.org/10.5194/gmd-10-1487-2017)
 
 31. Bush, M. et al. The first met office unified model/JULES regional atmosphere and land configuration, RAL1. *Geosci. Model. Dev.* **13**, 1999–2029 (2019).
 
-32. Stein, T. H. M. et al. The representation of the West African monsoon vertical cloud structure in the Met Office Unified Model: an evaluation with CloudSat. *Q. J. R. Meteorol. Soc.* **141**, 3312–3324 (2015). https://doi.org/10.1002/qj.2614
+32. Stein, T. H. M. et al. The representation of the West African monsoon vertical cloud structure in the Met Office Unified Model: an evaluation with CloudSat. *Q. J. R. Meteorol. Soc.* **141**, 3312–3324 (2015). [DOI](https://doi.org/10.1002/qj.2614)
 
-33. Webster, S., Uddstrom, M., Oliver, H. & Vosper, S. A high resolution modelling case study of a severe weather event over New Zealand. *Atmos. Sci. Lett.* **9**, 119–128 (2008). https://doi.org/10.1002/asl.172
+33. Webster, S., Uddstrom, M., Oliver, H. & Vosper, S. A high resolution modelling case study of a severe weather event over New Zealand. *Atmos. Sci. Lett.* **9**, 119–128 (2008). [DOI](https://doi.org/10.1002/asl.172)
 
-34. Kain, J. S. et al. Collaborative efforts between the United States and United Kingdom to advance prediction of high-impact weather. *Bull. Am. Meteorol. Soc.* **98**, 937–948 (2017). https://doi.org/10.1175/bams-d-15-00199.1
+34. Kain, J. S. et al. Collaborative efforts between the United States and United Kingdom to advance prediction of high-impact weather. *Bull. Am. Meteorol. Soc.* **98**, 937–948 (2017). [DOI](https://doi.org/10.1175/bams-d-15-00199.1)
 
-35. Keat, W. J. et al. Convective initiation and storm life cycles in convection-permitting simulations of the Met Office Unified Model over South Africa. *Q. J. R. Meteorol. Soc.* **145**, 1323–1336 (2019). https://doi.org/10.1002/qj.3487
+35. Keat, W. J. et al. Convective initiation and storm life cycles in convection-permitting simulations of the Met Office Unified Model over South Africa. *Q. J. R. Meteorol. Soc.* **145**, 1323–1336 (2019). [DOI](https://doi.org/10.1002/qj.3487)
 
-36. Donlon, C. J. et al. The operational sea surface temperature and sea ice analysis (OSTIA) system. *Remote Sens. Environ.* **116**, 140–158 (2012). https://doi.org/10.1016/j.rse.2010.10.017
+36. Donlon, C. J. et al. The operational sea surface temperature and sea ice analysis (OSTIA) system. *Remote Sens. Environ.* **116**, 140–158 (2012). [DOI](https://doi.org/10.1016/j.rse.2010.10.017)
 
-37. Danabasoglu, G. et al. The community earth system model version 2 (CESM2). *J. Adv. Model. Earth Syst.* **12**, e2019MS001916 (2020). https://doi.org/10.1029/2019ms001916
+37. Danabasoglu, G. et al. The community earth system model version 2 (CESM2). *J. Adv. Model. Earth Syst.* **12**, e2019MS001916 (2020). [DOI](https://doi.org/10.1029/2019ms001916)
 
-38. de Burgh-Day, C. O. & Leeuwenburg, T. Machine learning for numerical weather and climate modelling: a review. *Geosci. Model Dev.* **16**, 6433–6477 (2023). https://doi.org/10.5194/gmd-16-6433-2023
+38. de Burgh-Day, C. O. & Leeuwenburg, T. Machine learning for numerical weather and climate modelling: a review. *Geosci. Model Dev.* **16**, 6433–6477 (2023). [DOI](https://doi.org/10.5194/gmd-16-6433-2023)
 
-39. Hersbach, H. et al. The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* **146**, 1999–2049 (2020). https://doi.org/10.1002/qj.3803
+39. Hersbach, H. et al. The ERA5 global reanalysis. *Q. J. R. Meteorol. Soc.* **146**, 1999–2049 (2020). [DOI](https://doi.org/10.1002/qj.3803)
 
-40. May, R. M. et al. Metpy: A meteorological python library for data analysis and visualization. *Bull. Am. Meteorol. Soc.* **103**, E2273–E2284 (2022). https://doi.org/10.1175/bams-d-21-0125.1
+40. May, R. M. et al. Metpy: A meteorological python library for data analysis and visualization. *Bull. Am. Meteorol. Soc.* **103**, E2273 – E2284 (2022). [DOI](https://doi.org/10.1175/bams-d-21-0125.1)
 
-41. Galway, J. G. The lifted index as a predictor of latent instability. *Bull. Am. Meteorol. Soc.* **37**, 528–529 (1956). https://doi.org/10.1175/1520-0477-37.10.528
+41. Galway, J. G. The lifted index as a predictor of latent instability. *Bull. Am. Meteorol. Soc.* **37**, 528–529 (1956). [DOI](https://doi.org/10.1175/1520-0477-37.10.528)
 
 42. Tian, B. & Dong, X. The Double-ITCZ bias in CMIP3, CMIP5 and CMIP6 models based on annual mean precipitation. *Geophys. Res. Lett.* **47**, e2020GL087232 (2020).
 
-43. Walters, D. N. et al. The met office unified model global atmosphere 7.0 and JULES global land 7.0 configurations. *Geosci. Model Dev.* **12**, 1909–1963 (2019). https://doi.org/10.5194/gmd-12-1909-2019
+43. Walters, D. N. et al. The met office unified model global atmosphere 7.0 and JULES global land 7.0 configurations. *Geosci. Model Dev.* **12**, 1909–1963 (2019). [DOI](https://doi.org/10.5194/gmd-12-1909-2019)
 
 44. Daub, E., Strickson, O. & Barlow, N. Multi-output Gaussian process emulator [https://github.com/alan-turing-institute/mogp-emulator](https://github.com/alan-turing-institute/mogp-emulator) (2022).
 
 45. Rasmussen, C. E. & Williams, C. K. I. *Gaussian Processes for Machine Learning (Adaptive Computation and Machine Learning)* (The MIT Press, 2005).
 
-46. Gopinathan, D., Heidarzadeh, M. & Guillas, S. Probabilistic quantification of tsunami current hazard using statistical emulation. *Proc. R. Soc. A* **477**, 20210180 (2021). https://doi.org/10.1098/rspa.2021.0180
+46. Gopinathan, D., Heidarzadeh, M. & Guillas, S. Probabilistic quantification of tsunami current hazard using statistical emulation. *Proc. R. Soc. A* **477**, 20210180 (2021). [DOI](https://doi.org/10.1098/rspa.2021.0180)
 
-47. Salmanidou, D. M., Beck, J., Pazak, P. & Guillas, S. Probabilistic, high-resolution tsunami predictions in northern Cascadia by exploiting sequential design for efficient emulation. *Nat. Hazards Earth Syst. Sci.* **21**, 3789–3807 (2021). https://doi.org/10.5194/nhess-21-3789-2021
+47. Salmanidou, D. M., Beck, J., Pazak, P. & Guillas, S. Probabilistic, high-resolution tsunami predictions in northern Cascadia by exploiting sequential design for efficient emulation. *Nat. Hazards Earth Syst. Sci.* **21**, 3789–3807 (2021). [DOI](https://doi.org/10.5194/nhess-21-3789-2021)
 
-48. Giles, D., Gopinathan, D., Guillas, S. & Dias, F. Faster than real time tsunami warning with associated hazard uncertainties. *Front. Earth Sci.* **8**, 597865 (2021). https://doi.org/10.3389/feart.2020.597865
+48. Giles, D., Gopinathan, D., Guillas, S. & Dias, F. Faster than real time tsunami warning with associated hazard uncertainties. *Front. Earth Sci.* **8**, 597865 (2021). [DOI](https://doi.org/10.3389/feart.2020.597865)

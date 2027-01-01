@@ -1,0 +1,23 @@
+{
+  "records": [
+    {
+      "doi": "10.1021/acscentsci.1c00546",
+      "provider": "acs",
+      "route": "browser_html",
+      "requested_url": "https://pubs.acs.org/doi/full/10.1021/acscentsci.1c00546",
+      "final_url": "https://pubs.acs.org/acscii/article/7/8/1356/814209/Evidential-Deep-Learning-for-Guided-Molecular",
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "captured_at_utc": "2026-12-31T05:23:59.299195+00:00",
+      "capture_time_basis": "UTC recorded after the managed browser reported a ready article DOM.",
+      "body_file": "acquisition/original.html",
+      "size": 1249513,
+      "sha256": "b9de1546eeb9470783131e7348f06834bdd61c03e897d1d389df507f6a9a8a9c",
+      "source_sha256": "99e0818c19e0f30e241b23a74bd39e9af572cf07685b3ed63c01323819080be3",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "AcsClient via managed Scrapling Chromium",
+      "access_conditions": "The Authors. Published by American Chemical Society. The article declares CC BY-NC-ND 4.0 at http://creativecommons.org/licenses/by-nc-nd/4.0.",
+      "redactions": "SourceSnapshotBundle sanitized active page content and private URL parameters. Only the ready article DOM was retained. No figure or supporting file is included."
+    }
+  ]
+}

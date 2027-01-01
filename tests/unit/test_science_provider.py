@@ -1,6 +1,8 @@
 from dataclasses import replace
 from unittest.mock import Mock
 
+from bs4 import BeautifulSoup
+
 from paper_fetch.providers import _pdf_browser
 from paper_fetch.providers._pdf_common import PdfFetchResult
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
@@ -39,11 +41,11 @@ def test_occupied_profile_allows_independent_science_pdf(monkeypatch, tmp_path):
 
 
 def test_loaded_biblioentry_keeps_reference_and_external_doi():
-    from paper_fetch.providers._science_html import finalize_extraction
+    from paper_fetch.providers._science_html import reference_payload
 
     html = '<section id="bibliography"><div class="biblioentry"><div class="label">1</div><div class="citation-content">A. Author. Title (2024).</div><div class="external-links"><a href="https://doi.org/10.1234/example">Crossref</a></div></div></section>'
-    _, result = finalize_extraction(
-        html, "https://www.science.org/doi/10.1126/example", "", {}
+    result = reference_payload(
+        BeautifulSoup(html, "lxml"), "https://www.science.org/doi/10.1126/example"
     )
     assert len(result["references"]) == 1
     assert result["references"][0]["doi"] == "10.1234/example"

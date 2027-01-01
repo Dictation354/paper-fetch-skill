@@ -3,48 +3,77 @@ from __future__ import annotations
 import json
 import unittest
 
-from paper_fetch.extraction.html.figure_links import inject_inline_figure_links
-from paper_fetch.providers.atypon_browser_workflow import (
-    rewrite_inline_figure_links,
-)
+from paper_fetch.models.render import rewrite_markdown_asset_links
+from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.providers.science import ScienceClient
+from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support._browser_workflow_deps import extract_atypon_fixture_markdown
 
 
 class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
-    def test_inline_figure_injection_skips_body_reference_for_existing_image_label(
+    def test_article_figures_stay_at_the_source_even_when_citations_reverse_their_order(
         self,
-    ) -> None:
-        markdown = "\n\n".join(
-            [
-                "## Results",
-                "![Figure 2](assets/jgrd14507-fig-0002-m.png)",
-                "The response is summarized in Figure 2.",
+    ):
+        url = "https://www.science.org/doi/10.1126/science.example"
+        meta = {"doi": "10.1126/science.example", "title": "Sample"}
+        narrative = (
+            "The observed samples establish the reported response and variability in the measured populations. "
+            * 8
+        )
+        source = f"""<article><h1>Sample</h1><div data-core-wrapper="content">
+          <div id="abstracts"><section id="abstract" role="doc-abstract"><h2>Abstract</h2>
+          <p>The comparison in Figure 3 is discussed below.</p></section></div>
+          <section id="bodymatter" property="articleBody"><div class="core-container">
+          <section id="s1"><h2>Results</h2>
+          <p>Figures 2 and 3 describe results. See additional comparisons in Fig. 3.</p>
+          <p>{narrative}</p>
+          <figure class="graphic" id="F3"><img src="/F3.jpg"/><figcaption>Figure 3. A comparison with Figure 2.</figcaption></figure>
+          <figure class="graphic" id="F2"><img src="/F2.jpg"/><figcaption>Figure 2. The observed response.</figcaption></figure>
+          <p>Additional text mentions Figure 3.</p></section></div></section></div></article>"""
+        raw = RawFulltextPayload(
+            provider="science",
+            content=ProviderContent(
+                route_kind="html",
+                route_name="browser_html",
+                source_url=url,
+                content_type="text/html",
+                body=source.encode(),
+            ),
+        )
+        client = ScienceClient(transport=None, env={})
+        with RuntimeContext(env={}) as context:
+            client.ensure_html_markdown(raw, meta, context=context)
+            assert (
+                raw.content.body_sections
+                and "body_sections" not in raw.content.diagnostics["extraction"]
+            )
+            assets = [
+                dict(row, path="downloads/" + row["source_anchor"].lstrip("#") + ".png")
+                for row in client.inventory_for_profile(raw.content, "body")
             ]
-        )
-        figure_assets = [
-            {
-                "kind": "figure",
-                "heading": "Figure 2",
-                "path": "assets/jgrd14507-fig-0002-m.png",
-            },
-            {
-                "kind": "figure",
-                "heading": "Figure 2",
-                "path": "assets/jgrd14507-fig-0002-duplicate.png",
-            },
+            assert [a["source_anchor"] for a in assets] == ["#F3", "#F2"]
+            article = client.to_article_model(
+                meta, raw, downloaded_assets=assets[::-1], context=context
+            )
+        markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+        order = [
+            "The comparison in Figure 3",
+            "Figures 2 and 3",
+            narrative.strip(),
+            "![Figure 3](downloads/F3.png)",
+            "**Figure 3.** A comparison with Figure 2.",
+            "![Figure 2](downloads/F2.png)",
+            "**Figure 2.** The observed response.",
+            "Additional text mentions Figure 3.",
         ]
-
-        result = inject_inline_figure_links(
-            markdown,
-            figure_assets=figure_assets,
-            clean_markdown_fn=lambda text: text,
+        assert all(markdown.count(x) == 1 for x in order)
+        assert [markdown.index(x) for x in order] == sorted(
+            markdown.index(x) for x in order
         )
+        assert "## Figures" not in markdown
 
-        self.assertEqual(result.count("![Figure 2]("), 1)
-        self.assertNotIn("jgrd14507-fig-0002-duplicate.png", result)
-
-    def test_rewrite_inline_figure_links_prefers_local_paths_for_existing_science_image_blocks(
+    def test_local_figure_link_prefers_local_paths_for_existing_science_image_blocks(
         self,
     ) -> None:
         markdown = "\n\n".join(
@@ -57,9 +86,9 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             ]
         )
 
-        rewritten = rewrite_inline_figure_links(
+        rewritten = rewrite_markdown_asset_links(
             markdown,
-            figure_assets=[
+            [
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
@@ -69,7 +98,6 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
                     "section": "body",
                 }
             ],
-            publisher="science",
         )
 
         self.assertIn("![Figure 1](downloads/science-figure-1.png)", rewritten)
@@ -81,9 +109,9 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         from tests.support.markdown_lists import ancestor, inline_text, markdown_tree
 
         markdown = "- First step.\n\n  ![Figure 6](remote.png)\n\n  **Figure 6.** Original caption.\n\n- Following step."
-        rewritten = rewrite_inline_figure_links(
+        rewritten = rewrite_markdown_asset_links(
             markdown,
-            figure_assets=[
+            [
                 {
                     "kind": "figure",
                     "heading": "Figure 6",
@@ -91,7 +119,6 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
                     "path": "local.png",
                 }
             ],
-            publisher="elsevier",
         )
         tree = markdown_tree(rewritten)
         items = tree.children[0].children
@@ -102,7 +129,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self.assertIs(ancestor(images[0], "list_item"), items[0])
         self.assertIn("Original caption.", inline_text(items[0]))
 
-    def test_rewrite_inline_figure_links_treats_fig_caption_as_existing_caption(
+    def test_local_figure_link_treats_fig_caption_as_existing_caption(
         self,
     ) -> None:
         markdown = "\n\n".join(
@@ -115,9 +142,9 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             ]
         )
 
-        rewritten = rewrite_inline_figure_links(
+        rewritten = rewrite_markdown_asset_links(
             markdown,
-            figure_assets=[
+            [
                 {
                     "kind": "figure",
                     "heading": "FIG. 1. Caption body for the AIP figure.",
@@ -127,225 +154,60 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
                     "section": "body",
                 }
             ],
-            publisher="aip",
         )
 
         self.assertEqual(rewritten.count("![Figure 1](downloads/aip-figure-1.jpeg)"), 1)
         self.assertIn("**FIG. 1.** Caption body for the AIP figure.", rewritten)
 
-    def test_rewrite_inline_figure_links_is_data_driven_for_non_legacy_publisher(
+    def test_a_caption_or_cross_reference_is_not_a_definition_of_a_downloaded_image(
         self,
-    ) -> None:
-        markdown = "\n\n".join(
-            [
-                "# Springer Figure Example",
-                "## Results",
-                "Narrative paragraph before the figure.",
-                "**Figure 2.** Caption body for the springer figure.",
-            ]
+    ):
+        markdown = (
+            "## Results\n\nFigures 2 and 3 report the results.\n\n"
+            "**Figure 3.** Caption body.\n\n## References\n\nA title mentioning Figure 2."
         )
-
-        rewritten = rewrite_inline_figure_links(
-            markdown,
-            figure_assets=[
-                {
-                    "kind": "figure",
-                    "heading": "Figure 2",
-                    "caption": "Caption body for the springer figure.",
-                    "path": "downloads/springer-figure-2.png",
-                    "section": "body",
-                }
-            ],
-            publisher="springer",
-        )
-
-        self.assertIn("![Figure 2](downloads/springer-figure-2.png)", rewritten)
-        self.assertIn("**Figure 2.** Caption body for the springer figure.", rewritten)
-        self.assertLess(
-            rewritten.index("![Figure 2](downloads/springer-figure-2.png)"),
-            rewritten.index("**Figure 2.** Caption body for the springer figure."),
-        )
-
-    def test_figure_link_injection_and_rewrite_share_path_preference(self) -> None:
-        markdown = "\n\n".join(
-            [
-                "# Figure Link Example",
-                "## Results",
-                "**Figure 3.** Caption body.",
-            ]
-        )
-        figure_assets = [
+        figures = [
             {
                 "kind": "figure",
-                "heading": "Figure 3",
-                "caption": "Caption body.",
-                "url": "https://example.test/figure3.png",
-                "path": "downloads/figure3.png",
+                "heading": f"Figure {n}",
+                "path": f"downloads/figure{n}.png",
                 "section": "body",
             }
+            for n in (2, 3)
         ]
+        assert rewrite_markdown_asset_links(markdown, figures) == markdown
 
-        rewritten = rewrite_inline_figure_links(
-            markdown, figure_assets=figure_assets, publisher="science"
-        )
-        injected = inject_inline_figure_links(
-            markdown,
-            figure_assets=figure_assets,
-            clean_markdown_fn=lambda value: value,
-        )
-
-        self.assertEqual(rewritten, injected)
-        self.assertIn("![Figure 3](downloads/figure3.png)", rewritten)
-
-    def test_inject_inline_figure_links_preserves_table_image_blocks(self) -> None:
+    def test_table_and_formula_images_do_not_consume_a_figure_or_a_caption(self):
         markdown = "\n\n".join(
             [
-                "# Figure Link Example",
                 "## Results",
                 "![Table 1.](table-t1.jpg)",
                 "![Extended Data Table 1](extended-table-1.jpg)",
                 "![Supplementary Table 2](supplementary-table-2.jpg)",
-                "**Figure 2.** Caption body.",
-            ]
-        )
-
-        injected = inject_inline_figure_links(
-            markdown,
-            figure_assets=[
-                {
-                    "kind": "figure",
-                    "heading": "Figure 2",
-                    "caption": "Caption body.",
-                    "path": "downloads/figure2.png",
-                    "section": "body",
-                }
-            ],
-            clean_markdown_fn=lambda value: value,
-        )
-
-        self.assertIn("![Table 1.](table-t1.jpg)", injected)
-        self.assertIn("![Extended Data Table 1](extended-table-1.jpg)", injected)
-        self.assertIn("![Supplementary Table 2](supplementary-table-2.jpg)", injected)
-        self.assertIn("![Figure 2](downloads/figure2.png)", injected)
-        self.assertNotIn("![Table 1.](downloads/figure2.png)", injected)
-        self.assertLess(
-            injected.index("![Figure 2](downloads/figure2.png)"),
-            injected.index("**Figure 2.** Caption body."),
-        )
-
-    def test_inject_inline_figure_links_preserves_formula_image_blocks(self) -> None:
-        markdown = "\n\n".join(
-            [
-                "# Formula Figure Boundary",
-                "## Results",
                 "![Formula](formula-m01.jpeg)",
-                "The result is summarized in Fig. 1.",
+                "![Figure 1](https://example.test/original.png)",
                 "**Figure 1.** Caption body.",
+                "Additional discussion cites Figure 1.",
             ]
         )
-
-        injected = inject_inline_figure_links(
-            markdown,
-            figure_assets=[
-                {
-                    "kind": "figure",
-                    "heading": "Downloaded body image",
-                    "caption": "Caption body.",
-                    "path": "downloads/body-image.png",
-                    "section": "body",
-                }
-            ],
-            clean_markdown_fn=lambda value: value,
-        )
-
-        self.assertIn("![Formula](formula-m01.jpeg)", injected)
-        self.assertIn("![Figure 1](downloads/body-image.png)", injected)
-        self.assertLess(
-            injected.index("![Formula](formula-m01.jpeg)"),
-            injected.index("![Figure 1](downloads/body-image.png)"),
-        )
-
-    def test_inject_inline_figure_links_falls_back_to_first_body_reference(
-        self,
-    ) -> None:
-        markdown = "\n\n".join(
-            [
-                "# Figure Link Example",
-                "## Abstract",
-                "The graphical summary in Figure 1 is front matter and should not receive the image.",
-                "## Results",
-                "The main comparison appears in figures 1 and 2.",
-                "Additional text mentions Fig. 2 again.",
-                "## References",
-                "Reference title mentioning Figure 1.",
-                "## Figures",
-                "- Figure captions are listed here.",
-            ]
-        )
-
-        injected = inject_inline_figure_links(
-            markdown,
-            figure_assets=[
-                {
-                    "kind": "figure",
-                    "heading": "Figure 1",
-                    "path": "downloads/figure1.png",
-                    "section": "body",
-                },
-                {
-                    "kind": "figure",
-                    "heading": "Figure 2",
-                    "path": "downloads/figure2.png",
-                    "section": "body",
-                },
-            ],
-            clean_markdown_fn=lambda value: value,
-        )
-
-        self.assertIn("![Figure 1](downloads/figure1.png)", injected)
-        self.assertIn("![Figure 2](downloads/figure2.png)", injected)
-        self.assertLess(
-            injected.index("The main comparison appears in figures 1 and 2."),
-            injected.index("![Figure 1](downloads/figure1.png)"),
-        )
-        self.assertLess(
-            injected.index("![Figure 2](downloads/figure2.png)"),
-            injected.index("Additional text mentions Fig. 2 again."),
-        )
-        self.assertLess(
-            injected.index("![Figure 1](downloads/figure1.png)"),
-            injected.index("## References"),
-        )
-
-    def test_inject_inline_figure_links_caption_block_takes_priority_over_body_reference(
-        self,
-    ) -> None:
-        markdown = "\n\n".join(
-            [
-                "# Figure Link Example",
-                "## Results",
-                "The first paragraph mentions Figure 3 before the caption.",
-                "**Figure 3.** Caption body.",
-            ]
-        )
-
-        injected = inject_inline_figure_links(
-            markdown,
-            figure_assets=[
-                {
-                    "kind": "figure",
-                    "heading": "Figure 3",
-                    "path": "downloads/figure3.png",
-                    "section": "body",
-                }
-            ],
-            clean_markdown_fn=lambda value: value,
-        )
-
-        self.assertEqual(injected.count("![Figure 3](downloads/figure3.png)"), 1)
-        self.assertLess(
-            injected.index("![Figure 3](downloads/figure3.png)"),
-            injected.index("**Figure 3.** Caption body."),
+        assets = [
+            {
+                "kind": "figure",
+                "heading": "Figure 1",
+                "caption": "Caption body.",
+                "url": "https://example.test/original.png",
+                "path": "downloads/body-image.png",
+                "section": "body",
+            },
+            {
+                "kind": "figure",
+                "heading": "Figure 1",
+                "url": "https://example.test/other.png",
+                "path": "downloads/unrelated.png",
+            },
+        ]
+        assert rewrite_markdown_asset_links(markdown, assets) == markdown.replace(
+            "https://example.test/original.png", "downloads/body-image.png"
         )
 
     def test_wiley_abbreviations_scenario_preserves_glossary_before_body(
@@ -361,17 +223,18 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         )
 
         self.assertIn("## 1 INTRODUCTION", markdown)
-        self.assertIn("**Table 1.** Scenario table.", markdown)
+        self.assertIn("**TABLE 1.** Scenario table.", markdown)
         self.assertIn("## Abbreviations", markdown)
-        self.assertRegex(markdown, r"\| AI\s+\| artificial intelligence\s+\|")
+        self.assertIn("<tr><th>AI</th><td>artificial intelligence</td></tr>", markdown)
+        self.assertIn("<tr><th>ML</th><td>machine learning</td></tr>", markdown)
         self.assertLess(
             markdown.index("## Abbreviations"), markdown.index("## 1 INTRODUCTION")
         )
         self.assertLess(
-            markdown.index("## Abbreviations"), markdown.index("**Table 1.**")
+            markdown.index("## Abbreviations"), markdown.index("**TABLE 1.**")
         )
 
-    def test_rewrite_inline_figure_links_ignores_cross_references_in_asset_captions(
+    def test_local_figure_link_ignores_cross_references_in_asset_captions(
         self,
     ) -> None:
         markdown = golden_criteria_scenario_asset(
@@ -383,10 +246,9 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             ).read_text(encoding="utf-8")
         )
 
-        rewritten = rewrite_inline_figure_links(
+        rewritten = rewrite_markdown_asset_links(
             markdown,
-            figure_assets=figure_assets,
-            publisher="pnas",
+            figure_assets,
         )
 
         self.assertEqual(

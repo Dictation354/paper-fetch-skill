@@ -16,6 +16,44 @@ from paper_fetch.page_diagnostics import (
 from paper_fetch.runtime import RuntimeContext
 
 
+def test_f17_diagnostic_urls_and_text_keep_only_public_fields(tmp_path):
+    url = (
+        "https://example.org/archive;part=5;jsessionid=FAKE_MATRIX;lang=en/"
+        "2.0.CO;2?signature=FAKE_QUERY"
+    )
+    html = (
+        f'<article><p><a href="{url}">{url}</a></p>'
+        "<p>Bearer FAKE_BEARER</p><p>Password: FAKE_PASSWORD.</p>"
+        "<p>signing_key=FAKE_SIGNING</p></article>"
+    )
+    with RuntimeContext(env={}, download_dir=tmp_path, artifact_mode="all") as context:
+        report = capture_page_diagnostic(
+            context,
+            PageDiagnosticRequest(
+                provider="springer",
+                route="html",
+                attempt=1,
+                failure_code="challenge",
+                stage="html_extraction",
+                html_text=html,
+                doi="10.1038/example",
+                target_url=url,
+                final_url=url,
+                title="Bearer FAKE_BEARER",
+                summary=url,
+            ),
+        )
+    [diagnostic] = tmp_path.rglob("diagnostic.json")
+    page = diagnostic.with_name("page-sanitized.html").read_text()
+    path = "/archive;part=5;lang=en/2.0.CO;2"
+    for output in (json.dumps(report), diagnostic.read_text(), page):
+        assert "FAKE_" not in output
+        assert path in output
+    assert report["target"]["path"] == path == report["final"]["path"]
+    assert report["target"]["url_sha256"] == hashlib.sha256(url.encode()).hexdigest()
+    assert BeautifulSoup(page, "lxml").a["href"] == "https://example.org" + path
+
+
 def test_page_diagnostic_persists_only_sanitized_html(tmp_path) -> None:
     raw = """
     <html onload="steal()">

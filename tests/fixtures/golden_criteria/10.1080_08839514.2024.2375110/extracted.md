@@ -1,32 +1,41 @@
 ---
 title: "An algorithmic multiple attribute decision-making context to model uncertainty associated with hospital site selection problem using complex sv-neutrosophic soft information"
 authors: "Khuram Ali Khan, Ali Asghar, Atiqe Ur Rahman, Rostin Matendo Mabela"
+journal: "Applied Artificial Intelligence"
 doi: "10.1080/08839514.2024.2375110"
+publication_dates: [{"kind": "unspecified", "value": "2024-12-31", "source": "dc.date"}]
 source: "tandf_html"
+acquisition:
+  provider: "tandf"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 24672
+token_estimate: 24733
 ---
 
 # An algorithmic multiple attribute decision-making context to model uncertainty associated with hospital site selection problem using complex sv-neutrosophic soft information
 
-Khuram Ali Khan
+[Khuram Ali Khan](https://www.tandfonline.com/authored-by/Khan/Khuram+Ali)
 
 a Department of Mathematics, University of Sargodha, Sargodha, Pakistan
 
-Ali Asghar
+[Ali Asghar](https://www.tandfonline.com/authored-by/Asghar/Ali)
 
 a Department of Mathematics, University of Sargodha, Sargodha, Pakistan
 
-Atiqe Ur Rahman
+[Atiqe Ur Rahman](https://www.tandfonline.com/authored-by/Rahman/Atiqe+Ur)
 
 b Department of Mathematics, University of Management and Technology, Lahore, Pakistan
 
-Rostin Matendo Mabela
+[Rostin Matendo Mabela](https://www.tandfonline.com/authored-by/Mabela/Rostin+Matendo)
 
 c Department of Maths and Computer Science, Faculty of Science, University of Kinshasa, Kinshasa, The Democratic Republic of the Congo
-Correspondence [rostin.mabela@unikin.ac.cd](mailto:rostin.mabela@unikin.ac.cd)
+
+Correspondence [rostin.mabela@unikin.ac.cd](mailto:rostin.mabela@unikin.ac.cd)<br>
 
 ## ABSTRACT
 
@@ -113,9 +122,9 @@ ${\tilde{Q}}_{\tilde{R}}(\tilde{\hslash}) = \lbrack 1 - {\tilde{\mathcal{L}}}_{\
 
 The presented framework consists of two phases: phase one is meant to characterize the basic notions of complex single-valued neutrosophic soft sets (csvNSS) and the phase two is to present a decision support framework for the selection of hospital site. The pictorial outlet of the methodology is presented in [Figure 1](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#d1e2260).
 
-**Figure 1.** Phases of proposed framework.
+**Figure 1.**  Phases of proposed framework.
 
-![Figure 1](https://www.tandfonline.com/cms/asset/4198c003-9959-48c9-9c18-43ca09971c9a/uaai_a_2375110_f0001_oc.jpg)
+![Figure 1](acquisition/official-reacquisition-2026-09-19/assets/6147ac798a89-uaai_a_2375110_f0001_oc.jpg)
 
 ### Complex Single-Valued Neutrosophic Soft Set (csvNSS)
 
@@ -427,13 +436,13 @@ The score for an element ${\widetilde{\mathrm{ℏ}}}_{\mathit{i}}$ can be determ
 
 The substantial rise in population highlights the vital role that hospitals play as the cornerstones of a strong healthcare system. Growing populations inevitably result in an increase in health-related issues, such as persistent illnesses and viral ailments. Because they offer emergency treatments, laboratory services, and therapeutic services, hospitals are essential in tackling these medical problems. Hospitals are essential to maintaining the health of the public since the necessity of medical facilities rises along with the population. Hospitals support research, health awareness, and preventative care in addition to providing emergency medical attention, which helps to build a healthier and more secure community. Sufficient funding for the development and modernization of hospital facilities is necessary to guarantee that local populations have access to high-quality medical care, reducing the negative effects of expanding populations on general well-being. The task of choosing a hospital site is intricate and multidimensional, involving the evaluation of numerous factors in order to identify the optimal spot for medical services. Many variables are involved in this activity, including easy access, vicinity to crowded places, transit systems, atmospheric factors, and the availability of qualified healthcare specialists. The distinct requirements and goals of the local population and the healthcare sector are reflected in the varying weights assigned to each factor during the decision-making process. In addition, laws regarding zoning, patterns of population growth, and land prices add additional complexity to the process of making decisions. The process of selecting a hospital site is intrinsically multicriteria-based due to the complexity of these factors. To make sure that the selected location best satisfies the varied and changing needs of the target audience, a thorough analysis combining quantitative and qualitative data is necessary. Gul, Guneri, and Huang ([2021](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0023)) presented a systematic literature review for hospital site selection based on various methodologies and applications adopted by several researchers by considering different criteria. However, the criteria for the present study are based on the research presented by Soltani and Marandi ([2011](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0045)) after partial modifications. The adopted parameters are presented in [Table 1](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#t0001-table-wrapper), Figures 2, and 3.
 
-**Figure 2.** Categorical criteria for hospital site selection-I.
+**Figure 2.**  Categorical criteria for hospital site selection-I.
 
-![Figure 2](https://www.tandfonline.com/cms/asset/7574aac0-107b-4a12-a9be-5f202873d792/uaai_a_2375110_f0002_oc.jpg)
+![Figure 2](acquisition/official-reacquisition-2026-09-19/assets/f9b5a555b7e6-uaai_a_2375110_f0002_oc.jpg)
 
-**Figure 3.** Categorical criteria for hospital site selection-II.
+**Figure 3.**  Categorical criteria for hospital site selection-II.
 
-![Figure 3](https://www.tandfonline.com/cms/asset/61ac27e8-89c7-49c9-804e-4116c1bda1a4/uaai_a_2375110_f0003_oc.jpg)
+![Figure 3](acquisition/official-reacquisition-2026-09-19/assets/b6d109284d44-uaai_a_2375110_f0003_oc.jpg)
 
 **Table 1.** Adopted criteria (Soltani and Marandi [2011](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#cit0045)).
 
@@ -457,9 +466,9 @@ Table
 
 The above complete algorithm is summarized in [Figure 4](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#d1e15994).
 
-**Figure 4.** Flowchart of proposed algorithm.
+**Figure 4.**  Flowchart of proposed algorithm.
 
-![Figure 4](https://www.tandfonline.com/cms/asset/1825658a-2e3d-4702-8310-66312c4e66cc/uaai_a_2375110_f0004_oc.jpg)
+![Figure 4](acquisition/official-reacquisition-2026-09-19/assets/4c76a196126d-uaai_a_2375110_f0004_oc.jpg)
 
 Example 3.12.
 
@@ -523,9 +532,9 @@ $$
 
 The ranking of sites based on computed scores is presented in [Figure 5](https://www.tandfonline.com/doi/full/10.1080/08839514.2024.2375110#d1e18851).
 
-**Figure 5.** Ranking of sites.
+**Figure 5.**  Ranking of sites.
 
-![Figure 5](https://www.tandfonline.com/cms/asset/eac59912-260c-4728-803a-619bd9f5d02f/uaai_a_2375110_f0005_oc.jpg)
+![Figure 5](acquisition/official-reacquisition-2026-09-19/assets/88ec5ac456a5-uaai_a_2375110_f0005_oc.jpg)
 
 ### Discussion and Comparison
 
@@ -590,106 +599,106 @@ Supplemental data for this article can be accessed online at [https://doi.org/10
 
 ## References (52 total, showing 52)
 
-1. Ak’ram, M., U. Amjad, J. C. R. Alcantud, and G. Santos-García. 2023. Complex fermatean fuzzy N-soft sets: A new hybrid model with applications. *Journal of Ambient Intelligence and Humanized Computing* 14 (7):8765–28. doi:10.1007/s12652-021-03629-4.
+1. Ak’ram, M., U. Amjad, J. C. R. Alcantud, and G. Santos-García. 2023. Complex fermatean fuzzy N-soft sets: A new hybrid model with applications. *Journal of Ambient Intelligence and Humanized Computing* 14 (7):8765–28. doi:10.1007/s12652-021-03629-4. [DOI](https://doi.org/10.1007/s12652-021-03629-4)
 
-2. Akram, M., F. Wasim, and A. N. Al-Kenani. 2021. A hybrid decision-making approach under complex Pythagorean fuzzy N-soft sets. *International Journal of Computational Intelligence Systems* 14 (1):1263–91. doi:10.2991/ijcis.d.210331.002.
+2. Akram, M., F. Wasim, and A. N. Al-Kenani. 2021. A hybrid decision-making approach under complex Pythagorean fuzzy N-soft sets. *International Journal of Computational Intelligence Systems* 14 (1):1263–91. doi:10.2991/ijcis.d.210331.002. [DOI](https://doi.org/10.2991/ijcis.d.210331.002)
 
-3. Alamoodi, A. H., O. S. Albahri, A. A. Zaidan, H. A. Alsattar, B. B. Zaidan, and A. S. Albahri. 2023. Hospital selection framework for remote MCD patients based on fuzzy q-rung orthopair environment. *Neural Computing and Applications* 35 (8):6185–96. doi:10.1007/s00521-022-07998-5.
+3. Alamoodi, A. H., O. S. Albahri, A. A. Zaidan, H. A. Alsattar, B. B. Zaidan, and A. S. Albahri. 2023. Hospital selection framework for remote MCD patients based on fuzzy q-rung orthopair environment. *Neural Computing and Applications* 35 (8):6185–96. doi:10.1007/s00521-022-07998-5. [DOI](https://doi.org/10.1007/s00521-022-07998-5)
 
-4. Albahri, A. S., O. S. Albahri, A. A. Zaidan, B. B. Zaidan, M. Ashim, M. A. Alsalem, A. H. Mohsin, K. I. Mohammed, A. H. Alamoodi, O. Enaizan, et al. 2019. Based multiple heterogeneous wearable sensors: A smart real-time health monitoring structured for hospitals distributor. *Institute of Electrical and Electronics Engineers Access* 7:37269–323. doi:10.1109/ACCESS.2019.2898214.
+4. Albahri, A. S., O. S. Albahri, A. A. Zaidan, B. B. Zaidan, M. Ashim, M. A. Alsalem, A. H. Mohsin, K. I. Mohammed, A. H. Alamoodi, O. Enaizan, et al. 2019. Based multiple heterogeneous wearable sensors: A smart real-time health monitoring structured for hospitals distributor. *Institute of Electrical and Electronics Engineers Access* 7:37269–323. doi:10.1109/ACCESS.2019.2898214. [DOI](https://doi.org/10.1109/access.2019.2898214)
 
-5. Ali, M., and F. Smarandache. 2017. Complex neutrosophic set. *Neural Computing and Applications* 28 (7):1817–34. doi:10.1007/s00521-015-2154-y.
+5. Ali, M., and F. Smarandache. 2017. Complex neutrosophic set. *Neural Computing and Applications* 28 (7):1817–34. doi:10.1007/s00521-015-2154-y. [DOI](https://doi.org/10.1007/s00521-015-2154-y)
 
-6. Alkan, N., and C. Kahraman. 2022. Circular intuitionistic fuzzy TOPSIS method: Pandemic hospital location selection. *Journal of Intelligent & Fuzzy Systems* 42 (1):295–316. doi:10.3233/JIFS-219193.
+6. Alkan, N., and C. Kahraman. 2022. Circular intuitionistic fuzzy TOPSIS method: Pandemic hospital location selection. *Journal of Intelligent & Fuzzy Systems* 42 (1):295–316. doi:10.3233/JIFS-219193. [DOI](https://doi.org/10.3233/jifs-219193)
 
-7. Alkouri, A., and A. Salleh. 2012. Complex intuitionistic fuzzy sets. *AIP Conference Proceedings* 1482 (1):464–70. doi:10.1063/1.4757515.
+7. Alkouri, A., and A. Salleh. 2012. Complex intuitionistic fuzzy sets. *AIP Conference Proceedings* 1482 (1):464–70. doi:10.1063/1.4757515. [DOI](https://doi.org/10.1063/1.4757515)
 
-8. Al Mohamed, A. A., S. Al Mohamed, and M. Zino. 2023. Application of fuzzy multicriteria decision-making model in selecting pandemic hospital site. *Future Business Journal* 9 (1):14. doi:10.1186/s43093-023-00185-5.
+8. Al Mohamed, A. A., S. Al Mohamed, and M. Zino. 2023. Application of fuzzy multicriteria decision-making model in selecting pandemic hospital site. *Future Business Journal* 9 (1):14. doi:10.1186/s43093-023-00185-5. [DOI](https://doi.org/10.1186/s43093-023-00185-5)
 
-9. Al-Qudah, Y., and N. Hassan. 2018. Complex multi-fuzzy soft set: Its entropy and similarity measure. *Institute of Electrical and Electronics Engineers Access* 6:65002–17. doi:10.1109/ACCESS.2018.2877921.
+9. Al-Qudah, Y., and N. Hassan. 2018. Complex multi-fuzzy soft set: Its entropy and similarity measure. *Institute of Electrical and Electronics Engineers Access* 6:65002–17. doi:10.1109/ACCESS.2018.2877921. [DOI](https://doi.org/10.1109/access.2018.2877921)
 
-10. Al-Quran, A., and N. Hassan. 2018. The complex neutrosophic soft expert set and its application in decision making. *Journal of Intelligent & Fuzzy Systems* 34 (1):569–82. doi:10.3233/JIFS-17806.
+10. Al-Quran, A., and N. Hassan. 2018. The complex neutrosophic soft expert set and its application in decision making. *Journal of Intelligent & Fuzzy Systems* 34 (1):569–82. doi:10.3233/JIFS-17806. [DOI](https://doi.org/10.3233/jifs-17806)
 
-11. Al-Sharqi, F., A. G. Ahmad, and A. Al-Quran. 2023. Fuzzy parameterized-interval complex neutrosophic soft sets and their applications under uncertainty. *Journal of Intelligent & Fuzzy Systems* 44 (1):1453–77. doi:10.3233/JIFS-221579.
+11. Al-Sharqi, F., A. G. Ahmad, and A. Al-Quran. 2023. Fuzzy parameterized-interval complex neutrosophic soft sets and their applications under uncertainty. *Journal of Intelligent & Fuzzy Systems* 44 (1):1453–77. doi:10.3233/JIFS-221579. [DOI](https://doi.org/10.3233/jifs-221579)
 
-12. Arshad, M., A. U. Rahman, and M. Saeed. 2023. An abstract approach to convex and concave sets under refined neutrosophic set environment. *Neutrosophic Sets and Systems* 53:274–96. doi:10.5281/zenodo.7536029.
+12. Arshad, M., A. U. Rahman, and M. Saeed. 2023. An abstract approach to convex and concave sets under refined neutrosophic set environment. *Neutrosophic Sets and Systems* 53:274–96. doi:10.5281/zenodo.7536029. [DOI](https://doi.org/10.5281/zenodo.7536029)
 
-13. Asghar, A., K. A. Khan, M. A. Albahar, and A. Alammari. 2023. An optimized multi-attribute decision-making approach to construction supply chain management by using complex picture fuzzy soft set. *Peer J Computer Science* 9:e1540. doi:10.7717/peerj-cs.1540.
+13. Asghar, A., K. A. Khan, M. A. Albahar, and A. Alammari. 2023. An optimized multi-attribute decision-making approach to construction supply chain management by using complex picture fuzzy soft set. *Peer J Computer Science* 9:e1540. doi:10.7717/peerj-cs.1540. [DOI](https://doi.org/10.7717/peerj-cs.1540)
 
-14. Atanassov, K. T. 1986. Intuitionistic fuzzy sets. *Fuzzy Sets and Systems* 20 (1):87–96. doi:10.1016/S0165-0114(86)80034-3.
+14. Atanassov, K. T. 1986. Intuitionistic fuzzy sets. *Fuzzy Sets and Systems* 20 (1):87–96. doi:10.1016/S0165-0114(86)80034-3. [DOI](https://doi.org/10.1016/s0165-0114(86)80034-3)
 
-15. Boyac, A. Ç., and A. Şişman. 2022. Pandemic hospital site selection: A GIS-based MCDM approach employing Pythagorean fuzzy sets. *Environmental Science and Pollution Research* 29 (2):1985–97. doi:10.1007/s11356-021-15703-7.
+15. Boyac, A. Ç., and A. Şişman. 2022. Pandemic hospital site selection: A GIS-based MCDM approach employing Pythagorean fuzzy sets. *Environmental Science and Pollution Research* 29 (2):1985–97. doi:10.1007/s11356-021-15703-7. [DOI](https://doi.org/10.1007/s11356-021-15703-7)
 
-16. Broumi, S., S. Mohanaselvi, T. Witczak, M. Talea, A. Bakali, and F. Smarandache. 2023. Complex fermatean neutrosophic graph and application to decision making. *Decision Making: Applications in Management and Engineering* 6 (1):474–501. doi:10.31181/dmame24022023b.
+16. Broumi, S., S. Mohanaselvi, T. Witczak, M. Talea, A. Bakali, and F. Smarandache. 2023. Complex fermatean neutrosophic graph and application to decision making. *Decision Making: Applications in Management and Engineering* 6 (1):474–501. doi:10.31181/dmame24022023b. [DOI](https://doi.org/10.31181/dmame24022023b)
 
-17. Çagman, N., S. Enginoglu, and F. Citak. 2011. Fuzzy soft set theory and its applications. *Iranian Journal of Fuzzy Systems* 8 (3):137–47. doi:10.1016/10.22111/IJFS.2011.292.
+17. Çagman, N., S. Enginoglu, and F. Citak. 2011. Fuzzy soft set theory and its applications. *Iranian Journal of Fuzzy Systems* 8 (3):137–47. doi:10.1016/10.22111/IJFS.2011.292. [DOI](https://doi.org/10.1016/10.22111/ijfs.2011.292)
 
-18. Chakraborty, S., and A. K. Saha. 2022. Selection of Forklift unit for transport handling using integrated MCDM under neutrosophic environment. *Facta Universitatis, Series: Mechanical Engineering*. doi:10.22190/FUME220620039C.
+18. Chakraborty, S., and A. K. Saha. 2022. Selection of Forklift unit for transport handling using integrated MCDM under neutrosophic environment. *Facta Universitatis, Series: Mechanical Engineering*. doi:10.22190/FUME220620039C. [DOI](https://doi.org/10.22190/fume220620039c)
 
-19. Chatterjee, D. 2014. Can fuzzy extension of Delphi-analytical hierarchy process improve hospital site selection? *International Journal of Intercultural Information Management* 4 (2–3):113–28. doi:10.1504/IJIIM.2014.067428.
+19. Chatterjee, D. 2014. Can fuzzy extension of Delphi-analytical hierarchy process improve hospital site selection? *International Journal of Intercultural Information Management* 4 (2–3):113–28. doi:10.1504/IJIIM.2014.067428. [DOI](https://doi.org/10.1504/ijiim.2014.067428)
 
-20. Chen, Z. H., S. P. Wan, and J. Y. Dong. 2022. An efficiency-based interval type-2 fuzzy multi-criteria group decision making for makeshift hospital selection. *Applied Soft Computing* 115:108243. doi:10.1016/j.asoc.2021.108243.
+20. Chen, Z. H., S. P. Wan, and J. Y. Dong. 2022. An efficiency-based interval type-2 fuzzy multi-criteria group decision making for makeshift hospital selection. *Applied Soft Computing* 115:108243. doi:10.1016/j.asoc.2021.108243. [DOI](https://doi.org/10.1016/j.asoc.2021.108243)
 
-21. Cuong, B. C. 2014. Picture fuzzy sets. *Journal of Computer Science and Cybernetics* 30 (4):409–20. doi:10.15625/1813-9663/30/4/5032.
+21. Cuong, B. C. 2014. Picture fuzzy sets. *Journal of Computer Science and Cybernetics* 30 (4):409–20. doi:10.15625/1813-9663/30/4/5032. [DOI](https://doi.org/10.15625/1813-9663/30/4/5032)
 
-22. Cuong, B. C., and V. Kreinovich. 2013. Picture fuzzy sets-a new concept for computational intelligence problems. 2013 third world congress on information and communication technologies (WICT 2013), 1–6, *IEEE*, December. doi:10.1109/WICT.2013.7113099.
+22. Cuong, B. C., and V. Kreinovich. 2013. Picture fuzzy sets-a new concept for computational intelligence problems. 2013 third world congress on information and communication technologies (WICT 2013), 1–6, *IEEE*, December. doi:10.1109/WICT.2013.7113099. [DOI](https://doi.org/10.1109/wict.2013.7113099)
 
-23. Gul, M., A. F. Guneri, and G. Huang. 2021. Hospital location selection: A systematic literature review on methodologies and applications. *Mathematical Problems in Engineering* 2021:1–14. doi:10.1155/2021/6682958.
+23. Gul, M., A. F. Guneri, and G. Huang. 2021. Hospital location selection: A systematic literature review on methodologies and applications. *Mathematical Problems in Engineering* 2021:1–14. doi:10.1155/2021/6682958. [DOI](https://doi.org/10.1155/2021/6682958)
 
-24. Kandasamy, I., W. B. Vasantha, J. M. Obbineni, and F. Smarandache. 2020. Sentiment analysis of tweets using refined neutrosophic sets. *Computers in Industry* 115:103180. doi:10.1016/j.compind.2019.103180.
+24. Kandasamy, I., W. B. Vasantha, J. M. Obbineni, and F. Smarandache. 2020. Sentiment analysis of tweets using refined neutrosophic sets. *Computers in Industry* 115:103180. doi:10.1016/j.compind.2019.103180. [DOI](https://doi.org/10.1016/j.compind.2019.103180)
 
-25. Khan, W., A. N. İ. S. Saima, S. Z. Song, and J. U. N. Youngbae. 2020. Complex fuzzy soft matrices with applications. *Hacettepe Journal of Mathematics and Statistics* 49 (2):676–83. doi:10.15672/hujms.588700.
+25. Khan, W., A. N. İ. S. Saima, S. Z. Song, and J. U. N. Youngbae. 2020. Complex fuzzy soft matrices with applications. *Hacettepe Journal of Mathematics and Statistics* 49 (2):676–83. doi:10.15672/hujms.588700. [DOI](https://doi.org/10.15672/hujms.588700)
 
-26. Kumar, T., and R. K. Bajaj. 2014. On complex intuitionistic fuzzy soft sets with distance measures and entropies. *Journal of Mathematics* 2014:1–12. doi:10.1155/2014/972198.
+26. Kumar, T., and R. K. Bajaj. 2014. On complex intuitionistic fuzzy soft sets with distance measures and entropies. *Journal of Mathematics* 2014:1–12. doi:10.1155/2014/972198. [DOI](https://doi.org/10.1155/2014/972198)
 
-27. Mahmood, T., U. U. Rehman, and Z. Ali. 2021. A novel complex fuzzy N-soft sets and their decision-making algorithm. *Complex & Intelligent Systems* 7 (5):2255–80. doi:10.1007/s40747-021-00373-2.
+27. Mahmood, T., U. U. Rehman, and Z. Ali. 2021. A novel complex fuzzy N-soft sets and their decision-making algorithm. *Complex & Intelligent Systems* 7 (5):2255–80. doi:10.1007/s40747-021-00373-2. [DOI](https://doi.org/10.1007/s40747-021-00373-2)
 
-28. Mahmood, T., U. U. Rehman, A. Jaleel, J. Ahmmad, and R. Chinram. 2022. Bipolar complex fuzzy soft sets and their applications in decision-making. *Mathematics* 10 (7):1048. doi:10.3390/math10071048.
+28. Mahmood, T., U. U. Rehman, A. Jaleel, J. Ahmmad, and R. Chinram. 2022. Bipolar complex fuzzy soft sets and their applications in decision-making. *Mathematics* 10 (7):1048. doi:10.3390/math10071048. [DOI](https://doi.org/10.3390/math10071048)
 
 29. Maji, P. K. 2013. Neutrosophic soft set. *Annals of Fuzzy Mathematics and Informatics* 5 (1):157–68.
 
 30. Maji, P. K., R. Biswas, and A. R. Roy. 2001. Intuitionistic fuzzy soft sets. *The Journal of Fuzzy Mathematics* 9 (3):677–92.
 
-31. Molodtsov, D. 1999. Soft set theory—First results. *Computers and Mathematics with Applications* 37 (4–5):19–31. doi:10.1016/S0898-1221(99)00056-5.
+31. Molodtsov, D. 1999. Soft set theory—First results. *Computers and Mathematics with Applications* 37 (4–5):19–31. doi:10.1016/S0898-1221(99)00056-5. [DOI](https://doi.org/10.1016/s0898-1221(99)00056-5)
 
-32. Naseem, A., M. Akram, K. Ullah, and Z. Ali. 2023. Aczel-alsina aggregation operators based on complex single-valued neutrosophic information and their application in decision-making problems. *Decision Making Advances* 1 (1):86–114. doi:10.31181/dma11202312.
+32. Naseem, A., M. Akram, K. Ullah, and Z. Ali. 2023. Aczel-alsina aggregation operators based on complex single-valued neutrosophic information and their application in decision-making problems. *Decision Making Advances* 1 (1):86–114. doi:10.31181/dma11202312. [DOI](https://doi.org/10.31181/dma11202312)
 
-33. Ortiz-Barrios, M., M. Gul, P. López-Meza, M. Yucesan, and E. Navarro-Jiménez. 2020. Evaluation of hospital disaster preparedness by a multi-criteria decision making approach: The case of Turkish hospitals. *International Journal of Disaster Risk Reduction* 49:101748. doi:10.1016/j.ijdrr.2020.101748.
+33. Ortiz-Barrios, M., M. Gul, P. López-Meza, M. Yucesan, and E. Navarro-Jiménez. 2020. Evaluation of hospital disaster preparedness by a multi-criteria decision making approach: The case of Turkish hospitals. *International Journal of Disaster Risk Reduction* 49:101748. doi:10.1016/j.ijdrr.2020.101748. [DOI](https://doi.org/10.1016/j.ijdrr.2020.101748)
 
-34. Pinar, M. İ. Ç., and Z. F. Antmen. 2019. A healthcare facility location selection problem with fuzzy TOPSIS method for a regional hospital. *Avrupa Bilim ve Teknoloji Dergisi* 16:750–57. doi:10.31590/ejosat.584217.
+34. Pinar, M. İ. Ç., and Z. F. Antmen. 2019. A healthcare facility location selection problem with fuzzy TOPSIS method for a regional hospital. *Avrupa Bilim ve Teknoloji Dergisi* 16:750–57. doi:10.31590/ejosat.584217. [DOI](https://doi.org/10.31590/ejosat.584217)
 
-35. Qu, J., A. Nasir, S. U. Khan, K. Nonlaopon, G. Rahman, and R. Aliev. 2022. An innovative decision-making approach based on correlation coefficients of complex picture fuzzy sets and their applications in Cluster Analysis. *Computational Intelligence and Neuroscience* 2022:1–16. doi:10.1155/2022/7389882.
+35. Qu, J., A. Nasir, S. U. Khan, K. Nonlaopon, G. Rahman, and R. Aliev. 2022. An innovative decision-making approach based on correlation coefficients of complex picture fuzzy sets and their applications in Cluster Analysis. *Computational Intelligence and Neuroscience* 2022:1–16. doi:10.1155/2022/7389882. [DOI](https://doi.org/10.1155/2022/7389882)
 
-36. Rahman, A. U., T. Alballa, H. Alqahtani, and H. A. E. W. Khalifa. 2023. A fuzzy parameterized multiattribute decision-making framework for supplier chain management based on picture fuzzy soft information. *Symmetry* 15 (10):1872. doi:10.3390/sym15101872.
+36. Rahman, A. U., T. Alballa, H. Alqahtani, and H. A. E. W. Khalifa. 2023. A fuzzy parameterized multiattribute decision-making framework for supplier chain management based on picture fuzzy soft information. *Symmetry* 15 (10):1872. doi:10.3390/sym15101872. [DOI](https://doi.org/10.3390/sym15101872)
 
-37. Rahman, A. U., M. Arshad, and M. Saeed. 2021. A conceptual framework of convex and concave sets under refined intuitionistic fuzzy set environment. *Journal of Prime Research in Mathematics* 17 (2):122–37. doi:10.5281/zenodo.6656141.
+37. Rahman, A. U., M. Arshad, and M. Saeed. 2021. A conceptual framework of convex and concave sets under refined intuitionistic fuzzy set environment. *Journal of Prime Research in Mathematics* 17 (2):122–37. doi:10.5281/zenodo.6656141. [DOI](https://doi.org/10.5281/zenodo.6656141)
 
-38. Ramot, D., R. Milo, M. Friedman, and A. Kandel. 2002. Complex fuzzy sets. *IEEE Transactions on Fuzzy Systems* 10 (2):171–86. doi:10.1109/91.995119.
+38. Ramot, D., R. Milo, M. Friedman, and A. Kandel. 2002. Complex fuzzy sets. *IEEE Transactions on Fuzzy Systems* 10 (2):171–86. doi:10.1109/91.995119. [DOI](https://doi.org/10.1109/91.995119)
 
-39. Rasinojehdehi, R., and H. B. Valami. 2023. A comprehensive neutrosophic model for evaluating the efficiency of airlines based on SBM model of network DEA. *Decision Making: Applications in Management and Engineering* 6 (2):880–906. doi:10.31181/dma622023729.
+39. Rasinojehdehi, R., and H. B. Valami. 2023. A comprehensive neutrosophic model for evaluating the efficiency of airlines based on SBM model of network DEA. *Decision Making: Applications in Management and Engineering* 6 (2):880–906. doi:10.31181/dma622023729. [DOI](https://doi.org/10.31181/dma622023729)
 
-40. Şahin, T., S. Ocak, and M. Top. 2019. Analytic hierarchy process for hospital site selection. *Health Policy and Technology* 8 (1):42–50. doi:10.1016/j.hlpt.2019.02.005.
+40. Şahin, T., S. Ocak, and M. Top. 2019. Analytic hierarchy process for hospital site selection. *Health Policy and Technology* 8 (1):42–50. doi:10.1016/j.hlpt.2019.02.005. [DOI](https://doi.org/10.1016/j.hlpt.2019.02.005)
 
-41. Selvachandran, G., and P. K. Singh. 2018. Interval-valued complex fuzzy soft set and its application. *International Journal for Uncertainty Quantification* 8 (2):101–17. doi:10.1615/Int.J.UncertaintyQuantification.2018020362.
+41. Selvachandran, G., and P. K. Singh. 2018. Interval-valued complex fuzzy soft set and its application. *International Journal for Uncertainty Quantification* 8 (2):101–17. doi:10.1615/Int.J.UncertaintyQuantification.2018020362. [DOI](https://doi.org/10.1615/int.j.uncertaintyquantification.2018020362)
 
-42. Serrano-Guerrero, J., M. Bani-Doumi, F. P. Romero, and J. A. Olivas. 2023. Selecting the best health care systems: An approach based on opinion mining and simplified neutrosophic sets. *International Journal on Artificial Intelligence Tools* 32 (2):2340007. doi:10.1142/S0218213023400079.
+42. Serrano-Guerrero, J., M. Bani-Doumi, F. P. Romero, and J. A. Olivas. 2023. Selecting the best health care systems: An approach based on opinion mining and simplified neutrosophic sets. *International Journal on Artificial Intelligence Tools* 32 (2):2340007. doi:10.1142/S0218213023400079. [DOI](https://doi.org/10.1142/s0218213023400079)
 
-43. Smarandache, F. 2006. Neutrosophic set-a generalization of the intuitionistic fuzzy set. 2006 IEEE international conference on granular computing, Atlanta, GA, USA, 38–42, *IEEE*. doi:10.1109/GRC.2006.1635754.
+43. Smarandache, F. 2006. Neutrosophic set-a generalization of the intuitionistic fuzzy set. 2006 IEEE international conference on granular computing, Atlanta, GA, USA, 38–42, *IEEE*. doi:10.1109/GRC.2006.1635754. [DOI](https://doi.org/10.1109/grc.2006.1635754)
 
-44. Smarandache, F., S. Broumi, A. Bakali, M. Talea, M. Ali, and G. Selvachandran. 2017. Complex neutrosophic soft set. 2017 *FUZZ-IEEE Conference on Fuzzy Systems*, 1, Naples, Italy. July 9–12, 2017. doi:10.5281/zenodo.888849.
+44. Smarandache, F., S. Broumi, A. Bakali, M. Talea, M. Ali, and G. Selvachandran. 2017. Complex neutrosophic soft set. 2017 *FUZZ-IEEE Conference on Fuzzy Systems*, 1, Naples, Italy. July 9–12, 2017. doi:10.5281/zenodo.888849. [DOI](https://doi.org/10.5281/zenodo.888849)
 
-45. Soltani, A., and E. Z. Marandi. 2011. Hospital site selection using two-stage fuzzy multi-criteria decision making process. *Journal of Urban and Environmental Engineering* 5 (1):32–43. doi:10.4090/juee.2011.v5n1.032043.
+45. Soltani, A., and E. Z. Marandi. 2011. Hospital site selection using two-stage fuzzy multi-criteria decision making process. *Journal of Urban and Environmental Engineering* 5 (1):32–43. doi:10.4090/juee.2011.v5n1.032043. [DOI](https://doi.org/10.4090/juee.2011.v5n1.032043)
 
 46. Thirunavukarasu, P., R. Suresh, and V. Ashokkumar. 2017. Theory of complex fuzzy soft set and its applications. *International Journal for Innovative Research in Science and Technology* 3 (10):13–18.
 
-47. Ulucay, V. 2021. Some concepts on interval-valued refined neutrosophic sets and their applications. *Journal of Ambient Intelligence and Humanized Computing* 12 (7):7857–72. doi:10.1007/s12652-020-02512-y.
+47. Ulucay, V. 2021. Some concepts on interval-valued refined neutrosophic sets and their applications. *Journal of Ambient Intelligence and Humanized Computing* 12 (7):7857–72. doi:10.1007/s12652-020-02512-y. [DOI](https://doi.org/10.1007/s12652-020-02512-y)
 
-48. Vimala, J., S. S. Begam, M. Saeed, K. A. Khan, and A. U. Rahman. 2023. An abstract context to lattice-based ideals (filters) with multi-fuzzy soft settings. *New Mathematics and Natural Computation* 1–15. in press. doi:10.1142/S1793005725500024.
+48. Vimala, J., S. S. Begam, M. Saeed, K. A. Khan, and A. U. Rahman. 2023. An abstract context to lattice-based ideals (filters) with multi-fuzzy soft settings. *New Mathematics and Natural Computation* 1–15. in press. doi:10.1142/S1793005725500024. [DOI](https://doi.org/10.1142/s1793005725500024)
 
-49. Vimala, J., P. Mahalakshmi, A. U. Rahman, and M. Saeed. 2023. A customized TOPSIS method to rank the best airlines to fly during COVID-19 pandemic with q-rung orthopair multi-fuzzy soft information. *Soft Computing* 27 (20):14571–84. doi:10.1007/s00500-023-08976-2.
+49. Vimala, J., P. Mahalakshmi, A. U. Rahman, and M. Saeed. 2023. A customized TOPSIS method to rank the best airlines to fly during COVID-19 pandemic with q-rung orthopair multi-fuzzy soft information. *Soft Computing* 27 (20):14571–84. doi:10.1007/s00500-023-08976-2. [DOI](https://doi.org/10.1007/s00500-023-08976-2)
 
 50. Wang, H., F. Smarandache, Y. Zhang, and R. Sunderraman. 2010. Single valued neutrosophic sets. *Review of the Air Force Academy* 2010 (1):10–14.
 
-51. Yucesan, M., and M. Gul. 2020. Hospital service quality evaluation: An integrated model based on Pythagorean fuzzy AHP and fuzzy TOPSIS. *Soft Computing* 24 (5):3237–55. doi:10.1007/s00500-019-04084-2.
+51. Yucesan, M., and M. Gul. 2020. Hospital service quality evaluation: An integrated model based on Pythagorean fuzzy AHP and fuzzy TOPSIS. *Soft Computing* 24 (5):3237–55. doi:10.1007/s00500-019-04084-2. [DOI](https://doi.org/10.1007/s00500-019-04084-2)
 
-52. Zadeh, L. A. 1965. Fuzzy sets. *Information & Control* 8 (3):338–53. doi:10.1016/S0019-9958(65)90241-X.
+52. Zadeh, L. A. 1965. Fuzzy sets. *Information & Control* 8 (3):338–53. doi:10.1016/S0019-9958(65)90241-X. [DOI](https://doi.org/10.1016/s0019-9958(65)90241-x)

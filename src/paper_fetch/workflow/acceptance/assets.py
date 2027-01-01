@@ -10,6 +10,7 @@ from ...models.schema import (
     FetchEnvelope,
 )
 from ...quality.assets import (
+    article_assets_for_audit,
     build_asset_quality_summary,
     is_full_size,
 )
@@ -91,6 +92,7 @@ def _collect_asset_summary(
     *,
     profile: AssetProfile,
     explicit_summary: AssetAcceptanceSummary | None,
+    supplementary_operation: Literal["index", "download"] | None = None,
 ) -> AssetAcceptanceSummary:
     if explicit_summary is not None:
         requested = profile != "none" and explicit_summary.requested
@@ -116,7 +118,9 @@ def _collect_asset_summary(
     audited = audit.audited and audit.profile == profile
     if not audited:
         audit = build_asset_quality_summary(
-            envelope.article.assets if envelope.article is not None else (),
+            article_assets_for_audit(envelope.article, profile)
+            if envelope.article is not None
+            else (),
             asset_failures=quality.asset_failures,
             asset_profile=profile,
             archive_enabled=bool(quality.asset_failures),
@@ -124,10 +128,16 @@ def _collect_asset_summary(
     # The article summary predates attached downloads. Check the combined
     # inventory before counting a local image towards strict requirements.
     if profile != "none" and envelope.article:
+        from ...extraction.html.assets import filter_assets_for_profile
         from ...models.objects import bound_assets
         from ...targeted_assets import context_from_envelope
 
-        rows = bound_assets(envelope, context_from_envelope(envelope))
+        # Rechecking a preview must not expand a body-only file request to
+        # every discovered supplement. Keep missing in-scope files in rows.
+        rows = filter_assets_for_profile(
+            bound_assets(envelope, context_from_envelope(envelope)),
+            asset_profile=profile,
+        )
         if any(
             row.get("path")
             and (
@@ -154,7 +164,11 @@ def _collect_asset_summary(
     return AssetAcceptanceSummary.model_validate(
         {
             **vars(audit),
-            **object_totals(envelope, profile),
+            # An index request still discovers media and keeps the selected
+            # profile and strict body checks. No binary must be archived.
+            **object_totals(
+                envelope, "none" if supplementary_operation == "index" else profile
+            ),
             "audited": audited,
             "observations": ["tier_unknown"]
             if any(

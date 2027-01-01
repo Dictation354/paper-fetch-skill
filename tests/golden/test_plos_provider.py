@@ -704,3 +704,288 @@ def test_companion_synopsis_and_mixed_attachment_caption_keep_their_owners(tmp_p
             assert [a.get_text() for a in doc.find_all("a", href=crosslink)] == [
                 "the cited study"
             ]
+
+
+def test_float_files_keep_their_original_doi_and_delivery_order(tmp_path):
+    import json
+    import xml.etree.ElementTree as ET
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.schema import RenderOptions
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+
+    fixture = golden_corpus_fixture_for_doi(SUPPLEMENTARY_DOI)
+    source = ET.parse(fixture.raw_path)
+    controls = source.findall(".//supplementary-material")
+    assert len(controls) == 18 and all(c.get("position") == "float" for c in controls)
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    envelope = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="all", max_tokens="full_text"),
+    )
+    save_reading_artifacts(tmp_path, envelope=envelope)
+    body = (tmp_path / "body.md").read_bytes()
+    index = json.loads((tmp_path / "objects.json").read_bytes())
+    files = [o for o in index["objects"] if o["kind"] == "attachment"]
+    previous = 0
+    for node, row in zip(controls, files, strict=True):
+        href = node.attrib["{http://www.w3.org/1999/xlink}href"]
+        url = "https://doi.org/" + href.removeprefix("info:doi/")
+        model = article.object_registry.objects[row["object_id"]]
+        assert model.source_anchor == node.attrib["id"] == row["source_anchor"]
+        (rep,) = row["representations"]
+        assert rep["role"] == "attachment_file"
+        assert rep["source_locator"]["source_href"] == href
+        assert rep["source_locator"]["url"] == url
+        assert rep["acquisition_status"] == "not_requested"
+        (span,) = [x for x in row["occurrences"] if x["role"] == "attachment"]
+        assert span["representation_id"] == rep["representation_id"]
+        assert span["section_id"] == model.section_id
+        link = f"[{node.findtext('label')}]({url})".encode()
+        start, end = span["start_byte"], span["end_byte"]
+        assert previous <= start < end
+        refs = source.findall(f".//xref[@rid='{node.attrib['id']}']")
+        expected = [f"[{''.join(ref.itertext())}]({url})".encode() for ref in refs]
+        assert [
+            body[x["start_byte"] : x["end_byte"]]
+            for x in row["occurrences"]
+            if x["role"] == "cross_reference"
+        ] == expected
+        assert body[start:end] == link
+        assert body.count(link) == 1 + expected.count(link)
+        assert body.count(url.encode()) == len(expected) + 1
+        previous = end
+
+
+def _captured_plos_xml(doi, tmp_path):
+    import json
+    from hashlib import sha256
+
+    from defusedxml.ElementTree import fromstring
+
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from paper_fetch.runtime import RuntimeContext
+    from tests.golden_criteria import golden_criteria_asset
+    from tests.support.replay import freeze_reading_artifacts
+    from tests.support.verification.source_audit import audit_source
+
+    (record,) = json.loads(
+        golden_criteria_asset(doi, "acquisition/provenance.json").read_bytes()
+    )["records"]
+    raw = golden_criteria_asset(doi, record["body_file"]).read_bytes()
+    assert sha256(raw).hexdigest() == record["sha256"] == record["source_sha256"]
+    source = fromstring(raw)
+    meta = source.find("front/article-meta")
+    assert meta.findtext("article-id[@pub-id-type='doi']") == doi
+    url = record["requested_url"]
+    response = http_response(url, raw, record["response_headers"]["content-type"])
+    http = FixtureHtmlTransport({url: response})
+    with RuntimeContext(
+        env={}, transport=http, artifact_mode="none", asset_profile="all"
+    ) as ctx:
+        result = PlosClient(http, {}).fetch_result(
+            doi,
+            {"doi": doi},
+            None,
+            asset_profile="all",
+            artifact_store=ctx.artifact_store,
+            context=ctx,
+        )
+    assert result.content is not None and result.content.body == raw
+    article = article_from_payload(
+        json.loads(json.dumps(model_to_payload(result.article)))
+    )
+    assert article is not None and article.quality.has_fulltext
+    assert not audit_source(result.content, article)["checks"]["issues"]
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "delivery", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues
+    sections = json.loads(files["sections.json"])["sections"]
+    return (
+        source,
+        article,
+        files["body.md"],
+        sections,
+        json.loads(files["objects.json"]),
+    )
+
+
+def test_plos_unnumbered_companion_figure_stays_between_its_paragraphs(tmp_path):
+    from tests.support.markdown_presentation import markdown_soup
+
+    source, article, body, sections, index = _captured_plos_xml(
+        "10.1371/journal.pbio.0040314", tmp_path
+    )
+    href = "{http://www.w3.org/1999/xlink}href"
+    companion = source.find("front/article-meta/related-article")
+    assert companion.get("related-article-type") == "companion"
+    target = companion.get(href).removeprefix("info:doi/")
+    assert index["metadata"]["relations"] == [
+        {"kind": "companion", "doi": target, "source": "jats:related-article"}
+    ]
+    assert body.count(("https://doi.org/" + target).encode()) == 1
+    (section,) = [s for s in sections if s["kind"] == "body"]
+    original = source.find(section["source_selector"])
+    fig = original.find("fig")
+    assert fig.find("label") is None and not fig.findtext("caption/p")
+    number = fig.findtext("object-id[@pub-id-type='doi']")
+    caption = fig.find("caption/title")
+    blocks = markdown_soup(
+        body[section["start_byte"] : section["end_byte"]].decode()
+    ).select("p")
+    assert [c.tag for c in original] == ["title", *["p"] * 4, "fig", *["p"] * 3]
+    assert not original[0].text
+    assert [" ".join("".join(p.itertext()).split()) for p in original.findall("p")] == [
+        " ".join(p.get_text().split()) for p in blocks[:4] + blocks[7:]
+    ]
+    identifier, title, image = blocks[4:7]
+    assert (
+        identifier.get_text() == number
+        and identifier.a["href"] == "https://doi.org/" + number
+    )
+    assert title.get_text() == "".join(caption.itertext())
+    assert title.em.get_text() == caption.findtext("italic")
+    (row,) = index["objects"]
+    assert row["section_id"] == section["section_id"]
+    assert row["source_anchor"] == fig.get("id")
+    assert row["object_id"] in article.object_registry.objects
+    (rep,) = row["representations"]
+    assert rep["source_locator"]["original_url"] == fig.find("graphic").get(href)
+    assert image.img["src"] == rep["source_locator"]["url"]
+
+
+def test_plos_contribution_list_recipient_binomial_and_competing_years(tmp_path):
+    from tests.support.markdown_presentation import markdown_soup
+
+    source, article, body, sections, index = _captured_plos_xml(
+        "10.1371/journal.pone.0166895", tmp_path
+    )
+    meta = source.find("front/article-meta")
+    grant = meta.find("funding-group/award-group")
+    orcid = grant.findtext(
+        "principal-award-recipient/contrib-id[@contrib-id-type='orcid']"
+    )
+    authors = meta.findall("contrib-group/contrib[@contrib-type='author']")
+    assert (
+        orcid
+        and [a for a in authors if a.findtext("contrib-id") == orcid] == authors[:1]
+    )
+    first = article.metadata.author_records[0].author_id
+    assert [r.recipient_ids for r in article.metadata.funding] == [[first], []]
+    assert [r["recipient_ids"] for r in index["metadata"]["funding"]] == [[first], []]
+
+    note = meta.find("author-notes/fn[@fn-type='con']")
+    items = note.findall("p/list/list-item/p")
+    assert len(items) == 14
+    (section,) = [
+        s
+        for s in sections
+        if s["source_selector"] and source.find(s["source_selector"]) is note
+    ]
+    output = markdown_soup(body[section["start_byte"] : section["end_byte"]].decode())
+    assert section["kind"] == "back_matter"
+    for src, li in zip(items, output.select("ul > li"), strict=True):
+        assert src.findtext("bold").strip() == li.strong.get_text().strip()
+        assert " ".join("".join(src.itertext()).split()) == " ".join(
+            li.get_text().split()
+        )
+
+    (fraction,) = source.findall(".//{*}mfrac[@linethickness='0pt']")
+    assert [" ".join("".join(c.itertext()).split()) for c in fraction] == [
+        "k + r - 1",
+        "k",
+    ]
+    assert body.count(rb"\binom{k + r - 1}{k}") == 1
+    printed = source.findall("back/ref-list/ref")[27].find("mixed-citation")
+    assert "".join(printed.itertext()).count("1880–1989") == 2
+    assert "Environmental Films; 1990. Available from:" in printed.text
+    assert article.references[27].year == "1990" and article.references[25].year is None
+    assert article.references[27].raw.count("1880–1989") == 2
+    (refs,) = [s for s in sections if s["kind"] == "references"]
+    entries = markdown_soup(
+        body[refs["start_byte"] : refs["end_byte"]].decode()
+    ).select("ol > li")
+    assert entries[27].get_text().count("1880–1989") == 2
+    assert "Environmental Films; 1990. Available from:" in entries[27].get_text()
+
+
+def test_plos_structured_summaries_access_dates_and_attachment_subtree(tmp_path):
+    from tests.support.markdown_presentation import markdown_soup
+
+    source, article, body, sections, index = _captured_plos_xml(
+        "10.1371/journal.pmed.1003357", tmp_path
+    )
+    abstracts = source.findall("front/article-meta/abstract")
+    assert [a.get("abstract-type") for a in abstracts] == [None, "toc", "summary"]
+    assert [
+        source.find(s["source_selector"]) for s in sections if s["kind"] == "abstract"
+    ] == abstracts
+    (refs,) = [s for s in sections if s["kind"] == "references"]
+    entries = markdown_soup(
+        body[refs["start_byte"] : refs["end_byte"]].decode()
+    ).select("ol > li")
+    citations = source.findall("back/ref-list/ref")
+    for i, year in ((6, "2020"), (18, "2007"), (24, "2020"), (44, None), (46, "2016")):
+        printed = citations[i - 1].find("mixed-citation")
+        assert printed.find("year") is None
+        text = "".join(printed.itertext())
+        slot = f". {year} [cited 2020" if year else "Rio de Janeiro 2019. [cited 2020"
+        assert slot in text and text in entries[i - 1].get_text()
+        assert article.references[i - 1].year == year
+    parent, *files = [s for s in sections if s["kind"] == "supplementary"]
+    container = source.find(parent["source_selector"])
+    originals = container.findall("supplementary-material")
+    assert not container.get("sec-type") and len(originals) == 16
+    records = [o for o in index["objects"] if o["kind"] == "attachment"]
+    for material, section, obj in zip(originals, files, records, strict=True):
+        assert source.find(section["source_selector"]) is material
+        assert section["parent_id"] == parent["section_id"]
+        assert obj["source_anchor"] == material.get("id")
+        assert obj["section_id"] == section["section_id"]
+        assert any(
+            span["start_byte"]
+            <= section["start_byte"]
+            < section["end_byte"]
+            <= span["end_byte"]
+            for span in parent["subtree_ranges"]
+        )
+
+
+def test_plos_resolver_paths_belong_to_their_bibliography_entries(tmp_path):
+    from urllib.parse import unquote, urlsplit
+
+    from tests.support.markdown_presentation import markdown_soup
+
+    source, article, body, sections, _ = _captured_plos_xml(
+        "10.1371/journal.pcbi.1011437", tmp_path
+    )
+    # t001 contains both compound emphasis and a single italic value in bold.
+    expected = source.findall(".//table-wrap//td//bold/italic")
+    assert [n.text for n in expected] == ["8", "10", "7", "1", "4", "10"]
+    table = markdown_soup(body.decode()).table
+    assert [n.text for n in table.select("td strong > em")] == [
+        n.text for n in expected
+    ]
+    assert table.select_one("td sup > strong > em").text == "7"
+    assert table.select_one("td > strong").text == "8 × 10"
+    (refs,) = [s for s in sections if s["kind"] == "references"]
+    output = markdown_soup(body[refs["start_byte"] : refs["end_byte"]].decode())
+    entries = output.select("ol > li")
+    records = source.findall("back/ref-list/ref")
+    assert len(records) == len(article.references) == len(entries) == 127
+    for ordinal, marker in ((85, "/FIGURES/2"), (105, "%26%23x2013%3B")):
+        raw = records[ordinal - 1].find("mixed-citation/comment/ext-link")
+        target = raw.get("{http://www.w3.org/1999/xlink}href")
+        label = "".join(raw.itertext())
+        assert marker in target
+        ref = article.references[ordinal - 1]
+        assert ref.raw_identifier == target
+        assert ref.canonical_doi == unquote(urlsplit(target).path[1:]).casefold()
+        assert not urlsplit(ref.rendered_target).fragment
+        assert unquote(ref.rendered_target).casefold() == unquote(target).casefold()
+        (link,) = output.find_all("a", href=target)
+        assert link.find_parent("li") is entries[ordinal - 1]
+        assert link.get_text() == label and output.get_text().count(label) == 1

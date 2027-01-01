@@ -1,12 +1,20 @@
 ---
 title: "A large net carbon loss attributed to anthropogenic and natural disturbances in the Amazon Arc of Deforestation"
 authors: "Ovidiu Csillik, Michael Keller, Marcos Longo, Antonio Ferraz, Ekena Rangel Pinagé, Eric Bastos Görgens, Jean P. Ometto, Vinicius Silgueiro, David Brown, Paul Duffy, K. C. Cushman, Sassan Saatchi"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2310157121"
+publication_dates: [{"kind": "unspecified", "value": "2024/08/13", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/08/05", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2024-8-5", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13719
+token_estimate: 13718
 ---
 
 # A large net carbon loss attributed to anthropogenic and natural disturbances in the Amazon Arc of Deforestation
@@ -27,7 +35,7 @@ Tropical forests are vital to combating climate change because they absorb and s
 
 Anthropogenic forest degradation, caused by selective logging, forest fires, and fragmentation, reduces tree cover without completely removing it ([19](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r19)). Selective logging harvests merchantable tree species using a network of roads that provide access for machinery ([20](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r20), [21](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r21)). Harvesting practices often result in high levels of canopy damage, contributing to forest fire vulnerability ([22](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r22), [23](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r23)). Forest fires in the Amazon forest are nearly all ignited by humans ([24](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r24)). Forest fires affected 16.4% of the Amazon biome between 1985 and 2020 ([25](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r25)) and are projected to intensify due to changing climate ([26](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r26)). Severe droughts increase fire occurrence leading to increased fire-induced tree mortality observed recently ([27](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r27)–[29](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r29)). Forests degraded by logging and fires may contain less than half of the carbon stocks in intact forests ([13](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r13), [30](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r30), [31](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r31)) while associated forest edges and fragmentation effects promote indirect carbon losses ([32](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r32), [33](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r33)). The recovery of degraded carbon stocks to levels similar to intact forest may take decades ([30](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r30), [34](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r34)) but can partly counterbalance carbon emissions from forest loss ([35](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r35), [36](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r36)).
 
-Natural forest disturbances are dominated by small-scale mortality events (<0.1 ha) ([37](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r37)). The Amazon biome is experiencing increasing mortality of individual trees within intact and old-growth forests ([38](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r38)). Larger natural disturbances such as windthrows create gaps of uprooted or broken trees ([39](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r39)). A strong correlation exists between the occurrence of windthrows and frequency of heavy rainfall ([40](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r40)), with windthrows concentrated mostly in central and northwestern Amazon ([41](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r41), [42](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r42)). The windthrow disturbances are predicted to increase under warming climate scenarios ([43](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r43)).
+Natural forest disturbances are dominated by small-scale mortality events (&lt;0.1 ha) ([37](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r37)). The Amazon biome is experiencing increasing mortality of individual trees within intact and old-growth forests ([38](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r38)). Larger natural disturbances such as windthrows create gaps of uprooted or broken trees ([39](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r39)). A strong correlation exists between the occurrence of windthrows and frequency of heavy rainfall ([40](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r40)), with windthrows concentrated mostly in central and northwestern Amazon ([41](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r41), [42](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r42)). The windthrow disturbances are predicted to increase under warming climate scenarios ([43](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r43)).
 
 Despite recent efforts to quantify the carbon losses and gains from forest degradation and recovery, the estimates remain highly variable ([12](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r12), [13](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r13), [44](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r44)). Field inventory data, which are often limited to intact forests ([45](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r45), [46](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r46)) and rarely designed to cover areas with human disturbance ([34](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r34), [47](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r47)), provide a limited sample of plots due to accessibility and cost ([48](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r48)). Satellite-based approaches, despite their wider coverage, suffer from coarse resolution that makes it difficult to quantify the extent and intensity of forest degradation because the signal of selective logging and fires fades away between cloud-free observations due to regeneration ([49](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r49), [50](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r50)). Furthermore, forest degradation is heterogeneous not only in space and time but also in intensity ([30](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r30), [51](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r51)), which makes its unambiguous detection challenging. Repeated airborne lidar (light detecting and ranging) can accurately detect changes in forest structure between different acquisitions and has been used to estimate carbon dynamics due to forest degradation, however, its application has been limited to isolated case studies ([52](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r52), [53](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r53)).
 
@@ -39,11 +47,11 @@ We analyzed 48,280.25 ha of forest in 99 transects using repeated airborne lidar
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2310157121/asset/fc540392-81fb-4a77-bddb-fdd98d74668c/assets/images/large/pnas.2310157121fig01.jpg)
 
-**Figure 1.** Canopy height loss calculated from lidar time-series and the classification (clearing, fire, logging, and windthrow) based on 50 × 50 m cells. The first two columns show the canopy height from the first (*t<sub>1</sub>*) and second (*t<sub>2</sub>*) airborne lidar campaigns. The third column displays the canopy height loss in the period between the two acquisitions. The fourth column shows the cells identified as one of the four disturbance events and the intensity of relative height loss.
+**Fig. 1.** Canopy height loss calculated from lidar time-series and the classification (clearing, fire, logging, and windthrow) based on 50 × 50 m cells. The first two columns show the canopy height from the first (*t<sub>1</sub>*) and second (*t<sub>2</sub>*) airborne lidar campaigns. The third column displays the canopy height loss in the period between the two acquisitions. The fourth column shows the cells identified as one of the four disturbance events and the intensity of relative height loss.
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2310157121/asset/178fd7a0-0183-49ba-9ab6-eb67eec05b38/assets/images/large/pnas.2310157121fig02.jpg)
 
-**Figure 2.** Spatial distribution and transect-wise statistics of AGC dynamics. (*A*) Random locations of repeated lidar transects in the Brazilian Amazon biome sampled in 2016 and 2017 to 2018. Each pie chart shows the carbon loss contribution of the five forest disturbance classes within each transect, with the size of the circle proportional to the gross AGC loss due to clearing, fire, logging, windthrow, and other disturbances (range 0.005 to 8.4 Gg C). (*B*) Bar chart showing the AGC change (Gg C) for each of the seven classes analyzed and for each of the 99 transects, ordered by the net AGC change. (*C*) Variation in the overall distribution of aboveground carbon density (ACD, Mg C ha<sup>−1</sup>) between the two lidar campaigns. The first campaign is shown on top and the second campaign is shown below the line for each class. The black dotted vertical lines represent the mean ACD.
+**Fig. 2.** Spatial distribution and transect-wise statistics of AGC dynamics. (*A*) Random locations of repeated lidar transects in the Brazilian Amazon biome sampled in 2016 and 2017 to 2018. Each pie chart shows the carbon loss contribution of the five forest disturbance classes within each transect, with the size of the circle proportional to the gross AGC loss due to clearing, fire, logging, windthrow, and other disturbances (range 0.005 to 8.4 Gg C). (*B*) Bar chart showing the AGC change (Gg C) for each of the seven classes analyzed and for each of the 99 transects, ordered by the net AGC change. (*C*) Variation in the overall distribution of aboveground carbon density (ACD, Mg C ha<sup>−1</sup>) between the two lidar campaigns. The first campaign is shown on top and the second campaign is shown below the line for each class. The black dotted vertical lines represent the mean ACD.
 
 We estimated ACD for 193,121 cells of 0.25 ha using a parametric model based on the lidar mean top of canopy height (TCH) ([31](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#r31)). For the 99 transects, 64 experienced a net AGC loss, while 35 had a net AGC gain ([Fig. 2<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig02)). Only 10 transects accounted for 57.4% of the net AGC loss with a mixture of anthropogenic and natural disturbances ([Fig. 2<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig02)).
 
@@ -53,7 +61,7 @@ We scaled our lidar-based area and carbon statistics to the forest area in the A
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2310157121/asset/5b0f4020-6d0f-4a29-8cc7-6146d932e9f4/assets/images/large/pnas.2310157121fig03.jpg)
 
-**Figure 3.** Extrapolation statistics for the Brazilian Arc of Deforestation (544,300 km<sup>2</sup>). The extrapolation was stratified based on protection status: indigenous territories, conservation units, and outside these two areas. (*A*) Total area (km<sup>2</sup>) and (*B*) Annual aboveground carbon change (Tg C y<sup>−1</sup>) for each of the seven classes between the two lidar campaigns. Error bars represent the SD obtained by combining prediction, carbon estimations, and classification uncertainties, respectively (*Materials and Methods*). (*C*) Area percentage (%) and (*D*) annual aboveground carbon change percentage (%) for each class within each of the three protection statuses. The minus and plus signs in (*D*) represent carbon loss and gain, respectively.
+**Fig. 3.** Extrapolation statistics for the Brazilian Arc of Deforestation (544,300 km<sup>2</sup>). The extrapolation was stratified based on protection status: indigenous territories, conservation units, and outside these two areas. (*A*) Total area (km<sup>2</sup>) and (*B*) Annual aboveground carbon change (Tg C y<sup>−1</sup>) for each of the seven classes between the two lidar campaigns. Error bars represent the SD obtained by combining prediction, carbon estimations, and classification uncertainties, respectively (*Materials and Methods*). (*C*) Area percentage (%) and (*D*) annual aboveground carbon change percentage (%) for each class within each of the three protection statuses. The minus and plus signs in (*D*) represent carbon loss and gain, respectively.
 
 We found that indigenous territories and conservation units were effective in protecting the forest against anthropogenic degradation. While combined, they occupied 47.5% of the area in our-defined Arc of Deforestation, they only contained 9.1% of clearing, 2.6% of logging, and 9.6% of fires ([Fig. 3<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig03)). Clearing, logging, and fires outside these two protected lands had an annual AGC loss of −57.3 ± 12.9 Tg C y<sup>−1</sup>, while conservation units had −2.8 ± 1.5 Tg C y<sup>−1</sup> and indigenous territories had −2.7 ± 1.0 Tg C y<sup>−1</sup> for the same three classes ([Fig. 3<em>D</em>](https://www.pnas.org/doi/full/10.1073/pnas.2310157121#fig03)).
 
@@ -258,139 +266,139 @@ Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 9110
 
 ## References (88 total, showing 88)
 
-1. H. K. Gibbs, S. Brown, J. O. Niles, J. A. Foley, Monitoring and estimating tropical forest carbon stocks: Making REDD a reality. *Environ. Res. Lett.* **2**, 13 (2007). https://doi.org/10.1088/1748-9326/2/4/045023
+1. H. K. Gibbs, S. Brown, J. O. Niles, J. A. Foley, Monitoring and estimating tropical forest carbon stocks: Making REDD a reality. *Environ. Res. Lett.* **2**, 13 (2007). [DOI](https://doi.org/10.1088/1748-9326/2/4/045023)
 
-2. L. Gibson et al., Primary forests are irreplaceable for sustaining tropical biodiversity. *Nature* **478**, 378–381 (2011). https://doi.org/10.1038/nature10425
+2. L. Gibson et al., Primary forests are irreplaceable for sustaining tropical biodiversity. *Nature* **478**, 378–381 (2011). [DOI](https://doi.org/10.1038/nature10425)
 
 3. E. Berenguer et al., “Chapter 19: Drivers and Ecological Impacts of Deforestation and Forest Degradation” in *Amazon Assessment Report 2021*, C. Nobre et al., Eds. (United Nations Sustainable Development Solutions Network, 2021), [https://doi.org/10.55161/AIZJ1133](https://doi.org/10.55161/AIZJ1133).
 
 4. Y. Yang et al., Post-drought decline of the Amazon carbon sink. *Nat. Commun.* **9**, 9 (2018).
 
-5. T. R. Feldpausch et al., Amazon forest response to repeated droughts. *Global Biogeochem. Cycles* **30**, 964–982 (2016). https://doi.org/10.1002/2015gb005133
+5. T. R. Feldpausch et al., Amazon forest response to repeated droughts. *Global Biogeochem. Cycles* **30**, 964–982 (2016). [DOI](https://doi.org/10.1002/2015gb005133)
 
-6. L. V. Gatti et al., Amazonia as a carbon source linked to deforestation and climate change. *Nature* **595**, 388–393 (2021). https://doi.org/10.1038/s41586-021-03629-6
+6. L. V. Gatti et al., Amazonia as a carbon source linked to deforestation and climate change. *Nature* **595**, 388–393 (2021). [DOI](https://doi.org/10.1038/s41586-021-03629-6)
 
-7. L. Xu et al., Changes in global terrestrial live biomass over the 21st century. *Sci Adv* **7**, eabe9829 (2021). https://doi.org/10.1126/sciadv.abe9829
+7. L. Xu et al., Changes in global terrestrial live biomass over the 21st century. *Sci Adv* **7**, eabe9829 (2021). [DOI](https://doi.org/10.1126/sciadv.abe9829)
 
-8. C. H. L. Silva Junior et al., Amazonian forest degradation must be incorporated into the COP26 agenda. *Nat. Geosci.* **14**, 634–635 (2021). https://doi.org/10.1038/s41561-021-00823-z
+8. C. H. L. Silva Junior et al., Amazonian forest degradation must be incorporated into the COP26 agenda. *Nat. Geosci.* **14**, 634–635 (2021). [DOI](https://doi.org/10.1038/s41561-021-00823-z)
 
-9. A. Baccini et al., Estimated carbon dioxide emissions from tropical deforestation improved by carbon-density maps. *Nat. Clim. Chang.* **2**, 182–185 (2012). https://doi.org/10.1038/nclimate1354
+9. A. Baccini et al., Estimated carbon dioxide emissions from tropical deforestation improved by carbon-density maps. *Nat. Clim. Chang.* **2**, 182–185 (2012). [DOI](https://doi.org/10.1038/nclimate1354)
 
 10. N. L. Harris et al., Global maps of twenty-first century forest carbon fluxes. *Nat. Clim. Chang.* **11**, 234–240 (2021), [https://doi.org/10.1038/s41558-020-00976-6](https://doi.org/10.1038/s41558-020-00976-6).
 
-11. G. P. Asner et al., Selective logging in the Brazilian Amazon. *Science* **310**, 480–482 (2005). https://doi.org/10.1126/science.1118051
+11. G. P. Asner et al., Selective logging in the Brazilian Amazon. *Science* **310**, 480–482 (2005). [DOI](https://doi.org/10.1126/science.1118051)
 
-12. D. M. Lapola et al., The drivers and impacts of Amazon forest degradation. *Science* **379**, eabp8622 (2023). https://doi.org/10.1126/science.abp8622
+12. D. M. Lapola et al., The drivers and impacts of Amazon forest degradation. *Science* **379**, eabp8622 (2023). [DOI](https://doi.org/10.1126/science.abp8622)
 
-13. V. H. A. Heinrich et al., The carbon sink of secondary and degraded humid tropical forests. *Nature* **615**, 436–442 (2023). https://doi.org/10.1038/s41586-022-05679-w
+13. V. H. A. Heinrich et al., The carbon sink of secondary and degraded humid tropical forests. *Nature* **615**, 436–442 (2023). [DOI](https://doi.org/10.1038/s41586-022-05679-w)
 
-14. T. O. Assis et al., CO<sub>2</sub> emissions from forest degradation in Brazilian Amazon. *Environ. Res. Lett.* **15**, 104035 (2020). https://doi.org/10.1088/1748-9326/ab9cfc
+14. T. O. Assis et al., CO<sub>2</sub> emissions from forest degradation in Brazilian Amazon. *Environ. Res. Lett.* **15**, 104035 (2020). [DOI](https://doi.org/10.1088/1748-9326/ab9cfc)
 
-15. E. A. T. Matricardi et al., Long-term forest degradation surpasses deforestation in the Brazilian Amazon. *Science* **369**, 1378–1382 (2020). https://doi.org/10.1126/science.abb3021
+15. E. A. T. Matricardi et al., Long-term forest degradation surpasses deforestation in the Brazilian Amazon. *Science* **369**, 1378–1382 (2020). [DOI](https://doi.org/10.1126/science.abb3021)
 
-16. C. Vancutsem et al., Long-term (1990–2019) monitoring of forest cover changes in the humid tropics. *Sci. Adv.* **7**, eabe1603 (2021). https://doi.org/10.1126/sciadv.abe1603
+16. C. Vancutsem et al., Long-term (1990–2019) monitoring of forest cover changes in the humid tropics. *Sci. Adv.* **7**, eabe1603 (2021). [DOI](https://doi.org/10.1126/sciadv.abe1603)
 
-17. M. Longo et al., Impacts of degradation on water, energy, and carbon cycling of the Amazon tropical forests. *J. Geophys. Res. Biogeosci.* **125**, e2020JG005677 (2020). https://doi.org/10.1029/2020jg005677
+17. M. Longo et al., Impacts of degradation on water, energy, and carbon cycling of the Amazon tropical forests. *J. Geophys. Res. Biogeosci.* **125**, e2020JG005677 (2020). [DOI](https://doi.org/10.1029/2020jg005677)
 
-18. E. Berenguer et al., Tracking the impacts of El Niño drought and fire in human-modified Amazonian forests. *Proc. Natl. Acad. Sci. U.S.A.* **118**, e2019377118 (2021).
+18. E. Berenguer et al., Tracking the impacts of El Niño drought and fire in human-modified Amazonian forests. *Proc. Natl. Acad. Sci. U.S.A.* **118**, e2019377118 (2021). [DOI](https://doi.org/10.1073/pnas.2019377118)
 
-19. D. C. Nepstad et al., Large-scale impoverishment of Amazonian forests by logging and fire. *Nature* **398**, 505–508 (1999). https://doi.org/10.1038/19066
+19. D. C. Nepstad et al., Large-scale impoverishment of Amazonian forests by logging and fire. *Nature* **398**, 505–508 (1999). [DOI](https://doi.org/10.1038/19066)
 
-20. S. L. Maxwell et al., Degradation and forgone removals increase the carbon impact of intact forest loss by 626%. *Sci. Adv.* **5**, eaax2546 (2019). https://doi.org/10.1126/sciadv.aax2546
+20. S. L. Maxwell et al., Degradation and forgone removals increase the carbon impact of intact forest loss by 626%. *Sci. Adv.* **5**, eaax2546 (2019). [DOI](https://doi.org/10.1126/sciadv.aax2546)
 
-21. R. Pereira, J. Zweede, G. P. Asner, M. Keller, Forest canopy damage and recovery in reduced-impact and conventional selective logging in eastern Para, *Brazil. For. Ecol. Manage.* **168**, 77–89 (2002). https://doi.org/10.1016/s0378-1127(01)00732-0
+21. R. Pereira, J. Zweede, G. P. Asner, M. Keller, Forest canopy damage and recovery in reduced-impact and conventional selective logging in eastern Para, *Brazil. For. Ecol. Manage.* **168**, 77–89 (2002). [DOI](https://doi.org/10.1016/s0378-1127(01)00732-0)
 
-22. A. Tyukavina et al., Types and rates of forest disturbance in Brazilian Legal Amazon, 2000–2013. *Sci. Adv.* **3**, e1601047 (2017). https://doi.org/10.1126/sciadv.1601047
+22. A. Tyukavina et al., Types and rates of forest disturbance in Brazilian Legal Amazon, 2000–2013. *Sci. Adv.* **3**, e1601047 (2017). [DOI](https://doi.org/10.1126/sciadv.1601047)
 
-23. G. P. Asner et al., Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006).
+23. G. P. Asner et al., Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006). [DOI](https://doi.org/10.1073/pnas.0604093103)
 
-24. M. A. Cochrane, Fire science for rainforests. *Nature* **421**, 913–919 (2003). https://doi.org/10.1038/nature01437
+24. M. A. Cochrane, Fire science for rainforests. *Nature* **421**, 913–919 (2003). [DOI](https://doi.org/10.1038/nature01437)
 
-25. A. A. C. Alencar et al., Long-term landsat-based monthly burned area dataset for the Brazilian biomes using deep learning. *Remote Sens*. **14**, 2510 (2022). https://doi.org/10.3390/rs14112510
+25. A. A. C. Alencar et al., Long-term landsat-based monthly burned area dataset for the Brazilian biomes using deep learning. *Remote Sens*. **14**, 2510 (2022). [DOI](https://doi.org/10.3390/rs14112510)
 
-26. P. M. Brando et al., The gathering firestorm in southern Amazonia. *Sci. Adv.* **6**, eaay1632 (2020). https://doi.org/10.1126/sciadv.aay1632
+26. P. M. Brando et al., The gathering firestorm in southern Amazonia. *Sci. Adv.* **6**, eaay1632 (2020). [DOI](https://doi.org/10.1126/sciadv.aay1632)
 
-27. L. E. O. C. Aragão et al., 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 536 (2018). https://doi.org/10.1038/s41467-017-02771-y
+27. L. E. O. C. Aragão et al., 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 536 (2018). [DOI](https://doi.org/10.1038/s41467-017-02771-y)
 
-28. P. M. Brando et al., Abrupt increases in Amazonian tree mortality due to drought-fire interactions. *Proc. Natl. Acad. Sci. U.S.A.* **111**, 6347–6352 (2014).
+28. P. M. Brando et al., Abrupt increases in Amazonian tree mortality due to drought-fire interactions. *Proc. Natl. Acad. Sci. U.S.A.* **111**, 6347–6352 (2014). [DOI](https://doi.org/10.1073/pnas.1305499111)
 
-29. S. Saatchi et al., Persistent effects of a severe drought on Amazonian forest canopy. *Proc. Natl. Acad. Sci.* **110**, 565–570 (2013).
+29. S. Saatchi et al., Persistent effects of a severe drought on Amazonian forest canopy. *Proc. Natl. Acad. Sci.* **110**, 565–570 (2013). [DOI](https://doi.org/10.1073/pnas.1204651110)
 
-30. D. I. Rappaport et al., Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018). https://doi.org/10.1088/1748-9326/aac331
+30. D. I. Rappaport et al., Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018). [DOI](https://doi.org/10.1088/1748-9326/aac331)
 
-31. M. Longo et al., Aboveground biomass variability across intact and degraded forests in the Brazilian Amazon. *Global Biogeochem. Cycles* **30**, 1639–1660 (2016). https://doi.org/10.1002/2016gb005465
+31. M. Longo et al., Aboveground biomass variability across intact and degraded forests in the Brazilian Amazon. *Global Biogeochem. Cycles* **30**, 1639–1660 (2016). [DOI](https://doi.org/10.1002/2016gb005465)
 
-32. C. H. L. Silva Junior et al., Persistent collapse of biomass in Amazonian forest edges following deforestation leads to unaccounted carbon losses. *Sci. Adv.* **6**, eaaz8360 (2020). https://doi.org/10.1126/sciadv.aaz8360
+32. C. H. L. Silva Junior et al., Persistent collapse of biomass in Amazonian forest edges following deforestation leads to unaccounted carbon losses. *Sci. Adv.* **6**, eaaz8360 (2020). [DOI](https://doi.org/10.1126/sciadv.aaz8360)
 
-33. R. Chaplin-Kramer et al., Degradation in carbon stocks near tropical forest edges. *Nat. Commun.* **6**, 10158 (2015). https://doi.org/10.1038/ncomms10158
+33. R. Chaplin-Kramer et al., Degradation in carbon stocks near tropical forest edges. *Nat. Commun.* **6**, 10158 (2015). [DOI](https://doi.org/10.1038/ncomms10158)
 
-34. E. Rutishauser et al., Rapid tree carbon stock recovery in managed Amazonian forests. *Curr. Biol.* **25**, R787–R788 (2015). https://doi.org/10.1016/j.cub.2015.07.034
+34. E. Rutishauser et al., Rapid tree carbon stock recovery in managed Amazonian forests. *Curr. Biol.* **25**, R787–R788 (2015). [DOI](https://doi.org/10.1016/j.cub.2015.07.034)
 
-35. D. Fawcett et al., Declining Amazon biomass due to deforestation and subsequent degradation losses exceeding gains. *Glob. Chang. Biol.* **29**, 1106–1118 (2023). https://doi.org/10.1111/gcb.16513
+35. D. Fawcett et al., Declining Amazon biomass due to deforestation and subsequent degradation losses exceeding gains. *Glob. Chang. Biol.* **29**, 1106–1118 (2023). [DOI](https://doi.org/10.1111/gcb.16513)
 
-36. V. H. A. Heinrich et al., Large carbon sink potential of secondary forests in the Brazilian Amazon to mitigate climate change. *Nat. Commun.* **12**, 1785 (2021). https://doi.org/10.1038/s41467-021-22050-1
+36. V. H. A. Heinrich et al., Large carbon sink potential of secondary forests in the Brazilian Amazon to mitigate climate change. *Nat. Commun.* **12**, 1785 (2021). [DOI](https://doi.org/10.1038/s41467-021-22050-1)
 
-37. F. D. B. Espírito-Santo et al., Size and frequency of natural forest disturbances and the Amazon forest carbon balance. *Nat. Commun.* **5**, 3434 (2014). https://doi.org/10.1038/ncomms4434
+37. F. D. B. Espírito-Santo et al., Size and frequency of natural forest disturbances and the Amazon forest carbon balance. *Nat. Commun.* **5**, 3434 (2014). [DOI](https://doi.org/10.1038/ncomms4434)
 
-38. N. McDowell et al., Drivers and mechanisms of tree mortality in moist tropical forests. *New Phytol.* **219**, 851–869 (2018). https://doi.org/10.1111/nph.15027
+38. N. McDowell et al., Drivers and mechanisms of tree mortality in moist tropical forests. *New Phytol.* **219**, 851–869 (2018). [DOI](https://doi.org/10.1111/nph.15027)
 
-39. R. I. Negrón-Juárez et al., Vulnerability of Amazon forests to storm-driven tree mortality. *Environ. Res. Lett.* **13**, 054021 (2018). https://doi.org/10.1088/1748-9326/aabe9f
+39. R. I. Negrón-Juárez et al., Vulnerability of Amazon forests to storm-driven tree mortality. *Environ. Res. Lett.* **13**, 054021 (2018). [DOI](https://doi.org/10.1088/1748-9326/aabe9f)
 
-40. F. D. B. Espírito-Santo et al., Storm intensity and old-growth forest disturbances in the Amazon region. *Geophys. Res. Lett.* **37**, 6 (2010). https://doi.org/10.1029/2010gl043146
+40. F. D. B. Espírito-Santo et al., Storm intensity and old-growth forest disturbances in the Amazon region. *Geophys. Res. Lett.* **37**, 6 (2010). [DOI](https://doi.org/10.1029/2010gl043146)
 
-41. R. F. Araujo, B. W. Nelson, C. H. S. Celes, J. Q. Chambers, Regional distribution of large blowdown patches across Amazonia in 2005 caused by a single convective squall line. *Geophys. Res. Lett.* **44**, 7793–7798 (2017). https://doi.org/10.1002/2017gl073564
+41. R. F. Araujo, B. W. Nelson, C. H. S. Celes, J. Q. Chambers, Regional distribution of large blowdown patches across Amazonia in 2005 caused by a single convective squall line. *Geophys. Res. Lett.* **44**, 7793–7798 (2017). [DOI](https://doi.org/10.1002/2017gl073564)
 
-42. B. W. Nelson, V. Kapos, J. B. Adams, W. J. Oliveira, O. P. G. Braun, Forest disturbance by large blowdowns in the Brazilian Amazon. *Ecology* **75**, 853–858 (1994). https://doi.org/10.2307/1941742
+42. B. W. Nelson, V. Kapos, J. B. Adams, W. J. Oliveira, O. P. G. Braun, Forest disturbance by large blowdowns in the Brazilian Amazon. *Ecology* **75**, 853–858 (1994). [DOI](https://doi.org/10.2307/1941742)
 
-43. Y. Feng, R. I. Negrón-Juárez, D. M. Romps, J. Q. Chambers, Amazon windthrow disturbances are likely to increase with storm frequency under global warming. *Nat. Commun.* **14**, 101 (2023). https://doi.org/10.1038/s41467-022-35570-1
+43. Y. Feng, R. I. Negrón-Juárez, D. M. Romps, J. Q. Chambers, Amazon windthrow disturbances are likely to increase with storm frequency under global warming. *Nat. Commun.* **14**, 101 (2023). [DOI](https://doi.org/10.1038/s41467-022-35570-1)
 
-44. T. O. Assis, A. P. D. Aguiar, C. von Randow, C. A. Nobre, Projections of future forest degradation and CO2 emissions for the Brazilian Amazon. *Sci. Adv.* **8**, eabj3309 (2022). https://doi.org/10.1126/sciadv.abj3309
+44. T. O. Assis, A. P. D. Aguiar, C. von Randow, C. A. Nobre, Projections of future forest degradation and CO2 emissions for the Brazilian Amazon. *Sci. Adv.* **8**, eabj3309 (2022). [DOI](https://doi.org/10.1126/sciadv.abj3309)
 
-45. R. J. W. Brienen et al., Long-term decline of the Amazon carbon sink. *Nature* **519**, 344–348 (2015). https://doi.org/10.1038/nature14283
+45. R. J. W. Brienen et al., Long-term decline of the Amazon carbon sink. *Nature* **519**, 344–348 (2015). [DOI](https://doi.org/10.1038/nature14283)
 
-46. O. L. Phillips et al., Drought sensitivity of the Amazon rainforest. *Science* **323**, 1344–1347 (2009). https://doi.org/10.1126/science.1164033
+46. O. L. Phillips et al., Drought sensitivity of the Amazon rainforest. *Science* **323**, 1344–1347 (2009). [DOI](https://doi.org/10.1126/science.1164033)
 
-47. L. Y. Sato et al., Post-fire changes in forest biomass retrieved by airborne LiDAR in Amazonia. *Remote Sens*. **8**, 839 (2016). https://doi.org/10.3390/rs8100839
+47. L. Y. Sato et al., Post-fire changes in forest biomass retrieved by airborne LiDAR in Amazonia. *Remote Sens*. **8**, 839 (2016). [DOI](https://doi.org/10.3390/rs8100839)
 
-48. N. Sasaki, F. E. Putz, Critical need for new definitions of “forest” and “forest degradation” in global climate change agreements. *Conserv. Lett.* **2**, 226–232 (2009). https://doi.org/10.1111/j.1755-263x.2009.00067.x
+48. N. Sasaki, F. E. Putz, Critical need for new definitions of “forest” and “forest degradation” in global climate change agreements. *Conserv. Lett.* **2**, 226–232 (2009). [DOI](https://doi.org/10.1111/j.1755-263x.2009.00067.x)
 
-49. G. P. Asner et al., Canopy damage and recovery after selective logging in Amazonia: Field and satellite studies. *Ecol. Appl.* **14**, 280–298 (2004). https://doi.org/10.1890/01-6019
+49. G. P. Asner et al., Canopy damage and recovery after selective logging in Amazonia: Field and satellite studies. *Ecol. Appl.* **14**, 280–298 (2004). [DOI](https://doi.org/10.1890/01-6019)
 
-50. E. A. T. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, L. C. Fernandes, Assessment of tropical forest degradation by selective logging and fire using Landsat imagery. *Remote Sens. Environ.* **114**, 1117–1129 (2010). https://doi.org/10.1016/j.rse.2010.01.001
+50. E. A. T. Matricardi, D. L. Skole, M. A. Pedlowski, W. Chomentowski, L. C. Fernandes, Assessment of tropical forest degradation by selective logging and fire using Landsat imagery. *Remote Sens. Environ.* **114**, 1117–1129 (2010). [DOI](https://doi.org/10.1016/j.rse.2010.01.001)
 
-51. L. M. Curran, S. N. Trigg, Sustainability science from space: Quantifying forest disturbance and land-use dynamics in the Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12663–12664 (2006).
+51. L. M. Curran, S. N. Trigg, Sustainability science from space: Quantifying forest disturbance and land-use dynamics in the Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12663–12664 (2006). [DOI](https://doi.org/10.1073/pnas.0605449103)
 
-52. H.-E. Andersen, S. E. Reutebuch, R. J. McGaughey, M. V. N. d’Oliveira, M. Keller, Monitoring selective logging in western Amazonia with repeat lidar flights. *Remote Sens. Environ.* **151**, 157–165 (2014). https://doi.org/10.1016/j.rse.2013.08.049
+52. H.-E. Andersen, S. E. Reutebuch, R. J. McGaughey, M. V. N. d’Oliveira, M. Keller, Monitoring selective logging in western Amazonia with repeat lidar flights. *Remote Sens. Environ.* **151**, 157–165 (2014). [DOI](https://doi.org/10.1016/j.rse.2013.08.049)
 
-53. E. R. Pinagé et al., Long-term impacts of selective logging on amazon forest dynamics from multi-temporal airborne LiDAR. *Remote Sens*. **11**, 709 (2019). https://doi.org/10.3390/rs11060709
+53. E. R. Pinagé et al., Long-term impacts of selective logging on amazon forest dynamics from multi-temporal airborne LiDAR. *Remote Sens*. **11**, 709 (2019). [DOI](https://doi.org/10.3390/rs11060709)
 
-54. E. L. Bullock, C. E. Woodcock, C. Souza Jr., P. Olofsson, Satellite-based estimates reveal widespread forest degradation in the Amazon. *Glob. Chang. Biol.* **26**, 2956–2969 (2020). https://doi.org/10.1111/gcb.15029
+54. E. L. Bullock, C. E. Woodcock, C. Souza Jr., P. Olofsson, Satellite-based estimates reveal widespread forest degradation in the Amazon. *Glob. Chang. Biol.* **26**, 2956–2969 (2020). [DOI](https://doi.org/10.1111/gcb.15029)
 
-55. Y. Qin et al., Carbon loss from forest degradation exceeds that from deforestation in the Brazilian Amazon. *Nat. Clim. Chang.* **11**, 442–448 (2021). https://doi.org/10.1038/s41558-021-01026-5
+55. Y. Qin et al., Carbon loss from forest degradation exceeds that from deforestation in the Brazilian Amazon. *Nat. Clim. Chang.* **11**, 442–448 (2021). [DOI](https://doi.org/10.1038/s41558-021-01026-5)
 
-56. W. S. Walker et al., The role of forest conversion, degradation, and disturbance in the carbon dynamics of Amazon indigenous territories and protected areas. *Proc. Natl. Acad. Sci. U.S.A.* **117**, 3015–3025 (2020).
+56. W. S. Walker et al., The role of forest conversion, degradation, and disturbance in the carbon dynamics of Amazon indigenous territories and protected areas. *Proc. Natl. Acad. Sci. U.S.A.* **117**, 3015–3025 (2020). [DOI](https://doi.org/10.1073/pnas.1913321117)
 
-57. Y. Qin et al., Forest conservation in Indigenous territories and protected areas in the Brazilian Amazon. *Nat. Sustain.* **6**, 295–305 (2023). https://doi.org/10.1038/s41893-022-01018-z
+57. Y. Qin et al., Forest conservation in Indigenous territories and protected areas in the Brazilian Amazon. *Nat. Sustain.* **6**, 295–305 (2023). [DOI](https://doi.org/10.1038/s41893-022-01018-z)
 
-58. R. A. Begotti, C. A. Peres, Brazil’s indigenous lands under threat. *Science* **363**, 592 (2019). https://doi.org/10.1126/science.aaw3864
+58. R. A. Begotti, C. A. Peres, Brazil’s indigenous lands under threat. *Science* **363**, 592 (2019). [DOI](https://doi.org/10.1126/science.aaw3864)
 
-59. C. H. L. Silva-Junior et al., Brazilian Amazon indigenous territories under deforestation pressure. *Sci. Rep.* **13**, 5851 (2023). https://doi.org/10.1038/s41598-023-32746-7
+59. C. H. L. Silva-Junior et al., Brazilian Amazon indigenous territories under deforestation pressure. *Sci. Rep.* **13**, 5851 (2023). [DOI](https://doi.org/10.1038/s41598-023-32746-7)
 
-60. E. Berenguer et al., A large-scale field assessment of carbon stocks in human-modified tropical forests. *Glob. Chang. Biol.* **20**, 3713–3726 (2014). https://doi.org/10.1111/gcb.12627
+60. E. Berenguer et al., A large-scale field assessment of carbon stocks in human-modified tropical forests. *Glob. Chang. Biol.* **20**, 3713–3726 (2014). [DOI](https://doi.org/10.1111/gcb.12627)
 
-61. D. C. Morton, Y. Le Page, R. DeFries, G. J. Collatz, G. C. Hurtt, Understorey fire frequency and the fate of burned forests in southern Amazonia. *Philos. Trans. R. Soc. Lond. B Biol. Sci.* **368**, 20120163 (2013). https://doi.org/10.1098/rstb.2012.0163
+61. D. C. Morton, Y. Le Page, R. DeFries, G. J. Collatz, G. C. Hurtt, Understorey fire frequency and the fate of burned forests in southern Amazonia. *Philos. Trans. R. Soc. Lond. B Biol. Sci.* **368**, 20120163 (2013). [DOI](https://doi.org/10.1098/rstb.2012.0163)
 
-62. L. Poorter et al., Biomass resilience of neotropical secondary forests. *Nature* **530**, 211–214 (2016). https://doi.org/10.1038/nature16512
+62. L. Poorter et al., Biomass resilience of neotropical secondary forests. *Nature* **530**, 211–214 (2016). [DOI](https://doi.org/10.1038/nature16512)
 
-63. S. C. Cook-Patton et al., Mapping carbon accumulation potential from global natural forest regrowth. *Nature* **585**, 545–550 (2020). https://doi.org/10.1038/s41586-020-2686-x
+63. S. C. Cook-Patton et al., Mapping carbon accumulation potential from global natural forest regrowth. *Nature* **585**, 545–550 (2020). [DOI](https://doi.org/10.1038/s41586-020-2686-x)
 
-64. M. Gloor et al., Does the disturbance hypothesis explain the biomass increase in basin-wide Amazon forest plot data? *Glob. Chang. Biol.* **15**, 2418–2430 (2009). https://doi.org/10.1111/j.1365-2486.2009.01891.x
+64. M. Gloor et al., Does the disturbance hypothesis explain the biomass increase in basin-wide Amazon forest plot data? *Glob. Chang. Biol.* **15**, 2418–2430 (2009). [DOI](https://doi.org/10.1111/j.1365-2486.2009.01891.x)
 
-65. S. Vieira et al., Forest structure and carbon dynamics in Amazonian tropical rain forests. *Oecologia* **140**, 468–479 (2004). https://doi.org/10.1007/s00442-004-1598-z
+65. S. Vieira et al., Forest structure and carbon dynamics in Amazonian tropical rain forests. *Oecologia* **140**, 468–479 (2004). [DOI](https://doi.org/10.1007/s00442-004-1598-z)
 
-66. R. A. Houghton et al., Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000). https://doi.org/10.1038/35002062
+66. R. A. Houghton et al., Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000). [DOI](https://doi.org/10.1038/35002062)
 
-67. D. Requena Suarez et al., Estimating aboveground net biomass change for tropical and subtropical forests: Refinement of IPCC default rates using forest plot data. *Glob. Chang. Biol.* **25**, 3609–3624 (2019). https://doi.org/10.1111/gcb.14767
+67. D. Requena Suarez et al., Estimating aboveground net biomass change for tropical and subtropical forests: Refinement of IPCC default rates using forest plot data. *Glob. Chang. Biol.* **25**, 3609–3624 (2019). [DOI](https://doi.org/10.1111/gcb.14767)
 
 68. D. Requena Suarez et al., Forest disturbance and recovery in Peruvian Amazonia. *Glob. Chang. Biol.* **29**, 3601–3621 (2023), [https://doi.org/10.1111/gcb.16695](https://doi.org/10.1111/gcb.16695).
 
@@ -398,37 +406,37 @@ Jet Propulsion Laboratory, California Institute of Technology, Pasadena, CA 9110
 
 70. Y. E. Shimabukuro et al., “The Brazilian Amazon monitoring program: PRODES and DETER projects” in *Global Forest Monitoring from Earth Observation*, F. Achard, M. Hansen, Eds. (CRC Press, 2012), pp. 153–169.
 
-71. C. A. de Almeida et al., High spatial resolution land use and land cover mapping of the Brazilian Legal Amazon in 2008 using Landsat-5/TM and MODIS data. *Acta Amazon.* **46**, 291–302 (2016). https://doi.org/10.1590/1809-4392201505504
+71. C. A. de Almeida et al., High spatial resolution land use and land cover mapping of the Brazilian Legal Amazon in 2008 using Landsat-5/TM and MODIS data. *Acta Amazon.* **46**, 291–302 (2016). [DOI](https://doi.org/10.1590/1809-4392201505504)
 
-72. J. P. Ometto et al., A biomass map of the Brazilian Amazon from multisource remote sensing. *Sci. Data* **10**, 668 (2023). https://doi.org/10.1038/s41597-023-02575-4
+72. J. P. Ometto et al., A biomass map of the Brazilian Amazon from multisource remote sensing. *Sci. Data* **10**, 668 (2023). [DOI](https://doi.org/10.1038/s41597-023-02575-4)
 
 73. NICFI, Norway’s International Climate and Forests Initiative Satellite Data Program (2022) (October 10, 2022).
 
-74. N. Gorelick et al., Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sens. Environ.* **202**, 18–27 (2017). https://doi.org/10.1016/j.rse.2017.06.031
+74. N. Gorelick et al., Google Earth Engine: Planetary-scale geospatial analysis for everyone. *Remote Sens. Environ.* **202**, 18–27 (2017). [DOI](https://doi.org/10.1016/j.rse.2017.06.031)
 
 75. M. V. N. d’Oliveira, M. D. Swaine, D. F. R. P. Burslem, E. M. Bráz, H. J. B. de Araujo, “Sustainable forest management for smallholder farmers in the Brazilian Amazon: The experience of the Pedro Peixoto Settlement Project” in *Slash and burn agriculture: the search for alternatives*, C. Sabogal, J. N. Macedo Silva, Eds. (Embrapa Amazônia Oriental: CIFOR, 2002), pp. 237–247.
 
-76. N. Andela et al., Tracking and classifying Amazon fire events in near real time. *Sci. Adv.* **8**, eabd2713 (2022). https://doi.org/10.1126/sciadv.abd2713
+76. N. Andela et al., Tracking and classifying Amazon fire events in near real time. *Sci. Adv.* **8**, eabd2713 (2022). [DOI](https://doi.org/10.1126/sciadv.abd2713)
 
-77. G. P. Asner, J. Mascaro, Mapping tropical forest carbon: Calibrating plot estimates to a simple LiDAR metric. *Remote Sens. Environ.* **140**, 614–624 (2014). https://doi.org/10.1016/j.rse.2013.09.023
+77. G. P. Asner, J. Mascaro, Mapping tropical forest carbon: Calibrating plot estimates to a simple LiDAR metric. *Remote Sens. Environ.* **140**, 614–624 (2014). [DOI](https://doi.org/10.1016/j.rse.2013.09.023)
 
 78. IPCC 2006, 2006 IPCC Guidelines for National Greenhouse Gas Inventories in *The Intergovernmental Panel on Climate Change*, H. S. Eggleston, L. Buendia, K. Miwa, T. Ngara, K. Tanabe, Eds. (IGES, Japan, 2006).
 
 79. MapBiomas, MapBiomas General “Handbook”. Algorithm Theoretical Basis Document (ATBD) Collection 7 Version 1.0. [https://mapbiomas-br-site.s3.amazonaws.com/ATBD\_Collection\_7\_v2.pdf](https://mapbiomas-br-site.s3.amazonaws.com/ATBD_Collection_7_v2.pdf). Accessed 30 September 2022.
 
-80. G. Ståhl et al., Model-based inference for biomass estimation in a LiDAR sample survey in Hedmark County, Norway. *Can. J. For. Res.* **41**, 96–107 (2011). https://doi.org/10.1139/x10-161
+80. G. Ståhl et al., Model-based inference for biomass estimation in a LiDAR sample survey in Hedmark County, Norway. *Can. J. For. Res.* **41**, 96–107 (2011). [DOI](https://doi.org/10.1139/x10-161)
 
-81. E. Næsset, O. M. Bollandsås, T. Gobakken, T. G. Gregoire, G. Ståhl, Model-assisted estimation of change in forest biomass over an 11 year period in a sample survey supported by airborne LiDAR: A case study with post-stratification to provide “activity data”. *Remote Sens. Environ.* **128**, 299–314 (2013). https://doi.org/10.1016/j.rse.2012.10.008
+81. E. Næsset, O. M. Bollandsås, T. Gobakken, T. G. Gregoire, G. Ståhl, Model-assisted estimation of change in forest biomass over an 11 year period in a sample survey supported by airborne LiDAR: A case study with post-stratification to provide “activity data”. *Remote Sens. Environ.* **128**, 299–314 (2013). [DOI](https://doi.org/10.1016/j.rse.2012.10.008)
 
-82. R. E. McRoberts, E. Næsset, T. Gobakken, O. M. Bollandsås, Indirect and direct estimation of forest biomass change using forest inventory and airborne laser scanning data. *Remote Sens. Environ.* **164**, 36–42 (2015). https://doi.org/10.1016/j.rse.2015.02.018
+82. R. E. McRoberts, E. Næsset, T. Gobakken, O. M. Bollandsås, Indirect and direct estimation of forest biomass change using forest inventory and airborne laser scanning data. *Remote Sens. Environ.* **164**, 36–42 (2015). [DOI](https://doi.org/10.1016/j.rse.2015.02.018)
 
-83. R. E. McRoberts, E. Næsset, S. Saatchi, S. Quegan, Statistically rigorous, model-based inferences from maps. *Remote Sens. Environ.* **279**, 113028 (2022). https://doi.org/10.1016/j.rse.2022.113028
+83. R. E. McRoberts, E. Næsset, S. Saatchi, S. Quegan, Statistically rigorous, model-based inferences from maps. *Remote Sens. Environ.* **279**, 113028 (2022). [DOI](https://doi.org/10.1016/j.rse.2022.113028)
 
-84. K. C. Cushman et al., Small field plots can cause substantial uncertainty in gridded aboveground biomass products from airborne lidar data. *Remote Sens*. **15**, 3509 (2023). https://doi.org/10.3390/rs15143509
+84. K. C. Cushman et al., Small field plots can cause substantial uncertainty in gridded aboveground biomass products from airborne lidar data. *Remote Sens*. **15**, 3509 (2023). [DOI](https://doi.org/10.3390/rs15143509)
 
-85. E. Rangel Pinagé et al., Effects of forest degradation classification on the uncertainty of aboveground carbon estimates in the Amazon. *Carbon Balance Manage.* **18**, 1–14 (2023). https://doi.org/10.1186/s13021-023-00221-5
+85. E. Rangel Pinagé et al., Effects of forest degradation classification on the uncertainty of aboveground carbon estimates in the Amazon. *Carbon Balance Manage.* **18**, 1–14 (2023). [DOI](https://doi.org/10.1186/s13021-023-00221-5)
 
-86. J. Chave et al., Spatial and temporal variation of biomass in a tropical forest: Results from a large census plot in Panama. *J. Ecol.* **91**, 240–252 (2003). https://doi.org/10.1046/j.1365-2745.2003.00757.x
+86. J. Chave et al., Spatial and temporal variation of biomass in a tropical forest: Results from a large census plot in Panama. *J. Ecol.* **91**, 240–252 (2003). [DOI](https://doi.org/10.1046/j.1365-2745.2003.00757.x)
 
 87. J. Ometto et al., L1A - Discrete airborne LiDAR transects collected by EBA in the Brazilian Amazon (Mato Grosso, Amazonas e Pará) (Version v20230303) \[Data set\]. Zenodo. [https://doi.org/10.5281/zenodo.7636454](https://doi.org/10.5281/zenodo.7636454). Accessed 10 April 2023.
 

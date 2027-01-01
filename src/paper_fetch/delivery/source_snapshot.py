@@ -8,6 +8,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from .._scoped_fs import inspect_scoped_file
 from ..archive_paths import archive_path, stored_path
 from ..artifacts import ArtifactStore
 from ..manifest import ManifestOutputArtifactSpec, ManifestRecord
@@ -15,7 +16,6 @@ from ..models.schema import FetchEnvelope
 from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..source_snapshot import SourceSnapshotBundle, public_data
 from ..targeted_assets import URL_FIELDS, asset_urls, context_from_envelope
-from ._scoped_fs import inspect_scoped_file
 from .archive_reader import owner_directory, read_artifact
 
 _ASSET_FIELDS = {
@@ -46,6 +46,9 @@ _ASSET_FIELDS = {
     "render_state",
     "figure_page_url",
     "object_id",
+    "representation_id",
+    "asset_kind",
+    "parent_object_id",
     "image_id",
     "dom_id",
     "asset_order",
@@ -73,19 +76,31 @@ def _asset_bindings(
         assets.extend(
             {**indexed.get(a["path"], {}), **a} for a in bundle.recovered_images
         )
-    seen = {item["path"] for item in assets if item.get("path")}
-    if envelope.supplementary:
-        seen.update(a["path"] for a in envelope.supplementary.assets if a.get("path"))
+    materials = envelope.supplementary.assets if envelope.supplementary else ()
+    seen = {
+        (item.get("object_id"), item["path"])
+        for item in (*assets, *materials)
+        if item.get("path")
+    }
     if envelope.article:
         assets.extend(
             asdict(asset)
             for asset in envelope.article.assets
-            if asset.path and asset.path not in seen
+            if asset.path and (asset.object_id, asset.path) not in seen
         )
-    if envelope.supplementary:
-        assets.extend(
-            dict(item, attached=True) for item in envelope.supplementary.assets
-        )
+    # An attached listing is another role of the same source object. A shared
+    # file, by itself, does not establish an identity between two controls.
+    positions = {
+        (item["object_id"], item.get("path")): i
+        for i, item in enumerate(assets)
+        if item.get("object_id")
+    }
+    for item in materials:
+        key = item.get("object_id"), item.get("path")
+        if (index := positions.get(key)) is not None:
+            assets[index] = {**item, **assets[index], "attached": True}
+        else:
+            assets.append(dict(item, attached=True))
     bindings = []
     for item in assets:
         binding = public_data(

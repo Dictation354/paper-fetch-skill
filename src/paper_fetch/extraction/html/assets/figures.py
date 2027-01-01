@@ -1,12 +1,10 @@
-"""Figure asset discovery helpers."""
+"""Silverchair figure fields and shared viewer/download targets."""
 
 from __future__ import annotations
 
-import copy
 import re
 import urllib.parse
 from collections.abc import Callable, Mapping
-from html.parser import HTMLParser
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
@@ -14,13 +12,11 @@ from bs4 import BeautifulSoup, Tag
 from ....http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, HttpTransport, RequestFailure
 from ....http.headers import header_value
 from ....utils import dedupe_normalized, normalize_text
-from .._runtime import decode_html
 from ..formula_rules import (
     formula_image_url_from_node,
     looks_like_formula_image,
 )
-from ..parsing import choose_parser
-from ..shared import class_tokens as _tag_class_tokens
+from ..parsing import choose_parser, decode_html
 from ..shared import source_selector
 from .dom import (
     FIGURE_PAGE_HINTS,
@@ -41,12 +37,6 @@ from .silverchair import silverchair_download_image_url
 
 FigurePageFetcher = Callable[[str], tuple[str, str] | None]
 NOISY_IMAGE_ALT_TEXTS = frozenset({"refer to caption"})
-SILVERCHAIR_FIGURE_CONTAINER_SELECTORS = (
-    ".fig.fig-section",
-    ".js-fig-section",
-    "[data-content-id*='-f']",
-    ".graphic-wrap",
-)
 SILVERCHAIR_FIGURE_LABEL_SELECTORS = (
     ".fig-label",
     ".figcaption .title",
@@ -65,80 +55,6 @@ FIGURE_BASENAME_NUMBER_PATTERN = re.compile(
 def clean_noisy_image_alt_text(value: str | None) -> str:
     normalized = normalize_text(str(value or ""))
     return "" if normalized.lower() in NOISY_IMAGE_ALT_TEXTS else normalized
-
-
-class _FigureParser(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__(convert_charrefs=True)
-        self.assets: list[dict[str, str]] = []
-        self._in_figure = False
-        self._in_figcaption = False
-        self._current_images: list[dict[str, str]] = []
-        self._current_id = ""
-        self._current_caption_parts: list[str] = []
-        self._caption_parts: list[str] = []
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        attributes = {key.lower(): (value or "") for key, value in attrs}
-        lowered_tag = tag.lower()
-        if lowered_tag == "figure":
-            self._in_figure = True
-            self._current_images = []
-            self._current_id = attributes.get("id", "").strip()
-            self._current_caption_parts = []
-            self._caption_parts = []
-        elif self._in_figure and lowered_tag == "img":
-            self._current_images.append(
-                {
-                    "src": attributes.get("src", "").strip(),
-                    "image_id": attributes.get("id", "").strip(),
-                    "alt": attributes.get("alt", "").strip(),
-                }
-            )
-        elif self._in_figure and lowered_tag == "figcaption":
-            self._in_figcaption = True
-            self._current_caption_parts = []
-
-    def handle_endtag(self, tag: str) -> None:
-        lowered_tag = tag.lower()
-        if lowered_tag == "figcaption":
-            caption = normalize_text(" ".join(self._current_caption_parts))
-            if caption:
-                self._caption_parts.append(caption)
-            self._in_figcaption = False
-        elif lowered_tag == "figure":
-            captions = [
-                normalize_text(caption)
-                for caption in self._caption_parts
-                if normalize_text(caption)
-            ]
-            images = list(self._current_images)
-            if not images and captions:
-                images = [{"src": "", "image_id": "", "alt": ""}]
-            for index, image in enumerate(images):
-                caption = _caption_for_image_index(captions, index)
-                alt_text = clean_noisy_image_alt_text(image.get("alt", ""))
-                self.assets.append(
-                    {
-                        "kind": "figure",
-                        "heading": caption[:80] or alt_text or "Figure",
-                        "caption": caption,
-                        "url": image.get("src", ""),
-                        "dom_id": self._current_id,
-                        "image_id": image.get("image_id", ""),
-                        "asset_order": str(index),
-                    }
-                )
-            self._in_figure = False
-            self._in_figcaption = False
-            self._current_images = []
-            self._current_id = ""
-            self._current_caption_parts = []
-            self._caption_parts = []
-
-    def handle_data(self, data: str) -> None:
-        if self._in_figcaption and data.strip():
-            self._current_caption_parts.append(data)
 
 
 def _caption_for_image_index(captions: list[str], image_index: int) -> str:
@@ -206,38 +122,6 @@ def _figure_heading_from_image_url(url: str) -> str:
     if match is None:
         return ""
     return f"Figure {match.group(1)}"
-
-
-def _is_silverchair_figure_node(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    classes = _tag_class_tokens(node)
-    if {"fig", "fig-section"} <= classes or "js-fig-section" in classes:
-        return True
-    if "graphic-wrap" in classes:
-        return True
-    data_content_id = normalize_text(str(node.get("data-content-id") or ""))
-    return "-f" in data_content_id.lower()
-
-
-def _append_candidate_node(
-    candidates: list[Any], seen_nodes: set[int], node: Any
-) -> None:
-    if not isinstance(node, Tag):
-        return
-    current = node.parent if isinstance(getattr(node, "parent", None), Tag) else None
-    while isinstance(current, Tag):
-        if id(current) in seen_nodes:
-            return
-        current = (
-            current.parent
-            if isinstance(getattr(current, "parent", None), Tag)
-            else None
-        )
-    node_id = id(node)
-    if node_id not in seen_nodes:
-        seen_nodes.add(node_id)
-        candidates.append(node)
 
 
 def _is_source_fragment(href: str, source_url: str) -> bool:
@@ -550,77 +434,6 @@ def _figure_assets_from_soup_node(
     return assets
 
 
-def _extract_figure_assets_with_soup(
-    html_text: str, source_url: str
-) -> tuple[list[dict[str, str]], bool]:
-
-    soup = BeautifulSoup(html_text, choose_parser())
-    candidates: list[Any] = []
-    seen_nodes: set[int] = set()
-
-    nested = soup.select_one("figure figure") is not None
-    if nested:
-        for index, media in enumerate(soup.select("figure, figure img")):
-            media["data-paper-fetch-source"] = source_selector(media)
-            if not media.has_attr("data-paper-fetch-order"):
-                media["data-paper-fetch-order"] = str(index)
-
-    controls: dict[str, list[Tag]] = {}
-    for control in soup.select("a[href][aria-controls]"):
-        for target in str(control["aria-controls"]).split():
-            controls.setdefault(target, []).append(control)
-
-    for node in soup.find_all("figure"):
-        candidates.append(node)
-        seen_nodes.add(id(node))
-    for selector in SILVERCHAIR_FIGURE_CONTAINER_SELECTORS:
-        for node in soup.select(selector):
-            if not _is_silverchair_figure_node(node) or node.find("figure"):
-                continue
-            _append_candidate_node(candidates, seen_nodes, node)
-
-    assets: list[dict[str, str]] = []
-    for node in candidates:
-        if nested and node.find("figure"):
-            node = copy.deepcopy(node)
-            for panel in node.select("figure"):
-                panel.extract()
-            if not node.find("img"):
-                continue
-        assets.extend(_figure_assets_from_soup_node(node, soup, source_url, controls))
-    if nested:
-        assets.sort(key=lambda asset: int(asset.get("source_order", len(html_text))))
-    return assets, bool(candidates)
-
-
-def extract_figure_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
-    assets, saw_soup_candidates = _extract_figure_assets_with_soup(
-        html_text, source_url
-    )
-    if assets or saw_soup_candidates:
-        return assets
-
-    parser = _FigureParser()
-    parser.feed(html_text)
-    parser.close()
-    fallback_assets: list[dict[str, str]] = []
-    for item in parser.assets:
-        url = item.get("url", "").strip()
-        fallback_assets.append(
-            {
-                "kind": "figure",
-                "heading": item.get("heading", "Figure"),
-                "caption": item.get("caption", ""),
-                "url": urllib.parse.urljoin(source_url, url) if url else "",
-                "section": "body",
-                "dom_id": item.get("dom_id", ""),
-                "image_id": item.get("image_id", ""),
-                "asset_order": item.get("asset_order", ""),
-            }
-        )
-    return fallback_assets
-
-
 def extract_full_size_figure_image_url(
     html_text: str,
     source_url: str,
@@ -786,7 +599,6 @@ __all__ = [
     "NOISY_IMAGE_ALT_TEXTS",
     "FigurePageFetcher",
     "clean_noisy_image_alt_text",
-    "extract_figure_assets",
     "extract_full_size_figure_image_url",
     "figure_download_candidates",
 ]

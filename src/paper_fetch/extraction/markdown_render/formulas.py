@@ -9,22 +9,18 @@ from typing import Any
 from bs4 import Tag
 
 from ...extraction.html.formula_rules import (
-    formula_image_url_from_node,
     is_display_formula_node,
     is_formula_container,
     is_tex_formula_script_node,
     mathml_element_from_html_node,
 )
 from ...formula.convert import normalize_latex
-from ...formula.validation import select_formula_latex
-from ...markdown.images import render_markdown_image
+from ...formula.validation import FormulaSelection, select_formula_latex
+from ...markdown.math import is_inline_dollar_math
 from ...markdown.math import (
     render_inline_latex_markdown as render_inline_latex_markdown,
 )
 from ...utils import normalize_text
-from ..xml_formulas import (
-    render_external_mathml_expression,
-)
 
 
 def is_mathjax_tex_node(node: Any) -> bool:
@@ -39,28 +35,19 @@ def is_mathjax_tex_node(node: Any) -> bool:
     else:
         class_values = [str(value) for value in classes]
     normalized_classes = {normalize_text(value).lower() for value in class_values}
-    return bool(normalized_classes & {"mathjax-tex", "tex", "tex2jax_ignore"})
-
-
-def _class_tokens(node: Any) -> set[str]:
-    if not isinstance(node, Tag):
-        return set()
-    classes = getattr(node, "attrs", {}).get("class") or []
-    if isinstance(classes, str):
-        values = classes.split()
-    else:
-        values = [str(value) for value in classes]
-    return {normalize_text(value).lower() for value in values if normalize_text(value)}
-
-
-def _is_inline_tex_formula_container(node: Any) -> bool:
-    classes = _class_tokens(node)
-    if not classes & {"inline-equation", "inline-eqn"}:
-        return False
-    if classes & {"display-equation", "display-eqn", "display-formula", "disp-formula"}:
-        return False
-    return isinstance(node, Tag) and any(
-        is_tex_formula_script_node(script) for script in node.find_all("script")
+    if normalized_classes & {"mathjax-tex", "tex", "tex2jax_ignore"}:
+        return True
+    # A complete TeX run can be the formula itself or a converted child.
+    # Literal dollar text outside a formula stays prose.
+    return (
+        len(node.contents) == 1
+        and isinstance(node.contents[0], str)
+        and is_inline_dollar_math(node.contents[0].strip())
+        and (
+            is_formula_container(node)
+            or node.get("data-paper-fetch-markdown") == "1"
+            and is_formula_container(node.parent)
+        )
     )
 
 
@@ -83,9 +70,9 @@ def normalize_tex_formula_text(value: str | None) -> str:
     return f"{delimiter}{latex}{delimiter}" if delimiter and latex else latex
 
 
-def html_formula_latex_from_node(node: Any) -> str:
+def html_formula_selection(node: Any) -> FormulaSelection | None:
     if not isinstance(node, Tag):
-        return ""
+        return None
     candidates: list[Any] = []
     if is_tex_formula_script_node(node):
         candidates.append(node)
@@ -130,13 +117,15 @@ def html_formula_latex_from_node(node: Any) -> str:
                 mathml_element_from_html_node(scope),
                 display_mode=is_display_formula_node(scope),
                 node_id=str(scope.get("id") or ""),
-            ).final_latex
+            )
     math_node = node if node.name == "math" else node.find("math")
     if (
         isinstance(math_node, Tag)
         and math_node.get("alttext")
         and (
-            re.search(r"\\[A-Za-z]+", str(math_node["alttext"]))
+            "ltx_Math" in math_node.get("class", ())
+            or "ltx_math_unparsed" in math_node.get("class", ())
+            or re.search(r"\\[A-Za-z]+", str(math_node["alttext"]))
             or math_node.find(["mi", "mn", "mo", "mrow", "msup", "msub"]) is None
         )
     ):
@@ -145,64 +134,10 @@ def html_formula_latex_from_node(node: Any) -> str:
             mathml_element_from_html_node(node),
             display_mode=is_display_formula_node(node),
             node_id=str(node.get("id") or ""),
-        ).final_latex
-    return ""
-
-
-def render_html_formula_image_node(node: Any) -> str:
-    url = formula_image_url_from_node(node)
-    if not url:
-        return ""
-    return render_markdown_image("formula", "", url)
-
-
-def render_html_mathml_node(node: Any) -> str:
-    element = mathml_element_from_html_node(node)
-    if element is None:
-        return ""
-    display_mode = is_display_formula_node(node)
-    expression = render_external_mathml_expression(element, display_mode=display_mode)
-    if not expression:
-        return ""
-    return (
-        f"\n\n$$\n{expression}\n$$\n\n"
-        if display_mode
-        else render_inline_latex_markdown(expression)
-    )
-
-
-def render_html_formula_container(node: Any) -> str:
-    # Publisher normalization may already have replaced the representation
-    # inside its source wrapper. Keep that opaque result and adjacent text.
-    if node.find(attrs={"data-paper-fetch-markdown": True}) is not None:
-        from ..html.inline import render_html_inline_node
-
-        return render_html_inline_node(
-            node,
-            raw_markdown_from_node=lambda child: (
-                child.get_text("", strip=False)
-                if isinstance(child, Tag)
-                and child.get("data-paper-fetch-markdown") is not None
-                else None
-            ),
         )
-    latex = html_formula_latex_from_node(node)
-    if latex:
-        display_mode = is_display_formula_node(
-            node
-        ) and not _is_inline_tex_formula_container(node)
-        return (
-            f"\n\n$$\n{latex}\n$$\n\n"
-            if display_mode
-            else render_inline_latex_markdown(latex)
-        )
-    mathml = render_html_mathml_node(node)
-    if mathml:
-        return mathml
-    image_url = formula_image_url_from_node(node)
-    if image_url:
-        rendered = render_markdown_image("formula", "", image_url)
-        return f"\n\n{rendered}\n\n" if is_display_formula_node(node) else rendered
-    if is_formula_container(node):
-        return "[Formula unavailable]"
-    return ""
+    return None
+
+
+def html_formula_latex_from_node(node: Any) -> str:
+    selected = html_formula_selection(node)
+    return selected.final_latex if selected else ""

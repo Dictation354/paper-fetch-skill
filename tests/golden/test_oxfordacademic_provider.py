@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 from paper_fetch.http import HttpTransport
 from paper_fetch.providers import _oxfordacademic_html
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
@@ -73,9 +75,9 @@ def test_html_fixture_localizes_all_preview_images_without_duplicates(
             markdown_text=extraction.markdown_text,
             merged_metadata=extraction.metadata,
             extracted_assets=extraction.extracted_assets,
+            body_sections=extraction.body_sections,
             diagnostics={
                 "extraction": {
-                    "body_sections": extraction.body_sections,
                     "abstract_sections": extraction.abstract_sections,
                 }
             },
@@ -119,7 +121,7 @@ def test_article_html_route_contract_fixture_meets_minimum_body_shape() -> None:
     assert ".article-body" in html_text or "widget-ArticleFulltext" in html_text
     assert extraction.metadata.get("title") or extraction.metadata.get("doi")
     assert len(extraction.markdown_text) >= 1200
-    assert extraction.section_hints
+    assert any(s.heading and s.source_selector for s in extraction.body_sections)
     for blocked in ("challenge page", "access gate only", "site navigation only"):
         assert blocked not in extraction.markdown_text.lower()
 
@@ -131,14 +133,23 @@ def test_markdown_contract_table_fixture() -> None:
     assert "Number of features selected" in markdown
     # Hidden dots in the OUP th spans are not parts of the visible headers.
     # Original btaa161-T4: quantitative and dichotomous feature counts.
-    compact = re.sub(r"\s+", " ", markdown)
-    assert (
-        r"| Data type / Dataset | Quantitative / ${\hat{\chi}}_{\text{PO}}^{2}$ | Quantitative / CON | Dichotomous / ${\hat{\chi}}_{\text{PO}}^{2}$ | Dichotomous / CON |"
-        in compact
-    )
-    assert "| 1 | 1097 | 99 | 318 | 0 |" in compact
-    assert "| 5 | 758 | 1473 | 4099 | 323 |" in compact
-    assert re.search(r"(?m)^\|.+\|$", markdown)
+    from bs4 import BeautifulSoup
+
+    document = BeautifulSoup(markdown, "lxml")
+    (table,) = [
+        t for t in document.select("table") if t.th and t.th.text == "Data type"
+    ]
+    groups, fields = table.select("thead tr")
+    assert [(c.text, c.get("colspan")) for c in groups.select("th")] == [
+        ("Data type", None),
+        ("Quantitative", "2"),
+        ("Dichotomous", "2"),
+    ]
+    chi = r"${\hat{\chi}}_{\text{PO}}^{2}$"
+    assert [c.text for c in fields.select("th")] == ["Dataset", chi, "CON", chi, "CON"]
+    rows = [[c.text for c in row.select("td")] for row in table.select("tbody tr")]
+    assert rows[0] == ["1", "1097", "99", "318", "0"]
+    assert rows[4] == ["5", "758", "1473", "4099", "323"]
     assert "Google Scholar" not in markdown
     assert "Download Citation" not in markdown
 
@@ -245,7 +256,7 @@ def test_oxford_references_prefer_visible_html_reference_text() -> None:
     assert len(references) == 43
     first = references[0]
     assert first["label"] == "1."
-    assert first["raw"].startswith("Allison P.D. (1995)")
+    assert first["raw"].startswith("1. Allison P.D. (1995)")
     assert "Survival Analysis Using SAS" in first["raw"]
     assert "citation_title=" not in str(references)
     assert "citation_author=" not in str(references)
@@ -312,3 +323,343 @@ def test_published_editor_credits_keep_their_roles_without_search_flyouts():
             include_refs="all", asset_profile="all", max_tokens="full_text"
         )
         assert output.count(credit) == 1 and search not in output
+
+
+def test_funding_owner_follows_original_heading_level_and_parent():
+    from bs4 import BeautifulSoup
+
+    for slug in ("btaa153", "btaa823", "btaa161"):
+        fixture = golden_corpus_fixture_for_doi("10.1093/bioinformatics/" + slug)
+        page = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+        (heading,) = [
+            h
+            for h in page.select(".widget-ArticleFulltext .section-title")
+            if h.get_text(strip=True) == "Funding"
+        ]
+        p = heading.find_next_sibling("p")
+        original = " ".join(p.get_text().split())
+        article = build_article_from_fixture(fixture)
+        (funding,) = [s for s in article.sections if s.heading == "Funding"]
+        if slug == "btaa161":
+            parent = heading.find_previous_sibling("h2")
+            assert (
+                heading.name == "h3" and "backacknowledgements-title" in parent["class"]
+            )
+            assert funding.kind == "back_matter" and funding.level == 3
+            assert next(
+                s for s in article.sections if s.section_id == funding.parent_id
+            ).heading == parent.get_text(strip=True)
+        else:
+            assert heading.name == "h2" and funding.level == 2
+            assert funding.kind == "body" and funding.parent_id is None
+        (record,) = article.metadata.funding
+        assert record.source_text == original
+        assert page.select_one(record.source_selector) is p
+        assert original in visible_markdown(funding.text)
+        final = visible_markdown(article.to_ai_markdown(max_tokens="full_text"))
+        assert final.count(original) == 1
+        assert final.index(original) < final.rindex("References")
+
+
+def test_backfile_citations_share_only_their_widget_object(tmp_path):
+    import json
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.schema import RenderOptions
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+    from tests.support.silverchair import public_cdn_link
+
+    fixture = golden_corpus_fixture_for_doi(HTML_DOI)
+    page = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    (control,) = page.select(".dataSuppLink a[href]")
+    references = page.select(".content-section.supplementary-material a[href]")
+    assert len(references) == 21
+    # The widget and the inline controls point to the same file but the
+    # publisher issued their credentials at different times. The widget
+    # supplies the canonical download target for all of these references.
+    target = public_cdn_link(control["href"])
+    for ref in references:
+        original = public_cdn_link(ref["href"])
+        assert original != target
+        assert original.partition("?")[0] == target.partition("?")[0]
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    (owner,) = [
+        o for o in article.object_registry.objects.values() if o.kind == "attachment"
+    ]
+    assert len(owner.origins) == 1 + len(references)
+    envelope = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="all", max_tokens="full_text"),
+    )
+    save_reading_artifacts(tmp_path, envelope=envelope)
+    index = json.loads((tmp_path / "objects.json").read_bytes())
+    body = (tmp_path / "body.md").read_bytes()
+    (row,) = [o for o in index["objects"] if o["kind"] == "attachment"]
+    assert row["object_id"] == owner.object_id
+    (representation,) = row["representations"]
+    assert representation["source_locator"]["url"] == target
+    assert [x["role"] for x in row["occurrences"]] == [
+        *(["cross_reference"] * len(references)),
+        "attachment",
+    ]
+    previous = 0
+    for node, span in zip([*references, control], row["occurrences"], strict=True):
+        start, end = span["start_byte"], span["end_byte"]
+        assert previous <= start < end
+        link = body[start:end].decode()
+        assert visible_markdown(link) == node.get_text(strip=True)
+        assert link.endswith(f"]({target})")
+        previous = end
+
+
+def _direct_html(doi, url, source):
+    """Exercise the public HTML request with its saved response entity."""
+    from paper_fetch.artifacts import ArtifactStore
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    transport = FixtureHtmlTransport({url: http_response(url, source, "text/html")})
+    with RuntimeContext(env={}, transport=transport, artifact_mode="none") as context:
+        result = OxfordAcademicClient(transport, {}).fetch_result(
+            doi,
+            {"doi": doi, "landing_page_url": url},
+            None,
+            asset_profile="all",
+            artifact_store=ArtifactStore.from_download_dir(None, artifact_mode="none"),
+            context=context,
+        )
+    assert [call["url"] for call in transport.calls] == [url]
+    assert result.content.route_kind == "html" and result.article.quality.has_fulltext
+    return result.content, article_from_payload(result.article.to_dict())
+
+
+@pytest.mark.parametrize(
+    "doi,singles,groups",
+    [
+        ("10.1093/beheco/arag047", 103, 0),
+        ("10.1093/bioinformatics/btaa153", 42, 0),
+        (HTML_DOI, 70, 0),
+        (FIGURE_DOI, 91, 0),
+        ("10.1093/molehr/gaaf013", 48, 0),
+        ("10.1093/nsr/nwae442", 34, 5),
+    ],
+)
+def test_citation_popups_link_to_their_original_bibliography_entries(
+    doi, singles, groups
+):
+    from collections import Counter
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Link, walk_content
+    from tests.support.replay import build_article_from_fixture as replay
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    page = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    article = article_from_payload(replay(fixture).to_dict())
+    url = fixture.source_url
+    refs = page.select(".ref-list .ref-content[data-id][id]")
+    targets = {n["data-id"]: url + "#" + n["id"] for n in refs}
+    assert len(refs) == len(targets) == len(article.references)
+    expected = []
+    rendered = []
+    for link in page.select(".widget-ArticleFulltext a.xref-bibr[data-open]"):
+        ids = tuple(link["data-open"].split())
+        assert link["reveal-id"] == link["data-open"]
+        assert all(key in targets for key in ids)
+        destination = targets[ids[0]] if len(ids) == 1 else ""
+        expected.append((ids, destination))
+        if destination:
+            rendered.append((" ".join(link.get_text().split()), destination))
+    assert len(rendered) == singles and len(expected) == singles + groups
+
+    fields = [s.segments for s in article.sections]
+    fields.extend(s.rich_heading for s in article.sections)
+    for obj in article.object_registry.objects.values():
+        fields.extend(content for _, content in obj.content_fields())
+    actual = Counter(
+        (item.target_ids, item.destination)
+        for field in fields
+        for item in walk_content(field)
+        if isinstance(item, Link) and targets.keys() & set(item.target_ids)
+    )
+    assert actual == Counter(expected)
+    # A limited export still links to the original entry on the article page.
+    md = article.to_ai_markdown(include_refs="none", max_tokens="full_text")
+    pattern = r"\[([^\[\]\n]*)\]\((" + re.escape(url) + r"#ref-auto-[^)]+)\)"
+    assert [
+        (visible_markdown(m[1]), m[2]) for m in re.finditer(pattern, md)
+    ] == rendered
+
+
+def test_oxford_table_note_anchors_and_delivery_ranges(tmp_path):
+    import json
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.segments import segment_text
+    from tests.support.replay import freeze_reading_artifacts
+
+    fixture = golden_corpus_fixture_for_doi(FIGURE_DOI)
+    source = fixture.raw_path.read_bytes()
+    page = BeautifulSoup(source, "lxml")
+    _, article = _direct_html(FIGURE_DOI, fixture.source_url, source)
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues
+    body = files["body.md"]
+    tables = [
+        o for o in json.loads(files["objects.json"])["objects"] if o["kind"] == "table"
+    ]
+    originals = page.select(".widget-ArticleFulltext .table-wrap")
+    assert len(tables) == len(originals) == 3
+    for native, row, count, note_count in zip(
+        originals, tables, (6, 7, 7), (6, 6, 7), strict=True
+    ):
+        table = article.object_registry.objects[row["object_id"]]
+        assert table.section_id == row["section_id"] and len(table.parts) == 1
+        foot = native.select_one(":scope > .table-wrap-foot")
+        fields = foot.select("span.fn-label, p")
+        expected = [" ".join(n.get_text().split()) for n in fields]
+        assert [visible_markdown(segment_text(s)) for s in table.notes] == expected
+        [grid] = [s for s in row["occurrences"] if s["role"] == "table_body"]
+        [notes] = [s for s in row["occurrences"] if s["role"] == "note"]
+        assert grid["end_byte"] <= notes["start_byte"]
+        saved = body[notes["start_byte"] : notes["end_byte"]].decode()
+        assert visible_markdown(saved) == " ".join(expected)
+        anchors = {
+            n["content-id"]: n.find_previous_sibling()["id"]
+            for n in foot.select(".footnote[content-id]")
+        }
+        assert len(anchors) == len(foot.select(".footnote")) == note_count
+        calls = native.select(".table-overflow table a[data-open]")
+        assert len(calls) == count
+        content = body[grid["start_byte"] : grid["end_byte"]].decode()
+        assert re.findall(r"#(fn-tblfn\d+)\)", content) == [
+            anchors[call["data-open"]] for call in calls
+        ]
+
+
+def test_nar_graphical_abstract_and_unassigned_author_notes(tmp_path):
+    import hashlib
+    import json
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.support._paper_fetch_support import FixtureHtmlTransport
+    from tests.support.replay import freeze_reading_artifacts
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1093/nar/gkae1110"
+    provenance = golden_criteria_asset(doi, "acquisition/provenance.json")
+    [capture] = json.loads(provenance.read_bytes())["records"]
+    url = capture["final_url"]
+    source = golden_criteria_asset(doi, capture["body_file"]).read_bytes()
+    assert hashlib.sha256(source).hexdigest() == capture["sha256"]
+    page = BeautifulSoup(source, "lxml")
+    assert page.select_one('meta[name="citation_doi"]')["content"] == doi
+    raw, article = _direct_html(doi, url, source)
+    assert not audit_source(raw, article)["checks"]["issues"]
+    metadata = {"doi": doi, "landing_page_url": url}
+    saved = SourceSnapshotBundle.capture("oxfordacademic", doi, metadata, raw)
+    assert saved.primary == source
+    offline = FixtureHtmlTransport({})
+    with RuntimeContext(env={}, transport=offline, artifact_mode="none") as context:
+        client = OxfordAcademicClient(offline, {})
+        payload = extract_source_payload(client, saved, context)
+        replay = client.to_article_model(metadata, payload, context=context)
+    assert not offline.calls
+    assert article.to_ai_markdown(max_tokens="full_text") == replay.to_ai_markdown(
+        max_tokens="full_text"
+    )
+
+    cards = page.select(".widget-ArticleTopInfo .wi-authors .info-card-author")
+    people = article.metadata.author_records
+    assert len(people) == len(cards) == 15
+    assert len(article.metadata.affiliations) == 16
+    assert sum(len(p.identifiers) for p in people) == 2
+    for person, card in zip(people, cards, strict=True):
+        assert len(person.affiliation_ids) == len(
+            card.select(".info-card-affilitation .aff")
+        )
+        assert bool(person.corresponding) == bool(
+            card.select_one(".info-author-correspondence")
+        )
+        assert not person.equal_contribution
+    notes = page.select("#authorNotesSectionTitle ~ .footnote .footnote-content > p")
+    contact, credit = [n.get_text(strip=True) for n in notes]
+    [record] = article.metadata.contributions
+    assert record.source_text == credit and not record.author_ids
+    heading = next(
+        h
+        for h in page.select("h2.backsection-title")
+        if h.get_text(strip=True) == "Funding"
+    )
+    funded = heading.find_next_sibling()
+    conflict = funded.find_next_sibling()
+    [funding] = article.metadata.funding
+    assert page.select_one(funding.source_selector) is funded
+    assert funding.source_text == funded.get_text(" ", strip=True)
+    assert article.metadata.license_urls == [
+        page.select_one(".license .license-p a")["href"]
+    ]
+
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues
+    body = files["body.md"]
+    rendered = body.decode()
+    assert rendered.count(contact) == rendered.count(credit) == 1
+    assert rendered.index(contact) < rendered.index(credit)
+    assert visible_markdown(rendered).count(" ".join(conflict.get_text().split())) == 1
+    sections = json.loads(files["sections.json"])["sections"]
+    text, graphic = [s for s in sections if s["kind"] == "abstract"]
+    assert text["heading"] == "Abstract" and not graphic["heading"]
+    assert text["end_byte"] <= graphic["start_byte"]
+    original = page.select_one("section.abstract.graphicalAbstract")
+    label = original.select_one("figure figcaption .fig-label").get_text(strip=True)
+    assert rendered.count("## Abstract\n") == rendered.count(label) == 1
+    figures = [
+        o for o in json.loads(files["objects.json"])["objects"] if o["kind"] == "figure"
+    ]
+    assert [f["region"] for f in figures] == ["abstract"] + ["body"] * 4
+    assert figures[0]["section_id"] == graphic["section_id"]
+    media, description = figures[0]["occurrences"]
+    assert media["role"] == "inline_media" and description["role"] == "description"
+    assert graphic["start_byte"] <= media["start_byte"] < media["end_byte"]
+    assert media["end_byte"] <= description["start_byte"] < description["end_byte"]
+    assert description["end_byte"] <= graphic["end_byte"]
+    assert (
+        visible_markdown(
+            body[description["start_byte"] : description["end_byte"]].decode()
+        )
+        == label
+    )
+
+    # Only spacing can differ between the transcribed contact line and prose.
+    [note] = article.metadata.author_notes
+    original_text = note.source_text
+    assert "\xa0" in original_text
+    for altered in (
+        " ".join(reversed(original_text.split())),
+        original_text.split("\xa0")[0],
+    ):
+        note.source_text = altered
+        assert any(
+            issue["gate"] == "G4"
+            and issue["code"] == "attribution_mismatch"
+            and issue["target"] == "metadata.author_notes"
+            for issue in audit_source(raw, article)["checks"]["issues"]
+        )
+    note.source_text = original_text

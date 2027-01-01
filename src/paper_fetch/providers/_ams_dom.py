@@ -2,65 +2,22 @@
 
 from __future__ import annotations
 
-import re
+from collections import defaultdict
 from typing import Any
 from urllib.parse import parse_qs, urljoin, urlsplit
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import NavigableString, Tag
 
 from ..extraction.html.formula_rules import (
     FORMULA_IMAGE_ATTRS,
     MATHML_SCRIPT_TYPES,
     _candidate_urls,
-    is_display_formula_node,
     is_formula_container,
-    mathml_element_from_html_node,
 )
-from ..extraction.html.inline import render_html_inline_node
-from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import ContainerScoreKey
-from ..extraction.html.shared import soup_root as _soup_root
-from ..extraction.markdown_render.formulas import (
-    html_formula_latex_from_node,
-)
-from ..extraction.markdown_render.sections import source_selector
-from ..extraction.xml_formulas import (
-    render_external_mathml_expression,
-)
-from ..markdown.math import render_inline_latex_markdown
+from ..extraction.markdown_render.sections import prepend_generated_heading
+from ..image_tools import source_image_format_from_payload
 from ..utils import normalize_text
-from ._ams_markdown import _normalize_ams_label_text
-
-# AMS Atypon XSL emits display equation ids as E1/E02/E2a and unnumbered
-# equation ids as UE1/UE02. Keep this provider-owned because it is DOM-source
-# naming, not a generic equation label convention.
-AMS_EQUATION_ID_PATTERN = re.compile(r"^E0*([0-9]+[A-Za-z]?)$", flags=re.IGNORECASE)
-AMS_UNNUMBERED_EQUATION_ID_PATTERN = re.compile(
-    r"^UE0*[0-9]+[A-Za-z]?$",
-    flags=re.IGNORECASE,
-)
-AMS_EQUATION_LABEL_PATTERN = re.compile(
-    r"\b(?:eq(?:uation)?\.?)\s*[\(\[]?\s*([0-9]+[A-Za-z]?)\s*[\)\]]?\.?",
-    flags=re.IGNORECASE,
-)
-AMS_MATHJAX_RENDERED_SELECTORS = (
-    ".MathJax_CHTML",
-    ".MathJax_SVG",
-    ".MathJax",
-    ".mjx-chtml",
-    "mjx-container",
-)
-AMS_INLINE_MARKDOWN_TAGS = (
-    "inline-formula",
-    "math",
-    "i",
-    "em",
-    "b",
-    "strong",
-    "sub",
-    "sup",
-)
-AMS_INLINE_SKIP_ANCESTOR_TAGS = {"math", "script", "style", "table"}
 
 
 def prepare_source_images(container: Any, source_url: str) -> None:
@@ -98,369 +55,55 @@ def _normalize_nested_sup_sub(container: Any) -> None:
         nested.unwrap()
 
 
-def _normalize_ams_formula_dom(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
-    for inline in container.select("inline-formula, .inline-formula"):
-        image = inline.find("img")
-        if image is not None and (latex := _render_ams_mathml_inline(inline)):
-            expression = inline.find("math")
-            if expression is not None:
-                image.decompose()
-            else:
-                replacement = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-                replacement.string = latex
-                image.replace_with(replacement)
-    for node in list(container.select("div.formula")):
-        if not isinstance(node, Tag):
-            continue
-        label = _ams_equation_label(node)
-        if label:
-            node["data-equation-label"] = label
-            node.attrs.pop("data-no-equation-label", None)
-        elif _is_ams_unnumbered_formula(node):
-            node["data-no-equation-label"] = "true"
-            node.attrs.pop("data-equation-label", None)
-        raw_classes = node.get("class") or []
-        classes = (
-            raw_classes.split() if isinstance(raw_classes, str) else list(raw_classes)
-        )
-        if "display-formula" not in classes:
-            classes.append("display-formula")
-            node["class"] = classes
-    for node in list(container.select(", ".join(AMS_MATHJAX_RENDERED_SELECTORS))):
-        parent = node.parent
-        if not isinstance(parent, Tag):
-            continue
-        _move_rendered_mathml_source_before_node(node)
-        if _has_mathml_outside_node(parent, node):
-            node.decompose()
-    for script in list(container.find_all("script")):
-        if not isinstance(script, Tag):
-            continue
-        if not _is_mathml_script(script):
-            continue
-        parent = script.parent if isinstance(script.parent, Tag) else None
-        if parent is not None and parent.find("math") is None:
-            _insert_mathml_from_script(script)
-        if parent is not None and parent.find("math") is not None:
-            script.decompose()
-
-
-def _ams_equation_label(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    candidates: list[str] = []
-    for attr_name in ("data-label", "aria-label", "title"):
-        value = normalize_text(str(node.get(attr_name) or ""))
-        if value:
-            candidates.append(value)
-    for candidate in (
-        node.select_one(".label"),
-        node.find("label"),
-        node.find_previous_sibling(class_="label"),
-    ):
-        if isinstance(candidate, Tag):
-            text = normalize_text(candidate.get_text(" ", strip=True))
-            if text:
-                candidates.append(text)
-    for text in candidates:
-        match = AMS_EQUATION_LABEL_PATTERN.search(text) or re.fullmatch(
-            r"\(?([0-9]+[A-Za-z]?)\)?", text
-        )
-        if match:
-            return f"Equation {match.group(1)}."
-
-    node_id = normalize_text(str(node.get("id") or ""))
-    id_match = AMS_EQUATION_ID_PATTERN.match(node_id)
-    if id_match:
-        return f"Equation {id_match.group(1)}."
-    return ""
-
-
-def _is_ams_unnumbered_formula(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    node_id = normalize_text(str(node.get("id") or ""))
-    return bool(AMS_UNNUMBERED_EQUATION_ID_PATTERN.match(node_id))
-
-
-def _is_mathml_script(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    if normalize_text(node.name or "").lower() != "script":
-        return False
-    script_type = normalize_text(str(node.get("type") or "")).lower()
-    return script_type in MATHML_SCRIPT_TYPES
-
-
-def _math_node_has_payload(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    return bool(normalize_text(node.get_text(" ", strip=True)))
-
-
-def _has_mathml_outside_node(parent: Any, node: Any) -> bool:
-    if not isinstance(parent, Tag) or not isinstance(node, Tag):
-        return False
-    for math_node in parent.find_all("math"):
-        if not isinstance(math_node, Tag):
-            continue
-        if node in getattr(math_node, "parents", ()):
-            continue
-        if _math_node_has_payload(math_node):
-            return True
-    for script in parent.find_all("script"):
-        if script is node or node in getattr(script, "parents", ()):
-            continue
-        if _is_mathml_script(script):
-            return True
-    return False
-
-
-def _move_rendered_mathml_source_before_node(node: Any) -> None:
-    if not isinstance(node, Tag):
-        return
-    parent = node.parent if isinstance(node.parent, Tag) else None
-    if parent is None or _has_mathml_outside_node(parent, node):
-        return
-    for math_node in node.find_all("math"):
-        if isinstance(math_node, Tag) and _math_node_has_payload(math_node):
-            node.insert_before(math_node.extract())
-            return
-    for script in node.find_all("script"):
-        if isinstance(script, Tag) and _is_mathml_script(script):
-            node.insert_before(script.extract())
-            return
-
-
-def _insert_mathml_from_script(script: Any) -> bool:
-    if not isinstance(script, Tag):
-        return False
-    raw_mathml = (
-        script.string if script.string is not None else script.decode_contents()
+def ams_formula_frame(owner: Tag) -> tuple[Tag, str] | None:
+    """A processed AMS equation can have either an inline or a display frame."""
+    if not owner.get("id") or owner.find(["math", "img"]):
+        return None
+    frames = owner.select(
+        ":scope > .MathJax_CHTML[id], :scope > .MJXc-display > .MathJax_CHTML[id]"
     )
-    if not normalize_text(str(raw_mathml or "")):
-        return False
-    # MathJax stores raw MathML markup in script text; parse the fragment into DOM.
-    fragment = BeautifulSoup(str(raw_mathml or ""), choose_parser())
-    math_node = fragment.find("math")
-    if not isinstance(math_node, Tag) or not _math_node_has_payload(math_node):
-        return False
-    script.insert_before(math_node.extract())
-    return True
-
-
-def _render_ams_mathml_inline(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    source = html_formula_latex_from_node(node)
-    if source:
-        return render_inline_latex_markdown(source)
-    element = mathml_element_from_html_node(node)
-    if element is None:
-        return ""
-    expression = render_external_mathml_expression(element, display_mode=False)
-    return render_inline_latex_markdown(expression)
-
-
-def _math_node_from_mathml_script(node: Any) -> Any:
-    if not isinstance(node, Tag):
-        return None
-    if not _is_mathml_script(node):
-        return None
-    raw_mathml = node.string if node.string is not None else node.decode_contents()
-    if not normalize_text(str(raw_mathml or "")):
-        return None
-    # MathJax stores raw MathML markup in script text; parse the fragment into DOM.
-    fragment = BeautifulSoup(str(raw_mathml or ""), choose_parser())
-    math_node = fragment.find("math")
-    return math_node if isinstance(math_node, Tag) else None
-
-
-def _ams_raw_inline_markdown_from_node(node: Any) -> str | None:
-    if not isinstance(node, Tag):
-        return None
-    name = normalize_text(node.name or "").lower()
-    if name == "a" and node.get("href"):
-        from ..extraction.markdown_render.sections import _raw_inline_markdown_from_node
-
-        return _raw_inline_markdown_from_node(node)
-    if name == "inline-formula" and node.find("img"):
-        from ..extraction.markdown_render.formulas import render_html_formula_container
-
-        return render_html_formula_container(node)
-    if name == "inline-formula":
-        math_node = node.find("math")
-        if isinstance(math_node, Tag):
-            return _render_ams_mathml_inline(math_node) or None
-        for script in node.find_all("script"):
-            math_from_script = _math_node_from_mathml_script(script)
-            if isinstance(math_from_script, Tag):
-                return _render_ams_mathml_inline(math_from_script) or None
-        return None
-    if name == "math":
-        if is_display_formula_node(node):
-            return None
-        return _render_ams_mathml_inline(node) or None
-    if name == "script":
-        math_from_script = _math_node_from_mathml_script(node)
-        if isinstance(math_from_script, Tag):
-            return _render_ams_mathml_inline(math_from_script) or None
+    if len(frames) == 1:
+        expressions = frames[0].select(":scope > .mjx-math[id]")
+        if len(expressions) == 1:
+            return frames[0], str(expressions[0]["id"])
     return None
 
 
-def _first_text_in_ams_subtree(node: Any) -> str | None:
-    if NavigableString is not None and isinstance(node, NavigableString):
-        return str(node)
-    if not isinstance(node, Tag):
-        return None
-    if normalize_text(node.name or "").lower() in {"math", "script", "style"}:
-        return None
-    for child in node.descendants:
-        if NavigableString is not None and isinstance(child, NavigableString):
-            return str(child)
-    return None
-
-
-def _next_ams_text_after_node(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    current: Any = node
-    while isinstance(getattr(current, "parent", None), Tag):
-        pending_space = ""
-        for sibling in current.next_siblings:
-            text = _first_text_in_ams_subtree(sibling)
-            if text is None:
-                continue
-            if normalize_text(text):
-                return f"{pending_space}{text}"
-            pending_space += text
-        current = current.parent
-    return ""
-
-
-def _restore_ams_supsub_parenthesis_spacing(source_node: Any, text: str) -> str:
-    if not isinstance(source_node, Tag) or not text:
-        return text
-    candidates: list[Any] = []
-    if normalize_text(source_node.name or "").lower() in {"sub", "sup"}:
-        candidates.append(source_node)
-    candidates.extend(source_node.find_all(["sub", "sup"]))
-    restored = text
-    for candidate in candidates:
-        if not isinstance(candidate, Tag):
-            continue
-        next_text = _next_ams_text_after_node(candidate)
-        if not re.match(r"\s+\(", next_text or ""):
-            continue
-        tag_name = normalize_text(candidate.name or "").lower()
-        marker = f"</{tag_name}>("
-        replacement = f"</{tag_name}> ("
-        if marker in restored:
-            restored = restored.replace(marker, replacement, 1)
-    return restored
-
-
-def _normalize_ams_inline_text_spacing(text: str, *, source_node: Any = None) -> str:
-    normalized = normalize_text(text)
-    normalized = _restore_ams_supsub_parenthesis_spacing(source_node, normalized)
-    return normalize_text(normalized)
-
-
-def _render_ams_inline_text(node: Any) -> str:
-    try:
-        text = render_html_inline_node(
-            node,
-            policy="body",
-            raw_markdown_from_node=_ams_raw_inline_markdown_from_node,
-        )
-    except Exception:
-        from ..extraction.markdown_render.sections import render_clean_text_from_html
-
-        text = render_clean_text_from_html(node, collapse_prose_line_breaks=True)
-    return _normalize_ams_inline_text_spacing(text, source_node=node)
-
-
-def _caption_paragraph_texts(wrapper: Any) -> list[str]:
-    if not isinstance(wrapper, Tag):
-        return []
-    texts: list[str] = []
-    for paragraph in wrapper.find_all("p", recursive=False):
-        if not isinstance(paragraph, Tag):
-            continue
-        if "citation" in paragraph.get("class", []):
-            continue
-        text = _render_ams_inline_text(paragraph)
-        if text:
-            texts.append(text)
-        paragraph.decompose()
-    return texts
-
-
-def _normalize_ams_figure_captions(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
-    for wrapper in list(container.select(".figure-text-wrapper")):
-        if not isinstance(wrapper, Tag):
-            continue
-        figcaption = wrapper.find("figcaption")
-        if not isinstance(figcaption, Tag):
-            continue
-        label = _normalize_ams_label_text(
-            figcaption.get_text(" ", strip=True),
-            kind="figure",
-        )
-        caption_parts = _caption_paragraph_texts(wrapper)
-        if label or caption_parts:
-            figcaption.clear()
-            figcaption.append(
-                " ".join(part for part in [label, *caption_parts] if part)
-            )
-            figcaption["data-paper-fetch-markdown"] = "1"
-
-
-def _normalize_ams_table_captions(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
-    for table_wrap in list(container.select(".tableWrap")):
-        if not isinstance(table_wrap, Tag):
-            continue
-        label_node = table_wrap.select_one(".tableWrapLabel")
-        if isinstance(label_node, Tag):
-            label = _normalize_ams_label_text(
-                label_node.get_text(" ", strip=True),
-                kind="table",
-            )
-            if label:
-                label_node.clear()
-                label_node.append(label)
-        caption_node = table_wrap.select_one(".tableWrapCaption")
-        if isinstance(caption_node, Tag):
-            for paragraph in caption_node.find_all("p"):
-                if not isinstance(paragraph, Tag):
-                    continue
-                text = _render_ams_inline_text(paragraph)
-                if text:
-                    paragraph.clear()
-                    paragraph.append(text)
-                    paragraph["data-paper-fetch-markdown"] = "1"
+def _normalize_ams_formula_dom(container: Tag) -> int:
+    """MathJax stores the actual expression in a math/mml script. Suppress
+    only its paired display copies, never adjacent unrelated expressions."""
+    fallback_count = 0
+    for formula in container.select(
+        "inline-formula, .inline-formula, div.formula, .disp-formula"
+    ):
+        if formula.name == "div" and "formula" in formula.get("class", ()):
+            formula["class"] = [*formula["class"], "display-formula"]
+        scripts = [
+            node
+            for node in formula.select("script[type]")
+            if str(node["type"]).lower() in MATHML_SCRIPT_TYPES
+            and node.string
+            and node.string.strip()
+        ]
+        if len(scripts) == 1:
+            for display in formula.select(
+                ":scope > .MathJax_Preview, :scope > .MathJax_CHTML, :scope > .MathJax_SVG, :scope > .MathJax, :scope > .mjx-chtml, :scope > mjx-container"
+            ):
+                display.decompose()
+        elif not scripts and ams_formula_frame(formula):
+            # Older snapshots may retain only the flattened MathJax display.
+            fallback_count += 1
+    return fallback_count
 
 
 def _normalize_ams_footnotes(container: Any) -> None:
     if not isinstance(container, Tag):
         return
-    soup = _soup_root(container)
-    if soup is None:
-        return
     for group in list(container.select(".footnoteGroup")):
         if not isinstance(group, Tag):
             continue
         if not group.select_one(":scope > h2") and group.select_one(".footnote"):
-            heading = soup.new_tag("h2")
-            heading["data-paper-fetch-source"] = source_selector(group)
-            heading.string = "Footnotes"
-            group.insert(0, heading)
+            prepend_generated_heading(group, group, "Footnotes")
         for note in group.select(".footnote"):
             label = note.select_one(":scope > .label, :scope > label")
             if label is not None:
@@ -471,79 +114,10 @@ def _normalize_ams_footnotes(container: Any) -> None:
                     paragraph.insert(0, label.extract())
 
 
-def _is_descendant_of_any_ams_node(node: Any, ancestors: list[Any]) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    return any(
-        isinstance(ancestor, Tag) and ancestor in getattr(node, "parents", ())
-        for ancestor in ancestors
-    )
-
-
-def _has_ams_inline_skip_ancestor(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return True
-    for parent in getattr(node, "parents", ()):
-        if not isinstance(parent, Tag):
-            continue
-        parent_name = normalize_text(parent.name or "").lower()
-        if parent_name in AMS_INLINE_SKIP_ANCESTOR_TAGS:
-            return True
-    return False
-
-
-def _should_normalize_ams_inline_node(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    name = normalize_text(node.name or "").lower()
-    if name not in AMS_INLINE_MARKDOWN_TAGS:
-        return False
-    if name == "math":
-        return not _has_ams_inline_skip_ancestor(node) and not is_display_formula_node(
-            node
-        )
-    if _has_ams_inline_skip_ancestor(node):
-        return False
-    if is_display_formula_node(node):
-        return False
-    rendered = _render_ams_inline_text(node)
-    if not rendered:
-        return False
-    source_text = normalize_text(node.get_text(" ", strip=True))
-    return rendered != source_text
-
-
-def _normalize_ams_inline_markup_nodes(container: Any) -> None:
-    if not isinstance(container, Tag):
-        return
-    selected: list[Any] = []
-    for node in list(container.find_all(AMS_INLINE_MARKDOWN_TAGS)):
-        if not isinstance(node, Tag) or node.parent is None:
-            continue
-        if _is_descendant_of_any_ams_node(node, selected):
-            continue
-        if (
-            node.name not in {"math", "inline-formula"}
-            or node.find_parent(attrs={"data-paper-fetch-markdown": "1"}) is not None
-        ):
-            continue
-        if not _should_normalize_ams_inline_node(node):
-            continue
-        selected.append(node)
-    for node in selected:
-        if not isinstance(node, Tag) or node.parent is None:
-            continue
-        rendered = _render_ams_inline_text(node)
-        if not rendered:
-            continue
-        replacement = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-        replacement.string = rendered
-        node.replace_with(replacement)
-
-
-def _remove_ams_popover_rendition(obj: Tag, source_url: str, target: str) -> None:
-    url = urljoin(source_url, target)
-    aliases = {url}
+def _remove_ams_popover_rendition(
+    obj: Tag, source_url: str, targets: list[str]
+) -> None:
+    aliases = {urljoin(source_url, target) for target in targets if target}
     # Some AMS popovers attach "/view" directly to the source filename.
     # Only the same figure's explicit download can establish that alias.
     for link in obj.select("li.download-figure a[download][href], a[download][href]"):
@@ -563,6 +137,177 @@ def _remove_ams_popover_rendition(obj: Tag, source_url: str, target: str) -> Non
                 rendition["src"] = urljoin(source_url, src)
 
 
+AMS_SOURCE_FIGURE_FORMATS = {"eps", "tiff"}
+_PANEL_IMAGES = ":scope > .figure-body > .figure-image-wrapper > .image-wrapper > img"
+
+
+def _blank_skin_image(url: str) -> bool:
+    path = urlsplit(url).path
+    return path.startswith("/skin/") and path.endswith(
+        ("/img/Blank.svg", "/img/Blank.png")
+    )
+
+
+def ams_placeholder(image: Tag) -> bool:
+    return not image.get("data-image-src") and _blank_skin_image(
+        str(image.get("src") or "")
+    )
+
+
+def remove_ams_license_icon(page: Tag, scope: Tag, source_url: str) -> None:
+    if not page.select_one(
+        '.accessIcon .license-link a[rel~=license][href="https://creativecommons.org/licenses/by/4.0/"]'
+    ):
+        return
+    expected = urljoin(source_url, "full-creativecommons.gif")
+    for icon in scope.select(
+        '.contributor-note contributor-notes > div > p > img[alt=""][src]:not([title],[srcset],[data-src])'
+    ):
+        if urljoin(source_url, str(icon["src"])) == expected:
+            icon.decompose()
+
+
+def recover_ams_gallery(page: Tag, body: Tag, source_url: str) -> None:
+    """An archived DOM can lose lazy image attributes but retain its figure gallery."""
+    slots = [
+        img
+        for img in body.select("figure .image-wrapper > img.lazy-load")
+        if ams_placeholder(img)
+        and not img.find_parent(["pf-box", "button"])
+        and not img.find_parent(class_="popover-body")
+    ]
+    if not slots:
+        return
+    originals: dict[tuple[str, str], set[str]] = defaultdict(set)
+    groups: dict[tuple[str, str], set[tuple[str, ...]]] = defaultdict(set)
+    slides: dict[tuple[str, tuple[str, ...]], set[tuple[str, ...]]] = defaultdict(set)
+    previews: dict[str, set[str]] = defaultdict(set)
+    for panel in page.select('.content-figures-figure[id$="-thumb"]'):
+        label = panel.find("figcaption")
+        if label:
+            key = str(panel["id"]).removesuffix("-thumb"), label.get_text(strip=True)
+            for link in panel.select("figure a.gallery-link[href]"):
+                originals[key].add(urljoin(source_url, str(link["href"])))
+            thumbs = panel.select("figure .figure-link > img[data-image-src]")
+            if len(thumbs) > 1:
+                groups[key].add(
+                    tuple(urljoin(source_url, str(n["data-image-src"])) for n in thumbs)
+                )
+    for gallery in page.select(".gallery-overlay"):
+        full = gallery.select(
+            ".full-slider-splide .figure .actions a.ico-image-file[href]"
+        )
+        thumbs = gallery.select(".thumb-slider-splide .splide__slide > img[src]")
+        if len(full) != len(thumbs):
+            continue
+        figures: dict[str, list[tuple[str, str]]] = defaultdict(list)
+        for link, image in zip(full, thumbs, strict=True):
+            target = urljoin(source_url, str(link["href"]))
+            preview = urljoin(source_url, str(image["src"]))
+            if (
+                "/inline-" in urlsplit(preview).path
+                and preview.replace("/inline-", "/full-") == target
+            ):
+                previews[target].add(preview)
+                if label := link.find_parent(class_="figure").find("b"):
+                    figures[label.get_text(strip=True)].append((preview, target))
+        for name, images in figures.items():
+            if len(images) > 1:
+                small, large = zip(*images, strict=True)
+                slides[name, small].add(large)
+    for img in slots:
+        figure = img.find_parent("figure")
+        owner = figure.find_parent(class_="figure")
+        if not owner or not owner.get("id") or not (label := figure.find("figcaption")):
+            continue
+        key = str(owner["id"]), label.get_text(strip=True)
+        candidates = originals[key]
+        panels = figure.select(_PANEL_IMAGES)
+        if len(panels) > 1:
+            # The gallery button names only the final panel. The ordered
+            # thumbnails identify individual panels in the two sliders.
+            if len(groups[key]) != 1:
+                continue
+            (thumbs,) = groups[key]
+            matches = slides[key[1], thumbs]
+            if len(thumbs) != len(panels) or len(matches) != 1:
+                continue
+            (targets,) = matches
+            candidates = {
+                target
+                for node, target in zip(panels, targets, strict=True)
+                if node is img and targets[-1] in candidates
+            }
+        if len(candidates) == 1:
+            (target,) = candidates
+            img["data-full-size"] = target
+            if len(previews[target]) == 1:
+                img["data-image-src"] = next(iter(previews[target]))
+
+
+def _bind_figure_download(figure: Tag, image: Tag, source_url: str) -> None:
+    for anchor in figure.select("li.download-figure a[href], a[download][href]"):
+        href = str(anchor["href"])
+        if href == "#" or "export-figure-ppt" in anchor.get("class", []):
+            continue
+        filename = str(anchor.get("download") or "")
+        source_format = next(
+            (
+                fmt
+                for value in (href, filename)
+                if (fmt := source_image_format_from_payload(b"", source_url=value))
+                in AMS_SOURCE_FIGURE_FORMATS
+            ),
+            None,
+        )
+        if not source_format:
+            continue
+        target = urljoin(source_url, href)
+        if figure.has_attr("data-paper-fetch-panel-group"):
+            # A repeated TIFF button can point to the first panel twice.
+            full = urlsplit(str(image.get("data-paper-fetch-full-size-url") or ""))
+            direct = urlsplit(target)
+            if (
+                direct.path.rsplit("/", 1)[-1] != filename
+                or full[:2] != direct[:2]
+                or "/full-" not in full.path
+                or full.path.replace("/full-", "/", 1).rsplit(".", 1)[0]
+                != direct.path.rsplit(".", 1)[0]
+            ):
+                continue
+        image["data-paper-fetch-download-url"] = target
+        image["data-paper-fetch-source-asset-format"] = source_format
+        if filename:
+            image["data-paper-fetch-source-filename"] = filename
+        return
+
+
+def _bind_image(node: Tag, image: Tag, full: str, source_url: str) -> None:
+    panel = node.has_attr("data-paper-fetch-panel-group")
+    preview = (
+        ""
+        if ams_placeholder(image)
+        else normalize_text(str(image.get("data-image-src") or image.get("src") or ""))
+    )
+    if preview:
+        image["data-paper-fetch-preview-url"] = urljoin(source_url, preview)
+    if full:
+        image["data-full-size"] = full
+        image["data-paper-fetch-full-size-url"] = urljoin(source_url, full)
+    if full or preview:
+        image["data-paper-fetch-inline-src"] = urljoin(source_url, full or preview)
+    elif panel and ams_placeholder(image):
+        image.attrs.pop("src", None)
+        image["data-paper-fetch-source-placeholder"] = "true"
+    if node.name == "figure":
+        owner = node.find_parent(class_="figure")
+        if native := node.get("id") or (owner and owner.get("id")):
+            if not panel:
+                image["data-paper-fetch-dom-id"] = native
+            node["data-paper-fetch-reference-targets"] = native
+        _bind_figure_download(node, image, source_url)
+
+
 def _normalize_ams_asset_nodes(container: Any, source_url: str) -> None:
     if not isinstance(container, Tag):
         return
@@ -575,28 +320,47 @@ def _normalize_ams_asset_nodes(container: Any, source_url: str) -> None:
         except Exception:
             continue
     for node in nodes:
-        full_size_href = _ams_gallery_href(node) or _ams_full_image_src(node)
-        inline_image = _ams_inline_image(node)
-        if (
-            inline_image is None
-            and "tableWrap" in node.get("class", ())
-            and full_size_href
-        ):
-            # An image-only table can expose just its gallery rendition.
-            inline_image = Tag(name="img", attrs={"src": full_size_href})
-            anchor = node.select_one(".gallery-link")
-            if anchor is not None:
-                anchor.insert_before(inline_image)
-            else:
-                node.append(inline_image)
-        if isinstance(inline_image, Tag):
-            lazy_src = normalize_text(str(inline_image.get("data-image-src") or ""))
-            if lazy_src:
-                inline_image["data-src"] = lazy_src
-            if full_size_href:
-                inline_image["data-full-size"] = full_size_href
-            if full_size_href or node.select_one("a[download][href]"):
-                _remove_ams_popover_rendition(node, source_url, full_size_href)
+        # Legacy sanitization drops data-image-src on the expanded copy.
+        for placeholder in node.select("pf-box img, .popover-body img"):
+            if ams_placeholder(placeholder):
+                placeholder.decompose()
+        panels = node.select(_PANEL_IMAGES)
+        targets: list[str] = []
+        if node.name == "figure" and len(panels) > 1:
+            # Each wrapper owns its own preview and expanded copy. The last
+            # gallery link belongs to just one panel, not the entire group.
+            node["data-paper-fetch-panel-group"] = "true"
+            for image in panels:
+                preview = str(image.get("data-image-src") or image.get("src") or "")
+                full = _ams_full_image_src(image.parent)
+                if not ams_placeholder(image) and full != preview.replace(
+                    "/inline-", "/full-", 1
+                ):
+                    full = ""
+                _bind_image(node, image, full, source_url)
+                if full:
+                    targets.append(full)
+        else:
+            full_size_href = _ams_gallery_href(node) or _ams_full_image_src(node)
+            inline_image = _ams_inline_image(node)
+            if (
+                inline_image is None
+                and "tableWrap" in node.get("class", ())
+                and full_size_href
+            ):
+                # An image-only table can expose just its gallery rendition.
+                inline_image = Tag(name="img", attrs={"src": full_size_href})
+                anchor = node.select_one(".gallery-link")
+                if anchor is not None:
+                    anchor.insert_before(inline_image)
+                else:
+                    node.append(inline_image)
+            if inline_image is not None:
+                _bind_image(node, inline_image, full_size_href, source_url)
+                if full_size_href:
+                    targets.append(full_size_href)
+        if targets or node.select_one("a[download][href]"):
+            _remove_ams_popover_rendition(node, source_url, targets)
         for image in node.find_all("img"):
             if not isinstance(image, Tag):
                 continue
@@ -642,43 +406,29 @@ def take_ams_keywords(container: Tag, source_url: str) -> list[str]:
     return terms
 
 
-def _prepare_ams_dom(container: Any, source_url: str) -> None:
+def _normalize_ams_dom(container: Tag, *, source_url: str = "") -> int:
+    # Algorithm nesting is encoded by leading em spaces in appendix paragraphs.
+    for paragraph in container.select("app p"):
+        first = next(paragraph.children, None)
+        if isinstance(first, NavigableString) and first.startswith("\u2003"):
+            paragraph["data-paper-fetch-indent"] = "true"
+    for marker in container.select("ol.label-provided > li > span.mr-1:first-child"):
+        item = marker.parent
+        marker.name = "dt"
+        item.insert_before(marker.extract())
     for paragraph in container.select("div.p"):
         paragraph["role"] = "paragraph"
-    for paragraph in container.select("p"):
-        first = next(iter(paragraph.children), None)
-        if isinstance(first, NavigableString):
-            prefix = re.match(r"^([\u2003]+)", str(first))
-            if prefix:
-                raw = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-                raw.string = "&emsp;" * len(prefix[1])
-                first.replace_with(raw, str(first)[len(prefix[1]) :])
-    # In appendix algorithms the publisher uses one <p> per physical line,
-    # including the continuation of the same max-set condition.
-    for paragraph in list(container.select("app p")):
-        text = paragraph.get_text("", strip=True)
-        label = paragraph.find(["b", "strong"], recursive=False)
-        continuation = paragraph.find_next_sibling("p")
-        if (
-            label is None
-            or label.get_text(strip=True) != "with"
-            or "max{" not in text
-            or "}" in text
-        ):
-            continue
-        if continuation is None:
-            continue
-        tail = continuation.get_text("", strip=True)
-        if not tail.startswith(("<", "≤")) or not tail.endswith("}"):
-            continue
-        factory = BeautifulSoup("", choose_parser())
-        paragraph.append(factory.new_tag("br"))
-        for child in list(continuation.contents):
-            paragraph.append(child.extract())
-        continuation.decompose()
+    for node in container.select("table.def-list:has(.def-item)"):
+        # AMS uses a two-column layout for labelled What, When and Where fields.
+        if node.find_parent(class_="box"):
+            node.name = "div"
+            for row in node.select(".def-item"):
+                row.name = "div"
+                for cell in row.select(":scope > td"):
+                    cell.name = "div"
     prepare_source_images(container, source_url)
     _normalize_nested_sup_sub(container)
-    _normalize_ams_formula_dom(container)
+    fallback_count = _normalize_ams_formula_dom(container)
     for formula in container.select(
         "inline-formula, .inline-formula, div.formula, .disp-formula"
     ):
@@ -696,36 +446,23 @@ def _prepare_ams_dom(container: Any, source_url: str) -> None:
                     for candidate in _candidate_urls(image)
                     if urlsplit(url := urljoin(source_url, candidate)).scheme
                     in {"http", "https"}
-                    and not (
-                        urlsplit(url).path.startswith("/skin/")
-                        and urlsplit(url).path.endswith(
-                            ("/img/Blank.svg", "/img/Blank.png")
-                        )
-                    )
+                    and not _blank_skin_image(url)
                 )
             )
             if not urls:
                 image.decompose()
                 continue
+            image["src"] = urls[0]
             if len(urls) > 1:
-                image["data-ams-formula-urls"] = " ".join(urls)
+                image["data-paper-fetch-formula-urls"] = " ".join(urls)
+                image["data-paper-fetch-full-size-url"] = urls[0]
+                image["data-paper-fetch-preview-url"] = urls[-1]
+                image["data-paper-fetch-preview-accepted"] = "true"
 
-
-def _normalize_ams_dom(
-    container: Any, *, source_sections: bool = False, source_url: str = ""
-) -> None:
-    _prepare_ams_dom(container, source_url)
-    _finish_ams_dom(container, source_sections=source_sections, source_url=source_url)
-
-
-def _finish_ams_dom(container: Tag, *, source_sections: bool, source_url: str) -> None:
-    if not source_sections:
-        _normalize_ams_figure_captions(container)
-    _normalize_ams_table_captions(container)
     _normalize_ams_footnotes(container)
-    _normalize_ams_inline_markup_nodes(container)
     _normalize_ams_asset_nodes(container, source_url)
     _drop_ams_chrome(container)
+    return fallback_count
 
 
 def _ams_gallery_href(node: Any) -> str:
@@ -753,7 +490,9 @@ def _ams_full_image_src(node: Any) -> str:
     for image in node.find_all("img"):
         if _formula_image(image):
             continue
-        candidate = normalize_text(str(image.get("data-image-src") or ""))
+        candidate = normalize_text(
+            str(image.get("data-full-size") or image.get("data-image-src") or "")
+        )
         if "/full-" in candidate.lower() or "/full/" in candidate.lower():
             return candidate
     return ""

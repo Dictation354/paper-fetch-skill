@@ -20,17 +20,15 @@ from ..extraction.html.assets import (
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.landing import fetch_landing_html
+from ..extraction.source_ledger import Resource
 from ..http import (
     RequestFailure,
 )
 from ..http.body import response_body_bytes
 from ..http.headers import header_value
-from ..models.render import (
-    _rewrite_supplementary_destinations as _replace_markdown_urls,
-)
+from ..models.objects import missing_table_body
 from ..models.schema import (
     AssetProfile,
-    Section,
 )
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
@@ -45,6 +43,7 @@ from ..utils import (
 from ._frontiers_routes import (
     FRONTIERS_HOST,
     _article_id_from_doi,
+    _canonical_routes_from_url,
     _frontiers_graphic_stem,
     _frontiers_graphic_url,
     _frontiers_original_graphics_from_landing,
@@ -89,9 +88,8 @@ def _promote_frontiers_original_graphics(
     assets: Sequence[Mapping[str, Any]],
     *,
     original_graphics: Mapping[str, str],
-) -> tuple[list[dict[str, Any]], dict[str, str]]:
+) -> list[dict[str, Any]]:
     promoted_assets: list[dict[str, Any]] = []
-    replacements: dict[str, str] = {}
     for item in assets:
         asset = dict(item)
         kind = normalize_text(
@@ -108,37 +106,17 @@ def _promote_frontiers_original_graphics(
                 "",
             )
         if matched_url:
-            for key in (
-                "download_url",
-                "full_size_url",
-                "url",
-                "original_url",
-                "link",
-                "preview_url",
-            ):
-                previous = normalize_text(str(asset.get(key) or ""))
-                if previous and previous != matched_url:
-                    replacements[previous] = matched_url
+            asset["url"] = matched_url
             asset["link"] = matched_url
             asset["original_url"] = matched_url
             asset["download_url"] = matched_url
             asset["full_size_url"] = matched_url
         promoted_assets.append(asset)
-    return promoted_assets, replacements
+    return promoted_assets
 
 
 def _frontiers_supplementary_anchor(landing_url: str) -> str:
     return f"{landing_url}#supplementary-material" if landing_url else ""
-
-
-def _rewrite_section_links(
-    sections: list[Section] | None, replacements: Mapping[str, str]
-) -> list[Section] | None:
-    if sections is None:
-        return None
-    return [
-        replace(s, text=_replace_markdown_urls(s.text, replacements)) for s in sections
-    ]
 
 
 def _normalize_frontiers_extracted_assets(
@@ -146,11 +124,14 @@ def _normalize_frontiers_extracted_assets(
     *,
     doi: str,
     landing_url: str,
-) -> tuple[list[dict[str, Any]], dict[str, str]]:
+) -> list[dict[str, Any]]:
     normalized_assets: list[dict[str, Any]] = []
-    replacements: dict[str, str] = {}
     supplementary_anchor = _frontiers_supplementary_anchor(landing_url)
     for item in assets:
+        # A caption-only supplementary table remains in the registry with a
+        # missing-body diagnostic. It does not supply a file to the downloader.
+        if item.get("section") == "supplementary" and missing_table_body(item):
+            continue
         asset = dict(item)
         kind = normalize_text(
             str(asset.get("kind") or asset.get("asset_type") or "")
@@ -167,7 +148,6 @@ def _normalize_frontiers_extracted_assets(
                 value = normalize_text(str(asset.get(key) or ""))
                 candidate = _frontiers_graphic_url(doi=doi, href=value)
                 if candidate:
-                    replacements[value] = candidate
                     asset["link"] = candidate
                     asset["original_url"] = candidate
                     asset["download_url"] = candidate
@@ -200,8 +180,6 @@ def _normalize_frontiers_extracted_assets(
             elif supplementary_anchor:
                 asset["link"] = supplementary_anchor
                 asset["original_url"] = supplementary_anchor
-                if source_href and asset.get("heading") == "Supplementary material":
-                    asset["heading"] = source_href
                 asset["archive_state"] = "not_archived"
                 asset["not_archived_reason"] = (
                     "Frontiers supplementary entry did not expose a downloadable URL."
@@ -210,28 +188,10 @@ def _normalize_frontiers_extracted_assets(
                 asset["source_url"] = source_value
             elif supplementary_anchor:
                 asset["source_url"] = supplementary_anchor
+        if asset.get("link"):
+            asset["url"] = asset["link"]
         normalized_assets.append(asset)
-    return normalized_assets, replacements
-
-
-def _attachment_targets(
-    assets: Sequence[Mapping[str, Any]], source_url: str
-) -> dict[str, str]:
-    targets = {}
-    for asset in assets:
-        if asset.get("kind") != "supplementary" or not asset.get("source_href"):
-            continue
-        target = (
-            asset.get("path")
-            or asset.get("download_url")
-            or asset.get("link")
-            or asset.get("original_url")
-        )
-        if target:
-            targets[urllib.parse.urljoin(source_url, str(asset["source_href"]))] = str(
-                target
-            )
-    return targets
+    return normalized_assets
 
 
 def _frontiers_figure_candidates(
@@ -290,11 +250,88 @@ def _landing_original_graphics(
     if "html" not in normalize_text(content_type).lower():
         return {}
     if inputs is not None:
-        inputs.resources["landing.html"] = landing.html_text.encode()
+        inputs.add_resource(
+            "landing.html",
+            landing.html_text.encode(),
+            landing.final_url,
+            "html",
+            request_url=landing_url,
+        )
     return _frontiers_original_graphics_from_landing(landing.html_text)
 
 
-def _pending_supplementary(assets, doi):
+def _landing_article_id(inputs, doi: str, context=None) -> str | None:
+    """Older papers have an internal file number unrelated to the DOI suffix."""
+    xml = inputs.sources.roots["primary"]
+    route = _canonical_routes_from_url(inputs.sources.resources["primary"].url)
+    if not route or not route.landing_url.endswith(f"/{normalize_doi(doi)}/full"):
+        return None
+    page = inputs.sources.roots.get("subresources/landing.html")
+    cached = None
+    if page is None:
+        if not context:
+            return None
+        html = context.get_session_cache(
+            ("frontiers_landing_source", route.landing_url)
+        )
+        if not html:
+            return None
+        cached = Resource(
+            "subresources/landing.html", "html", html.encode(), route.landing_url
+        )
+        page = cached.parse()
+    elif inputs.sources.resources["subresources/landing.html"].url != route.landing_url:
+        return None
+
+    identifiers = page.select('head > meta[name="citation_doi"]')
+    numbers = page.select('head > meta[name="citation_firstpage"]')
+    if (
+        len(identifiers) != 1
+        or normalize_doi(identifiers[0].get("content")) != normalize_doi(doi)
+        or normalize_doi(
+            xml.findtext('front/article-meta/article-id[@pub-id-type="doi"]')
+        )
+        != normalize_doi(doi)
+        or len(numbers) != 1
+    ):
+        return None
+    number = numbers[0].get("content", "")
+    if not re.fullmatch(r"[0-9]+", number) or number == _article_id_from_doi(doi):
+        return None
+
+    # A bibliographic page number alone is not a file identifier. Match the
+    # page's original figures to the XML IDs and filenames in source order.
+    figures = xml.findall(".//fig")
+    images = page.select(".ArticleFigure picture img[src]")
+    if not figures or len(figures) != len(images):
+        return None
+    for figure, image in zip(figures, images, strict=True):
+        graphic = figure.find("graphic")
+        url = image["src"]
+        if (
+            graphic is None
+            or not figure.get("id")
+            or image.find_parent(class_="ArticleFigure").get("id") != figure.get("id")
+            or not _is_frontiers_original_graphic_url(url)
+            or not urllib.parse.urlsplit(url).path.startswith(
+                f"/files/Articles/{number}/"
+            )
+            or _frontiers_graphic_stem(url)
+            != _frontiers_graphic_stem(
+                graphic.get("{http://www.w3.org/1999/xlink}href")
+            )
+        ):
+            return None
+    if cached is not None:
+        inputs.add_resource("landing.html", cached.body, cached.url, "html", root=page)
+    return number
+
+
+def _supplementary_api_url(article_id: str) -> str:
+    return f"{FRONTIERS_HOST}/api/v4/articles/{article_id}/supplemental-data"
+
+
+def _pending_supplementary(assets, doi, *, article_id=None):
     resolved = [dict(asset) for asset in assets]
     pending = [
         asset
@@ -304,15 +341,14 @@ def _pending_supplementary(assets, doi):
         and PurePosixPath(str(asset["source_href"])).name == asset["source_href"]
         and not urllib.parse.urlparse(str(asset["source_href"])).scheme
     ]
-    article_id = _article_id_from_doi(doi)
+    article_id = article_id or _article_id_from_doi(doi)
     if not pending or not article_id:
         return resolved, [], ""
-    api_url = f"{FRONTIERS_HOST}/api/v4/articles/{article_id}/supplemental-data"
-    return resolved, pending, api_url
+    return resolved, pending, _supplementary_api_url(article_id)
 
 
-def apply_supplementary_urls(assets, doi, entries):
-    resolved, pending, api_url = _pending_supplementary(assets, doi)
+def apply_supplementary_urls(pending, api_url, entries, inputs) -> None:
+    """Bind the publisher response to the XML controls before any transfer."""
     for asset in pending:
         name = re.sub(r"[\s_]+", "", str(asset["source_href"])).casefold()
         matches = [
@@ -328,6 +364,7 @@ def apply_supplementary_urls(assets, doi, entries):
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             continue
         asset.update(
+            url=url,
             download_url=url,
             original_url=url,
             link=url,
@@ -336,7 +373,8 @@ def apply_supplementary_urls(assets, doi, entries):
             filename_hint=str(matches[0]["name"]),
         )
         asset.pop("not_archived_reason", None)
-    return resolved
+    if inputs and inputs.sources.registry:
+        inputs.sources.registry.set_media_targets(pending)
 
 
 def _resolve_supplementary_urls(
@@ -345,10 +383,14 @@ def _resolve_supplementary_urls(
     doi: str,
     *,
     inputs=None,
+    context=None,
 ) -> list[dict[str, Any]]:
     resolved, pending, api_url = _pending_supplementary(assets, doi)
     if not pending:
         return resolved
+    article_id = _landing_article_id(inputs, doi, context) if inputs else None
+    if article_id:
+        api_url = _supplementary_api_url(article_id)
     try:
         response = self.transport.request(
             "GET",
@@ -359,7 +401,8 @@ def _resolve_supplementary_urls(
         status = int(response.get("status_code") or 200)
         if status >= 400:
             raise ValueError(f"HTTP {status}")
-        entries = json.loads(response_body_bytes(response))
+        body = response_body_bytes(response)
+        entries = json.loads(body)
         if not isinstance(entries, list):
             raise ValueError("invalid attachment list")
     except (RequestFailure, ValueError) as exc:
@@ -369,20 +412,22 @@ def _resolve_supplementary_urls(
             )
         return resolved
     if inputs is not None:
-        inputs.add_json(
+        inputs.add_resource(
             "supplemental-data.json",
-            [
-                {key: entry.get(key) for key in ("name", "downloadUrl")}
-                for entry in entries
-                if isinstance(entry, Mapping)
-            ],
+            body,
+            response.get("url") or api_url,
+            "json",
+            request_url=api_url,
+            root=entries,
         )
-    return apply_supplementary_urls(assets, doi, entries)
+        if article_id:
+            inputs.parameters["frontiers_article_id"] = article_id
+    apply_supplementary_urls(pending, api_url, entries, inputs)
+    return resolved
 
 
-def discover_frontiers_supplementary(client, assets, doi, *, inputs=None):
-    resolved = client._resolve_supplementary_urls(assets, doi, inputs=inputs)
-    failures = [
+def _supplementary_failures(assets):
+    return [
         {
             "kind": "supplementary",
             "reason": "supplementary_url_unresolved",
@@ -390,22 +435,55 @@ def discover_frontiers_supplementary(client, assets, doi, *, inputs=None):
             "source_url": asset.get("source_url") or asset.get("link"),
             "message": asset["not_archived_reason"],
         }
-        for asset in resolved
+        for asset in assets
         if asset.get("archive_state") == "not_archived"
     ]
-    return resolved, failures
+
+
+def discover_frontiers_supplementary(client, assets, doi, *, inputs=None, context=None):
+    resolved = client._resolve_supplementary_urls(
+        assets, doi, inputs=inputs, context=context
+    )
+    return resolved, _supplementary_failures(resolved)
+
+
+def replay_frontiers_supplementary(assets, doi, resources):
+    """The XML replay already applied any captured supplemental-data response."""
+    files = [asset for asset in assets if not missing_table_body(asset)]
+    failures = _supplementary_failures(files)
+    if failures and not resources.get("supplemental-data.json"):
+        _, pending, _ = _pending_supplementary(files, doi)
+        missing = {asset["source_href"] for asset in pending}
+        for failure in failures:
+            if failure["source_href"] in missing:
+                failure.update(
+                    reason="source_entry_missing",
+                    message="The snapshot lacks the Frontiers supplemental-data response.",
+                )
+    return files, failures
 
 
 def apply_original_graphics(content, original_graphics):
-    promoted_assets, replacements = _promote_frontiers_original_graphics(
+    promoted_assets = _promote_frontiers_original_graphics(
         content.extracted_assets,
         original_graphics=original_graphics,
     )
-    return replace(
-        content,
-        extracted_assets=promoted_assets,
-        body_sections=_rewrite_section_links(content.body_sections, replacements),
-        markdown_text=_replace_markdown_urls(content.markdown_text or "", replacements),
+    if content.source_inputs and (registry := content.source_inputs.sources.registry):
+        registry.set_media_targets(promoted_assets)
+    return replace(content, extracted_assets=promoted_assets)
+
+
+def _retained_original_graphics(inputs):
+    if inputs.parameters.get("frontiers_article_id"):
+        # Keep the evidence from the matched article figures. Other page
+        # widgets can mention a different article with the same filename.
+        page = inputs.sources.roots["subresources/landing.html"]
+        return {
+            _frontiers_graphic_stem(image["src"]): image["src"]
+            for image in page.select(".ArticleFigure picture img[src]")
+        }
+    return _frontiers_original_graphics_from_landing(
+        inputs.resources["landing.html"].decode()
     )
 
 
@@ -429,7 +507,7 @@ def download_related_assets(
         return empty_asset_results()
 
     def body_image(item: Mapping[str, Any]) -> bool:
-        return normalize_text(
+        return not item.get("no_binary_required") and normalize_text(
             str(item.get("kind") or item.get("asset_type") or "")
         ).lower() in {"figure", "formula", "table"}
 
@@ -446,9 +524,10 @@ def download_related_assets(
             )
         )
         key = ("frontiers_original_graphics", normalize_doi(doi), landing_url)
-        original_graphics = context.get_session_cache(key)
-        inputs = content.source_inputs if context.retain_source_snapshot else None
-        if original_graphics is None:
+        inputs = content.source_inputs
+        if inputs and "landing.html" in inputs.resources:
+            original_graphics = _retained_original_graphics(inputs)
+        elif (original_graphics := context.get_session_cache(key)) is None:
             original_graphics = self._landing_original_graphics(
                 landing_url, inputs=inputs
             )
@@ -457,7 +536,7 @@ def download_related_assets(
                 ("frontiers_landing_source", landing_url)
             )
         ):
-            inputs.resources["landing.html"] = landing.encode()
+            inputs.add_resource("landing.html", landing.encode(), landing_url, "html")
         if original_graphics:
             content = apply_original_graphics(content, original_graphics)
             raw_payload.content = content
@@ -498,7 +577,7 @@ def download_related_assets(
         inventory = content.diagnostics.get("attached_supplementary")
         if inventory is None:
             supplementary_assets, failures = discover_frontiers_supplementary(
-                self, supplementary_assets, doi
+                self, supplementary_assets, doi, inputs=content.source_inputs
             )
             body_result["asset_failures"].extend(failures)
         else:

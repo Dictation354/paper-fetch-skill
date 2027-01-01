@@ -4,44 +4,39 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
-from ..extraction.html.assets import extract_scoped_html_assets
-from ..extraction.html.parsing import choose_parser
 from ..extraction.markdown_render.sections import (
+    BodyEvidence,
     mark_source_selectors,
     render_source_sections,
-    source_section_diagnostics,
-    source_section_markdown,
+    source_section_payload,
     source_selector,
 )
-from ..markdown.citations import normalize_inline_citation_markdown
-from ..markdown.images import render_markdown_image
-from ..markdown.math import render_inline_latex_markdown
-from ..models.markdown import normalize_markdown_text
+from ..extraction.source_ledger import Resource, current_sources, editable_html
 from ..models.schema import Section
+from ..models.segments import Paragraph, SourceRef, Text
 from ..publisher_identity import normalize_doi
+from ..quality.html_availability import (
+    FulltextAvailabilityDiagnostics,
+    assess_html_fulltext_availability,
+)
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
-from ..utils import dedupe_normalized, normalize_text
-from ._ieee_asset_identity import (
-    IEEE_ASSET_URL_FIELDS,
-    _dedupe_ieee_assets_by_priority,
-)
+from ..source_snapshot import SourceInputs
+from ..utils import normalize_text
 from ._ieee_block_page import _looks_like_ieee_block_page
 from ._ieee_supplementary import (
     IEEE_SUPPLEMENTARY_SCOPE,
-    _extract_ieee_supplementary_assets,
     _ieee_tag_has_ignored_asset_url,
 )
 from ._ieee_url import (
     IEEE_MEDIASTORE_PATH_PREFIX,
     _absolute_ieee_asset_url,
     _ieee_asset_url_path,
-    _is_ignored_ieee_asset_url,
 )
 from .base import ProviderFailure
 
@@ -54,27 +49,16 @@ IEEE_SECTION_MARKER_PATTERN = re.compile(
 class IeeeHtmlExtraction:
     html_text: str
     markdown_text: str
-    section_hints: list[dict[str, Any]]
-    abstract_sections: list[dict[str, Any]]
+    semantic_losses: dict[str, Any]
+    abstract_sections: list[Section]
     extracted_assets: list[dict[str, Any]]
     marker_counts: dict[str, int]
     body_sections: list[Section]
-    body_evidence: list[Section]
-
-
-def _find_ieee_article(html_text: str) -> Tag | None:
-    html_for_parse = re.sub(r"^\s*<\?xml[^>]*>\s*", "", html_text)
-    soup = BeautifulSoup(html_for_parse, choose_parser())
-    article = soup.select_one("#article")
-    return article if isinstance(article, Tag) else None
+    availability: FulltextAvailabilityDiagnostics | None
+    source_inputs: SourceInputs = field(repr=False, compare=False)
 
 
 def _clean_ieee_article(article: Tag) -> None:
-    for item in article.select(".alg-item.label"):
-        item.name = "p"
-        for paragraph in list(item.find_all("p", recursive=False)):
-            paragraph.insert_before(" ")
-            paragraph.unwrap()
     for code in article.find_all("monospace"):
         code.name = "code"
     for node in article.select(
@@ -135,45 +119,46 @@ def _is_ieee_bibliography_anchor(anchor: Tag) -> bool:
 
 def _annotate_ieee_inline_media_blocks(article: Tag, source_url: str) -> None:
     for block in article.select("div.figure.figure-full"):
-        if not isinstance(block, Tag):
-            continue
-        asset = _ieee_asset_from_figure_full_block(block, source_url)
-        block["data-paper-fetch-nonprose"] = "1"
+        block.name = "figure"
+        if "table" in block.get("class", ()):
+            block["data-paper-fetch-object-kind"] = "table"
         for caption in block.select(":scope > .figcaption"):
+            caption.name = "figcaption"
             _mark_ieee_caption_tex(caption)
-            label = caption.select_one(":scope > .title")
-            if label:
-                title = label.get_text(" ", strip=True)
-                figure_number = re.fullmatch(
-                    r"(?:Fig\.|Figure)\s*(\d+[a-z]?)\.?", title, re.I
-                )
-                if figure_number:
-                    label.string = f"Figure {figure_number[1]}."
+            if label := caption.select_one(":scope > .title"):
+                block["data-paper-fetch-label"] = label.get_text(" ", strip=True)
                 label.name = "strong"
-                label.insert_after(" ")
-            # Keep the source order and paragraph breaks within JATS fig captions.
-            for fig in caption.find_all("fig", recursive=False):
-                first = fig.find("p", recursive=False)
-                if first is not None and first is fig.find(True):
-                    first.unwrap()
-                fig.unwrap()
-        if asset is None:
-            continue
-        for preview in block.select(
-            ".img-wrap > a > img, .img-wrap > img, :scope > a > img, :scope > img"
+                # A title often ends with a space. The following text can also
+                # start with a line break, especially before a TeX expression.
+                if label.string and not label.find():
+                    label.string.replace_with(label.string.rstrip())
+                following = label.next_sibling
+                if following and not (
+                    isinstance(following, str) and following[0].isspace()
+                ):
+                    label.insert_after(" ")
+        for image in block.select(
+            ":scope > .img-wrap > a > img, :scope > .img-wrap > img, :scope > a > img, :scope > img"
         ):
-            anchor = preview.parent if preview.parent.name == "a" else None
-            href = anchor.get("href") if anchor else None
-            url = _absolute_ieee_asset_url(
-                str(href or preview.get("src") or ""), source_url
+            anchor = image.parent if image.parent.name == "a" else None
+            preview = _absolute_ieee_asset_url(str(image.get("src") or ""), source_url)
+            target = (
+                _absolute_ieee_asset_url(str(anchor.get("href") or ""), source_url)
+                if anchor
+                else ""
             )
-            replacement = Tag(name="div", attrs={"data-paper-fetch-markdown": "1"})
-            replacement.string = render_markdown_image(
-                asset["kind"], asset["heading"], url
-            )
-            preview.replace_with(replacement)
-            if anchor is not None:
-                anchor.unwrap()
+            if not _ieee_asset_url_path(target).startswith(IEEE_MEDIASTORE_PATH_PREFIX):
+                target = ""
+            if not target and not preview:
+                continue
+            image["data-paper-fetch-inline-src"] = target or preview
+            if preview:
+                image["data-paper-fetch-original-url"] = preview
+                image["data-paper-fetch-preview-url"] = preview
+            if target:
+                image["data-paper-fetch-full-size-url"] = target
+                if anchor is not None and not anchor.get_text(strip=True):
+                    anchor.unwrap()
 
 
 def _mark_ieee_caption_tex(caption: Tag) -> None:
@@ -189,8 +174,11 @@ def _mark_ieee_caption_tex(caption: Tag) -> None:
         cursor = 0
         for match in matches:
             text.insert_before(value[cursor : match.start()])
-            formula = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-            formula.string = render_inline_latex_markdown(match[1])
+            formula = Tag(
+                name="tex-math",
+                attrs={"data-paper-fetch-path": text.parent["data-paper-fetch-path"]},
+            )
+            formula.string = match[1]
             text.insert_before(formula)
             cursor = match.end()
         text.insert_before(value[cursor:])
@@ -210,179 +198,62 @@ def _ieee_marker_counts(article: Tag) -> dict[str, int]:
     }
 
 
-def _is_ieee_mediastore_url(url: str) -> bool:
-    return _ieee_asset_url_path(url).startswith(IEEE_MEDIASTORE_PATH_PREFIX)
-
-
-def _looks_like_ieee_large_media_url(url: str) -> bool:
-    return bool(re.search(r"-(?:large|full)\.[a-z0-9]+$", _ieee_asset_url_path(url)))
-
-
-def _looks_like_ieee_small_media_url(url: str) -> bool:
-    return bool(
-        re.search(
-            r"-(?:small|thumb|thumbnail|preview)\.[a-z0-9]+$", _ieee_asset_url_path(url)
-        )
-    )
-
-
-def _first_ieee_text(node: Tag, selectors: tuple[str, ...]) -> str:
-    for selector in selectors:
-        candidate = node.select_one(selector)
-        if isinstance(candidate, Tag):
-            text = normalize_text(candidate.get_text(" ", strip=True))
-            if text:
-                return text
-    return ""
-
-
-def _ieee_media_urls_from_attrs(
-    node: Tag, source_url: str, *, selector: str, attr_name: str
-) -> list[str]:
-    urls: list[str] = []
-    for tag in node.select(selector):
-        if not isinstance(tag, Tag):
-            continue
-        absolute_url = _absolute_ieee_asset_url(
-            normalize_text(str(tag.get(attr_name) or "")), source_url
-        )
-        if (
-            absolute_url
-            and _is_ieee_mediastore_url(absolute_url)
-            and not _is_ignored_ieee_asset_url(absolute_url)
-        ):
-            urls.append(absolute_url)
-    return dedupe_normalized(urls)
-
-
-def _preferred_ieee_url(urls: list[str], *, prefer_large: bool) -> str:
-    if prefer_large:
-        for url in urls:
-            if _looks_like_ieee_large_media_url(url):
-                return url
-    else:
-        for url in urls:
-            if _looks_like_ieee_small_media_url(url):
-                return url
-    return urls[0] if urls else ""
-
-
-def _ieee_asset_from_figure_full_block(
-    block: Tag, source_url: str
-) -> dict[str, str] | None:
-    class_names = {
-        normalize_text(str(item)).lower() for item in (block.get("class") or [])
-    }
-    kind = "table" if "table" in class_names else "figure"
-    href_urls = _ieee_media_urls_from_attrs(
-        block,
-        source_url,
-        selector=":scope > .img-wrap > a, :scope > a",
-        attr_name="href",
-    )
-    image_urls = _ieee_media_urls_from_attrs(
-        block,
-        source_url,
-        selector=":scope > .img-wrap img, :scope > a > img, :scope > img",
-        attr_name="src",
-    )
-    full_size_url = _preferred_ieee_url(
-        href_urls, prefer_large=True
-    ) or _preferred_ieee_url(image_urls, prefer_large=True)
-    preview_url = _preferred_ieee_url(image_urls, prefer_large=False)
-    url = full_size_url or preview_url
-    if not url:
-        return None
-    title = _first_ieee_text(block, (".title",))
-    caption = _first_ieee_text(block, (".figcaption", "figcaption"))
-    image = block.find("img")
-    alt_text = (
-        normalize_text(str(image.get("alt") or "")) if isinstance(image, Tag) else ""
-    )
-    identity = re.fullmatch(r"fig(\d+[a-z]?)", str(block.get("id") or ""), re.I)
-    if not caption and not title and identity:
-        title = "Figure " + identity[1]
-    caption = caption or title or alt_text
-    asset = {
-        "kind": kind,
-        "anchor_key": source_selector(block),
-        "heading": title
-        or caption
-        or alt_text
-        or ("Table" if kind == "table" else "Figure"),
-        "caption": caption,
-        "url": url,
-        "source_url": url,
-        "section": "body",
-        "render_state": "inline",
-    }
-    if preview_url:
-        asset["preview_url"] = preview_url
-    if full_size_url:
-        asset["full_size_url"] = full_size_url
-    return asset
-
-
-def _extract_ieee_body_media_assets(
-    article_html: str, source_url: str
-) -> list[dict[str, str]]:
-    soup = BeautifulSoup(article_html, choose_parser())
-    assets: list[dict[str, str]] = []
-    for block in soup.select("div.figure.figure-full"):
-        if isinstance(block, Tag):
-            asset = _ieee_asset_from_figure_full_block(block, source_url)
-            if asset is not None:
-                assets.append(asset)
-    return assets
-
-
-def _ieee_asset_has_ignored_url(asset: Mapping[str, Any]) -> bool:
-    for field in (
-        "url",
-        "full_size_url",
-        "preview_url",
-        "original_url",
-        "download_url",
-        "source_url",
-        "figure_page_url",
-    ):
-        value = normalize_text(str(asset.get(field) or ""))
-        if value and _is_ignored_ieee_asset_url(value):
-            return True
-    return False
-
-
-def _absolute_ieee_html_asset_fields(
-    asset: dict[str, Any], source_url: str
-) -> dict[str, Any]:
-    for field in IEEE_ASSET_URL_FIELDS:
-        value = normalize_text(str(asset.get(field) or ""))
-        if value:
-            asset[field] = _absolute_ieee_asset_url(value, source_url)
-    return asset
-
-
-def _normalize_ieee_html_assets(
-    extracted_assets: list[dict[str, Any]],
-    body_media_assets: list[dict[str, str]],
-    source_url: str,
-) -> list[dict[str, Any]]:
-    candidates: list[dict[str, Any]] = []
-    for item in [*body_media_assets, *extracted_assets]:
-        asset = _absolute_ieee_html_asset_fields(dict(item), source_url)
-        if not _ieee_asset_has_ignored_url(asset):
-            candidates.append(asset)
-    return _dedupe_ieee_assets_by_priority(
-        candidates, merge_fields=IEEE_ASSET_URL_FIELDS
-    )
-
-
 def _extract_ieee_html(
     html_text: str,
     source_url: str,
     *,
     metadata: Mapping[str, Any],
     context: RuntimeContext | None = None,
+    inputs: SourceInputs | None = None,
+    route: str = "rest_html",
+    response_status: int | None = None,
+) -> IeeeHtmlExtraction:
+    from ._ieee_metadata import index_landing_responses, landing_input
+
+    if inputs is None and (active := current_sources.get()) is not None:
+        # Provider.ensure_html_markdown already owns this extraction.
+        return _read_ieee_html(
+            html_text,
+            source_url,
+            metadata=metadata,
+            context=context,
+            inputs=SourceInputs(
+                primary=active.resources["primary"].body, sources=active
+            ),
+        )
+    inputs = inputs or SourceInputs(primary=html_text.encode())
+    sources = inputs.sources
+    if "landing.json" not in inputs.resources and metadata.get("raw_ieee_metadata"):
+        inputs.add_json("landing.json", landing_input(metadata["raw_ieee_metadata"]))
+    sources.add(
+        Resource(
+            "primary",
+            "html",
+            inputs.primary if inputs.primary is not None else html_text.encode(),
+            source_url,
+            request_url=inputs.parameters.get("requested_url", ""),
+        )
+    )
+    index_landing_responses(inputs, str(metadata.get("landing_page_url") or source_url))
+    with sources.extract("ieee", normalize_doi(str(metadata.get("doi") or "")), route):
+        return _read_ieee_html(
+            html_text,
+            source_url,
+            metadata=metadata,
+            context=context,
+            inputs=inputs,
+            response_status=response_status,
+        )
+
+
+def _read_ieee_html(
+    html_text: str,
+    source_url: str,
+    *,
+    metadata: Mapping[str, Any],
+    context: RuntimeContext | None,
+    inputs: SourceInputs,
+    response_status: int | None = None,
 ) -> IeeeHtmlExtraction:
     if _looks_like_ieee_block_page(
         html_text,
@@ -395,7 +266,8 @@ def _extract_ieee_html(
             "IEEE dynamic HTML endpoint returned an access, challenge, or unable page.",
         )
 
-    article = _find_ieee_article(html_text)
+    document = editable_html(html_text)
+    article = document.select_one("#article")
     if article is None:
         raise ProviderFailure(
             NO_RESULT, "IEEE dynamic HTML endpoint did not include #article."
@@ -406,7 +278,7 @@ def _extract_ieee_html(
     mark_source_selectors(article)
     for obj in article.select("div.figure.figure-full"):
         obj["data-paper-fetch-source"] = source_selector(obj)
-    for region in article.select("div.section, div.section_2"):
+    for region in article.select("div.section, div.section_2, div.algorithm"):
         region["data-paper-fetch-source"] = source_selector(region)
         region.name = "section"
     for heading in article.select("h2 > .header.article-hdr > h2"):
@@ -447,7 +319,6 @@ def _extract_ieee_html(
         for region in article.select(selector):
             region["data-paper-fetch-section-kind"] = kind
     _clean_ieee_article(article)
-    asset_html = str(article)
     _annotate_ieee_inline_media_blocks(article, source_url)
     for figure in article.select("figure"):
         # The semantic HTML variant may carry a caption without a media link.
@@ -455,7 +326,7 @@ def _extract_ieee_html(
         figure["data-paper-fetch-section-kind"] = ""
         figure["data-paper-fetch-nonprose"] = "1"
     marker_counts = _ieee_marker_counts(article)
-    body_evidence: list[Section] = []
+    body_evidence: list[BodyEvidence] = []
     sections = render_source_sections(
         article, source_url=source_url, evidence=body_evidence
     )
@@ -463,47 +334,74 @@ def _extract_ieee_html(
         raise ProviderFailure(
             NO_RESULT, "IEEE dynamic HTML endpoint returned an empty #article shell."
         )
-    for section in sections:
-        section.heading = normalize_inline_citation_markdown(section.heading)
-        section.text = normalize_markdown_text(
-            normalize_inline_citation_markdown(section.text)
-        )
-    funding = metadata.get("ieee_verified_funding") or {}
-    agencies = [
-        " ".join(filter(None, (agency.get("fundingName"), agency.get("grantNumber"))))
-        for agency in funding.get("fundingAgency", [])
-        if agency.get("fundingName")
-    ]
-    if agencies:
-        sections.append(
-            Section(
-                "Funding",
-                2,
-                "back_matter",
-                "\n\n".join(agencies),
-                "ieee:fundingAgencies",
+    sources = inputs.sources
+    if sources.roots.get("subresources/landing.json"):
+        if metadata.get("ieee_abstract_blocks") and not any(
+            s.kind == "abstract" for s in sections
+        ):
+            sections.insert(
+                0,
+                Section(
+                    "Abstract",
+                    2,
+                    "abstract",
+                    source_selector="ieee:abstract",
+                    segments=metadata["ieee_abstract_blocks"],
+                ),
             )
+        agencies = []
+        for fund in metadata.get("funding") or ():
+            if not getattr(fund, "source_selector", ""):
+                continue
+            key, _, path = fund.source_selector.partition("#")
+            ref = SourceRef(key, path, "funding")
+            content = [
+                Text(SourceRef(key, path + "/fundingName", "funding"), fund.agency)
+            ]
+            content.extend(
+                Text(SourceRef(key, path + "/grantNumber", "funding"), " " + award)
+                for award in fund.award_numbers
+            )
+            agencies.append(Paragraph(ref, tuple(content)))
+        if agencies:
+            sections.append(
+                Section(
+                    "Funding",
+                    2,
+                    "back_matter",
+                    source_selector="ieee:fundingAgencies",
+                    segments=tuple(agencies),
+                    source_order=len(sections),
+                )
+            )
+    markdown_text, payload = source_section_payload(sections, title=None)
+    availability = None
+    if requested_url := inputs.parameters.get("requested_url"):
+        # The API shell is not part of the reading column. Keep the cleaned
+        # article in the editable document instead of reparsing its markup.
+        article.extract()
+        document.clear()
+        document.append(article)
+        availability = assess_html_fulltext_availability(
+            markdown_text,
+            metadata,
+            provider="ieee",
+            html_text=html_text,
+            structure_dom=document,
+            title=str(metadata.get("title") or ""),
+            requested_url=requested_url,
+            final_url=source_url,
+            response_status=response_status,
+            confirmed_body_sections=body_evidence,
         )
-    body_sections = [s for s in sections if s.kind != "abstract"]
-    markdown_text = source_section_markdown(sections, title=None)
-    payload = source_section_diagnostics(sections, body_sections, title=None)
-    cleaned_html = str(article)
-    extracted_assets = extract_scoped_html_assets(
-        cleaned_html, source_url, asset_profile="body"
-    )
-    extracted_assets.extend(_extract_ieee_supplementary_assets(asset_html, source_url))
-    extracted_assets = _normalize_ieee_html_assets(
-        [dict(item) for item in extracted_assets],
-        _extract_ieee_body_media_assets(asset_html, source_url),
-        source_url,
-    )
     return IeeeHtmlExtraction(
-        html_text=cleaned_html,
+        html_text=str(article),
         markdown_text=markdown_text,
-        section_hints=payload["section_hints"],
+        semantic_losses=payload["semantic_losses"],
         abstract_sections=payload["abstract_sections"],
-        body_sections=body_sections,
-        body_evidence=body_evidence,
-        extracted_assets=[dict(item) for item in extracted_assets],
+        body_sections=payload["body_sections"],
+        availability=availability,
+        source_inputs=inputs,
+        extracted_assets=sources.ordered_asset_rows(),
         marker_counts=marker_counts,
     )

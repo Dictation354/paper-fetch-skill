@@ -1,0 +1,57 @@
+{
+  "records": [
+    {
+      "doi": "10.1017/jfm.2025.248",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "primary",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/jfm.2025.248",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/most-likely-noiseinduced-tipping-of-the-overturning-circulation-in-a-twodimensional-boussinesq-fluid-model/DB658062B7C1613575C144E27546BBB0",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-12-31T03:43:32.996780+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "original.html",
+      "size": 1176091,
+      "sha256": "2bfcb5f95c53ac3d05b0df0b1384a5a3c9e1df97395942f66d53286d3272d47c",
+      "original_sha256": "2d07af34f68faa27f3f8d3c3154c59115080bde827903c40ea76ecae97fcc2dc",
+      "snapshot_sha256": "f36cb396608ed5ecafbb3f3b3f692fb31f2087108b343e62e844b9758894a85e",
+      "access_conditions": "The article declares CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ]
+    },
+    {
+      "doi": "10.1017/jfm.2025.248",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "subresources/main-document.html",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/jfm.2025.248",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/most-likely-noiseinduced-tipping-of-the-overturning-circulation-in-a-twodimensional-boussinesq-fluid-model/DB658062B7C1613575C144E27546BBB0",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-31T03:43:32.996780+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "acquisition/main-document.html",
+      "size": 1181352,
+      "sha256": "fc40c579de8ca8a2839734010d2537b8cc4eed44c184411b65fcc8fd579174b5",
+      "original_sha256": "a07d7b452caea380863eb9f28c0e649f0b83d9733b4769d8c3d35d2b5ce0b56e",
+      "snapshot_sha256": "203d129ba8cb7da0c626ab81374f3b2d9e3bd49749e997aa2258bb6044613fd3",
+      "access_conditions": "The article declares CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ],
+      "parent_resource_id": "primary"
+    }
+  ]
+}

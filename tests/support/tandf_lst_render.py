@@ -90,7 +90,7 @@ FORMULA_PARTS = {
 
 
 def assert_formulas(markdown):
-    blocks = re.findall(r"\*\*Equation (\d+)\.\*\*\s*\n\$\$\n([^\n]+)\n\$\$", markdown)
+    blocks = re.findall(r"\*\*\((\d+)\)\*\*\s*\n\$\$\n([^\n]+)\n\$\$", markdown)
     assert [int(n) for n, _ in blocks] == list(range(1, 14))
     assert len(re.findall(r"(?m)^\$\$$", markdown)) == 26
     assert "[Formula unavailable]" not in markdown

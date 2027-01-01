@@ -1,12 +1,20 @@
 ---
 title: "Global snow drought hot spots and characteristics"
 authors: "Laurie S. Huning, Amir AghaKouchak"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.1915921117"
+publication_dates: [{"kind": "unspecified", "value": "2020/08/18", "source": "citation_publication_date"}, {"kind": "online", "value": "2020/08/03", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2020-8-18", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11789
+token_estimate: 11805
 ---
 
 # Global snow drought hot spots and characteristics
@@ -41,7 +49,7 @@ We select seven study regions (map in [Fig. 1](https://www.pnas.org/doi/full/10.
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.1915921117/asset/02b7d9de-4dfe-42cd-ad88-0804f1e0c738/assets/images/large/pnas.1915921117fig01.jpg)
 
-**Figure 1.** (*Top*) Relative change in snow drought characteristics around the world from 1980 through 2018. A positive (negative) change indicates that an increase (decrease) in the respective variable occurred during the latter half of years. Percent changes are presented for the total and average durations (difference normalized by the variable value from the first period). The exceedance probability refers to the chance that the drought intensity (*I*) is greater than the average intensity from the first period (*I*<sub><em>ave</em></sub>). Changes in probabilities are displayed as differences. (*Bottom*) The sample global SWEI classification map shows the seven study regions (regions A through G).
+**Fig. 1.** (*Top*) Relative change in snow drought characteristics around the world from 1980 through 2018. A positive (negative) change indicates that an increase (decrease) in the respective variable occurred during the latter half of years. Percent changes are presented for the total and average durations (difference normalized by the variable value from the first period). The exceedance probability refers to the chance that the drought intensity (*I*) is greater than the average intensity from the first period (*I*<sub>*ave*</sub>). Changes in probabilities are displayed as differences. (*Bottom*) The sample global SWEI classification map shows the seven study regions (regions A through G).
 
 We use our framework for snow drought assessment to understand how snow drought durations have changed over the last 38 y ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig01) and [*SI Appendix*, Fig. S5](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials)). Throughout this study, we utilize the US Drought Monitor D scale ([37](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r36)) classifications to characterize drought or drier than normal conditions (SWEI ≤ −0.5 or D0 to D4; [*Materials and Methods*](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#sec-5)) and apply a W scale to classify wet spells (SWEI ≥ 0.5 or W0 to W4) as shown in [*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials). During 1999/2000 to 2017/2018, the frequency and duration of droughts increased across the WUS, Europe, and eastern Russia ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig01) and [*SI Appendix*, Fig. S5](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials)), relative to the previous 19-y period. These regions experienced percent changes in the total drought durations of ∼28, 16, and 2% and in the average drought durations of ∼8, 1, and 3% (respectively). In contrast, the Hindu Kush, Himalayas, extratropical Andes, and Patagonia exhibited declines in the frequency of nearly all drought lengths. The percent changes in the average durations across Patagonia, the Himalayas, extratropical Andes, and Hindu Kush were −16, −8, −7, and −4%, respectively.
 
@@ -61,7 +69,7 @@ We now characterize two specific events where the snow deficit played a key role
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.1915921117/asset/6e1154af-7df4-4889-9acd-1aeeb7ad66c6/assets/images/large/pnas.1915921117fig02.jpg)
 
-**Figure 2.** Three-month SWEI classification for CONUS during (*A*–*E*) December 2014 to April 2015 and (*F*–*I*) December 2016 to March 2017. Dashed line in *A* defines the eastern boundary of the WUS (105°W). Classifications used here and hereafter: D0/W0, abnormally dry/wet; D1/W1, moderate drought/wet spell; D2/W2, severe drought/wet spell; D3/W3, extreme drought/wet spell; D4/W4, exceptional drought/wet spell; NN, near normal ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials)).
+**Fig. 2.** Three-month SWEI classification for CONUS during (*A*–*E*) December 2014 to April 2015 and (*F*–*I*) December 2016 to March 2017. Dashed line in *A* defines the eastern boundary of the WUS (105°W). Classifications used here and hereafter: D0/W0, abnormally dry/wet; D1/W1, moderate drought/wet spell; D2/W2, severe drought/wet spell; D3/W3, extreme drought/wet spell; D4/W4, exceptional drought/wet spell; NN, near normal ([*SI Appendix*, Table S1](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials)).
 
 In 2014/2015, California experienced low precipitation and warm temperatures, while Washington and Oregon received near-normal precipitation despite warm temperatures ([19](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r19), [29](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r29), [41](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r40)–[43](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r42)). Given the snow drought ([Fig. 2 *A*–*E*](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig02)) along with the abovementioned conditions following earlier drought years in California, the state suffered a total economic loss of US\$2.74 billion and ∼21,000 jobs in 2015 ([45](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r44)). When the WUS experienced an exceptionally wet winter in 2016/2017, large amounts of SWE and precipitation ended the declared emergency for many of California’s counties. Snow droughts developed across portions of the midwestern, northeastern, and southeastern United States, however ([Fig. 2 *F*–*I*](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig02)).
 
@@ -71,7 +79,7 @@ During December 2017-March 2018, a widespread snow drought ([Fig. 3](https://www
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.1915921117/asset/1c9cf6f8-11e4-46f9-bf07-59cf3889b079/assets/images/large/pnas.1915921117fig03.jpg)
 
-**Figure 3.** Three-month SWEI classification during the December 2017 to March 2018 snow drought in Afghanistan: (*Left*) Northern Hemisphere and (*Right*) Afghanistan and surrounding area.
+**Fig. 3.** Three-month SWEI classification during the December 2017 to March 2018 snow drought in Afghanistan: (*Left*) Northern Hemisphere and (*Right*) Afghanistan and surrounding area.
 
 ## Discussion
 
@@ -99,7 +107,7 @@ Using the global domain defined with the SC threshold, we exclude MERRA-2 grid b
 
 We extend the nonparametric approach described by Farahmand and AghaKouchak ([64](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r63)) to standardize a variable, in this case SWE, for drought monitoring. Since SWE has both zero and nonzero values, we randomly perturb values of zero with positive numbers that are smaller than the lowest nonzero data value. The perturbation only occurs for grid boxes meeting the criteria described above. Rather than fitting a specific distribution function to the data, we determine the probabilities associated with the data by computing the empirical Gringorten ([65](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r64)) plotting position:
 
-**Equation 1.**
+**\[1\]**
 
 $$
 p\left(A_{m,i} \right) = {\left({i - 0.44} \right)/\left({N + 0.12} \right)},
@@ -107,7 +115,7 @@ $$
 
 where $i$ is the rank of the nonzero variable (from smallest to largest) and $N$ is the sample size. The ranks are determined using the 3-mo integration of SWE for month $m$, given by
 
-**Equation 2.**
+**\[2\]**
 
 $$
 A_{m,i} = \text{SWE}_{m - 2} + \text{SWE}_{m - 1} + \text{SWE}_{m},
@@ -117,7 +125,7 @@ where $\text{SWE}_{m}$ is the integrated SWE value for month $m$ derived from ME
 
 We compute the nonparametric standardized SWEI by transforming the empirical probability, $p$, to the standard normal distribution as follows:
 
-**Equation 3.**
+**\[3\]**
 
 $$
 \text{SWEI}\left(A_{m,i} \right) = \phi^{- 1}\left\lbrack {p\left(A_{m,i} \right)} \right\rbrack,
@@ -133,7 +141,7 @@ Since we use a general drought monitoring framework, it can be applied to other 
 
 To verify the timing and spatial coherence of the snow drought patterns observed using our SWEI method, we do not use ground-based in situ observations (i.e., snow courses and snow pillows) because of the large spatial disparity between a point-scale measurement and the grid-averaged MERRA-2 dataset. Instead, we compare our results with SWE anomalies computed using other available gridded SWE estimates over the contiguous United States (CONUS) and Afghanistan, using SWE from SNODAS and FEWS NET, respectively ([61](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r60)). Selected examples for these regions correspond to case studies presented in [Figs. 2](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig02) and [3](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#fig03).
 
-Our verification of the MERRA-2 SWEI ([*SI Appendix*, Figs. S1 and S2](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials)) focuses on understanding consistency in terms of general temporal and spatial patterns of wet and dry cycling given differences in reference data type and resolutions. Although SNODAS and FEWS NET yield 1-km SWE information, they provide regionally specific products with record lengths <20 y, whereas MERRA-2 is a nearly 40-y global dataset. While a remote sensing-based SWE dataset such as GlobSnow ([67](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r66)) also provides SWE estimates over the Northern Hemisphere, GlobSnow does not yield SWE values over mountainous regions (such as those in the WUS or Afghanistan study domains).
+Our verification of the MERRA-2 SWEI ([*SI Appendix*, Figs. S1 and S2](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials)) focuses on understanding consistency in terms of general temporal and spatial patterns of wet and dry cycling given differences in reference data type and resolutions. Although SNODAS and FEWS NET yield 1-km SWE information, they provide regionally specific products with record lengths &lt;20 y, whereas MERRA-2 is a nearly 40-y global dataset. While a remote sensing-based SWE dataset such as GlobSnow ([67](https://www.pnas.org/doi/full/10.1073/pnas.1915921117#r66)) also provides SWE estimates over the Northern Hemisphere, GlobSnow does not yield SWE values over mountainous regions (such as those in the WUS or Afghanistan study domains).
 
 [*SI Appendix*, Figs. S1 and S2](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), each indicate that MERRA-2 is capable of monitoring wet and dry cycles as the SWEI maps show consistency among the temporal and spatial patterns exhibited by the other datasets. [*SI Appendix*, Fig. S1 *A* and *B*](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), shows dry regions in the WUS, a wet band to the east of that region, and dry midwestern and wet northeastern states. Similarly, spatial coherence of wet and dry cycles and their patterns are observed in [*SI Appendix*, Fig. S1 *C* and *D*](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), with wet conditions developing and persisting in the WUS, while drought conditions emerge at the intersection of the midwestern, southern, and northeastern regions of the United States. In [*SI Appendix*, Fig. S2](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), the majority of Afghanistan and countries along its northeastern boundary display strong drought conditions. Small, fine-scale regions with above-average SWE, as identified by FEWS NET in column 1, are however not resolved by MERRA-2 (column 2) since a higher-resolution dataset is necessary to capture such heterogeneities. Nonetheless, [*SI Appendix*, Figs. S1 and S2](https://www.pnas.org/lookup/doi/10.1073/pnas.1915921117#supplementary-materials), demonstrate overall consistencies and spatial coherence between the MERRA-2 SWEI and anomalies from the other datasets.
 
@@ -168,6 +176,10 @@ Appendix (PDF)
 1. [Physical Sciences](https://www.pnas.org/topic/phys-sci)
 2. [Earth, Atmospheric, and Planetary Sciences](https://www.pnas.org/topic/earth-sci)
 
+#### Copyright
+
+© 2020. Published under the [PNAS license](https://www.pnas.org/site/aboutpnas/licenses.xhtml).
+
 #### Notes
 
 This article is a PNAS Direct Submission.
@@ -196,121 +208,121 @@ The authors declare no competing interest.
 
 ## References (68 total, showing 68)
 
-1. T. P. Barnett, J. C. Adam, D. P. Lettenmaier, Potential impacts of a warming climate on water availability in snow-dominated regions. *Nature* **438**, 303–309 (2005). https://doi.org/10.1038/nature04141
+1. T. P. Barnett, J. C. Adam, D. P. Lettenmaier, Potential impacts of a warming climate on water availability in snow-dominated regions. *Nature* **438**, 303–309 (2005). [DOI](https://doi.org/10.1038/nature04141)
 
-2. R. C. Bales et al., Mountain hydrology of the western United States. *Water Resour. Res.* **42**, W08432 (2006). https://doi.org/10.1029/2005wr004387
+2. R. C. Bales et al., Mountain hydrology of the western United States. *Water Resour. Res.* **42**, W08432 (2006). [DOI](https://doi.org/10.1029/2005wr004387)
 
-3. A. L. Westerling, H. G. Hidalgo, D. R. Cayan, T. W. Swetnam, Warming and earlier spring increase western U.S. forest wildfire activity. *Science* **313**, 940–943 (2006). https://doi.org/10.1126/science.1128834
+3. A. L. Westerling, H. G. Hidalgo, D. R. Cayan, T. W. Swetnam, Warming and earlier spring increase western U.S. forest wildfire activity. *Science* **313**, 940–943 (2006). [DOI](https://doi.org/10.1126/science.1128834)
 
-4. T. W. Estilow, A. H. Young, D. A. Robinson, A long-term Northern Hemisphere snow cover extent data record for climate studies and monitoring. *Earth Syst. Sci. Data* **7**, 137–142 (2015). https://doi.org/10.5194/essd-7-137-2015
+4. T. W. Estilow, A. H. Young, D. A. Robinson, A long-term Northern Hemisphere snow cover extent data record for climate studies and monitoring. *Earth Syst. Sci. Data* **7**, 137–142 (2015). [DOI](https://doi.org/10.5194/essd-7-137-2015)
 
-5. D. K. Hall, A. Frei, S. J. Déry, “Remote sensing of snow extent” in *Remote Sensing of the Cryosphere*, M. Tedesco, Ed. (Wiley Blackwell, 2015), pp. 31–47. https://doi.org/10.1002/9781118368909.ch3
+5. D. K. Hall, A. Frei, S. J. Déry, “Remote sensing of snow extent” in *Remote Sensing of the Cryosphere*, M. Tedesco, Ed. (Wiley Blackwell, 2015), pp. 31–47. [DOI](https://doi.org/10.1002/9781118368909.ch3)
 
-6. D. K. Hall, G. A. Riggs, V. V. Salomonson, N. E. DiGirolamo, K. J. Bayr, MODIS snow-cover products. *Remote Sens. Environ.* **83**, 181–194 (2002). https://doi.org/10.1016/s0034-4257(02)00095-0
+6. D. K. Hall, G. A. Riggs, V. V. Salomonson, N. E. DiGirolamo, K. J. Bayr, MODIS snow-cover products. *Remote Sens. Environ.* **83**, 181–194 (2002). [DOI](https://doi.org/10.1016/s0034-4257(02)00095-0)
 
-7. A. Frei, D. A. Robinson, Northern Hemisphere snow extent: Regional variability 1972-1994. *Int. J. Climatol.* **19**, 1535–1560 (1999). https://doi.org/10.1002/(sici)1097-0088(19991130)19:14<1535::aid-joc438>3.0.co;2-j
+7. A. Frei, D. A. Robinson, Northern Hemisphere snow extent: Regional variability 1972-1994. *Int. J. Climatol.* **19**, 1535–1560 (1999). [DOI](https://doi.org/10.1002/(sici)1097-0088(19991130)19:14%3C1535::aid-joc438%3E3.0.co;2-j)
 
-8. N. C. Grody, A. N. Basist, Global identification of snowcover using SSM/I measurements. *IEEE Trans. Geosci. Remote Sens.* **34**, 237–249 (1996). https://doi.org/10.1109/36.481908
+8. N. C. Grody, A. N. Basist, Global identification of snowcover using SSM/I measurements. *IEEE Trans. Geosci. Remote Sens.* **34**, 237–249 (1996). [DOI](https://doi.org/10.1109/36.481908)
 
-9. J. J. Simpson, J. R. Stitt, M. Sienko, Improved estimates of the areal extent of snow cover from AVHRR data. *J. Hydrol.* **204**, 1–23 (1998). https://doi.org/10.1016/s0022-1694(97)00087-5
+9. J. J. Simpson, J. R. Stitt, M. Sienko, Improved estimates of the areal extent of snow cover from AVHRR data. *J. Hydrol.* **204**, 1–23 (1998). [DOI](https://doi.org/10.1016/s0022-1694(97)00087-5)
 
-10. R. L. Armstrong, M. J. Brodzik, Recent northern hemisphere snow extent: A comparison of data derived from visible and microwave satellite sensors. *Geophys. Res. Lett.* **28**, 3673–3676 (2001). https://doi.org/10.1029/2000gl012556
+10. R. L. Armstrong, M. J. Brodzik, Recent northern hemisphere snow extent: A comparison of data derived from visible and microwave satellite sensors. *Geophys. Res. Lett.* **28**, 3673–3676 (2001). [DOI](https://doi.org/10.1029/2000gl012556)
 
-11. D. K. Hall, G. A. Riggs, Accuracy assessment of the MODIS snow products. *Hydrol. Processes* **21**, 1534–1547 (2007). https://doi.org/10.1002/hyp.6715
+11. D. K. Hall, G. A. Riggs, Accuracy assessment of the MODIS snow products. *Hydrol. Processes* **21**, 1534–1547 (2007). [DOI](https://doi.org/10.1002/hyp.6715)
 
-12. J. C. Hammond, F. A. Saavedra, S. K. Kampf, Global snow zone maps and trends in snow persistence 2001-2016. *Int. J. Climatol.* **38**, 4369–4383 (2018). https://doi.org/10.1002/joc.5674
+12. J. C. Hammond, F. A. Saavedra, S. K. Kampf, Global snow zone maps and trends in snow persistence 2001-2016. *Int. J. Climatol.* **38**, 4369–4383 (2018). [DOI](https://doi.org/10.1002/joc.5674)
 
-13. J. Dozier, E. H. Bair, R. E. Davis, Estimating the spatial distribution of snow water equivalent in the world’s mountains. *WIREs. Water* **3**, 461–474 (2016). https://doi.org/10.1002/wat2.1140
+13. J. Dozier, E. H. Bair, R. E. Davis, Estimating the spatial distribution of snow water equivalent in the world’s mountains. *WIREs. Water* **3**, 461–474 (2016). [DOI](https://doi.org/10.1002/wat2.1140)
 
-14. D. P. Lettenmaier et al., Inroads of remote sensing into hydrologic science during the WRR era. *Water Resour. Res.* **51**, 7309–7342 (2015). https://doi.org/10.1002/2015wr017616
+14. D. P. Lettenmaier et al., Inroads of remote sensing into hydrologic science during the WRR era. *Water Resour. Res.* **51**, 7309–7342 (2015). [DOI](https://doi.org/10.1002/2015wr017616)
 
-15. T. H. Painter et al., The Airborne Snow Observatory: Fusion of scanning lidar, imaging spectrometer, and physically-based modeling for mapping snow water equivalent and snow albedo. *Remote Sens. Environ.* **184**, 139–152 (2016). https://doi.org/10.1016/j.rse.2016.06.018
+15. T. H. Painter et al., The Airborne Snow Observatory: Fusion of scanning lidar, imaging spectrometer, and physically-based modeling for mapping snow water equivalent and snow albedo. *Remote Sens. Environ.* **184**, 139–152 (2016). [DOI](https://doi.org/10.1016/j.rse.2016.06.018)
 
-16. M. Tedesco, C. Derksen, J. S. Deems, J. L. Foster, “Remote sensing of snow depth and snow water equivalent” in *Remote Sensing of the Cryosphere*, M. Tedesco, Ed. (Wiley Blackwell, 2015), pp. 73–98. https://doi.org/10.1002/9781118368909.ch5
+16. M. Tedesco, C. Derksen, J. S. Deems, J. L. Foster, “Remote sensing of snow depth and snow water equivalent” in *Remote Sensing of the Cryosphere*, M. Tedesco, Ed. (Wiley Blackwell, 2015), pp. 73–98. [DOI](https://doi.org/10.1002/9781118368909.ch5)
 
-17. A. W. Nolin, Recent advances in remote sensing of seasonal snow. *J. Glaciol.* **56**, 1141–1150 (2010). https://doi.org/10.3189/002214311796406077
+17. A. W. Nolin, Recent advances in remote sensing of seasonal snow. *J. Glaciol.* **56**, 1141–1150 (2010). [DOI](https://doi.org/10.3189/002214311796406077)
 
-18. P. W. Mote, S. Li, D. P. Lettenmaier, M. Xiao, R. Engel, Dramatic declines in snowpack in the western US. *npj Clim. Atmos. Sci.* **1**, 2 (2018). https://doi.org/10.1038/s41612-018-0012-1
+18. P. W. Mote, S. Li, D. P. Lettenmaier, M. Xiao, R. Engel, Dramatic declines in snowpack in the western US. *npj Clim. Atmos. Sci.* **1**, 2 (2018). [DOI](https://doi.org/10.1038/s41612-018-0012-1)
 
-19. L. S. Huning, A. AghaKouchak, Mountain snowpack response to different levels of warming. *Proc. Natl. Acad. Sci. U.S.A.* **115**, 10932–10937 (2018).
+19. L. S. Huning, A. AghaKouchak, Mountain snowpack response to different levels of warming. *Proc. Natl. Acad. Sci. U.S.A.* **115**, 10932–10937 (2018). [DOI](https://doi.org/10.1073/pnas.1805953115)
 
-20. W. W. Immerzeel, L. P. H. van Beek, M. F. P. Bierkens, Climate change will affect the Asian water towers. *Science* **328**, 1382–1385 (2010). https://doi.org/10.1126/science.1183188
+20. W. W. Immerzeel, L. P. H. van Beek, M. F. P. Bierkens, Climate change will affect the Asian water towers. *Science* **328**, 1382–1385 (2010). [DOI](https://doi.org/10.1126/science.1183188)
 
-21. A. Fontrodona Bach, G. Schrier, L. A. Melsen, A. M. G. Klein Tank, A. J. Teuling, Widespread and accelerated decrease of observed mean and extreme snow depth over Europe. *Geophys. Res. Lett.* **45**, 12312–12319 (2018). https://doi.org/10.1029/2018gl079799
+21. A. Fontrodona Bach, G. Schrier, L. A. Melsen, A. M. G. Klein Tank, A. J. Teuling, Widespread and accelerated decrease of observed mean and extreme snow depth over Europe. *Geophys. Res. Lett.* **45**, 12312–12319 (2018). [DOI](https://doi.org/10.1029/2018gl079799)
 
-22. T. Smith, B. Bookhagen, Changes in seasonal snow water equivalent distribution in High Mountain Asia (1987 to 2009). *Sci. Adv.* **4**, e1701550 (2018). https://doi.org/10.1126/sciadv.1701550
+22. T. Smith, B. Bookhagen, Changes in seasonal snow water equivalent distribution in High Mountain Asia (1987 to 2009). *Sci. Adv.* **4**, e1701550 (2018). [DOI](https://doi.org/10.1126/sciadv.1701550)
 
-23. P. W. Mote, A. F. Hamlet, M. P. Clark, D. P. Lettenmaier, Declining mountain snowpack in western North American. *Bull. Am. Meteorol. Soc.* **86**, 39–50 (2005). https://doi.org/10.1175/bams-86-1-39
+23. P. W. Mote, A. F. Hamlet, M. P. Clark, D. P. Lettenmaier, Declining mountain snowpack in western North American. *Bull. Am. Meteorol. Soc.* **86**, 39–50 (2005). [DOI](https://doi.org/10.1175/bams-86-1-39)
 
-24. M. Staudinger, K. Stahl, J. Seibert, A drought index accounting for snow. *Water Resour. Res.* **50**, 7861–7872 (2014). https://doi.org/10.1002/2013wr015143
+24. M. Staudinger, K. Stahl, J. Seibert, A drought index accounting for snow. *Water Resour. Res.* **50**, 7861–7872 (2014). [DOI](https://doi.org/10.1002/2013wr015143)
 
 25. B. A. Shafer, L. E. Dezman, “Development of a surface water supply index (SWSI) to assess the severity of drought conditions in snowpack runoff areas” in *Proceedings of the Western Snow Conference*, (Western Snow Conference, 1982), pp. 164–175.
 
-26. A. Muhammad, S. Kumar Jha, P. F. Rasmussen, Drought characterization for a snow-dominated region of Afghanistan. *J. Hydrol. Eng.* **22**, 5017014 (2017). https://doi.org/10.1061/(asce)he.1943-5584.0001543
+26. A. Muhammad, S. Kumar Jha, P. F. Rasmussen, Drought characterization for a snow-dominated region of Afghanistan. *J. Hydrol. Eng.* **22**, 5017014 (2017). [DOI](https://doi.org/10.1061/(asce)he.1943-5584.0001543)
 
-27. B. J. Hatchett, D. J. McEvoy, Exploring the origins of snow drought in the northern Sierra Nevada, California. *Earth Interact.* **22**, 1–13 (2018). https://doi.org/10.1175/ei-d-17-0027.1
+27. B. J. Hatchett, D. J. McEvoy, Exploring the origins of snow drought in the northern Sierra Nevada, California. *Earth Interact.* **22**, 1–13 (2018). [DOI](https://doi.org/10.1175/ei-d-17-0027.1)
 
-28. J. R. Dierauer, D. M. Allen, P. H. Whitfield, Snow drought risk and susceptibility in the western United States and southwestern Canada. *Water Resour. Res.* **55**, 3076–3091 (2019). https://doi.org/10.1029/2018wr023229
+28. J. R. Dierauer, D. M. Allen, P. H. Whitfield, Snow drought risk and susceptibility in the western United States and southwestern Canada. *Water Resour. Res.* **55**, 3076–3091 (2019). [DOI](https://doi.org/10.1029/2018wr023229)
 
-29. S. A. Margulis et al., Characterizing the extreme 2015 snowpack deficit in the Sierra Nevada (USA) and the implications for drought recovery. *Geophys. Res. Lett.* **43**, 6341–6349 (2016). https://doi.org/10.1002/2016gl068520
+29. S. A. Margulis et al., Characterizing the extreme 2015 snowpack deficit in the Sierra Nevada (USA) and the implications for drought recovery. *Geophys. Res. Lett.* **43**, 6341–6349 (2016). [DOI](https://doi.org/10.1002/2016gl068520)
 
-30. B. Zhang et al., A framework for global multicategory and multiscalar drought characterization accounting for snow processes. *Water Resour. Res.* **55**, 9258–9278 (2019). https://doi.org/10.1029/2019wr025529
+30. B. Zhang et al., A framework for global multicategory and multiscalar drought characterization accounting for snow processes. *Water Resour. Res.* **55**, 9258–9278 (2019). [DOI](https://doi.org/10.1029/2019wr025529)
 
-31. A. Harpold, M. Dettinger, S. Rajagopal, Defining snow drought and why it matters. *Eos*, 98, (2017). https://doi.org/10.1029/2017eo068775
+31. A. Harpold, M. Dettinger, S. Rajagopal, Defining snow drought and why it matters. *Eos*, 98, (2017). [DOI](https://doi.org/10.1029/2017eo068775)
 
-32. S. A. Margulis, G. Cortés, M. Girotto, M. Durand, A Landsat-era Sierra Nevada snow reanalysis (1985–2015). *J. Hydrometeorol.* **17**, 1203–1221 (2016). https://doi.org/10.1175/jhm-d-15-0177.1
+32. S. A. Margulis, G. Cortés, M. Girotto, M. Durand, A Landsat-era Sierra Nevada snow reanalysis (1985–2015). *J. Hydrometeorol.* **17**, 1203–1221 (2016). [DOI](https://doi.org/10.1175/jhm-d-15-0177.1)
 
 33. L. S. Huning, A. AghaKouchak, Global snow drought data set. Figshare. [https://doi.org/10.6084/m9.figshare.c.5055179](https://doi.org/10.6084/m9.figshare.c.5055179). Deposited 9 July 2020.
 
-34. R. Gelaro et al., The Modern-Era Retrospective Analysis for Research and Applications, version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017). https://doi.org/10.1175/jcli-d-16-0758.1
+34. R. Gelaro et al., The Modern-Era Retrospective Analysis for Research and Applications, version 2 (MERRA-2). *J. Clim.* **30**, 5419–5454 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0758.1)
 
 35. M. J. Hayes, C. Alvord, J. Lowry, Drought indices. *Intermountain West Clim. Summ.* **3**, 2–6 (2007).
 
 36. World Meteorological Organization, Global Water Partnership, Handbook of Drought Indicators and Indices. [https://www.droughtmanagement.info/handbook-drought-indicators-and-indices/](https://www.droughtmanagement.info/handbook-drought-indicators-and-indices/) (2016). Accessed 5 July 2018.
 
-37. M. Svoboda et al., The drought monitor. *Bull. Am. Meteorol. Soc.* **83**, 1181–1190 (2002). https://doi.org/10.1175/1520-0477-83.8.1181
+37. M. Svoboda et al., The drought monitor. *Bull. Am. Meteorol. Soc.* **83**, 1181–1190 (2002). [DOI](https://doi.org/10.1175/1520-0477-83.8.1181)
 
-38. J. L. Cohen, J. C. Furtado, M. A. Barlow, V. A. Alexeev, J. E. Cherry, Arctic warming, increasing snow cover and widespread boreal winter cooling. *Environ. Res. Lett.* **7**, 14007 (2012). https://doi.org/10.1088/1748-9326/7/1/014007
+38. J. L. Cohen, J. C. Furtado, M. A. Barlow, V. A. Alexeev, J. E. Cherry, Arctic warming, increasing snow cover and widespread boreal winter cooling. *Environ. Res. Lett.* **7**, 14007 (2012). [DOI](https://doi.org/10.1088/1748-9326/7/1/014007)
 
-39. J. Zhang, W. Tian, M. P. Chipperfield, F. Xie, J. Huang, Persistent shift of the Arctic polar vortex towards the Eurasian continent in recent decades. *Nat. Clim. Chang.* **6**, 1094–1099 (2016). https://doi.org/10.1038/nclimate3136
+39. J. Zhang, W. Tian, M. P. Chipperfield, F. Xie, J. Huang, Persistent shift of the Arctic polar vortex towards the Eurasian continent in recent decades. *Nat. Clim. Chang.* **6**, 1094–1099 (2016). [DOI](https://doi.org/10.1038/nclimate3136)
 
-40. I. Cvijanovic et al., Future loss of Arctic sea-ice cover could drive a substantial decrease in California’s rainfall. *Nat. Commun.* **8**, 1947 (2017). https://doi.org/10.1038/s41467-017-01907-4
+40. I. Cvijanovic et al., Future loss of Arctic sea-ice cover could drive a substantial decrease in California’s rainfall. *Nat. Commun.* **8**, 1947 (2017). [DOI](https://doi.org/10.1038/s41467-017-01907-4)
 
-41. P. W. Mote et al., Perspectives on the causes of exceptionally low 2015 snowpack in the western United States. *Geophys. Res. Lett.* **43**, 10980–10988 (2016). https://doi.org/10.1002/2016gl069965
+41. P. W. Mote et al., Perspectives on the causes of exceptionally low 2015 snowpack in the western United States. *Geophys. Res. Lett.* **43**, 10980–10988 (2016). [DOI](https://doi.org/10.1002/2016gl069965)
 
-42. M. G. Cooper, A. W. Nolin, M. Safeeq, Testing the recent snow drought as an analog for climate warming sensitivity of Cascades snowpacks. *Environ. Res. Lett.* **11**, 84009 (2016). https://doi.org/10.1088/1748-9326/11/8/084009
+42. M. G. Cooper, A. W. Nolin, M. Safeeq, Testing the recent snow drought as an analog for climate warming sensitivity of Cascades snowpacks. *Environ. Res. Lett.* **11**, 84009 (2016). [DOI](https://doi.org/10.1088/1748-9326/11/8/084009)
 
-43. M. E. Marlier et al., The 2015 drought in Washington State: A harbinger of things to come? *Environ. Res. Lett.* **12**, 114008 (2017). https://doi.org/10.1088/1748-9326/aa8fde
+43. M. E. Marlier et al., The 2015 drought in Washington State: A harbinger of things to come? *Environ. Res. Lett.* **12**, 114008 (2017). [DOI](https://doi.org/10.1088/1748-9326/aa8fde)
 
-44. S. Belmecheri, F. Babst, E. R. Wahl, D. W. Stahle, V. Trouet, Multi-century evaluation of Sierra Nevada snowpack. *Nat. Clim. Chang.* **6**, 2–3 (2016). https://doi.org/10.1038/nclimate2809
+44. S. Belmecheri, F. Babst, E. R. Wahl, D. W. Stahle, V. Trouet, Multi-century evaluation of Sierra Nevada snowpack. *Nat. Clim. Chang.* **6**, 2–3 (2016). [DOI](https://doi.org/10.1038/nclimate2809)
 
 45. R. Howitt, D. MacEwan, J. Medellín-Azuara, J. Lund, D. Sumner, “Economic analysis of the 2015 drought for California agriculture” (Center for Watershed Sciences, University of California, Davis, 2015), p. 31.
 
-46. E. H. Bair, A. Abreu Calfa, K. Rittger, J. Dozier, Using machine learning for real-time estimates of snow water equivalent in the watersheds of Afghanistan. *Cryosphere* **12**, 1579–1594 (2018). https://doi.org/10.5194/tc-12-1579-2018
+46. E. H. Bair, A. Abreu Calfa, K. Rittger, J. Dozier, Using machine learning for real-time estimates of snow water equivalent in the watersheds of Afghanistan. *Cryosphere* **12**, 1579–1594 (2018). [DOI](https://doi.org/10.5194/tc-12-1579-2018)
 
 47. International Federation of Red Cross and Red Crescent Societies, Emergency Plan of Action (EPoA) Afghanistan: Drought 2018. [https://reliefweb.int/report/afghanistan/afghanistan-drought-emergency-plan-action-epoa-dref-n-mdraf004](https://reliefweb.int/report/afghanistan/afghanistan-drought-emergency-plan-action-epoa-dref-n-mdraf004) (2018). Accessed 25 July 2019.
 
 48. Food and Agriculture Organization of the United Nations, Farmers grappling with Afghanistan drought urgently need seed and animal feed support. [http://www.fao.org/news/story/en/item/1171752/icode/](http://www.fao.org/news/story/en/item/1171752/icode/) (2018). Accessed 4 June 2019.
 
-49. C. P. Kelley, S. Mohtadi, M. A. Cane, R. Seager, Y. Kushnir, Climate change in the Fertile Crescent and implications of the recent Syrian drought. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 3241–3246 (2015).
+49. C. P. Kelley, S. Mohtadi, M. A. Cane, R. Seager, Y. Kushnir, Climate change in the Fertile Crescent and implications of the recent Syrian drought. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 3241–3246 (2015). [DOI](https://doi.org/10.1073/pnas.1421533112)
 
-50. N. P. Evans et al., Quantification of drought during the collapse of the classic Maya civilization. *Science* **361**, 498–501 (2018). https://doi.org/10.1126/science.aas9871
+50. N. P. Evans et al., Quantification of drought during the collapse of the classic Maya civilization. *Science* **361**, 498–501 (2018). [DOI](https://doi.org/10.1126/science.aas9871)
 
-51. M. Zemp et al., Global glacier mass changes and their contributions to sea-level rise from 1961 to 2016. *Nature* **568**, 382–386 (2019). https://doi.org/10.1038/s41586-019-1071-0
+51. M. Zemp et al., Global glacier mass changes and their contributions to sea-level rise from 1961 to 2016. *Nature* **568**, 382–386 (2019). [DOI](https://doi.org/10.1038/s41586-019-1071-0)
 
-52. B. Nandintsetseg, M. Shinoda, B. Erdenetsetseg, Contributions of multiple climate hazards and overgrazing to the 2009/2010 winter disaster in Mongolia. *Nat. Hazards* **92**, 109–126 (2018). https://doi.org/10.1007/s11069-017-2954-8
+52. B. Nandintsetseg, M. Shinoda, B. Erdenetsetseg, Contributions of multiple climate hazards and overgrazing to the 2009/2010 winter disaster in Mongolia. *Nat. Hazards* **92**, 109–126 (2018). [DOI](https://doi.org/10.1007/s11069-017-2954-8)
 
 53. International Federation of Red Cross and Red Crescent Societies, Emergency appeal operations update Mongolia: Extreme winter condition. [https://reliefweb.int/report/mongolia/mongolia-extreme-winter-condition-mdrmn005-emergency-appeal-operations-update-n-1](https://reliefweb.int/report/mongolia/mongolia-extreme-winter-condition-mdrmn005-emergency-appeal-operations-update-n-1). Accessed 22 June 2019.
 
-54. M. Huss et al., Toward mountains without permanent snow and ice. *Earths Future* **5**, 418–435 (2017). https://doi.org/10.1002/2016ef000514
+54. M. Huss et al., Toward mountains without permanent snow and ice. *Earths Future* **5**, 418–435 (2017). [DOI](https://doi.org/10.1002/2016ef000514)
 
-55. Y. Qin et al., Agricultural risks from changing snowmelt. *Nat. Clim. Chang.* **10**, 459–465 (2020). https://doi.org/10.1038/s41558-020-0746-8
+55. Y. Qin et al., Agricultural risks from changing snowmelt. *Nat. Clim. Chang.* **10**, 459–465 (2020). [DOI](https://doi.org/10.1038/s41558-020-0746-8)
 
-56. R. H. Reichle et al., Assessment of MERRA-2 land surface hydrology estimates. *J. Clim.* **30**, 2937–2960 (2017). https://doi.org/10.1175/jcli-d-16-0720.1
+56. R. H. Reichle et al., Assessment of MERRA-2 land surface hydrology estimates. *J. Clim.* **30**, 2937–2960 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0720.1)
 
-57. P. D. Broxton, X. Zeng, N. Dawson, Why do global reanalyses and land data assimilation products underestimate snow water equivalent? *J. Hydrometeorol.* **17**, 2743–2761 (2016). https://doi.org/10.1175/jhm-d-16-0056.1
+57. P. D. Broxton, X. Zeng, N. Dawson, Why do global reanalyses and land data assimilation products underestimate snow water equivalent? *J. Hydrometeorol.* **17**, 2743–2761 (2016). [DOI](https://doi.org/10.1175/jhm-d-16-0056.1)
 
-58. M. L. Wrzesien, M. T. Durand, T. M. Pavelsky, A reassessment of North American river basin cool-season precipitation: Developments from a new mountain climatology data set. *Water Resour. Res.* **55**, 3502–3519 (2019). https://doi.org/10.1029/2018wr024106
+58. M. L. Wrzesien, M. T. Durand, T. M. Pavelsky, A reassessment of North American river basin cool-season precipitation: Developments from a new mountain climatology data set. *Water Resour. Res.* **55**, 3502–3519 (2019). [DOI](https://doi.org/10.1029/2018wr024106)
 
 59. T. Carroll et al., “NOHRSC Operations and the simulation of snow cover properties for the coterminous U.S.” in *Proceedings of the 69th Annual Meeting of the Western Snow Conference*, (Western Snow Conference, 2001), p. 14.
 
@@ -322,12 +334,12 @@ The authors declare no competing interest.
 
 63. D. S. Wilks, *Statistical Methods in the Atmospheric Sciences*, (Academic Press, ed. 2, 2006).
 
-64. A. Farahmand, A. AghaKouchak, A generalized framework for deriving nonparametric standardized drought indicators. *Adv. Water Resour.* **76**, 140–145 (2015). https://doi.org/10.1016/j.advwatres.2014.11.012
+64. A. Farahmand, A. AghaKouchak, A generalized framework for deriving nonparametric standardized drought indicators. *Adv. Water Resour.* **76**, 140–145 (2015). [DOI](https://doi.org/10.1016/j.advwatres.2014.11.012)
 
-65. I. I. Gringorten, A plotting rule for extreme probability paper. *J. Geophys. Res.* **68**, 813–814 (1963). https://doi.org/10.1029/jz068i003p00813
+65. I. I. Gringorten, A plotting rule for extreme probability paper. *J. Geophys. Res.* **68**, 813–814 (1963). [DOI](https://doi.org/10.1029/jz068i003p00813)
 
-66. A. AghaKouchak, A baseline probabilistic drought forecasting framework using standardized soil moisture index: Application to the 2012 United States drought. *Hydrol. Earth Syst. Sci.* **18**, 2485–2492 (2014). https://doi.org/10.5194/hess-18-2485-2014
+66. A. AghaKouchak, A baseline probabilistic drought forecasting framework using standardized soil moisture index: Application to the 2012 United States drought. *Hydrol. Earth Syst. Sci.* **18**, 2485–2492 (2014). [DOI](https://doi.org/10.5194/hess-18-2485-2014)
 
-67. M. Takala et al., Estimating northern hemisphere snow water equivalent for climate research through assimilation of space-borne radiometer data and ground-based measurements. *Remote Sens. Environ.* **115**, 3517–3529 (2011). https://doi.org/10.1016/j.rse.2011.08.014
+67. M. Takala et al., Estimating northern hemisphere snow water equivalent for climate research through assimilation of space-borne radiometer data and ground-based measurements. *Remote Sens. Environ.* **115**, 3517–3529 (2011). [DOI](https://doi.org/10.1016/j.rse.2011.08.014)
 
-68. H. D. Pritchard, Asia’s shrinking glaciers protect large populations from drought stress. *Nature* **569**, 649–654 (2019). https://doi.org/10.1038/s41586-019-1240-1
+68. H. D. Pritchard, Asia’s shrinking glaciers protect large populations from drought stress. *Nature* **569**, 649–654 (2019). [DOI](https://doi.org/10.1038/s41586-019-1240-1)

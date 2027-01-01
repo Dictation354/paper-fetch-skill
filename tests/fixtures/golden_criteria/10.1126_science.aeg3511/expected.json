@@ -2,7 +2,7 @@
   "counts": {
     "abstract_sections": 0,
     "body_sections": 1,
-    "figures": 0,
+    "figures": 1,
     "references": 14,
     "sections": 4,
     "tables": 0
@@ -14,7 +14,7 @@
     "body": true,
     "code_availability": false,
     "data_availability": false,
-    "figures": false,
+    "figures": true,
     "references": true,
     "title": true
   },

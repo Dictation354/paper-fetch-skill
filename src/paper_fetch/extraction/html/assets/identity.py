@@ -78,76 +78,6 @@ def concrete_image_file(
     return None
 
 
-def _asset_urls(asset: Mapping[str, Any]) -> set[str]:
-    return {
-        asset[key]
-        for key in (
-            "original_url",
-            "url",
-            "download_url",
-            "full_size_url",
-            "preview_url",
-            "figure_page_url",
-            "link",
-            "path",
-            "source_url",
-        )
-        if asset.get(key)
-    }
-
-
-def merge_extracted_and_downloaded_assets(
-    extracted_assets: Sequence[Mapping[str, Any]] | None,
-    downloaded_assets: Sequence[Mapping[str, Any]] | None,
-) -> list[dict[str, Any]]:
-    """Merge by identity while letting downloaded fields override extraction."""
-
-    merged = [dict(item) for item in extracted_assets or ()]
-    by_source: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    by_url: dict[tuple[str, str], list[dict[str, Any]]] = {}
-    for existing in merged:
-        kind = existing.get("kind", "")
-        if anchor := existing.get("anchor_key"):
-            by_source.setdefault((kind, anchor), []).append(existing)
-        for url in _asset_urls(existing):
-            by_url.setdefault((kind, url), []).append(existing)
-    for item in downloaded_assets or ():
-        asset = dict(item)
-        kind = asset.get("kind", "")
-        anchor = asset.get("anchor_key")
-        matches = by_source.get((kind, anchor), []) if anchor else []
-        if not matches:
-            matches = list(
-                {
-                    id(existing): existing
-                    for url in _asset_urls(asset)
-                    for existing in by_url.get((kind, url), [])
-                    if not anchor or not existing.get("anchor_key")
-                }.values()
-            )
-        if len(matches) == 1:
-            existing = matches[0]
-            for field in (
-                "source_href",
-                "anchor_key",
-                "heading",
-                "caption",
-                "title",
-                "parent_anchor",
-                "parent_role",
-                "source_order",
-                "section",
-                "dom_id",
-                "image_id",
-            ):
-                if field in existing:
-                    asset[field] = existing[field]
-            existing.update(asset)
-        elif not matches:
-            merged.append(asset)
-    return merged
-
-
 def filter_assets_for_profile(
     assets: Sequence[Mapping[str, Any]] | None,
     *,
@@ -175,7 +105,7 @@ def split_body_and_supplementary_assets(
         if html_asset_is_supplementary(item):
             if asset_profile == "all":
                 supplementary_assets.append(dict(item))
-        else:
+        elif asset_profile == "all" or item.get("section") != "appendix":
             body_assets.append(dict(item))
     return body_assets, supplementary_assets
 
@@ -184,32 +114,5 @@ __all__ = [
     "filter_assets_for_profile",
     "html_asset_identity_key",
     "html_asset_is_supplementary",
-    "merge_extracted_and_downloaded_assets",
     "split_body_and_supplementary_assets",
 ]
-
-
-def merge_assets_by_identity(
-    assets: list[dict[str, str]],
-) -> list[dict[str, str]]:
-    merged: list[dict[str, str]] = []
-    by_key: dict[str | tuple[Any, str], int] = {}
-    for asset in assets:
-        key = (
-            (asset.get("kind"), asset["anchor_key"])
-            if asset.get("anchor_key")
-            else html_asset_identity_key(asset)
-        )
-        if not key:
-            merged.append(dict(asset))
-            continue
-        existing_index = by_key.get(key)
-        if existing_index is None:
-            by_key[key] = len(merged)
-            merged.append(dict(asset))
-            continue
-        existing = merged[existing_index]
-        for field, value in asset.items():
-            if value and not existing.get(field):
-                existing[field] = value
-    return merged

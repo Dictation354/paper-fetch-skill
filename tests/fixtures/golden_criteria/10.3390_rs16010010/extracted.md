@@ -1,17 +1,25 @@
 ---
 title: "A NavCom Signal Authentication Scheme Based on Twice Two-Way Satellite Time Transfer"
 authors: "Xiaomei Tang, Sixin Wang, Jiyang Liu, Feixue Wang"
+journal: "Remote Sensing"
 doi: "10.3390/rs16010010"
+publication_dates: [{"kind": "unspecified", "value": "2024/1", "source": "citation_publication_date"}, {"kind": "online", "value": "2023/12/19", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2023-12-19", "source": "dc.date"}, {"kind": "unspecified", "value": "2023-12-19", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10172
+token_estimate: 10173
 ---
 
 # A NavCom Signal Authentication Scheme Based on Twice Two-Way Satellite Time Transfer
 
-Sixin Wang<sup>\*</sup>
+Sixin Wang <sup>\*</sup>
 
 School of Electronic Science, National University of Defense Technology, Changsha 410073, China
 
@@ -261,8 +269,8 @@ It can be seen from Equation (17) that $\Delta T_{\mathrm{delay}}$ is a function
 
 From [Figure 7](https://www.mdpi.com/2072-4292/16/1/10#remotesensing-16-00010-f007), we can draw the following two conclusions:
 
-1. When the vertical distance between the LEO satellite and the user terminal $H$ and the vertical distance between the spoofing terminal and the user terminal $h$ are fixed, and the elevation angles ($\theta_{1}$ and $\theta_{2}$) of the user terminal to the satellite are equal, it results in $\Delta T_{\mathrm{delay}}$ being 0. This indicates that the user terminal can successfully be spoofed by a spoofing terminal.
-2. The larger the difference between $\theta_{1}$ and $\theta_{2}$, the greater the value of $\Delta T_{\mathrm{delay}}$. In this context, a higher value of $\Delta T_{\mathrm{delay}}$ indicates a lower likelihood of being spoofed by the spoofing terminal.
+- (1) When the vertical distance between the LEO satellite and the user terminal $H$ and the vertical distance between the spoofing terminal and the user terminal $h$ are fixed, and the elevation angles ($\theta_{1}$ and $\theta_{2}$) of the user terminal to the satellite are equal, it results in $\Delta T_{\mathrm{delay}}$ being 0. This indicates that the user terminal can successfully be spoofed by a spoofing terminal.
+- (2) The larger the difference between $\theta_{1}$ and $\theta_{2}$, the greater the value of $\Delta T_{\mathrm{delay}}$. In this context, a higher value of $\Delta T_{\mathrm{delay}}$ indicates a lower likelihood of being spoofed by the spoofing terminal.
 
 Therefore, in order to ensure that this authentication scheme can perform optimally, the moment when the user terminal initiates the authentication request needs to meet the requirement of maximizing the difference between the values of $\theta_{1}$ and $\theta_{2}$. Without loss of generality, we set $\theta_{1} = 30^{\mathrm{o}}$, $\theta_{2} = 90^{\mathrm{o}}$ or $\theta_{1} = 90^{\mathrm{o}}$, $\theta_{2} = 30^{\mathrm{o}}$. As users can obtain satellite ephemeris through communication signals in advance, they can predict the launch angle and launch time in advance.
 
@@ -272,9 +280,9 @@ Therefore, in order to ensure that this authentication scheme can perform optima
 
 **Figure 8.** The variation trends of $h$ and $H$.
 
-1. When $\theta_{1}$, $\theta_{2}$, and $H$ are fixed during user terminal authentication, it can be observed that the smaller the $h$, the smaller $\Delta T_{\mathrm{delay}}$ becomes, resulting in a higher likelihood of successful spoofing.
-2. When $\theta_{1}$, $\theta_{2}$, and $h$ are fixed, the larger $H$ and the smaller $\Delta T_{\mathrm{delay}}$ become, the easier it is to spoof successfully.
-3. $H$ has a relatively small effect on the $\Delta T_{\mathrm{delay}}$. In contrast, $h$ has a larger effect on the $\Delta T_{\mathrm{delay}}$.
+- (1) When $\theta_{1}$, $\theta_{2}$, and $H$ are fixed during user terminal authentication, it can be observed that the smaller the $h$, the smaller $\Delta T_{\mathrm{delay}}$ becomes, resulting in a higher likelihood of successful spoofing.
+- (2) When $\theta_{1}$, $\theta_{2}$, and $h$ are fixed, the larger $H$ and the smaller $\Delta T_{\mathrm{delay}}$ become, the easier it is to spoof successfully.
+- (3) $H$ has a relatively small effect on the $\Delta T_{\mathrm{delay}}$. In contrast, $h$ has a larger effect on the $\Delta T_{\mathrm{delay}}$.
 
 To analyze the impact of $h$ and $H$ on $\Delta T_{\mathrm{delay}}$ more effectively, we substitute the optimal elevation angles into Equation (17); $\Delta T_{\mathrm{delay}\ {}}$ can be rewritten as follows:
 
@@ -396,21 +404,21 @@ The authors declare no conflict of interest.
 
 ## References (24 total, showing 24)
 
-1. Ruggieri, M. Next Generation of Wired and Wireless Networks: The NavCom Integration; Kluwer Academic Publishers: Dordrecht, The Netherlands, 2006.
+1. Ruggieri, M. *Next Generation of Wired and Wireless Networks: The NavCom Integration*; Kluwer Academic Publishers: Dordrecht, The Netherlands, 2006.
 
-2. Ji, J.; Liu, Y.; Chen, W.; Wu, D.; Lu, H.; Zhang, J. A Novel Signal Design and Performance Analysis in NavCom Based on LEO Constellation. Sensors **2021**, 21, 8235. https://doi.org/10.3390/s21248235
+2. Ji, J.; Liu, Y.; Chen, W.; Wu, D.; Lu, H.; Zhang, J. A Novel Signal Design and Performance Analysis in NavCom Based on LEO Constellation. *Sensors* **2021**, *21*, 8235. [DOI](https://doi.org/10.3390/s21248235)
 
-3. Yuan, M. Security Authentication Technologies for GNSS Signals; National University of Defense Technology: Changsha, China, 2022.
+3. Yuan, M. *Security Authentication Technologies for GNSS Signals*; National University of Defense Technology: Changsha, China, 2022.
 
-4. Gamba, M.; Nicola, M.; Motella, B. Computational Load Analysis of a Galileo OSNMA-Ready Receiver for ARM-Based Embedded Platforms. Sensors **2021**, 21, 467. https://doi.org/10.3390/s21020467
+4. Gamba, M.; Nicola, M.; Motella, B. Computational Load Analysis of a Galileo OSNMA-Ready Receiver for ARM-Based Embedded Platforms. *Sensors* **2021**, *21*, 467. [DOI](https://doi.org/10.3390/s21020467)
 
 5. Gamba, M.; Nicola, M.; Motella, B. GPS Chimera: A Software Profiling Analysis. In Proceedings of the 33rd International Technical Meeting of the Satellite Division of the Institute of Navigation, Online, 22–25 September 2020.
 
-6. Diglys, D. The Use of Characteristic Features of Wireless Cellular Networks for Transmission of GNSS Assistance and Correction Data; IEEE: New York, NY, USA, 2010.
+6. Diglys, D. *The Use of Characteristic Features of Wireless Cellular Networks for Transmission of GNSS Assistance and Correction Data*; IEEE: New York, NY, USA, 2010.
 
-7. Liang, J. Investigation on Iridium STL Positioning Method; Huazhong University of Science and Technology: Wuhan, China, 2019.
+7. Liang, J. *Investigation on Iridium STL Positioning Method*; Huazhong University of Science and Technology: Wuhan, China, 2019.
 
-8. Liu, X.; Liang, M.; Morton, Y.; Closas, P.; Zhang, T.; Hong, Z. Performance evaluation of MSK and OFDM modulations for future GNSS signals. GPS Solut. **2014**, 18, 163–175. https://doi.org/10.1007/s10291-014-0368-6
+8. Liu, X.; Liang, M.; Morton, Y.; Closas, P.; Zhang, T.; Hong, Z. Performance evaluation of MSK and OFDM modulations for future GNSS signals. *GPS Solut.* **2014**, *18*, 163–175. [DOI](https://doi.org/10.1007/s10291-014-0368-6)
 
 9. Diez, J.; Castro, D.; Palomo, J.M.; Tossaint, M. Integrated navigation and communication system based on OFDM. In Proceedings of the 2010 5th ESA Workshop on Satellite Navigation Technologies and European Workshop on GNSS Signals and Signal Processing (NAVITEC), Noordwijk, The Netherlands, 8–10 December 2010.
 
@@ -418,28 +426,28 @@ The authors declare no conflict of interest.
 
 11. Shahmansoori, A.; Montalban, R.; Lopez-Salcedo, J.A.; Seco-Granados, G. Design of OFDM sequences for joint communications and positioning based on the asymptotic expected CRB. In Proceedings of the International Conference on Localization and GNSS 2014 (ICL-GNSS 2014), Helsinki, Finland, 24–26 June 2014; IEEE: New York, NY, USA, 2014.
 
-12. Feng, Q. Integrated Satellite Communication and Navigation System Based on V-OFDM Modulation; Nanjing University: Nanjing, China, 2017.
+12. Feng, Q. *Integrated Satellite Communication and Navigation System Based on V-OFDM Modulation*; Nanjing University: Nanjing, China, 2017.
 
-13. Deng, Z.; Yin, L. Indoor positioning system based on TC-OFDM system. Telecommun. Netw. Technol. **2015**, 3, 32–35.
+13. Deng, Z.; Yin, L. Indoor positioning system based on TC-OFDM system. *Telecommun. Netw. Technol.* **2015**, *3*, 32–35.
 
 14. Xu, Y.; He, Z.; Zeng, M.; Yuan, H.; Hao, W. Research of novel BCC signal structure. In Proceedings of the 6th China Satellite Navigation Conference, Xi’an, China, 13–15 May 2015.
 
-15. Fujieda, M.; Gotoh, T.; Nakagawa, F.; Tabuchi, R.; Aida, M.; Amagai, J. Carrier-phase-based two-way satellite time and frequency transfer. IEEE Trans. Ultrason. Ferroelectr. Freq. Control **2012**, 59, 2625–2630. https://doi.org/10.1109/tuffc.2012.2503
+15. Fujieda, M.; Gotoh, T.; Nakagawa, F.; Tabuchi, R.; Aida, M.; Amagai, J. Carrier-phase-based two-way satellite time and frequency transfer. *IEEE Trans. Ultrason. Ferroelectr. Freq. Control* **2012**, *59*, 2625–2630. [DOI](https://doi.org/10.1109/tuffc.2012.2503)
 
-16. Ge, Y.; Dai, P.; Qin, W.; Yang, X.; Zhou, F.; Wang, S.; Zhao, X. Performance of Multi-GNSS Precise Point Positioning Time and Frequency Transfer with Clock Modeling. Remote Sens. **2019**, 11, 347. https://doi.org/10.3390/rs11030347
+16. Ge, Y.; Dai, P.; Qin, W.; Yang, X.; Zhou, F.; Wang, S.; Zhao, X. Performance of Multi-GNSS Precise Point Positioning Time and Frequency Transfer with Clock Modeling. *Remote Sens.* **2019**, *11*, 347. [DOI](https://doi.org/10.3390/rs11030347)
 
-17. Wang, M.; Wang, Q.; Liu, K. A Fault Location Method for Time Synchronization System Based on Two-way Satellite Time Transfer. Radio Eng. **2020**, 50, 362–367.
+17. Wang, M.; Wang, Q.; Liu, K. A Fault Location Method for Time Synchronization System Based on Two-way Satellite Time Transfer. *Radio Eng.* **2020**, *50*, 362–367.
 
-18. Yang, X.; Li, X.; Hua, Y.; Jing, W.; Sun, B.; Li, W.; Qin, W.; Wu, M.; Wang, W.; Zhao, K. Technical Progress of Satellite Time Service and Time Transfer. Navig. Position. Timing **2021**, 8, 1–10.
+18. Yang, X.; Li, X.; Hua, Y.; Jing, W.; Sun, B.; Li, W.; Qin, W.; Wu, M.; Wang, W.; Zhao, K. Technical Progress of Satellite Time Service and Time Transfer. *Navig. Position. Timing* **2021**, *8*, 1–10.
 
-19. Zhang, P.; Tu, R.; Zhang, R.; Gao, Y.; Cai, H. Combining GPS, BeiDou, and Galileo Satellite Systems for Time and Frequency Transfer Based on Carrier Phase Observations. Remote Sens. **2018**, 10, 324. https://doi.org/10.3390/rs10020324
+19. Zhang, P.; Tu, R.; Zhang, R.; Gao, Y.; Cai, H. Combining GPS, BeiDou, and Galileo Satellite Systems for Time and Frequency Transfer Based on Carrier Phase Observations. *Remote Sens.* **2018**, *10*, 324. [DOI](https://doi.org/10.3390/rs10020324)
 
-20. Liu, L.; Han, C. Satellite bidirectional time comparison and error analysis. Prog. Astron. **2004**, 3, 22.
+20. Liu, L.; Han, C. Satellite bidirectional time comparison and error analysis. *Prog. Astron.* **2004**, *3*, 22.
 
-21. Zhang, S.; Yang, W.; Wang, X.; Wang, H.; Ge, J. Research progress on satellite two-way time and frequency transfer. Navig. Position. Timing **2021**, 8, 11–19.
+21. Zhang, S.; Yang, W.; Wang, X.; Wang, H.; Ge, J. Research progress on satellite two-way time and frequency transfer. *Navig. Position. Timing* **2021**, *8*, 11–19.
 
-22. Huang, C.; Yang, X.; Chen, L. Equipment delay calibration method for satellite two-way time comparison. J. Aircr. Test. Control **2015**, 34, 273–279.
+22. Huang, C.; Yang, X.; Chen, L. Equipment delay calibration method for satellite two-way time comparison. *J. Aircr. Test. Control* **2015**, *34*, 273–279.
 
-23. Xie, G. Principles of GPS and Receiver Design; Publishing House of Electronics Industry: Beijing, China, 2009.
+23. Xie, G. *Principles of GPS and Receiver Design*; Publishing House of Electronics Industry: Beijing, China, 2009.
 
-24. Yuan, M.; Tang, X.; Lou, S.; Ma, C.; Ou, G. Cross-Correlation Based Spreading Code Authentication Scheme for Civil GNSS Signals. In China Satellite Navigation Conference; Springer: Singapore, 2022.
+24. Yuan, M.; Tang, X.; Lou, S.; Ma, C.; Ou, G. Cross-Correlation Based Spreading Code Authentication Scheme for Civil GNSS Signals. In *China Satellite Navigation Conference*; Springer: Singapore, 2022.

@@ -2,30 +2,33 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import tarfile
 import tempfile
 import unittest
 from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from unittest import mock
 
+import pytest
+from bs4 import BeautifulSoup
+
 from paper_fetch import service as paper_fetch
+from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.arxiv_id import (
     canonical_arxiv_abs_url,
     canonical_arxiv_html_url,
     canonical_arxiv_pdf_url,
 )
 from paper_fetch.extraction.html import assets as html_assets
-from paper_fetch.extraction.markdown_render.sections import render_container_markdown
 from paper_fetch.http import RequestErrorCategory, RequestFailure
-from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.schema import RenderOptions
 from paper_fetch.providers import (
     _arxiv_ancillary,
     _arxiv_asset_strategy,
     _arxiv_html,
-    _arxiv_inline_images,
     arxiv,
 )
 from paper_fetch.providers.base import ProviderFailure
@@ -47,7 +50,10 @@ from tests.support.acquired_publisher_inputs import _record, _response
 from tests.support.arxiv_browser_replay import abstract_html, replay_client
 from tests.support.fetch_fixtures import source_tar
 from tests.support.markdown_presentation import visible_markdown
+from tests.support.object_content import assert_svg_content, svg_content_signature
+from tests.support.replay import freeze_reading_artifacts
 from tests.support.trace import trace_facts
+from tests.support.verification.source_coverage import source_elements
 
 PDF_FALLBACK_IDS = ("2006.11239v2", "1406.2661v1")
 HTML_ROUTE_IDS = (
@@ -91,6 +97,106 @@ def _fixture_html(arxiv_id: str) -> bytes:
 
 def _fixture_pdf(arxiv_id: str) -> bytes:
     return golden_criteria_asset(_doi(arxiv_id), "original.pdf").read_bytes()
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "acquisition/source-completion-2026-09-18/001-http_response_entity.html",
+        "acquisition/primary-refresh-2026-11-29/original.html",
+    ],
+)
+def test_only_unarchived_images_are_missing_when_native_vectors_are_saved(
+    source, tmp_path
+):
+    version = "2006.11239v2"
+    doi = _doi(version)
+    page = canonical_arxiv_html_url(version)
+    record, raw = _record(doi, source)
+    assert record["final_url"] == page
+    doc = BeautifulSoup(raw.decode(), "lxml")
+    paths = {id(node): path for path, node in source_elements(doc)}
+    images = doc.select("article img, article svg")
+    vectors = [n for n in images if n.name == "svg"]
+    assert len(images) == 25 and len(vectors) == 5
+    transport = RecordingTransport(
+        {("GET", page): http_response(page, raw, "text/html")}
+    )
+    env = {
+        k: os.environ[k]
+        for k in ("MATHML_TO_LATEX_NODE_BIN", "PAPER_FETCH_FORMULA_TOOLS_DIR")
+        if k in os.environ
+    }
+    client = replay_client(transport, env)
+    meta = {"doi": doi, "arxiv_id": version}
+    with RuntimeContext(env=env, asset_profile="body") as ctx:
+        payload = client.fetch_image_source(doi, meta, context=ctx)
+        selected = [
+            a
+            for a in payload.content.extracted_assets
+            if a.get("source_kind") == "arxiv_inline_svg"
+        ]
+        assert [a["image_id"] for a in selected] == [n["id"] for n in vectors]
+        result = client.download_related_assets(
+            doi,
+            meta,
+            replace(
+                payload, content=replace(payload.content, extracted_assets=selected)
+            ),
+            tmp_path,
+            asset_profile="body",
+            context=ctx,
+        )
+        assert len(result["assets"]) == 5 and not result["asset_failures"]
+        article = client.to_article_model(
+            meta, payload, downloaded_assets=result["assets"], context=ctx
+        )
+    assert [call["url"] for call in transport.calls] == [page]
+    ArtifactStore.from_download_dir(tmp_path).audit_article_assets(
+        article, asset_profile="body", archive_enabled=True
+    )
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "body", root=tmp_path
+    )
+    index = json.loads(files["objects.json"])
+    media = {m["media_id"]: m for m in index["media_files"]}
+    assert len(media) == 5
+    delivered = [
+        (obj, rep)
+        for obj in index["objects"]
+        for rep in obj["representations"]
+        if rep["role"] == "image"
+    ]
+    missing = set()
+    for src, (obj, rep) in zip(images, delivered, strict=True):
+        origin = rep["source_locator"]
+        assert origin["image_id"] == src["id"]
+        assert origin["source"]["node_path"] == paths[id(src)]
+        if src.name == "img":
+            assert not rep.get("media_id")
+            missing.add(
+                ("media_evidence_missing", obj["object_id"], rep["representation_id"])
+            )
+            continue
+        assert (
+            rep["acquisition_status"] == "available"
+            and rep["binding_status"] == "verified"
+        )
+        assert rep["evidence"]["source_url"] == page + "#" + src["id"]
+        item = media.pop(rep["media_id"])
+        path = tmp_path / item["path"]
+        data = path.read_bytes()
+        assert item["verification_status"] == "verified"
+        assert item["sha256"] == sha256(data).hexdigest()
+        assert_svg_content(svg_content_signature(src), data)
+        (use,) = [u for u in obj["occurrences"] if u["role"] == "inline_media"]
+        assert (
+            path.name.encode() in files["body.md"][use["start_byte"] : use["end_byte"]]
+        )
+    assert not media and len(missing) == 20
+    for report in (checks.publication, checks):
+        assert {(i.code, i.source, i.target) for i in report.issues} == missing
+        assert len(report.issues) == len(missing)
 
 
 def _abstract_from_raw_result(raw):
@@ -191,7 +297,11 @@ def _downloaded_html_assets(
     raw_payload, *, limit: int | None = None
 ) -> list[dict[str, str]]:
     downloaded_assets: list[dict[str, str]] = []
-    source_assets = list(raw_payload.content.extracted_assets)
+    source_assets = [
+        r
+        for r in raw_payload.content.extracted_assets
+        if r["kind"] == "figure" and r.get("url")
+    ]
     if limit is not None:
         source_assets = source_assets[:limit]
     for asset in source_assets:
@@ -202,6 +312,30 @@ def _downloaded_html_assets(
     return downloaded_assets
 
 
+def _check_figure_origins(arxiv_id, article, markdown):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.markdown import iter_markdown_images
+
+    root = BeautifulSoup(_fixture_html(arxiv_id), "lxml")
+    native = root.select("article figure img[src],article figure object[data]")
+    images = [
+        obj
+        for obj in article.object_registry.objects.values()
+        if obj.kind in {"figure", "figure_panel"}
+        and any(origin.role == "image" for origin in obj.origins)
+    ]
+    assert [node["id"] for node in native] == [
+        next(
+            r.source_locator["image_id"]
+            for r in obj.representations
+            if r.role == "image"
+        )
+        for obj in images
+    ]
+    assert len(list(iter_markdown_images(markdown))) == len(native)
+
+
 def _multiline_plain_prose_blocks(markdown_text: str) -> list[str]:
     multiline_blocks: list[str] = []
     for block in re.split(r"\n\s*\n", markdown_text):
@@ -209,7 +343,7 @@ def _multiline_plain_prose_blocks(markdown_text: str) -> list[str]:
         if len(lines) <= 1:
             continue
         if any(
-            line.startswith(("##", "#", "|", "$", "```", "~~~", "!["))
+            line.startswith(("##", "#", "|", "$", "```", "~~~", "![", "<table>"))
             or re.match(r"^(?:[-*+]|\d+[.)])\s+", line)
             for line in lines
         ):
@@ -240,6 +374,9 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(metadata["publication_dates"][0]["value"], "2026-05-30")
         self.assertEqual(metadata["updated"], "2026-06-03")
         self.assertEqual(metadata["doi"], _doi(version))
+        self.assertEqual(
+            metadata["license_urls"], ["http://creativecommons.org/licenses/by/4.0/"]
+        )
         self.assertIsNone(metadata["external_doi"])
         self.assertEqual([call["url"] for call in browser.calls], [url])
 
@@ -530,7 +667,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertEqual(article.source, "arxiv_html")
         self.assertEqual(
             article.metadata.title,
-            "Emo: Pretraining Mixture of Experts for Emergent Modularity",
+            "Emo: Pretraining Mixture of Experts<br>for Emergent Modularity",
         )
         self.assertEqual(
             article.metadata.authors[:3], ["Ryan Wang", "Akshita Bhagia", "Sewon Min"]
@@ -569,7 +706,7 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertNotEqual(
             raw_payload.content.merged_metadata["title"],
-            "Emo: Pretraining Mixture of Experts for Emergent Modularity",
+            "Emo: Pretraining Mixture of Experts<br>for Emergent Modularity",
         )
 
     def test_abstract_enrichment_fills_authors_when_html_has_no_author_dom(
@@ -756,8 +893,8 @@ class ArxivProviderTests(unittest.TestCase):
     def test_html_route_preserves_tables_and_cleans_error_and_alt_noise(self) -> None:
         table_cases = {
             "2605.06598v1": (
-                "**Table 1.** Parameter values used for analysis and simulations.",
-                "| $c_{1}=0.002$",
+                "**Table 1:** Parameter values used for analysis and simulations.",
+                "<tr><td>$c_{1}=0.002$</td><td>$c_{5}=0.02$</td>",
             ),
             "2605.06667v1": (
                 "**Table 1.** **Joint camera and character control.**",
@@ -861,12 +998,11 @@ class ArxivProviderTests(unittest.TestCase):
             metadata, raw_payload, downloaded_assets=downloaded_assets
         )
         markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
-        diagnostics = raw_payload.content.diagnostics["extraction"]
 
         self.assertIn("![Figure 1](body_assets/fig_1_tau_picture.png)", markdown)
         self.assertLess(
             markdown.index("![Figure 1](body_assets/fig_1_tau_picture.png)"),
-            markdown.index("**Figure 1.**"),
+            markdown.index("**Figure 1:**"),
         )
         self.assertNotIn("\n## Figures\n", markdown)
         from paper_fetch.models.markdown import iter_markdown_images
@@ -877,11 +1013,7 @@ class ArxivProviderTests(unittest.TestCase):
                 for image in iter_markdown_images(markdown)
             )
         )
-        self.assertEqual(
-            diagnostics["inline_figure_image_count"],
-            len(raw_payload.content.extracted_assets),
-        )
-        self.assertEqual(diagnostics["inline_figure_asset_miss_count"], 0)
+        _check_figure_origins(arxiv_id, article, markdown)
 
     def test_html_route_uses_dom_id_labels_for_captionless_panel_figures(self) -> None:
         arxiv_id = "2605.06598v1"
@@ -898,13 +1030,12 @@ class ArxivProviderTests(unittest.TestCase):
             str(asset.get("caption") or "")
             for asset in raw_payload.content.extracted_assets
         )
-        diagnostics = raw_payload.content.diagnostics["extraction"]
 
         self.assertNotIn("\n## Figures\n", markdown)
         self.assertIn("![Figure 2.2](body_assets/gc0oo4.png)", markdown)
         self.assertLess(
             markdown.index("![Figure 2.2](body_assets/gc0oo4.png)"),
-            markdown.index("**Figure 2.** Phase portraits projected"),
+            markdown.index("**Figure 2:** Phase portraits projected"),
         )
         self.assertIn(
             "Figure 2.2",
@@ -912,11 +1043,7 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertNotIn("Refer to caption", markdown)
         self.assertNotIn("Refer to caption", asset_captions)
-        self.assertEqual(
-            diagnostics["inline_figure_asset_match_count"],
-            len(raw_payload.content.extracted_assets),
-        )
-        self.assertEqual(diagnostics["inline_figure_asset_miss_count"], 0)
+        _check_figure_origins(arxiv_id, article, markdown)
 
     def test_html_route_extracts_multi_image_multi_caption_figures(self) -> None:
         arxiv_id = "2605.06667v1"
@@ -984,8 +1111,7 @@ class ArxivProviderTests(unittest.TestCase):
             metadata, raw_payload, downloaded_assets=downloaded_assets
         )
         markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
-        caption = "**Figure 2.** Efficiency and granularity sweeps for UniPool."
-        diagnostics = raw_payload.content.diagnostics["extraction"]
+        caption = "**Figure 2:** Efficiency and granularity sweeps for UniPool."
 
         self.assertIn("![Figure 2](body_assets/x2.png)", markdown)
         self.assertIn("![Figure 2](body_assets/x3.png)", markdown)
@@ -998,61 +1124,7 @@ class ArxivProviderTests(unittest.TestCase):
         )
         self.assertNotRegex(markdown, r"!\[[^\]]*Efficiency and granularity")
         self.assertNotIn("\n## Figures\n", markdown)
-        self.assertEqual(
-            diagnostics["inline_figure_asset_match_count"],
-            len(raw_payload.content.extracted_assets),
-        )
-        self.assertEqual(diagnostics["inline_figure_asset_miss_count"], 0)
-
-    def test_html_route_unmatched_figure_asset_stays_caption_only_and_can_append_fallback(
-        self,
-    ) -> None:
-        soup = _arxiv_html.BeautifulSoup(
-            """
-            <article class="ltx_document">
-              <figure id="S1.F1" class="ltx_figure">
-                <figcaption>Figure 1. Caption only.</figcaption>
-              </figure>
-            </article>
-            """,
-            "html.parser",
-        )
-        article_node = soup.article
-        asset = {
-            "kind": "figure",
-            "heading": "Figure 9",
-            "caption": "Fallback figure.",
-            "url": "https://arxiv.org/html/2605.06663v1/missing.png",
-            "dom_id": "S1.F9",
-            "image_id": "S1.F9.g1",
-            "asset_order": "0",
-            "path": "body_assets/missing.png",
-            "download_url": "https://arxiv.org/html/2605.06663v1/missing.png",
-            "section": "body",
-        }
-
-        diagnostics = _arxiv_inline_images._annotate_arxiv_inline_figure_images(
-            article_node,
-            [asset],
-            canonical_arxiv_html_url("2605.06663v1"),
-        )
-        lines: list[str] = []
-        render_container_markdown(article_node, lines, level=2)
-        markdown = "\n".join(lines)
-        rendered = article_from_markdown(
-            source="arxiv_html",
-            metadata=_metadata("2605.06663v1"),
-            doi=_doi("2605.06663v1"),
-            markdown_text=markdown,
-            assets=[asset],
-        ).to_ai_markdown(asset_profile="body", max_tokens="full_text")
-
-        self.assertEqual(diagnostics["inline_figure_asset_match_count"], 0)
-        self.assertEqual(diagnostics["inline_figure_asset_miss_count"], 1)
-        self.assertIn("**Figure 1.** Caption only.", markdown)
-        self.assertNotIn("![Figure 9]", markdown)
-        self.assertIn("\n## Figures\n", rendered)
-        self.assertIn("![Figure 9](body_assets/missing.png)", rendered)
+        _check_figure_origins(arxiv_id, article, markdown)
 
     def test_html_route_normalizes_footnotes_tables_and_image_alt_noise(self) -> None:
         arxiv_id = "2605.06665v1"
@@ -1079,8 +1151,8 @@ class ArxivProviderTests(unittest.TestCase):
             visible_markdown(raw_payload.content.markdown_text),
         )
         self.assertIn(
-            visible_markdown("Main scales (default 8E / top-1 MoE) |       |"),
-            visible_markdown(raw_payload.content.markdown_text),
+            '<tr><td colspan="11"><em>Main scales (default 8E / top-1 MoE)</em></td></tr>',
+            raw_payload.content.markdown_text,
         )
         self.assertNotIn(
             "Main scales (default 8E / top-1 MoE) | Main scales",
@@ -1111,10 +1183,10 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertNotIn("****", extraction.markdown_text)
         self.assertIn("| Method", extraction.markdown_text)
         self.assertIn(
-            "**Table 1.** Approximate probabilities", extraction.markdown_text
+            "**Table 1:** Approximate probabilities", extraction.markdown_text
         )
 
-    def test_html_route_lifts_cross_column_table_titles_and_keeps_pipe_tables_valid(
+    def test_html_route_retains_cross_column_table_titles_and_keeps_pipe_tables_valid(
         self,
     ) -> None:
         extraction = _arxiv_html._extract_arxiv_html_markdown(
@@ -1125,7 +1197,7 @@ class ArxivProviderTests(unittest.TestCase):
         markdown = extraction.markdown_text
 
         self.assertIn(
-            r"Probability of Quota Violations Caused by Nonzero Allocation with $(1,x,y)$ uniform on $\{1<x<y\}$",
+            r'<th colspan="5"><strong>Probability of Quota Violations Caused by Nonzero Allocation with $(1,x,y)$ uniform on $\{1&lt;x&lt;y\}$</strong></th>',
             markdown,
         )
         self.assertNotIn(
@@ -1199,7 +1271,7 @@ class ArxivProviderTests(unittest.TestCase):
         markdown = extraction.markdown_text
 
         self.assertIn(
-            "**Algorithm 1.** Monte Carlo estimation of NormRouter scale constant",
+            "**Algorithm 1** Monte Carlo estimation of NormRouter scale constant",
             markdown,
         )
         from bs4 import BeautifulSoup
@@ -1217,8 +1289,14 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertIn("**Input:** Number of experts", markdown)
         self.assertIn("return", markdown)
         diagnostics = extraction.diagnostics["extraction"]
-        self.assertEqual(diagnostics["listing_block_rendered_count"], 1)
-        self.assertEqual(diagnostics["semantic_block_appended_count"], 0)
+        self.assertEqual(diagnostics["listing_block_count"], 1)
+        self.assertEqual(markdown.count("**Algorithm 1**"), 1)
+        algorithm = BeautifulSoup(_fixture_html(arxiv_id), "lxml").find(id="algorithm1")
+        assert algorithm.select_one(":scope > .ltx_listing + figcaption")
+        self.assertLess(
+            markdown.index("**Input:** Number of experts"), markdown.index("**return**")
+        )
+        self.assertLess(markdown.index("**return**"), markdown.index("**Algorithm 1**"))
         self.assertEqual(extraction.warnings, [])
 
     def test_arxiv_html_metrics_section_remains_renderable_body_content(self) -> None:
@@ -1229,23 +1307,25 @@ class ArxivProviderTests(unittest.TestCase):
         raw_payload = client.fetch_raw_fulltext(metadata["doi"], metadata)
         article = client.to_article_model(metadata, raw_payload)
         markdown = article.to_ai_markdown(asset_profile="none")
-        section_hints = raw_payload.content.diagnostics["extraction"]["section_hints"]
 
         metrics_sections = [
             section for section in article.sections if section.heading == "Metrics."
         ]
-        metrics_hints = [
-            hint for hint in section_hints if hint["heading"] == "Metrics."
+        extracted = [
+            s for s in raw_payload.content.body_sections if s.heading == "Metrics."
         ]
         self.assertTrue(metrics_sections)
         self.assertTrue(all(section.kind == "body" for section in metrics_sections))
-        self.assertTrue(metrics_hints)
-        self.assertTrue(all(hint["kind"] == "body" for hint in metrics_hints))
+        self.assertTrue(extracted)
+        self.assertEqual(
+            [(s.kind, s.source_selector) for s in extracted],
+            [(s.kind, s.source_selector) for s in metrics_sections],
+        )
         self.assertIn("**Table 1.** **Joint camera and character control.**", markdown)
         self.assertIn("| Uni3C", markdown)
         self.assertIn("| **ActCam (Ours)**", markdown)
 
-    def test_arxiv_html_section_hints_are_limited_to_article_dom(self) -> None:
+    def test_arxiv_html_sections_are_limited_to_article_dom(self) -> None:
         repeated_body = " ".join(
             [
                 "This synthetic arXiv article sentence describes reproducible experiments, controlled baselines, measured outcomes, and detailed analysis."
@@ -1302,12 +1382,11 @@ class ArxivProviderTests(unittest.TestCase):
             metadata=metadata,
         )
 
-        section_hints = extraction.diagnostics["extraction"]["section_hints"]
-        metric_hints = [hint for hint in section_hints if hint["heading"] == "Metrics."]
-        self.assertEqual([hint["kind"] for hint in metric_hints], ["body"])
+        sections = extraction.body_sections
         self.assertEqual(
-            [hint for hint in section_hints if hint["heading"] == "Metrics"], []
+            [s.kind for s in sections if s.heading == "Metrics."], ["body"]
         )
+        self.assertFalse(any(s.heading == "Metrics" for s in sections))
         self.assertIn("#### Metrics.", extraction.markdown_text)
         self.assertIn("**Table 1.** Synthetic metric scores.", extraction.markdown_text)
         self.assertIn("| ActCam", extraction.markdown_text)
@@ -1395,7 +1474,12 @@ class ArxivProviderTests(unittest.TestCase):
             raw_payload.content, extracted_assets=extracted_assets
         )
         first_asset, retried_asset, non_image_asset = extracted_assets
+
+        def identity(asset):
+            return {field: asset[field] for field in ("object_id", "representation_id")}
+
         retryable_failure = {
+            **identity(retried_asset),
             "kind": "figure",
             "heading": retried_asset.get("heading", "Figure"),
             "caption": retried_asset.get("caption", ""),
@@ -1405,6 +1489,7 @@ class ArxivProviderTests(unittest.TestCase):
             "section": "body",
         }
         non_retryable_failure = {
+            **identity(first_asset),
             "kind": "figure",
             "heading": first_asset.get("heading", "Figure"),
             "caption": first_asset.get("caption", ""),
@@ -1414,6 +1499,7 @@ class ArxivProviderTests(unittest.TestCase):
             "section": "body",
         }
         non_image_failure = {
+            **identity(non_image_asset),
             "kind": "figure",
             "heading": non_image_asset.get("heading", "Figure"),
             "caption": non_image_asset.get("caption", ""),
@@ -1424,12 +1510,14 @@ class ArxivProviderTests(unittest.TestCase):
             "section": "body",
         }
         initial_download = {
+            **identity(first_asset),
             "kind": "figure",
             "heading": first_asset.get("heading", "Figure"),
             "path": "/tmp/first.png",
             "download_url": first_asset.get("url", ""),
         }
         retry_download = {
+            **identity(retried_asset),
             "kind": "figure",
             "heading": retried_asset.get("heading", "Figure"),
             "path": "/tmp/retried.png",
@@ -1447,6 +1535,7 @@ class ArxivProviderTests(unittest.TestCase):
                         "assets": [],
                         "asset_failures": [
                             {
+                                **identity(item),
                                 "kind": "figure",
                                 "heading": item.get("heading", "Figure"),
                                 "caption": item.get("caption", ""),
@@ -1484,15 +1573,18 @@ class ArxivProviderTests(unittest.TestCase):
         finally:
             context.close()
 
-        self.assertEqual(
-            result["assets"],
-            [initial_download, retry_download],
-        )
         source_attempt = {
             "stage": "arxiv_source",
             "reason": "arxiv_source_figure_not_matched",
             "source_url": f"https://arxiv.org/e-print/{arxiv_id}",
         }
+        self.assertEqual(
+            result["assets"],
+            [
+                {**download, "recovery_attempts": [source_attempt]}
+                for download in (initial_download, retry_download)
+            ],
+        )
         self.assertEqual(
             result["asset_failures"],
             [
@@ -1507,6 +1599,7 @@ class ArxivProviderTests(unittest.TestCase):
         retried_request = downloader.call_args_list[1].kwargs["assets"]
         self.assertEqual(len(retried_request), 1)
         self.assertEqual(retried_request[0]["url"], retried_asset["url"])
+        self.assertEqual(identity(retried_request[0]), identity(retried_asset))
         self.assertIn(
             "official_full_size_not_exposed",
             retried_request[0]["provenance"],
@@ -1613,7 +1706,7 @@ class ArxivProviderTests(unittest.TestCase):
             self.assertIn("fig_1_tau_picture.png", markdown)
             self.assertLess(
                 markdown.index("![Figure 1]"),
-                markdown.index("**Figure 1.**"),
+                markdown.index("**Figure 1:**"),
             )
             self.assertNotIn("\n## Figures\n", markdown)
             self._check_recovered_image_replay(
@@ -1682,7 +1775,7 @@ class ArxivProviderTests(unittest.TestCase):
         self.assertTrue(replay.quality.has_fulltext)
         self.assertEqual(replay.markdown.count("![Figure 1]"), 1)
         self.assertLess(
-            replay.markdown.index("![Figure 1]"), replay.markdown.index("**Figure 1.**")
+            replay.markdown.index("![Figure 1]"), replay.markdown.index("**Figure 1:**")
         )
         self.assertNotIn("\n## Figures\n", replay.markdown)
         (restored,) = replay.article.assets
@@ -1904,6 +1997,172 @@ class ArxivProviderTests(unittest.TestCase):
 
 
 class TestArxivAncillaryAssets(unittest.TestCase):
+    def test_versioned_abstract_and_details_identify_the_same_complete_inventory(self):
+        from urllib.parse import urljoin
+
+        from paper_fetch.workflow.acceptance.source_audit import audit_supplementary
+        from tests.support.verification.source_audit import (
+            audit_supplementary as verify_files,
+        )
+
+        for version, count in (
+            ("0811.2625v2", 2),
+            ("0905.2326v2", 103),
+            ("2606.00587v2", 1),
+        ):
+            with self.subTest(version=version):
+                doi = _doi(version)
+                records = [
+                    _record(doi, f"acquisition/{name}-page.html")
+                    for name in ("abstract", "ancillary")
+                ]
+                expected = []
+                for record, body in records:
+                    root = BeautifulSoup(body, "lxml")
+                    expected.append(
+                        [
+                            (
+                                a.get_text(strip=True),
+                                urljoin(record["final_url"], a["href"]),
+                            )
+                            for a in root.select("#content a.anc-file-name[href]")
+                        ]
+                    )
+                self.assertEqual(expected[0], expected[1])
+                self.assertEqual(len(set(expected[0])), count)
+                pages = RecordingTransport(
+                    {("GET", r["final_url"]): _response(r, b) for r, b in records}
+                )
+                client = replay_client(pages, {})
+                with RuntimeContext(env={}) as context:
+                    result, _ = client.fetch_supplementary(
+                        doi, {"arxiv_id": version}, None, context=context
+                    )
+                report = audit_supplementary(result, "arxiv")
+                self.assertEqual(report["checks"]["issues"], [])
+                self.assertEqual(verify_files(result, "arxiv")["checks"]["issues"], [])
+                self.assertTrue(result.discovery_complete)
+                self.assertEqual(
+                    [(a["source_path"], a["url"]) for a in result.assets], expected[0]
+                )
+                objects = list(result.object_registry.objects.values())
+                self.assertEqual(
+                    [o.source_anchor for o in objects], [p for p, _ in expected[0]]
+                )
+                for obj in objects:
+                    self.assertEqual(
+                        [o.source.resource_id for o in obj.origins],
+                        ["primary", "subresources/arxiv-files.html"],
+                    )
+                self.assertEqual(
+                    [c["url"] for c in pages.calls],
+                    [r["final_url"] for r, _ in records],
+                )
+                if count == 103:
+                    # Remove one registered control from the collapsed list.
+                    # Its original anchor remains present in the abstract.
+                    entries = result._sources.attachments
+                    hidden = BeautifulSoup(records[0][1], "lxml").select_one(
+                        "#long-anc-list a.anc-file-name[href]"
+                    )
+                    target = urljoin(records[0][0]["final_url"], hidden["href"])
+                    entries["primary"] = tuple(
+                        entry
+                        for entry in entries["primary"]
+                        if target not in entry.targets
+                    )
+                    issues = verify_files(result, "arxiv")["checks"]["issues"]
+                    self.assertTrue(
+                        any(i["code"] == "source_entry_missing" for i in issues)
+                    )
+
+    def test_versioned_html_keeps_explicit_abstract_files_through_offline_replay(self):
+        from paper_fetch.cli.reextract import _rediscover_materials
+        from paper_fetch.models.codec import article_from_payload
+        from paper_fetch.providers._replay import extract_source_payload
+        from paper_fetch.providers.supplementary import attached_supplementary
+        from paper_fetch.source_snapshot import SourceSnapshotBundle
+        from paper_fetch.workflow.acceptance.source_audit import audit_source
+        from tests.support.verification.source_audit import (
+            audit_source as verify_source,
+        )
+
+        version = "0905.2326v2"
+        doi = _doi(version)
+        meta = {"doi": doi, "arxiv_id": version}
+        records = [
+            _record(doi, "acquisition/" + name)
+            for name in (
+                "abstract-page.html",
+                "ancillary-page.html",
+                "primary-refresh-2026-11-29/original.html",
+            )
+        ]
+        abstract = BeautifulSoup(records[0][1], "lxml")
+        names = [
+            a.get_text(strip=True)
+            for a in abstract.select(".ancillary a.anc-file-name")
+        ]
+        self.assertEqual(len(names), 103)
+        self.assertEqual(sum("/" in n for n in names), 101)
+        license_url = abstract.select_one(".full-text > .abs-license > a[href]")["href"]
+        for profile in ("body", "all"):
+            with (
+                self.subTest(profile=profile),
+                RuntimeContext(env={}, asset_profile=profile) as context,
+            ):
+                inputs = records if profile == "all" else records[::2]
+                pages = RecordingTransport(
+                    {("GET", r["final_url"]): _response(r, b) for r, b in inputs}
+                )
+                client = replay_client(pages, {})
+                payload = client.fetch_raw_fulltext(doi, meta, context=context)
+                client.validate_raw_payload_identity(doi, meta, payload)
+                materials = (
+                    attached_supplementary(client, doi, meta, payload, None, context)
+                    if profile == "all"
+                    else None
+                )
+                bundle = SourceSnapshotBundle.capture(
+                    "arxiv", doi, meta, payload.content
+                )
+                offline = extract_source_payload(client, bundle, context)
+                replayed = _rediscover_materials(
+                    bundle, client, offline, "index" if materials else None
+                )
+                registries = []
+                for raw, files in ((payload, materials), (offline, replayed)):
+                    article = client.to_article_model(meta, raw, context=context)
+                    restored = article_from_payload(json.loads(article.to_json()))
+                    self.assertEqual(restored.metadata.license_urls, [license_url])
+                    self.assertEqual(article.object_registry, restored.object_registry)
+                    registries.append(restored.object_registry)
+                    report = audit_source(raw.content, restored, materials=files)
+                    self.assertEqual(report["checks"]["issues"], [])
+                    self.assertEqual(
+                        verify_source(raw.content, restored, materials=files)["checks"][
+                            "issues"
+                        ],
+                        [],
+                    )
+                    attachments = [
+                        o
+                        for o in restored.object_registry.objects.values()
+                        if o.kind == "attachment"
+                    ]
+                    self.assertEqual([o.source_anchor for o in attachments], names)
+                    origins = ["subresources/arxiv-abstract.html"]
+                    if profile == "all":
+                        origins.append("subresources/arxiv-files.html")
+                    for obj in attachments:
+                        self.assertEqual(
+                            [o.source.resource_id for o in obj.origins], origins
+                        )
+                self.assertEqual(registries[0], registries[1])
+                self.assertEqual(
+                    [c["url"] for c in pages.calls], [r["final_url"] for r, _ in inputs]
+                )
+
     def _responses(self, arxiv_id, *, fixture_id="0811.2625v2", requested_id=None):
         abstract, details = ARXIV_ANCILLARY_PAGES[fixture_id]
         abstract = abstract.replace(fixture_id, arxiv_id).replace(
@@ -2204,7 +2463,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 transport = _html_transport(arxiv_id, extra_responses=responses)
                 # The established body fixture has figures; this test isolates supplementary
                 # service assembly. Body image downloading has separate replay coverage.
-                soup = _arxiv_html.BeautifulSoup(_fixture_html(arxiv_id), "html.parser")
+                soup = BeautifulSoup(_fixture_html(arxiv_id), "html.parser")
                 for node in soup.select("figure, img, svg.ltx_picture"):
                     node.decompose()
                 transport.responses[("GET", canonical_arxiv_html_url(arxiv_id))][
@@ -2450,7 +2709,10 @@ def test_arxiv_equation_group_preserves_explanatory_row_between_numbered_formula
     after = next(table.find_next("p").strings).strip()
     equations = []
     for row in table.select("tr"):
-        cells = [m["alttext"] for m in row.select("td math")]
+        cells = [
+            cell.math["alttext"] if cell.math else ""
+            for cell in row.select("td.ltx_td, td:has(math)")
+        ]
         label = row.select_one(".ltx_eqn_eqno").get_text(strip=True).strip("()")
         equations.append(
             r"\begin{aligned}"

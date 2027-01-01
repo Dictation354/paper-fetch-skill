@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1098/rspa.2021.0180",
+      "provider": "royalsocietypublishing",
+      "route": "browser_html",
+      "requested_url": "https://royalsocietypublishing.org/doi/10.1098/rspa.2021.0180",
+      "final_url": "https://royalsocietypublishing.org/rspa/article/477/2250/20210180/82359/Probabilistic-quantification-of-tsunami-current",
+      "acquisition_status": "acquired",
+      "status_code": null,
+      "content_type": "text/html",
+      "captured_at_utc": "2026-12-31T05:43:44.688477+00:00",
+      "capture_time_basis": "UTC after the managed browser returned the ready article DOM. The capture did not record an HTTP status.",
+      "body_file": "acquisition/original.html",
+      "size": 640657,
+      "sha256": "ef9e39d8475091fd75e0cb5b51672b2f3606dc9439305819fff8ec06fe26a7ca",
+      "source_sha256": "02a9c7e441aa1824cf6eb426357127040dc494b584ff4e839363cb2a2b5ccf5f",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "RoyalsocietypublishingClient managed browser public DOI route",
+      "access_conditions": "Public open access under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. © 2021 The Authors. Published by the Royal Society.",
+      "redactions": "SourceSnapshotBundle removed sensitive request fields and active content from the rendered DOM. Article text and structural markup are retained. Images and supplementary files were not downloaded."
+    }
+  ]
+}

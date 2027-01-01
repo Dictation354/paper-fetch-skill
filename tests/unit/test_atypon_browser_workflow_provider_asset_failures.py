@@ -9,6 +9,7 @@ from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
 from paper_fetch.providers import science as science_provider
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.browser_workflow import fetchers as browser_fetchers
+from paper_fetch.runtime import RuntimeContext
 from tests.support._atypon_browser_workflow_provider_support import (
     SCIENCE_SAMPLE,
     AssetTransport,
@@ -16,6 +17,7 @@ from tests.support._atypon_browser_workflow_provider_support import (
     _typed_raw_payload,
 )
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support.browser_assets import asset_fragment_page
 
 
 class AtyponBrowserWorkflowProviderAssetFailureTests(
@@ -140,12 +142,16 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
                 provider="science",
                 source_url=SCIENCE_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("science", html).encode("utf-8"),
                 route="html",
-                markdown_text=f"# {SCIENCE_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed=seed,
             )
+            with RuntimeContext(env={}) as context:
+                raw_payload = client.ensure_html_markdown(
+                    raw_payload,
+                    {"doi": SCIENCE_SAMPLE.doi, "title": SCIENCE_SAMPLE.title},
+                    context=context,
+                )
             mocked_warm = mock.Mock(
                 return_value=BrowserWarmResult(
                     seed=refreshed_seed,

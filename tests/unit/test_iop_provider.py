@@ -30,6 +30,7 @@ from tests.support.iop_provider import (
     _FakeIopSupplementaryIndexFetcher,
     _iop_supplementary_test_deps,
 )
+from tests.support.silverchair import build_html_payload, html_inventory
 
 IOP_SAMPLE_DOI = "10.1088/1748-9326/ab7d02"
 IOP_SAMPLE_LANDING = f"https://iopscience.iop.org/article/{IOP_SAMPLE_DOI}"
@@ -347,10 +348,12 @@ def test_iop_accepts_loaded_article_body_with_residual_challenge_scripts() -> No
         "residual_challenge_outside_body_ignored" in diagnostics.soft_positive_signals
     )
 
-    markdown, extraction = IopClient(None, {}).extract_markdown(
-        html,
-        IOP_SAMPLE_LANDING,
-        metadata={"doi": IOP_SAMPLE_DOI, "title": IOP_SAMPLE_TITLE},
+    client = IopClient(None, {})
+    metadata = {"doi": IOP_SAMPLE_DOI, "title": IOP_SAMPLE_TITLE}
+    payload = build_html_payload(client, html, IOP_SAMPLE_LANDING, metadata)
+    extraction = payload.content.diagnostics["extraction"]
+    markdown = client.to_article_model(metadata, payload).to_ai_markdown(
+        include_refs="all"
     )
 
     assert "## Abstract" in markdown
@@ -408,6 +411,37 @@ def test_iop_extract_markdown_preserves_article_sections_figure_and_references()
     assert "Download PDF" not in markdown
 
 
+def test_iop_entity_image_requires_matching_names_and_keeps_source_position():
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Text, walk_content
+
+    url = "https://cdn.images.iop.org/Entities/epsi.gif"
+    snippet = (
+        f'<p>Called an <em><img src="{url}" alt="epsilon" align="baseline"></em>-tube.</p>'
+        f'<p>Mismatch <img src="{url}" alt="varepsilon" align="baseline">.</p>'
+        '<p>Other host <img src="https://other.test/Entities/epsi.gif" alt="epsilon" align="baseline">.</p>'
+    )
+    html = _iop_article_html().replace("<figure>", snippet + "<figure>", 1)
+    client = IopClient(None, {})
+    content = build_html_payload(
+        client, html, IOP_SAMPLE_LANDING, {"doi": IOP_SAMPLE_DOI}
+    )
+    article = article_from_payload(
+        client.to_article_model({"doi": IOP_SAMPLE_DOI}, content).to_dict()
+    )
+    (epsilon,) = [
+        item
+        for section in article.sections
+        for item in walk_content(section.segments)
+        if isinstance(item, Text) and item.value == "ε"
+    ]
+    assert epsilon.source.node_path.endswith("/em[1]/img[1]")
+    markdown = article.to_ai_markdown(asset_profile="all")
+    assert "Called an *ε*-tube." in markdown
+    assert markdown.count(url) == 1
+    assert "https://other.test/Entities/epsi.gif" in markdown
+
+
 def test_iop_source_objects_controls_and_parent_continuations_survive_assembly():
     from paper_fetch.models.codec import article_from_payload
 
@@ -429,16 +463,8 @@ def test_iop_source_objects_controls_and_parent_continuations_survive_assembly()
     <li><a href="/paper">Article metrics</a> 2017<span class="reference-links">Google Scholar</span></li>
     </ol><p>Reference corpus note.</p></section></section></article>"""
     client = IopClient(None, {})
-    markdown, data = client.extract_markdown(html, IOP_SAMPLE_LANDING, metadata={})
-    payload = _iop_html_raw_payload(html, doi=IOP_SAMPLE_DOI)
-    payload.content = replace(
-        payload.content,
-        markdown_text=markdown,
-        extracted_assets=data["extracted_assets"],
-        diagnostics={
-            "extraction": data,
-            "availability_diagnostics": data["availability_diagnostics"],
-        },
+    payload = build_html_payload(
+        client, html, IOP_SAMPLE_LANDING, {"doi": IOP_SAMPLE_DOI}
     )
     article = client.to_article_model(
         {"doi": IOP_SAMPLE_DOI},
@@ -466,7 +492,7 @@ def test_iop_source_objects_controls_and_parent_continuations_survive_assembly()
     assert rendered.count("https://iopscience.iop.org/shared.jpg") == 2
     assert [
         (a.anchor_key, a.render_state) for a in article.assets if a.kind == "figure"
-    ] == [("#one:image-1", "inline"), ("#two:image-1", "inline")]
+    ] == [("#one", "inline"), ("#two", "inline")]
     assert "Retained adjacent note." in rendered and "/rendition" not in rendered
     assert (
         "Download figure: Standard image High-resolution image was the prompt."
@@ -510,7 +536,8 @@ def test_iop_extracts_high_resolution_candidate_from_standard_figure_url() -> No
     </article>
     """
 
-    assets = _iop_html.extract_scoped_html_assets(
+    assets = html_inventory(
+        IopClient(None, {}),
         html,
         IOP_SAMPLE_LANDING,
         asset_profile="body",
@@ -528,7 +555,8 @@ def test_iop_extracts_high_resolution_candidate_from_standard_figure_url() -> No
 def test_iop_article_page_discovers_only_supplementary_index_not_ui_assets() -> None:
     html = _iop_supplementary_article_html()
 
-    assets = _iop_html.extract_scoped_html_assets(
+    assets = html_inventory(
+        IopClient(None, {}),
         html,
         IOP_CURRENT_SUPPLEMENTARY_LANDING,
         asset_profile="all",
@@ -749,7 +777,6 @@ def test_iop_index_cache_dedupes_signed_indexes_and_attachment_signatures() -> N
     )
     deps = _iop_supplementary_test_deps(index_fetcher)
     client = IopClient(None, {}, deps=deps)
-    from dataclasses import replace
 
     from paper_fetch.models.schema import SupplementaryResult
     from paper_fetch.providers.iop import replay_supplementary_pages
@@ -828,3 +855,244 @@ def test_citation_metadata_keeps_conference_and_dissertation_institution():
     )
     assert "Conference 2024" in reference["raw"]
     assert "University" in reference["raw"]
+
+
+def test_iop_constructed_author_tail_keeps_earlier_research_heading_in_body():
+    """Constructed variants of the article-text pairs following Acknowledgments."""
+    from paper_fetch.models.codec import article_from_payload
+
+    def pair(key, heading, text):
+        return (
+            f'<h2 class="header-anchor" id="{key}">{heading}</h2>'
+            f'<div class="article-text" data-mobile-collapse><p>{text}</p></div>'
+        )
+
+    research = "We assessed conflicts of interest in the study population. " * 12
+    html = (
+        '<div class="article-content"><div class="wd-jnl-art-full-text article-text">'
+        + pair("s1", "Conflict of interest", research)
+        + pair("s2", "Author contributions statement", "We coded each survey answer.")
+        + pair("Acknowledgments", "Acknowledgments", "We thank the participants.")
+        + pair("app1", "Conflict of interest", "No conflicts.")
+        + pair("app2", "Author contributions statement", "A B performed the analysis.")
+        + pair("app3", "Code availability", "The code is available on request.")
+        + pair("app4", "Competing interests", "There are no competing interests.")
+        + "</div></div>"
+    )
+    client = IopClient(None, {})
+    metadata = {"doi": IOP_SAMPLE_DOI}
+    payload = build_html_payload(client, html, IOP_SAMPLE_LANDING, metadata)
+    article = article_from_payload(client.to_article_model(metadata, payload).to_dict())
+    assert [(s.source_selector, s.kind) for s in article.sections] == [
+        ("#s1", "body"),
+        ("#s2", "body"),
+        ("#Acknowledgments", "back_matter"),
+        ("#app1", "back_matter"),
+        ("#app2", "back_matter"),
+        ("#app3", "code_availability"),
+        ("#app4", "back_matter"),
+    ]
+    (contribution,) = article.metadata.contributions
+    assert not contribution.author_ids
+    assert contribution.source_text == "A B performed the analysis."
+    assert (
+        article.to_ai_markdown(max_tokens="full_text").count(contribution.source_text)
+        == 1
+    )
+
+
+def test_iop_constructed_article_numbered_files_keep_unresolved_controls_in_order():
+    """Constructed control variants alongside a valid numbered file."""
+    from paper_fetch.models.schema import SupplementaryResult
+    from paper_fetch.providers.iop import replay_supplementary_pages
+    from paper_fetch.source_snapshot import SourceInputs, SourceSnapshotBundle
+
+    doi = IOP_CURRENT_SUPPLEMENTARY_DOI
+    source = IOP_CURRENT_SUPPLEMENTARY_LANDING
+    url = source + "/data"
+    host = "cfn-live-content-bucket-iop-org.s3.eu-west-1.amazonaws.com"
+    path = "/journals/2752-5295/1/2/133700/revision2"
+    base = f"https://{host}{path}"
+    identifier = "erclae2d89supp"
+    other = base.replace("133700", "133701")
+    html = f"""<html><head>
+        <meta name="citation_doi" content="{doi}">
+        <meta name="citation_issn" content="2752-5295">
+        <meta name="citation_volume" content="1">
+        <meta name="citation_issue" content="2">
+        <meta name="citation_firstpage" content="133700">
+        </head><body>
+        <div id="supplementarydata"><div class="reveal-content">
+        <p><a id="SM0001" href="/original.pdf">First</a></p>
+        <p><a id="{identifier}1" href="{base}/{identifier}1.docx">Second</a></p>
+        <p><a id="{identifier}2">Supplementary data</a></p>
+        <p><a id="{identifier}3" href="{base}/{identifier}4.zip">Wrong file</a></p>
+        <p><a id="{identifier}4" href="https://other.invalid{path}/{identifier}4.zip">Wrong host</a></p>
+        <p><a id="{identifier}5" href="{other}/{identifier}5.zip">Wrong article</a></p>
+        <p><a id="supp6">Supplementary data</a></p>
+        <p><a id="erclab3210supp1" href="{base}/erclab3210supp1.zip">Other DOI</a></p>
+        <p><a href="/other.zip">Unnumbered</a></p>
+        </div></div>
+        <p><a id="{identifier}7" href="{base}/{identifier}7.zip">Outside panel</a></p>
+        </body></html>"""
+    fetcher = _FakeIopSupplementaryIndexFetcher(
+        {"body": html.encode(), "url": url, "status_code": 200}
+    )
+    client = IopClient(None, {}, deps=_iop_supplementary_test_deps(fetcher))
+    raw = _iop_html_raw_payload(_iop_supplementary_article_html())
+    with RuntimeContext(env={}) as ctx:
+        for _ in range(2):
+            raw.content = replace(raw.content, source_inputs=SourceInputs())
+            assets, failures = client._resolve_supplementary_data_assets(
+                doi, raw, [url], context=ctx
+            )
+            assert [a["source_ref"] for a in assets] == ["SM0001", identifier + "1"]
+            assert [a["filename_hint"] for a in assets] == [
+                "original.pdf",
+                identifier + "1.docx",
+            ]
+            assert [f["reason"] for f in failures] == [
+                "supplementary_url_unresolved"
+            ] * 6
+            assert [f["source_anchor"].split("/")[-2] for f in failures] == [
+                f"p[{i}]" for i in range(3, 9)
+            ]
+    assert len(fetcher.calls) == 1
+    bundle = SourceSnapshotBundle.capture("iop", doi, {}, raw.content)
+    materials = SupplementaryResult(discovery_complete=True)
+    replay_supplementary_pages(bundle, materials)
+    assert not materials.discovery_complete
+    assert materials.discovery_status == "incomplete"
+    assert materials.discovery_failures == failures
+    assert [a["source_ref"] for a in materials.assets] == ["SM0001", identifier + "1"]
+
+
+def test_iop_constructed_missing_or_foreign_index_is_not_a_zero_inventory():
+    """No HTTP request may follow a foreign, unbound or missing article index."""
+    from paper_fetch.providers.supplementary import _page_materials
+
+    doi = IOP_CURRENT_SUPPLEMENTARY_DOI
+    html = f"""<div><a id="supplDataLink">Data</a>
+        <a href="/article/{IOP_SAMPLE_DOI}/data2">Supplementary data</a>
+        <a href="https://other.invalid/article/{doi}/data">Supplementary data</a></div>"""
+    fetcher = _FakeIopSupplementaryIndexFetcher(None)
+    client = IopClient(None, {}, deps=_iop_supplementary_test_deps(fetcher))
+    with RuntimeContext(env={}) as ctx:
+        assets, failures = _page_materials(
+            client, doi, _iop_html_raw_payload(html), html, ctx
+        )
+    assert not assets and not fetcher.calls
+    assert [f["reason"] for f in failures] == ["supplementary_url_unresolved"] * 3
+    assert len({f["source_anchor"] for f in failures}) == 3
+
+
+def test_iop_constructed_adjacent_file_descriptions_stop_before_other_controls():
+    """Constructed native panel rows with neighbouring descriptions and UI."""
+    html = """<div id="supplementarydata"><div class="reveal-content">
+        <p><a id="SM0001" href="/data.docx">File 1</a></p>
+        <div>(0.1 MB DOCX) Supporting information for the article</div>
+        <div><div>Cite this item</div><div>Data citation</div></div>
+        <div class="license"><div>License</div><div>File license</div></div>
+        <p><a id="SM0002" href="/more.docx">File 2</a></p>
+        <div>(2.4 MB DOCX)</div>
+        <p><a id="SM0003" href="/end.docx">File 3</a></p>
+        <div><a href="/citing">(0.3 MB DOCX) Other item</a></div>
+        <p><a id="SM0004" href="/unrelated.pdf">File 4</a></p>
+        <div>(0.1 MB DOCX) Different file</div>
+        <p><a id="supp1" href="/old.pdf">File 5 (7.84 MB, PDF)</a></p>
+        </div></div>"""
+    assets = _iop_html.extract_supplementary_data_assets(
+        html, IOP_SAMPLE_LANDING + "/data"
+    )
+    assert [(asset["heading"], asset["caption"]) for asset in assets] == [
+        ("File 1", "(0.1 MB DOCX) Supporting information for the article"),
+        ("File 2", "(2.4 MB DOCX)"),
+        ("File 3", ""),
+        ("File 4", ""),
+        ("File 5 (7.84 MB, PDF)", ""),
+    ]
+
+
+def test_iop_constructed_licence_version_and_text_must_agree_in_the_panel():
+    html = (
+        """<div class="article-content">
+        <div class="wd-jnl-art-license">
+        <div class="media-body">
+        <p>Original content from this work may be used under the terms of the
+        <a class="webref" href="http://creativecommons.org/licenses/by/3.0">Creative Commons Attribution 4.0 licence</a>.</p>
+        <p>Original content from this work may be used under the terms of the
+        <a class="webref" href="http://creativecommons.org/licenses/by/4.0">Creative Commons Attribution 4.0 licence</a>. The original map has separate terms.</p>
+        </div></div>
+        <div class="wd-jnl-art-full-text article-text">
+        <h2 class="header-anchor" id="s1">1. Discussion</h2>
+        <div class="article-text" data-mobile-collapse><p>"""
+        + (
+            "We compared the licensing conditions for the independently obtained maps. "
+            * 12
+        )
+        + """</p></div></div></div>"""
+    )
+    client = IopClient(None, {})
+    metadata = {"doi": IOP_SAMPLE_DOI}
+    payload = build_html_payload(client, html, IOP_SAMPLE_LANDING, metadata)
+    article = client.to_article_model(metadata, payload)
+    output = article.to_ai_markdown(max_tokens="full_text")
+    assert output.count("Creative Commons Attribution 4.0 licence") == 1
+    assert "](http://creativecommons.org/licenses/by/3.0)" in output
+    assert output.count("The original map has separate terms.") == 1
+    assert article.sections[0].kind == "back_matter"
+
+
+def test_iop_constructed_single_column_numeric_cell_requires_a_proclamation():
+    """An ordinary table cannot request algorithm indentation with internal markers."""
+    paragraph = "The survey compares average counts from each of the stations. " * 15
+    html = f"""<div class="article-content"><div class="wd-jnl-art-full-text article-text">
+        <h2 class="header-anchor" id="s1">1. Discussion</h2>
+        <div class="article-text" data-mobile-collapse>
+        <p>{paragraph}</p>
+        <p><strong>Algorithm 1.</strong><span>Survey labels</span></p>
+        <div id="t1" class="boxout"><table data-toolbar-type="table" data-toolbar-link="t1">
+        <tbody><tr><td data-paper-fetch-indent="true">&nbsp;1:&nbsp;&nbsp;&nbsp;&nbsp;<strong>Observed</strong></td></tr></tbody>
+        </table></div></div></div></div>"""
+    client = IopClient(None, {})
+    metadata = {"doi": IOP_SAMPLE_DOI}
+    payload = build_html_payload(client, html, IOP_SAMPLE_LANDING, metadata)
+    article = client.to_article_model(metadata, payload)
+    (table,) = article.object_registry.objects.values()
+    assert table.source_anchor == "#t1"
+    text = table.parts[0].groups[0].rows[0][0].content[0].content[0].value
+    assert text.strip() == "1:" and "\xa0" not in text
+    assert "Observed" in article.to_ai_markdown(max_tokens="full_text")
+
+
+def test_iop_constructed_only_file_has_no_delivery_url():
+    """A recognised panel with a missing target remains incomplete after replay."""
+    from paper_fetch.models.schema import SupplementaryResult
+    from paper_fetch.providers.iop import replay_supplementary_pages
+    from paper_fetch.providers.supplementary import _page_materials
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+
+    doi = IOP_CURRENT_SUPPLEMENTARY_DOI
+    url = IOP_CURRENT_SUPPLEMENTARY_LANDING + "/data"
+    html = f"""<head><meta name="citation_doi" content="{doi}"></head>
+        <div id="supplementarydata"><div class="reveal-content">
+        <p><a id="erclae2d89supp1">Supplementary data</a></p>
+        </div></div>"""
+    fetcher = _FakeIopSupplementaryIndexFetcher(
+        {"body": html.encode(), "url": url, "status_code": 200}
+    )
+    client = IopClient(None, {}, deps=_iop_supplementary_test_deps(fetcher))
+    article = _iop_supplementary_article_html()
+    raw = _iop_html_raw_payload(article)
+    with RuntimeContext(env={}) as ctx:
+        assets, failures = _page_materials(client, doi, raw, article, ctx)
+    assert not assets
+    (failure,) = failures
+    assert failure["reason"] == "supplementary_url_unresolved"
+    assert failure["source_anchor"].endswith("/p[1]/a[1]")
+    bundle = SourceSnapshotBundle.capture("iop", doi, {}, raw.content)
+    replay = SupplementaryResult(discovery_complete=True)
+    replay_supplementary_pages(bundle, replay)
+    assert replay.discovery_status == "incomplete"
+    assert not replay.discovery_complete and not replay.assets
+    assert replay.discovery_failures == failures

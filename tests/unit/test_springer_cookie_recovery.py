@@ -51,12 +51,13 @@ def test_springer_discards_cookie_error_session_and_retries_once() -> None:
                 ],
             ) as request,
         ):
-            result = client._fetch_html_landing(BRIEFING_URL, context=context)
+            result, source = client._fetch_html_landing(BRIEFING_URL, context=context)
     finally:
         context.close()
         transport.close()
 
     assert result.final_url == BRIEFING_URL
+    assert source.body.get_text() == "Controlled response"
     assert result.html_text == BRIEFING_HTML.decode()
     assert build_opener.call_count == 2
     assert request.call_args_list[0].args[0] is first_opener
@@ -90,12 +91,13 @@ def test_springer_second_cookie_error_stops_after_exactly_one_retry() -> None:
                 ],
             ) as request,
         ):
-            result = client._fetch_html_landing(BRIEFING_URL, context=context)
+            result, source = client._fetch_html_landing(BRIEFING_URL, context=context)
     finally:
         context.close()
         transport.close()
 
     assert result.final_url == preview_url
+    assert source.body.get_text() == "Preview two"
     assert build_opener.call_count == 2
     assert request.call_count == 2
 

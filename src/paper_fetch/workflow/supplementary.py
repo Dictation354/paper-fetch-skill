@@ -12,17 +12,26 @@ from ..tracing import (
     resolve_event,
     trace_event,
 )
+from .acceptance.source_audit import audit_supplementary
 from .fulltext import _ranked_fulltext_provider_candidates
 from .metadata import fetch_metadata_for_resolved_query
 from .resolution import resolve_query_with_session_cache
 from .types import PaperFetchFailure
 
 
-def render_supplementary_index(result, *, target_path=None, archive_root=None) -> str:
+def render_supplementary_index(
+    result,
+    *,
+    target_path=None,
+    archive_root=None,
+    spans: list[tuple[int, int, int]] | None = None,
+) -> str:
+    """Record each inventory row's exact character range including its newline."""
     from .rendering import relative_asset_link
 
     lines = []
-    for asset in result.assets:
+    offset = 0
+    for source_order, asset in enumerate(result.assets):
         name = str(
             asset.get("heading")
             or asset.get("filename_hint")
@@ -47,8 +56,12 @@ def render_supplementary_index(result, *, target_path=None, archive_root=None) -
             )
             if local:
                 line += f" — [local](<{local}>)"
+        line += "\n"
         lines.append(line)
-    return "\n".join(lines) + ("\n" if lines else "")
+        if spans is not None:
+            spans.append((source_order, offset, offset + len(line)))
+            offset += len(line)
+    return "".join(lines)
 
 
 def fetch_supplementary(query, *, strategy, context, modes):
@@ -164,6 +177,7 @@ def fetch_supplementary(query, *, strategy, context, modes):
                 raise failure(exc, provider=name) from exc
             last_failure = name, exc
             continue
+        result.source_evidence = audit_supplementary(result, name)
         trace.append(trace_event("supplementary", name, "success", code=result.status))
         return FetchEnvelope(
             doi=doi or None,

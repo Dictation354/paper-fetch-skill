@@ -17,14 +17,13 @@ from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
 from ._ieee_browser_readiness import (
     _BrowserFailureContext,
-    _capture_rest_html,
     _page_content,
     _page_has_article,
     _page_title,
     _playwright_response_headers,
     _playwright_response_status,
     _playwright_timeout_error,
-    _RestHtmlSelection,
+    _RestNotices,
     _unready_browser_failure,
 )
 from ._ieee_html_payload import build_ieee_html_payload
@@ -103,23 +102,12 @@ def fetch_ieee_browser_html_payload(
     browser_session_scope = None
     active_browser_context = None
     page = None
-    rest_responses: list[Any] = []
+    notices = _RestNotices()
     navigation_response = None
     browser_final_url = document_url
     navigation_status: int | None = None
     navigation_headers: dict[str, str] = {}
-    payload_source = ""
-    response_status: int | None = None
-    response_headers: dict[str, str] = {}
-    source_url = document_url
-    html_text = ""
     browser_context_seed: dict[str, Any] = {}
-    rest_selection = _RestHtmlSelection(
-        selected=None,
-        latest_invalid=None,
-        response_count=0,
-        invalid_response_count=0,
-    )
     request_started = time.monotonic()
     retain_page = False
 
@@ -158,7 +146,7 @@ def fetch_ieee_browser_html_payload(
         def remember_rest_response(response: Any) -> None:
             response_url = str(getattr(response, "url", "") or "")
             if ieee_url._is_ieee_rest_document_url(response_url, article_number):
-                rest_responses.append(response)
+                notices.record(response, rest_url)
 
         page.on("response", remember_rest_response)
         navigation_timed_out = False
@@ -186,13 +174,8 @@ def fetch_ieee_browser_html_payload(
             )
             / 1000.0
         )
-        rest_selection = _capture_rest_html(rest_responses, rest_url, article_number)
         has_article_dom = _page_has_article(page, article_number)
-        while (
-            rest_selection.selected is None
-            and not has_article_dom
-            and time.monotonic() < rest_wait_deadline
-        ):
+        while not has_article_dom and time.monotonic() < rest_wait_deadline:
             wait_ms = min(
                 IEEE_BROWSER_HTML_POLL_INTERVAL_MS,
                 _remaining_timeout_ms(context, IEEE_BROWSER_HTML_POLL_INTERVAL_MS),
@@ -200,64 +183,45 @@ def fetch_ieee_browser_html_payload(
             )
             page.wait_for_timeout(wait_ms)
             context.raise_if_cancelled()
-            rest_selection = _capture_rest_html(
-                rest_responses, rest_url, article_number
-            )
             has_article_dom = _page_has_article(page, article_number)
 
-        captured_rest_html = rest_selection.selected
-        if captured_rest_html is not None:
-            raise_for_paywall(
-                _page_content(page),
-                metadata=landing_attempt.merged_metadata,
-                source_url=browser_final_url,
-                provider=provider_name,
-                context=context,
+        if not has_article_dom:
+            page_html = _page_content(page)
+            page_title = _page_title(page)
+            raise _unready_browser_failure(
+                _BrowserFailureContext(
+                    runtime_context=context,
+                    provider_name=provider_name,
+                    landing_attempt=landing_attempt,
+                    runtime_config=runtime_config,
+                    document_url=document_url,
+                    rest_url=rest_url,
+                    final_url=browser_final_url,
+                    navigation_status=navigation_status,
+                    navigation_headers=navigation_headers,
+                ),
+                navigation_timed_out=navigation_timed_out,
+                notices=notices,
+                page_html=page_html,
+                page_title=page_title,
             )
-            source_url = captured_rest_html.source_url
-            response_headers = captured_rest_html.headers
-            html_text = captured_rest_html.html_text
-            response_status = captured_rest_html.status
-            payload_source = "rest_response"
-
-        if not html_text:
-            if not has_article_dom:
-                page_html = _page_content(page)
-                page_title = _page_title(page)
-                raise _unready_browser_failure(
-                    _BrowserFailureContext(
-                        runtime_context=context,
-                        provider_name=provider_name,
-                        landing_attempt=landing_attempt,
-                        runtime_config=runtime_config,
-                        document_url=document_url,
-                        rest_url=rest_url,
-                        final_url=browser_final_url,
-                        navigation_status=navigation_status,
-                        navigation_headers=navigation_headers,
-                    ),
-                    navigation_timed_out=navigation_timed_out,
-                    rest_selection=rest_selection,
-                    page_html=page_html,
-                    page_title=page_title,
-                )
-            html_text = _page_content(page)
-            browser_final_url = (
-                normalize_text(str(getattr(page, "url", "") or "")) or browser_final_url
+        html_text = _page_content(page)
+        browser_final_url = (
+            normalize_text(str(getattr(page, "url", "") or "")) or browser_final_url
+        )
+        source_url = browser_final_url
+        response_headers = {"content-type": "text/html"}
+        response_status = navigation_status
+        payload_source = "dom_article"
+        if article_number not in html_text:
+            raise BrowserRuntimeFailure(
+                "browser_article_identity_missing",
+                "IEEE #article DOM did not contain the requested article number.",
+                details={
+                    "stage": "dom_readiness",
+                    "article_number": article_number,
+                },
             )
-            source_url = browser_final_url
-            response_headers = {"content-type": "text/html"}
-            response_status = navigation_status
-            payload_source = "dom_article"
-            if article_number not in html_text:
-                raise BrowserRuntimeFailure(
-                    "browser_article_identity_missing",
-                    "IEEE #article DOM did not contain the requested article number.",
-                    details={
-                        "stage": "dom_readiness",
-                        "article_number": article_number,
-                    },
-                )
         raise_for_paywall(
             html_text,
             metadata=landing_attempt.merged_metadata,
@@ -317,9 +281,7 @@ def fetch_ieee_browser_html_payload(
             context=context,
             html_text=html_text,
             source_url=source_url,
-            requested_url=(
-                rest_url if payload_source == "rest_response" else document_url
-            ),
+            requested_url=document_url,
             response_status=response_status,
             response_headers=response_headers,
             browser_context_seed=browser_context_seed,
@@ -335,8 +297,8 @@ def fetch_ieee_browser_html_payload(
                 "payload_source": payload_source,
                 "final_url": redact_url_for_diagnostics(browser_final_url),
                 "navigation_status": navigation_status,
-                "rest_response_count": rest_selection.response_count,
-                "invalid_rest_response_count": rest_selection.invalid_response_count,
+                "rest_response_count": notices.count,
+                "invalid_rest_response_count": notices.count,
                 "timeout_budget_ms": runtime_config.timeout_ms,
                 "elapsed_ms": round((time.monotonic() - request_started) * 1000, 3),
                 "remaining_ms": max(

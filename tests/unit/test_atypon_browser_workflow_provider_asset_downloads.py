@@ -24,6 +24,7 @@ from tests.support._atypon_browser_workflow_provider_support import (
     png_header,
 )
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support.browser_assets import asset_fragment_page
 
 
 class _ProviderFakePage:
@@ -69,7 +70,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
         preview_url = "https://journals.ametsoc.org/view/journals/clim/37/24/inline-JCLI-D-23-0738.1-f1.jpg"
         image_body = png_header(640, 480)
         html = f"""
-<article>
+<article id="articleBody">
   <section id="bodymatter">
     <h2>Results</h2>
     <p>{"Body text " * 80}</p>
@@ -98,19 +99,13 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
         )
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "ams", "10.1175/jcli-d-23-0738.1")
-            raw_payload = _typed_raw_payload(
-                provider="ams",
-                source_url=landing_url,
-                content_type="text/html",
-                body=html.encode("utf-8"),
-                route="html",
-                markdown_text=(
-                    "# AMS Figure\n\n## Results\n\n"
-                    "Figure 1 summarizes the observed circulation response.\n\n"
-                    f"![Figure 1]({figure_url})\n\n"
-                    "**Figure 1.** Circulation response."
-                ),
-                browser_context_seed={},
+            from tests.support.browser_assets import browser_payload
+
+            raw_payload = browser_payload(
+                client,
+                html,
+                landing_url,
+                {"doi": "10.1175/jcli-d-23-0738.1", "title": "AMS Figure"},
             )
             mocked_builder = mock.Mock(return_value=shared_fetcher)
             install_browser_workflow_deps(
@@ -208,12 +203,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 content_type="text/html",
                 body=html.encode("utf-8"),
                 route="html",
-                markdown_text=(
-                    "# ACS Figure\n\n## Results\n\n"
-                    "Figure 1 shows representative benzimidazole-based drug molecules.\n\n"
-                    f"![Figure 1]({figure_url})\n\n"
-                    "**Figure 1.** Benzimidazole-based drug molecules."
-                ),
                 browser_context_seed={},
             )
             mocked_fetch = mock.Mock(
@@ -310,10 +299,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="science",
                 source_url=SCIENCE_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("science", html).encode(),
                 route="html",
-                markdown_text=f"# {SCIENCE_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed={},
             )
             mocked_fetch = mock.Mock()
@@ -388,10 +375,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="science",
                 source_url=SCIENCE_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("science", html).encode(),
                 route="html",
-                markdown_text=f"# {SCIENCE_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed={},
             )
             mocked_image_builder = mock.Mock(return_value=shared_image_fetcher)
@@ -468,10 +453,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="science",
                 source_url=SCIENCE_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("science", html).encode(),
                 route="html",
-                markdown_text=f"# {SCIENCE_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed={},
             )
             install_browser_workflow_deps(
@@ -577,10 +560,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="pnas",
                 source_url=PNAS_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("pnas", html).encode(),
                 route="html",
-                markdown_text=f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed=initial_seed,
             )
             install_browser_workflow_deps(
@@ -673,10 +654,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="pnas",
                 source_url=PNAS_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("pnas", html).encode(),
                 route="html",
-                markdown_text=f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed=seed,
             )
             mocked_fetch = mock.Mock(
@@ -757,7 +736,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 image_fetcher_factory=mock.Mock(return_value=shared_fetcher),
             )
             with mock.patch(
-                "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+                "paper_fetch.providers.browser_workflow.client.BrowserWorkflowClient.inventory_for_profile",
                 return_value=[
                     {
                         "kind": "figure",
@@ -824,10 +803,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="science",
                 source_url=SCIENCE_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("science", html).encode(),
                 route="html",
-                markdown_text=f"# {SCIENCE_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed={},
             )
             mocked_fetch = mock.Mock()
@@ -881,7 +858,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 provider="wiley",
                 source_url="https://onlinelibrary.wiley.com/doi/full/10.1111/test",
                 content_type="text/html",
-                body=html.encode(),
+                body=asset_fragment_page("wiley", html).encode(),
                 route="html",
                 browser_context_seed={},
             )

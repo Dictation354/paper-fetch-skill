@@ -1,0 +1,32 @@
+{
+  "records": [
+    {
+      "doi": "10.1146/annurev-neuro-112723-024516",
+      "provider": "annualreviews",
+      "route": "browser_html",
+      "requested_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-neuro-112723-024516",
+      "final_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-neuro-112723-024516",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T06:18:05.038982+00:00",
+      "capture_time_basis": "Completion of browser readiness and HTML extraction.",
+      "body_file": "acquisition/original.html",
+      "size": 1289330,
+      "sha256": "ba5d04f542b29b8ddc7c8072945e34c06aefcedcb2a56b285b3a4125943d96bf",
+      "source_sha256": "21007d2f211d4e6ae3aad82525091254a7f70beccab5eff99c4df0f5554c4a48",
+      "snapshot_sha256": "0384a5c82e213cae93d1d330ee1ff47ea2ac7798bae2f5da234572e8445f0093",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "AnnualreviewsClient browser_html",
+      "access_conditions": "Replay and Ripples in Humans (2025) by Jinbo Zhang, Jianxin Ou, Yunzhe Liu. The publisher identifies this article as open access under the Creative Commons Attribution 4.0 International License. Original third-party credits are preserved, including the CC BY-SA 3.0 attribution in Figure 2. No separate media files are included. The browser snapshot omits non-content fields. One external advertising iframe URL was stripped of its query for fixture storage.",
+      "security_redactions": [
+        {
+          "resource_id": "primary",
+          "role": "external_advertising_iframe_query",
+          "node_path": "/html/body/ins/div/iframe"
+        }
+      ]
+    }
+  ]
+}

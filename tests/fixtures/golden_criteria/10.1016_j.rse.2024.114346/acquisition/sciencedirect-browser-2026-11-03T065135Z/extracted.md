@@ -2,11 +2,11 @@
 
 ## Affiliations
 
-School of Environmental Science and Engineering, Southern University of Science and Technology, Shenzhen, China
+<a id="elsevier-af0005"></a>School of Environmental Science and Engineering, Southern University of Science and Technology, Shenzhen, China
 
 ## Correspondence
 
-Lian Feng ⁎ Corresponding author.
+<a id="elsevier-cr0005"></a>Lian Feng ⁎ Corresponding author.
 
 ## Highlights
 
@@ -94,19 +94,21 @@ The circumpolar permafrost and ground ice data constitute a comprehensive intern
 
 Our study focused on 7970 ice-covered river segments located in the Northern Hemisphere ([Fig. 1](#elsevier-f0005)a). River network components were first segmented and ordered through hierarchical and discrete ordering method by Horton to quantify their features ([Horton, 1945](#elsevier-rf0130)). Examined river segments were similarly established derived from the GRWL river centerline points, and further processed through the following steps ([Fig. 1](#elsevier-f0005)b):
 
+<a id="elsevier-f0005"></a>
+
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr1_lrg.jpg)
 
-<a id="elsevier-f0005"></a>Fig. 1. (a) Study area located in the Northern Hemisphere. The orange regions indicate ice-free area, the gray regions indicate areas lacking ice observations from Landsat, and the blue lines depict the locations of the examined river segments in this study. (b) Workflow for determination of examined river segments. (c) Latitude distribution of the number of overall iced rivers with water occurrence &gt;50% and width &gt; 90 m (black line), and the number of examined rivers in this study (red line). (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
+**Fig. 1**. (a) Study area located in the Northern Hemisphere. The orange regions indicate ice-free area, the gray regions indicate areas lacking ice observations from Landsat, and the blue lines depict the locations of the examined river segments in this study. (b) Workflow for determination of examined river segments. (c) Latitude distribution of the number of overall iced rivers with water occurrence &gt;50% and width > 90 m (black line), and the number of examined rivers in this study (red line). (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
 
 First, we conservatively excluded ice-free areas using a criterion of winter average temperatures above 0 °C ([Fig. 1](#elsevier-f0005)a, regions in orange color). These extents closely matched the regions identified by Landsat imagery potentially susceptible to ice (Fig. S1). We excluded river centerline points located in regions where the JRC surface water occurrence was below a 50% threshold. These excluded rivers typically exhibit significant dynamic changes, such as seasonal variations or multi-year fluctuations (e.g., newly formed rivers). Additionally, some points with inaccurate geographical location in the GRWL, particularly in multi-channeled rivers (e.g., centerline points positioned on island), were also removed from the dataset. River segments located in areas with insufficient valid Landsat observations (i.e., pixels unaffected by clouds or shadows) and scarce ice observations were challenging to depict patterns and trends accurately. Therefore, centerline points situated in area with ice observations less than a total of 20 times in the first 11 years during the study period were not considered ([Fig. 1](#elsevier-f0005)a, regions in gray color). The remaining river centerline points underwent further filtering based on the following attributes:
 
 - Type of waterbody: Points with “lakeFlag” = 0 were chosen, indicating that the centerline points belonged to a river rather than a lake/reservoir, tidal river, or canal.
-- River width: Rivers with a width &gt;90 m (“width\_m” &gt; 90) were selected. This criterion aimed to prevent interference from land signals observed by Landsat, ensuring a focus on water bodies.
+- River width: Rivers with a width &gt;90 m (“width\_m” > 90) were selected. This criterion aimed to prevent interference from land signals observed by Landsat, ensuring a focus on water bodies.
 - Single-channel rivers: Only points with “nchannels” = 1 were included, ensuring that the data represents rivers with a single channel, as multi-channel rivers often have inaccurate centerlines.
 
-Furthermore, for centerline points of river segments with longitude or latitude spans exceeding 0.5°, we divided them into multiple shorter segments with an average coverage of <0.5°. This division was implemented to ensure a more spatial homogeneous representation of river segments for the analysis.
+Furthermore, for centerline points of river segments with longitude or latitude spans exceeding 0.5°, we divided them into multiple shorter segments with an average coverage of &lt;0.5°. This division was implemented to ensure a more spatial homogeneous representation of river segments for the analysis.
 
-For the remaining river segments, we proceeded to identify the ice phenology annually from 2000 to 2021 (See details in [section 3.2](#elsevier-s0065) of this paper). River segments with long-term, reliable ice phenological observations were included in the subsequent analysis, amounting to a total of 7970 segments. These river segments covered the vast majority of the potentially iced areas in the Northern Hemisphere, including Asia, North America, and the Qinghai-Tibet Plateau, experiencing varying lengths of freezing periods almost every year. It was worth noting that almost all of the world's iced rivers wider than 90 m are located in the Northern Hemisphere, with exceptions being Antarctica and high-latitude islands. Comparing the number of all iced rivers with water occurrence &gt;50% and width &gt; 90 m to the rivers in this study, we obtained a relatively similar distribution in latitude ([Fig. 1](#elsevier-f0005)c). As such, our characterizations of ice phenology well represented those of the Northern Hemisphere.
+For the remaining river segments, we proceeded to identify the ice phenology annually from 2000 to 2021 (See details in [section 3.2](#elsevier-s0065) of this paper). River segments with long-term, reliable ice phenological observations were included in the subsequent analysis, amounting to a total of 7970 segments. These river segments covered the vast majority of the potentially iced areas in the Northern Hemisphere, including Asia, North America, and the Qinghai-Tibet Plateau, experiencing varying lengths of freezing periods almost every year. It was worth noting that almost all of the world's iced rivers wider than 90 m are located in the Northern Hemisphere, with exceptions being Antarctica and high-latitude islands. Comparing the number of all iced rivers with water occurrence &gt;50% and width > 90 m to the rivers in this study, we obtained a relatively similar distribution in latitude ([Fig. 1](#elsevier-f0005)c). As such, our characterizations of ice phenology well represented those of the Northern Hemisphere.
 
 After rigorous filtering of river centerline points, very few river segments in the study were retained for study from Europe, mainly due to limited valid observations and ice observations, particularly during the period from 2004 to 2013 (attributed to the Scan Line Corrector of Landsat-7 failed, sparse ground base stations, polar night, etc.) ([Arvidson et al., 2006](#elsevier-rf0010); [Ju and Roy, 2008](#elsevier-rf0145); [Loveland and Dwyer, 2012](#elsevier-rf0180)) (Fig. S2 & S3). Europe experienced relatively warmer winter temperatures, resulting in shorter ice periods ([Seneviratne et al., 2006](#elsevier-rf0285); [Sippel et al., 2020](#elsevier-rf0295)). Therefore, the exclusion of these rivers might have an impact on global assessment. We considered this to be not notable in our study because the dataset encompassed a comprehensive range of rivers from various other regions, ensuring a robust representation of global river ice phenology.
 
@@ -119,73 +121,57 @@ The logistic model has been frequently employed to fit ice periods or to remove 
 - 1\) For each river segment selected from [Section 3.1](#elsevier-s0060), we extracted the time series observations from three Landsat missions that covered the segment. These observations included N<sub>valid</sub> and N<sub>iced</sub>, where N<sub>valid</sub> represented the number of center points within the segment that were considered valid observations in a given Landsat image. Valid observations were defined as those unaffected by cloud cover, cirrus cover, cloud shadows, or terrain shadows. N<sub>iced</sub> represented the number of centerline points within the segment that were determined to be ice-covered (i.e., identified as ice or snow, both can be considered as ice-covered for river pixels), based on valid observations. All these categories were classified using the Quality Assessment (QA) band from Landsat images via the Fmask algorithm ([Zhu and Woodcock, 2012](#elsevier-rf0365)). Next, the per-image fraction of valid observartion (F<sub>valid</sub>) and ice observation (F<sub>iced</sub>) were calculated as the ratios of N<sub>valid</sub> to the total number of selected center points within the river segment after filtering (N<sub>total</sub>), and the ratios of N<sub>iced</sub> to N<sub>valid</sub>, respectively (i.e., F<sub>valid</sub> = N<sub>valid</sub> / N<sub>total</sub>, F<sub>iced</sub> = N<sub>iced</sub> / N<sub>valid</sub>).
 - 2\) The preprocessing of the time series data F<sub>iced</sub> obtained from Landsat observations involved using a specific threshold to determine whether the river segment was ice covered. Through inspection of series around the world, we identified a threshold of 0.2 for identifying ice cover. (That is, approximately 20% of centerline points are observed to be covered by ice). Excessively high thresholds might lead to omitted identification, while overly low thresholds might not effectively eliminate noise interference. When the value exceeded 0.2, it was considered a high probability of ice occurrence, and F<sub>iced</sub> was set to 1 for that specific time point. Conversely, if the value was below the threshold, it was set to 0, resulting in new time series data F<sub>iced</sub>’. It should be noted that, although we defined the freeze-up and break-up dates using a 20% threshold, which might imply the onset and end of the season when a river was affected by ice, this differed from the previous definition (e.g., freeze-up date is defined as the date the river is first observed to be completely frozen over) ([Beltaos et al., 2013](#elsevier-rf0025)). However, since we identified river ice phenologies using the centerline points of a river, where freezing usually occurred last (i.e., the river can be considered completely frozen over if the center of the river is frozen), and considering that the break-up process typically completed in a short period ([Prowse and Beltaos, 2002](#elsevier-rf0245)), the identified results of IDLRM model aligned well with the generally defined freeze-up and break-up dates ([Fig. 3](#elsevier-f0015)b). Therefore, we did not emphasize the inconsistency between the model identification process and the previous definitions of ice periods, and we presented the results as the generally defined freeze-up and break-up dates.
 
+  <a id="elsevier-f0015"></a>
+
   ![Figure 3](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr3_lrg.jpg)
 
-  <a id="elsevier-f0015"></a>Fig. 3. Validation of the satellite-detected river ice phenologies using in situ data. (a) Spatial distribution of the in situ data sourced from GLRIPD. (b) Comparisons of in situ and satellite-detected river ice phenologies.
-- 3\) The time series data for F<sub>valid</sub> and F<sub>iced</sub>’ were segmented into one-year periods commencing on August 1 and concluding on July 31. For each river segment, it might not be possible to obtain valid river ice phenology information in an ice-free year or due to insufficient valid observations from satellite. Therefore, we proceed to calculate river ice phenologies only when the number of observations in a given year was no less than ten, there were at least two river ice observations (i.e., F<sub>iced</sub> &gt; 0.2), and the F<sub>valid</sub> of these two ice observations was not <50%.
-- 4\) We assumed that that the rivers were unfrozen on the initial day (i.e., August 1) and the final day (i.e., July 31). Thus, F<sub>valid</sub> was set to 1 and F<sub>iced</sub>’ was set to 0 for these days. Subsequent to segmentation, the data from each river segment underwent fitting using formula Eq. [(1)](#elsevier-fo0005) with a weighted approach. This approach was particularly useful when dealing with outliers in the time series data (e.g., data with a low valid observation ratio due to cloud and shadow interference), as it helped improve the accuracy and robustness of the fit. In this equation, ‘y’ represents the time series data of F<sub>iced</sub>’ for a particular year in a river segment, ‘x’ represents the date in DOY corresponding to the ‘y’, starting from August 1 of the preceding year (i.e., x = 1). The weights employed for fitting were the squares of F<sub>valid</sub>. The resulting fitted values were denoted as F′ and B′. We used the Curve Fitting Toolbox in MATLAB to carry out the weighted fitting process.
-
-<a id="elsevier-fo0005"></a>
+  **Fig. 3**. Validation of the satellite-detected river ice phenologies using in situ data. (a) Spatial distribution of the in situ data sourced from GLRIPD. (b) Comparisons of in situ and satellite-detected river ice phenologies.
+- 3\) The time series data for F<sub>valid</sub> and F<sub>iced</sub>’ were segmented into one-year periods commencing on August 1 and concluding on July 31. For each river segment, it might not be possible to obtain valid river ice phenology information in an ice-free year or due to insufficient valid observations from satellite. Therefore, we proceed to calculate river ice phenologies only when the number of observations in a given year was no less than ten, there were at least two river ice observations (i.e., F<sub>iced</sub> > 0.2), and the F<sub>valid</sub> of these two ice observations was not &lt;50%.
+- 4\) We assumed that that the rivers were unfrozen on the initial day (i.e., August 1) and the final day (i.e., July 31). Thus, F<sub>valid</sub> was set to 1 and F<sub>iced</sub>’ was set to 0 for these days. Subsequent to segmentation, the data from each river segment underwent fitting using formula Eq. (1) with a weighted approach. This approach was particularly useful when dealing with outliers in the time series data (e.g., data with a low valid observation ratio due to cloud and shadow interference), as it helped improve the accuracy and robustness of the fit. In this equation, ‘y’ represents the time series data of F<sub>iced</sub>’ for a particular year in a river segment, ‘x’ represents the date in DOY corresponding to the ‘y’, starting from August 1 of the preceding year (i.e., x = 1). The weights employed for fitting were the squares of F<sub>valid</sub>. The resulting fitted values were denoted as F′ and B′. We used the Curve Fitting Toolbox in MATLAB to carry out the weighted fitting process.
 
 **(1)**
 
 $$
-
 y = - \frac{1}{e^{5 \bullet {({F' - x})}} + 1} + \frac{1}{e^{5 \bullet {({B' - x})}} + 1}
-
 $$
 
-- 5\) Although this study integrated various Landsat mission data, and the overlapping regions between adjacent images in ice-covered high-latitude areas could enhance the number of valid observations to some extent ([Feng and Wang, 2024](#elsevier-rf0100); [Li et al., 2023](#elsevier-rf0170)), Landsat has a longer revisiting period and significantly lower observation frequency compared to MODIS daily observational data. Therefore, in this study, not only were the freeze-up date F (DOY) and break-up date B (DOY) of the year calculated using Eq. [(2)](#elsevier-fo0010) and Eq. [(3)](#elsevier-fo0015), but the potential maximum errors of the fitted results F (PE<sub>F</sub>) and B (PE<sub>B</sub>) were also separately evaluated for assessing uncertainty and retaining results that meet an minor error threshold (i.e., 8 days). The calculation formulas for the evaluation are as shown in Eq. [(4)](#elsevier-fo0020) and Eq. [(5)](#elsevier-fo0025).
-
-<a id="elsevier-fo0010"></a>
+- 5\) Although this study integrated various Landsat mission data, and the overlapping regions between adjacent images in ice-covered high-latitude areas could enhance the number of valid observations to some extent ([Feng and Wang, 2024](#elsevier-rf0100); [Li et al., 2023](#elsevier-rf0170)), Landsat has a longer revisiting period and significantly lower observation frequency compared to MODIS daily observational data. Therefore, in this study, not only were the freeze-up date F (DOY) and break-up date B (DOY) of the year calculated using Eq. (2) and Eq. (3), but the potential maximum errors of the fitted results F (PE<sub>F</sub>) and B (PE<sub>B</sub>) were also separately evaluated for assessing uncertainty and retaining results that meet an minor error threshold (i.e., 8 days). The calculation formulas for the evaluation are as shown in Eq. (4) and Eq. (5).
 
 **(2)**
 
 $$
-
 F = \frac{x_{F + ,1} + x_{F - ,0}}{2}
-
 $$
-
-<a id="elsevier-fo0015"></a>
 
 **(3)**
 
 $$
-
 B = \frac{x_{B + ,0} + x_{B - ,1}}{2}
-
 $$
-
-<a id="elsevier-fo0020"></a>
 
 **(4)**
 
 $$
-
 PE_{F} = \frac{x_{F + ,1} - x_{F - ,0}}{2}
-
 $$
-
-<a id="elsevier-fo0025"></a>
 
 **(5)**
 
 $$
-
 PE_{B} = \frac{x_{B + ,0} - x_{B - ,1}}{2}
-
 $$
+
+<a id="elsevier-f0010"></a>
 
 ![Figure 2](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr2_lrg.jpg)
 
-<a id="elsevier-f0010"></a>Fig. 2. (a) Workflow and (b) corresponding diagrams for the key steps of IDLRM model in determining river ice phenologies.
+**Fig. 2**. (a) Workflow and (b) corresponding diagrams for the key steps of IDLRM model in determining river ice phenologies.
 
 Where $x_{F - ,0}$ represents the last ice-free observation not exceeding F′; $x_{F + ,1}$ denotes the first observation not less than F′; $x_{B + ,0}$ indicates the initial ice-free observation not less than B′; and $x_{B - ,1}$ signifies the last freezing observation not exceeding B′.
 
-By obtaining long-term river ice phenological observations from Landsat images and applying the river ice phenology-determined IDLRM, this study has established, for the first time, a dataset of annual river ice phenologies (i.e., annual freeze-up dates, break-up date, and ice duration) for 7970 examined river segments in the Northern Hemisphere during 2000 to 2021, covering a span of 22 years. We did not study changes before 2000, as the global average valid observation frequency of Landsat was <10 times per year before 2000, making it difficult to track global river ice phenology information ([Feng and Wang, 2024](#elsevier-rf0100)). Even after 2000, due to limited observations or sporadic icing events, certain river segments might exhibit missing observation data for specific years, especially during the initial years of the study period. This could potentially introduce uncertianties in the mean ice phenologies and multi-year trends. To reduce these uncertianties, only river segments with freeze-up and break-up observations for at least half of the years during the first 8 years of the study period were retained.
+By obtaining long-term river ice phenological observations from Landsat images and applying the river ice phenology-determined IDLRM, this study has established, for the first time, a dataset of annual river ice phenologies (i.e., annual freeze-up dates, break-up date, and ice duration) for 7970 examined river segments in the Northern Hemisphere during 2000 to 2021, covering a span of 22 years. We did not study changes before 2000, as the global average valid observation frequency of Landsat was &lt;10 times per year before 2000, making it difficult to track global river ice phenology information ([Feng and Wang, 2024](#elsevier-rf0100)). Even after 2000, due to limited observations or sporadic icing events, certain river segments might exhibit missing observation data for specific years, especially during the initial years of the study period. This could potentially introduce uncertianties in the mean ice phenologies and multi-year trends. To reduce these uncertianties, only river segments with freeze-up and break-up observations for at least half of the years during the first 8 years of the study period were retained.
 
-For 7970 examined river segments, we employed the Theil–Sen slope and Mann-Kendall test to evaluate the linear trends and their significance in the ice duration throughout the study period. Based on Theil–Sen slopes, we defined river segments that exhibited significant elongation (i.e., slope×22 &gt; 8 days), significant reduction (i.e., slope×22 < 8 days), or remained stable (i.e., −8 days ≤ slope×22 ≤ 8 days) in ice duration over the 22-year study period.
+For 7970 examined river segments, we employed the Theil–Sen slope and Mann-Kendall test to evaluate the linear trends and their significance in the ice duration throughout the study period. Based on Theil–Sen slopes, we defined river segments that exhibited significant elongation (i.e., slope×22 > 8 days), significant reduction (i.e., slope×22 < 8 days), or remained stable (i.e., −8 days ≤ slope×22 ≤ 8 days) in ice duration over the 22-year study period.
 
 ### 3.3. Validations of the satellite identified ice phenologies
 
@@ -207,7 +193,7 @@ For precipitation and solar radiation, we calculated the cumulative values from 
 
 We used the above-mentioned averages of the three climate factors (SAT, precipitation, and solar radiation) as independent variables and the corresponding annual ice duration as the dependent variable in the GLM modeling. Analysis of variance (ANOVA) was conducted using the R-package. The relative contributions in our study were calculated by dividing the Mean Squared value of each climate factor by the total Mean Squared sum of all three factors ([Feng et al., 2019](#elsevier-rf0105); [Pi et al., 2020](#elsevier-rf0220)). Based on Yang et al. ([Yang et al., 2020](#elsevier-rf0350)), we also attempted to use 20, 30, and 40-day periods prior to freeze-up and break-up dates to quantify their impact on ice duration (Fig. S4). However, possibly due to the high correlation between air temperatures over these periods or the more significant influence of cumulative temperature on river ice duration, the average temperature during the freezing period demonstrated a higher relative contribution. Therefore, in this study, we used the average temperature during the freezing period, which showed stronger correlation, for calculating relative contributions.
 
-To highlight the geographical patterns of three factors, relative contributions of river segments were integrated as mean values within a latitude-longitude grid of 5° × 5°, and only grid cells with &gt;50 river segments were retained. It's important to note that we excluded rivers with <5 complete ice phenological observations within 22 years. This exclusion was made to avoid potential estimation bias caused by short-term fluctuations in ice phenology, and data availability improved after 2013 when Landsat 8 began acquiring more abundant imagery.
+To highlight the geographical patterns of three factors, relative contributions of river segments were integrated as mean values within a latitude-longitude grid of 5° × 5°, and only grid cells with &gt;50 river segments were retained. It's important to note that we excluded rivers with &lt;5 complete ice phenological observations within 22 years. This exclusion was made to avoid potential estimation bias caused by short-term fluctuations in ice phenology, and data availability improved after 2013 when Landsat 8 began acquiring more abundant imagery.
 
 ## 4. Results
 
@@ -221,42 +207,56 @@ First, we evaluated the performance of IDLRM model on inland river segments usin
 
 Second, high-resolution Sentinel-2 MSI images were used to evaluate the freeze-up date and break-up date determined by IDLRM model. The complete freezing-thawing cycle of the Colville River within one year was shown as examples ([Fig. 4](#elsevier-f0020)). The example of Colville River and several other rivers in sparsely observed regions of Asia (Table S1) indicated a promising agreement between the freeze-up and break-up dates identified by the model and those depicted in high-resolution imagery. It was important to note that in [Fig. 4](#elsevier-f0020)c&g, due to the Scan Line Corrector failure of Landsat-7, observed data was limited to the upper half of the river areas. Despite these specific circumstances, the IDLRM model continues to show robust and accurate results.
 
+<a id="elsevier-f0020"></a>
+
 ![Figure 4](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr4_lrg.jpg)
 
-<a id="elsevier-f0020"></a>Fig. 4. An example showing river ice phenologies determined by IDLRM and comparisons between the detected river ice phenologies from Landsat and high-resolution Sentinel-2 MSI images. (a) Geographical location of a segment of the Colville River centerline in Umiat, Alaska, with Google Earth Base Map. (b) An example demonstrating how IDLRM was employed to identify freeze-up date, break-up date, and ice duration using Landsat observations. Darker points indicate a higher proportion of valid observations in the river centerline. The results show that during the winter of 2017–2018, the freeze-up date for the Colville River was October 7, 2017, and the break-up date was May 21, 2018. The potential maximum errors for freeze-up and break-up dates are 4.0 days and 7.0 days, respectively. (c-d) Landsat RGB displays the freeze-up process of the Colville River. (e-f) Freeze-up process corresponding to Landsat images with Fmask determination results. (g-h) Sentinel-2 MSI images at a 10-m resolution display the freeze-up process of the Colville River, confirming that the model-determined freeze-up and break-up dates are within the realistic range. (i-n) Break-up process displays similar to the freeze-up process in (c-h).
+**Fig. 4**. An example showing river ice phenologies determined by IDLRM and comparisons between the detected river ice phenologies from Landsat and high-resolution Sentinel-2 MSI images. (a) Geographical location of a segment of the Colville River centerline in Umiat, Alaska, with Google Earth Base Map. (b) An example demonstrating how IDLRM was employed to identify freeze-up date, break-up date, and ice duration using Landsat observations. Darker points indicate a higher proportion of valid observations in the river centerline. The results show that during the winter of 2017–2018, the freeze-up date for the Colville River was October 7, 2017, and the break-up date was May 21, 2018. The potential maximum errors for freeze-up and break-up dates are 4.0 days and 7.0 days, respectively. (c-d) Landsat RGB displays the freeze-up process of the Colville River. (e-f) Freeze-up process corresponding to Landsat images with Fmask determination results. (g-h) Sentinel-2 MSI images at a 10-m resolution display the freeze-up process of the Colville River, confirming that the model-determined freeze-up and break-up dates are within the realistic range. (i-n) Break-up process displays similar to the freeze-up process in (c-h).
 
 ### 4.2. Patterns and trends of river ice phenology
 
 <a id="elsevier-st0110"></a><a id="elsevier-s0090"></a>
 
-We present the spatial patterns of ice phenological indicators for 7970 examined river segments, including freeze-up dates ([Fig. 5](#elsevier-f0025)a), break-up dates ([Fig. 5](#elsevier-f0025)b), and ice duration ([Fig. 5](#elsevier-f0025)c), and we provide statistical analyses for Asia, North America, the Qinghai-Tibet Plateau, and the overall Northern Hemisphere region throughout the period from 2000 to 2021 ([Table 1](#elsevier-t0005)). The mean freeze-up date, break-up date, and ice duration for 7970 river segments in Northern Hemisphere rivers are October 24 (i.e., day of year \[DOY\] 297.5), May 4 (i.e., \[DOY\] 124.8), and 192.1 days, respectively ([Fig. 5](#elsevier-f0025)b & [Table 1](#elsevier-t0005)). The freezing regions in North America are located above latitude 35°N, with an average freeze-up date of October 20 (i.e., \[DOY\] 293.5), break-up date of May 12 (i.e., DOY 132.6), and average ice duration of 203.9 days ([Table 1](#elsevier-t0005)). In Asia, due to the presence of the Qinghai-Tibet Plateau, the southernmost latitude of freezing areas reaches 28°N, with an average freeze-up date of October 28 (i.e., DOY 301.2), break-up date of April 27 (i.e., DOY 117.7), and average ice duration of 181.4 days ([Table 1](#elsevier-t0005)). Excluding the Qinghai-Tibet Plateau region (Latitude <39°N), the ice duration of Asian and North American rivers shows a significant linear relationship with latitude (Asia: Duration = 6.4 × Lat-180.9 days, R<sup>2</sup> = 0.98; North America: Duration = 5.5 × Lat-109.6 days, R<sup>2</sup> = 0.98). At the same latitude, the ice duration of Asian rivers is slightly (An average of ∼20.0 days) longer than that of North American rivers ([Fig. 5](#elsevier-f0025)c).
+We present the spatial patterns of ice phenological indicators for 7970 examined river segments, including freeze-up dates ([Fig. 5](#elsevier-f0025)a), break-up dates ([Fig. 5](#elsevier-f0025)b), and ice duration ([Fig. 5](#elsevier-f0025)c), and we provide statistical analyses for Asia, North America, the Qinghai-Tibet Plateau, and the overall Northern Hemisphere region throughout the period from 2000 to 2021 ([Table 1](#elsevier-t0005)). The mean freeze-up date, break-up date, and ice duration for 7970 river segments in Northern Hemisphere rivers are October 24 (i.e., day of year \[DOY\] 297.5), May 4 (i.e., \[DOY\] 124.8), and 192.1 days, respectively ([Fig. 5](#elsevier-f0025)b & [Table 1](#elsevier-t0005)). The freezing regions in North America are located above latitude 35°N, with an average freeze-up date of October 20 (i.e., \[DOY\] 293.5), break-up date of May 12 (i.e., DOY 132.6), and average ice duration of 203.9 days ([Table 1](#elsevier-t0005)). In Asia, due to the presence of the Qinghai-Tibet Plateau, the southernmost latitude of freezing areas reaches 28°N, with an average freeze-up date of October 28 (i.e., DOY 301.2), break-up date of April 27 (i.e., DOY 117.7), and average ice duration of 181.4 days ([Table 1](#elsevier-t0005)). Excluding the Qinghai-Tibet Plateau region (Latitude &lt;39°N), the ice duration of Asian and North American rivers shows a significant linear relationship with latitude (Asia: Duration = 6.4 × Lat-180.9 days, R<sup>2</sup> = 0.98; North America: Duration = 5.5 × Lat-109.6 days, R<sup>2</sup> = 0.98). At the same latitude, the ice duration of Asian rivers is slightly (An average of ∼20.0 days) longer than that of North American rivers ([Fig. 5](#elsevier-f0025)c).
+
+<a id="elsevier-f0025"></a>
 
 ![Figure 5](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr5_lrg.jpg)
 
-<a id="elsevier-f0025"></a>Fig. 5. River ice phenologies were identified using Landsat 5, 7, and 8 images during 2000 to 2021. The spatial distribution of the (a) mean freeze-up dates, (b) mean break-up dates, and (c) mean ice duration for the 7970 examined river segments. Gray shaded areas represent rivers with insufficient Landsat observations for effective river ice monitoring. Within these regions, the total number of ice/snow observations from 2000 to 2010 is <20 times. (d) Geographical distribution of ice duration for the 7970 river segments across latitudes, divided into two regions: Asia and North America (NA). The shaded areas indicate standard deviations at each latitude. (e) Histogram of freeze-up dates, break-up dates, and (f) ice duration for the 7970 examined river segments.
+**Fig. 5**. River ice phenologies were identified using Landsat 5, 7, and 8 images during 2000 to 2021. The spatial distribution of the (a) mean freeze-up dates, (b) mean break-up dates, and (c) mean ice duration for the 7970 examined river segments. Gray shaded areas represent rivers with insufficient Landsat observations for effective river ice monitoring. Within these regions, the total number of ice/snow observations from 2000 to 2010 is &lt;20 times. (d) Geographical distribution of ice duration for the 7970 river segments across latitudes, divided into two regions: Asia and North America (NA). The shaded areas indicate standard deviations at each latitude. (e) Histogram of freeze-up dates, break-up dates, and (f) ice duration for the 7970 examined river segments.
 
 <a id="elsevier-t0005"></a>
 
 Table 1. Ice phenological indicators for rivers in Asia, North America (NA), the Qinghai-Tibet Plateau (QTP), and the overall Northern Hemisphere region (Total) throughout the period from 2000 to 2021. The indicators represent the mean values for rivers within each region. The mean multi-year linear trends (found in the “Trend” column) of the indicators are calculated using Theil–Sen Slope method, expressed in days per decade. It's important to note that when computing mean value for indicators in the Asia region, rivers from the Qinghai-Tibet Plateau are included.
 
-| Region                                      | Freeze-up date / Mean value<br>(DOY) | Freeze-up date / Trend<br>(days per decade) | Break-up date / Mean value<br>(DOY) | Break-up date / Trend<br>(days per decade) | Ice duration / Mean value<br>(days) | Ice duration / Trend<br>(days per decade) |
-| ------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| Asia<br>(*n* = 4166)   | 301.2<br>(Oct. 28)                   | +3.1                                                             | 117.7<br>(Apr. 27)                  | −3.2                                                            | 181.4                                                    | −6.4                                                           |
-| NA<br>(*n* = 3804)     | 293.5<br>(Oct. 20)                  | +2.3                                                             | 132.6<br>(May. 12)                 | −1.8                                                            | 203.9                                                    | −4.5                                                           |
-| QTP<br>(*n* = 614)    | 321.4<br>(Nov. 17)                  | +4.0                                                             | 94.3<br>(Apr. 4)                   | −3.6                                                            | 136.7                                                    | −7.8                                                           |
-| Total<br>(*n* = 7970) | 297.5<br>(Oct. 24)                  | +2.7                                                             | 124.8<br>(May. 4)                  | −2.5                                                            | 192.1                                                    | −5.5                                                           |
+<table>
+<thead>
+<tr><th rowspan="2" scope="col">Region</th><th colspan="2" scope="col">Freeze-up date</th><th colspan="2" scope="col">Break-up date</th><th colspan="2" scope="col">Ice duration</th></tr>
+<tr><th scope="col">Mean value<br>(DOY)</th><th scope="col">Trend<br>(days per decade)</th><th scope="col">Mean value<br>(DOY)</th><th scope="col">Trend<br>(days per decade)</th><th scope="col">Mean value<br>(days)</th><th scope="col">Trend<br>(days per decade)</th></tr>
+</thead>
+<tbody>
+<tr><td>Asia<br>(<em>n</em> = 4166)</td><td>301.2<br>(Oct. 28)</td><td>+3.1</td><td>117.7<br>(Apr. 27)</td><td>−3.2</td><td>181.4</td><td>−6.4</td></tr>
+<tr><td>NA<br>(<em>n</em> = 3804)</td><td>293.5<br>(Oct. 20)</td><td>+2.3</td><td>132.6<br>(May. 12)</td><td>−1.8</td><td>203.9</td><td>−4.5</td></tr>
+<tr><td>QTP<br>(<em>n</em> = 614)</td><td>321.4<br>(Nov. 17)</td><td>+4.0</td><td>94.3<br>(Apr. 4)</td><td>−3.6</td><td>136.7</td><td>−7.8</td></tr>
+<tr><td>Total<br>(<em>n</em> = 7970)</td><td>297.5<br>(Oct. 24)</td><td>+2.7</td><td>124.8<br>(May. 4)</td><td>−2.5</td><td>192.1</td><td>−5.5</td></tr>
+</tbody>
+</table>
 
 The linear trends and their significance in the ice duration of the 7970 examined river segments throughout the study period were illustrated in [Fig. 6](#elsevier-f0030) and detailed in [Table 1](#elsevier-t0005). More than half of the rivers (56%) exhibit a warming trend. Specifically, the average freeze-up date for the 7970 rivers is delayed by 2.7 days per decade, the break-up date is advanced by 2.5 days per decade, and the ice duration shortens by 5.5 days per decade ([Table 1](#elsevier-t0005)). Among the river segments, a number of 1229 exhibits significant linear trend changes (*P* < 0.05), with a staggering 95% of them showing a warming trend ([Fig. 6](#elsevier-f0030)a&b). About 30% of river segments demonstrate relatively stable ice duration over the 22-year period, while 14% exhibit a cooling trend, representing 5% of rivers with significant changes. Specifically, at high latitudes (i.e., latitude &gt;60°N), rivers exhibited a pronounced decrease in ice duration, surpassing 7.0 days per decade. The region of the Qinghai-Tibet Plateau showed a marked average trend of −7.8 days per decade for ice duration. River segments with a cooling trend are primarily located near 50°N and 70°N in North America, with an average extension in ice duration of 11.4 days per decade ([Fig. 6](#elsevier-f0030)c), which is likely due to ocean energy redistribution (often termed the “global warming hiatus”) ([Karl et al., 2015](#elsevier-rf0155); [Medhaug et al., 2017](#elsevier-rf0195); [Sung et al., 2023](#elsevier-rf0310)).
 
+<a id="elsevier-f0030"></a>
+
 ![Figure 6](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr6_lrg.jpg)
 
-<a id="elsevier-f0030"></a>Fig. 6. Linear trends for 7970 river segments covering the Northern Hemisphere during 2000 to 2021. (a) The spatial distribution of the linear trend in river ice duration over 22 years, employing the Mann-Kendall test to detect significant trends and Theil–Sen Slope method to estimate the rate of change. Blue, red, and gray color represent river segments with a extension, reduction, and stable of ice duration, respectively (see detail in Methods). Dark blue and dark red respectively indicate river segments with a significantly extended and reduced ice duration (*P* < 0.05). Black indicates river segments that experienced ice cover (ice cover occurrence, i.e., ICO ≥ 2%) in the first 11 years (2000−2010) but did not observe ice cover in the last four years (ICO < 2% in 2018–2021), representing river segments that lost their ice during the study period (*n* = 181). (b) Proportion of total river segments and those with significant trends in ice duration. (c) Latitude distribution of mean linear trends in river ice duration, discussed separately for Asia and North America (NA). Shaded areas represent standard deviations at each latitude. (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
+**Fig. 6**. Linear trends for 7970 river segments covering the Northern Hemisphere during 2000 to 2021. (a) The spatial distribution of the linear trend in river ice duration over 22 years, employing the Mann-Kendall test to detect significant trends and Theil–Sen Slope method to estimate the rate of change. Blue, red, and gray color represent river segments with a extension, reduction, and stable of ice duration, respectively (see detail in Methods). Dark blue and dark red respectively indicate river segments with a significantly extended and reduced ice duration (*P* < 0.05). Black indicates river segments that experienced ice cover (ice cover occurrence, i.e., ICO ≥ 2%) in the first 11 years (2000−2010) but did not observe ice cover in the last four years (ICO < 2% in 2018–2021), representing river segments that lost their ice during the study period (*n* = 181). (b) Proportion of total river segments and those with significant trends in ice duration. (c) Latitude distribution of mean linear trends in river ice duration, discussed separately for Asia and North America (NA). Shaded areas represent standard deviations at each latitude. (For interpretation of the references to color in this figure legend, the reader is referred to the web version of this article.)
 
 Our results reveal that temperature played a dominant role during the study period, especially in regions where the winter average SAT is near 0 °C ([Fig. 7](#elsevier-f0035)a&e). The mean relative contribution of SAT is around 55%, reaching up to 70%, while the relative contributions of precipitation, solar radiation, and residuals (refer to “unexplained variation”) remain low, around 10% ([Fig. 7](#elsevier-f0035)b-d). As the winter temperature decreases, the contribution of SAT to ice duration diminishes, and relatively, the contributions of other climate factors increase ([Fig. 7](#elsevier-f0035)f). This phenomenon occurs in both Asia and North America (Fig. S5). In regions where the winter temperature is below −26 °C, the average relative contributions of SAT, solar radiation, and precipitation are around 20%, while the average relative contribution of residuals is as high as 30%.
 
+<a id="elsevier-f0035"></a>
+
 ![Figure 7](https://ars.els-cdn.com/content/image/1-s2.0-S003442572400364X-gr7_lrg.jpg)
 
-<a id="elsevier-f0035"></a>Fig. 7. The impact of meteorological factors on river ice duration varies across different winter temperatures. The spatial distributions of the relative contributiuons of factors: (a) SAT, (b) Precipitation, (c) SR, and (d) residuals. All factors were averaged over a 5° × 5° grid in latitude and longitude. Only grids with sufficient river segments (i.e., &gt;5) are shown in figures. The spatial distribution of winter average temperature within the 5° × 5° grid is presented in (e). Additionally, (f) illustrates the relationship between the mean relative contributions of various factors for 7970 examined river segments and ambient temperature, with colored shadow areas representing the standard deviation of relative contributions.
+**Fig. 7**. The impact of meteorological factors on river ice duration varies across different winter temperatures. The spatial distributions of the relative contributiuons of factors: (a) SAT, (b) Precipitation, (c) SR, and (d) residuals. All factors were averaged over a 5° × 5° grid in latitude and longitude. Only grids with sufficient river segments (i.e., &gt;5) are shown in figures. The spatial distribution of winter average temperature within the 5° × 5° grid is presented in (e). Additionally, (f) illustrates the relationship between the mean relative contributions of various factors for 7970 examined river segments and ambient temperature, with colored shadow areas representing the standard deviation of relative contributions.
 
 ## 5. Discussion
 
@@ -272,7 +272,7 @@ The Arctic Pole and Tibetan Plateau regions exhibits a more pronounced warming t
 
 While we analyzed the relative contributions of three meteorological factors to river ice duration changes using the GLM and found significant variations among different rivers, the spatial partitioning based on the winter average SAT showed that in regions with higher winter SAT in the Northern Hemisphere, the relative contribution of SAT to ice duration is significantly higher than that of other meteorological factors. In high-latitude or high-altitude regions with lower winter SAT, the relative contribution of SAT decreases, and the relative contributions of precipitation and solar radiation relatively increase, along with an increase in Residuals. One plausible explanation for this phenomenon is the compensatory effect of river ice thickness, mechanical strength, and cover composition during ice cover period ([Prowse et al., 2006](#elsevier-rf0250)). Numerous studies have validated the ongoing thinning of river ice thickness in response to increasing temperatures ([Liu et al., 2023](#elsevier-rf0175); [Prowse et al., 2011](#elsevier-rf0260)). However, this thinning is not discernible in Landsat images. Another possibility is that in high-latitude or high-altitude regions (e.g., the Qinghai-Tibet Plateau in Asia), other predominant factors may exist beyond the three meteorological factors mentioned earlier. For example, rivers could be impacted by the influx of meltwater from glaciers, influencing both the temperature and flow of rivers ([Biemans et al., 2019](#elsevier-rf0040); [Lutz et al., 2014](#elsevier-rf0185); [Xiang et al., 2018](#elsevier-rf0345)). (A basic comparison of the differences in residuals between the permafrost and non-permafrost regions are illustrated in Fig. S6).
 
-Our results indicate that in regions with colder winter temperatures (i.e., <25 °C), the relative contributions of three meteorological factors and residuals to river ice phenologies remain at similar levels (approximately 20–30%, with a standard deviation of about 10%). This suggests that in these areas, relying solely on SAT or a few factors to determine river ice phenologies would lead to substential uncertainties. Additionally, with the intensification of global climate warming, the contribution of SAT as a factor may further increase.
+Our results indicate that in regions with colder winter temperatures (i.e., &lt;25 °C), the relative contributions of three meteorological factors and residuals to river ice phenologies remain at similar levels (approximately 20–30%, with a standard deviation of about 10%). This suggests that in these areas, relying solely on SAT or a few factors to determine river ice phenologies would lead to substential uncertainties. Additionally, with the intensification of global climate warming, the contribution of SAT as a factor may further increase.
 
 ### 5.2. Limitations and uncertainties
 
@@ -338,148 +338,148 @@ The river ice phenological dataset established in this study is available here: 
 
 ## References
 
-1. <a id="elsevier-rf0005"></a>G.H. Allen, T.M. Pavelsky Global extent of rivers and streams Science, 361 (2018), pp. 585-587. 10.1126/science.aat0636 [Allen and Pavelsky, 2018]
+- <a id="elsevier-rf0005"></a>G.H. Allen, T.M. Pavelsky Global extent of rivers and streams Science, 361 (2018), pp. 585-587 \[Allen and Pavelsky, 2018\] [DOI](https://doi.org/10.1126/science.aat0636)
 
-2. <a id="elsevier-rf0010"></a>T. Arvidson, S. Goward, J. Gasch, D. Williams Landsat-7 long-term acquisition plan: development and validation Photogramm. Eng. Remote. Sens., 72 (2006), pp. 1137-1146 [Arvidson et al., 2006]
+- <a id="elsevier-rf0010"></a>T. Arvidson, S. Goward, J. Gasch, D. Williams Landsat-7 long-term acquisition plan: development and validation Photogramm. Eng. Remote. Sens., 72 (2006), pp. 1137-1146 \[Arvidson et al., 2006\]
 
-3. <a id="elsevier-rf0015"></a>S. Beltaos, B.C. Burrell Effects of river-ice breakup on sediment transport and implications to stream environments: A review Water, 13 (2021) [Beltaos and Burrell, 2021]
+- <a id="elsevier-rf0015"></a>S. Beltaos, B.C. Burrell Effects of river-ice breakup on sediment transport and implications to stream environments: A review Water, 13 (2021) \[Beltaos and Burrell, 2021\]
 
-4. <a id="elsevier-rf0020"></a>S. Beltaos, T. Prowse River-ice hydrology in a shrinking cryosphere Hydrol. Process., 23 (2009), pp. 122-144. 10.1002/hyp.7165 [Beltaos and Prowse, 2009]
+- <a id="elsevier-rf0020"></a>S. Beltaos, T. Prowse River-ice hydrology in a shrinking cryosphere Hydrol. Process., 23 (2009), pp. 122-144 \[Beltaos and Prowse, 2009\] [DOI](https://doi.org/10.1002/hyp.7165)
 
-5. <a id="elsevier-rf0025"></a>S. Beltaos, B. Burrell, G. Ashton, S. Clark, S. Daly, J. Malenchak, R. Ettema, E. Kempema, B. Morse, T. Buffin-Bélanger, N. Bergeron, J. Dubé, A. Tuthill River Ice Formation (2013) (Committee on River Ice Processes and the Environment) [Beltaos et al., 2013]
+- <a id="elsevier-rf0025"></a>S. Beltaos, B. Burrell, G. Ashton, S. Clark, S. Daly, J. Malenchak, R. Ettema, E. Kempema, B. Morse, T. Buffin-Bélanger, N. Bergeron, J. Dubé, A. Tuthill River Ice Formation (2013) (Committee on River Ice Processes and the Environment) \[Beltaos et al., 2013\]
 
-6. <a id="elsevier-rf0030"></a>K.E. Bennett, T.D. Prowse Northern hemisphere geography of ice-covered rivers Hydrol. Process., 24 (2010), pp. 235-240. 10.1002/hyp.7561 [Bennett and Prowse, 2010]
+- <a id="elsevier-rf0030"></a>K.E. Bennett, T.D. Prowse Northern hemisphere geography of ice-covered rivers Hydrol. Process., 24 (2010), pp. 235-240 \[Bennett and Prowse, 2010\] [DOI](https://doi.org/10.1002/hyp.7561)
 
-7. <a id="elsevier-rf0035"></a>B. Benson, J. Magnuson, S. Sharma Global Lake and River Ice Phenology Database, Version 1 [Data Set] National Snow and Ice Data Center, Boulder, Colorado USA (2000), 10.7265/N5W66HP8. Date Accessed 02-20-2024 [Benson et al., 2000]
+- <a id="elsevier-rf0035"></a>B. Benson, J. Magnuson, S. Sharma Global Lake and River Ice Phenology Database, Version 1 \[Data Set\] National Snow and Ice Data Center, Boulder, Colorado USA (2000), [10.7265/N5W66HP8. Date Accessed 02-20-2024](https://doi.org/10.7265/N5W66HP8.%20Date%20Accessed%2002-20-2024) \[Benson et al., 2000\]
 
-8. <a id="elsevier-rf0040"></a>H. Biemans, C. Siderius, A.F. Lutz, S. Nepal, B. Ahmad, T. Hassan, W. von Bloh, R.R. Wijngaard, P. Wester, A.B. Shrestha, W.W. Immerzeel Importance of snow and glacier meltwater for agriculture on the indo-Gangetic plain Nature Sustainability, 2 (2019), pp. 594-601. 10.1038/s41893-019-0305-3 [Biemans et al., 2019]
+- <a id="elsevier-rf0040"></a>H. Biemans, C. Siderius, A.F. Lutz, S. Nepal, B. Ahmad, T. Hassan, W. von Bloh, R.R. Wijngaard, P. Wester, A.B. Shrestha, W.W. Immerzeel Importance of snow and glacier meltwater for agriculture on the indo-Gangetic plain Nature Sustainability, 2 (2019), pp. 594-601 \[Biemans et al., 2019\] [DOI](https://doi.org/10.1038/s41893-019-0305-3)
 
-9. <a id="elsevier-rf0045"></a>R.J. Blackadar, C.V. Baxter, J.M. Davis, H.E. Harris Effects of river ice break-up on organic-matter dynamics and feeding ecology of aquatic insects River Res. Appl., 36 (2020), pp. 480-491. 10.1002/rra.3585 [Blackadar et al., 2020]
+- <a id="elsevier-rf0045"></a>R.J. Blackadar, C.V. Baxter, J.M. Davis, H.E. Harris Effects of river ice break-up on organic-matter dynamics and feeding ecology of aquatic insects River Res. Appl., 36 (2020), pp. 480-491 \[Blackadar et al., 2020\] [DOI](https://doi.org/10.1002/rra.3585)
 
-10. <a id="elsevier-rf0050"></a>M.C. Borja An introduction to generalized linear models, 3rd edition J. R. Stat. Soc. Ser. A Stat. Soc., 172 (2009), pp. 695-696 [Borja, 2009]
+- <a id="elsevier-rf0050"></a>M.C. Borja An introduction to generalized linear models, 3rd edition J. R. Stat. Soc. Ser. A Stat. Soc., 172 (2009), pp. 695-696 \[Borja, 2009\]
 
-11. <a id="elsevier-rf0055"></a>R.N. Brooks, T.D. Prowse, I.J. O'Connell Quantifying northern hemisphere freshwater ice Geophys. Res. Lett., 40 (2013), pp. 1128-1131. 10.1002/grl.50238 [Brooks et al., 2013]
+- <a id="elsevier-rf0055"></a>R.N. Brooks, T.D. Prowse, I.J. O'Connell Quantifying northern hemisphere freshwater ice Geophys. Res. Lett., 40 (2013), pp. 1128-1131 \[Brooks et al., 2013\] [DOI](https://doi.org/10.1002/grl.50238)
 
-12. <a id="elsevier-rf0060"></a>J. Brown, O. Ferrians, Heginbottom, & J. A. & Melnikov, E Circum-Arctic Map of Permafrost and Ground-Ice Conditions, Version 2 National Snow and Ice Data Center, In (2002) [Brown et al., 2002]
+- <a id="elsevier-rf0060"></a>J. Brown, O. Ferrians, Heginbottom, & J. A. & Melnikov, E Circum-Arctic Map of Permafrost and Ground-Ice Conditions, Version 2 National Snow and Ice Data Center, In (2002) \[Brown et al., 2002\]
 
-13. <a id="elsevier-rf0065"></a>D.R.N. Brown, T.J. Brinkman, D.L. Verbyla, C.L. Brown, H.S. Cold, T.N. Hollingsworth Changing river ice seasonality and impacts on interior Alaskan communities Weather Climate and Society, 10 (2018), pp. 625-640. 10.1175/wcas-d-17-0101.1 [Brown et al., 2018]
+- <a id="elsevier-rf0065"></a>D.R.N. Brown, T.J. Brinkman, D.L. Verbyla, C.L. Brown, H.S. Cold, T.N. Hollingsworth Changing river ice seasonality and impacts on interior Alaskan communities Weather Climate and Society, 10 (2018), pp. 625-640 \[Brown et al., 2018\] [DOI](https://doi.org/10.1175/wcas-d-17-0101.1)
 
-14. <a id="elsevier-rf0070"></a>D.R.N. Brown, C.D. Arp, T.J. Brinkman, B.A. Cellarius, M. Engram, M.E. Miller, K.V. Spellman Long-term change and geospatial patterns of river ice cover and navigability in southcentral Alaska detected with remote sensing Arct. Antarct. Alp. Res., 55 (2023) [Brown et al., 2023]
+- <a id="elsevier-rf0070"></a>D.R.N. Brown, C.D. Arp, T.J. Brinkman, B.A. Cellarius, M. Engram, M.E. Miller, K.V. Spellman Long-term change and geospatial patterns of river ice cover and navigability in southcentral Alaska detected with remote sensing Arct. Antarct. Alp. Res., 55 (2023) \[Brown et al., 2023\]
 
-15. <a id="elsevier-rf0075"></a>B.C. Burrell, G. Comfort, S. Beltaos Considerations in the planning and design of bridges in ice-affected rivers: a review Can. J. Civ. Eng., 51 (2024), pp. 109-124. 10.1139/cjce-2023-0039 [Burrell et al., 2024]
+- <a id="elsevier-rf0075"></a>B.C. Burrell, G. Comfort, S. Beltaos Considerations in the planning and design of bridges in ice-affected rivers: a review Can. J. Civ. Eng., 51 (2024), pp. 109-124 \[Burrell et al., 2024\] [DOI](https://doi.org/10.1139/cjce-2023-0039)
 
-16. <a id="elsevier-rf0080"></a>J.L. Cohen, J.C. Furtado, M. Barlow, V.A. Alexeev, J.E. Cherry Asymmetric seasonal temperature trends Geophys. Res. Lett., 39 (2012) [Cohen et al., 2012]
+- <a id="elsevier-rf0080"></a>J.L. Cohen, J.C. Furtado, M. Barlow, V.A. Alexeev, J.E. Cherry Asymmetric seasonal temperature trends Geophys. Res. Lett., 39 (2012) \[Cohen et al., 2012\]
 
-17. <a id="elsevier-rf0085"></a>S.W. Cooley, T.M. Pavelsky Spatial and temporal patterns in Arctic river ice breakup revealed by automated ice detection from MODIS imagery Remote Sens. Environ., 175 (2016), pp. 310-322 [Cooley and Pavelsky, 2016]
+- <a id="elsevier-rf0085"></a>S.W. Cooley, T.M. Pavelsky Spatial and temporal patterns in Arctic river ice breakup revealed by automated ice detection from MODIS imagery Remote Sens. Environ., 175 (2016), pp. 310-322 \[Cooley and Pavelsky, 2016\]
 
-18. <a id="elsevier-rf0090"></a>J.M. Cunderlik, T. Ouarda Trends in the timing and magnitude of floods in Canada J. Hydrol., 375 (2009), pp. 471-480 [Cunderlik and Ouarda, 2009]
+- <a id="elsevier-rf0090"></a>J.M. Cunderlik, T. Ouarda Trends in the timing and magnitude of floods in Canada J. Hydrol., 375 (2009), pp. 471-480 \[Cunderlik and Ouarda, 2009\]
 
-19. <a id="elsevier-rf0095"></a>E.L. DeGrandpre, M.D. DeGrandpre, B.P. Colman, H.M. Valett Observations of river solute concentrations during ice formation Acs Es&T Water, 1 (2021), pp. 1695-1701. 10.1021/acsestwater.1c00064 [DeGrandpre et al., 2021]
+- <a id="elsevier-rf0095"></a>E.L. DeGrandpre, M.D. DeGrandpre, B.P. Colman, H.M. Valett Observations of river solute concentrations during ice formation Acs Es&T Water, 1 (2021), pp. 1695-1701 \[DeGrandpre et al., 2021\] [DOI](https://doi.org/10.1021/acsestwater.1c00064)
 
-20. <a id="elsevier-rf0100"></a>L. Feng, X. Wang Quantifying cloud-free observations from Landsat missions: implications for water environment analysis Journal of Remote Sensing, 4 (2024), p. 0110 [Feng and Wang, 2024]
+- <a id="elsevier-rf0100"></a>L. Feng, X. Wang Quantifying cloud-free observations from Landsat missions: implications for water environment analysis Journal of Remote Sensing, 4 (2024), p. 0110 \[Feng and Wang, 2024\]
 
-21. <a id="elsevier-rf0105"></a>L. Feng, X. Hou, Y. Zheng Monitoring and understanding the water transparency changes of fifty large lakes on the Yangtze plain based on long-term MODIS observations Remote Sens. Environ., 221 (2019), pp. 675-686 [Feng et al., 2019]
+- <a id="elsevier-rf0105"></a>L. Feng, X. Hou, Y. Zheng Monitoring and understanding the water transparency changes of fifty large lakes on the Yangtze plain based on long-term MODIS observations Remote Sens. Environ., 221 (2019), pp. 675-686 \[Feng et al., 2019\]
 
-22. <a id="elsevier-rf0110"></a>J.A. Francis, S.J. Vavrus Evidence linking Arctic amplification to extreme weather in mid-latitudes Geophys. Res. Lett., 39 (2012) [Francis and Vavrus, 2012]
+- <a id="elsevier-rf0110"></a>J.A. Francis, S.J. Vavrus Evidence linking Arctic amplification to extreme weather in mid-latitudes Geophys. Res. Lett., 39 (2012) \[Francis and Vavrus, 2012\]
 
-23. <a id="elsevier-rf0115"></a>M. Fukś Changes in river ice cover in the context of climate change and dam impacts: a review Aquat. Sci., 85 (2023), p. 113 [Fukś, 2023]
+- <a id="elsevier-rf0115"></a>M. Fukś Changes in river ice cover in the context of climate change and dam impacts: a review Aquat. Sci., 85 (2023), p. 113 \[Fukś, 2023\]
 
-24. <a id="elsevier-rf0120"></a>S. Gebre, K. Alfredsen, L. Lia, M. Stickler, E. Tesaker Review of ice effects on hydropower systems J. Cold Reg. Eng., 27 (2013), pp. 196-222 [Gebre et al., 2013]
+- <a id="elsevier-rf0120"></a>S. Gebre, K. Alfredsen, L. Lia, M. Stickler, E. Tesaker Review of ice effects on hydropower systems J. Cold Reg. Eng., 27 (2013), pp. 196-222 \[Gebre et al., 2013\]
 
-25. <a id="elsevier-rf0125"></a>X. Giroux-Bougard, E. Fluet-Chouinard, M.A. Crowley, J.A. Cardille, M.M. Humphries Multi-sensor detection of spring breakup phenology of Canada's lakes Remote Sens. Environ., 295 (2023) [Giroux-Bougard et al., 2023]
+- <a id="elsevier-rf0125"></a>X. Giroux-Bougard, E. Fluet-Chouinard, M.A. Crowley, J.A. Cardille, M.M. Humphries Multi-sensor detection of spring breakup phenology of Canada's lakes Remote Sens. Environ., 295 (2023) \[Giroux-Bougard et al., 2023\]
 
-26. <a id="elsevier-rf0130"></a>R.E. Horton Erosional development of streams and their drainage basins - Hydrophysical approach to quantitative morphology Geol. Soc. Am. Bull., 56 (1945), pp. 275-370. 10.1130/0016-7606(1945)56[275:edosat]2.0.co;2 [Horton, 1945]
+- <a id="elsevier-rf0130"></a>R.E. Horton Erosional development of streams and their drainage basins - Hydrophysical approach to quantitative morphology Geol. Soc. Am. Bull., 56 (1945), pp. 275-370 \[Horton, 1945\] [DOI](https://doi.org/10.1130/0016-7606(1945)56[275:edosat]2.0.co;2)
 
-27. <a id="elsevier-rf0135"></a>F. Huang, H.T. Shen Dam removal effect on the lower St. Regis river ice-jam floods Can. J. Civ. Eng., 51 (2024), pp. 215-227. 10.1139/cjce-2023-0040 [Huang and Shen, 2024]
+- <a id="elsevier-rf0135"></a>F. Huang, H.T. Shen Dam removal effect on the lower St. Regis river ice-jam floods Can. J. Civ. Eng., 51 (2024), pp. 215-227 \[Huang and Shen, 2024\] [DOI](https://doi.org/10.1139/cjce-2023-0040)
 
-28. <a id="elsevier-rf0140"></a>J.H. Jeppesen, R.H. Jacobsen, F. Inceoglu, T.S. Toftegaard A cloud detection algorithm for satellite imagery based on deep learning Remote Sens. Environ., 229 (2019), pp. 247-259 [Jeppesen et al., 2019]
+- <a id="elsevier-rf0140"></a>J.H. Jeppesen, R.H. Jacobsen, F. Inceoglu, T.S. Toftegaard A cloud detection algorithm for satellite imagery based on deep learning Remote Sens. Environ., 229 (2019), pp. 247-259 \[Jeppesen et al., 2019\]
 
-29. <a id="elsevier-rf0145"></a>J. Ju, D.P. Roy The availability of cloud-free Landsat ETM+ data over the conterminous United States and globally Remote Sens. Environ., 112 (2008), pp. 1196-1211 [Ju and Roy, 2008]
+- <a id="elsevier-rf0145"></a>J. Ju, D.P. Roy The availability of cloud-free Landsat ETM+ data over the conterminous United States and globally Remote Sens. Environ., 112 (2008), pp. 1196-1211 \[Ju and Roy, 2008\]
 
-30. <a id="elsevier-rf0150"></a>M. Kämäri, P. Alho, N. Veijalainen, J. Aaltonen, M. Huokuna, E. Lotsari River ice cover influence on sediment transportation at present and under projected hydroclimatic conditions Hydrol. Process., 29 (2015), pp. 4738-4755. 10.1002/hyp.10522 [Kämäri et al., 2015]
+- <a id="elsevier-rf0150"></a>M. Kämäri, P. Alho, N. Veijalainen, J. Aaltonen, M. Huokuna, E. Lotsari River ice cover influence on sediment transportation at present and under projected hydroclimatic conditions Hydrol. Process., 29 (2015), pp. 4738-4755 \[Kämäri et al., 2015\] [DOI](https://doi.org/10.1002/hyp.10522)
 
-31. <a id="elsevier-rf0155"></a>T.R. Karl, A. Arguez, B. Huang, J.H. Lawrimore, J.R. McMahon, M.J. Menne, T.C. Peterson, R.S. Vose, H.-M. Zhang Possible artifacts of data biases in the recent global surface warming hiatus Science, 348 (2015), pp. 1469-1472. 10.1126/science.aaa5632 [Karl et al., 2015]
+- <a id="elsevier-rf0155"></a>T.R. Karl, A. Arguez, B. Huang, J.H. Lawrimore, J.R. McMahon, M.J. Menne, T.C. Peterson, R.S. Vose, H.-M. Zhang Possible artifacts of data biases in the recent global surface warming hiatus Science, 348 (2015), pp. 1469-1472 \[Karl et al., 2015\] [DOI](https://doi.org/10.1126/science.aaa5632)
 
-32. <a id="elsevier-rf0160"></a>I.M. Knack, H.T. Shen A numerical model for sediment transport and bed change with river ice J. Hydraul. Res., 56 (2018), pp. 844-856. 10.1080/00221686.2017.1414719 [Knack and Shen, 2018]
+- <a id="elsevier-rf0160"></a>I.M. Knack, H.T. Shen A numerical model for sediment transport and bed change with river ice J. Hydraul. Res., 56 (2018), pp. 844-856 \[Knack and Shen, 2018\] [DOI](https://doi.org/10.1080/00221686.2017.1414719)
 
-33. <a id="elsevier-rf0165"></a>L.B. Knoll, S. Sharma, B.A. Denfeld, G. Flaim, Y. Hori, J.I. Magnuson, D. Straile, G.A. Weyhenmeyer Consequences of lake and river ice loss on cultural ecosystem services Limnology and Oceanography Letters, 4 (2019), pp. 119-131. 10.1002/lol2.10116 [Knoll et al., 2019]
+- <a id="elsevier-rf0165"></a>L.B. Knoll, S. Sharma, B.A. Denfeld, G. Flaim, Y. Hori, J.I. Magnuson, D. Straile, G.A. Weyhenmeyer Consequences of lake and river ice loss on cultural ecosystem services Limnology and Oceanography Letters, 4 (2019), pp. 119-131 \[Knoll et al., 2019\] [DOI](https://doi.org/10.1002/lol2.10116)
 
-34. <a id="elsevier-rf0170"></a>H.J. Li, H.Y. Li, J. Wang, X.H. Hao Revealing the river ice phenology on the Tibetan plateau using Sentinel-2 and Landsat 8 overlapping orbit imagery J. Hydrol., 619 (2023) [Li et al., 2023]
+- <a id="elsevier-rf0170"></a>H.J. Li, H.Y. Li, J. Wang, X.H. Hao Revealing the river ice phenology on the Tibetan plateau using Sentinel-2 and Landsat 8 overlapping orbit imagery J. Hydrol., 619 (2023) \[Li et al., 2023\]
 
-35. <a id="elsevier-rf0175"></a>B. Liu, H.L. Ji, Y.G. Zhai, H.C. Luo Estimation of river ice thickness in the Shisifenzi reach of the Yellow River with remote sensing and air temperature data Ieee Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 16 (2023), pp. 5645-5659. 10.1109/jstars.2023.3285229 [Liu et al., 2023]
+- <a id="elsevier-rf0175"></a>B. Liu, H.L. Ji, Y.G. Zhai, H.C. Luo Estimation of river ice thickness in the Shisifenzi reach of the Yellow River with remote sensing and air temperature data Ieee Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 16 (2023), pp. 5645-5659 \[Liu et al., 2023\] [DOI](https://doi.org/10.1109/jstars.2023.3285229)
 
-36. <a id="elsevier-rf0180"></a>T.R. Loveland, J.L. Dwyer Landsat: building a strong future Remote Sens. Environ., 122 (2012), pp. 22-29 [Loveland and Dwyer, 2012]
+- <a id="elsevier-rf0180"></a>T.R. Loveland, J.L. Dwyer Landsat: building a strong future Remote Sens. Environ., 122 (2012), pp. 22-29 \[Loveland and Dwyer, 2012\]
 
-37. <a id="elsevier-rf0185"></a>A.F. Lutz, W.W. Immerzeel, A.B. Shrestha, M.F.P. Bierkens Consistent increase in high Asia's runoff due to increasing glacier melt and precipitation Nat. Clim. Chang., 4 (2014), pp. 587-592. 10.1038/nclimate2237 [Lutz et al., 2014]
+- <a id="elsevier-rf0185"></a>A.F. Lutz, W.W. Immerzeel, A.B. Shrestha, M.F.P. Bierkens Consistent increase in high Asia's runoff due to increasing glacier melt and precipitation Nat. Clim. Chang., 4 (2014), pp. 587-592 \[Lutz et al., 2014\] [DOI](https://doi.org/10.1038/nclimate2237)
 
-38. <a id="elsevier-rf0190"></a>J.J. Magnuson, D.M. Robertson, B.J. Benson, R.H. Wynne, D.M. Livingstone, T. Arai, R.A. Assel, R.G. Barry, V. Card, E. Kuusisto, N.G. Granin, T.D. Prowse, K.M. Stewart, V.S. Vuglinski Historical trends in lake and river ice cover in the northern hemisphere Science, 289 (2000), pp. 1743-1746 [Magnuson et al., 2000]
+- <a id="elsevier-rf0190"></a>J.J. Magnuson, D.M. Robertson, B.J. Benson, R.H. Wynne, D.M. Livingstone, T. Arai, R.A. Assel, R.G. Barry, V. Card, E. Kuusisto, N.G. Granin, T.D. Prowse, K.M. Stewart, V.S. Vuglinski Historical trends in lake and river ice cover in the northern hemisphere Science, 289 (2000), pp. 1743-1746 \[Magnuson et al., 2000\]
 
-39. <a id="elsevier-rf0195"></a>I. Medhaug, M.B. Stolpe, E.M. Fischer, R. Knutti Reconciling controversies about the ‘global warming hiatus’ Nature, 545 (2017), pp. 41-47. 10.1038/nature22315 [Medhaug et al., 2017]
+- <a id="elsevier-rf0195"></a>I. Medhaug, M.B. Stolpe, E.M. Fischer, R. Knutti Reconciling controversies about the ‘global warming hiatus’ Nature, 545 (2017), pp. 41-47 \[Medhaug et al., 2017\] [DOI](https://doi.org/10.1038/nature22315)
 
-40. <a id="elsevier-rf0200"></a>A.M.W. Newton, D.J. Mullan Climate change and northern hemisphere lake and river ice phenology from 1931-2005 Cryosphere, 15 (2021), pp. 2211-2234. 10.5194/tc-15-2211-2021 [Newton and Mullan, 2021]
+- <a id="elsevier-rf0200"></a>A.M.W. Newton, D.J. Mullan Climate change and northern hemisphere lake and river ice phenology from 1931-2005 Cryosphere, 15 (2021), pp. 2211-2234 \[Newton and Mullan, 2021\] [DOI](https://doi.org/10.5194/tc-15-2211-2021)
 
-41. <a id="elsevier-rf0205"></a>T.M. Pavelsky, L.C. Smith Spatial and temporal patterns in Arctic river ice breakup observed with MODIS and AVHRR time series Remote Sens. Environ., 93 (2004), pp. 328-338 [Pavelsky and Smith, 2004]
+- <a id="elsevier-rf0205"></a>T.M. Pavelsky, L.C. Smith Spatial and temporal patterns in Arctic river ice breakup observed with MODIS and AVHRR time series Remote Sens. Environ., 93 (2004), pp. 328-338 \[Pavelsky and Smith, 2004\]
 
-42. <a id="elsevier-rf0210"></a>T.M. Pavelsky, L.C. Smith RivWidth: A software tool for the calculation of river widths from remotely sensed imagery IEEE Geosci. Remote Sens. Lett., 5 (2008), pp. 70-73 [Pavelsky and Smith, 2008]
+- <a id="elsevier-rf0210"></a>T.M. Pavelsky, L.C. Smith RivWidth: A software tool for the calculation of river widths from remotely sensed imagery IEEE Geosci. Remote Sens. Lett., 5 (2008), pp. 70-73 \[Pavelsky and Smith, 2008\]
 
-43. <a id="elsevier-rf0215"></a>J.F. Pekel, A. Cottam, N. Gorelick, A.S. Belward High-resolution mapping of global surface water and its long-term changes Nature, 540 (2016) 418-+. [Pekel et al., 2016]
+- <a id="elsevier-rf0215"></a>J.F. Pekel, A. Cottam, N. Gorelick, A.S. Belward High-resolution mapping of global surface water and its long-term changes Nature, 540 (2016) 418-+. \[Pekel et al., 2016\]
 
-44. <a id="elsevier-rf0220"></a>X. Pi, L. Feng, W. Li, D. Zhao, X. Kuang, J. Li Water clarity changes in 64 large alpine lakes on the Tibetan plateau and the potential responses to lake expansion ISPRS J. Photogramm. Remote Sens., 170 (2020), pp. 192-204 [Pi et al., 2020]
+- <a id="elsevier-rf0220"></a>X. Pi, L. Feng, W. Li, D. Zhao, X. Kuang, J. Li Water clarity changes in 64 large alpine lakes on the Tibetan plateau and the potential responses to lake expansion ISPRS J. Photogramm. Remote Sens., 170 (2020), pp. 192-204 \[Pi et al., 2020\]
 
-45. <a id="elsevier-rf0225"></a>F. Pithan, T. Mauritsen Arctic amplification dominated by temperature feedbacks in contemporary climate models Nat. Geosci., 7 (2014), pp. 181-184. 10.1038/ngeo2071 [Pithan and Mauritsen, 2014]
+- <a id="elsevier-rf0225"></a>F. Pithan, T. Mauritsen Arctic amplification dominated by temperature feedbacks in contemporary climate models Nat. Geosci., 7 (2014), pp. 181-184 \[Pithan and Mauritsen, 2014\] [DOI](https://doi.org/10.1038/ngeo2071)
 
-46. <a id="elsevier-rf0230"></a>A. Podkowa, Z. Kugler, S.V. Nghiem, G.R. Brakenridge Ice freeze-up and break-up in Arctic Rivers observed with satellite L-band passive microwave data from 2010 to 2020 Water Resour. Res., 59 (2023) [Podkowa et al., 2023]
+- <a id="elsevier-rf0230"></a>A. Podkowa, Z. Kugler, S.V. Nghiem, G.R. Brakenridge Ice freeze-up and break-up in Arctic Rivers observed with satellite L-band passive microwave data from 2010 to 2020 Water Resour. Res., 59 (2023) \[Podkowa et al., 2023\]
 
-47. <a id="elsevier-rf0235"></a>T.D. Prowse River-ice ecology. I: hydrologic, geomorphic, and water-quality aspects J. Cold Reg. Eng., 15 (2001), pp. 1-16 [Prowse, 2001a]
+- <a id="elsevier-rf0235"></a>T.D. Prowse River-ice ecology. I: hydrologic, geomorphic, and water-quality aspects J. Cold Reg. Eng., 15 (2001), pp. 1-16 \[Prowse, 2001a\]
 
-48. <a id="elsevier-rf0240"></a>T.D. Prowse River-ice ecology. II: biological aspects J. Cold Reg. Eng., 15 (2001), pp. 17-33 [Prowse, 2001b]
+- <a id="elsevier-rf0240"></a>T.D. Prowse River-ice ecology. II: biological aspects J. Cold Reg. Eng., 15 (2001), pp. 17-33 \[Prowse, 2001b\]
 
-49. <a id="elsevier-rf0245"></a>T.D. Prowse, S. Beltaos Climatic control of river-ice hydrology: a review Hydrol. Process., 16 (2002), pp. 805-822. 10.1002/hyp.369 [Prowse and Beltaos, 2002]
+- <a id="elsevier-rf0245"></a>T.D. Prowse, S. Beltaos Climatic control of river-ice hydrology: a review Hydrol. Process., 16 (2002), pp. 805-822 \[Prowse and Beltaos, 2002\] [DOI](https://doi.org/10.1002/hyp.369)
 
-50. <a id="elsevier-rf0250"></a>T.D. Prowse, B.R. Bonsal, C.R. Duguay, M.P. Lacroix River-ice break-up/freeze-up: A review of climatic drivers, historical trends and future predictions International Symposium on Cryospheric Indicators of Global Climate Change (pp. 443-+) (2006) Cambridge, ENGLAND [Prowse et al., 2006]
+- <a id="elsevier-rf0250"></a>T.D. Prowse, B.R. Bonsal, C.R. Duguay, M.P. Lacroix River-ice break-up/freeze-up: A review of climatic drivers, historical trends and future predictions International Symposium on Cryospheric Indicators of Global Climate Change (pp. 443-+) (2006) Cambridge, ENGLAND \[Prowse et al., 2006\]
 
-51. <a id="elsevier-rf0255"></a>T. Prowse, R. Shrestha, B. Bonsal, Y. Dibike Changing spring air-temperature gradients along large northern rivers: implications for severity of river-ice floods Geophys. Res. Lett., 37 (2010) [Prowse et al., 2010]
+- <a id="elsevier-rf0255"></a>T. Prowse, R. Shrestha, B. Bonsal, Y. Dibike Changing spring air-temperature gradients along large northern rivers: implications for severity of river-ice floods Geophys. Res. Lett., 37 (2010) \[Prowse et al., 2010\]
 
-52. <a id="elsevier-rf0260"></a>T. Prowse, K. Alfredsen, S. Beltaos, B. Bonsal, C. Duguay, A. Korhola, J. McNamara, R. Pienitz, W.F. Vincent, V. Vuglinsky, G.A. Weyhenmeyer Past and future changes in Arctic Lake and river ice Ambio, 40 (2011), pp. 53-62. 10.1007/s13280-011-0216-7 [Prowse et al., 2011]
+- <a id="elsevier-rf0260"></a>T. Prowse, K. Alfredsen, S. Beltaos, B. Bonsal, C. Duguay, A. Korhola, J. McNamara, R. Pienitz, W.F. Vincent, V. Vuglinsky, G.A. Weyhenmeyer Past and future changes in Arctic Lake and river ice Ambio, 40 (2011), pp. 53-62 \[Prowse et al., 2011\] [DOI](https://doi.org/10.1007/s13280-011-0216-7)
 
-53. <a id="elsevier-rf0265"></a>P.A. Raymond, J. Hartmann, R. Lauerwald, S. Sobek, C. McDonald, M. Hoover, D. Butman, R. Striegl, E. Mayorga, C. Humborg, P. Kortelainen, H. Dürr, M. Meybeck, P. Ciais, P. Guth Global carbon dioxide emissions from inland waters Nature, 503 (2013), pp. 355-359. 10.1038/nature12760 [Raymond et al., 2013]
+- <a id="elsevier-rf0265"></a>P.A. Raymond, J. Hartmann, R. Lauerwald, S. Sobek, C. McDonald, M. Hoover, D. Butman, R. Striegl, E. Mayorga, C. Humborg, P. Kortelainen, H. Dürr, M. Meybeck, P. Ciais, P. Guth Global carbon dioxide emissions from inland waters Nature, 503 (2013), pp. 355-359 \[Raymond et al., 2013\] [DOI](https://doi.org/10.1038/nature12760)
 
-54. <a id="elsevier-rf0270"></a>E. Richards, S. Stuefer, R.C. Rangel, C. Maio, N. Belz, R. Daanen An evaluation of GPR monitoring methods on varying river ice conditions: A case study in Alaska Cold Reg. Sci. Technol., 210 (2023), Article 103819 [Richards et al., 2023]
+- <a id="elsevier-rf0270"></a>E. Richards, S. Stuefer, R.C. Rangel, C. Maio, N. Belz, R. Daanen An evaluation of GPR monitoring methods on varying river ice conditions: A case study in Alaska Cold Reg. Sci. Technol., 210 (2023), Article 103819 \[Richards et al., 2023\]
 
-55. <a id="elsevier-rf0275"></a>P. Rokaya, L. Morales-Marin, K.E. Lindenschmidt A physically-based modelling framework for operational forecasting of river ice breakup Adv. Water Resour., 139 (2020) [Rokaya et al., 2020]
+- <a id="elsevier-rf0275"></a>P. Rokaya, L. Morales-Marin, K.E. Lindenschmidt A physically-based modelling framework for operational forecasting of river ice breakup Adv. Water Resour., 139 (2020) \[Rokaya et al., 2020\]
 
-56. <a id="elsevier-rf0280"></a>G.J. Scrimgeour, T.D. Prowse, J.M. Culp, P.A. Chambers Ecological effects of river ice break-up - A review and perspective Freshw. Biol., 32 (1994), pp. 261-275. 10.1111/j.1365-2427.1994.tb01125.x [Scrimgeour et al., 1994]
+- <a id="elsevier-rf0280"></a>G.J. Scrimgeour, T.D. Prowse, J.M. Culp, P.A. Chambers Ecological effects of river ice break-up - A review and perspective Freshw. Biol., 32 (1994), pp. 261-275 \[Scrimgeour et al., 1994\] [DOI](https://doi.org/10.1111/j.1365-2427.1994.tb01125.x)
 
-57. <a id="elsevier-rf0285"></a>S.I. Seneviratne, D. Lüthi, M. Litschi, C. Schär Land-atmosphere coupling and climate change in Europe Nature, 443 (2006), pp. 205-209. 10.1038/nature05095 [Seneviratne et al., 2006]
+- <a id="elsevier-rf0285"></a>S.I. Seneviratne, D. Lüthi, M. Litschi, C. Schär Land-atmosphere coupling and climate change in Europe Nature, 443 (2006), pp. 205-209 \[Seneviratne et al., 2006\] [DOI](https://doi.org/10.1038/nature05095)
 
-58. <a id="elsevier-rf0290"></a>H.T. Shen Mathematical modeling of river ice processes Cold Reg. Sci. Technol., 62 (2010), pp. 3-13 [Shen, 2010]
+- <a id="elsevier-rf0290"></a>H.T. Shen Mathematical modeling of river ice processes Cold Reg. Sci. Technol., 62 (2010), pp. 3-13 \[Shen, 2010\]
 
-59. <a id="elsevier-rf0295"></a>S. Sippel, E.M. Fischer, S.C. Scherrer, N. Meinshausen, R. Knutti Late 1980s abrupt cold season temperature change in Europe consistent with circulation variability and long-term warming Environ. Res. Lett., 15 (2020), Article 094056. 10.1088/1748-9326/ab86f2 [Sippel et al., 2020]
+- <a id="elsevier-rf0295"></a>S. Sippel, E.M. Fischer, S.C. Scherrer, N. Meinshausen, R. Knutti Late 1980s abrupt cold season temperature change in Europe consistent with circulation variability and long-term warming Environ. Res. Lett., 15 (2020), Article 094056 \[Sippel et al., 2020\] [DOI](https://doi.org/10.1088/1748-9326/ab86f2)
 
-60. <a id="elsevier-rf0300"></a>W. Sun, B. Trevor A stacking ensemble learning framework for annual river ice breakup dates J. Hydrol., 561 (2018), pp. 636-650 [Sun and Trevor, 2018]
+- <a id="elsevier-rf0300"></a>W. Sun, B. Trevor A stacking ensemble learning framework for annual river ice breakup dates J. Hydrol., 561 (2018), pp. 636-650 \[Sun and Trevor, 2018\]
 
-61. <a id="elsevier-rf0305"></a>W. Sun, Y. Lv, G.C. Li, Y.M. Chen Modeling River ice breakup dates by k-nearest neighbor ensemble Water, 12 (2020) [Sun et al., 2020]
+- <a id="elsevier-rf0305"></a>W. Sun, Y. Lv, G.C. Li, Y.M. Chen Modeling River ice breakup dates by k-nearest neighbor ensemble Water, 12 (2020) \[Sun et al., 2020\]
 
-62. <a id="elsevier-rf0310"></a>M.-K. Sung, S.-I. An, J. Shin, J.-H. Park, Y.-M. Yang, H.-J. Kim, M. Chang Ocean fronts as decadal thermostats modulating continental warming hiatus Nat. Commun., 14 (2023), p. 7777 [Sung et al., 2023]
+- <a id="elsevier-rf0310"></a>M.-K. Sung, S.-I. An, J. Shin, J.-H. Park, Y.-M. Yang, H.-J. Kim, M. Chang Ocean fronts as decadal thermostats modulating continental warming hiatus Nat. Commun., 14 (2023), p. 7777 \[Sung et al., 2023\]
 
-63. <a id="elsevier-rf0315"></a>S.L. Tao, J.Y. Fang, X. Zhao, S.Q. Zhao, H.H. Shen, H.F. Hu, Z.Y. Tang, Z.H. Wang, Q.H. Guo Rapid loss of lakes on the Mongolian plateau Proc. Natl. Acad. Sci. USA, 112 (2015), pp. 2281-2286. 10.1073/pnas.1411748112 [Tao et al., 2015]
+- <a id="elsevier-rf0315"></a>S.L. Tao, J.Y. Fang, X. Zhao, S.Q. Zhao, H.H. Shen, H.F. Hu, Z.Y. Tang, Z.H. Wang, Q.H. Guo Rapid loss of lakes on the Mongolian plateau Proc. Natl. Acad. Sci. USA, 112 (2015), pp. 2281-2286 \[Tao et al., 2015\] [DOI](https://doi.org/10.1073/pnas.1411748112)
 
-64. <a id="elsevier-rf0320"></a>I. Vanderkelen, N.P.M. van Lipzig, D.M. Lawrence, B. Droppers, M. Golub, S.N. Gosling, A.B.G. Janssen, R. Marcé, H.M. Schmied, M. Perroud, D. Pierson, Y. Pokhrel, Y. Satoh, J. Schewe, S.I. Seneviratne, V.M. Stepanenko, Z. Tan, R.I. Woolway, W. Thiery Global heat uptake by inland waters Geophys. Res. Lett., 47 (2020) e2020GL087867 [Vanderkelen et al., 2020]
+- <a id="elsevier-rf0320"></a>I. Vanderkelen, N.P.M. van Lipzig, D.M. Lawrence, B. Droppers, M. Golub, S.N. Gosling, A.B.G. Janssen, R. Marcé, H.M. Schmied, M. Perroud, D. Pierson, Y. Pokhrel, Y. Satoh, J. Schewe, S.I. Seneviratne, V.M. Stepanenko, Z. Tan, R.I. Woolway, W. Thiery Global heat uptake by inland waters Geophys. Res. Lett., 47 (2020) e2020GL087867 \[Vanderkelen et al., 2020\]
 
-65. <a id="elsevier-rf0325"></a>X. Wang, L. Feng, L. Gibson, W. Qi, J. Liu, Y. Zheng, J. Tang, Z. Zeng, C. Zheng High-resolution mapping of ice cover changes in over 33,000 lakes across the north temperate zone Geophys. Res. Lett., 48 (2021) [Wang et al., 2021]
+- <a id="elsevier-rf0325"></a>X. Wang, L. Feng, L. Gibson, W. Qi, J. Liu, Y. Zheng, J. Tang, Z. Zeng, C. Zheng High-resolution mapping of ice cover changes in over 33,000 lakes across the north temperate zone Geophys. Res. Lett., 48 (2021) \[Wang et al., 2021\]
 
-66. <a id="elsevier-rf0330"></a>X.C. Wang, L. Feng, W. Qi, X.B. Cai, Y. Zheng, L. Gibson, J. Tang, X.P. Song, J.G. Liu, C.M. Zheng, B.A. Bryan Continuous loss of global Lake ice across two centuries revealed by satellite observations and numerical modeling Geophys. Res. Lett., 49 (2022) [Wang et al., 2022]
+- <a id="elsevier-rf0330"></a>X.C. Wang, L. Feng, W. Qi, X.B. Cai, Y. Zheng, L. Gibson, J. Tang, X.P. Song, J.G. Liu, C.M. Zheng, B.A. Bryan Continuous loss of global Lake ice across two centuries revealed by satellite observations and numerical modeling Geophys. Res. Lett., 49 (2022) \[Wang et al., 2022\]
 
-67. <a id="elsevier-rf0335"></a>L. Wazney, S.P. Clark, J. Malenchak, I. Knack, H.T. Shen Numerical simulation of river ice cover formation and consolidation at freeze-up Cold Reg. Sci. Technol., 168 (2019) [Wazney et al., 2019]
+- <a id="elsevier-rf0335"></a>L. Wazney, S.P. Clark, J. Malenchak, I. Knack, H.T. Shen Numerical simulation of river ice cover formation and consolidation at freeze-up Cold Reg. Sci. Technol., 168 (2019) \[Wazney et al., 2019\]
 
-68. <a id="elsevier-rf0340"></a>D. Wylie, D.L. Jackson, W.P. Menzel, J.J. Bates Trends in global cloud cover in two decades of HIRS observations J. Clim., 18 (2005), pp. 3021-3031 [Wylie et al., 2005]
+- <a id="elsevier-rf0340"></a>D. Wylie, D.L. Jackson, W.P. Menzel, J.J. Bates Trends in global cloud cover in two decades of HIRS observations J. Clim., 18 (2005), pp. 3021-3031 \[Wylie et al., 2005\]
 
-69. <a id="elsevier-rf0345"></a>Y. Xiang, T.D. Yao, Y. Gao, G.Q. Zhang, W.C. Wang, L.D. Tian Retreat rates of debris-covered and debris-free glaciers in the Koshi River basin, Central Himalayas, from 1975 to 2010 Environ. Earth Sci., 77 (2018) [Xiang et al., 2018]
+- <a id="elsevier-rf0345"></a>Y. Xiang, T.D. Yao, Y. Gao, G.Q. Zhang, W.C. Wang, L.D. Tian Retreat rates of debris-covered and debris-free glaciers in the Koshi River basin, Central Himalayas, from 1975 to 2010 Environ. Earth Sci., 77 (2018) \[Xiang et al., 2018\]
 
-70. <a id="elsevier-rf0350"></a>X. Yang, T.M. Pavelsky, G.H. Allen The past and future of global river ice Nature, 577 (2020) 69-+. [Yang et al., 2020]
+- <a id="elsevier-rf0350"></a>X. Yang, T.M. Pavelsky, G.H. Allen The past and future of global river ice Nature, 577 (2020) 69-+. \[Yang et al., 2020\]
 
-71. <a id="elsevier-rf0355"></a>Q.L. You, Z.Y. Cai, N. Pepin, D.L. Chen, B. Ahrens, Z.H. Jiang, F.Y. Wu, S.C. Kang, R.N. Zhang, T.H. Wu, P.L. Wang, M.C. Li, Z.Y. Zuo, Y.H. Gao, P.M. Zhai, Y.Q. Zhang Warming amplification over the Arctic pole and third pole: trends, mechanisms and consequences Earth Sci. Rev., 217 (2021) [You et al., 2021]
+- <a id="elsevier-rf0355"></a>Q.L. You, Z.Y. Cai, N. Pepin, D.L. Chen, B. Ahrens, Z.H. Jiang, F.Y. Wu, S.C. Kang, R.N. Zhang, T.H. Wu, P.L. Wang, M.C. Li, Z.Y. Zuo, Y.H. Gao, P.M. Zhai, Y.Q. Zhang Warming amplification over the Arctic pole and third pole: trends, mechanisms and consequences Earth Sci. Rev., 217 (2021) \[You et al., 2021\]
 
-72. <a id="elsevier-rf0360"></a>S.X. Zhao, Q.C. Zhou, W.J. Wang, Y.J. Wu, C. Li, Q. Quan, P. Radan, Y. Tuo, T. Kolerski Suspended-sediment transport related to ice-cover conditions during cold and warm winters, Toudaoguai stretch of the Yellow River, Inner Mongolia, China Ecol. Indic., 153 (2023) [Zhao et al., 2023]
+- <a id="elsevier-rf0360"></a>S.X. Zhao, Q.C. Zhou, W.J. Wang, Y.J. Wu, C. Li, Q. Quan, P. Radan, Y. Tuo, T. Kolerski Suspended-sediment transport related to ice-cover conditions during cold and warm winters, Toudaoguai stretch of the Yellow River, Inner Mongolia, China Ecol. Indic., 153 (2023) \[Zhao et al., 2023\]
 
-73. <a id="elsevier-rf0365"></a>Z. Zhu, C.E. Woodcock Object-based cloud and cloud shadow detection in Landsat imagery Remote Sens. Environ., 118 (2012), pp. 83-94 [Zhu and Woodcock, 2012]
+- <a id="elsevier-rf0365"></a>Z. Zhu, C.E. Woodcock Object-based cloud and cloud shadow detection in Landsat imagery Remote Sens. Environ., 118 (2012), pp. 83-94 \[Zhu and Woodcock, 2012\]

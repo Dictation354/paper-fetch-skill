@@ -1,12 +1,20 @@
 ---
 title: "Declining coupling between vegetation and drought over the past three decades"
 authors: "Delong Li, Li An, Shuai Zhong, Lei Shen, Shuyao Wu"
+journal: "Global Change Biology"
 doi: "10.1111/gcb.17141"
+publication_dates: [{"kind": "unspecified", "value": "2024/01/01", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/01/10", "source": "citation_online_date"}]
 source: "wiley_browser"
+acquisition:
+  provider: "wiley"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15706
+token_estimate: 15813
 ---
 
 # Declining coupling between vegetation and drought over the past three decades
@@ -25,6 +33,8 @@ Delong Li and Lei Shen, Institute of Geographical Sciences and Natural Resources
 
 Email: [lidelong@igsnrr.ac.cn](mailto:lidelong@igsnrr.ac.cn) and [shenl@igsnrr.ac.cn](mailto:shenl@igsnrr.ac.cn)
 
+Contribution: Conceptualization, Data curation, Formal analysis, Funding acquisition, ​Investigation, Methodology, Software, Visualization, Writing - original draft, Writing - review & editing
+
 **Li An**
 
 [orcid.org/0000-0002-7547-0221](https://orcid.org/0000-0002-7547-0221)
@@ -33,11 +43,15 @@ Institute of Geographical Sciences and Natural Resources Research, Chinese Acade
 
 University of Chinese Academy of Sciences, Beijing, China
 
+Contribution: Data curation, Software, Writing - review & editing
+
 **Shuai Zhong**
 
 [orcid.org/0000-0001-7529-454X](https://orcid.org/0000-0001-7529-454X)
 
 Institute of Geographical Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
+
+Contribution: Formal analysis, Software, Writing - review & editing
 
 **Lei Shen**
 
@@ -59,11 +73,15 @@ Delong Li and Lei Shen, Institute of Geographical Sciences and Natural Resources
 
 Email: [lidelong@igsnrr.ac.cn](mailto:lidelong@igsnrr.ac.cn) and [shenl@igsnrr.ac.cn](mailto:shenl@igsnrr.ac.cn)
 
+Contribution: Conceptualization, Funding acquisition, ​Investigation, Supervision, Writing - review & editing
+
 **Shuyao Wu**
 
 [orcid.org/0000-0002-0057-5483](https://orcid.org/0000-0002-0057-5483)
 
 Center for Yellow River Ecosystem Products, Shandong University, Qingdao, Shandong, China
+
+Contribution: Data curation, ​Investigation, Writing - review & editing
 
 ## Abstract
 
@@ -99,19 +117,19 @@ To minimize the impacts of land cover changes on vegetation, pixels with stable 
 
 Here, drought timescales were first identified for each month (Vicente-Serrano et al., [2013](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-bib-0059)). For each pixel, we first obtained 12 series of NDVI values (e.g., from 1982 to 1998), as well as the 1- to 24-month SPEI series. We then detrended all the time series of GIMMS-NDVI and SPEI by subtracting the mean monthly values and standardized them using monthly standard deviations (Vicente-Serrano et al., [2013](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-bib-0059)). Next, to differentiate the response of vegetation to SPEI over different time scales, each of the GIMMS-NDVI time series was correlated with the corresponding 1- to 24-month SPEI series (Equation [1](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-disp-0001)). Finally, we obtained 288 correlation values for each pixel (12 months × 24 timescales). To eliminate the influence of phenology on results, monthly correlations were summarized annually by retaining the highest correlation found among the 288 correlation values (Equation [2](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-disp-0002)).
 
-**Equation 1.**
+**(1)**
 
 $$
 {R}_{i,j}=\mathrm{corr}\ \left({\mathrm{NDVI}}_i,{\mathrm{SPEI}}_{i,j}\right)\ 1\le i\le 12,1\le j\le 24,
 $$
 
-**Equation 2.**
+**(2)**
 
 $$
 {R}_{\mathrm{max}}=\max\ \left({R}_{i,j}\right)\ 1\le i\le 12,1\le j\le 24,
 $$
 
-where corr is the Pearson correlation; *i* represents the <em>i</em>th month, ranging from 1 to 12 months; *j* is the drought timescale, ranging from 1 to 24 months; NDVI<sub><em>i</em></sub> is the <em>i</em>th month NDVI series; SPEI<sub><em>i</em>,<em>j</em></sub> is the <em>i</em>th month drought index with timescale of *j* months; *R*<sub><em>i</em>,<em>j</em></sub> is the Pearson correlation of NDVI<sub><em>i</em></sub> and SPEI<sub><em>i</em>,<em>j</em></sub>; *R*<sub>max</sub> is the maximum correlation coefficient. The *j* corresponding to the highest correlation coefficient was identified as the optimal drought timescales (TS<sub>d</sub>), and this *R*<sub>max</sub> served as the vegetation–drought coupling (*R*<sub>d</sub>).
+where corr is the Pearson correlation; *i* represents the <em>i</em>th month, ranging from 1 to 12 months; *j* is the drought timescale, ranging from 1 to 24 months; NDVI<sub>*i*</sub> is the <em>i</em>th month NDVI series; SPEI<sub>*i*,*j*</sub> is the <em>i</em>th month drought index with timescale of *j* months; *R*<sub>*i*,*j*</sub> is the Pearson correlation of NDVI<sub>*i*</sub> and SPEI<sub>*i*,*j*</sub>; *R*<sub>max</sub> is the maximum correlation coefficient. The *j* corresponding to the highest correlation coefficient was identified as the optimal drought timescales (TS<sub>d</sub>), and this *R*<sub>max</sub> served as the vegetation–drought coupling (*R*<sub>d</sub>).
 
 ### 2.3 The trend of timescales of vegetation responding to droughts
 
@@ -119,7 +137,7 @@ Both GIMMS-NDVI and SPEI data ranged from 1982 to 2015. To obtain the trend of o
 
 ### 2.4 The definition of vegetation water-deficit regions and vegetation water-surplus regions
 
-Based on Jiao, Wang, et al. ([2021](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-bib-0029)), vegetation water-deficit regions refer to areas with a significant positive correlation (*r* &gt; 0 and *p* < .05) between NDVI and SPEI, where vegetation growth is limited by water shortage; vegetation water-surplus regions exhibit a significant negative correlation (*r* < 0 and *p* < .05) between NDVI and SPEI. In these regions, excess water can constrain vegetation growth due to waterlogging or other factors, such as temperature and solar radiation that limit productivity. We calculated the correlation between annual NDVI and annual SPEI using the entire period from 1982 to 2015.
+Based on Jiao, Wang, et al. ([2021](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-bib-0029)), vegetation water-deficit regions refer to areas with a significant positive correlation (*r* > 0 and *p* < .05) between NDVI and SPEI, where vegetation growth is limited by water shortage; vegetation water-surplus regions exhibit a significant negative correlation (*r* < 0 and *p* < .05) between NDVI and SPEI. In these regions, excess water can constrain vegetation growth due to waterlogging or other factors, such as temperature and solar radiation that limit productivity. We calculated the correlation between annual NDVI and annual SPEI using the entire period from 1982 to 2015.
 
 ### 2.5 Variables importance by random forests
 
@@ -141,7 +159,7 @@ Looking at trends over the past three decades, TS<sub>d</sub> shows an overall i
 
 ![Figure 1](https://onlinelibrary.wiley.com/cms/asset/1c053818-12d3-4f93-a98f-96f9f446a6ac/gcb17141-fig-0001-m.jpg)
 
-**Figure 1.** Changing response of vegetation growth to drought over 18 successive 17-year windows. (a) The Theil-Sen slope trend of drought timescales (TS<sub>d</sub>) over each successive 17-year windows at grid scale; (b) average trend of TS<sub>d</sub> in a climate phase space; (c) the Theil-Sen slope trend of Standardized Precipitation Evaporation Index–Normalized Difference Vegetation Index correlation coefficients (*R*<sub>d</sub>) over each successive 17-year windows at grid scale; (d) average trend of *R*<sub>d</sub> in a climate phase space; (e) the global area-weighted mean TS<sub>d</sub> and *R*<sub>d</sub> over each successive 17-year windows. The MAP is defined as the mean annual temperature during 1982–2015. The MAP is calculated as the mean precipitation of 1982–2015. All map lines delineate study areas and do not necessarily depict accepted national boundaries.
+**FIGURE 1** Changing response of vegetation growth to drought over 18 successive 17-year windows. (a) The Theil-Sen slope trend of drought timescales (TS<sub>d</sub>) over each successive 17-year windows at grid scale; (b) average trend of TS<sub>d</sub> in a climate phase space; (c) the Theil-Sen slope trend of Standardized Precipitation Evaporation Index–Normalized Difference Vegetation Index correlation coefficients (*R*<sub>d</sub>) over each successive 17-year windows at grid scale; (d) average trend of *R*<sub>d</sub> in a climate phase space; (e) the global area-weighted mean TS<sub>d</sub> and *R*<sub>d</sub> over each successive 17-year windows. The MAP is defined as the mean annual temperature during 1982–2015. The MAP is calculated as the mean precipitation of 1982–2015. All map lines delineate study areas and do not necessarily depict accepted national boundaries.
 
 Moreover, using GPP<sub>NIRv</sub> as proxy for vegetation dynamics, we find the overall increasing trend of TS<sub>d</sub> and decreasing trend of *R*<sub>d</sub> (Figure [S5](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#support-information-section)). We also repeated the analysis by changing the moving windows to 15 years (Figure [S6](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#support-information-section)) and 19 years (Figure [S7](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#support-information-section)). We still find the same increasing trend of TS<sub>d</sub> and decreasing trend of *R*<sub>d</sub>. The selection of moving windows does not change our main results. The increasing trend of TS<sub>d</sub> and decreasing trend of *R*<sub>d</sub> together suggest a weakening relationship between drought and vegetation over time.
 
@@ -151,7 +169,7 @@ There is an obvious regularity along a dryness gradient for both TS<sub>d</sub> 
 
 ![Figure 2](https://onlinelibrary.wiley.com/cms/asset/5b42ceb7-f72a-459c-84df-dee56d38575d/gcb17141-fig-0002-m.jpg)
 
-**Figure 2.** Average trend of drought timescales (TS<sub>d</sub>) and vegetation–drought correlation (*R*<sub>d</sub>) among arid index and climate phase space. (a) The response of drought timescales (TS<sub>d</sub>) and vegetation–drought correlation along the aridity index; shades indicate the 95% confidence interval calculated in each aridity bin. Average trend of TS<sub>d</sub> (b) and *R*<sub>d</sub> (c) in a climate phase space. The MAP trend is calculated as the change of precipitation of 1982–2015 using the Theil–Sen regression. Aridity index (a static map) is an indicator of the degree of dryness calculated as the ratio between long-term precipitation and potential evapotranspiration.
+**FIGURE 2** Average trend of drought timescales (TS<sub>d</sub>) and vegetation–drought correlation (*R*<sub>d</sub>) among arid index and climate phase space. (a) The response of drought timescales (TS<sub>d</sub>) and vegetation–drought correlation along the aridity index; shades indicate the 95% confidence interval calculated in each aridity bin. Average trend of TS<sub>d</sub> (b) and *R*<sub>d</sub> (c) in a climate phase space. The MAP trend is calculated as the change of precipitation of 1982–2015 using the Theil–Sen regression. Aridity index (a static map) is an indicator of the degree of dryness calculated as the ratio between long-term precipitation and potential evapotranspiration.
 
 When seeking the trend of TS<sub>d</sub> and *R*<sub>d</sub> within the phase space of precipitation trend and static map of AI, we find that vegetation in arid environments tends to increase TS<sub>d</sub>, regardless of whether precipitation increases or not (Figure [2b](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-fig-0002)). Vegetation in relative wet environments is prone to increase TS<sub>d</sub> when precipitation declines but reduce TS<sub>d</sub> when precipitation increases (Figure [2b](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-fig-0002)). This is because plants in arid environment have strong adaptability to droughts and can endure long-term droughts. When local precipitation declines, plants can absorb past precipitation stored in deeper unsaturated soils, rocks, and groundwater (Miguez-Macho & Fan, [2021](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-bib-0040)). While precipitation increases, plants might change their original water use striges in long-term water-deficit conditions and uptake more water from local places, resulting in a shorter response time to drought. Interestingly, vegetation in each bin of arid conditions consistently shows an increasing trend of *R*<sub>d</sub> when precipitation decreases or decreasing trend of *R*<sub>d</sub> when precipitation increases (Figure [2c](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-fig-0002)). This implies that vegetation under similar arid conditions would have the same mechanism for responding to precipitation changes, reflecting the long-term adaptation of vegetation to its arid condition.
 
@@ -161,7 +179,7 @@ Although increasing and decreasing trends of TS<sub>d</sub> coexist in water-def
 
 ![Figure 3](https://onlinelibrary.wiley.com/cms/asset/51ea16d1-bf20-4790-bd58-b9e5550f0091/gcb17141-fig-0003-m.jpg)
 
-**Figure 3.** The relationship between long-term trend of vegetation–drought coupling and vegetation–drought correlation. (a) Bivariate choropleth map based on vegetation–drought correlation (*R*) and trend of drought timescales (TS<sub>d</sub>); (b) bivariate choropleth map based on vegetation–drought correlation (*R*) and trend of maximum correlation (*R*<sub>d</sub>); (c) the area-weighted mean TS<sub>d</sub> and *R*<sub>d</sub> in water-deficit regions (*R* &gt; 0 and *p* < .05); (d) the area-weighted mean TS<sub>d</sub> and *R*<sub>d</sub> in water-surplus regions (*R* < 0 and *p* < .05). Yellow and red color indicate water-deficit regions, while yellow color stands for an increasing trend and red stands for a decreasing trend. Blue and green color indicate water-surplus regions, while blue color stands for an increasing trend and green stands for a decreasing trend. Areas with no significant relationship (*p* &gt; .05), barren land (mean Normalized Difference Vegetation Index <0.1 for all months), and permanent ice are not shown. All map lines delineate study areas and do not necessarily depict accepted national boundaries.
+**FIGURE 3** The relationship between long-term trend of vegetation–drought coupling and vegetation–drought correlation. (a) Bivariate choropleth map based on vegetation–drought correlation (*R*) and trend of drought timescales (TS<sub>d</sub>); (b) bivariate choropleth map based on vegetation–drought correlation (*R*) and trend of maximum correlation (*R*<sub>d</sub>); (c) the area-weighted mean TS<sub>d</sub> and *R*<sub>d</sub> in water-deficit regions (*R* > 0 and *p* < .05); (d) the area-weighted mean TS<sub>d</sub> and *R*<sub>d</sub> in water-surplus regions (*R* < 0 and *p* < .05). Yellow and red color indicate water-deficit regions, while yellow color stands for an increasing trend and red stands for a decreasing trend. Blue and green color indicate water-surplus regions, while blue color stands for an increasing trend and green stands for a decreasing trend. Areas with no significant relationship (*p* > .05), barren land (mean Normalized Difference Vegetation Index &lt;0.1 for all months), and permanent ice are not shown. All map lines delineate study areas and do not necessarily depict accepted national boundaries.
 
 ### 3.3 The driving mechanism of drought timescales and vegetation–drought correlation changes
 
@@ -171,7 +189,7 @@ We find that the CO<sub>2</sub> trend is the most predictive driving factor for 
 
 ![Figure 4](https://onlinelibrary.wiley.com/cms/asset/d43d2ab4-8e32-418f-a00c-10be736faa19/gcb17141-fig-0004-m.jpg)
 
-**Figure 4.** Variable importance of climatic, plant, and soil hydraulic traits to predict the trend of timescales (TS<sub>d</sub>) and the trend of maximum correlation coefficients (*R*<sub>d</sub>). Variable importance and the partial dependence plot of 10 selected variables for trend of drought timescale (a), for trend of correlation coefficients (b). The climatic variables were (i) Theil–Sen slope of annual mean temperature (TEM Slope); (ii) Theil–Sen slope of annual precipitation (PRE Slope); and (iii) Theil–Sen slope of annual surface solar radiation (RAD Slope). The environmental variables were (i) Theil–Sen slope of annual atmospheric carbon dioxide concentrations (CO<sub>2</sub> Trend) and (ii) water table depth (WTD). The vegetation physiological variables were (i) Theil–Sen slope of high tree cover (TC Slope); (ii) canopy height; (iii) the proportion of water uptake from current moth reflecting on plants water use strategy; (iv) the foliar nitrogen concentration per unit dry mass (Nm); and (v) isohydricity reflecting on stoma regulation ability. Source data are provided in Table [S1](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#support-information-section). Predictor variable categories are color coded.
+**FIGURE 4** Variable importance of climatic, plant, and soil hydraulic traits to predict the trend of timescales (TS<sub>d</sub>) and the trend of maximum correlation coefficients (*R*<sub>d</sub>). Variable importance and the partial dependence plot of 10 selected variables for trend of drought timescale (a), for trend of correlation coefficients (b). The climatic variables were (i) Theil–Sen slope of annual mean temperature (TEM Slope); (ii) Theil–Sen slope of annual precipitation (PRE Slope); and (iii) Theil–Sen slope of annual surface solar radiation (RAD Slope). The environmental variables were (i) Theil–Sen slope of annual atmospheric carbon dioxide concentrations (CO<sub>2</sub> Trend) and (ii) water table depth (WTD). The vegetation physiological variables were (i) Theil–Sen slope of high tree cover (TC Slope); (ii) canopy height; (iii) the proportion of water uptake from current moth reflecting on plants water use strategy; (iv) the foliar nitrogen concentration per unit dry mass (Nm); and (v) isohydricity reflecting on stoma regulation ability. Source data are provided in Table [S1](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#support-information-section). Predictor variable categories are color coded.
 
 We further investigated the partial dependence plot of the 10 variables on trend of TS<sub>d</sub> and trend of *R*<sub>d</sub> (Figure [4](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-fig-0004)). Higher CO<sub>2</sub> and Nm tend to increase both the trend of TS<sub>d</sub> and the trend of *R*<sub>d</sub>. Higher CO<sub>2</sub> and Nm can enhance vegetation growth and need to absorb more water. On the one hand, the enhanced adaptability of plants to water shortages increases root water uptake from deeper soil, even groundwater, resulting in longer TS<sub>d</sub>. On the other hand, increasing vegetation water demand promotes coupling between vegetation and drought (*R*<sub>d</sub>).
 
@@ -183,7 +201,7 @@ Both drought TS<sub>d</sub> and *R*<sub>d</sub> can reflect the coupling between
 
 ![Figure 5](https://onlinelibrary.wiley.com/cms/asset/1e7d01ec-e851-443d-88bf-35228dcf5267/gcb17141-fig-0005-m.jpg)
 
-**Figure 5.** Spatiotemporal evolution of coupling relationship between drought timescales (TS<sub>d</sub>) and vegetation–drought correlation (*R*<sub>d</sub>) over the 18 successive 17-year windows. (a) The spatial distribution of correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub> along 18 windows at pixel scale; (b) average temporal correlation between TS<sub>d</sub> and *R*<sub>d</sub> in a climate phase space; (c) the trend of spatial correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub> on 5 × 5 pixel windows; (d) average trend of spatial correlation between TS<sub>d</sub> and *R*<sub>d</sub> in a climate phase space; (e) the global evolution of coupling relationship between TS<sub>d</sub> and *R*<sub>d</sub> over the 18 successive 17-year windows. In (a, b), temporal correlation (TS<sub>d</sub> vs. *R*<sub>d</sub>) means the correlations between TS<sub>d</sub> and *R*<sub>d</sub> at each pixel over 18 successive bins. While in (c, d), the spatial correlation between TS<sub>d</sub> and *R*<sub>d</sub> was first calculated on 5 × 5 pixel windows and assigned to the central pixel. Then the long-term trend of spatial correlation coefficients at each pixel was calculated by the 18 spatial correlation coefficients. The MAP is defined as the mean annual temperature during 1982–2015. The MAP is calculated as the mean precipitation of 1982–2015. In (e), the blue line indicates global area-weighted mean value of correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub>. The value approaching −1 indicates strong coupling relationship, but value approaching 1 indicates strong decoupling relationship. The red line indicates the global proportion of coupling vegetated areas (the percentage of areas with negative correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub>). All map lines delineate study areas and do not necessarily depict accepted national boundaries.
+**FIGURE 5** Spatiotemporal evolution of coupling relationship between drought timescales (TS<sub>d</sub>) and vegetation–drought correlation (*R*<sub>d</sub>) over the 18 successive 17-year windows. (a) The spatial distribution of correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub> along 18 windows at pixel scale; (b) average temporal correlation between TS<sub>d</sub> and *R*<sub>d</sub> in a climate phase space; (c) the trend of spatial correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub> on 5 × 5 pixel windows; (d) average trend of spatial correlation between TS<sub>d</sub> and *R*<sub>d</sub> in a climate phase space; (e) the global evolution of coupling relationship between TS<sub>d</sub> and *R*<sub>d</sub> over the 18 successive 17-year windows. In (a, b), temporal correlation (TS<sub>d</sub> vs. *R*<sub>d</sub>) means the correlations between TS<sub>d</sub> and *R*<sub>d</sub> at each pixel over 18 successive bins. While in (c, d), the spatial correlation between TS<sub>d</sub> and *R*<sub>d</sub> was first calculated on 5 × 5 pixel windows and assigned to the central pixel. Then the long-term trend of spatial correlation coefficients at each pixel was calculated by the 18 spatial correlation coefficients. The MAP is defined as the mean annual temperature during 1982–2015. The MAP is calculated as the mean precipitation of 1982–2015. In (e), the blue line indicates global area-weighted mean value of correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub>. The value approaching −1 indicates strong coupling relationship, but value approaching 1 indicates strong decoupling relationship. The red line indicates the global proportion of coupling vegetated areas (the percentage of areas with negative correlation coefficients between TS<sub>d</sub> and *R*<sub>d</sub>). All map lines delineate study areas and do not necessarily depict accepted national boundaries.
 
 When inspecting the evolution of the coupling relationship in climate phase space, there is no obvious regularity along a precipitation or temperature gradient for the temporal correlation between TS<sub>d</sub> and *R*<sub>d</sub> (Figure [5b](https://onlinelibrary.wiley.com/doi/10.1111/gcb.17141#gcb17141-fig-0005)). However, the changing trend of spatial correlation tends to be strengthened in cold regions (temperatures below 10°C). The prevailing negative relationship of temporal correlation and increasing trends of spatial correlation together suggest a weakening coupling relationship between TS<sub>d</sub> and *R*<sub>d</sub>. We can conclude that the strong negative relationship between TS<sub>d</sub> and *R*<sub>d</sub> coupling, previously reported only spatially, will not occur in the temporal dimension.
 
@@ -221,148 +239,152 @@ The input data, output data, and main codes underpinning this paper are openly a
 
 ## Supporting Information
 
-| Filename                                                                                                                                                                         | Description  |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| [gcb17141-sup-0001-DataS1.docx](https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fgcb.17141&file=gcb17141-sup-0001-DataS1.docx)Word 2007 document , 9.4 MB | **Data S1.** |
+Filename
+
+Description
+
+[gcb17141-sup-0001-DataS1.docx](https://onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1111%2Fgcb.17141&file=gcb17141-sup-0001-DataS1.docx)Word 2007 document , 9.4 MB
+
+**Data S1.**
 
 ## References (70 total, showing 70)
 
-1. Altmann, A., Toloşi, L., Sander, O., & Lengauer, T. (2010). Permutation importance: A corrected feature importance measure. *Bioinformatics*, 26(10), 1340–1347. [https://doi.org/10.1093/bioinformatics/btq134](https://doi.org/10.1093/bioinformatics/btq134)
+- Altmann, A., Toloşi, L., Sander, O., & Lengauer, T. (2010). Permutation importance: A corrected feature importance measure. *Bioinformatics*, 26(10), 1340–1347. [https://doi.org/10.1093/bioinformatics/btq134](https://doi.org/10.1093/bioinformatics/btq134)
 
-2. Anderegg, W. R., Konings, A. G., Trugman, A. T., Yu, K., Bowling, D. R., Gabbitas, R., Karp, D. S., Pacala, S., Sperry, J. S., Sulman, B. N., & Sulman, B. N. (2018). Hydraulic diversity of forests regulates ecosystem resilience during drought. *Nature*, 561(7724), 538–541. [https://doi.org/10.1038/s41586-018-0539-7](https://doi.org/10.1038/s41586-018-0539-7)
+- Anderegg, W. R., Konings, A. G., Trugman, A. T., Yu, K., Bowling, D. R., Gabbitas, R., Karp, D. S., Pacala, S., Sperry, J. S., Sulman, B. N., & Sulman, B. N. (2018). Hydraulic diversity of forests regulates ecosystem resilience during drought. *Nature*, 561(7724), 538–541. [https://doi.org/10.1038/s41586-018-0539-7](https://doi.org/10.1038/s41586-018-0539-7)
 
-3. Au, J., Bloom, A. A., Parazoo, N. C., Deans, R. M., Wong, C. Y. S., Houlton, B. Z., & Magney, T. S. (2023). Forest productivity recovery or collapse? Model-data integration insights on drought-induced tipping points. *Global Change Biology*, 29(19), 5652–5665. [https://doi.org/10.1111/gcb.16867](https://doi.org/10.1111/gcb.16867)
+- Au, J., Bloom, A. A., Parazoo, N. C., Deans, R. M., Wong, C. Y. S., Houlton, B. Z., & Magney, T. S. (2023). Forest productivity recovery or collapse? Model-data integration insights on drought-induced tipping points. *Global Change Biology*, 29(19), 5652–5665. [https://doi.org/10.1111/gcb.16867](https://doi.org/10.1111/gcb.16867)
 
-4. Beguería, S., Vicente-Serrano, S. M., Reig, F., & Latorre, B. (2014). Standardized precipitation evapotranspiration index (SPEI) revisited: Parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *International Journal of Climatology*, 34(10), 3001–3023. [https://doi.org/10.1002/joc.3887](https://doi.org/10.1002/joc.3887)
+- Beguería, S., Vicente-Serrano, S. M., Reig, F., & Latorre, B. (2014). Standardized precipitation evapotranspiration index (SPEI) revisited: Parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *International Journal of Climatology*, 34(10), 3001–3023. [https://doi.org/10.1002/joc.3887](https://doi.org/10.1002/joc.3887)
 
-5. Berdugo, M., Delgado-Baquerizo, M., Soliveres, S., Hernández-Clemente, R., Zhao, Y., Gaitán, J. J., Gross, N., Saiz, H., Maire, V., Lehmann, A., Rillig, M. C., Solé, R. V., & Maestre, F. T. (2020). Global ecosystem thresholds driven by aridity. *Science*, 367(6479), 787–790. [https://doi.org/10.1126/science.aay5958](https://doi.org/10.1126/science.aay5958)
+- Berdugo, M., Delgado-Baquerizo, M., Soliveres, S., Hernández-Clemente, R., Zhao, Y., Gaitán, J. J., Gross, N., Saiz, H., Maire, V., Lehmann, A., Rillig, M. C., Solé, R. V., & Maestre, F. T. (2020). Global ecosystem thresholds driven by aridity. *Science*, 367(6479), 787–790. [https://doi.org/10.1126/science.aay5958](https://doi.org/10.1126/science.aay5958)
 
-6. Biau, G., & Scornet, E. (2016). A random forest guided tour. *TEST*, 25(2), 197–227. [https://doi.org/10.1007/s11749-016-0481-7](https://doi.org/10.1007/s11749-016-0481-7)
+- Biau, G., & Scornet, E. (2016). A random forest guided tour. *TEST*, 25(2), 197–227. [https://doi.org/10.1007/s11749-016-0481-7](https://doi.org/10.1007/s11749-016-0481-7)
 
-7. Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. [https://doi.org/10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324)
+- Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32. [https://doi.org/10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324)
 
-8. Brodribb, T. J., Powers, J., Cochard, H., & Choat, B. (2020). Hanging by a thread? Forests and drought. *Science*, 368(6488), 261–266. [https://doi.org/10.1126/science.aat7631](https://doi.org/10.1126/science.aat7631)
+- Brodribb, T. J., Powers, J., Cochard, H., & Choat, B. (2020). Hanging by a thread? Forests and drought. *Science*, 368(6488), 261–266. [https://doi.org/10.1126/science.aat7631](https://doi.org/10.1126/science.aat7631)
 
-9. Butler, E. E., Datta, A., Flores-Moreno, H., Chen, M., Wythers, K. R., Fazayeli, F., Banerjee, A., Atkin, O. K., Kattge, J., Amiaud, B., Blonder, B., Boenisch, G., Bond-Lamberty, B., Brown, K. A., Byun, C., Campetella, G., Cerabolini, B. E. L., Cornelissen, J. H. C., Craine, J. M., … Amiaud, B. (2017). Mapping local and global variability in plant trait distributions. *Proceedings of the National Academy of Sciences of the United States of America*, 114(51), E10937–E10946. [https://doi.org/10.1073/pnas.1708984114](https://doi.org/10.1073/pnas.1708984114)
+- Butler, E. E., Datta, A., Flores-Moreno, H., Chen, M., Wythers, K. R., Fazayeli, F., Banerjee, A., Atkin, O. K., Kattge, J., Amiaud, B., Blonder, B., Boenisch, G., Bond-Lamberty, B., Brown, K. A., Byun, C., Campetella, G., Cerabolini, B. E. L., Cornelissen, J. H. C., Craine, J. M., … Amiaud, B. (2017). Mapping local and global variability in plant trait distributions. *Proceedings of the National Academy of Sciences of the United States of America*, 114(51), E10937–E10946. [https://doi.org/10.1073/pnas.1708984114](https://doi.org/10.1073/pnas.1708984114)
 
-10. Cheng, W., Dan, L., Deng, X., Feng, J., Wang, Y., Peng, J., Tian, J., Qi, W., Liu, Z., Zheng, X., Zhou, D., Jiang, S., Zhao, H., & Wang, X. (2022). Global monthly gridded atmospheric carbon dioxide concentrations under the historical and future scenarios. *Scientific Data*, 9(1), 83. [https://doi.org/10.1038/s41597-022-01196-7](https://doi.org/10.1038/s41597-022-01196-7)
+- Cheng, W., Dan, L., Deng, X., Feng, J., Wang, Y., Peng, J., Tian, J., Qi, W., Liu, Z., Zheng, X., Zhou, D., Jiang, S., Zhao, H., & Wang, X. (2022). Global monthly gridded atmospheric carbon dioxide concentrations under the historical and future scenarios. *Scientific Data*, 9(1), 83. [https://doi.org/10.1038/s41597-022-01196-7](https://doi.org/10.1038/s41597-022-01196-7)
 
-11. Choat, B., Jansen, S., Brodribb, T. J., Cochard, H., Delzon, S., Bhaskar, R., Bucci, S. J., Feild, T. S., Gleason, S. M., Hacke, U. G., Jacobsen, A. L., Lens, F., Maherali, H., Martínez-Vilalta, J., Mayr, S., Mencuccini, M., Mitchell, P. J., Nardini, A., Pittermann, J., … Hacke, U. G. (2012). Global convergence in the vulnerability of forests to drought. *Nature*, 491(7426), 752–755. [https://doi.org/10.1038/nature11688](https://doi.org/10.1038/nature11688)
+- Choat, B., Jansen, S., Brodribb, T. J., Cochard, H., Delzon, S., Bhaskar, R., Bucci, S. J., Feild, T. S., Gleason, S. M., Hacke, U. G., Jacobsen, A. L., Lens, F., Maherali, H., Martínez-Vilalta, J., Mayr, S., Mencuccini, M., Mitchell, P. J., Nardini, A., Pittermann, J., … Hacke, U. G. (2012). Global convergence in the vulnerability of forests to drought. *Nature*, 491(7426), 752–755. [https://doi.org/10.1038/nature11688](https://doi.org/10.1038/nature11688)
 
-12. Crowther, T. W., Glick, H. B., Covey, K. R., Bettigole, C., Maynard, D. S., Thomas, S. M., Smith, J. R., Hintler, G., Duguid, M. C., Amatulli, G., Tuanmu, M. N., Jetz, W., Salas, C., Stam, C., Piotto, D., Tavani, R., Green, S., Bruce, G., Williams, S. J., … Amatulli, G. (2015). Mapping tree density at a global scale. *Nature*, 525(7568), 201–205. [https://doi.org/10.1038/nature14967](https://doi.org/10.1038/nature14967)
+- Crowther, T. W., Glick, H. B., Covey, K. R., Bettigole, C., Maynard, D. S., Thomas, S. M., Smith, J. R., Hintler, G., Duguid, M. C., Amatulli, G., Tuanmu, M. N., Jetz, W., Salas, C., Stam, C., Piotto, D., Tavani, R., Green, S., Bruce, G., Williams, S. J., … Amatulli, G. (2015). Mapping tree density at a global scale. *Nature*, 525(7568), 201–205. [https://doi.org/10.1038/nature14967](https://doi.org/10.1038/nature14967)
 
-13. Dai, A. (2013). Increasing drought under global warming in observations and models. *Nature Climate Change*, 3, 52–58. [https://doi.org/10.1038/NCLIMATE1811](https://doi.org/10.1038/NCLIMATE1811)
+- Dai, A. (2013). Increasing drought under global warming in observations and models. *Nature Climate Change*, 3, 52–58. [https://doi.org/10.1038/NCLIMATE1811](https://doi.org/10.1038/NCLIMATE1811)
 
-14. De Keersmaecker, W. (2015). A model quantifying global vegetation resistance and resilience to short-term climate anomalies and their relationship with vegetation cover. *Global Ecology and Biogeography*, 24, 539–548. [https://doi.org/10.1111/geb.12279](https://doi.org/10.1111/geb.12279)
+- De Keersmaecker, W. (2015). A model quantifying global vegetation resistance and resilience to short-term climate anomalies and their relationship with vegetation cover. *Global Ecology and Biogeography*, 24, 539–548. [https://doi.org/10.1111/geb.12279](https://doi.org/10.1111/geb.12279)
 
-15. Duursma, R. A., Blackman, C. J., Lopéz, R., Martin-StPaul, N. K., Cochard, H., & Medlyn, B. E. (2019). On the minimum leaf conductance: Its role in models of plant water use, and ecological and environmental controls. *New Phytologist*, 221, 693–705. [https://doi.org/10.1111/nph.15395](https://doi.org/10.1111/nph.15395)
+- Duursma, R. A., Blackman, C. J., Lopéz, R., Martin-StPaul, N. K., Cochard, H., & Medlyn, B. E. (2019). On the minimum leaf conductance: Its role in models of plant water use, and ecological and environmental controls. *New Phytologist*, 221, 693–705. [https://doi.org/10.1111/nph.15395](https://doi.org/10.1111/nph.15395)
 
-16. Evans, J. S., Murphy, M. A., Holden, Z. A., & Cushman, S. A. (2010). Modeling species distribution and change using random forest. In C. A. Drew, Y. F. Wiersma, & F. Huettmann (Eds.), Predictive species and habitat modeling in landscape ecology: Concepts and applications (pp. 139–159). Springer New York. [https://doi.org/10.1007/978-1-4419-7390-0\_8](https://doi.org/10.1007/978-1-4419-7390-0_8)
+- Evans, J. S., Murphy, M. A., Holden, Z. A., & Cushman, S. A. (2010). Modeling species distribution and change using random forest. In C. A. Drew, Y. F. Wiersma, & F. Huettmann (Eds.), Predictive species and habitat modeling in landscape ecology: Concepts and applications (pp. 139–159). Springer New York. [https://doi.org/10.1007/978-1-4419-7390-0\_8](https://doi.org/10.1007/978-1-4419-7390-0_8)
 
-17. Fan, Y., Li, H., & Miguez-Macho, G. (2013). Global patterns of groundwater table depth. *Science*, 339, 940–943. [https://doi.org/10.1126/science.1229881](https://doi.org/10.1126/science.1229881)
+- Fan, Y., Li, H., & Miguez-Macho, G. (2013). Global patterns of groundwater table depth. *Science*, 339, 940–943. [https://doi.org/10.1126/science.1229881](https://doi.org/10.1126/science.1229881)
 
-18. Fan, Y., Miguez-Macho, G., Jobbágy, E. G., Jackson, R. B., & Otero-Casal, C. (2017). Hydrologic regulation of plant rooting depth. *Proceedings of the National Academy of Sciences of the United States of America*, 114, 10572–10577. [https://doi.org/10.1073/pnas.1712381114](https://doi.org/10.1073/pnas.1712381114)
+- Fan, Y., Miguez-Macho, G., Jobbágy, E. G., Jackson, R. B., & Otero-Casal, C. (2017). Hydrologic regulation of plant rooting depth. *Proceedings of the National Academy of Sciences of the United States of America*, 114, 10572–10577. [https://doi.org/10.1073/pnas.1712381114](https://doi.org/10.1073/pnas.1712381114)
 
-19. Farrior Caroline, E., Rodriguez-Iturbe, I., Dybzinski, R., Levin Simon, A., & Pacala Stephen, W. (2015). Decreased water limitation under elevated CO<sub>2</sub> amplifies potential for forest carbon sinks. *Proceedings of the National Academy of Sciences of the United States of America*, 112(23), 7213–7218. [https://doi.org/10.1073/pnas.1506262112](https://doi.org/10.1073/pnas.1506262112)
+- Farrior Caroline, E., Rodriguez-Iturbe, I., Dybzinski, R., Levin Simon, A., & Pacala Stephen, W. (2015). Decreased water limitation under elevated CO<sub>2</sub> amplifies potential for forest carbon sinks. *Proceedings of the National Academy of Sciences of the United States of America*, 112(23), 7213–7218. [https://doi.org/10.1073/pnas.1506262112](https://doi.org/10.1073/pnas.1506262112)
 
-20. Fatichi, S., Leuzinger, S., Paschalis, A., Langley, J. A., Donnellan Barraclough, A., & Hovenden, M. J. (2016). Partitioning direct and indirect effects reveals the response of water-limited ecosystems to elevated CO<sub>2</sub>. *Proceedings of the National Academy of Sciences of the United States of America*, 113, 12757–12762. [https://doi.org/10.1073/pnas.1605036113](https://doi.org/10.1073/pnas.1605036113)
+- Fatichi, S., Leuzinger, S., Paschalis, A., Langley, J. A., Donnellan Barraclough, A., & Hovenden, M. J. (2016). Partitioning direct and indirect effects reveals the response of water-limited ecosystems to elevated CO<sub>2</sub>. *Proceedings of the National Academy of Sciences of the United States of America*, 113, 12757–12762. [https://doi.org/10.1073/pnas.1605036113](https://doi.org/10.1073/pnas.1605036113)
 
-21. Felton, A. J., Shriver, R. K., Bradford, J. B., Suding, K. N., Allred, B. W., & Adler, P. B. (2021). Biotic vs abiotic controls on temporal sensitivity of primary production to precipitation across North American drylands. *New Phytologist*, 231(6), 2150–2161. [https://doi.org/10.1111/nph.17543](https://doi.org/10.1111/nph.17543)
+- Felton, A. J., Shriver, R. K., Bradford, J. B., Suding, K. N., Allred, B. W., & Adler, P. B. (2021). Biotic vs abiotic controls on temporal sensitivity of primary production to precipitation across North American drylands. *New Phytologist*, 231(6), 2150–2161. [https://doi.org/10.1111/nph.17543](https://doi.org/10.1111/nph.17543)
 
-22. Gampe, D., Zscheischler, J., Reichstein, M., O'Sullivan, M., Smith, W. K., Sitch, S., & Buermann, W. (2021). Increasing impact of warm droughts on northern ecosystem productivity over recent decades. *Nature Climate Change*, 11(9), 772–779. [https://doi.org/10.1038/s41558-021-01112-8](https://doi.org/10.1038/s41558-021-01112-8)
+- Gampe, D., Zscheischler, J., Reichstein, M., O'Sullivan, M., Smith, W. K., Sitch, S., & Buermann, W. (2021). Increasing impact of warm droughts on northern ecosystem productivity over recent decades. *Nature Climate Change*, 11(9), 772–779. [https://doi.org/10.1038/s41558-021-01112-8](https://doi.org/10.1038/s41558-021-01112-8)
 
-23. Geruo, A. (2017). Satellite-observed changes in vegetation sensitivities to surface soil moisture and total water storage variations since the 2011 Texas drought. *Environmental Research Letters*, 12, 6965. [https://doi.org/10.1088/1748-9326/aa6965](https://doi.org/10.1088/1748-9326/aa6965)
+- Geruo, A. (2017). Satellite-observed changes in vegetation sensitivities to surface soil moisture and total water storage variations since the 2011 Texas drought. *Environmental Research Letters*, 12, 6965. [https://doi.org/10.1088/1748-9326/aa6965](https://doi.org/10.1088/1748-9326/aa6965)
 
-24. Gupta, A., Rico-Medina, A., & Caño-Delgado, A. I. (2020). The physiology of plant responses to drought. *Science*, 368(6488), 266–269. [https://doi.org/10.1126/science.aaz7614](https://doi.org/10.1126/science.aaz7614)
+- Gupta, A., Rico-Medina, A., & Caño-Delgado, A. I. (2020). The physiology of plant responses to drought. *Science*, 368(6488), 266–269. [https://doi.org/10.1126/science.aaz7614](https://doi.org/10.1126/science.aaz7614)
 
-25. He, B., Huang, L., Chen, Z., & Wang, H. (2018). Weakening sensitivity of global vegetation to long-term droughts. *Science China Earth Sciences*, 61(1), 60–70. [https://doi.org/10.1007/s11430-016-9119-8](https://doi.org/10.1007/s11430-016-9119-8)
+- He, B., Huang, L., Chen, Z., & Wang, H. (2018). Weakening sensitivity of global vegetation to long-term droughts. *Science China Earth Sciences*, 61(1), 60–70. [https://doi.org/10.1007/s11430-016-9119-8](https://doi.org/10.1007/s11430-016-9119-8)
 
-26. Huang, K., Xia, J., Wang, Y., Ahlström, A., Chen, J., Cook, R. B., Cui, E., Fang, Y., Fisher, J. B., Huntzinger, D. N., Li, Z., Michalak, A. M., Qiao, Y., Schaefer, K., Schwalm, C., Wang, J., Wei, Y., Xu, X., Yan, L., … Luo, Y. (2018). Enhanced peak growth of global vegetation and its key mechanisms. *Nature Ecology & Evolution*, 2(12), 1897–1905. [https://doi.org/10.1038/s41559-018-0714-0](https://doi.org/10.1038/s41559-018-0714-0)
+- Huang, K., Xia, J., Wang, Y., Ahlström, A., Chen, J., Cook, R. B., Cui, E., Fang, Y., Fisher, J. B., Huntzinger, D. N., Li, Z., Michalak, A. M., Qiao, Y., Schaefer, K., Schwalm, C., Wang, J., Wei, Y., Xu, X., Yan, L., … Luo, Y. (2018). Enhanced peak growth of global vegetation and its key mechanisms. *Nature Ecology & Evolution*, 2(12), 1897–1905. [https://doi.org/10.1038/s41559-018-0714-0](https://doi.org/10.1038/s41559-018-0714-0)
 
-27. Jiao, T., Williams, C. A., De Kauwe, M. G., Schwalm, C. R., & Medlyn, B. E. (2021). Patterns of post-drought recovery are strongly influenced by drought duration, frequency, post-drought wetness, and bioclimatic setting. *Global Change Biology*, 27(19), 4630–4643. [https://doi.org/10.1111/gcb.15788](https://doi.org/10.1111/gcb.15788)
+- Jiao, T., Williams, C. A., De Kauwe, M. G., Schwalm, C. R., & Medlyn, B. E. (2021). Patterns of post-drought recovery are strongly influenced by drought duration, frequency, post-drought wetness, and bioclimatic setting. *Global Change Biology*, 27(19), 4630–4643. [https://doi.org/10.1111/gcb.15788](https://doi.org/10.1111/gcb.15788)
 
-28. Jiao, W., Wang, L., Smith, W. K., Chang, Q., Wang, H., & D'Odorico, P. (2021). Observed increasing water constraint on vegetation growth over the last three decades. *Nature Communications*, 12(1), 3777. [https://doi.org/10.1038/s41467-021-24016-9](https://doi.org/10.1038/s41467-021-24016-9)
+- Jiao, W., Wang, L., Smith, W. K., Chang, Q., Wang, H., & D'Odorico, P. (2021). Observed increasing water constraint on vegetation growth over the last three decades. *Nature Communications*, 12(1), 3777. [https://doi.org/10.1038/s41467-021-24016-9](https://doi.org/10.1038/s41467-021-24016-9)
 
-29. Keenan, T. F., Hollinger, D. Y., Bohrer, G., Dragoni, D., Munger, J. W., Schmid, H. P., & Richardson, A. D. (2013). Increase in forest water-use efficiency as atmospheric carbon dioxide concentrations rise. *Nature*, 499(7458), 324–327. [https://doi.org/10.1038/nature12291](https://doi.org/10.1038/nature12291)
+- Keenan, T. F., Hollinger, D. Y., Bohrer, G., Dragoni, D., Munger, J. W., Schmid, H. P., & Richardson, A. D. (2013). Increase in forest water-use efficiency as atmospheric carbon dioxide concentrations rise. *Nature*, 499(7458), 324–327. [https://doi.org/10.1038/nature12291](https://doi.org/10.1038/nature12291)
 
-30. Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika*, 30(1/2), 81–93. [https://doi.org/10.2307/2332226](https://doi.org/10.2307/2332226)
+- Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika*, 30(1/2), 81–93. [https://doi.org/10.2307/2332226](https://doi.org/10.2307/2332226)
 
-31. Kennedy, C. M., Oakleaf, J. R., Theobald, D. M., Baruch-Mordo, S., & Kiesecker, J. (2019). Managing the middle: A shift in conservation priorities based on the global human modification gradient. *Global Change Biology*, 25(3), 811–826. [https://doi.org/10.1111/gcb.14549](https://doi.org/10.1111/gcb.14549)
+- Kennedy, C. M., Oakleaf, J. R., Theobald, D. M., Baruch-Mordo, S., & Kiesecker, J. (2019). Managing the middle: A shift in conservation priorities based on the global human modification gradient. *Global Change Biology*, 25(3), 811–826. [https://doi.org/10.1111/gcb.14549](https://doi.org/10.1111/gcb.14549)
 
-32. Konings, A. G., & Gentine, P. (2017). Global variations in ecosystem-scale isohydricity. *Global Change Biology*, 23(2), 891–905. [https://doi.org/10.1111/gcb.13389](https://doi.org/10.1111/gcb.13389)
+- Konings, A. G., & Gentine, P. (2017). Global variations in ecosystem-scale isohydricity. *Global Change Biology*, 23(2), 891–905. [https://doi.org/10.1111/gcb.13389](https://doi.org/10.1111/gcb.13389)
 
-33. Li, D., Wu, S., Liu, L., Zhang, Y., & Li, S. (2018). Vulnerability of the global terrestrial ecosystems to climate change. *Global Change Biology*, 24(9), 4095–4106. [https://doi.org/10.1111/gcb.14327](https://doi.org/10.1111/gcb.14327)
+- Li, D., Wu, S., Liu, L., Zhang, Y., & Li, S. (2018). Vulnerability of the global terrestrial ecosystems to climate change. *Global Change Biology*, 24(9), 4095–4106. [https://doi.org/10.1111/gcb.14327](https://doi.org/10.1111/gcb.14327)
 
-34. Li, W., Migliavacca, M., Forkel, M., Denissen, J. M. C., Reichstein, M., Yang, H., Duveiller, G., Weber, U., & Orth, R. (2022). Widespread increasing vegetation sensitivity to soil moisture. *Nature Communications*, 13(1), 3959. [https://doi.org/10.1038/s41467-022-31667-9](https://doi.org/10.1038/s41467-022-31667-9)
+- Li, W., Migliavacca, M., Forkel, M., Denissen, J. M. C., Reichstein, M., Yang, H., Duveiller, G., Weber, U., & Orth, R. (2022). Widespread increasing vegetation sensitivity to soil moisture. *Nature Communications*, 13(1), 3959. [https://doi.org/10.1038/s41467-022-31667-9](https://doi.org/10.1038/s41467-022-31667-9)
 
-35. Liu, L., Zhang, Y., Wu, S., Li, S., & Qin, D. (2018). Water memory effects and their impacts on global vegetation productivity and resilience. *Scientific Reports*, 8(1), 2962. [https://doi.org/10.1038/s41598-018-21339-4](https://doi.org/10.1038/s41598-018-21339-4)
+- Liu, L., Zhang, Y., Wu, S., Li, S., & Qin, D. (2018). Water memory effects and their impacts on global vegetation productivity and resilience. *Scientific Reports*, 8(1), 2962. [https://doi.org/10.1038/s41598-018-21339-4](https://doi.org/10.1038/s41598-018-21339-4)
 
-36. Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica*, 13, 245–259. [https://doi.org/10.2307/1907187](https://doi.org/10.2307/1907187)
+- Mann, H. B. (1945). Nonparametric tests against trend. *Econometrica*, 13, 245–259. [https://doi.org/10.2307/1907187](https://doi.org/10.2307/1907187)
 
-37. McDowell, N. (2008). Mechanisms of plant survival and mortality during drought: Why do some plants survive while others succumb to drought? *New Phytologist*, 178, 719–739. [https://doi.org/10.1111/j.1469-8137.2008.02436.x](https://doi.org/10.1111/j.1469-8137.2008.02436.x)
+- McDowell, N. (2008). Mechanisms of plant survival and mortality during drought: Why do some plants survive while others succumb to drought? *New Phytologist*, 178, 719–739. [https://doi.org/10.1111/j.1469-8137.2008.02436.x](https://doi.org/10.1111/j.1469-8137.2008.02436.x)
 
-38. Meir, P., & Woodward, F. I. (2010). Amazonian rain forests and drought: Response and vulnerability. *New Phytologist*, 187, 553–557. [https://doi.org/10.1111/j.1469-8137.2010.03390.x](https://doi.org/10.1111/j.1469-8137.2010.03390.x)
+- Meir, P., & Woodward, F. I. (2010). Amazonian rain forests and drought: Response and vulnerability. *New Phytologist*, 187, 553–557. [https://doi.org/10.1111/j.1469-8137.2010.03390.x](https://doi.org/10.1111/j.1469-8137.2010.03390.x)
 
-39. Miguez-Macho, G., & Fan, Y. (2021). Spatiotemporal origin of soil water taken up by vegetation. *Nature*, 598(7882), 624–628. [https://doi.org/10.1038/s41586-021-03958-6](https://doi.org/10.1038/s41586-021-03958-6)
+- Miguez-Macho, G., & Fan, Y. (2021). Spatiotemporal origin of soil water taken up by vegetation. *Nature*, 598(7882), 624–628. [https://doi.org/10.1038/s41586-021-03958-6](https://doi.org/10.1038/s41586-021-03958-6)
 
-40. Montzka, C., Herbst, M., Weihermüller, L., Verhoef, A., & Vereecken, H. (2017). A global data set of soil hydraulic properties and sub-grid variability of soil water retention and hydraulic conductivity curves. *Earth System Science Data*, 9(2), 529–543. [https://doi.org/10.5194/essd-9-529-2017](https://doi.org/10.5194/essd-9-529-2017)
+- Montzka, C., Herbst, M., Weihermüller, L., Verhoef, A., & Vereecken, H. (2017). A global data set of soil hydraulic properties and sub-grid variability of soil water retention and hydraulic conductivity curves. *Earth System Science Data*, 9(2), 529–543. [https://doi.org/10.5194/essd-9-529-2017](https://doi.org/10.5194/essd-9-529-2017)
 
-41. Pedregosa, F. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. [https://doi.org/10.5555/1953048.2078195](https://doi.org/10.5555/1953048.2078195)
+- Pedregosa, F. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research*, 12, 2825–2830. [https://doi.org/10.5555/1953048.2078195](https://doi.org/10.5555/1953048.2078195)
 
-42. Peng, S., Piao, S., Ciais, P., Myneni, R. B., Chen, A., Chevallier, F., Dolman, A. J., Janssens, I. A., Peñuelas, J., Zhang, G., Vicca, S., Wan, S., Wang, S., & Zeng, H. (2013). Asymmetric effects of daytime and night-time warming on Northern Hemisphere vegetation. *Nature*, 501(7465), 88–92. [https://doi.org/10.1038/nature12434](https://doi.org/10.1038/nature12434)
+- Peng, S., Piao, S., Ciais, P., Myneni, R. B., Chen, A., Chevallier, F., Dolman, A. J., Janssens, I. A., Peñuelas, J., Zhang, G., Vicca, S., Wan, S., Wang, S., & Zeng, H. (2013). Asymmetric effects of daytime and night-time warming on Northern Hemisphere vegetation. *Nature*, 501(7465), 88–92. [https://doi.org/10.1038/nature12434](https://doi.org/10.1038/nature12434)
 
-43. Phillips, O. L. (2009). Drought sensitivity of the amazon rainforest. *Science*, 323, 1344–1347. [https://doi.org/10.1126/science.1164033](https://doi.org/10.1126/science.1164033)
+- Phillips, O. L. (2009). Drought sensitivity of the amazon rainforest. *Science*, 323, 1344–1347. [https://doi.org/10.1126/science.1164033](https://doi.org/10.1126/science.1164033)
 
-44. Piao, S., Nan, H., Huntingford, C., Ciais, P., Friedlingstein, P., Sitch, S., Peng, S., Ahlström, A., Canadell, J. G., Cong, N., Levis, S., & Chen, A. (2014). Evidence for a weakening relationship between interannual temperature variability and northern vegetation activity. *Nature Communications*, 5(1), 5018. [https://doi.org/10.1038/ncomms6018](https://doi.org/10.1038/ncomms6018)
+- Piao, S., Nan, H., Huntingford, C., Ciais, P., Friedlingstein, P., Sitch, S., Peng, S., Ahlström, A., Canadell, J. G., Cong, N., Levis, S., & Chen, A. (2014). Evidence for a weakening relationship between interannual temperature variability and northern vegetation activity. *Nature Communications*, 5(1), 5018. [https://doi.org/10.1038/ncomms6018](https://doi.org/10.1038/ncomms6018)
 
-45. Piao, S., Wang, X., Park, T., Chen, C., Lian, X., He, Y., Bjerke, J. W., Chen, A., Ciais, P., Tømmervik, H., Nemani, R. R., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth and Environment*, 1(1), 14–27. [https://doi.org/10.1038/s43017-019-0001-x](https://doi.org/10.1038/s43017-019-0001-x)
+- Piao, S., Wang, X., Park, T., Chen, C., Lian, X., He, Y., Bjerke, J. W., Chen, A., Ciais, P., Tømmervik, H., Nemani, R. R., & Myneni, R. B. (2020). Characteristics, drivers and feedbacks of global greening. *Nature Reviews Earth and Environment*, 1(1), 14–27. [https://doi.org/10.1038/s43017-019-0001-x](https://doi.org/10.1038/s43017-019-0001-x)
 
-46. Rao, K., Williams, A. P., Diffenbaugh, N. S., Yebra, M., & Konings, A. G. (2022). Plant-water sensitivity regulates wildfire vulnerability. *Nature Ecology & Evolution*, 6(3), 332–339. [https://doi.org/10.1038/s41559-021-01654-2](https://doi.org/10.1038/s41559-021-01654-2)
+- Rao, K., Williams, A. P., Diffenbaugh, N. S., Yebra, M., & Konings, A. G. (2022). Plant-water sensitivity regulates wildfire vulnerability. *Nature Ecology & Evolution*, 6(3), 332–339. [https://doi.org/10.1038/s41559-021-01654-2](https://doi.org/10.1038/s41559-021-01654-2)
 
-47. Reichstein, M. (2013). Climate extremes and the carbon cycle. *Nature*, 500, 287–295. [https://doi.org/10.1038/nature12350](https://doi.org/10.1038/nature12350)
+- Reichstein, M. (2013). Climate extremes and the carbon cycle. *Nature*, 500, 287–295. [https://doi.org/10.1038/nature12350](https://doi.org/10.1038/nature12350)
 
-48. Schwalm, C. R., Anderegg, W. R. L., Michalak, A. M., Fisher, J. B., Biondi, F., Koch, G., Litvak, M., Ogle, K., Shaw, J. D., Wolf, A., Huntzinger, D. N., Schaefer, K., Cook, R., Wei, Y., Fang, Y., Hayes, D., Huang, M., Jain, A., & Tian, H. (2017). Global patterns of drought recovery. *Nature*, 548(7666), 202–205. [https://doi.org/10.1038/nature23021](https://doi.org/10.1038/nature23021)
+- Schwalm, C. R., Anderegg, W. R. L., Michalak, A. M., Fisher, J. B., Biondi, F., Koch, G., Litvak, M., Ogle, K., Shaw, J. D., Wolf, A., Huntzinger, D. N., Schaefer, K., Cook, R., Wei, Y., Fang, Y., Hayes, D., Huang, M., Jain, A., & Tian, H. (2017). Global patterns of drought recovery. *Nature*, 548(7666), 202–205. [https://doi.org/10.1038/nature23021](https://doi.org/10.1038/nature23021)
 
-49. Schwalm, C. R., Williams, C. A., Schaefer, K., Baldocchi, D., Black, T. A., Goldstein, A. H., Law, B. E., Oechel, W., Kyaw Tha Paw, U., & Scott, R. L. (2012). Reduction in carbon uptake during turn of the century drought in western North America. *Nature Geoscience*, 5(8), 551–556. [https://doi.org/10.1038/ngeo1529](https://doi.org/10.1038/ngeo1529)
+- Schwalm, C. R., Williams, C. A., Schaefer, K., Baldocchi, D., Black, T. A., Goldstein, A. H., Law, B. E., Oechel, W., Kyaw Tha Paw, U., & Scott, R. L. (2012). Reduction in carbon uptake during turn of the century drought in western North America. *Nature Geoscience*, 5(8), 551–556. [https://doi.org/10.1038/ngeo1529](https://doi.org/10.1038/ngeo1529)
 
-50. Seddon, A. W. R., Macias-Fauria, M., Long, P. R., Benz, D., & Willis, K. J. (2016). Sensitivity of global terrestrial ecosystems to climate variability. *Nature*, 531(7593), 229–232. [https://doi.org/10.1038/nature16986](https://doi.org/10.1038/nature16986)
+- Seddon, A. W. R., Macias-Fauria, M., Long, P. R., Benz, D., & Willis, K. J. (2016). Sensitivity of global terrestrial ecosystems to climate variability. *Nature*, 531(7593), 229–232. [https://doi.org/10.1038/nature16986](https://doi.org/10.1038/nature16986)
 
-51. Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the American Statistical Association*, 63(324), 1379–1389. [https://doi.org/10.1080/01621459.1968.10480934](https://doi.org/10.1080/01621459.1968.10480934)
+- Sen, P. K. (1968). Estimates of the regression coefficient based on Kendall's tau. *Journal of the American Statistical Association*, 63(324), 1379–1389. [https://doi.org/10.1080/01621459.1968.10480934](https://doi.org/10.1080/01621459.1968.10480934)
 
-52. Simard, M., Pinto, N., Fisher, J. B., & Baccini, A. (2011). Mapping forest canopy height globally with spaceborne lidar. *Journal of Geophysical Research: Biogeosciences*, 116(G4), 1708. [https://doi.org/10.1029/2011JG001708](https://doi.org/10.1029/2011JG001708)
+- Simard, M., Pinto, N., Fisher, J. B., & Baccini, A. (2011). Mapping forest canopy height globally with spaceborne lidar. *Journal of Geophysical Research: Biogeosciences*, 116(G4), 1708. [https://doi.org/10.1029/2011JG001708](https://doi.org/10.1029/2011JG001708)
 
-53. Singh, C., Wang-Erlandsson, L., Fetzer, I., Rockström, J., & van der Ent, R. (2020). Rootzone storage capacity reveals drought coping strategies along rainforest-savanna transitions. *Environmental Research Letters*, 15(12), 124021. [https://doi.org/10.1088/1748-9326/abc377](https://doi.org/10.1088/1748-9326/abc377)
+- Singh, C., Wang-Erlandsson, L., Fetzer, I., Rockström, J., & van der Ent, R. (2020). Rootzone storage capacity reveals drought coping strategies along rainforest-savanna transitions. *Environmental Research Letters*, 15(12), 124021. [https://doi.org/10.1088/1748-9326/abc377](https://doi.org/10.1088/1748-9326/abc377)
 
-54. Song, X. P., Hansen, M. C., Stehman, S. V., Potapov, P. V., Tyukavina, A., Vermote, E. F., & Townshend, J. R. (2018). Global land change from 1982 to 2016. *Nature*, 560(7720), 639–643. [https://doi.org/10.1038/s41586-018-0573-5](https://doi.org/10.1038/s41586-018-0573-5)
+- Song, X. P., Hansen, M. C., Stehman, S. V., Potapov, P. V., Tyukavina, A., Vermote, E. F., & Townshend, J. R. (2018). Global land change from 1982 to 2016. *Nature*, 560(7720), 639–643. [https://doi.org/10.1038/s41586-018-0573-5](https://doi.org/10.1038/s41586-018-0573-5)
 
-55. Stovall, A. E., Shugart, H., & Yang, X. (2019). Tree height explains mortality risk during an intense drought. *Nature Communications*, 10(1), 4385. [https://doi.org/10.1038/s41467-019-12380-6](https://doi.org/10.1038/s41467-019-12380-6)
+- Stovall, A. E., Shugart, H., & Yang, X. (2019). Tree height explains mortality risk during an intense drought. *Nature Communications*, 10(1), 4385. [https://doi.org/10.1038/s41467-019-12380-6](https://doi.org/10.1038/s41467-019-12380-6)
 
-56. Vicente-Serrano, S. M., Beguería, S., & López-Moreno, J. I. (2010). A multiscalar drought index sensitive to global warming: The standardized precipitation evapotranspiration index. *Journal of Climate*, 23, 1696–1718. [https://doi.org/10.1175/2009JCLI2909.1](https://doi.org/10.1175/2009JCLI2909.1)
+- Vicente-Serrano, S. M., Beguería, S., & López-Moreno, J. I. (2010). A multiscalar drought index sensitive to global warming: The standardized precipitation evapotranspiration index. *Journal of Climate*, 23, 1696–1718. [https://doi.org/10.1175/2009JCLI2909.1](https://doi.org/10.1175/2009JCLI2909.1)
 
-57. Vicente-Serrano, S. M., Gouveia, C., Camarero, J. J., Beguería, S., Trigo, R., López-Moreno, J. I., Azorín-Molina, C., Pasho, E., Lorenzo-Lacruz, J., Revuelto, J., Morán-Tejeda, E., & Sanchez-Lorenzo, A. (2013). Response of vegetation to drought time-scales across global land biomes. *Proceedings of the National Academy of Sciences of the United States of America*, 110(1), 52–57. [https://doi.org/10.1073/pnas.1207068110](https://doi.org/10.1073/pnas.1207068110)
+- Vicente-Serrano, S. M., Gouveia, C., Camarero, J. J., Beguería, S., Trigo, R., López-Moreno, J. I., Azorín-Molina, C., Pasho, E., Lorenzo-Lacruz, J., Revuelto, J., Morán-Tejeda, E., & Sanchez-Lorenzo, A. (2013). Response of vegetation to drought time-scales across global land biomes. *Proceedings of the National Academy of Sciences of the United States of America*, 110(1), 52–57. [https://doi.org/10.1073/pnas.1207068110](https://doi.org/10.1073/pnas.1207068110)
 
-58. Wang, S., Zhang, Y., Ju, W., Qiu, B., & Zhang, Z. (2021). Tracking the seasonal and inter-annual variations of global gross primary production during last four decades using satellite near-infrared reflectance data. *Science of the Total Environment*, 755, 142569. [https://doi.org/10.1016/j.scitotenv.2020.142569](https://doi.org/10.1016/j.scitotenv.2020.142569)
+- Wang, S., Zhang, Y., Ju, W., Qiu, B., & Zhang, Z. (2021). Tracking the seasonal and inter-annual variations of global gross primary production during last four decades using satellite near-infrared reflectance data. *Science of the Total Environment*, 755, 142569. [https://doi.org/10.1016/j.scitotenv.2020.142569](https://doi.org/10.1016/j.scitotenv.2020.142569)
 
-59. Wang-Erlandsson, L., Bastiaanssen, W. G. M., Gao, H., Jägermeyr, J., Senay, G. B., Aijm, V. D., Guerschman, J. P., Keys, P. W., Gordon, L. J., & Savenije, H. H. G. (2016). Global root zone storage capacity from satellite-based evaporation. *Hydrology and Earth System Sciences*, 20, 1459–1481. [https://doi.org/10.5194/hess-20-1459-2016](https://doi.org/10.5194/hess-20-1459-2016)
+- Wang-Erlandsson, L., Bastiaanssen, W. G. M., Gao, H., Jägermeyr, J., Senay, G. B., Aijm, V. D., Guerschman, J. P., Keys, P. W., Gordon, L. J., & Savenije, H. H. G. (2016). Global root zone storage capacity from satellite-based evaporation. *Hydrology and Earth System Sciences*, 20, 1459–1481. [https://doi.org/10.5194/hess-20-1459-2016](https://doi.org/10.5194/hess-20-1459-2016)
 
-60. Wei, X., He, W., Zhou, Y., Cheng, N., Xiao, J., Bi, W., Liu, Y., Sun, S., & Ju, W. (2023). Increased sensitivity of global vegetation productivity to drought over the recent three decades. *Journal of Geophysical Research: Atmospheres*, 128, e2022JD037504. [https://doi.org/10.1029/2022JD037504](https://doi.org/10.1029/2022JD037504)
+- Wei, X., He, W., Zhou, Y., Cheng, N., Xiao, J., Bi, W., Liu, Y., Sun, S., & Ju, W. (2023). Increased sensitivity of global vegetation productivity to drought over the recent three decades. *Journal of Geophysical Research: Atmospheres*, 128, e2022JD037504. [https://doi.org/10.1029/2022JD037504](https://doi.org/10.1029/2022JD037504)
 
-61. Wen, Y., Liu, X., Xin, Q., Wu, J., Xu, X., Pei, F., Li, X., Du, G., Cai, Y., Lin, K., Yang, J., & Wang, Y. (2019). Cumulative effects of climatic factors on terrestrial vegetation growth. *Journal of Geophysical Research: Biogeosciences*, 124(4), 789–806. [https://doi.org/10.1029/2018JG004751](https://doi.org/10.1029/2018JG004751)
+- Wen, Y., Liu, X., Xin, Q., Wu, J., Xu, X., Pei, F., Li, X., Du, G., Cai, Y., Lin, K., Yang, J., & Wang, Y. (2019). Cumulative effects of climatic factors on terrestrial vegetation growth. *Journal of Geophysical Research: Biogeosciences*, 124(4), 789–806. [https://doi.org/10.1029/2018JG004751](https://doi.org/10.1029/2018JG004751)
 
-62. Werner, C., Meredith, L. K., Ladd, S. N., Ingrisch, J., Kübert, A., van Haren, J., Bahn, M., Bailey, K., Bamberger, I., Beyer, M., Blomdahl, D., Byron, J., Daber, E., Deleeuw, J., Dippold, M. A., Fudyma, J., Gil-Loaiza, J., Honeker, L. K., Hu, J., … Williams, J. (2021). Ecosystem fluxes during drought and recovery in an experimental forest. *Science*, 374(6574), 1514–1518. [https://doi.org/10.1126/science.abj6789](https://doi.org/10.1126/science.abj6789)
+- Werner, C., Meredith, L. K., Ladd, S. N., Ingrisch, J., Kübert, A., van Haren, J., Bahn, M., Bailey, K., Bamberger, I., Beyer, M., Blomdahl, D., Byron, J., Daber, E., Deleeuw, J., Dippold, M. A., Fudyma, J., Gil-Loaiza, J., Honeker, L. K., Hu, J., … Williams, J. (2021). Ecosystem fluxes during drought and recovery in an experimental forest. *Science*, 374(6574), 1514–1518. [https://doi.org/10.1126/science.abj6789](https://doi.org/10.1126/science.abj6789)
 
-63. Xu, C., McDowell, N. G., Fisher, R. A., Wei, L., Sevanto, S., Christoffersen, B. O., Bradley, O., Weng, E., & Middleton, R. S. (2019). Increasing impacts of extreme droughts on vegetation productivity under climate change. *Nature Climate Change*, 9(12), 948–953. [https://doi.org/10.1038/s41558-019-0630-6](https://doi.org/10.1038/s41558-019-0630-6)
+- Xu, C., McDowell, N. G., Fisher, R. A., Wei, L., Sevanto, S., Christoffersen, B. O., Bradley, O., Weng, E., & Middleton, R. S. (2019). Increasing impacts of extreme droughts on vegetation productivity under climate change. *Nature Climate Change*, 9(12), 948–953. [https://doi.org/10.1038/s41558-019-0630-6](https://doi.org/10.1038/s41558-019-0630-6)
 
-64. Yuan, W., Zheng, Y., Piao, S., Ciais, P., Lombardozzi, D., Wang, Y., Ryu, Y., Chen, G., Dong, W., Hu, Z., Jain, A. K., Jiang, C., Kato, E., Li, S., Lienert, S., Liu, S., Nabel, J. E. M. S., Qin, Z., Quine, T., … Yang, S. (2019). Increased atmospheric vapor pressure deficit reduces global vegetation growth. *Science Advances*, 5(8), eaax1396. [https://doi.org/10.1126/sciadv.aax1396](https://doi.org/10.1126/sciadv.aax1396)
+- Yuan, W., Zheng, Y., Piao, S., Ciais, P., Lombardozzi, D., Wang, Y., Ryu, Y., Chen, G., Dong, W., Hu, Z., Jain, A. K., Jiang, C., Kato, E., Li, S., Lienert, S., Liu, S., Nabel, J. E. M. S., Qin, Z., Quine, T., … Yang, S. (2019). Increased atmospheric vapor pressure deficit reduces global vegetation growth. *Science Advances*, 5(8), eaax1396. [https://doi.org/10.1126/sciadv.aax1396](https://doi.org/10.1126/sciadv.aax1396)
 
-65. Zanne, A. E., Lopez-Gonzalez, G., Coomes, D. A., Ilic, J., Jansen, S., Lewis, S. L., Miller, R. B., Swenson, N. G., Wiemann, M. C., & Chave, J. (2009). *Global wood density database*. Dryad. [https://doi.org/10.5061/dryad.234/1](https://doi.org/10.5061/dryad.234/1)
+- Zanne, A. E., Lopez-Gonzalez, G., Coomes, D. A., Ilic, J., Jansen, S., Lewis, S. L., Miller, R. B., Swenson, N. G., Wiemann, M. C., & Chave, J. (2009). *Global wood density database*. Dryad. [https://doi.org/10.5061/dryad.234/1](https://doi.org/10.5061/dryad.234/1)
 
-66. Zeng, F., Collatz, G. J., Pinzon, J. E., & Ivanoff, A. (2013). Evaluating and quantifying the climate-driven interannual variability in Global Inventory Modeling and Mapping Studies (GIMMS) Normalized Difference Vegetation Index (NDVI3g) at global scales. *Remote Sensing*, 5(8), 3918–3950. [https://doi.org/10.3390/rs5083918](https://doi.org/10.3390/rs5083918)
+- Zeng, F., Collatz, G. J., Pinzon, J. E., & Ivanoff, A. (2013). Evaluating and quantifying the climate-driven interannual variability in Global Inventory Modeling and Mapping Studies (GIMMS) Normalized Difference Vegetation Index (NDVI3g) at global scales. *Remote Sensing*, 5(8), 3918–3950. [https://doi.org/10.3390/rs5083918](https://doi.org/10.3390/rs5083918)
 
-67. Zeng, X., Hu, Z., Chen, A., Yuan, W., Hou, G., Han, D., Liang, M., Di, K., Cao, R., & Luo, D. (2022). The global decline in the sensitivity of vegetation productivity to precipitation from 2001 to 2018. *Global Change Biology*, 28(22), 6823–6833. [https://doi.org/10.1111/gcb.16403](https://doi.org/10.1111/gcb.16403)
+- Zeng, X., Hu, Z., Chen, A., Yuan, W., Hou, G., Han, D., Liang, M., Di, K., Cao, R., & Luo, D. (2022). The global decline in the sensitivity of vegetation productivity to precipitation from 2001 to 2018. *Global Change Biology*, 28(22), 6823–6833. [https://doi.org/10.1111/gcb.16403](https://doi.org/10.1111/gcb.16403)
 
-68. Zhang, Y., Gentine, P., Luo, X., Lian, X., Liu, Y., Zhou, S., Michalak, A. M., Sun, W., Fisher, J. B., Piao, S., & Keenan, T. F. (2022). Increasing sensitivity of dryland vegetation greenness to precipitation due to rising atmospheric CO<sub>2</sub>. *Nature Communications*, 13(1), 4875. [https://doi.org/10.1038/s41467-022-32631-3](https://doi.org/10.1038/s41467-022-32631-3)
+- Zhang, Y., Gentine, P., Luo, X., Lian, X., Liu, Y., Zhou, S., Michalak, A. M., Sun, W., Fisher, J. B., Piao, S., & Keenan, T. F. (2022). Increasing sensitivity of dryland vegetation greenness to precipitation due to rising atmospheric CO<sub>2</sub>. *Nature Communications*, 13(1), 4875. [https://doi.org/10.1038/s41467-022-32631-3](https://doi.org/10.1038/s41467-022-32631-3)
 
-69. Zhang, Y., Keenan, T. F., & Zhou, S. (2021). Exacerbated drought impacts on global ecosystems due to structural overshoot. *Nature Ecology & Evolution*, 5(11), 1490–1498. [https://doi.org/10.1038/s41559-021-01551-8](https://doi.org/10.1038/s41559-021-01551-8)
+- Zhang, Y., Keenan, T. F., & Zhou, S. (2021). Exacerbated drought impacts on global ecosystems due to structural overshoot. *Nature Ecology & Evolution*, 5(11), 1490–1498. [https://doi.org/10.1038/s41559-021-01551-8](https://doi.org/10.1038/s41559-021-01551-8)
 
-70. Zomer, R. J., Xu, J., & Trabucco, A. (2022). Version 3 of the global aridity index and potential evapotranspiration database. *Scientific Data*, 9(1), 409. [https://doi.org/10.1038/s41597-022-01493-1](https://doi.org/10.1038/s41597-022-01493-1)
+- Zomer, R. J., Xu, J., & Trabucco, A. (2022). Version 3 of the global aridity index and potential evapotranspiration database. *Scientific Data*, 9(1), 409. [https://doi.org/10.1038/s41597-022-01493-1](https://doi.org/10.1038/s41597-022-01493-1)

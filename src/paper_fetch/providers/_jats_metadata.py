@@ -7,20 +7,22 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from typing import Any
 
+from ..extraction.rich_text import source_ref
 from ..publication_dates import PublicationDate, publication_date
 from ..publisher_identity import normalize_doi
-from ..utils import dedupe_authors, normalize_text
+from ..utils import normalize_text
 from ._article_markdown_common import (
     child_text,
     first_child,
     first_descendant,
     iter_children,
     iter_descendants,
+    orcid_identity,
     render_inline_text,
+    xml_local_name,
 )
 from ._article_markdown_jats_blocks import (
     _href,
-    _render_paragraph_texts,
 )
 
 
@@ -36,22 +38,12 @@ def _extract_contrib_name(contrib: ET.Element) -> str:
         )
         surname = normalize_text(child_text(name, "surname"))
         if given or surname:
-            return normalize_text(" ".join(item for item in (given, surname) if item))
+            return normalize_text(
+                " ".join((given, surname, child_text(name, "suffix")))
+            )
     return normalize_text(
         child_text(contrib, "collab") or child_text(contrib, "collaboration")
     )
-
-
-def extract_jats_authors(root: ET.Element) -> list[str]:
-    authors: list[str] = []
-    for contrib in iter_descendants(root, "contrib"):
-        contrib_type = normalize_text(str(contrib.get("contrib-type") or "")).lower()
-        if contrib_type and contrib_type != "author":
-            continue
-        name = _extract_contrib_name(contrib)
-        if name:
-            authors.append(name)
-    return dedupe_authors(authors)
 
 
 def _article_meta(root: ET.Element) -> ET.Element | None:
@@ -59,8 +51,34 @@ def _article_meta(root: ET.Element) -> ET.Element | None:
     return first_descendant(front, "article-meta")
 
 
-def _attribution(meta):
+def _orcid(node: ET.Element) -> tuple[str, str] | None:
+    value = _href(node) or normalize_text("".join(node.itertext()))
+    return orcid_identity(value)
+
+
+def _role_uri(node: ET.Element) -> str:
+    uri = node.get("vocab-term-identifier") or node.get("content-type", "")
+    return uri if uri.startswith(("http://", "https://")) else ""
+
+
+def _fundref_sponsor(node: ET.Element) -> str:
+    """A standalone agency name followed only by its FundRef identifier."""
+    if (
+        len(node) == 1
+        and xml_local_name(node[0].tag) == "named-content"
+        and node[0].get("content-type") == "fundref-id"
+        and not (node[0].tail or "").strip()
+    ):
+        return normalize_text(node.text or "")
+    return ""
+
+
+def _attribution(
+    meta: ET.Element | None,
+) -> tuple[dict[str, Any], dict[ET.Element, str]]:
+    """Bind explicit contributor controls once for both metadata and front matter."""
     from collections import defaultdict
+    from dataclasses import asdict
 
     from ..models.attribution import (
         AffiliationRecord,
@@ -70,90 +88,165 @@ def _attribution(meta):
         FundingRecord,
     )
 
+    records: dict[str, Any] = defaultdict(list)
+    labels: dict[ET.Element, str] = {}
+    if meta is None:
+        return {}, labels
+
+    affiliations: dict[str, list[str]] = defaultdict(list)
     owners: dict[str, list[AuthorRecord]] = defaultdict(list)
-    authors: list[AuthorRecord] = []
+    authors: dict[ET.Element, AuthorRecord] = {}
+    orcid_owners: dict[str, set[str]] = defaultdict(set)
+    flags = {"yes": True, "no": False}
     for node in iter_descendants(meta, "contrib"):
-        if node.get("contrib-type", "author") != "author" or not (
-            display := _extract_contrib_name(node)
-        ):
+        if not (display := _extract_contrib_name(node)):
+            continue
+        labels[node] = display
+        targets = node.get("rid", "").split()
+        for ref in iter_children(node, "xref"):
+            targets.extend(ref.get("rid", "").split())
+        for key in dict.fromkeys(targets):
+            affiliations[key].append(display)
+        if node.get("contrib-type", "author") != "author":
             continue
         order = len(authors)
-        key = node.get("id") or f"author-{order + 1}"
         author = AuthorRecord(
-            key,
+            node.get("id") or f"author-{order + 1}",
             display,
             order,
-            source_selector="#" + key if node.get("id") else f"contrib[{order + 1}]",
+            source_selector=source_ref(node, "author").node_path,
+            corresponding=flags.get(node.get("corresp", "")),
+            equal_contribution=flags.get(node.get("equal-contrib", "")),
         )
-        author.identifiers = [
-            render_inline_text(n) for n in iter_children(node, "contrib-id")
-        ]
-        authors.append(author)
-        for ref in iter_descendants(node, "xref"):
-            for target in ref.get("rid", "").split():
-                if author not in owners[target]:
-                    owners[target].append(author)
-    affiliations = []
-    for i, node in enumerate(iter_descendants(meta, "aff"), 1):
-        key = node.get("id") or f"aff[{i}]"
-        affiliations.append(
-            AffiliationRecord(
-                key, child_text(node, "label") or None, render_inline_text(node), key
-            )
-        )
-        for author in owners[key]:
-            author.affiliation_ids.append(key)
-    notes: list[AuthorNoteRecord] = []
-    contributions: list[AuthorNoteRecord] = []
-    for group in iter_descendants(meta, "author-notes"):
-        for node in group:
-            role = node.get("fn-type", node.tag.rsplit("}", 1)[-1])
-            key = node.get("id") or f"note-{len(notes) + len(contributions) + 1}"
-            contribution = role in {"con", "contribution", "contrib"}
-            for author in owners[key]:
-                (author.contribution_ids if contribution else author.note_ids).append(
-                    key
-                )
-            cls = ContributionRecord if contribution else AuthorNoteRecord
-            (contributions if contribution else notes).append(
-                cls(
-                    key,
-                    role,
-                    [a.author_id for a in owners[key]],
-                    render_inline_text(node),
-                    [_href(n) for n in node.iter() if _href(n)],
-                    key,
-                )
-            )
-    funding = []
-    for i, group in enumerate(iter_descendants(meta, "award-group"), 1):
-        key = group.get("id") or f"award-{i}"
-        recipients = {
-            id
-            for n in iter_descendants(group, "principal-award-recipient")
-            for ref in n.iter()
-            for id in ref.get("rid", "").split()
-        }
-        funding.append(
-            FundingRecord(
-                key,
-                child_text(group, "funding-source") or None,
-                [render_inline_text(n) for n in iter_children(group, "award-id")],
-                [a.author_id for a in authors if a.author_id in recipients],
-                render_inline_text(group),
-                key,
-            )
-        )
-    from dataclasses import asdict
+        authors[node] = author
+        records["author_records"].append(author)
+        for field in node:
+            tag = xml_local_name(field.tag)
+            if tag == "contrib-id":
+                author.identifiers.append(render_inline_text(field))
+            if tag == "ext-link" or (
+                tag == "contrib-id" and field.get("contrib-id-type") == "orcid"
+            ):
+                if orcid := _orcid(field):
+                    orcid_owners[orcid[1]].add(author.author_id)
+                    if tag == "ext-link":
+                        author.identifiers.append(orcid[0])
+        for key in dict.fromkeys(targets):
+            owners[key].append(author)
 
-    records: dict[str, Any] = dict(
-        author_records=authors,
-        affiliations=affiliations,
-        author_notes=notes,
-        contributions=contributions,
-        funding=funding,
-    )
-    return {k: [asdict(a) for a in group] for k, group in records.items() if group}
+    def record_note(node, role, members, *, contribution=False):
+        path = source_ref(node, "note").node_path
+        key = node.get("id") or path
+        for author in members:
+            (author.contribution_ids if contribution else author.note_ids).append(key)
+        record = ContributionRecord if contribution else AuthorNoteRecord
+        links = [_href(n) for n in node.iter() if _href(n)]
+        if role == "role" and (uri := _role_uri(node)):
+            links.insert(0, uri)
+        records["contributions" if contribution else "author_notes"].append(
+            record(
+                key,
+                role,
+                [author.author_id for author in members],
+                normalize_text("".join(node.itertext())),
+                links,
+                path,
+            )
+        )
+
+    parents = {node: parent for parent in meta.iter() for node in parent}
+    for node in meta.iter():
+        if node is meta:
+            continue
+        group = parents[node]
+        parent = xml_local_name(group.tag)
+        tag = xml_local_name(node.tag)
+        path = source_ref(node, "attribution").node_path
+        key = node.get("id") or path
+        if tag == "aff":
+            records["affiliations"].append(
+                AffiliationRecord(
+                    key,
+                    child_text(node, "label")
+                    or (
+                        normalize_text("".join(node[0].itertext()))
+                        if len(node)
+                        and xml_local_name(node[0].tag) == "sup"
+                        and not (node.text or "").strip()
+                        else None
+                    ),
+                    normalize_text("".join(node.itertext())),
+                    path,
+                )
+            )
+            for author in owners[key]:
+                author.affiliation_ids.append(key)
+            labels[node] = ", ".join(affiliations[key])
+        elif tag == "role" and group in authors:
+            record_note(node, "role", [authors[group]], contribution=True)
+        elif tag == "author-comment" and parent == "contrib-group":
+            role = node.get("content-type") or tag
+            equal = role == "econtrib"
+            members = (
+                [
+                    authors[m]
+                    for m in group
+                    if m in authors and authors[m].equal_contribution
+                ]
+                if equal
+                else owners[key]
+            )
+            labels[node] = ", ".join(a.display_name for a in members)
+            record_note(node, role, members, contribution=equal)
+        elif parent == "author-notes":
+            role = node.get("fn-type") or tag
+            record_note(
+                node,
+                role,
+                owners[key],
+                contribution=role in {"con", "contribution", "contrib"},
+            )
+        elif (
+            tag in {"award-group", "funding-statement"} and parent == "funding-group"
+        ) or (tag == "contract-sponsor" and group is meta):
+            recipients: set[str] = set()
+            for person in iter_descendants(node, "principal-award-recipient"):
+                recipient_targets = {
+                    k for ref in person.iter() for k in ref.get("rid", "").split()
+                }
+                if recipient_targets:
+                    recipients.update(recipient_targets)
+                    continue
+                # A named recipient may instead carry the author's own ORCID.
+                # Names and identifiers shared by multiple authors cannot bind it.
+                for field in iter_children(person, "contrib-id"):
+                    if field.get("contrib-id-type") != "orcid":
+                        continue
+                    if orcid := _orcid(field):
+                        matches = orcid_owners[orcid[1]]
+                        if len(matches) == 1:
+                            recipients.update(matches)
+            value = normalize_text("".join(node.itertext()))
+            records["funding"].append(
+                FundingRecord(
+                    key,
+                    _fundref_sponsor(node) or value
+                    if tag == "contract-sponsor"
+                    else child_text(node, "funding-source") or None,
+                    [
+                        normalize_text("".join(n.itertext()))
+                        for n in iter_children(node, "award-id")
+                    ],
+                    [
+                        a.author_id
+                        for a in authors.values()
+                        if a.author_id in recipients
+                    ],
+                    value,
+                    path,
+                )
+            )
+    return {k: [asdict(row) for row in rows] for k, rows in records.items()}, labels
 
 
 def _journal_meta(root: ET.Element) -> ET.Element | None:
@@ -205,7 +298,11 @@ def _publication_dates(article_meta: ET.Element | None) -> list[PublicationDate]
 def _license_urls(article_meta: ET.Element | None) -> list[str]:
     urls: list[str] = []
     permissions = first_child(article_meta, "permissions")
-    for node in iter_descendants(permissions, "ext-link"):
+    if permissions is None:
+        return urls
+    for node in permissions.iter():
+        if xml_local_name(node.tag) not in {"license", "ext-link"}:
+            continue
         href = _href(node)
         if href and href not in urls:
             urls.append(href)
@@ -228,8 +325,6 @@ def extract_jats_metadata(
     response_doi = normalize_doi(_article_id(article_meta, "doi"))
     doi = response_doi or normalize_doi(str(base.get("doi") or ""))
     journal_title = _text_from_first_descendant(journal_meta, "journal-title")
-    abstract_node = first_child(article_meta, "abstract")
-    abstract_text = normalize_text("\n\n".join(_render_paragraph_texts(abstract_node)))
     article_type = normalize_text(
         str(root.get("article-type") or base.get("article_type") or "")
     )
@@ -262,11 +357,8 @@ def extract_jats_metadata(
                     )
                 ],
             ],
-            **_attribution(article_meta),
-            "authors": extract_jats_authors(root) or list(base.get("authors") or []),
-            "abstract": abstract_text
-            or normalize_text(str(base.get("abstract") or ""))
-            or None,
+            "authors": list(base.get("authors") or []),
+            "abstract": normalize_text(str(base.get("abstract") or "")) or None,
             "landing_page_url": normalize_text(
                 str(base.get("landing_page_url") or source_url or "")
             )

@@ -172,7 +172,8 @@ import pytest
 from tests.support import replay
 from tests.golden_corpus import GoldenCorpusFixture
 
-def build(fixture):
+def build(fixture, *, asset_profile=None):
+    assert asset_profile is None
     marker = replay.ROOT / "builder-was-called"
     assert not marker.exists(), "canonical builder ran twice across workers"
     marker.write_text("called")

@@ -28,7 +28,7 @@ from ..rsc_url import (
 )
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from . import _rsc_html
+from . import _rsc_html, _silverchair_attachments
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import RawFulltextPayload
@@ -45,7 +45,6 @@ from .browser_workflow.profile import ProviderBrowserProfile
 _DEFINITION = PROVIDER_DEFINITIONS["rsc"]
 _PROFILE = ProviderBrowserProfile(
     catalog=_DEFINITION.catalog,
-    fallback_author_extractor=None,
     html_readiness=BrowserHtmlReadiness(
         wait_for_article_body=False,
         selector=(
@@ -188,11 +187,6 @@ class RscClient(BrowserWorkflowClient):
     ) -> list[str]:
         return _rsc_html.pdf_candidates_from_html(html_text, source_url, doi=doi)
 
-    def extract_asset_html_scopes(
-        self, html_text: str, source_url: str
-    ) -> tuple[str, str]:
-        return _rsc_html.extract_asset_html_scopes(html_text, source_url)
-
     def extract_markdown(
         self, html_text: str, final_url: str, *, metadata: ProviderMetadata
     ):
@@ -220,8 +214,9 @@ def _activate_supplement(page, link, remaining_ms):
 PROVIDER_BUNDLE = ProviderBundle(
     client_factory=RscClient,
     catalog=_DEFINITION.catalog,
+    attachment_role=_silverchair_attachments.attachment_role,
+    attachment_alias=_silverchair_attachments.attachment_alias,
     browser_page_policy=BrowserPagePolicy(
-        scoped_asset_extractor=_rsc_html.extract_scoped_assets,
         document_hosts=_DEFINITION.catalog.domains,
         finish_http_review=_rsc_html.finish_html_review,
     ),
@@ -234,6 +229,15 @@ PROVIDER_BUNDLE = ProviderBundle(
     ),
     browser_pdf_mode="browser",
     html_rules=ProviderHtmlRules(
+        # A separate, hidden badge follows the article's own licence statement.
+        # Its default version can differ. A standalone badge remains evidence.
+        license_scope=(
+            ":is(.metadata-copyright, .permissionstatement-section-wrapper) > "
+            ".license:not(.license:has(> .license-p:only-child):not(:has(img))"
+            ":has(a[href^='https://creativecommons.org/licenses/']:not(:empty)) "
+            "+ .license-creative-commons.hide:has(img.license-icon)) "
+            "> :is(.license-p, .license-icon-wrap)"
+        ),
         name=_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
             site_rule_overrides={"candidate_selectors": [_rsc_html.FULLTEXT_SELECTOR]},

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
 from itertools import takewhile
 
+from ..extraction.rich_text import read_blocks, read_inline, source_ref
+from ..extraction.source_ledger import local_name
 from ..models.schema import Section
+from ..models.segments import Inline, Link, Paragraph, Segment, Text, inline_text
 from ..publisher_identity import normalize_doi
 from ..utils import normalize_text
 from ._article_markdown_common import (
@@ -14,17 +16,15 @@ from ._article_markdown_common import (
     child_text,
     first_child,
     iter_children,
-    iter_descendants,
-    render_inline_text,
-    render_orcid,
     xml_local_name,
 )
 from ._article_markdown_jats_blocks import (
-    _heading_text,
     _href,
     _urljoin,
 )
-from ._jats_metadata import _article_meta, _extract_contrib_name
+from ._jats_blocks import heading as read_title
+from ._jats_blocks import section_selector
+from ._jats_metadata import _article_meta, _fundref_sponsor, _orcid, _role_uri
 
 
 def _note_heading(node: ET.Element) -> str:
@@ -38,234 +38,199 @@ def _note_heading(node: ET.Element) -> str:
         "competinginterests": "Competing interests",
         "financialsupport": "Financial support",
         "reviewstatement": "Review statement",
+        "footnotes": "Notes",
     }
     return known.get(notes_type, "")
 
 
 def _front_sections(
-    root: ET.Element,
-    source_url: str,
-    *,
-    render_front_blocks: Callable[[ET.Element], str],
+    root: ET.Element, source_url: str, labels: dict[ET.Element, str]
 ) -> list[Section]:
     meta = _article_meta(root)
+    if meta is None:
+        return []
     sections: list[Section] = []
-    affiliation_names: dict[str, list[str]] = {}
-    for contributor in iter_descendants(meta, "contrib"):
-        person = _extract_contrib_name(contributor)
-        if person:
-            targets = contributor.get("rid", "").split()
-            for xref in iter_children(contributor, "xref"):
-                if xref.get("ref-type") == "aff":
-                    targets.extend(xref.get("rid", "").split())
-            for target in dict.fromkeys(targets):
-                affiliation_names.setdefault(target, []).append(person)
 
-    def visit(parent: ET.Element, path: str) -> None:
-        counts: dict[str, int] = {}
+    def visit(parent: ET.Element) -> None:
         siblings = iter_children(parent)
-        for index, child in enumerate(siblings):
-            name = xml_local_name(child.tag)
-            counts[name] = counts.get(name, 0) + 1
-            address = f"{path}/{name}[{counts[name]}]"
-            heading, text = "", ""
+        parent_name = local_name(parent)
+        for index, node in enumerate(siblings):
+            name = local_name(node)
+            prev = local_name(siblings[index - 1]) if index else ""
+            ref = source_ref(node, "front_matter")
+            kind = "front_matter"
+            title = ""
+            items: list[Inline] = []
+            blocks: tuple[Segment, ...] = ()
+
+            def add(field: ET.Element, separator: str = " ", *, items=items) -> None:
+                value = read_inline(field, source_url=source_url)
+                # A labelled role's content-type can point to the vocabulary
+                # itself. Only an explicit term URI identifies that label.
+                if (
+                    local_name(field) == "role"
+                    and (not value or field.get("vocab-term-identifier"))
+                    and (uri := _role_uri(field))
+                ):
+                    role_ref = source_ref(field, "role")
+                    value = (Link(role_ref, uri, value or (Text(role_ref, uri),)),)
+                if value:
+                    if items:
+                        items.append(Text(source_ref(field, "separator"), separator))
+                    items.extend(value)
+
             if parent is meta and name in {"abstract", "trans-abstract"}:
-                text = render_front_blocks(child) or render_inline_text(
-                    child,
-                    skip_local_names={"title"},
+                rich = read_title(node, source_url)
+                blocks = read_blocks(
+                    node,
                     source_url=source_url,
+                    xml_blocks={
+                        "title": lambda child, out, node=node: (
+                            None
+                            if child in node
+                            else out.extend(read_blocks(child, source_url=source_url))
+                        )
+                    },
                 )
-                if text:
+                if blocks:
                     lang = "{http://www.w3.org/XML/1998/namespace}lang"
                     sections.append(
                         Section(
-                            _heading_text(child) or "Abstract",
+                            inline_text(rich) or "Abstract",
                             2,
                             "abstract",
-                            text.strip(),
-                            address,
-                            child.get(lang) or parent.get(lang) or root.get(lang),
+                            source_selector=section_selector(node),
+                            source_scope_id=source_ref(node, "section").node_path,
+                            language=node.get(lang)
+                            or parent.get(lang)
+                            or root.get(lang),
+                            segments=blocks,
+                            rich_heading=rich,
                         )
                     )
                 continue
-            if name == "aff" and (
-                parent is meta or xml_local_name(parent.tag) == "contrib-group"
-            ):
-                label = child_text(child, "label")
-                address_text = render_inline_text(
-                    child, skip_local_names={"label"}, source_url=source_url
-                )
-                text = " ".join(part for part in (label, address_text) if part)
-                if text:
-                    names = affiliation_names.get(child.get("id", ""), [])
-                    sections.append(
-                        Section(
-                            ""
-                            if index
-                            and xml_local_name(siblings[index - 1].tag) == "aff"
-                            else "Affiliations",
-                            2,
-                            "front_matter",
-                            f"{', '.join(names)}: {text}" if names else text,
-                            address,
+            if name == "aff" and (parent is meta or parent_name == "contrib-group"):
+                title = "" if prev == "aff" else "Affiliations"
+                if names := labels.get(node):
+                    items.append(Text(ref, names + ":"))
+                for part in read_blocks(
+                    node,
+                    source_url=source_url,
+                    xml_blocks={
+                        "label": lambda child, out: out.append(
+                            Paragraph(source_ref(child, "label"), read_inline(child))
                         )
-                    )
-                continue
-            if xml_local_name(parent.tag) == "author-notes" and name in {
-                "fn",
-                "corresp",
-            }:
-                heading = (
+                    },
+                ):
+                    if isinstance(part, Paragraph):
+                        if items:
+                            items.append(Text(ref, " "))
+                        items.extend(part.content)
+            elif parent_name == "author-notes" and name in {"fn", "corresp"}:
+                title = (
                     "Correspondence"
                     if name == "corresp"
                     else {
                         "con": "Author contributions",
                         "conflict": "Competing interests",
-                    }.get(child.get("fn-type", ""), "Author notes")
+                    }.get(node.get("fn-type", ""), "Author notes")
                 )
-                text = render_front_blocks(child) or render_inline_text(
-                    child, source_url=source_url
-                )
-            elif (
-                name == "author-comment"
-                and xml_local_name(parent.tag) == "contrib-group"
-            ):
-                text = render_front_blocks(child)
-                if child.get("content-type") == "econtrib":
-                    people = [
-                        _extract_contrib_name(person)
-                        for person in iter_children(parent, "contrib")
-                        if person.get("equal-contrib") == "yes"
-                    ]
-                    if people and text:
-                        text = f"{', '.join(people)}: {text}"
-                if text:
-                    sections.append(
-                        Section("Author notes", 2, "front_matter", text, address)
-                    )
-                continue
-            elif (
-                name == "role"
-                and xml_local_name(parent.tag) == "contrib"
-                and parent.get("contrib-type") == "editor"
-            ):
-                person = _extract_contrib_name(parent)
-                role = render_inline_text(child, source_url=source_url)
-                if role:
-                    sections.append(
-                        Section(
-                            "Editors",
-                            2,
-                            "front_matter",
-                            f"{person}: {role}" if person else role,
-                            address,
-                        )
-                    )
-                continue
-            elif (
-                xml_local_name(parent.tag) == "contrib"
-                and parent.get("contrib-type") == "author"
-            ):
-                author = _extract_contrib_name(parent)
-                if name == "role" and (
-                    not index or xml_local_name(siblings[index - 1].tag) != "role"
+                kind = "back_matter"
+                blocks = read_blocks(node, source_url=source_url)
+            elif name == "author-comment" and parent_name == "contrib-group":
+                title = "Author notes"
+                if names := labels.get(node):
+                    items.append(Text(ref, names + ":"))
+                add(node)
+            elif parent_name == "contrib" and name in {
+                "role",
+                "contrib-id",
+                "ext-link",
+            }:
+                person = labels.get(parent)
+                if person:
+                    items.append(Text(source_ref(parent, "contributor"), person + ":"))
+                if name == "role" and parent.get("contrib-type") == "editor":
+                    title = "Editors"
+                    add(node)
+                elif (
+                    name == "role"
+                    and parent.get("contrib-type", "author") == "author"
+                    and prev != "role"
                 ):
-                    roles = takewhile(
-                        lambda n: xml_local_name(n.tag) == "role", siblings[index:]
-                    )
-                    heading = "Author contributions"
-                    text = (
-                        author
-                        + ": "
-                        + ", ".join(render_inline_text(role) for role in roles)
-                    )
-                elif name == "ext-link" or (
-                    name == "contrib-id" and child.get("contrib-id-type") == "orcid"
-                ):
-                    value = _href(child) or normalize_text("".join(child.itertext()))
-                    if name == "ext-link" and not value.startswith(
-                        ("https://orcid.org/", "http://orcid.org/")
+                    title = "Author contributions"
+                    kind = "back_matter"
+                    for i, role in enumerate(
+                        takewhile(lambda n: local_name(n) == "role", siblings[index:])
                     ):
+                        add(role, ", " if i else " ")
+                elif name == "ext-link" or node.get("contrib-id-type") == "orcid":
+                    if not (identifier := _orcid(node)):
                         continue
-                    identifier = render_orcid(value)
-                    if identifier:
-                        sections.append(
-                            Section(
-                                "",
-                                2,
-                                "front_matter",
-                                f"{author}: {identifier}",
-                                address,
-                            )
-                        )
-            elif name == "alt-title" and xml_local_name(parent.tag) == "title-group":
-                heading = (
+                    dest, bare = identifier
+                    if items:
+                        items.append(Text(ref, " "))
+                    items.append(Link(ref, dest, (Text(ref, "ORCID " + bare),)))
+                else:
+                    continue
+            elif name == "alt-title" and parent_name == "title-group":
+                title = (
                     "Running title"
-                    if child.get("alt-title-type") == "running-head"
+                    if node.get("alt-title-type") == "running-head"
                     else "Alternative title"
                 )
-                text = render_inline_text(child, source_url=source_url)
-                if text:
-                    sections.append(Section(heading, 2, "front_matter", text, address))
-                continue
+                add(node)
             elif parent is meta and name == "related-article":
-                title = render_inline_text(child, source_url=source_url)
-                if title:
-                    href = _href(child)
-                    if href:
-                        url = (
-                            "https://doi.org/" + normalize_doi(href)
-                            if child.get("ext-link-type") == "doi"
-                            and href.startswith("10.")
-                            else _urljoin(source_url, href)
-                        )
-                        title = f"[{title}]({url})"
-                    sections.append(
-                        Section(
-                            child.get(XLINK_TITLE) or "Related article",
-                            2,
-                            "front_matter",
-                            title,
-                            address,
-                        )
+                title = node.get(XLINK_TITLE) or "Related article"
+                add(node)
+                if href := _href(node):
+                    target = (
+                        "https://doi.org/" + normalize_doi(href)
+                        if node.get("ext-link-type") == "doi" and href.startswith("10.")
+                        else _urljoin(source_url, href)
                     )
-                continue
-            elif parent is meta and name == "contract-sponsor":
-                heading = "Funding"
-                text = " ".join(
-                    part.strip() for part in child.itertext() if part.strip()
-                )
-            elif (
-                name == "award-group" and xml_local_name(parent.tag) == "funding-group"
+                    items = [Link(ref, target, tuple(items) or (Text(ref, href),))]
+            elif name == "award-group" and parent_name == "funding-group":
+                title = "Funding"
+                kind = "back_matter"
+                for child in node:
+                    add(child)
+            elif name == "funding-statement" or (
+                parent is meta and name == "contract-sponsor"
             ):
-                heading = "Funding"
-                text = " ".join(
-                    render_inline_text(field, source_url=source_url)
-                    for field in iter_children(child)
-                )
-            elif name == "funding-statement":
-                heading, text = (
-                    "Funding",
-                    render_inline_text(child, source_url=source_url),
-                )
+                title = "Funding"
+                kind = "back_matter"
+                add(node)
+                if (
+                    name == "contract-sponsor"
+                    and node.text
+                    and not node.text[-1].isspace()
+                    and _fundref_sponsor(node)
+                ):
+                    items.insert(1, Text(source_ref(node[0], "separator"), " "))
             elif name == "custom-meta" and (
-                child.get("id") == "data-availability"
-                or child_text(child, "meta-name").casefold() == "data availability"
+                node.get("id") == "data-availability"
+                or child_text(node, "meta-name").casefold() == "data availability"
             ):
-                heading = "Data availability"
-                text = render_inline_text(
-                    first_child(child, "meta-value"), source_url=source_url
-                )
+                title = "Data availability"
+                kind = "data_availability"
+                if (value_node := first_child(node, "meta-value")) is not None:
+                    add(value_node)
             else:
-                visit(child, address)
-            if text:
-                kind = (
-                    "data_availability"
-                    if heading == "Data availability"
-                    else "back_matter"
+                visit(node)
+                continue
+            if items:
+                blocks = (Paragraph(ref, tuple(items)),)
+            if blocks:
+                sections.append(
+                    Section(
+                        title,
+                        2,
+                        kind,
+                        source_selector=section_selector(node),
+                        segments=blocks,
+                    )
                 )
-                sections.append(Section(heading, 2, kind, text, address))
 
-    if meta is not None:
-        visit(meta, "./front/article-meta")
+    visit(meta)
     return sections

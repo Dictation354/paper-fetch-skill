@@ -1,55 +1,97 @@
 ---
 title: "Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School"
 authors: "Maxwell A. Grover, Scott Collis, Daniel Feldman, Ann Fridlind, Ya-Chien Feng, Michael Giansiracusa, Sujata Goswami, William I. Gustafson, Thijs Heus, Robert C. Jackson, Timothy W. Juliano, Lishan Li, Joseph R. O’Brien, Damao Zhang"
+journal: "Bulletin of the American Meteorological Society"
 doi: "10.1175/bams-d-24-0270.1"
+publication_dates: [{"kind": "unspecified", "value": "2026/10/27", "source": "citation_publication_date"}, {"kind": "published", "value": "2026-10-27", "source": "article:published_time"}]
 source: "ams_html"
+acquisition:
+  provider: "ams"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 5513
+token_estimate: 5212
 ---
 
 # Integrating High-Resolution Modeling with Diverse Field Campaign Observations through an Open Science Summer School
 
-**Maxwell A. Grover** Argonne National Laboratory, Lemont, Illinois;
+**Maxwell A. Grover**
+
+Argonne National Laboratory, Lemont, Illinois;
 
 [https://orcid.org/0000-0002-0370-8974](https://orcid.org/0000-0002-0370-8974)
 
-**Scott Collis** Argonne National Laboratory, Lemont, Illinois; Northwestern University, Evanston, Illinois;
+**Scott Collis**
 
-**Daniel Feldman** Lawrence Berkeley National Laboratory, Berkeley, California;
+Argonne National Laboratory, Lemont, Illinois; <br>Northwestern University, Evanston, Illinois;
 
-**Ann Fridlind** NASA Goddard Institute for Space Studies, New York, New York;
+**Daniel Feldman**
 
-**Ya-Chien Feng** Pacific Northwest National Laboratory, Richland, Washington;
+Lawrence Berkeley National Laboratory, Berkeley, California;
 
-**Michael Giansiracusa** Oak Ridge National Laboratory, Oak Ridge, Tennessee;
+**Ann Fridlind**
 
-**Sujata Goswami** Oak Ridge National Laboratory, Oak Ridge, Tennessee;
+NASA Goddard Institute for Space Studies, New York, New York;
 
-**William I. Gustafson Jr.** Pacific Northwest National Laboratory, Richland, Washington;
+**Ya-Chien Feng**
 
-**Thijs Heus** Cleveland State University, Cleveland, Ohio;
+Pacific Northwest National Laboratory, Richland, Washington;
 
-**Robert C. Jackson** Argonne National Laboratory, Lemont, Illinois; Northwestern University, Evanston, Illinois;
+**Michael Giansiracusa**
 
-**Timothy W. Juliano** NSF National Center for Atmospheric Research, Boulder, Colorado
+Oak Ridge National Laboratory, Oak Ridge, Tennessee;
 
-**Lishan Li** University of Oklahoma, Norman, Oklahoma;
+**Sujata Goswami**
 
-**Joseph R. O’Brien** Argonne National Laboratory, Lemont, Illinois;
+Oak Ridge National Laboratory, Oak Ridge, Tennessee;
 
-**Damao Zhang** Pacific Northwest National Laboratory, Richland, Washington;
+**William I. Gustafson Jr.**
+
+Pacific Northwest National Laboratory, Richland, Washington;
+
+**Thijs Heus**
+
+Cleveland State University, Cleveland, Ohio;
+
+**Robert C. Jackson**
+
+Argonne National Laboratory, Lemont, Illinois; <br>Northwestern University, Evanston, Illinois;
+
+**Timothy W. Juliano**
+
+NSF National Center for Atmospheric Research, Boulder, Colorado
+
+**Lishan Li**
+
+University of Oklahoma, Norman, Oklahoma;
+
+**Joseph R. O’Brien**
+
+Argonne National Laboratory, Lemont, Illinois;
+
+**Damao Zhang**
+
+Pacific Northwest National Laboratory, Richland, Washington;
 
 *Corresponding author*: Maxwell A. Grover, [mgroverwx@gmail.com](mailto:mgroverwx@gmail.com)
 
 ## Integrating High-Resolution Modeling with Diverse Field Campaign Observations
 
-|                                  |                                                                                                                                                                                                                                                                                                    |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <strong><em>What</em>:</strong>  | To advance atmospheric science workforce development, 23 undergraduate, graduate, and early career scientists from around the world came together to learn about ARM data and open science tools, utilizing observations and simulations to answer scientific questions and test their hypotheses. |
-| <strong><em>When</em>:</strong>  | 19–24 May 2024                                                                                                                                                                                                                                                                                     |
-| <strong><em>Where</em>:</strong> | Cleveland State University, Cleveland, Ohio                                                                                                                                                                                                                                                        |
+<strong>*What*:</strong>
+
+To advance atmospheric science workforce development, 23 undergraduate, graduate, and early career scientists from around the world came together to learn about ARM data and open science tools, utilizing observations and simulations to answer scientific questions and test their hypotheses.
+
+<strong>*When*:</strong>
+
+19–24 May 2024
+
+<strong>*Where*:</strong>
+
+Cleveland State University, Cleveland, Ohio
 
 ## 1. The summer school
 
@@ -59,11 +101,15 @@ The summer school was sponsored by the ARM user facility, wherein travel support
 
 ![Figure 1](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-f1.jpg)
 
-**Figure 1.** A picture of all the participants and instructors in 2024 ARM Summer School at Cleveland State University.
+**Fig. 1.**
+
+A picture of all the participants and instructors in 2024 ARM Summer School at Cleveland State University.
 
 ![Figure 2](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-f2.jpg)
 
-**Figure 2.** A map of participants’ home institutions, with one undergraduate student, two masters students, 16 PhD students, four early career researchers, and 12 instructors.
+**Fig. 2.**
+
+A map of participants’ home institutions, with one undergraduate student, two masters students, 16 PhD students, four early career researchers, and 12 instructors.
 
 While ARM has hosted summer school events in the past ([Ghate et al. 2019](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib4)), this was the first event to focus specifically on open science and the use of state-of-the-art open-source tools to analyze ARM measurements and share results. Instructors shared their expertise as it relates to the core software tools such as the Python ARM Radar Toolkit (Py-ART; [Helmus and Collis 2016](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib8)) and Atmospheric Data Community Toolkit (ACT; [Theisen et al. 2024](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#bib15)), atmospheric instrumentation, and core ARM data products. The schedule was designed such that it was a blend of scientific and technical lectures in the mornings, with dedicated group work time in the afternoon wherein students applied the principles from the morning lectures to their scientific projects ([Table 1](https://journals.ametsoc.org/view/journals/bams/107/10/BAMS-D-24-0270.1.xml#tbl1)).
 
@@ -115,7 +161,9 @@ Varying large-scale forcing scenarios, indicated by Sim 6–8 in [Fig. 3a](https
 
 ![Figure 3](https://journals.ametsoc.org/view/journals/bams/107/10/full-BAMS-D-24-0270.1-f3.jpg)
 
-**Figure 3.** Key figures from each group project: (a) large-scale forcing impact on shallow cumulus fields over SGP, (b) CACTI deep convection initiation, (c) comparing CAO conditions at COMBLE and NSA, and (d) aerosol influence on snow albedo during SAIL.
+**Fig. 3.**
+
+Key figures from each group project: (a) large-scale forcing impact on shallow cumulus fields over SGP, (b) CACTI deep convection initiation, (c) comparing CAO conditions at COMBLE and NSA, and (d) aerosol influence on snow albedo during SAIL.
 
 ### b. CACTI deep convection initiation.
 
@@ -219,27 +267,27 @@ All materials from the event are openly available to the community, hosted on Gi
 
 ## References (16 total, showing 16)
 
-- Charlevoix, D. J., 2008: Improving teaching and learning through classroom research. <em>Bull. Amer. Meteor. Soc.</em>, 89, 1659–1664, [https://doi.org/10.1175/2008BAMS2162.1](https://doi.org/10.1175/2008BAMS2162.1).
+- Charlevoix, D. J., 2008: Improving teaching and learning through classroom research. <em>*Bull. Amer. Meteor. Soc.*</em>, 89, 1659–1664, [https://doi.org/10.1175/2008BAMS2162.1](https://doi.org/10.1175/2008BAMS2162.1).
 
-- Feldman, D. R., and Coauthors, 2023: The Surface Atmosphere Integrated Field Laboratory (SAIL) campaign. <em>Bull. Amer. Meteor. Soc.</em>, 104, E2192–E2222, [https://doi.org/10.1175/BAMS-D-22-0049.1](https://doi.org/10.1175/BAMS-D-22-0049.1).
+- Feldman, D. R., and Coauthors, 2023: The Surface Atmosphere Integrated Field Laboratory (SAIL) campaign. <em>*Bull. Amer. Meteor. Soc.*</em>, 104, E2192–E2222, [https://doi.org/10.1175/BAMS-D-22-0049.1](https://doi.org/10.1175/BAMS-D-22-0049.1).
 
 - Gasparik, J. T., Y. Xie, H. Webb, R. Poland, Z. Lai, A. J. Cortes-Santos, and M. Zhang, 2024: Aerosol influence on ground snow properties during SAIL version v2024.05.24. Zenodo, accessed 12 November 2024, [https://doi.org/10.5281/zenodo.11282356](https://doi.org/10.5281/zenodo.11282356).
 
-- Ghate, V. P., and Coauthors, 2019: The second ARM Training and Science Application Event: Training the next generation of atmospheric scientists. <em>Bull. Amer. Meteor. Soc.</em>, 100, ES5–ES9, [https://doi.org/10.1175/BAMS-D-18-0242.1](https://doi.org/10.1175/BAMS-D-18-0242.1).
+- Ghate, V. P., and Coauthors, 2019: The second ARM Training and Science Application Event: Training the next generation of atmospheric scientists. <em>*Bull. Amer. Meteor. Soc.*</em>, 100, ES5–ES9, [https://doi.org/10.1175/BAMS-D-18-0242.1](https://doi.org/10.1175/BAMS-D-18-0242.1).
 
-- Granger, B. E., and F. Pérez, 2021: Jupyter: Thinking and storytelling with code and data. <em>Comput. Sci. Eng.</em>, 23, 7–14, [https://doi.org/10.1109/MCSE.2021.3059263](https://doi.org/10.1109/MCSE.2021.3059263).
+- Granger, B. E., and F. Pérez, 2021: Jupyter: Thinking and storytelling with code and data. <em>*Comput. Sci. Eng.*</em>, 23, 7–14, [https://doi.org/10.1109/MCSE.2021.3059263](https://doi.org/10.1109/MCSE.2021.3059263).
 
-- Gustafson, W. I., and Coauthors, 2020: The Large-Eddy Simulation (LES) Atmospheric Radiation Measurement (ARM) Symbiotic Simulation and Observation (LASSO) activity for continental shallow convection. <em>Bull. Amer. Meteor. Soc.</em>, 101, E462–E479, [https://doi.org/10.1175/BAMS-D-19-0065.1](https://doi.org/10.1175/BAMS-D-19-0065.1).
+- Gustafson, W. I., and Coauthors, 2020: The Large-Eddy Simulation (LES) Atmospheric Radiation Measurement (ARM) Symbiotic Simulation and Observation (LASSO) activity for continental shallow convection. <em>*Bull. Amer. Meteor. Soc.*</em>, 101, E462–E479, [https://doi.org/10.1175/BAMS-D-19-0065.1](https://doi.org/10.1175/BAMS-D-19-0065.1).
 
 - Gustafson, W. I., A. M. Vogelmann, M. M. Delgado, S. Endo, K. L. Johnson, E. K. Schumann, A. C. Varble, and H. Xiao, 2023: LASSO-CACTI data set, 2023. Subset used: 29 January 2019. ARM DOE Data Center, accessed 23 May 2024, [https://doi.org/10.5439/1905789](https://doi.org/10.5439/1905789).
 
-- Helmus, J. J., and S. M. Collis, 2016: The Python ARM Radar Toolkit (Py-ART), a library for working with weather radar data in the Python programming language. <em>J. Open Res. Software</em>, 4, e25, [https://doi.org/10.5334/jors.119](https://doi.org/10.5334/jors.119).
+- Helmus, J. J., and S. M. Collis, 2016: The Python ARM Radar Toolkit (Py-ART), a library for working with weather radar data in the Python programming language. <em>*J. Open Res. Software*</em>, 4, e25, [https://doi.org/10.5334/jors.119](https://doi.org/10.5334/jors.119).
 
 - Henao-Roldan, N., E. Wolf, D. Mise, V. Ojo, A. Ladino-Rincon, and M. Grover, 2024: CACTI Deep Convection initiation version v0.0.3. Zenodo, accessed 12 November 2024, [https://doi.org/10.5281/zenodo.11265276](https://doi.org/10.5281/zenodo.11265276).
 
-- Mather, J. H., and J. W. Voyles, 2013: The ARM Climate Research Facility: A review of structure and capabilities. <em>Bull. Amer. Meteor. Soc.</em>, 94, 377–392, [https://doi.org/10.1175/BAMS-D-11-00218.1](https://doi.org/10.1175/BAMS-D-11-00218.1).
+- Mather, J. H., and J. W. Voyles, 2013: The ARM Climate Research Facility: A review of structure and capabilities. <em>*Bull. Amer. Meteor. Soc.*</em>, 94, 377–392, [https://doi.org/10.1175/BAMS-D-11-00218.1](https://doi.org/10.1175/BAMS-D-11-00218.1).
 
-- McNeal, P., W. Flynn, C. Kirkpatrick, D. Kopacz, D. LaDue, and L. C. Maudlin, 2022: How undergraduate students learn atmospheric science: Characterizing the current body of research. <em>Bull. Amer. Meteor. Soc.</em>, 103, E389–E401, [https://doi.org/10.1175/BAMS-D-20-0023.1](https://doi.org/10.1175/BAMS-D-20-0023.1).
+- McNeal, P., W. Flynn, C. Kirkpatrick, D. Kopacz, D. LaDue, and L. C. Maudlin, 2022: How undergraduate students learn atmospheric science: Characterizing the current body of research. <em>*Bull. Amer. Meteor. Soc.*</em>, 103, E389–E401, [https://doi.org/10.1175/BAMS-D-20-0023.1](https://doi.org/10.1175/BAMS-D-20-0023.1).
 
 - Raghunathan, G. N., K. Ryu, T. Rosenberger, X. Mansoura, and T. Lincheck, 2024: Large scale forcing impact on shallow cumulus fields over SGP Version v2024.05.24.03. Zenodo, accessed 12 November 2024, [https://doi.org/10.5281/zenodo.11284156](https://doi.org/10.5281/zenodo.11284156).
 
@@ -249,4 +297,4 @@ All materials from the event are openly available to the community, hosted on Gi
 
 - Theisen, A., and Coauthors, 2024: ARM-DOE/ACT: ACT release version 2.1.4. Zenodo, accessed 12 November 2024, [https://doi.org/10.5281/zenodo.13685523](https://doi.org/10.5281/zenodo.13685523).
 
-- Varble, A. C., and Coauthors, 2021: Utilizing a storm-generating hotspot to study convective cloud transitions: The CACTI experiment. <em>Bull. Amer. Meteor. Soc.</em>, 102, E1597–E1620, [https://doi.org/10.1175/BAMS-D-20-0030.1](https://doi.org/10.1175/BAMS-D-20-0030.1).
+- Varble, A. C., and Coauthors, 2021: Utilizing a storm-generating hotspot to study convective cloud transitions: The CACTI experiment. <em>*Bull. Amer. Meteor. Soc.*</em>, 102, E1597–E1620, [https://doi.org/10.1175/BAMS-D-20-0030.1](https://doi.org/10.1175/BAMS-D-20-0030.1).

@@ -6,7 +6,7 @@ import hashlib
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from ...extraction.html._metadata import parse_html_metadata
 from ...extraction.html.signals import (
@@ -25,7 +25,6 @@ from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import (
     propagate_paywall,
     raise_for_paywall,
-    use_html_analysis_context,
 )
 from ...reason_codes import (
     EMPTY_ARTICLE_SHELL,
@@ -37,8 +36,6 @@ from ...utils import normalize_text
 from .._registry import browser_asset_policy, browser_page_policy
 from ..atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
-    extract_browser_workflow_asset_html_scopes,
-    rewrite_inline_figure_links,
 )
 from ..base import ProviderContent, RawFulltextPayload
 from ..browser_runtime.seed import merge_browser_context_seeds
@@ -175,38 +172,6 @@ def _empty_shell_retry_decision(
     return decision
 
 
-def _cached_browser_workflow_markdown(
-    client: BrowserWorkflowClient,
-    html_text: str,
-    final_url: str,
-    *,
-    metadata: ProviderMetadata | Mapping[str, Any],
-    context: RuntimeContext,
-) -> tuple[str, dict[str, Any]]:
-    key = context.build_parse_cache_key(
-        provider=client.name,
-        role="browser_workflow_markdown",
-        source=final_url,
-        body=html_text,
-        parser="BeautifulSoup:browser_workflow",
-        config={
-            "publisher": client.name,
-            "metadata": dict(metadata),
-        },
-    )
-    with use_html_analysis_context(context):
-        markdown_text, extraction = context.get_or_set_parse_cache(
-            key,
-            lambda: client.extract_markdown(
-                html_text,
-                final_url,
-                metadata=cast(ProviderMetadata, metadata),
-            ),
-            copy_value=True,
-        )
-    return str(markdown_text or ""), dict(extraction or {})
-
-
 def _browser_workflow_html_payload(
     client: BrowserWorkflowClient,
     html_result: BrowserFetchedHtml,
@@ -217,8 +182,11 @@ def _browser_workflow_html_payload(
     inputs: SourceInputs | None = None,
 ) -> RawFulltextPayload:
     html_bytes = html_result.html.encode("utf-8")
+    fields = dict(extraction)
+    sections = fields.pop("body_sections", None)
+    assets = fields.pop("extracted_assets", [])
     diagnostics = {
-        "extraction": dict(extraction),
+        "extraction": fields,
         "availability_diagnostics": extraction.get("availability_diagnostics"),
         "html_fetcher": fetcher,
     }
@@ -234,6 +202,8 @@ def _browser_workflow_html_payload(
             source_inputs=inputs,
             route_name="browser_html",
             markdown_text=markdown_text,
+            body_sections=sections,
+            extracted_assets=assets,
             diagnostics=diagnostics,
             browser_context_seed=dict(html_result.browser_context_seed or {}),
         ),
@@ -306,7 +276,7 @@ def _fetch_browser_html_payload(
         fetch_kwargs["readiness"] = profile.html_readiness
     if browser_context_seed and browser_context_seed.get("browser_cookies"):
         fetch_kwargs["browser_context_seed"] = browser_context_seed
-    inputs = SourceInputs() if context.retain_source_snapshot else None
+    inputs = SourceInputs()
     token = browser_inputs.set(inputs)
     try:
         html_result = client.deps.fetch_html_with_browser(
@@ -377,13 +347,19 @@ def _fetch_browser_html_payload(
     html_result = replace(html_result, diagnostics=result_diagnostics)
     parsing_started_at = time.monotonic()
     try:
-        markdown_text, extraction = _cached_browser_workflow_markdown(
-            client,
-            html_result.html,
-            html_result.final_url,
-            metadata=metadata,
-            context=context,
-        )
+        if "primary" not in inputs.sources.resources:
+            inputs.record_html(html_result.html, html_result.final_url)
+        if register := browser_page_policy(client.name).register_article_inputs:
+            register(inputs)
+        with inputs.sources.extract(
+            client.name, str(metadata.get("doi") or ""), "browser_html"
+        ):
+            markdown_text, extraction = client.html_to_markdown(
+                html_result.html,
+                html_result.final_url,
+                metadata=metadata,
+                context=context,
+            )
     except HtmlExtractionFailure as exc:
         result_diagnostics["html_parse_seconds"] = round(
             time.monotonic() - parsing_started_at, 3
@@ -507,9 +483,6 @@ def _fetch_browser_html_payload(
 
 __all__ = [
     "_browser_workflow_html_payload",
-    "_cached_browser_workflow_markdown",
     "_fetch_browser_html_payload",
     "extract_atypon_browser_workflow_markdown",
-    "extract_browser_workflow_asset_html_scopes",
-    "rewrite_inline_figure_links",
 ]

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from time import monotonic
 from typing import Any, Literal
 
-from bs4 import BeautifulSoup
+from bs4 import Tag
 
 from ..acquisition import AcquisitionProvenance
 from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_abs_url
@@ -16,6 +17,7 @@ from ..auth import require_ams_auth
 from ..config import resolve_asset_download_concurrency
 from ..extraction.html import decode_html
 from ..extraction.html._metadata import parse_html_metadata
+from ..extraction.html.asset_fields import SOURCE_BINDING_FIELDS, asset_key
 from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
@@ -23,19 +25,19 @@ from ..extraction.html.assets import (
     html_asset_identity_key,
     split_body_and_supplementary_assets,
 )
-from ..extraction.html.assets.identity import merge_assets_by_identity
-from ..extraction.html.assets.supplementary import extract_supplementary_assets
+from ..extraction.html.assets.supplementary import attachment_assets
 from ..extraction.html.landing import build_landing_html_result, fetch_landing_html
-from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import (
     HtmlExtractionFailure,
     detect_html_block,
     summarize_html,
 )
+from ..extraction.source_ledger import Resource
 from ..failure import FailureDiagnostics
 from ..http import DEFAULT_TIMEOUT_SECONDS, RequestFailure
 from ..http.cache import redact_url_for_diagnostics
 from ..http.headers import header_value
+from ..models.objects import ObjectRegistry
 from ..models.schema import SupplementaryResult
 from ..provider_catalog import (
     provider_supports_supplementary,
@@ -44,6 +46,7 @@ from ..provider_catalog import (
 from ..publisher_identity import validate_extracted_identity
 from ..reason_codes import ERROR, IDENTITY_MISMATCH, NO_ACCESS, NO_RESULT, NOT_SUPPORTED
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs
 from ..xml_security import XmlParseFailure, parse_xml
 from ._errors import (
     ProviderContent,
@@ -66,129 +69,24 @@ def _verify_identity(metadata, observed, *, verified=False):
         )
 
 
-def _semantic_scope(html_text: str) -> str:
-    """Select explicit material sections when a provider has no scoped extractor."""
-    soup = BeautifulSoup(html_text, "html.parser")
-    from ..extraction.html.shared import source_selector
-
-    for anchor in soup.select("a[href]"):
-        anchor["data-paper-fetch-source"] = source_selector(anchor)
-    roots = []
-    tokens = (
-        "supplement",
-        "supporting",
-        "source data",
-        "source-data",
-        "extended data",
-        "extended-data",
-        "multimedia",
-    )
-    for node in soup.find_all(True):
-        identity = " ".join(
-            [str(node.get("id") or ""), " ".join(node.get("class") or [])]
-        ).lower()
-        heading = (
-            node.get_text(" ", strip=True).lower()
-            if node.name in {"h2", "h3", "h4"}
-            else ""
-        )
-        if any(token in identity for token in tokens):
-            roots.append(str(node))
-        elif heading and any(token in heading for token in tokens):
-            parent = node.parent
-            if parent and parent.name in {"section", "div", "li"}:
-                roots.append(str(parent))
-    # Explicit standalone attachment links are valid even on abstract/paywall pages.
-    for anchor in soup.find_all("a", href=True):
-        text = anchor.get_text(" ", strip=True).lower()
-        href = str(anchor.get("href") or "").lower()
-        if any(token in text for token in tokens) or "/article-supplement/" in href:
-            roots.append(str(anchor))
-    return "\n".join(roots)
+def _html_assets(inputs: SourceInputs, provider: str):
+    sources = inputs.sources
+    url = sources.resources["primary"].url
+    entries = sources.attachment_entries(provider)
+    return attachment_assets(entries, url), _unsupported_materials(entries, url)
 
 
-def _html_assets(client, html_text, source_url, context):
-    from ._springer_assets import extract_html_assets as springer_assets
-    from .browser_workflow.client import BrowserWorkflowClient
-
-    discovery_failures = []
-    if client.name == "springer":
-        _, assets = split_body_and_supplementary_assets(
-            springer_assets(html_text, source_url, asset_profile="all")
-        )
-        if not assets:
-            from ._springer_assets import _springer_asset_is_peer_review
-            from .html_springer_nature import structured_article_roots
-
-            roots = structured_article_roots(
-                BeautifulSoup(html_text, choose_parser()), source_url
-            )
-            scope = str(roots[0]) if roots else html_text
-            assets = [
-                asset
-                for asset in extract_supplementary_assets(
-                    _semantic_scope(scope),
-                    source_url,
-                    noise_profile="springer_nature",
-                )
-                if not _springer_asset_is_peer_review(asset.get("heading", ""))
-            ]
-    elif client.name == "oxfordacademic":
-        from ._oxfordacademic_html import _supplementary_assets
-
-        assets = _supplementary_assets(
-            BeautifulSoup(html_text, choose_parser()), source_url
-        )
-    elif client.supplementary_extractor is not None:
-        assets = client.supplementary_extractor(html_text, source_url)
-    elif client.name in {"acs", "royalsocietypublishing", "rsc"}:
-        from ..extraction.html.assets.silverchair import supplementary_file_controls
-
-        assets = extract_supplementary_assets(
-            supplementary_file_controls(html_text), source_url
-        )
-    elif isinstance(client, BrowserWorkflowClient) and client.name != "elsevier":
-        from .browser_workflow.assets import _cached_browser_workflow_assets
-
-        try:
-            assets = _cached_browser_workflow_assets(
-                client,
-                html_text,
-                source_url,
-                asset_profile="all",
-                context=context,
-            )
-        except HtmlExtractionFailure as exc:
-            assets = []
-            if exc.reason != "article_container_not_found":
-                discovery_failures.append(
-                    {
-                        "kind": "supplementary",
-                        "source_url": source_url,
-                        "reason": exc.reason,
-                        "message": exc.message,
-                        "details": dict(exc.details or {}),
-                    }
-                )
-        # Some provider scopes require a body container. Explicit attachment sections
-        # on abstract pages remain discoverable without accepting a body.
-        assets.extend(
-            extract_supplementary_assets(
-                _semantic_scope(html_text),
-                source_url,
-                noise_profile=client.name,
-                source_objects=client.name in {"science", "wiley"},
-            )
-        )
-    else:
-        assets = extract_supplementary_assets(
-            _semantic_scope(html_text), source_url, noise_profile=client.name
-        )
-    _, supplements = split_body_and_supplementary_assets(assets)
-    return (
-        merge_assets_by_identity([dict(asset) for asset in supplements]),
-        discovery_failures,
-    )
+def _unsupported_materials(entries, url):
+    return [
+        {
+            "kind": "supplementary",
+            "source_url": url,
+            "reason": "unsupported_media",
+            "source_anchor": entry.source.node_path,
+        }
+        for entry in entries
+        if not entry.targets
+    ]
 
 
 def _fetch_browser_index(
@@ -245,7 +143,10 @@ def _browser_index(client, doi, metadata, context, *, download=False):
     from .browser_workflow.fetchers.context import runtime_article_page_session
 
     result = _fetch_browser_index(client, doi, metadata, context, download=download)
-    observed = parse_html_metadata(result.html, result.final_url)
+    inputs = _material_inputs(result.html, result.final_url)
+    observed = parse_html_metadata(
+        result.html, result.final_url, original=inputs.sources.roots["primary"]
+    )
     _verify_identity(metadata, observed)
     article_session = runtime_article_page_session(context, client.name)
     if article_session is not None:
@@ -257,6 +158,7 @@ def _browser_index(client, doi, metadata, context, *, download=False):
             source_url=result.final_url,
             content_type="text/html",
             body=result.html.encode(),
+            source_inputs=inputs,
             merged_metadata=metadata,
             browser_context_seed=dict(result.browser_context_seed or {}),
         ),
@@ -269,25 +171,25 @@ def _browser_index(client, doi, metadata, context, *, download=False):
 
 def _page_materials(client, doi, raw, html, context):
     url = raw.content.source_url
+    if raw.content.source_inputs is None:
+        raw.content = replace(raw.content, source_inputs=_material_inputs(html, url))
+    inputs = raw.content.source_inputs
+    if "primary" not in inputs.sources.resources:
+        inputs.sources.add(Resource("primary", "html", html.encode(), url))
     if client.name == "iop":
         from ._iop_html import extract_supplementary_index_urls
 
-        urls = extract_supplementary_index_urls(html, url, doi=doi)
+        urls = extract_supplementary_index_urls(
+            html, url, doi=doi, sources=inputs.sources
+        )
         raw.content.diagnostics["supplementary_index_urls"] = urls
         return client._resolve_supplementary_data_assets(
             doi, raw, urls, context=context
         )
-    if client.name == "elsevier":
-        from ._elsevier_html import extract_assets
-
-        _, assets = split_body_and_supplementary_assets(
-            extract_assets(html, url, asset_profile="all")
-        )
-        return assets, []
-    return _html_assets(client, html, url, context)
+    return _html_assets(inputs, client.name)
 
 
-def _xml_candidates(client, doi, metadata):
+def _xml_candidates(client, doi, metadata, *, context=None):
     if client.name == "plos":
         from .plos import _candidate_url
 
@@ -301,7 +203,7 @@ def _xml_candidates(client, doi, metadata):
         seen = set()
         for discover_landing in (False, True):
             for route in client.route_candidates(
-                doi, metadata, discover_landing=discover_landing
+                doi, metadata, discover_landing=discover_landing, context=context
             ):
                 if route.xml_url and route.xml_url not in seen:
                     seen.add(route.xml_url)
@@ -310,30 +212,11 @@ def _xml_candidates(client, doi, metadata):
         yield client._official_article_url(doi)
 
 
-def _elsevier_materials(body, root):
-    from ._elsevier_assets import extract_elsevier_asset_references
-
-    return [
-        {
-            **ref,
-            "kind": "supplementary",
-            "section": "supplementary",
-            "heading": ref.get("filename_hint")
-            or ref.get("source_ref")
-            or "Supplementary Material",
-            "url": ref.get("source_url"),
-            "download_url": ref.get("source_url"),
-        }
-        for ref in extract_elsevier_asset_references(body, xml_root=root)
-        if ref.get("asset_type") == "supplementary"
-    ]
-
-
-def _xml_index(client, doi, metadata):
+def _xml_index(client, doi, metadata, *, context=None):
     try:
-        for url in _xml_candidates(client, doi, metadata):
+        for url in _xml_candidates(client, doi, metadata, context=context):
             try:
-                index = _read_xml_index(client, doi, metadata, url)
+                index = _read_xml_index(client, doi, metadata, url, context=context)
             except (RequestFailure, XmlParseFailure):
                 continue
             if index is not None:
@@ -347,8 +230,7 @@ def _xml_index(client, doi, metadata):
     return None
 
 
-def _read_xml_index(client, doi, metadata, url):
-    from ._article_markdown_jats_blocks import _supplementary_entries
+def _read_xml_index(client, doi, metadata, url, *, context=None):
     from ._jats_metadata import extract_jats_metadata
 
     headers = (
@@ -379,6 +261,8 @@ def _read_xml_index(client, doi, metadata, url):
         return None
     root = parse_xml(body, source="supplementary index", allow_external_doctype=True)
     source_url = str(response.get("url") or url)
+    inputs = SourceInputs(primary=body)
+    inputs.sources.add(Resource("primary", "xml", body, source_url), root=root)
     if client.name == "elsevier":
         from ._elsevier_xml import (
             extract_elsevier_xml_identity,
@@ -394,11 +278,16 @@ def _read_xml_index(client, doi, metadata, url):
                 "doi": evidence.get("doi") or first_xml_child_text(root, "doi"),
             },
         )
-        assets = _elsevier_materials(body, root)
+        from ._elsevier_assets import elsevier_materials
+
+        assets = elsevier_materials(inputs)
     else:
         observed = extract_jats_metadata(root, source_url=source_url)
         _verify_identity(metadata, observed["identity_evidence"])
-        assets = _supplementary_entries(root, source_url)
+        from ._jats_blocks import xml_materials
+
+        with inputs.sources.extract(client.name, doi, "supplementary"):
+            assets = xml_materials(inputs.sources, client.name)
     if client.name == "plos":
         from .plos import _normalize_plos_supplementary_assets
 
@@ -410,12 +299,14 @@ def _read_xml_index(client, doi, metadata, url):
             discover_frontiers_supplementary,
         )
 
-        assets, _ = _normalize_frontiers_extracted_assets(
+        assets = _normalize_frontiers_extracted_assets(
             assets,
             doi=doi,
             landing_url=str(metadata.get("landing_page_url") or source_url),
         )
-        assets, failures = discover_frontiers_supplementary(client, assets, doi)
+        assets, failures = discover_frontiers_supplementary(
+            client, assets, doi, inputs=inputs, context=context
+        )
         diagnostics["supplementary_discovery_failures"] = failures
     return RawFulltextPayload(
         provider=client.name,
@@ -425,19 +316,25 @@ def _read_xml_index(client, doi, metadata, url):
             content_type=content_type or "application/xml",
             diagnostics=diagnostics,
             body=body,
+            source_inputs=inputs,
             merged_metadata=metadata,
             extracted_assets=assets,
         ),
     )
 
 
-def _ieee_index(client, doi, metadata, context, attempt=None):
+def _ieee_index(client, doi, metadata, context, attempt=None, *, download=False):
+    from ._ieee_metadata import index_landing_responses, landing_input
     from ._ieee_supplementary import fetch_ieee_multimedia_assets
     from ._ieee_url import _article_number_from_metadata, _article_number_from_url
 
     if attempt is None:
         attempt = client._fetch_landing_attempt(doi, metadata, context=context)
-    observed = parse_html_metadata(attempt.html_text, attempt.response_url)
+    observed = (
+        {}
+        if attempt.landing_metadata.get("doi") and attempt.landing_metadata.get("title")
+        else parse_html_metadata(attempt.html_text, attempt.response_url)
+    )
     _verify_identity(
         metadata,
         {
@@ -468,10 +365,37 @@ def _ieee_index(client, doi, metadata, context, attempt=None):
         raise ProviderFailure(
             IDENTITY_MISMATCH, "IEEE landing article number mismatch."
         )
-    assets, failures = _html_assets(
-        client, attempt.html_text, attempt.response_url, context
+    inputs = attempt.source_inputs or _material_inputs(
+        attempt.html_text, attempt.response_url
     )
+    if not attempt.source_inputs:
+        attempt = replace(attempt, source_inputs=inputs)
+    if "primary" not in inputs.sources.resources:
+        inputs.sources.add(
+            Resource(
+                "primary", "html", attempt.html_text.encode(), attempt.response_url
+            )
+        )
+    if "landing.json" not in inputs.resources:
+        inputs.add_json("landing.json", landing_input(attempt.landing_metadata))
+    index_landing_responses(inputs, attempt.response_url)
+    assets, failures = _html_assets(inputs, client.name)
     multimedia_url = client._multimedia_url(attempt.article_number)
+    diagnostic: dict[str, Any] = {}
+
+    def recover():
+        from ._ieee_asset_recovery import recover_multimedia_response
+        from .browser_runtime import api as browser_api
+
+        config = browser_api.load_runtime_config(
+            context.env if context.env is not None else client.env,
+            provider=client.name,
+            doi=attempt.normalized_doi,
+        )
+        return recover_multimedia_response(
+            attempt, multimedia_url, context, config, diagnostic
+        )
+
     try:
         assets.extend(
             fetch_ieee_multimedia_assets(
@@ -479,17 +403,19 @@ def _ieee_index(client, doi, metadata, context, attempt=None):
                 attempt,
                 multimedia_url=multimedia_url,
                 headers=client._multimedia_headers(attempt.response_url),
+                recover=recover if download else None,
                 runtime_context=context,
                 strict=True,
             )
         )
-    except (RequestFailure, ValueError, TypeError) as exc:
+    except (ProviderFailure, RequestFailure, ValueError, TypeError) as exc:
         failures.append(
             {
                 "kind": "supplementary",
                 "heading": "Multimedia index",
                 "source_url": multimedia_url,
                 "reason": "ieee_multimedia_discovery_failed",
+                **({"diagnostic": diagnostic} if diagnostic else {}),
                 "message": str(exc),
             }
         )
@@ -500,6 +426,7 @@ def _ieee_index(client, doi, metadata, context, attempt=None):
             source_url=attempt.response_url,
             content_type="text/html",
             body=attempt.html_text.encode(),
+            source_inputs=inputs,
             merged_metadata=attempt.merged_metadata,
             extracted_assets=assets,
             browser_context_seed=dict(attempt.browser_context_seed or {}),
@@ -511,41 +438,23 @@ def _ieee_index(client, doi, metadata, context, attempt=None):
     )
 
 
-def _springer_attachment_scope(html_text: str, source_url: str):
-    from ._springer_assets import _springer_asset_is_peer_review
-    from ._springer_sections import article_asset_sections
-    from .html_springer_nature import structured_article_roots
-
-    roots = structured_article_roots(
-        BeautifulSoup(html_text, choose_parser()), source_url
-    )
-    if roots is None:
-        return None, False, False
-    article, _ = roots
-    supplementary, source_data = article_asset_sections([article])
-    official_sections = [*supplementary, *source_data]
-    labels = [
-        asset["heading"]
-        for section in official_sections
-        for asset in extract_supplementary_assets(
-            str(section), source_url, noise_profile="springer_nature"
-        )
-    ]
-    labels.extend(
-        str(link.get("data-track-label") or link.get_text(" ", strip=True))
-        for section in official_sections
-        for link in section.select(
-            "a[data-test='supp-info-link'][href], .c-article-supplementary__title a[href]"
-        )
-    )
-    peer_review_only = bool(labels) and all(
-        _springer_asset_is_peer_review(label) for label in labels
-    )
-    return article, bool(official_sections), peer_review_only
+def _material_inputs(html: str, url: str) -> SourceInputs:
+    inputs = SourceInputs()
+    inputs.record_html(html, url)
+    return inputs
 
 
 def inspect_springer_landing(
-    client, metadata, result, context, browser_seed=None, *, recovering_cookie=False
+    client,
+    metadata,
+    result,
+    context,
+    browser_seed=None,
+    *,
+    recovering_cookie=False,
+    inputs=None,
+    materials=None,
+    download_tables=False,
 ):
     from ._springer_attempt import springer_cookie_error
 
@@ -555,23 +464,59 @@ def inspect_springer_landing(
         if cookie_error
         else result.final_url
     )
+    inputs = inputs or _material_inputs(result.html_text, source_url)
     verified = True
     try:
-        _verify_landing(client, metadata, result)
+        _verify_landing(client, metadata, result, inputs)
     except ProviderFailure:
         if not cookie_error:
             raise
         verified = False
 
-    article, has_section, peer_review_only = (
-        _springer_attachment_scope(result.html_text, source_url)
-        if verified
-        else (None, False, False)
+    from ._springer_assets import springer_material_assets
+    from ._springer_sections import article_asset_sections
+    from .html_springer_nature import structured_article_roots
+
+    roots = structured_article_roots(inputs.sources.roots["primary"], source_url)
+    has_section = bool(roots and any(article_asset_sections([roots[0]])))
+    entries = inputs.sources.attachment_entries(client.name)
+    peer_review_only = bool(entries) and all(
+        e.source.role == "peer_review" for e in entries
     )
-    assets, failures = [], []
-    if verified and (not cookie_error or article is not None):
-        scope = str(article) if cookie_error else result.html_text
-        assets, failures = _html_assets(client, scope, source_url, context)
+    assets = []
+    failures: list[dict[str, Any]] = []
+    if verified and (not cookie_error or roots is not None):
+        if materials is None:
+            tables = []
+            with inputs.sources.extract(client.name, metadata["doi"], "supplementary"):
+                if any(e.source.role == "table" for e in entries):
+                    _, _, tables = client._prepare_html_with_inline_tables(
+                        result.html_text,
+                        source_url,
+                        context=context,
+                        asset_profile="all" if download_tables else "none",
+                        inputs=inputs,
+                        supplementary_only=True,
+                    )
+                materials = springer_material_assets(
+                    entries, source_url, tables=tables, headings={}
+                )
+        assets = materials
+        if cookie_error and not has_section and roots:
+            # Cookie error pages can retain loose controls outside the article.
+            # Keep them on the original ledger, never claim verified ownership.
+            paths = {
+                e.source.node_path
+                for e in entries
+                if isinstance(e.control, Tag)
+                and any(parent is roots[0] for parent in e.control.parents)
+            }
+            assets = [
+                a
+                for a in assets
+                if any(o["source"]["node_path"] in paths for o in a.get("origins", ()))
+            ]
+        failures.extend(_unsupported_materials(entries, source_url))
     if (cookie_error or recovering_cookie) and not has_section:
         failures.append(
             {
@@ -596,6 +541,7 @@ def inspect_springer_landing(
             source_url=source_url,
             content_type="text/html",
             body=result.html_text.encode(),
+            source_inputs=inputs,
             merged_metadata=metadata,
             extracted_assets=assets,
             diagnostics={
@@ -609,7 +555,7 @@ def inspect_springer_landing(
     )
 
 
-def _springer_index(client, doi, metadata, context, url):
+def _springer_index(client, doi, metadata, context, url, *, download):
     from .browser_runtime.types import BrowserRuntimeFailure
 
     def browser_landing():
@@ -634,43 +580,98 @@ def _springer_index(client, doi, metadata, context, url):
         if exc.status_code not in {401, 403, 429}:
             raise
         result, seed = browser_landing()
-        return inspect_springer_landing(client, metadata, result, context, seed)
+        return inspect_springer_landing(
+            client, metadata, result, context, seed, download_tables=download
+        )
 
     result = build_landing_html_result(
         response,
         current_url=final_url,
     )
-    raw = inspect_springer_landing(client, metadata, result, context)
+    raw = inspect_springer_landing(
+        client, metadata, result, context, download_tables=download
+    )
     if not raw.content.diagnostics["supplementary_discovery_failures"]:
         return raw
     try:
         result, seed = browser_landing()
         recovered = inspect_springer_landing(
-            client, metadata, result, context, seed, recovering_cookie=True
+            client,
+            metadata,
+            result,
+            context,
+            seed,
+            recovering_cookie=True,
+            download_tables=download,
         )
     except (ProviderFailure, BrowserRuntimeFailure):
         return raw
     if not recovered.content.diagnostics["supplementary_identity_verified"]:
         return raw
-    if raw.content.extracted_assets:
-        recovered.content.extracted_assets = merge_assets_by_identity(
-            [*raw.content.extracted_assets, *recovered.content.extracted_assets]
+
+    # A recovered page can supersede an incomplete response. Do not merge
+    # nodes from two different DOMs into the accepted page's source paths.
+    def controls(response):
+        paths = {
+            origin["source"]["node_path"]
+            for row in response.content.extracted_assets
+            for origin in row["origins"]
+            if origin["source"]["resource_id"] == "primary"
+        }
+        paths.update(
+            failure["source_anchor"]
+            for failure in response.content.diagnostics[
+                "supplementary_discovery_failures"
+            ]
+            if failure["reason"] == "unsupported_media"
         )
-        recovered.content.diagnostics["supplementary_identity_verified"] = True
-        if not recovered.content.diagnostics["supplementary_discovery_failures"]:
-            recovered.content.diagnostics["supplementary_discovery_status"] = "complete"
+        inputs = response.content.source_inputs
+        for entry in inputs.sources.attachments["primary"]:
+            if entry.source.node_path in paths and isinstance(entry.control, Tag):
+                # A native download suffix can be hidden in the official
+                # inventory but visible when the same control stands alone.
+                key = (
+                    entry.source.role,
+                    str(entry.control.get("href") or ""),
+                    entry.control.get_text(" ", strip=True),
+                )
+                yield key, entry.source.node_path
+
+    first, other = (
+        Counter(key for key, _ in controls(page)) for page in (raw, recovered)
+    )
+    if not first <= other:
+        failures = raw.content.diagnostics["supplementary_discovery_failures"]
+        for response, pending in ((raw, first - other), (recovered, other - first)):
+            for key, path in controls(response):
+                if not pending[key]:
+                    continue
+                pending[key] -= 1
+                role, href, label = key
+                failures.append(
+                    {
+                        "reason": "supplementary_response_conflict",
+                        "kind": role,
+                        "source_url": response.content.source_url,
+                        "source": path,
+                        "source_href": href,
+                        "heading": label,
+                        "transport": "http" if response is raw else "browser",
+                    }
+                )
+        return raw
     return recovered
 
 
-def _http_index(client, doi, metadata, context):
+def _http_index(client, doi, metadata, context, *, download):
     if client.name == "ieee":
-        return _ieee_index(client, doi, metadata, context)
+        return _ieee_index(client, doi, metadata, context, download=download)
     if client.name == "copernicus":
         url = client._resolve_landing_url(doi, metadata)
     else:
         url = str(metadata.get("landing_page_url") or f"https://doi.org/{doi}")
     if client.name == "springer":
-        return _springer_index(client, doi, metadata, context, url)
+        return _springer_index(client, doi, metadata, context, url, download=download)
     result = fetch_landing_html(
         url,
         transport=client.transport,
@@ -678,10 +679,9 @@ def _http_index(client, doi, metadata, context):
         retry_on_transient=True,
     )
 
-    _verify_landing(client, metadata, result)
-    assets, discovery_failures = _html_assets(
-        client, result.html_text, result.final_url, context
-    )
+    inputs = _material_inputs(result.html_text, result.final_url)
+    _verify_landing(client, metadata, result, inputs)
+    assets, discovery_failures = _html_assets(inputs, client.name)
     return RawFulltextPayload(
         provider=client.name,
         content=ProviderContent(
@@ -689,6 +689,7 @@ def _http_index(client, doi, metadata, context):
             source_url=result.final_url,
             content_type="text/html",
             body=result.html_text.encode(),
+            source_inputs=inputs,
             merged_metadata=metadata,
             extracted_assets=assets,
             diagnostics={"supplementary_discovery_failures": discovery_failures},
@@ -696,10 +697,10 @@ def _http_index(client, doi, metadata, context):
     )
 
 
-def _verify_landing(client, metadata, result):
+def _verify_landing(client, metadata, result, inputs):
     blocked = detect_html_block(
         "",
-        summarize_html(result.html_text),
+        summarize_html(inputs.sources.roots["primary"]),
         result.status_code,
         html_text=result.html_text,
         response_headers=result.headers,
@@ -726,16 +727,13 @@ def _inventory_status(assets, failures):
 def supplementary_result_from_index(
     raw: RawFulltextPayload, *, attached: bool = False
 ) -> SupplementaryResult:
-    assets = merge_assets_by_identity(
-        [
-            {
-                **asset,
-                "source_page_url": asset.get("source_page_url")
-                or raw.content.source_url,
-            }
-            for asset in raw.content.extracted_assets
-        ]
-    )
+    assets = [
+        {
+            **asset,
+            "source_page_url": asset.get("source_page_url") or raw.content.source_url,
+        }
+        for asset in raw.content.extracted_assets
+    ]
     discovery_failures = raw.content.diagnostics.get(
         "supplementary_discovery_failures", []
     )
@@ -757,6 +755,9 @@ def supplementary_result_from_index(
             *raw.content.diagnostics.get("supplementary_index_urls", []),
         ],
     )
+    if raw.content.source_inputs:
+        sources = raw.content.source_inputs.sources
+        result.__dict__["_sources"] = sources
     return result
 
 
@@ -768,41 +769,21 @@ def _unresolved_frontiers_asset(result, asset):
     )
 
 
-def finalize_supplementary_archive(result, downloaded, *, reused=()):
-    local: dict[Any, list[dict[str, Any]]] = {}
+def finalize_supplementary_archive(result, downloaded, *, reused=(), embedded=()):
+    local = {}
     for item in [*reused, *downloaded.get("assets", [])]:
-        local.setdefault(html_asset_identity_key(item), []).append(item)
-    for asset in result.assets:
-        choices = local.get(html_asset_identity_key(asset), [])
-        if not choices:
-            continue
-        anchor = asset.get("anchor_key") or asset.get("key")
-        match = next(
-            (
-                a
-                for a in choices
-                if anchor and (a.get("anchor_key") or a.get("key")) == anchor
-            ),
-            None,
-        )
-        if (
-            match is None
-            and len(choices) == 1
-            and (
-                not anchor
-                or not (choices[0].get("anchor_key") or choices[0].get("key"))
-            )
-        ):
-            match = choices[0]
-        if match is not None:
+        if key := asset_key(item):
+            local[key] = item
+    for asset in [*result.assets, *embedded]:
+        if (key := asset_key(asset)) and (match := local.get(key)):
             identity = {
                 k: v
                 for k, v in asset.items()
                 if k
                 in {
                     "kind",
-                    "asset_id",
-                    "anchor_key",
+                    *SOURCE_BINDING_FIELDS,
+                    "origins",
                     "source_href",
                     "key",
                     "heading",
@@ -811,8 +792,6 @@ def finalize_supplementary_archive(result, downloaded, *, reused=()):
                     "asset_order",
                     "source_page_url",
                     "title",
-                    "parent_anchor",
-                    "parent_role",
                     "source_order",
                     "dom_id",
                     "image_id",
@@ -822,7 +801,13 @@ def finalize_supplementary_archive(result, downloaded, *, reused=()):
             asset.update(match)
             asset.update(identity)
     for asset in result.assets:
-        if not asset.get("path"):
+        if (
+            asset.get("kind") == "table"
+            and asset.get("no_binary_required")
+            and not asset.get("url")
+        ):
+            asset["archive_state"] = "structured"
+        elif not asset.get("path"):
             asset["archive_state"] = "not_archived"
             if not _unresolved_frontiers_asset(result, asset):
                 asset["not_archived_reason"] = (
@@ -849,42 +834,78 @@ def _attached_index(client, doi, metadata, raw, context):
                 str((content.merged_metadata or {}).get("arxiv_id") or doi)
             )
         )
+        if assets and "pdf" in content.content_type.lower():
+            # The ancillary files are declared on the abstract and listing pages.
+            index = ObjectRegistry(doi, client.name, url, "html", verified)
+            index.declare(assets)
     elif "html" in content.content_type.lower():
         html = decode_html(content.body, content_type=content.content_type)
-        observed = parse_html_metadata(html, url)
+        sources = content.source_inputs.sources if content.source_inputs else None
+        original = sources.roots.get("primary") if sources else None
+        observed = parse_html_metadata(html, url, original=original)
         _verify_identity(metadata, observed, verified=verified)
         verified = True
-        assets, failures = _page_materials(client, doi, raw, html, context)
+        if client.name == "iop":
+            assets, failures = _page_materials(client, doi, raw, html, context)
+            if assets and sources and sources.registry:
+                _declare_materials(client.name, sources.registry, assets, sources)
+                raw.content = replace(
+                    content, extracted_assets=[*content.extracted_assets, *assets]
+                )
+        else:
+            _, assets = split_body_and_supplementary_assets(content.extracted_assets)
+            if sources:
+                failures = _unsupported_materials(
+                    sources.attachment_entries(client.name), url
+                )
     else:
         _, assets = split_body_and_supplementary_assets(content.extracted_assets)
         if client.name == "elsevier":
-            from ._elsevier_xml import elsevier_xml_root_from_payload
-
-            root = elsevier_xml_root_from_payload(
-                content.body, context=context, source_url=url
-            )
-            assets = _elsevier_materials(content.body, root)
+            # AAM files belong only to the all-assets archive.
+            assets = [
+                row for row in assets if row.get("source_kind") != "accepted_manuscript"
+            ]
         elif client.name == "plos":
             from .plos import _normalize_plos_supplementary_assets
 
             assets = _normalize_plos_supplementary_assets(assets)
         elif client.name == "frontiers" and verified:
-            from ._frontiers_assets import discover_frontiers_supplementary
+            from ._frontiers_assets import (
+                _retained_original_graphics,
+                apply_original_graphics,
+                discover_frontiers_supplementary,
+            )
 
             assets, failures = discover_frontiers_supplementary(
                 client,
                 assets,
                 doi,
-                inputs=content.source_inputs
-                if context.retain_source_snapshot
-                else None,
+                inputs=content.source_inputs,
+                context=context,
             )
+            # Only the article registry binds the captured response to the
+            # original controls. With detached XML, a resolved file belongs
+            # to this inventory alone and must not replace the XML input.
+            inputs = content.source_inputs
+            if assets and inputs and inputs.sources.registry:
+                resolved = {item["object_id"]: item for item in assets}
+                raw.content = replace(
+                    content,
+                    extracted_assets=[
+                        resolved.get(row["object_id"], row)
+                        for row in content.extracted_assets
+                    ],
+                )
+                if "landing.html" in inputs.resources:
+                    raw.content = apply_original_graphics(
+                        raw.content, _retained_original_graphics(inputs)
+                    )
     if not verified and not failures:
         failures = [{"kind": "supplementary", "reason": "identity_unverified"}]
     return RawFulltextPayload(
         provider=client.name,
         content=replace(
-            content,
+            raw.content,
             source_url=url,
             extracted_assets=assets,
             diagnostics={
@@ -914,6 +935,8 @@ def attached_supplementary(client, doi, metadata, raw, output_dir, context):
             result, _ = fetch_provider_supplementary(
                 client, doi, metadata, output_dir, context=context, index=index
             )
+            # Only the independent supplementary target serializes an index registry.
+            result.object_registry = None
             return result
         if index is None:
             index = _attached_index(client, doi, metadata, raw, context)
@@ -962,20 +985,64 @@ def finish_attached_supplementary(client, result, downloaded_assets, failures):
                 ],
             },
         )
-        failed_urls = {html_asset_identity_key(f) for f in result.asset_failures}
+        failed_keys = {key for f in result.asset_failures if (key := asset_key(f))}
         for asset in result.assets:
             if (
                 not asset.get("path")
+                and asset.get("archive_state") != "structured"
                 and not _unresolved_frontiers_asset(result, asset)
-                and html_asset_identity_key(asset) not in failed_urls
+                and asset_key(asset) not in failed_keys
             ):
                 result.asset_failures.append(
                     {
                         "kind": "supplementary",
+                        **{k: asset[k] for k in SOURCE_BINDING_FIELDS if k in asset},
                         "reason": "asset_not_archived",
                         "source_url": html_asset_identity_key(asset),
                     }
                 )
+
+
+def _declare_materials(provider, registry, assets, sources):
+    """Bind an independently acquired material index to its declared files."""
+    for position, asset in enumerate(assets):
+        asset["source_order"] = position
+        asset.setdefault("section", "supplementary")
+    declarations = assets
+    if provider == "iop":
+        from .iop import _redact_iop_supplementary_urls
+
+        # Preserve live signed URLs only for the transfer itself.
+        declarations = _redact_iop_supplementary_urls(assets)
+    elif provider == "springer" and sources:
+        # The transport rows omit rich fields. Bind the actual viewer bodies
+        # to the same declarations used by the full-article path.
+        tables = {r["anchor_key"]: r for r in sources.objects if r["kind"] == "table"}
+        declarations = [tables.get(a.get("anchor_key"), a) for a in assets]
+    registry.declare(declarations)
+    for asset, source in zip(assets, declarations, strict=True):
+        if asset is not source:
+            for key in ("object_id", "source_anchor", "asset_id", "representation_id"):
+                if key in source:
+                    asset[key] = source[key]
+    embedded: list[dict[str, Any]] = []
+    if provider == "springer":
+        from ._springer_assets import project_material_fields
+
+        rows = (
+            sources.ordered_asset_rows()
+            if sources and sources.registry is registry
+            else registry.asset_rows()
+        )
+        project_material_fields(assets, rows)
+        owners = {r["object_id"] for r in assets}
+        embedded = [
+            row
+            for row in rows
+            if row.get("parent_object_id") in owners
+            and not row.get("no_binary_required")
+        ]
+    return embedded
 
 
 def fetch_provider_supplementary(
@@ -1006,11 +1073,13 @@ def fetch_provider_supplementary(
         from ._arxiv_ancillary import discover_arxiv_ancillary_assets
 
         arxiv_id = arxiv_id_from_query(str(metadata.get("arxiv_id") or doi))
+        inputs = SourceInputs()
         arxiv_id, discovery = discover_arxiv_ancillary_assets(
             client.browser(context, arxiv_id),
             arxiv_id,
             user_agent=client.user_agent,
             context=context,
+            inputs=inputs,
         )
         source_url = canonical_arxiv_abs_url(arxiv_id)
         assets = discovery["assets"]
@@ -1025,6 +1094,7 @@ def fetch_provider_supplementary(
                 *([f"https://arxiv.org/src/{arxiv_id}/anc"] if assets else []),
             ],
         )
+        result.__dict__["_sources"] = inputs.sources
         raw = None
         acquisition = AcquisitionProvenance(
             provider=client.name,
@@ -1049,9 +1119,15 @@ def fetch_provider_supplementary(
                 else None
             )
             if raw is None and client.name in {"plos", "frontiers", "elsevier"}:
-                raw = _xml_index(client, doi, metadata)
+                raw = _xml_index(client, doi, metadata, context=context)
             if raw is None:
-                raw = _http_index(client, doi, metadata, context)
+                raw = _http_index(
+                    client,
+                    doi,
+                    metadata,
+                    context,
+                    download=output_dir is not None and context.asset_profile != "none",
+                )
         except RequestFailure as exc:
             failure = map_request_failure(exc)
             if failure.code == NO_RESULT:
@@ -1075,6 +1151,19 @@ def fetch_provider_supplementary(
             else "http",
             fallback_used=springer_browser_used,
         )
+    sources = result.__dict__.get("_sources")
+    registry = sources.registry if client.name == "springer" and sources else None
+    if registry is None:
+        registry = ObjectRegistry(
+            doi or result.source_urls[0],
+            client.name,
+            result.source_urls[0],
+            acquisition.representation,
+            result.discovery_complete,
+        )
+    registry.discovery_complete = result.discovery_complete
+    embedded = _declare_materials(client.name, registry, assets, sources)
+    result.object_registry = registry
     if output_dir is None or context.asset_profile == "none":
         result.operation = "index"
         result.assets = [
@@ -1091,11 +1180,18 @@ def fetch_provider_supplementary(
             from .iop import _redact_iop_supplementary_urls
 
             result.assets = _redact_iop_supplementary_urls(result.assets)
+        result.object_registry = registry.for_article([], assets, [], "none")
+        result.strip_transfer_credentials()
         return result, acquisition
     result.operation = "download"
     if not assets:
+        result.strip_transfer_credentials()
         return result, acquisition
     context.raise_if_cancelled()
+    # Images inside a material belong in its IR and on disk. They are not
+    # additional publisher controls in the user's supplementary index.
+    if embedded:
+        assets = [*assets, *embedded]
     reused = []
     archive = context.get_session_cache(
         ("supplementary-reuse", doi.lower()), copy_value=False
@@ -1175,10 +1271,14 @@ def fetch_provider_supplementary(
                 ),
             ),
         )
-    finalize_supplementary_archive(result, downloaded, reused=reused)
+    finalize_supplementary_archive(result, downloaded, reused=reused, embedded=embedded)
     if client.name == "iop":
         from .iop import _redact_iop_supplementary_urls
 
         result.assets = _redact_iop_supplementary_urls(result.assets)
         result.asset_failures = _redact_iop_supplementary_urls(result.asset_failures)
+    result.object_registry = registry.for_article(
+        [], [*result.assets, *embedded], result.asset_failures, "all"
+    )
+    result.strip_transfer_credentials()
     return result, acquisition

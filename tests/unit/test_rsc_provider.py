@@ -294,6 +294,7 @@ def test_flat_headings_parent_continuations_and_group_notes_survive_round_trip()
             body=html.encode(),
             markdown_text=markdown,
             extracted_assets=extraction["extracted_assets"],
+            body_sections=extraction.pop("body_sections"),
             diagnostics={
                 "extraction": extraction,
                 "availability_diagnostics": extraction["availability_diagnostics"],
@@ -353,6 +354,410 @@ def test_preview_with_supplements_and_only_public_abstract_or_appendix():
     with pytest.raises(HtmlExtractionFailure) as failure:
         client.extract_markdown(html, ARTICLE, metadata={"doi": DOI})
     markdown, fields = failure.value.partial_extraction
-    assert fields["abstract_sections"][0]["language"] == "fr"
+    assert fields["abstract_sections"][0].language == "fr"
     assert "Public abstract." in markdown and "Attachment sentence." in markdown
     assert not fields["availability_diagnostics"]["accepted"]
+
+
+def _constructed_article(fragment, *, head="", outline="", methods=True):
+    """Constructed Silverchair fragments with a confirmed RSC research paragraph."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+
+    opening = """
+        <h2 id="work" class="section-title jumplink-heading">Methods</h2>
+        <div><div class="article-section-wrapper" data-section-parent-id="work">
+          <p>The experiments measure the interaction between applied voltage and observed current in a series of independent assays.</p>
+        </div></div>"""
+    html = f"""<meta name="citation_doi" content="{DOI}"><meta name="citation_title" content="{TITLE}">{head}
+      {outline}
+      <div class="article-body"><div class="widget-ArticleFulltext">
+      <div class="widget-items" data-widgetname="ArticleFulltext">
+        {opening if methods else ""}{fragment}
+      </div></div></div>"""
+    client = rsc.RscClient(None, {})
+    raw = build_html_payload(client, html, ARTICLE, {"doi": DOI})
+    with RuntimeContext(env={}, asset_profile="all") as ctx:
+        article = client.to_article_model({"doi": DOI}, raw, context=ctx)
+    return article_from_payload(article.to_dict())
+
+
+def test_constructed_license_badge_requires_an_adjacent_written_statement():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.source_ledger import Resource
+    from tests.support.verification.observations import _metadata
+
+    older = "https://creativecommons.org/licenses/by/3.0/"
+    newer = "https://creativecommons.org/licenses/by/4.0"
+    statement = f'<div class="license"><div class="license-p"><a href="{older}">CC BY 3</a></div></div>'
+    badge = f"""<div class="license license-creative-commons hide">
+       <div class="license-icon-wrap"><a href="{newer}"><img class="license-icon"></a></div></div>"""
+    for preceding, expected in (
+        (statement, [older]),
+        ("", [newer]),
+        (statement.replace("CC BY 3", ""), [older, newer]),
+        (statement + "<p>Separate material.</p>", [older, newer]),
+    ):
+        fragment = (
+            f'<div class="permissionstatement-section-wrapper">{preceding}{badge}</div>'
+        )
+        assert _constructed_article(fragment).metadata.license_urls == expected
+        page = BeautifulSoup(fragment, "lxml")
+        for url in (ARTICLE, "https://example.org/"):
+            source = Resource("primary", "html", fragment.encode(), url)
+            observed = [
+                fact.value
+                for a in page.select("a[href]")
+                for fact in _metadata(a, "/a", source)
+            ]
+            assert observed == (
+                expected if url == ARTICLE else [a["href"] for a in page.select("a")]
+            )
+
+
+def test_constructed_empty_math_slot_only_pairs_with_the_next_native_symbol():
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.inline_fidelity import source_events
+
+    slot = '<span class="mathFormula"></span>'
+    native = "<math><mi>b</mi></math>"
+    fragment = f"""<div class="article-section-wrapper"><p>{slot}{native} x {slot}, y
+      <span class="mathFormula" id="marked"></span>{native} z <span class="mathFormula">x</span>{native}</p></div>"""
+    paragraph = BeautifulSoup(fragment, "lxml").p
+    for url in (ARTICLE, "https://example.org/"):
+        names = [
+            node.name for kind, node in source_events(paragraph, url) if kind == "math"
+        ]
+        assert names == ([] if url == ARTICLE else ["span"]) + [
+            "math",
+            "span",
+            "span",
+            "math",
+            "span",
+            "math",
+        ]
+    article = _constructed_article(fragment)
+    output = article.to_ai_markdown(max_tokens="full_text")
+    assert output.count("$b$") == 3
+    assert output.count("[Formula unavailable]") == 2
+    assert "z x$b$" in output
+
+
+def test_constructed_heading_and_unnumbered_display_keep_distinct_image_roles():
+    def graphic(i, section, path):
+        return f"""<p>Equation</p><div class="fig-graphic" id="ugt{i}">
+        <a class="jumplink-placeholder" data-sectionid="{section}" data-filename="{path}">
+        <img class="content-image js-graphic-position-anchor" path-from-xml="r-t{i}.tif" src="/same.png">
+        </a></div>where <em>J</em><sub>{i}</sub> is the current."""
+
+    article = _constructed_article(
+        f"""<h4 id="mark" class="section-title jumplink-heading">Label
+          <img class="content-image" path-from-xml="r-t5.tif" src="/same.png"> and
+          <img class="content-image" path-from-xml="r-u5.tif" src="/same.png"></h4>
+        <div><div class="article-section-wrapper" id="1-content" data-section-parent-id="mark">
+          {graphic(1, 1, "r-t1.tif")}{graphic(2, 2, "r-t2.tif")}{graphic(3, 1, "r-t4.tif")}
+        </div></div>
+        <h4 id="other" class="section-title jumplink-heading">Unrelated
+          <img class="content-image" path-from-xml="r-t5.tif" src="/same.png"></h4>
+        <div><div class="article-section-wrapper" data-section-parent-id="absent"><p>Separate analysis.</p></div></div>"""
+    )
+    objects = list(article.object_registry.objects.values())
+    assert [obj.kind for obj in objects] == [
+        "formula",
+        "figure",
+        "formula",
+        "figure",
+        "figure",
+        "figure",
+    ]
+    assert all(obj.section_id == article.sections[1].section_id for obj in objects[:5])
+    assert objects[-1].section_id == article.sections[2].section_id
+    output = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert output.count("![Formula](") == 2 and output.count("![Figure](") == 4
+    for i in (1, 2, 3):
+        assert output.count(f"where *J*<sub>{i}</sub> is the current.") == 1
+
+
+def test_constructed_end_declaration_requires_its_panel_and_boundary():
+    def heading(key, owner):
+        return f"""<h2 class="section-title jumplink-heading" id="{key}"
+        data-section-title="Conflicts of interest">Conflicts of interest</h2>
+        <div><div class="article-section-wrapper" data-section-parent-id="{owner}"><p>Part {key}.</p></div></div>"""
+
+    article = _constructed_article(
+        heading("study", "study")
+        + heading("part", "other")
+        + '<h2 class="dataavailabilitystatement-title jumplink-heading" id="db">Data</h2><p>Evidence.</p>'
+        + heading("final", "final")
+        + '<h2 class="backacknowledgements-title jumplink-heading" id="end">Thanks</h2><p>Research support.</p>'
+    )
+    assert [(s.kind, s.text) for s in article.sections[1:]] == [
+        ("body", "Part study."),
+        ("body", "Part part."),
+        ("data_availability", "Evidence."),
+        ("back_matter", "Part final."),
+        ("back_matter", "Research support."),
+    ]
+    assert (
+        article.to_ai_markdown(max_tokens="full_text").count("## Conflicts of interest")
+        == 3
+    )
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "",
+        "different_id",
+        "different_path",
+        "different_alt",
+        "extra_text",
+        "other_column",
+        "both_headers",
+        "header_only_in_viewer",
+    ],
+)
+def test_constructed_table_graphic_needs_a_matching_viewer_cell(change):
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.observations import _same_grid
+
+    identifier = "other" if change == "different_id" else "ugr1"
+    path = "other.tif" if change == "different_path" else "r-u1.tif"
+    alt = "Other product" if change == "different_alt" else "Product"
+    extra = "Viewer-only annotation" if change == "extra_text" else ""
+    primary_tag = "th" if change == "both_headers" else "td"
+    viewer_tag = "th" if change in ("both_headers", "header_only_in_viewer") else "td"
+    viewer_cell = f'<{viewer_tag}><graphic position="anchor" id="{identifier}" href="{path}"><alt-text>{alt}</alt-text></graphic>{extra}</{viewer_tag}>'
+    other_cell = "<td>Value</td>"
+    viewer_row = (
+        other_cell + viewer_cell
+        if change == "other_column"
+        else viewer_cell + other_cell
+    )
+    fragment = f"""<div class="table-wrap"><div class="table-overflow"><table>
+        <tr><{primary_tag}><div class="fig-graphic" id="ugr1"><a class="jumplink-placeholder" data-filename="r-u1.tif">
+        <img class="content-image js-graphic-position-anchor" src="/r-u1.png" path-from-xml="r-u1.tif" alt="Product">
+        </a></div></{primary_tag}>{other_cell}</tr></table></div>
+        <div class="table-modal"><table><tr>{viewer_row}</tr></table></div></div>"""
+    source, viewer = BeautifulSoup(fragment, "lxml").select("table")
+    duplicate = change in ("", "both_headers")
+    assert _same_grid(source, viewer, ARTICLE) is duplicate
+    assert not _same_grid(source, viewer, "https://example.org/")
+    article = _constructed_article(fragment)
+    objects = list(article.object_registry.objects.values())
+    table = next(obj for obj in objects if obj.kind == "table")
+    count = 1 if duplicate else 2
+    assert len(table.parts) == count
+    assert sum(obj.kind == "table_graphic" for obj in objects) == count
+    output = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert output.count("Value") == count
+    if extra:
+        assert output.count(extra) == 1
+
+
+def test_constructed_truncated_article_requires_an_unresolved_outline_tail():
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+
+    def link(key, kind):
+        return f"""<li class="section-jump-link {kind}"><div class="section-jump-link__link-wrap">
+          <a class="jumplink scrollTo" href="#{key}">Item {key}</a></div></li>"""
+
+    outline = (
+        '<div class="widget-ArticleJumpLinks"><ul class="jumplink-list">'
+        + link(1, "section-section-jumplink")
+        + link(2, "section-section-jumplink")
+        + link(3, "backreferences-section-jumplink")
+        + "</ul></div>"
+    )
+    head = '<meta name="citation_reference" content="A source record.">'
+    start = """<h2 id="1" class="section-title jumplink-heading">Results</h2>
+       <div class="article-section-wrapper" data-section-parent-id="1">
+       <p>Preserve the partial measurements <sup><a class="xref-bibr" data-modal-source-id="r1">1</a></sup>.</p></div>"""
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        _constructed_article(start, head=head, outline=outline)
+    markdown, fields = failure.value.partial_extraction
+    assert fields["availability_diagnostics"]["reason"] == "insufficient_body"
+    assert "Preserve the partial measurements" in markdown
+    # A missing menu, one broken jump or a present bibliography is insufficient.
+    for menu, content in (
+        ("", start),
+        (
+            outline,
+            start
+            + '<h2 id="3" class="backreferences-title jumplink-heading">References</h2>',
+        ),
+        (
+            outline,
+            start
+            + '<h2 id="2" class="section-title jumplink-heading">Conclusions</h2><p>Results.</p>',
+        ),
+        (
+            outline,
+            start
+            + '<div class="js-splitview-ref-list"><div class="ref"><div class="ref-content"><div class="ref-body">A source record.</div></div></div></div>',
+        ),
+    ):
+        article = _constructed_article(content, head=head, outline=menu)
+        assert article.quality.has_fulltext
+        assert "Preserve the partial measurements" in article.to_ai_markdown(
+            max_tokens="full_text"
+        )
+
+
+@pytest.mark.parametrize("glyph, paired", [("σ", True), ("τ", True), ("σ", False)])
+def test_constructed_mathjax_accent_keeps_independent_visible_symbols(glyph, paired):
+    from paper_fetch.models.segments import MathInline, Text, walk_content
+
+    assistive = """<mjx-assistive-mml><math><mrow><mover accent="true"><mrow>
+        <mtext>σ</mtext></mrow><mo>̂</mo></mover></mrow></math></mjx-assistive-mml>"""
+    fragment = f"""<div class="article-section-wrapper"><div class="block-child-p">
+      Estimate <span class="mathFormula"></span><mjx-container class="MathJax">
+      <mjx-math aria-hidden="true"><mjx-mover><mjx-mtext><mjx-utext>{glyph}</mjx-utext></mjx-mtext>
+      </mjx-mover></mjx-math>{assistive if paired else ""}</mjx-container> in context.
+    </div></div>"""
+    article = _constructed_article(fragment)
+    sequence = list(walk_content(article.sections[0].segments))
+    visible = "".join(node.value for node in sequence if isinstance(node, Text))
+    assert (glyph in visible) is (not paired or glyph != "σ")
+    output = article.to_ai_markdown(max_tokens="full_text")
+    assert ("[Formula unavailable]" in output) is (not paired)
+    if paired:
+        [symbol] = [node for node in sequence if isinstance(node, MathInline)]
+        assert "σ" in symbol.latex and output.count(symbol.latex) == 1
+
+
+@pytest.mark.parametrize("owner, caption", [("b", True), ("other", True), ("b", False)])
+def test_constructed_portrait_and_biography_have_a_distinct_parent(owner, caption):
+    label = '<div class="caption graphic-caption"><p>Test author</p></div>'
+    article = _constructed_article(
+        f"""<h2 class="backacknowledgements-title jumplink-heading" id="a">Acknowledgements</h2>
+        <div><div class="article-section-wrapper" data-section-parent-id="a"><p>Thanks to the group.</p></div>
+        <div id="2-content" class="article-section-wrapper" data-section-parent-id="b">
+          <div class="fig-graphic" id="plt1"><a class="jumplink-placeholder" data-sectionid="2" data-filename="r-p1.tif">
+          <img class="content-image" path-from-xml="r-p1.tif" src="/portrait.png"></a></div>
+          {label if caption else ""}
+        </div><div class="article-section-wrapper" data-section-parent-id="{owner}"><p>Biographical details.</p></div></div>
+        <h2 id="refs" class="backreferences-title jumplink-heading">References</h2>
+        <div class="js-splitview-ref-list"><p>Source note.</p></div>"""
+    )
+    [portrait] = article.object_registry.objects.values()
+    if owner == "b" and caption:
+        [profile] = [s for s in article.sections if s.section_id == portrait.section_id]
+        assert profile.kind == portrait.region == "back_matter"
+        assert not (profile.parent_id or profile.heading or profile.continuation_of)
+        assert "Biographical details." in profile.text
+        assert len(portrait.rich_caption) == 1
+        assert article.sections[1].text == "Thanks to the group."
+    else:
+        assert not portrait.rich_caption
+    output = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert output.count("Test author") == int(caption)
+    assert output.count("Biographical details.") == output.count("portrait.png") == 1
+    assert (
+        output.index("Thanks to the group.")
+        < output.index("portrait.png")
+        < output.index("Biographical details.")
+        < output.index("Source note.")
+    )
+
+
+def test_constructed_unheaded_body_is_a_sibling_of_the_next_heading():
+    article = _constructed_article(
+        """<div class="article-metadata-panel"></div>
+        <div class="article-section-wrapper" id="first" data-section-parent-id="group">
+          <p>Start of the study.</p></div>
+        <div class="text-break"></div>
+        <div class="article-section-wrapper" data-section-parent-id="group">
+          <p>End of the study.</p></div>
+        <h2 id="next" class="section-title jumplink-heading">Conclusions</h2>
+        <div><div class="article-section-wrapper" data-section-parent-id="next">
+          <p>The measured voltage in the second group remained constant during the experiment.</p></div></div>""",
+        methods=False,
+    )
+    opening, conclusion = article.sections[-2:]
+    assert opening.kind == conclusion.kind == "body"
+    assert opening.level == conclusion.level == 2
+    assert opening.parent_id is None and conclusion.parent_id is None
+    assert not opening.heading and conclusion.heading == "Conclusions"
+    assert opening.source_selector == "#first"
+    assert opening.text == "Start of the study.\n\nEnd of the study."
+    assert conclusion.text.startswith("The measured voltage")
+
+
+def test_constructed_partial_bibliography_needs_an_exact_cited_prefix_and_missing_note():
+    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+
+    metadata = '<meta name="citation_reference" content="First"><meta name="citation_reference" content="Second">'
+    title = '<h1 class="wi-article-title">Study<sup><a class="xref-fn" data-open="fn1" reveal-id="fn1">†</a></sup></h1>'
+    fragment = """<p>Prior work <a class="xref-bibr" data-modal-source-id="cit1 cit2">1,2</a>.</p>
+        <div class="js-splitview-ref-list"><div class="ref-list"><div data-content-id="cit1">
+          <div class="ref"><div class="ref-content"><div class="ref-body">First record.</div></div></div>
+        </div></div></div>"""
+    with pytest.raises(HtmlExtractionFailure) as failure:
+        _constructed_article(fragment, head=metadata, outline=title)
+    markdown, fields = failure.value.partial_extraction
+    assert fields["availability_diagnostics"]["reason"] == "insufficient_body"
+    assert "Prior work" in markdown and len(fields["references"]) == 1
+    for meta, heading, content in (
+        ("", title, fragment),
+        (metadata, "", fragment),
+        (metadata, title, fragment.replace("cit1 cit2", "cit1")),
+        (
+            metadata,
+            title,
+            fragment.replace('data-content-id="cit1"', 'data-content-id="cit2"'),
+        ),
+        (
+            metadata,
+            title,
+            fragment
+            + '<div class="footnote-section-wrapper"><p id="fn1">Title note.</p></div>',
+        ),
+    ):
+        article = _constructed_article(content, head=meta, outline=heading)
+        assert article.quality.has_fulltext and len(article.references) == 1
+
+
+@pytest.mark.parametrize("accent, expected_missing", [("true", 0), ("false", 1)])
+def test_constructed_empty_slot_before_native_accent(accent, expected_missing):
+    article = _constructed_article(
+        f"""<div class="article-section-wrapper"><p>Rate <span class="mathFormula"></span><math>
+            <mrow><mover accent="{accent}"><mrow><mtext>γ</mtext></mrow><mo>̇</mo></mover></mrow>
+            </math> was recorded.</p></div>"""
+    )
+    output = article.to_ai_markdown(max_tokens="full_text")
+    assert output.count("[Formula unavailable]") == expected_missing
+    assert output.count("γ") == 1 and "was recorded." in output
+
+
+@pytest.mark.parametrize(
+    "identifier, filename, label, expected",
+    [
+        ("ugt52", "r-t52.tif", "Value", "formula"),
+        ("ugr52", "r-t52.tif", "Value", "table_graphic"),
+        ("ugt52", "other.tif", "Value", "table_graphic"),
+        ("ugt52", "r-t52.tif", "Different", "table_graphic"),
+    ],
+)
+def test_constructed_inline_table_formula_requires_the_matching_viewer(
+    identifier, filename, label, expected
+):
+    article = _constructed_article(
+        f"""<div class="table-wrap"><div class="table-overflow"><table>
+        <tr><td>Metric <img class="content-image" path-from-xml="r-t52.tif" src="/r-t52.png" alt="Value"></td></tr>
+        </table></div><div class="table-modal"><table>
+        <tr><td>Metric <inline-graphic id="{identifier}" href="{filename}"><alt-text>{label}</alt-text></inline-graphic></td></tr>
+        </table></div></div>"""
+    )
+    objects = list(article.object_registry.objects.values())
+    table = next(obj for obj in objects if obj.kind == "table")
+    embedded = [obj for obj in objects if obj.kind != "table"]
+    assert embedded[0].kind == expected
+    assert embedded[0].parent_role == "table_cell"
+    if expected == "formula":
+        assert len(embedded) == len(table.parts) == 1
+    if filename == "other.tif" or label == "Different":
+        assert len(table.parts) == 2

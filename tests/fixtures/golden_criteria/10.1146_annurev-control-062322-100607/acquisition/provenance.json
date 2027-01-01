@@ -1,0 +1,32 @@
+{
+  "records": [
+    {
+      "doi": "10.1146/annurev-control-062322-100607",
+      "provider": "annualreviews",
+      "route": "browser_html",
+      "requested_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-control-062322-100607",
+      "final_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-control-062322-100607",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T09:34:58.890255+00:00",
+      "capture_time_basis": "Completion of browser readiness and HTML extraction.",
+      "body_file": "acquisition/original.html",
+      "size": 1158173,
+      "sha256": "54738288f99b561770818ac314556308191939707bb596748d8552a455a98c37",
+      "source_sha256": "751210de87b8ba97b0123063d2c5b7492eb04518be0a39a173d8c2ab79d98e5a",
+      "snapshot_sha256": "ad2f9d8d21dce16c2a20b5f3aaf945ad8d4585156dda0c7b06696a014d32f9f6",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "AnnualreviewsClient browser_html",
+      "access_conditions": "An Overview of Soft Robotics (2023) by Oncay Yasa, Yasunori Toshimitsu, Mike Y. Michelis, Lewis S. Jones, Miriam Filippi, Thomas Buchner, Robert K. Katzschmann. The publisher identifies this article as open access under the Creative Commons Attribution 4.0 International License. The article licence is stated at http://creativecommons.org/licenses/by/4.0/. The third-party permissions and copyright notices in Figures 2, 3 and 5 remain in the captions. No media or separate figure files are included. The browser snapshot omits non-content fields. One external advertising iframe URL was stripped of its query for fixture storage.",
+      "security_redactions": [
+        {
+          "resource_id": "primary",
+          "role": "external_advertising_iframe_query",
+          "node_path": "/html/body/ins/div/iframe"
+        }
+      ]
+    }
+  ]
+}

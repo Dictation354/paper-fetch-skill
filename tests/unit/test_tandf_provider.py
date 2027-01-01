@@ -27,6 +27,7 @@ from paper_fetch.source_snapshot import (
     browser_inputs,
 )
 from paper_fetch.tracing import trace_event
+from tests.support.browser_assets import fragment_assets
 
 STRUCTURE_DOI = "10.1080/15481603.2026.2667034"
 
@@ -132,25 +133,108 @@ def test_tandf_provider_identity_is_narrow_and_deterministic() -> None:
 def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
     client = TandfClient(None, {})
     profile = browser_page_policy("tandf")
-    html = """
+    html = f"""
     <html><head>
       <meta name="citation_author" content="Ada Lovelace" />
       <meta name="citation_author" content="Grace Hopper" />
-    </head><body></body></html>
+    </head><body><article><div class="hlFld-Fulltext"><div class="NLM_sec">
+      <h2>Results</h2><p>{"The measurements agreed across independent stations. " * 12}</p>
+    </div></div></article></body></html>
     """
 
     assert isinstance(client, BrowserWorkflowClient)
     assert client.profile.catalog.name == "tandf"
     assert client._article_source_for_route(route_kind="html") == "tandf_html"
     assert client.provider_label() == "Taylor & Francis Online"
-    assert client.profile.fallback_author_extractor is not None
-    assert client.profile.fallback_author_extractor(html) == [
+    _, extracted = client.extract_markdown(
+        html, f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}", metadata={}
+    )
+    assert extracted["extracted_authors"] == [
         "Ada Lovelace",
         "Grace Hopper",
     ]
     assert profile.prepare_browser_page is _tandf_page.prepare_browser_page
-    assert profile.scoped_asset_extractor is not None
     assert profile.extract_source_markdown is _tandf_html.extract_source_markdown
+    assert profile.register_article_inputs is _tandf_tables.register_table_csv
+    assert profile.public_article_fields is _tandf_tables.public_article_fields
+    assert profile.replay_article_html is _tandf_tables.replay_article_html
+    bundle = provider_bundle("tandf")
+    assert bundle.attachment_role is _tandf_html.attachment_role
+    assert bundle.material_fields is _tandf_html.material_fields
+
+
+def test_constructed_tandf_materials_keep_each_box_and_ignore_other_controls():
+    """Constructed variants of the file widget and article-level notice."""
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+    from tests.support.browser_assets import asset_fragment_page
+
+    url = "https://www.tandfonline.com/doi/full/10.1080/example"
+    html = asset_fragment_page(
+        "tandf",
+        """<article><div class="hlFld-Fulltext">
+        <p><a href="/action/downloadSupplement?file=not-indexed.csv">In text</a></p>
+        <div class="supplemental-material-container">
+          <h2>Supplemental material</h2>
+          <div class="supplement-box">
+            <h3>Rainfall</h3><a href="/action/downloadSupplement?file=data.csv">Download CSV</a>
+            <b>Rainfall</b><p class="captionText">Rates in mm h<sup>−1</sup>.</p>
+          </div>
+          <div class="supplement-box">
+            <h3>Locations</h3><a href="/action/downloadSupplement?file=sites.png">Download PNG</a>
+            <b><a href="/station-map">Locations</a></b>
+          </div>
+          <a href="/action/downloadTable?id=t1&amp;downloadType=CSV">Table</a>
+          <a href="https://doi.org/10.1080/example">Article</a>
+        </div></div></article>""",
+    )
+    index, failures = _html_assets(_material_inputs(html, url), "tandf")
+    assert not failures
+    _, extraction = TandfClient(None, {}).extract_markdown(
+        html, url, metadata={"doi": "10.1080/example"}
+    )
+    for assets, empty_caption in ((index, ""), (extraction["extracted_assets"], None)):
+        assert [(a["heading"], a["caption"], a["filename_hint"]) for a in assets] == [
+            ("Rainfall", "Rates in mm h<sup>−1</sup>.", "data.csv"),
+            ("Locations", empty_caption, "sites.png"),
+        ]
+    [listing] = [s for s in extraction["body_sections"] if s.kind == "supplementary"]
+    assert "https://www.tandfonline.com/station-map" in listing.text
+
+
+@pytest.mark.parametrize(
+    "control",
+    [
+        '<a href="#" data-popup-event-type="table" data-id="t2">Display</a>',
+        '<button class="ref show-table-fig-ref" data-popup-event-type="table" data-id="t1">Table 1</button>',
+    ],
+)
+def test_constructed_tandf_table_keeps_preview_without_matching_popup_link(control):
+    """Constructed variants of a viewer anchor and a reference button."""
+    from tests.support.browser_assets import asset_fragment_page, browser_payload
+
+    url = "https://www.tandfonline.com/doi/full/10.1080/example"
+    fragment = """<div id="table-content-t1">
+        <table><tr><td>Viewer cell</td></tr></table>
+        <div class="NLM_table-wrap-foot"><p>Viewer note</p></div></div>"""
+    viewer = {"tables": [{"id": "t1", "content": fragment}]}
+    html = asset_fragment_page(
+        "tandf",
+        f"""<article><div class="hlFld-Fulltext">
+        <div class="tableView">
+          <div class="tableDownloadOption" id="t1-table-wrapper">{control}</div>
+          <table data-paper-fetch-hydrated-table="t1"><tr><td>Primary cell</td></tr></table>
+        </div></div></article><script>tandf.tfviewerdata={json.dumps(viewer)};</script>""",
+    )
+    client = TandfClient(None, {})
+    meta = {"doi": "10.1080/example"}
+    payload = browser_payload(client, html, url, meta)
+    article = client.to_article_model(meta, payload)
+    [table] = article.object_registry.objects.values()
+    assert table.reference_targets == ("t1-table-wrapper",)
+    assert table.parts[0].source.resource_id == "primary" and not table.notes
+    markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert "Primary cell" in markdown
+    assert "Viewer cell" not in markdown and "Viewer note" not in markdown
 
 
 def test_tandf_browser_page_preparation_hydrates_official_csv_table() -> None:
@@ -521,14 +605,8 @@ def test_tandf_viewer_original_survives_body_scope_cleanup(
     restored = _tandf_tables.replay_table_inputs(
         snapshot.primary.decode(), {}, snapshot.resources
     )
-    body, supplementary = TandfClient.extract_asset_html_scopes(html, source)
-    assert (body, supplementary) == TandfClient.extract_asset_html_scopes(
-        restored, source
-    )
-    assert "<script" not in body
-    assets = _tandf_html.scoped_asset_extractor(
-        body, source, asset_profile="body", supplementary_html_text=supplementary
-    )
+    assets = fragment_assets("tandf", html, source)
+    assert assets == fragment_assets("tandf", restored, source)
     assert len(assets) == 1
     asset = assets[0]
     assert asset["preview_url"] == "https://www.tandfonline.com" + preview
@@ -644,6 +722,39 @@ def test_tandf_abstract_gate_and_challenge_shells_never_become_fulltext(
     assert raised.value.reason == expected_reason
 
 
+@pytest.mark.parametrize("has_control", [True, False])
+def test_mathjax_toggle_requires_the_checkbox_and_keeps_adjacent_prose(has_control):
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.browser_regions import browser_owner
+
+    label = (
+        '<label for="mathJaxToggle"><span>Formulae display:</span>'
+        '<input id="mathJaxToggleCheck" type="checkbox"></label>'
+        if has_control
+        else ""
+    )
+    raw = f"""<html><head><title>Access experiment</title></head><body><article class="article-body">
+    <div id="mathJaxToggle">{label}<span class="mathJaxLogo">Formulae typography</span>
+    <p>We recorded participants' preferences for formulae.</p></div>
+    <div class="NLM_sec"><h2>Study</h2><p>{"The study assessed how people interpreted mathematical formulae. " * 8}</p></div>
+    </article></body></html>"""
+    markdown, _ = TandfClient(None, {}).extract_markdown(
+        raw,
+        "https://www.tandfonline.com/doi/full/10.1080/structure",
+        metadata={"doi": "10.1080/structure", "title": "Access experiment"},
+    )
+    assert "We recorded participants' preferences for formulae." in markdown
+    assert "Formulae display:" not in markdown
+    assert ("Formulae typography" in markdown) is (not has_control)
+    source = BeautifulSoup(raw, "lxml")
+    logo = source.select_one("span.mathJaxLogo")
+    assert browser_owner(logo, "tandf") == (
+        "publisher_controls" if has_control else "prose"
+    )
+    assert browser_owner(logo.find_next_sibling("p"), "tandf") == "prose"
+
+
 @pytest.mark.parametrize("body_class", ["hlFld-Fulltext", "article-body"])
 def test_source_roles_locations_and_duplicate_objects_survive_roundtrip(body_class):
     from bs4 import BeautifulSoup
@@ -680,6 +791,7 @@ def test_source_roles_locations_and_duplicate_objects_survive_roundtrip(body_cla
                 markdown_text=markdown,
                 body=raw.encode(),
                 content_type="text/html",
+                body_sections=extraction.pop("body_sections"),
                 diagnostics={"extraction": extraction},
                 extracted_assets=extraction["extracted_assets"],
             ),
@@ -742,7 +854,7 @@ def test_tandf_long_back_matter_and_abstract_do_not_supply_main_text():
         )
     assert exc.value.reason == "abstract_only"
     _, payload = exc.value.partial_extraction
-    assert [section["kind"] for section in payload["body_sections"]] == [
+    assert [section.kind for section in payload["body_sections"]] == [
         "supplementary",
         "back_matter",
     ]
@@ -760,3 +872,30 @@ def test_viewer_and_csv_preserve_last_row_column_and_long_field():
         == rows
     )
     assert _tandf_tables._tandf_embedded_rows(rows) == rows
+
+
+@pytest.mark.parametrize("kind", ["figure", "table"])
+def test_tandf_viewer_template_requires_its_original_control_and_wrapper(kind):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.source_ledger import Resource, SourceRef
+    from tests.support.verification.fidelity_templates import identify
+
+    fragment = (
+        '<div class="figure-content-R1"><img src="/cms/asset/figure.jpg"></div>'
+        if kind == "figure"
+        else '<div id="table-content-R1"><table class="topbot"><tr><td>Value</td></tr></table></div>'
+    )
+    link = SourceRef("primary", "/html[1]/body[1]/a[1]", "link")
+    for text, parent, known in (
+        (fragment, link, True),
+        (fragment, None, False),
+        (fragment.replace("R1", "R2"), link, False),
+    ):
+        root = BeautifulSoup(text, "lxml")
+        resource = Resource(
+            f"subresources/{kind}-R1.html", "html", text.encode(), parent=parent
+        )
+        [template] = identify(resource, root, "tandf", "browser_html")
+        assert template.name == ("tandf-" + kind if known else "unknown")
+        assert bool(template.version) is known

@@ -2,6 +2,7 @@
 
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from unittest.mock import Mock
 
 import pytest
@@ -73,7 +74,9 @@ def test_clients_stay_lazy_and_child_transport_is_borrowed(monkeypatch):
 def test_model_round_trip_preserves_body_assets_and_quality_identity():
     envelope = sample_envelope(modes={"markdown"})
     if envelope.article is not None:
-        envelope.article.sections[0].text = "First line\n\n  second line\n"
+        envelope.article.sections[0] = replace(
+            envelope.article.sections[0], text="First line\n\n  second line\n"
+        )
     payload = model_to_payload(envelope)
     decoded = envelope_from_payload(payload)
     assert model_to_payload(decoded) == payload

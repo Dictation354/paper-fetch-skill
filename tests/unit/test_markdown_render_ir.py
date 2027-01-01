@@ -1,30 +1,21 @@
 from __future__ import annotations
 
 import unittest
-from dataclasses import asdict
 
 import pytest
+from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.markdown_render import (
-    MarkdownFigure,
-    MarkdownList,
-    MarkdownTable,
-    render_figure,
-    render_list,
-    render_table,
-    render_table_block,
-)
 from paper_fetch.extraction.markdown_render.formulas import (
     render_inline_latex_markdown,
-)
-from paper_fetch.extraction.markdown_render.table_format import (
-    render_aligned_markdown_table,
 )
 from paper_fetch.markdown.inline_tokens import (
     RawMarkdownToken,
     TextToken,
     render_inline_tokens,
 )
+from paper_fetch.models.codec import article_from_payload, model_to_payload
+from tests.support.html_fragment import fragment_article, render_fragment
+from tests.support.table_evidence import xml_table_case
 
 
 @pytest.mark.parametrize(
@@ -32,7 +23,7 @@ from paper_fetch.markdown.inline_tokens import (
     [
         ("x+1", "$x+1$"),
         ("$x+1$", "$x+1$"),
-        (r"\$75", r"\$75"),
+        (r"\$75", r"$$\$75$$"),
         (r"\$", r"$$ \$ $$"),
         (r"\text{for $x>1$}", r"$$\text{for $x>1$}$$"),
         (r"\text{two $$ signs}", r"$$$\text{two $$ signs}$$$"),
@@ -64,10 +55,34 @@ def test_text_dollars_are_not_formula_tokens():
     assert render_inline_tokens([TextToken("$x$"), RawMarkdownToken("$y$")]) == "$x$$y$"
 
 
+def test_formula_fallback_text_does_not_create_a_markdown_link():
+    """A retained CHTML display can contain adjacent brackets and parentheses."""
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.extraction.rich_text import read_blocks
+    from paper_fetch.models.segments import Text, render_inline, render_segment
+
+    root = BeautifulSoup(
+        '<div><div class="formula display-formula" id="E2"><span class="MathJax_CHTML">'
+        '<span class="mjx-math">Δ=[p+q](T+1)</span></span></div></div>',
+        "lxml",
+    )
+    (block,) = read_blocks(root.div)
+    (item,) = block.content
+    assert isinstance(item, Text) and item.value == "Δ=[p+q](T+1)"
+    assert item.source.role == "formula"
+    visible = BeautifulSoup(
+        MarkdownIt().render(render_segment(block).text), "html.parser"
+    )
+    assert not visible.find("a")
+    assert visible.p.get_text() == "Δ=[p+q](T+1)"
+    marker = "[Formula unavailable: (2)]"
+    assert render_inline((Text(item.source, marker),)).text == marker
+
+
 def test_inline_dollar_fences():
     from paper_fetch.markdown.math import render_inline_latex_markdown
 
-    assert render_inline_latex_markdown(r"\$75") == r"\$75"
     assert (
         render_inline_latex_markdown(r"P(SPI \unicode{x2A7D} - 1.64)")
         == r"$P(SPI \unicode{x2A7D} - 1.64)$"
@@ -76,30 +91,20 @@ def test_inline_dollar_fences():
 
 class MarkdownRenderIrTests(unittest.TestCase):
     def test_table_ir_round_trips_and_renders(self) -> None:
-        table = MarkdownTable(
-            label="Table 1",
-            caption="Observed values.",
-            headers=["A", "B"],
-            rows=[["A", "B"], ["1", "2"]],
-            footnotes=("Footnote.",),
-        )
-
+        _, registry, markdown = xml_table_case("""<table-wrap><label>Table 1</label>
+          <caption><p>Observed values.</p></caption><table>
+            <tr><th>A</th><th>B</th></tr>
+            <tr><td>A</td><td>B</td></tr>
+            <tr><td>1</td><td>2</td></tr>
+          </table><table-wrap-foot><p>Footnote.</p></table-wrap-foot></table-wrap>""")
+        (table,) = registry.objects.values()
+        self.assertEqual(table.label, "Table 1")
+        self.assertEqual(len(table.parts), 1)
+        self.assertEqual(table.parts[0].format, "pipe_markdown")
         self.assertEqual(
-            asdict(table),
-            {
-                "label": "Table 1",
-                "caption": "Observed values.",
-                "headers": ["A", "B"],
-                "rows": [["A", "B"], ["1", "2"]],
-                "footnotes": ("Footnote.",),
-                "image_fallback_url": None,
-                "fallback_message": "",
-            },
-        )
-        self.assertEqual(
-            render_table(table),
+            markdown.splitlines(),
             [
-                "Table 1",
+                "**Table 1**",
                 "",
                 "Observed values.",
                 "",
@@ -109,164 +114,110 @@ class MarkdownRenderIrTests(unittest.TestCase):
                 "| 1   | 2   |",
                 "",
                 "Footnote.",
-                "",
             ],
         )
 
     def test_table_renderer_consumes_headers_before_rows(self) -> None:
-        table = MarkdownTable(
-            label="Table 2",
-            caption="",
-            headers=["Column A", "Column B"],
-            rows=[["value a", "value b"]],
+        _, _, markdown = xml_table_case("""<table>
+           <tr><th>Column A</th><th>Column B</th></tr>
+           <tr><td>value a</td><td>value b</td></tr></table>""")
+        self.assertEqual(
+            markdown.splitlines(),
+            [
+                "| Column A | Column B |",
+                "| -------- | -------- |",
+                "| value a  | value b  |",
+            ],
         )
 
-        markdown_lines = render_table(table)
+    def test_table_renderer_preserves_pipe_boundaries_and_explicit_empty(self) -> None:
+        _, _, markdown = xml_table_case("""<table>
+          <tr><th>Name</th><th>Value</th></tr>
+          <tr><td>A|B</td><td>first<br/>second</td></tr>
+          <tr><td>empty</td><td/></tr></table>""")
+        self.assertIn(r"A\|B", markdown)
+        self.assertIn("first<br>second", markdown)
+        self.assertEqual(
+            {line.replace(r"\|", "").count("|") for line in markdown.splitlines()}, {3}
+        )
+        self.assertEqual(markdown.splitlines()[-1].split("|")[-2].strip(), "")
 
-        self.assertIn("| Column A | Column B |", markdown_lines)
-        self.assertIn("| value a  | value b  |", markdown_lines)
+    def test_empty_table_keeps_its_caption_and_marks_the_missing_body(self) -> None:
+        _, registry, markdown = xml_table_case("""<table-wrap><label>Table 4</label>
+            <caption><p>Unavailable table.</p></caption><table/></table-wrap>""")
+        (table,) = registry.objects.values()
+        self.assertEqual(table.table_body_status, "missing")
+        self.assertIn("Unavailable table.", markdown)
+        self.assertIn("The source table has no readable body.", markdown)
+        self.assertNotIn("![", markdown)
+
+    def test_irregular_rows_keep_physical_cells_without_assigning_keys(self) -> None:
+        _, registry, markdown = xml_table_case("""<table-wrap><label>Table 5</label>
+          <caption><p>Irregular values.</p></caption>
+          <table><thead><tr><th colspan="2">Group A</th></tr>
+          <tr><th>Name</th><th>Value</th></tr></thead>
+          <tbody><tr><td>A</td><td>1</td></tr><tr><td>B</td></tr></tbody></table>
+          <table-wrap-foot><p>Source note.</p></table-wrap-foot></table-wrap>""")
+        (table,) = registry.objects.values()
+        self.assertEqual(table.table_body_status, "unresolved")
         self.assertLess(
-            markdown_lines.index("| Column A | Column B |"),
-            markdown_lines.index("| value a  | value b  |"),
+            markdown.index("Irregular values."), markdown.index("physical order")
         )
-
-    def test_table_renderer_uses_canonical_formatter_for_edge_cells(self) -> None:
-        table = MarkdownTable(
-            label="Table 3",
-            caption="",
-            headers=["Name", "Value"],
-            rows=[["A|B", "first\nsecond"], ["ragged"]],
+        self.assertLess(
+            markdown.index("physical order"),
+            markdown.index('<table data-grid-status="unresolved">'),
         )
+        self.assertIn('<th data-source-colspan="2">Group A</th>', markdown)
+        self.assertIn("<tr><td>A</td><td>1</td></tr>\n<tr><td>B</td></tr>", markdown)
+        self.assertNotIn("Name: B", markdown)
+        self.assertTrue(markdown.endswith("Source note."))
 
-        rendered = render_table(table)
-        table_lines = [line for line in rendered if line.startswith("|")]
-
+    def test_ordered_groups_share_metadata_and_degrade_individually(self) -> None:
+        _, registry, markdown = xml_table_case("""<table-wrap><label>Table 6</label>
+            <caption><p>Three heat indicators.</p></caption>
+            <alternatives><graphic href="https://journal.example/table-6.png"/><table>
+            <tgroup cols="2"><colspec colname="a"/><colspec colname="b"/>
+                <thead><row><entry namest="a" nameend="b">(a) WBGT</entry></row>
+                  <row><entry>Day</entry><entry>WBGT</entry></row></thead>
+                <row><entry>1</entry><entry>28</entry></row></tgroup>
+            <tgroup cols="2"><colspec colname="a"/><colspec colname="b"/>
+                <thead><row><entry namest="a" nameend="b">(b) T</entry></row>
+                  <row><entry>Day</entry><entry>T</entry></row></thead>
+                <row><entry>2</entry><entry>30</entry></row><row><entry>3</entry></row></tgroup>
+            <tgroup cols="3"><thead><row><entry>Day</entry><entry>Low</entry><entry>High</entry></row></thead>
+             <row><entry>4</entry><entry>29</entry><entry>32</entry></row></tgroup>
+            </table></alternatives><table-wrap-foot><p>Source note.</p></table-wrap-foot></table-wrap>""")
+        (table,) = registry.objects.values()
         self.assertEqual(
-            table_lines,
-            render_aligned_markdown_table(
-                [["Name", "Value"], ["A|B", "first\nsecond"], ["ragged"]]
-            ),
+            [p.status for p in table.parts], ["exact", "unresolved", "exact"]
         )
-        self.assertIn(r"A\|B", "\n".join(table_lines))
-        self.assertIn("first<br>second", "\n".join(table_lines))
-        self.assertEqual(
-            {line.replace(r"\|", "").count("|") for line in table_lines}, {3}
-        )
-
-    def test_table_block_renders_fallback_message_without_image(self) -> None:
-        rendered = render_table_block(
-            {
-                "kind": "fallback",
-                "heading": "Table 4",
-                "caption": "Unavailable table.",
-                "fallback_message": "Table content could not be converted.",
-            }
-        )
-
-        self.assertEqual(
-            rendered,
-            [
-                "Table 4",
-                "",
-                "Unavailable table.",
-                "",
-                "Table content could not be converted.",
-                "",
-            ],
-        )
-
-    def test_table_block_renders_irregular_rows_as_readable_list(self) -> None:
-        rendered = render_table_block(
-            {
-                "kind": "structured",
-                "table_render_kind": "structured_list",
-                "heading": "Table 5",
-                "caption": "Irregular values.",
-                "headers": ["Name", "Value"],
-                "rows": [["A", "1"], ["B"]],
-                "_table_prefix_rows": ["Group A"],
-                "fallback_message": "Grid layout was reduced.",
-                "footnotes": ["Source note."],
-            }
-        )
-
-        self.assertEqual(
-            rendered,
-            [
-                "Table 5",
-                "",
-                "Irregular values.",
-                "",
-                "Group A",
-                "",
-                "- Name: A; Value: 1",
-                "- Name: B",
-                "",
-                "Grid layout was reduced.",
-                "",
-                "Source note.",
-                "",
-            ],
-        )
-
-    def test_table_block_renders_ordered_groups_with_shared_metadata_once(self) -> None:
-        rendered = render_table_block(
-            {
-                "kind": "structured",
-                "table_render_kind": "grouped",
-                "heading": "Table 6",
-                "caption": "Three heat indicators.",
-                "footnotes": ["Source note."],
-                "link": "table-6.png",
-                "_table_groups": [
-                    {
-                        "table_render_kind": "structured",
-                        "headers": ["Day", "WBGT"],
-                        "rows": [["1", "28"]],
-                        "_table_prefix_rows": ["(a) WBGT"],
-                    },
-                    {
-                        "table_render_kind": "structured_list",
-                        "headers": ["Day", "T"],
-                        "rows": [["2", "30"], ["3"]],
-                        "_table_prefix_rows": ["(b) T"],
-                    },
-                    {
-                        "table_render_kind": "structured",
-                        "headers": ["Day", "Low", "High"],
-                        "rows": [["4", "29", "32"]],
-                    },
-                ],
-            }
-        )
-        markdown = "\n".join(rendered)
-
-        self.assertEqual(rendered.count("Table 6"), 1)
+        self.assertEqual(markdown.count("**Table 6**"), 1)
         self.assertEqual(markdown.count("Three heat indicators."), 1)
         self.assertEqual(markdown.count("Source note."), 1)
-        self.assertEqual(markdown.count("![Table 6](table-6.png)"), 1)
-        self.assertLess(markdown.index("(a) WBGT"), markdown.index("| Day"))
-        self.assertLess(markdown.index("(b) T"), markdown.index("- Day: 2; T: 30"))
-        self.assertLess(
-            markdown.index("- Day: 3"),
-            markdown.rindex("| Day"),
+        self.assertEqual(
+            markdown.count("![Table 6](https://journal.example/table-6.png)"), 1
         )
+        self.assertLess(markdown.index("(a) WBGT"), markdown.index(">28<"))
+        self.assertLess(markdown.index(">28<"), markdown.index("(b) T"))
+        self.assertLess(markdown.index("(b) T"), markdown.index(">30<"))
+        self.assertLess(markdown.index(">3<"), markdown.index("| Day"))
         self.assertNotIn("Group 3", markdown)
 
     def test_figure_ir_round_trips_and_renders(self) -> None:
-        figure = MarkdownFigure(
-            label="Figure 1",
-            caption="Rendered figure.",
-            asset_url="figures/f1.png",
-            alt="Figure 1",
+        soup = BeautifulSoup(
+            '<article><figure><img src="figures/f1.png"><figcaption>Figure 1. Rendered figure.</figcaption></figure></article>',
+            "lxml",
         )
-
-        self.assertEqual(asdict(figure)["asset_url"], "figures/f1.png")
-        self.assertEqual(
-            render_figure(figure),
-            ["![Figure 1](figures/f1.png)", "", "Rendered figure.", ""],
+        article = fragment_article(soup.article)
+        restored = article_from_payload(model_to_payload(article))
+        self.assertEqual(restored.assets[0].original_url, "figures/f1.png")
+        self.assertIn(
+            "![Figure 1](figures/f1.png)\n\n**Figure 1.** Rendered figure.",
+            restored.to_ai_markdown(asset_profile="all"),
         )
 
     def test_ordered_list(self):
-        items = MarkdownList(items=["First", "Second"], ordered=True)
-        self.assertEqual(render_list(items), ["1. First", "2. Second", ""])
+        source = BeautifulSoup(
+            "<article><ol><li>First</li><li>Second</li></ol></article>", "lxml"
+        )
+        self.assertEqual(render_fragment(source.article), "1. First\n2. Second")

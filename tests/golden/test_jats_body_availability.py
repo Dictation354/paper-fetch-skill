@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from paper_fetch.models.render import render_provider_preview
 from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
 from paper_fetch.providers._article_markdown_jats import (
     parse_jats_xml,
@@ -20,10 +21,11 @@ def test_shared_jats_renderer_normalizes_real_frontiers_and_copernicus_wrapping(
 
     assert frontiers is not None
     assert copernicus is not None
-    assert "; **Table 2**" in frontiers.markdown_text
-    assert ";\n**Table 2**" not in frontiers.markdown_text
+    markdown = render_provider_preview(frontiers.body_sections)
+    assert "; **Table 2**" in markdown
+    assert ";\n**Table 2**" not in markdown
     assert copernicus.abstract_sections
-    abstract = copernicus.abstract_sections[0]["text"]
+    abstract = copernicus.abstract_sections[0].text
     assert "rate constant for OH + C<sub>3</sub>" in abstract
     assert "OH\n+ C<sub>3</sub>" not in abstract
 

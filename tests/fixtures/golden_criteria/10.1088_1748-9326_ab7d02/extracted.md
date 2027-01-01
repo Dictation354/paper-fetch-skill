@@ -1,45 +1,31 @@
 ---
 title: "Quantifying the role of internal variability in the temperature we expect to observe in the coming decades"
 authors: "Nicola Maher, Flavio Lehner, Jochem Marotzke"
+journal: "Environmental Research Letters"
 doi: "10.1088/1748-9326/ab7d02"
+publication_dates: [{"kind": "online", "value": "2020/05/12", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2020-05-12", "source": "dc.date"}]
 source: "iop_html"
+acquisition:
+  provider: "iop"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7099
+token_estimate: 6991
 ---
 
 # Quantifying the role of internal variability in the temperature we expect to observe in the coming decades
 
 This article is corrected by [2020 *Environ. Res. Lett.* **15** 109502](https://iopscience.iop.org/article/10.1088/1748-9326/aba86a)
 
-### Nicola Maher
-
-AFFILIATIONS
-
-Max Planck Institute for Meteorology, Hamburg, Germany
-
-EMAIL
-
-[nicola.maher@mpimet.mpg.de](mailto:nicola.maher@mpimet.mpg.de)
-
-### Flavio Lehner
-
-AFFILIATIONS
-
-Institute for Atmospheric and Climate Science, ETH Zürich, Zürich, Switzerland and Climate and Global Dynamics Laboratory, National Center for Atmospheric Research, Boulder, United States of America
-
-### Jochem Marotzke
-
-AFFILIATIONS
-
-Max Planck Institute for Meteorology, Hamburg, Germany
-
 ## Abstract
 
 On short (15-year) to mid-term (30-year) time-scales how the Earth’s surface temperature evolves can be dominated by internal variability as demonstrated by the global-warming pause or ‘hiatus’. In this study, we use six single model initial-condition large ensembles (SMILEs) and the Coupled Model Intercomparison Project 5 (CMIP5) to visualise the role of internal variability in controlling possible observable surface temperature trends in the short-term and mid-term projections from 2019 onwards. We confirm that in the short-term, surface temperature trend projections are dominated by internal variability, with little influence of structural model differences or warming pathway. Additionally we demonstrate that this result is independent of the model-dependent estimate of the magnitude of internal variability. Indeed, and perhaps counter intuitively, in all models a lack of warming, or even a cooling trend could be observed at all individual points on the globe, even under the largest greenhouse gas emissions. The near-equivalence of all six SMILEs and CMIP5 demonstrates the robustness of this result to the choice of models used. On the mid-term time-scale, we confirm that structural model differences and scenario uncertainties play a larger role in controlling surface temperature trend projections than they did on the shorter time-scale. In addition we show that whether internal variability still dominates, or whether model uncertainties and internal variability are a similar magnitude, depends on the estimate of internal variability, which differs between the SMILEs. Finally we show that even out to thirty years large parts of the globe (or most of the globe in MPI-GE and CMIP5) could still experience no-warming due to internal variability.
 
-[Supplementary data](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02/data)
+[ Supplementary data ](https://iopscience.iop.org/article/10.1088/1748-9326/ab7d02/data)
 
 ## 1. Introduction
 
@@ -134,56 +120,56 @@ The data that support the findings of this study are openly available at the fol
 
 ## References (27 total, showing 27)
 
-1. Bengtsson L, Hodges K I 2018 Can an ensemble climate simulation be used to separate climate change signals from internal unforced variability? Clim. Dyn. 52 3553-73 doi:10.1007/s00382-018-4343-8
+- Bengtsson L, Hodges K I 2018 Can an ensemble climate simulation be used to separate climate change signals from internal unforced variability? Clim. Dyn. 52 3553-73 doi:10.1007/s00382-018-4343-8 [DOI](https://doi.org/10.1007/s00382-018-4343-8)
 
-2. Deser C, Knutti R, Solomon S, Phillips A 2012a Communication of the role of natural variability in future North American climate Nat. Clim. Change 2 775-9 doi:10.1038/nclimate1562
+- Deser C, Knutti R, Solomon S, Phillips A 2012a Communication of the role of natural variability in future North American climate Nat. Clim. Change 2 775-9 doi:10.1038/nclimate1562 [DOI](https://doi.org/10.1038/nclimate1562)
 
-3. Deser C, Phillips V, Bourdette and, Teng H 2012b Uncertainty in climate change projections: the role of internal variability Clim. Dyn. 38 527-46 doi:10.1007/s00382-010-0977-x
+- Deser C, Phillips V, Bourdette and, Teng H 2012b Uncertainty in climate change projections: the role of internal variability Clim. Dyn. 38 527-46 doi:10.1007/s00382-010-0977-x [DOI](https://doi.org/10.1007/s00382-010-0977-x)
 
-4. Deser C, Laurent T, Phillips A S 2016 Forced and internal components of winter air temperature trends over north america during the past 50 years: mechanisms and implications J. Climate. 29 2237-58 doi:10.1175/JCLI-D-15-0304.1
+- Deser C, Laurent T, Phillips A S 2016 Forced and internal components of winter air temperature trends over north america during the past 50 years: mechanisms and implications J. Climate. 29 2237-58 doi:10.1175/JCLI-D-15-0304.1 [DOI](https://doi.org/10.1175/jcli-d-15-0304.1)
 
-5. Deser C, others 2020 Strength in Numbers: The Utility of Large Ensembles with Multiple Earth System Models Nat. Clim. Change 10 277-86 doi:10.1038/s41558-020-0731-2
+- Deser C, others 2020 Strength in Numbers: The Utility of Large Ensembles with Multiple Earth System Models Nat. Clim. Change 10 277-86 doi:10.1038/s41558-020-0731-2 [DOI](https://doi.org/10.1038/s41558-020-0731-2)
 
-6. Hasselmann K 1976 Stochastic climate models. Part1. Theory Tellus 28 473-85 doi:10.3402/tellusa.v28i6.11316
+- Hasselmann K 1976 Stochastic climate models. Part1. Theory Tellus 28 473-85 doi:10.3402/tellusa.v28i6.11316 [DOI](https://doi.org/10.3402/tellusa.v28i6.11316)
 
-7. Hawkins E, Sutton R 2012 Time of emergence of climate signals Geophys. Res. Lett. 39 L01702 doi:10.1029/2011GL050087
+- Hawkins E, Sutton R 2012 Time of emergence of climate signals Geophys. Res. Lett. 39 L01702 doi:10.1029/2011GL050087 [DOI](https://doi.org/10.1029/2011gl050087)
 
-8. Hawkins E, Sutton R 2009 The Potential to Narrow Uncertainty in Regional Climate Predictions Bull. Am. Meteorol. Soc. 90 1095-108 doi:10.1175/2009BAMS2607.1
+- Hawkins E, Sutton R 2009 The Potential to Narrow Uncertainty in Regional Climate Predictions Bull. Am. Meteorol. Soc. 90 1095-108 doi:10.1175/2009BAMS2607.1 [DOI](https://doi.org/10.1175/2009bams2607.1)
 
-9. Jeffrey S J, Rotstayn L, Collier M A, Dravitzki S M, Hamalainen C, Moeseneder C, Wong K K, Syktus J I 2012 Australia’s CMIP5 submission using the CSIRO-Mk3.6 model Aust. Meteorol. Ocean. 63 1-13 doi:10.22499/2.6301.001
+- Jeffrey S J, Rotstayn L, Collier M A, Dravitzki S M, Hamalainen C, Moeseneder C, Wong K K, Syktus J I 2012 Australia’s CMIP5 submission using the CSIRO-Mk3.6 model Aust. Meteorol. Ocean. 63 1-13 doi:10.22499/2.6301.001 [DOI](https://doi.org/10.22499/2.6301.001)
 
-10. Kay J E, others 2015 The Community Earth System Model (CESM) Large Ensemble Project: A Community Resource for Studying Climate Change in the Presence of Internal Climate Variability Bull. Am. Meteorol. Soc. 96 1333-1349 doi:10.1175/BAMS-D-13-00255.1
+- Kay J E, others 2015 The Community Earth System Model (CESM) Large Ensemble Project: A Community Resource for Studying Climate Change in the Presence of Internal Climate Variability Bull. Am. Meteorol. Soc. 96 1333-1349 doi:10.1175/BAMS-D-13-00255.1 [DOI](https://doi.org/10.1175/bams-d-13-00255.1)
 
-11. Kirchmeier-Young M C, Zwiers F W, Gillett N P 2017 Attribution of Extreme Events in Arctic Sea Ice Extent J. Clim. 30 553-71 doi:10.1175/JCLI-D-16-0412.1
+- Kirchmeier-Young M C, Zwiers F W, Gillett N P 2017 Attribution of Extreme Events in Arctic Sea Ice Extent J. Clim. 30 553-71 doi:10.1175/JCLI-D-16-0412.1 [DOI](https://doi.org/10.1175/jcli-d-16-0412.1)
 
-12. Kumar D, Ganguly A R 2017 Intercomparison of model response and internal variability across climate model ensembles Clim. Dyn. 51 207-19 doi:10.1007/s00382-017-3914-4
+- Kumar D, Ganguly A R 2017 Intercomparison of model response and internal variability across climate model ensembles Clim. Dyn. 51 207-19 doi:10.1007/s00382-017-3914-4 [DOI](https://doi.org/10.1007/s00382-017-3914-4)
 
-13. Lehner F, Deser C, Sanderson B M 2016 Future risk of record-breaking summer temperatures and its mitigation Clim. Change 145 363-75 doi:10.1007/s10584-016-1616-2
+- Lehner F, Deser C, Sanderson B M 2016 Future risk of record-breaking summer temperatures and its mitigation Clim. Change 145 363-75 doi:10.1007/s10584-016-1616-2 [DOI](https://doi.org/10.1007/s10584-016-1616-2)
 
-14. Lehner F, Deser C, Maher N, Marotzke F E, and J, Brunner L, Knutti R, Hawkins E 2020 Partitioning climate projection uncertainty with multiple Large Ensembles and CMIP5/6 Earth Syst. Dynam. Discuss.
+- Lehner F, Deser C, Maher N, Marotzke F E, and J, Brunner L, Knutti R, Hawkins E 2020 Partitioning climate projection uncertainty with multiple Large Ensembles and CMIP5/6 Earth Syst. Dynam. Discuss.
 
-15. Maher N, Sen Gupta A, England M H 2014 Drivers of decadal hiatus periods in the 20th and 21st centuries Geophys. Res. Lett. 41 5978-86 doi:10.1002/2014GL060527
+- Maher N, Sen Gupta A, England M H 2014 Drivers of decadal hiatus periods in the 20th and 21st centuries Geophys. Res. Lett. 41 5978-86 doi:10.1002/2014GL060527 [DOI](https://doi.org/10.1002/2014gl060527)
 
-16. Maher N, McGregor M, England H, Sen Gupta A 2015 Effects of volcanism on tropical variability Geophys. Res. Lett. 42 6024-33 doi:10.1002/2015GL064751
+- Maher N, McGregor M, England H, Sen Gupta A 2015 Effects of volcanism on tropical variability Geophys. Res. Lett. 42 6024-33 doi:10.1002/2015GL064751 [DOI](https://doi.org/10.1002/2015gl064751)
 
-17. Maher N, others 2019 The Max Planck Institute Grand Ensemble: Enabling the Exploration of Climate System Variability J. Adv. Model. Earth Syst. 11 2050-69 doi:10.1029/2019MS001639
+- Maher N, others 2019 The Max Planck Institute Grand Ensemble: Enabling the Exploration of Climate System Variability J. Adv. Model. Earth Syst. 11 2050-69 doi:10.1029/2019MS001639 [DOI](https://doi.org/10.1029/2019ms001639)
 
-18. Marotzke J 2019 Quantifying the irreducible uncertainty in near-term climate projections WIREs Climate Change 10 e563 doi:10.1002/wcc.563
+- Marotzke J 2019 Quantifying the irreducible uncertainty in near-term climate projections WIREs Climate Change 10 e563 doi:10.1002/wcc.563 [DOI](https://doi.org/10.1002/wcc.563)
 
-19. Marotzke J, Forster P M 2015 Forcing feedback and internal variability in global temperature trends Nature 517 565-70 doi:10.1038/nature14117
+- Marotzke J, Forster P M 2015 Forcing feedback and internal variability in global temperature trends Nature 517 565-70 doi:10.1038/nature14117 [DOI](https://doi.org/10.1038/nature14117)
 
-20. Meehl G A, Hu A, Arblaster J M, Fasullo J, Trenberth K E 2013 Externally Forced and Internally Generated Decadal Climate Variability Associated with the Interdecadal Pacific Oscillatio J. Clim. 26 7298-7310 doi:10.1175/JCLI-D-12-00548.1
+- Meehl G A, Hu A, Arblaster J M, Fasullo J, Trenberth K E 2013 Externally Forced and Internally Generated Decadal Climate Variability Associated with the Interdecadal Pacific Oscillatio J. Clim. 26 7298-7310 doi:10.1175/JCLI-D-12-00548.1 [DOI](https://doi.org/10.1175/jcli-d-12-00548.1)
 
-21. Rodgers K B, Lin J, Frölicher T L 2015 Emergence of multiple ocean ecosystem drivers in a large ensemble suite with an Earth system model Biogeosciences 12 3301-20 doi:10.5194/bg-12-3301-2015
+- Rodgers K B, Lin J, Frölicher T L 2015 Emergence of multiple ocean ecosystem drivers in a large ensemble suite with an Earth system model Biogeosciences 12 3301-20 doi:10.5194/bg-12-3301-2015 [DOI](https://doi.org/10.5194/bg-12-3301-2015)
 
-22. Sippel S, Meinshausen N, Fischer E M, Székely E, Knutti R 2020 Climate change now detectable from any single day of weather at global scale Nat. Clim. Change 10 35-41 doi:10.1038/s41558-019-0666-7
+- Sippel S, Meinshausen N, Fischer E M, Székely E, Knutti R 2020 Climate change now detectable from any single day of weather at global scale Nat. Clim. Change 10 35-41 doi:10.1038/s41558-019-0666-7 [DOI](https://doi.org/10.1038/s41558-019-0666-7)
 
-23. Stone D, Allen M R, Selten F, Kliphuis M, Stott P A 2007 The Detection and Attribution of Climate Change Using an Ensemble of Opportunity J. Clim. 20 504-16 doi:10.1175/JCLI3966.1
+- Stone D, Allen M R, Selten F, Kliphuis M, Stott P A 2007 The Detection and Attribution of Climate Change Using an Ensemble of Opportunity J. Clim. 20 504-16 doi:10.1175/JCLI3966.1 [DOI](https://doi.org/10.1175/jcli3966.1)
 
-24. Sun L, Alexander M, Deser C 2018 Evolution of the Global Coupled Climate Response to Arctic Sea Ice Loss during 1990–2090 and Its Contribution to Climate Change J. Clim. 31 7823-43 doi:10.1175/JCLI-D-18-0134.1
+- Sun L, Alexander M, Deser C 2018 Evolution of the Global Coupled Climate Response to Arctic Sea Ice Loss during 1990–2090 and Its Contribution to Climate Change J. Clim. 31 7823-43 doi:10.1175/JCLI-D-18-0134.1 [DOI](https://doi.org/10.1175/jcli-d-18-0134.1)
 
-25. Sutton R, Suckling E, Hawkins E 2015 What does global mean temperature tell us about local climate? Phil. Trans. R. Soc. A. 373 20140426 doi:10.1098/rsta.2014.0426
+- Sutton R, Suckling E, Hawkins E 2015 What does global mean temperature tell us about local climate? Phil. Trans. R. Soc. A. 373 20140426 doi:10.1098/rsta.2014.0426 [DOI](https://doi.org/10.1098/rsta.2014.0426)
 
-26. Tebaldi C, Wehner M F 2018 Benefits of mitigation for future heat extremes under RCP4.5 compared to RCP8.5 Clim. Change 146 349-61 doi:10.1007/s10584-016-1605-5
+- Tebaldi C, Wehner M F 2018 Benefits of mitigation for future heat extremes under RCP4.5 compared to RCP8.5 Clim. Change 146 349-61 doi:10.1007/s10584-016-1605-5 [DOI](https://doi.org/10.1007/s10584-016-1605-5)
 
-27. Tebaldi C, Friedlingstein P 2013 Delayed detection of climate mitigation benefits due to climate inertia and variability Proc. Natl Acad. Sci. 110 17229-34 doi:10.1073/pnas.1300005110
+- Tebaldi C, Friedlingstein P 2013 Delayed detection of climate mitigation benefits due to climate inertia and variability Proc. Natl Acad. Sci. 110 17229-34 doi:10.1073/pnas.1300005110 [DOI](https://doi.org/10.1073/pnas.1300005110)

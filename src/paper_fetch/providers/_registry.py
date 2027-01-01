@@ -14,10 +14,17 @@ from ..provider_contracts import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from xml.etree.ElementTree import Element
+
+    from bs4 import Tag
+
+    from ..extraction.attachment_ledger import AttachmentEntry
     from ..extraction.html.provider_rules import ProviderHtmlRules
     from ..extraction.html.signals import HtmlExtractionFailure
     from ..http import HttpTransport
-    from ._asset_retry import AssetRetryPolicy
+    from ..models.segments import Paragraph
+    from ..source_snapshot import SourceInputs
     from .base import ProviderClient, ProviderFailure
 
 
@@ -30,34 +37,20 @@ class ProviderClientFactory(Protocol):
 
 
 @dataclass(frozen=True)
-class ProviderRenderPolicy:
-    rewrite_asset_links: Callable[[str, list[Any], str | None], str] | None = None
-    finalize_markdown: Callable[..., str] | None = None
-
-    def __post_init__(self) -> None:
-        if self.finalize_markdown is not None and not callable(self.finalize_markdown):
-            raise TypeError(
-                "Provider render policy finalize_markdown must be callable."
-            )
-        if self.rewrite_asset_links is not None and not callable(
-            self.rewrite_asset_links
-        ):
-            raise TypeError(
-                "Provider render policy rewrite_asset_links must be callable."
-            )
-
-
-@dataclass(frozen=True)
 class BrowserPagePolicy:
     body_selectors: tuple[str, ...] = ()
     body_probe: str = ""
     snapshot: Literal["main", "default"] = "default"
-    restore_document: Callable[..., str] | None = None
+    capture_document: Callable[..., None] | None = None
     finish_http_review: Callable[..., tuple[Any, list[str]]] | None = None
     document_hosts: tuple[str, ...] = ()
     prepare_browser_page: Callable[..., Mapping[str, Any] | None] | None = None
     extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
-    scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
+    prepare_article_links: Callable[[Tag, str], None] | None = None
+    include_article_details: Callable[[dict[str, Any], Tag], None] | None = None
+    register_article_inputs: Callable[[SourceInputs], None] | None = None
+    public_article_fields: Callable[[Tag, str], dict[str, Any]] | None = None
+    replay_article_html: Callable[[SourceInputs, str], str] | None = None
 
     def summarize(self, html: str, /) -> str:
         from ..extraction.html.signals import summarize_html
@@ -149,6 +142,7 @@ class BrowserAssetPolicy:
     )
 
     click_failure_prefix = "supplement_click"
+    retry_supplements = True
 
     def accepts_control_alias(self, url: str, targets: list[str]) -> bool:
         return False
@@ -160,11 +154,6 @@ class BrowserAssetPolicy:
         self, article: Callable, fetch: Callable, request: Callable
     ) -> Any:
         return article() or fetch() or request()
-
-    def retry_for(
-        self, scope: str, default: AssetRetryPolicy
-    ) -> AssetRetryPolicy | None:
-        return default
 
 
 def browser_page_policy(provider: str) -> BrowserPagePolicy:
@@ -184,7 +173,6 @@ class ProviderBundle:
     client_factory: ProviderClientFactory
     metadata_probe_short_circuit: MetadataProbeShortCircuit | None = None
     html_rules: ProviderHtmlRules | None = None
-    render_policy: ProviderRenderPolicy | None = None
     browser_page_policy: BrowserPagePolicy = BrowserPagePolicy()
     browser_asset_policy: BrowserAssetPolicy = BrowserAssetPolicy()
     browser_pdf_mode: Literal["auto", "browser", "seeded_browser"] = "auto"
@@ -193,6 +181,23 @@ class ProviderBundle:
     pdf_failure_details: Callable[..., dict[str, Any]] | None = None
     propagate_failure: Callable[[ProviderFailure], bool] | None = None
     terminal_error_category: str | None = None
+    attachment_role: Callable[[Tag, str], tuple[str, str] | None] | None = None
+    attachment_alias: Callable[[Tag, str, str], tuple[str, bool] | None] | None = None
+    # Repeated file controls share both a publisher ID and a public target.
+    attachment_identity: Callable[[Tag, str, str], tuple[str, str] | None] | None = None
+    material_fields: Callable[[AttachmentEntry, dict[str, Any]], None] | None = None
+    html_equation: Callable[[Tag, str], Paragraph | None] | None = None
+    allow_missing_trailing_cell: bool = False
+    owns_attachment_inventory: bool = False
+    xml_attachments: Callable[[Element, str, str], Iterator[AttachmentEntry]] | None = (
+        None
+    )
+    json_attachments: (
+        Callable[[Mapping[str, Any], str, str], Iterator[AttachmentEntry]] | None
+    ) = None
+    jats_publication_year: Callable[[Element, str], str | None] | None = None
+    jats_mixed_citation_label: Callable[[str], str] | None = None
+    xml_cross_ref_prefix: str = ""
 
     def __post_init__(self) -> None:
         if not self.catalog.name:
@@ -204,13 +209,6 @@ class ProviderBundle:
         ):
             raise TypeError(
                 "Provider bundle metadata_probe_short_circuit must be callable."
-            )
-        if self.render_policy is not None and not isinstance(
-            self.render_policy,
-            ProviderRenderPolicy,
-        ):
-            raise TypeError(
-                "Provider bundle render_policy must be a ProviderRenderPolicy."
             )
         if self.html_rules is not None and self.html_rules.name != self.catalog.name:
             if self.catalog.name not in (

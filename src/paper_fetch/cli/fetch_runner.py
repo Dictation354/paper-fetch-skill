@@ -30,9 +30,8 @@ from ..delivery.archive import (
 from ..delivery.batch import (
     CliFetchOutcome,
     build_batch_record,
+    previous_delivery,
     publish_batch,
-    resumable_record,
-    reusable_papers,
 )
 from ..delivery.batch_summary import DENIAL_CODES, fetch_rows, write_summary
 from ..delivery.contracts import (
@@ -46,7 +45,6 @@ from ..delivery.manifest_io import (
     SingleFetchResult,
     _build_cli_manifest_record,
     _error_payload,
-    _validate_single_manifest_target,
     prepare_output_dir,
 )
 from ..delivery.output import (
@@ -210,7 +208,6 @@ def run_single_fetch(
     auth_failures: dict[Path, Exception] | None = None,
     delivery_dir: Path | None = None,
     archive_index: ArchiveIndex | None = None,
-    deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
     context.raise_if_cancelled()
     context.save_source_snapshot = options.save_source_snapshot
@@ -274,8 +271,20 @@ def run_single_fetch(
         output_dir=output_dir,
         context=context,
         delivery_dir=delivery_dir,
-        deps=deps,
-        archive_index=archive_index,
+    )
+
+
+def _complete_previous(
+    progress: FetchProgress,
+    delivery: CliManifestBuildContext,
+    item: CliBatchItem,
+    previous: ManifestRecord,
+) -> ManifestRecord:
+    return progress.complete(
+        item.index,
+        lambda cancelled: build_batch_record(
+            delivery, item, cancelled=cancelled, previous=previous
+        ),
     )
 
 
@@ -320,7 +329,6 @@ def _run_batch_item(
                 auth_failures=auth_failures,
                 delivery_dir=delivery_dir,
                 archive_index=archive_index,
-                deps=deps,
             )
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
         return CliFetchOutcome(
@@ -541,52 +549,32 @@ def run_batch_fetch(
                 )
 
                 def submit(
-                    item: CliBatchItem,
-                    *,
-                    result: BatchItemResult[CliBatchItem, CliFetchOutcome]
-                    | None = None,
-                    previous: ManifestRecord | None = None,
+                    result: BatchItemResult[CliBatchItem, CliFetchOutcome],
                 ) -> None:
-                    def build(cancelled: bool) -> ManifestRecord:
-                        return build_batch_record(
-                            delivery,
-                            item,
-                            cancelled=cancelled,
-                            result=result,
-                            previous=previous,
-                        )
-
+                    item = result.item
                     resolved_dois[item.index] = item.canonical_doi
                     pending[item.index] = executor.submit(
-                        progress.complete, item.index, build
+                        progress.complete,
+                        item.index,
+                        lambda cancelled: build_batch_record(
+                            delivery, item, cancelled=cancelled, result=result
+                        ),
                     )
 
                 if command.resume_run is not None or options.reuse_existing:
-                    existing = (
-                        reusable_papers(
-                            delivery,
-                            {
-                                item.canonical_doi
-                                for item in items
-                                if item.canonical_doi
-                            },
-                        )
-                        if options.reuse_existing
-                        else {}
-                    )
                     for item in items:
                         if cancel_event.is_set() or pause_event.is_set():
                             break
-                        previous = (
-                            resumable_record(delivery, command.resume_run, item)
-                            if command.resume_run is not None
-                            else existing.get(item.canonical_doi or "")
-                        )
-                        if previous is not None and not pause_event.is_set():
-                            submit(item, previous=previous)
+                        with previous_delivery(
+                            delivery, item, resume_run=command.resume_run
+                        ) as previous:
+                            if previous is None or pause_event.is_set():
+                                continue
+                            resolved_dois[item.index] = item.canonical_doi
+                            _complete_previous(progress, delivery, item, previous)
 
                 stats = session.execute(
-                    [item for item in items if item.index not in pending],
+                    [item for item in items if item.index not in progress.terminal],
                     fetch=lambda item, context: _run_batch_item(
                         item,
                         options=options,
@@ -603,7 +591,7 @@ def run_batch_fetch(
                     lane_pause=_denial_guard(command.stop_after_denials)
                     if command.stop_after_denials and options.target == "paper"
                     else None,
-                    complete=lambda result: submit(result.item, result=result),
+                    complete=submit,
                     max_workers=command.batch_concurrency,
                     cancel_event=cancel_event,
                     pause_event=pause_event,
@@ -710,21 +698,16 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
         if options.control_stdin:
             progress.start_control()
         if options.reuse_existing and (doi := expected_doi_from_query(command.query)):
-            previous = reusable_papers(delivery, {doi}).get(doi)
-            if previous is not None:
-                item = CliBatchItem(
-                    index=1,
-                    query=command.query,
-                    lane_key=initial_provider_lane(command.query, doi),
-                    canonical_doi=doi,
-                )
-                record = progress.complete(
-                    1,
-                    lambda cancelled: build_batch_record(
-                        delivery, item, cancelled=cancelled, previous=previous
-                    ),
-                )
-                return int(not target_satisfied(record))
+            item = CliBatchItem(
+                index=1,
+                query=command.query,
+                lane_key=initial_provider_lane(command.query, doi),
+                canonical_doi=doi,
+            )
+            with previous_delivery(delivery, item) as previous:
+                if previous is not None:
+                    record = _complete_previous(progress, delivery, item, previous)
+                    return int(not target_satisfied(record))
         with RuntimeContext(
             env=runtime_env,
             download_dir=(
@@ -753,7 +736,6 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                             output_dir=output_dir,
                             context=context,
                             delivery_dir=delivery_dir,
-                            deps=manifest_deps,
                         )
                 finally:
                     request_cancel_check.reset(token)
@@ -761,8 +743,6 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
         def complete_single(cancelled: bool) -> ManifestRecord:
             if cancelled:
                 raise RequestCancelledError("Request cancelled.")
-            if command.manifest and result.conflict is None:
-                _validate_single_manifest_target(command.manifest, result)
             return _build_cli_manifest_record(
                 delivery,
                 CliManifestAttempt(

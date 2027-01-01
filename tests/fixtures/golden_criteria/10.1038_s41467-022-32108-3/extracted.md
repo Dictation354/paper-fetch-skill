@@ -1,6 +1,6 @@
 ---
 title: "Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds"
-authors: "Alexandra McQueen, Marcel Klaassen, Glenn J. Tattersall, Robyn Atkinson, Roz Jessop, Chris J. Hassell, Maureen Christie, Matthew R. E. Symonds"
+authors: "Alexandra McQueen, Marcel Klaassen, Glenn J. Tattersall, Robyn Atkinson, Roz Jessop, Chris J. Hassell, Maureen Christie, Victorian Wader Study Group, Australasian Wader Studies Group, Matthew R. E. Symonds"
 journal: "Nature Communications"
 doi: "10.1038/s41467-022-32108-3"
 publication_dates: [{"kind": "online", "value": "2022/08/11", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2022-08-11", "source": "dc.date"}, {"kind": "unspecified", "value": "2022-08-11", "source": "prism.publicationdate"}]
@@ -8,18 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15590
+token_estimate: 15483
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
-
-**Alexandra McQueen** · [ORCID: orcid.org/0000-0002-2375-963X](https://orcid.org/0000-0002-2375-963X)
-
-**Marcel Klaassen** · [ORCID: orcid.org/0000-0003-3907-9599](https://orcid.org/0000-0003-3907-9599)
-
-**Glenn J. Tattersall** · [ORCID: orcid.org/0000-0002-6591-6760](https://orcid.org/0000-0002-6591-6760)
-
-**Matthew R. E. Symonds** · [ORCID: orcid.org/0000-0002-9785-6045](https://orcid.org/0000-0002-9785-6045)
 
 ## Abstract
 
@@ -37,9 +29,9 @@ Potential non-thermal drivers of Bergmann’s and Allen’s rules include latitu
 
 Here we compare the bill and body size of shorebird populations in contrasting climates within Australia. We use extensive data (&gt;200,000 observations) collected from 30 wild shorebird species over 46 years (1975–2021) by community scientists of the Victorian Wader Study Group (VWSG) and Australasian Wader Studies Group (AWSG). The shorebirds include long-distance migratory, nomadic or partly migratory, and resident species from five families with diverse morphological and life-history traits. This diversity offers an opportunity to test whether latitudinal patterns in body size and shape follow Bergmann’s and Allen’s Rules, and to distinguish between potential mechanisms of geographic variation in body size and shape (Box [2](https://www.nature.com/articles/s41467-022-32108-3#Sec3)). Migratory shorebirds offer an opportunity to distinguish two key hypotheses for Bergmann’s and Allen’s rules: genetic adaptation for thermoregulation and developmental plasticity. Many migratory shorebirds undergo early growth and development on the cold, windswept Arctic tundra or Central-Asian cold desert breeding grounds before migrating to different locations in the southern hemisphere. Starting at similar breeding grounds, some individuals travel to hot, tropical northern Australia, while their conspecifics fly further south to relatively cool, temperate south-eastern Australia<sup>[57](https://www.nature.com/articles/s41467-022-32108-3#ref-CR57)</sup> (Fig. [1](https://www.nature.com/articles/s41467-022-32108-3#Fig1)). If latitudinal patterns in size and shape are influenced by the genetic adaptation for thermoregulation in warm climates, we predict both smaller bodies and longer bills across ecologically diverse shorebirds in northern Australia (Box [2](https://www.nature.com/articles/s41467-022-32108-3#Sec3)).
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Fig1_HTML.png)
+**Fig. 1:** **Sampling locations for Australian shorebirds.**
 
-**Figure 1.** **Sampling locations for Australian shorebirds.**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Fig1_HTML.png)
 
 Field sites for shorebird research conducted by the VWSG and AWSG in **A** northern and southern Australia. Colour scale shows annual average daily maximum temperatures. **B** Northern populations were studied in hot, tropical coastal sites near Broome while **C** southern populations were studied in temperate coastal areas and wetlands along the south-eastern mainland, northern Tasmania and King Island. Climate data are from the Australian Bureau of Meteorology.
 
@@ -51,21 +43,21 @@ Birds can dissipate heat via their bills because they are unfeathered (non-insul
 
 Predicted latitudinal differences in shorebird bill length and body size (estimated using wing length and body mass) according to six hypotheses. These hypotheses are not mutually exclusive and generate similar predictions; however, they differ in their capacity to explain latitudinal patterns in bill length and body size across shorebirds with diverse movement ecology. Arrows show predicted differences in shape and size for northern Australian relative to southern Australian (non-breeding) populations. Dashes indicate no direct predicted effects leading to differences between northern and southern Australian populations. Predicted differences are shown separately for migratory (M), nomadic or partly migratory (N) and resident (R) species (see Methods). The magnitude of the expected differences is shown as white = minor; grey = moderate; black = large. (1) ‘Thermoregulatory hypothesis’: if latitudinal differences in bird shape and size are explained by the genetic adaptation for thermoregulation, we predict northern Australian shorebirds will have longer bills and smaller bodies. We expect differences will be greatest for resident species because northern and southern Australian populations are exposed to very different climates year-round. (2) ‘Developmental plasticity hypothesis’: if latitudinal differences in shorebird size and shape are explained by plastic responses to climate conditions during early growth and development, we predict northern resident shorebirds to have longer bills and smaller bodies. Latitudinal differences should be absent for migratory birds because both northern and southern Australian populations breed at similar latitudes, and are exposed to cooler climates in the northern hemisphere during early life. (3) ‘Starvation risk hypothesis’: if latitudinal differences are driven by greater starvation risk during winter in temperate climates, we predict shorebirds that experience cool winters in southern Australia will carry greater body stores than conspecifics in tropical northern Australia, leading to relatively smaller body size in northern populations. We do not predict an effect for nomadic species as these birds readily relocate to find food. (4) ‘Predation risk hypothesis’: if latitudinal differences are explained by greater predation risk at lower latitudes, we predict northern Australian shorebird populations to have shorter wings and smaller bodies than southern conspecifics. (5) ‘Differential migration hypothesis’: if latitudinal differences are driven by differential migration patterns—for example where smaller males of sexually dimorphic species fly shorter distances to northern Australian non-breeding grounds—we predict migratory shorebirds to have shorter wings and smaller body size in northern Australia, but no latitudinal differences in the size and shape of resident shorebirds. (6) ‘Foraging ecology hypothesis’: if latitudinal differences are driven by larger, or more deeply buried prey in tropical environments, we predict northern Australian shorebird populations to have longer bills than southern conspecifics. For all hypotheses, we expect weak or no differences in the size and shape of northern and southern nomadic and partially migratory species, because they move to areas with diverse climates, breed in a range of locations, travel inconsistent distances, and can relocate to new areas to find food or avoid predators.
 
-![Image](https://media.springernature.com/lw703/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Figa_HTML.png)
+![Figure](https://media.springernature.com/lw703/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Figa_HTML.png)
 
 ## Results
 
 Across 30 species, northern Australian shorebirds have longer bills than southern Australian conspecifics. Bill length (relative to body size) in northern Australian populations is 1.76% greater than southern Australian populations (95% credible interval = 1.65–1.86%, *P* < 0.001, *N* = 99,443; the increase in absolute bill length = 1.12%, 95% CI = 1.01–1.23%, *P* < 0.001). Bills are significantly longer in northern populations for 15/18 migrant, 2/7 nomadic or partially migrant, and 4/5 resident species (Fig. [2A](https://www.nature.com/articles/s41467-022-32108-3#Fig2)). Only two species—the red-necked avocet and sooty oystercatcher—have significantly shorter bills in northern, compared to southern Australia (Fig. [2A](https://www.nature.com/articles/s41467-022-32108-3#Fig2)). Longer bills in northern populations are found across species with probing and visual foraging techniques (Fig. [3A](https://www.nature.com/articles/s41467-022-32108-3#Fig3)). Resident species have greater differences in bill length between northern and southern populations compared to nomadic and migratory species (Fig. [3B](https://www.nature.com/articles/s41467-022-32108-3#Fig3)).
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Fig2_HTML.png)
+**Fig. 2:** **Morphology of northern populations relative to southern populations of 30 shorebird species.**
 
-**Figure 2.** **Morphology of northern populations relative to southern populations of 30 shorebird species.**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Fig2_HTML.png)
 
 Effect of the northern population is shown for relative bill length (**A**), wing length (**B**) and body mass (**C**); points above the dotted line indicate larger measurements in northern populations. Bill, wing and log-transformed mass measurements were scaled and centred, so effect sizes are comparable across species. Points represent the estimates for the effect of location derived from linear mixed models. Error bars show 95% confidence intervals. Effects are shown for species with different migration behaviours (migratory, nomadic/partially migratory, and resident) and foraging methods (probing and visual). Estimates controlling for sex differences in morphology are shown for sexually dimorphic or dichromatic species. Sample sizes are shown for birds caught at each location (southern observations | northern observations). Arrows indicate predictions based on the thermoregulation hypothesis (shown in Box [2](https://www.nature.com/articles/s41467-022-32108-3#Sec3)). Average effects for migratory, nomadic and partly migratory, and resident species are: 0.45, 0.17 and 0.59 for bill length; −0.25, −0.38 and −0.90 for wing length; and −0.58, −0.36 and −1.22 for mass. See Supplementary Figs. [S3](https://www.nature.com/articles/s41467-022-32108-3#MOESM1)–[S5](https://www.nature.com/articles/s41467-022-32108-3#MOESM1) for boxplots showing raw data.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Fig3_HTML.png)
+**Fig. 3:** **Summary of morphological differences between different bird groups.**
 
-**Figure 3.** **Summary of morphological differences between different bird groups.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-32108-3/MediaObjects/41467_2022_32108_Fig3_HTML.png)
 
 Model predicted means of bill length (**A**, **B**), wing length (**C**) and mass (**D**) according to population location (North = northern Australia, South = southern Australia) and (**A**) foraging method or (**B**–**D**) migratory behaviour. Predicted means are derived from phylogenetic generalised linear mixed models. Asterisks indicate comparisons where the confidence intervals do not overlap (differences between slopes).
 
@@ -222,185 +214,185 @@ The authors declare no competing interests.
 
 1. Delhey, K. A review of Gloger’s rule, an ecogeographical rule of colour: definitions, interpretations and evidence. *Biol. Rev.* **94**, 1294–1316 (2019).
 
-2. Tian, L. & Benton, M. J. Predicting biotic responses to future climate warming with classic ecogeographic rules. *Curr. Biol.* **30**, R744–R749 (2020). https://doi.org/10.1016/j.cub.2020.06.003
+2. Tian, L. & Benton, M. J. Predicting biotic responses to future climate warming with classic ecogeographic rules. *Curr. Biol.* **30**, R744–R749 (2020). [DOI](https://doi.org/10.1016/j.cub.2020.06.003)
 
 3. Ryding, S., Klaassen, M., Tattersall, G. J., Gardner, J. L. & Symonds, M. R. E. Shape-shifting: changing animal morphologies as a response to climatic warming. *Trends Ecol. Evol*. **36**, 1036–1048 (2021).
 
-4. Salewski, V. & Watt, C. Bergmann’s rule: a biophysiological rule examined in birds. *Oikos* **126**, 161–172 (2017). https://doi.org/10.1111/oik.03698
+4. Salewski, V. & Watt, C. Bergmann’s rule: a biophysiological rule examined in birds. *Oikos* **126**, 161–172 (2017). [DOI](https://doi.org/10.1111/oik.03698)
 
 5. Allen, J. A. The influence of physical conditions in the genesis of species. *Radic. Rev.* **1**, 108–140 (1877).
 
-6. Ashton, K. G., Tracy, M. C. & De Queiroz, A. Is Bergmann’s rule valid for mammals? *Am. Nat.* **156**, 390–415 (2000). https://doi.org/10.1086/303400
+6. Ashton, K. G., Tracy, M. C. & De Queiroz, A. Is Bergmann’s rule valid for mammals? *Am. Nat.* **156**, 390–415 (2000). [DOI](https://doi.org/10.1086/303400)
 
-7. Ashton, K. G. Patterns of within-species body size variation of birds: strong evidence for Bergmann’s rule. *Glob. Ecol. Biogeogr.* **11**, 505–523 (2002). https://doi.org/10.1046/j.1466-822x.2002.00313.x
+7. Ashton, K. G. Patterns of within-species body size variation of birds: strong evidence for Bergmann’s rule. *Glob. Ecol. Biogeogr.* **11**, 505–523 (2002). [DOI](https://doi.org/10.1046/j.1466-822x.2002.00313.x)
 
 8. Nudds, R. L. & Oswald, S. A. An interspecific test of Allen’s rule: evolutionary implications for endothermic species. *Evolution (N. Y)* **61**, 2839–2848 (2007).
 
-9. Symonds, M. R. E. & Tattersall, G. J. Geographical variation in bill size across bird species provides evidence for Allen’s rule. *Am. Nat.* **176**, 188–197 (2010). https://doi.org/10.1086/653666
+9. Symonds, M. R. E. & Tattersall, G. J. Geographical variation in bill size across bird species provides evidence for Allen’s rule. *Am. Nat.* **176**, 188–197 (2010). [DOI](https://doi.org/10.1086/653666)
 
-10. Cardilini, A. P. A., Buchanan, K. L., Sherman, C. D. H., Cassey, P. & Symonds, M. R. E. Tests of ecogeographical relationships in a non-native species: what rules avian morphology? *Oecologia* **181**, 783–793 (2016).
+10. Cardilini, A. P. A., Buchanan, K. L., Sherman, C. D. H., Cassey, P. & Symonds, M. R. E. Tests of ecogeographical relationships in a non-native species: what rules avian morphology? *Oecologia* **181**, 783–793 (2016). [DOI](https://doi.org/10.1007/s00442-016-3590-9)
 
-11. Alhajeri, B. H., Fourcade, Y., Upham, N. S. & Alhaddad, H. A global test of Allen’s rule in rodents. *Glob. Ecol. Biogeogr.* **29**, 2248–2260 (2020). https://doi.org/10.1111/geb.13198
+11. Alhajeri, B. H., Fourcade, Y., Upham, N. S. & Alhaddad, H. A global test of Allen’s rule in rodents. *Glob. Ecol. Biogeogr.* **29**, 2248–2260 (2020). [DOI](https://doi.org/10.1111/geb.13198)
 
-12. McNab, B. K. On the ecological significance of Bergmann’s rule. *Ecology* **52**, 845–854 (1971). https://doi.org/10.2307/1936032
+12. McNab, B. K. On the ecological significance of Bergmann’s rule. *Ecology* **52**, 845–854 (1971). [DOI](https://doi.org/10.2307/1936032)
 
-13. Meiri, S., Dayan, T. & Simberloff, D. Carnivores, biases and Bergmann’s rule. *Biol. J. Linn. Soc.* **81**, 579–588 (2004). https://doi.org/10.1111/j.1095-8312.2004.00310.x
+13. Meiri, S., Dayan, T. & Simberloff, D. Carnivores, biases and Bergmann’s rule. *Biol. J. Linn. Soc.* **81**, 579–588 (2004). [DOI](https://doi.org/10.1111/j.1095-8312.2004.00310.x)
 
-14. Gohli, J. & Voje, K. L. An interspecific assessment of Bergmann’s rule in 22 mammalian families. *BMC Evol. Biol.* **16**, 1–12 (2016).
+14. Gohli, J. & Voje, K. L. An interspecific assessment of Bergmann’s rule in 22 mammalian families. *BMC Evol. Biol.* **16**, 1–12 (2016). [DOI](https://doi.org/10.1186/s12862-016-0778-x)
 
-15. Freeman, B. G. Little evidence for Bergmann’s rule body size clines in passerines along tropical elevational gradients. *J. Biogeogr.* **44**, 502–510 (2017). https://doi.org/10.1111/jbi.12812
+15. Freeman, B. G. Little evidence for Bergmann’s rule body size clines in passerines along tropical elevational gradients. *J. Biogeogr.* **44**, 502–510 (2017). [DOI](https://doi.org/10.1111/jbi.12812)
 
-16. Riemer, K., Guralnick, R. P. & White, E. No general relationship between mass and temperature in endothermic species. *Elife* **7**, e27166 (2018). https://doi.org/10.7554/elife.27166
+16. Riemer, K., Guralnick, R. P. & White, E. No general relationship between mass and temperature in endothermic species. *Elife* **7**, e27166 (2018). [DOI](https://doi.org/10.7554/elife.27166)
 
-17. Blackburn, T. M., Gaston, K. J. & Loder, N. Geographic gradients in body size: a clarification of Bergmann’s rule. *Divers. Distrib.* **5**, 165–174 (1999). https://doi.org/10.1046/j.1472-4642.1999.00046.x
+17. Blackburn, T. M., Gaston, K. J. & Loder, N. Geographic gradients in body size: a clarification of Bergmann’s rule. *Divers. Distrib.* **5**, 165–174 (1999). [DOI](https://doi.org/10.1046/j.1472-4642.1999.00046.x)
 
-18. Watt, C., Mitchell, S. & Salewski, V. Bergmann’s rule; a concept cluster? *Oikos* **119**, 89–100 (2010). https://doi.org/10.1111/j.1600-0706.2009.17959.x
+18. Watt, C., Mitchell, S. & Salewski, V. Bergmann’s rule; a concept cluster? *Oikos* **119**, 89–100 (2010). [DOI](https://doi.org/10.1111/j.1600-0706.2009.17959.x)
 
-19. James, F. C. Geographic size variation in birds and its relationship to climate. *Ecology* **51**, 365–390 (1970). https://doi.org/10.2307/1935374
+19. James, F. C. Geographic size variation in birds and its relationship to climate. *Ecology* **51**, 365–390 (1970). [DOI](https://doi.org/10.2307/1935374)
 
-20. Cartar, R. V. & Morrison, R. I. G. Metabolic correlates of leg length in breeding arctic shorebirds: the cost of getting high. *J. Biogeogr.* **32**, 377–382 (2005). https://doi.org/10.1111/j.1365-2699.2005.01237.x
+20. Cartar, R. V. & Morrison, R. I. G. Metabolic correlates of leg length in breeding arctic shorebirds: the cost of getting high. *J. Biogeogr.* **32**, 377–382 (2005). [DOI](https://doi.org/10.1111/j.1365-2699.2005.01237.x)
 
 21. Friedman, N. R., Harmáčková, L., Economo, E. P. & Remeš, V. Smaller beaks for colder winters: thermoregulation drives beak size evolution in Australasian songbirds. *Evolution (N. Y).* **71**, 2120–2129 (2017).
 
-22. Fan, L., Cai, T., Xiong, Y., Song, G. & Lei, F. Bergmann’s rule and Allen’s rule in two passerine birds in China. *Avian. Res.* **10**, 1–11 (2019).
+22. Fan, L., Cai, T., Xiong, Y., Song, G. & Lei, F. Bergmann’s rule and Allen’s rule in two passerine birds in China. *Avian. Res.* **10**, 1–11 (2019). [DOI](https://doi.org/10.1186/s40657-019-0172-7)
 
-23. Romano, A., Séchaud, R. & Roulin, A. Geographical variation in bill size provides evidence for Allen’s rule in a cosmopolitan raptor. *Glob. Ecol. Biogeogr.* **29**, 65–75 (2020). https://doi.org/10.1111/geb.13007
+23. Romano, A., Séchaud, R. & Roulin, A. Geographical variation in bill size provides evidence for Allen’s rule in a cosmopolitan raptor. *Glob. Ecol. Biogeogr.* **29**, 65–75 (2020). [DOI](https://doi.org/10.1111/geb.13007)
 
-24. Romano, A., Séchaud, R. & Roulin, A. Generalized evidence for Bergmann’s rule: body size variation in a cosmopolitan owl genus. *J. Biogeogr.* **48**, 51–63 (2021). https://doi.org/10.1111/jbi.13981
+24. Romano, A., Séchaud, R. & Roulin, A. Generalized evidence for Bergmann’s rule: body size variation in a cosmopolitan owl genus. *J. Biogeogr.* **48**, 51–63 (2021). [DOI](https://doi.org/10.1111/jbi.13981)
 
-25. Gardner, J. L. et al. Spatial variation in avian bill size is associated with humidity in summer among Australian passerines. *Clim. Chang. Responses* **3**, 1–11 (2016).
+25. Gardner, J. L. et al. Spatial variation in avian bill size is associated with humidity in summer among Australian passerines. *Clim. Chang. Responses* **3**, 1–11 (2016). [DOI](https://doi.org/10.1186/s40665-016-0026-z)
 
 26. Greenberg, R. & Danner, R. M. The influence of the california marine layer on bill size in a generalist songbird. *Evolution (N. Y)* **66**, 3825–3835 (2012).
 
-27. Greenberg, R., Danner, R., Olsen, B. & Luther, D. High summer temperature explains bill size variation in salt marsh sparrows. *Ecography (Cop.)* **35**, 146–152 (2012). https://doi.org/10.1111/j.1600-0587.2011.07002.x
+27. Greenberg, R., Danner, R., Olsen, B. & Luther, D. High summer temperature explains bill size variation in salt marsh sparrows. *Ecography (Cop.)* **35**, 146–152 (2012). [DOI](https://doi.org/10.1111/j.1600-0587.2011.07002.x)
 
-28. Klir, J. J. & Heath, J. E. An infrared thermographic study of surface temperature in relation to external thermal stress in three species of foxes: the red fox (*Vulpes vulpes*), Arctic fox, and kit fox (*Vulpes macrotis*). *Physiol. Zool.* **65**, 1011–1021 (1992). https://doi.org/10.1086/physzool.65.5.30158555
+28. Klir, J. J. & Heath, J. E. An infrared thermographic study of surface temperature in relation to external thermal stress in three species of foxes: the red fox (*Vulpes vulpes*), Arctic fox, and kit fox (*Vulpes macrotis*). *Physiol. Zool.* **65**, 1011–1021 (1992). [DOI](https://doi.org/10.1086/physzool.65.5.30158555)
 
-29. Ballentine, B. & Greenberg, R. Common garden experiment reveals genetic control of phenotypic divergence between swamp sparrow subspecies that lack divergence in neutral genotypes. *PLoS One* **5**, 1–6 (2010). https://doi.org/10.1371/journal.pone.0010229
+29. Ballentine, B. & Greenberg, R. Common garden experiment reveals genetic control of phenotypic divergence between swamp sparrow subspecies that lack divergence in neutral genotypes. *PLoS One* **5**, 1–6 (2010). [DOI](https://doi.org/10.1371/journal.pone.0010229)
 
-30. Nord, A. & Giroud, S. Lifelong effects of thermal challenges during development in birds and mammals. *Front. Physiol.* **11**, 1–9 (2020). https://doi.org/10.3389/fphys.2020.00419
+30. Nord, A. & Giroud, S. Lifelong effects of thermal challenges during development in birds and mammals. *Front. Physiol.* **11**, 1–9 (2020). [DOI](https://doi.org/10.3389/fphys.2020.00419)
 
-31. Riek, A. & Geiser, F. Developmental phenotypic plasticity in a marsupial. *J. Exp. Biol.* **215**, 1552–1558 (2012). https://doi.org/10.1242/jeb.069559
+31. Riek, A. & Geiser, F. Developmental phenotypic plasticity in a marsupial. *J. Exp. Biol.* **215**, 1552–1558 (2012). [DOI](https://doi.org/10.1242/jeb.069559)
 
 32. Cunningham, S. J., Martin, R. O., Hojem, C. L. & Hockey, P. A. R. Temperatures in excess of critical thresholds threaten nestling growth and survival in a rapidly-warming arid savanna: a study of common fiscals. *PLoS One* **8**, e74613 (2013).
 
-33. Mariette, M. M. & Buchanan, K. L. Prenatal acoustic communication programs offspring for high posthatching temperatures in a songbird. *Science* **353**, 812–814 (2016). https://doi.org/10.1126/science.aaf7049
+33. Mariette, M. M. & Buchanan, K. L. Prenatal acoustic communication programs offspring for high posthatching temperatures in a songbird. *Science* **353**, 812–814 (2016). [DOI](https://doi.org/10.1126/science.aaf7049)
 
-34. Nord, A. & Nilsson, J. Å. Incubation temperature affects growth and energy metabolism in blue tit nestlings. *Am. Nat.* **178**, 639–651 (2011). https://doi.org/10.1086/662172
+34. Nord, A. & Nilsson, J. Å. Incubation temperature affects growth and energy metabolism in blue tit nestlings. *Am. Nat.* **178**, 639–651 (2011). [DOI](https://doi.org/10.1086/662172)
 
-35. Serrat, M. A. Allen’s rule revisited: temperature influences bone elongation during a critical period of postnatal development. *Anat. Rec.* **296**, 1534–1545 (2013). https://doi.org/10.1002/ar.22763
+35. Serrat, M. A. Allen’s rule revisited: temperature influences bone elongation during a critical period of postnatal development. *Anat. Rec.* **296**, 1534–1545 (2013). [DOI](https://doi.org/10.1002/ar.22763)
 
 36. Larson, E. R. et al. Nest microclimate predicts bill growth in the Adelaide rosella (Aves: Psittaculidae). *Biol. J. Linn. Soc.* **124**, 339–349 (2018).
 
 37. Burness, G., Huard, J. R., Malcolm, E. & Tattersall, G. J. Post-hatch heat warms adult beaks: irreversible physiological plasticity in Japanese quail. *Proc. R. Soc. B Biol. Sci*. **280**, 20131436 (2013).
 
-38. Husby, A., Hille, S. M. & Visser, M. E. Testing mechanisms of bergmann’s rule: phenotypic decline but no genetic change in body size in three passerine bird populations. *Am. Nat.* **178**, 202–213 (2011). https://doi.org/10.1086/660834
+38. Husby, A., Hille, S. M. & Visser, M. E. Testing mechanisms of bergmann’s rule: phenotypic decline but no genetic change in body size in three passerine bird populations. *Am. Nat.* **178**, 202–213 (2011). [DOI](https://doi.org/10.1086/660834)
 
-39. Cresswell, W., Clark, J. A. & Macleod, R. How climate change might influence the starvation-predation risk trade-off response. *Proc. R. Soc. B Biol. Sci.* **276**, 3553–3560 (2009). https://doi.org/10.1098/rspb.2009.1000
+39. Cresswell, W., Clark, J. A. & Macleod, R. How climate change might influence the starvation-predation risk trade-off response. *Proc. R. Soc. B Biol. Sci.* **276**, 3553–3560 (2009). [DOI](https://doi.org/10.1098/rspb.2009.1000)
 
-40. McNamara, J. M., Higginson, A. D. & Verhulst, S. The influence of the starvation-predation trade-off on the relationship between ambient temperature and body size among endotherms. *J. Biogeogr.* **43**, 809–819 (2016). https://doi.org/10.1111/jbi.12695
+40. McNamara, J. M., Higginson, A. D. & Verhulst, S. The influence of the starvation-predation trade-off on the relationship between ambient temperature and body size among endotherms. *J. Biogeogr.* **43**, 809–819 (2016). [DOI](https://doi.org/10.1111/jbi.12695)
 
-41. Dickman, C. R. Body size, prey size, and community structure in insectivorous mammals. *Ecology* **69**, 569–580 (1988). https://doi.org/10.2307/1941006
+41. Dickman, C. R. Body size, prey size, and community structure in insectivorous mammals. *Ecology* **69**, 569–580 (1988). [DOI](https://doi.org/10.2307/1941006)
 
-42. Carbone, C., Mace, G. M., Roberts, S. C. & Macdonald, D. W. Energetic constraints on the diet of terrestrial carnivores. *Nature* **402**, 286–288 (1999). https://doi.org/10.1038/46266
+42. Carbone, C., Mace, G. M., Roberts, S. C. & Macdonald, D. W. Energetic constraints on the diet of terrestrial carnivores. *Nature* **402**, 286–288 (1999). [DOI](https://doi.org/10.1038/46266)
 
-43. Cohen, J. E., Pimm, S. L., Yodzis, P., & Saldaña, J. Body sizes of animal predators and animal prey in food webs. *J. Anim. Ecol.* **62**, 67–78 (1993). https://doi.org/10.2307/5483
+43. Cohen, J. E., Pimm, S. L., Yodzis, P., & Saldaña, J. Body sizes of animal predators and animal prey in food webs. *J. Anim. Ecol.* **62**, 67–78 (1993). [DOI](https://doi.org/10.2307/5483)
 
-44. McKinnon, L. et al. Lower predation risk for migratory birds at high latitudes. *Science* **327**, 326–327 (2010). https://doi.org/10.1126/science.1183010
+44. McKinnon, L. et al. Lower predation risk for migratory birds at high latitudes. *Science* **327**, 326–327 (2010). [DOI](https://doi.org/10.1126/science.1183010)
 
 45. Díaz, M. et al. The geography of fear: a latitudinal gradient in anti-predator escape distances of birds across Europe. *PLoS One* **8**, e64634 (2013).
 
-46. Gosler, A. G., Greenwood, J. J. D. & Perrins, C. Predation risk and the cost of being fat. *Nature* **377**, 621–623 (1995). https://doi.org/10.1038/377621a0
+46. Gosler, A. G., Greenwood, J. J. D. & Perrins, C. Predation risk and the cost of being fat. *Nature* **377**, 621–623 (1995). [DOI](https://doi.org/10.1038/377621a0)
 
-47. Anderson, A. M. et al. Consistent declines in wing lengths of Calidridine sandpipers suggest a rapid morphometric response to environmental change. *PLoS One* **14**, 1–21 (2019). https://doi.org/10.1371/journal.pone.0213930
+47. Anderson, A. M. et al. Consistent declines in wing lengths of Calidridine sandpipers suggest a rapid morphometric response to environmental change. *PLoS One* **14**, 1–21 (2019). [DOI](https://doi.org/10.1371/journal.pone.0213930)
 
-48. Milá, B., Wayne, R. K. & Smith, T. B. Ecomorphology of migratory and sedentary populations of the yellow-rumped warbler (Dendroica Coronata). *Condor* **110**, 335–344 (2008). https://doi.org/10.1525/cond.2008.8396
+48. Milá, B., Wayne, R. K. & Smith, T. B. Ecomorphology of migratory and sedentary populations of the yellow-rumped warbler (Dendroica Coronata). *Condor* **110**, 335–344 (2008). [DOI](https://doi.org/10.1525/cond.2008.8396)
 
-49. O’Hara, P. D., Fernández, G., Haase, B., de la Cueva, H. & Lank, D. B. Differential migration in western sandpipers with respect to body size and wing length. *Condor* **108**, 225–232 (2006). https://doi.org/10.1093/condor/108.1.225
+49. O’Hara, P. D., Fernández, G., Haase, B., de la Cueva, H. & Lank, D. B. Differential migration in western sandpipers with respect to body size and wing length. *Condor* **108**, 225–232 (2006). [DOI](https://doi.org/10.1093/condor/108.1.225)
 
-50. Ketterson, E. D. & Nolan, V. Geographic variation and its climatic correlates in the sex ratio of eastern-wintering dark-eyed juncos (Junco hyemalis hyemalis). *Ecology* **57**, 679–693 (1976). https://doi.org/10.2307/1936182
+50. Ketterson, E. D. & Nolan, V. Geographic variation and its climatic correlates in the sex ratio of eastern-wintering dark-eyed juncos (Junco hyemalis hyemalis). *Ecology* **57**, 679–693 (1976). [DOI](https://doi.org/10.2307/1936182)
 
-51. Nebel, S. Differential migration of shorebirds in the East Asian-Australasian Flyway. *Emu* **107**, 14–18 (2007). https://doi.org/10.1071/mu06006
+51. Nebel, S. Differential migration of shorebirds in the East Asian-Australasian Flyway. *Emu* **107**, 14–18 (2007). [DOI](https://doi.org/10.1071/mu06006)
 
 52. Elner, R. W. & Seaman, D. A. Calidrid conservation: unrequited needs. *Wader Study Gr. Bull.* **100**, 30–34 (2003).
 
-53. Greenberg, R. Dissimilar bill shapes in new world tropical versus temperate forest foliage-gleaning birds. *Oecologia* **49**, 143–147 (1981).
+53. Greenberg, R. Dissimilar bill shapes in new world tropical versus temperate forest foliage-gleaning birds. *Oecologia* **49**, 143–147 (1981). [DOI](https://doi.org/10.1007/bf00349180)
 
-54. Nebel, S. Latitudinal clines in bill length and sex ratio in a migratory shorebird: a case of resource partitioning? *Acta Oecologica* **28**, 33–38 (2005). https://doi.org/10.1016/j.actao.2005.02.002
+54. Nebel, S. Latitudinal clines in bill length and sex ratio in a migratory shorebird: a case of resource partitioning? *Acta Oecologica* **28**, 33–38 (2005). [DOI](https://doi.org/10.1016/j.actao.2005.02.002)
 
-55. Mathot, K. J., Smith, B. D. & Elner, R. W. Latitudinal clines in food distribution correlate with differential migration in the Western Sandpiper. *Ecology* **88**, 781–791 (2007). https://doi.org/10.1890/06-1225
+55. Mathot, K. J., Smith, B. D. & Elner, R. W. Latitudinal clines in food distribution correlate with differential migration in the Western Sandpiper. *Ecology* **88**, 781–791 (2007). [DOI](https://doi.org/10.1890/06-1225)
 
-56. Duijns, S. et al. Sex-specific winter distribution in a sexually dimorphic shorebird is explained by resource partitioning. *Ecol. Evol.* **4**, 4009–4018 (2014). https://doi.org/10.1002/ece3.1213
+56. Duijns, S. et al. Sex-specific winter distribution in a sexually dimorphic shorebird is explained by resource partitioning. *Ecol. Evol.* **4**, 4009–4018 (2014). [DOI](https://doi.org/10.1002/ece3.1213)
 
-57. Wilson, J. R., Nebel, S. & Minton, C. D. T. Migration ecology and morphometrics of two Bar-tailed Godwit populations in Australia. *Emu* **107**, 262–274 (2007). https://doi.org/10.1071/mu07026
+57. Wilson, J. R., Nebel, S. & Minton, C. D. T. Migration ecology and morphometrics of two Bar-tailed Godwit populations in Australia. *Emu* **107**, 262–274 (2007). [DOI](https://doi.org/10.1071/mu07026)
 
-58. Nebel, S., Rogers, K. G., Minton, C. D. T. & Rogers, D. I. Is geographical variation in the size of Australian shorebirds consistent with hypotheses on differential migration? *Emu* **113**, 99–111 (2013). https://doi.org/10.1071/mu12076
+58. Nebel, S., Rogers, K. G., Minton, C. D. T. & Rogers, D. I. Is geographical variation in the size of Australian shorebirds consistent with hypotheses on differential migration? *Emu* **113**, 99–111 (2013). [DOI](https://doi.org/10.1071/mu12076)
 
 59. Beltran, R. S., Burns, J. M. & Breed, G. A. Convergence of biannual moulting strategies across birds and mammals. *Proc. R. Soc. B Biol. Sci*. **285**, 20180318 (2018).
 
-60. Tattersall, G. J., Arnaout, B. & Symonds, M. R. E. The evolution of the avian bill as a thermoregulatory organ. *Biol. Rev.* **92**, 1630–1656 (2017). https://doi.org/10.1111/brv.12299
+60. Tattersall, G. J., Arnaout, B. & Symonds, M. R. E. The evolution of the avian bill as a thermoregulatory organ. *Biol. Rev.* **92**, 1630–1656 (2017). [DOI](https://doi.org/10.1111/brv.12299)
 
-61. Battley, P. F., Rogers, D. I., Piersma, T. & Koolhaas, A. Behavioural evidence for heat-load problems in Great Knots in tropical Australia fuelling for long-distance flight. *Emu* **103**, 97–103 (2003). https://doi.org/10.1071/mu02017
+61. Battley, P. F., Rogers, D. I., Piersma, T. & Koolhaas, A. Behavioural evidence for heat-load problems in Great Knots in tropical Australia fuelling for long-distance flight. *Emu* **103**, 97–103 (2003). [DOI](https://doi.org/10.1071/mu02017)
 
-62. Rogers, D. I., Piersma, T. & Hassell, C. J. Roost availability may constrain shorebird distribution: Exploring the energetic costs of roosting and disturbance around a tropical bay. *Biol. Conserv.* **133**, 225–235 (2006). https://doi.org/10.1016/j.biocon.2006.06.007
+62. Rogers, D. I., Piersma, T. & Hassell, C. J. Roost availability may constrain shorebird distribution: Exploring the energetic costs of roosting and disturbance around a tropical bay. *Biol. Conserv.* **133**, 225–235 (2006). [DOI](https://doi.org/10.1016/j.biocon.2006.06.007)
 
-63. Danner, R. M. & Greenberg, R. A critical season approach to Allen’s rule: Bill size declines with winter temperature in a cold temperate environment. *J. Biogeogr.* **42**, 114–120 (2015). https://doi.org/10.1111/jbi.12389
+63. Danner, R. M. & Greenberg, R. A critical season approach to Allen’s rule: Bill size declines with winter temperature in a cold temperate environment. *J. Biogeogr.* **42**, 114–120 (2015). [DOI](https://doi.org/10.1111/jbi.12389)
 
-64. Buchholz, R. Thermoregulatory role of the unfeathered head and neck in male wild turkeys. *Auk* **113**, 310–318 (1996). https://doi.org/10.2307/4088897
+64. Buchholz, R. Thermoregulatory role of the unfeathered head and neck in male wild turkeys. *Auk* **113**, 310–318 (1996). [DOI](https://doi.org/10.2307/4088897)
 
 65. Marchant, S. & Higgins, P. J. (eds.) *Handbook of Australian, New Zealand and Antarctic Birds. Volume 2: Raptors to Lapwings* (Oxford University Press, 1993).
 
 66. Higgins, P. J. & Davies, S. J. J. F. (eds.) *Handbook of Australian, New Zealand and Antarctic Birds. Volume 3: Snipe to Pigeons* (Oxford University Press, 1996).
 
-67. Andrew, S. C., Hurley, L. L., Mariette, M. M. & Griffith, S. C. Higher temperatures during development reduce body size in the zebra finch in the laboratory and in the wild. *J. Evol. Biol.* **30**, 2156–2164 (2017). https://doi.org/10.1111/jeb.13181
+67. Andrew, S. C., Hurley, L. L., Mariette, M. M. & Griffith, S. C. Higher temperatures during development reduce body size in the zebra finch in the laboratory and in the wild. *J. Evol. Biol.* **30**, 2156–2164 (2017). [DOI](https://doi.org/10.1111/jeb.13181)
 
 68. Morrick, Z. N. et al. Differential population trends align with migratory connectivity in an endangered shorebird. *Conserv. Sci. Pract.* **4**, 1–13 (2022).
 
-69. Hassell, C., Southey, I., Boyle, A. & Yang, H.-Y. Red knot Calidris canutus: subspecies and migration in the East Asian-Australasian flyway–where do all the red knot go? *BirdingASIA* **16**, 89–93 (2011).
+69. Hassell, C., Southey, I., Boyle, A. & Yang, H.-Y. Red knot Calidris canutus: subspecies and migration in the East Asian-Australasian flyway – where do all the red knot go? *BirdingASIA* **16**, 89–93 (2011).
 
-70. Battley, P. F. et al. Contrasting extreme long-distance migration patterns in bar-tailed godwits Limosa lapponica. *J. Avian Biol.* **43**, 21–32 (2012). https://doi.org/10.1111/j.1600-048x.2011.05473.x
+70. Battley, P. F. et al. Contrasting extreme long-distance migration patterns in bar-tailed godwits Limosa lapponica. *J. Avian Biol.* **43**, 21–32 (2012). [DOI](https://doi.org/10.1111/j.1600-048x.2011.05473.x)
 
-71. Aharon-Rotman, Y., Buchanan, K. L., Clark, N. J., Klaassen, M. & Buttemer, W. A. Why fly the extra mile? Using stress biomarkers to assess wintering habitat quality in migratory shorebirds. *Oecologia* **182**, 385–395 (2016).
+71. Aharon-Rotman, Y., Buchanan, K. L., Clark, N. J., Klaassen, M. & Buttemer, W. A. Why fly the extra mile? Using stress biomarkers to assess wintering habitat quality in migratory shorebirds. *Oecologia* **182**, 385–395 (2016). [DOI](https://doi.org/10.1007/s00442-016-3679-1)
 
-72. Aharon-Rotman, Y., Gosbell, K., Minton, C. & Klaassen, M. Why fly the extra mile? Latitudinal trend in migratory fuel deposition rate as driver of trans-equatorial long-distance migration. *Ecol. Evol.* **6**, 6616–6624 (2016). https://doi.org/10.1002/ece3.2388
+72. Aharon-Rotman, Y., Gosbell, K., Minton, C. & Klaassen, M. Why fly the extra mile? Latitudinal trend in migratory fuel deposition rate as driver of trans-equatorial long-distance migration. *Ecol. Evol.* **6**, 6616–6624 (2016). [DOI](https://doi.org/10.1002/ece3.2388)
 
 73. Hollands, D. & Minton, C. *Waders: The Shorebirds of Australia* (Bloomings Books, 2012).
 
 74. Siepielski, A. M. et al. No evidence that warmer temperatures are associated with selection for smaller body sizes. *Proc. R. Soc. B Biol. Sci*. **286**, 20191332 (2019).
 
-75. Ho, C. K., Pennings, S. C. & Carefoot, T. H. Is diet quality an overlooked mechanism for Bergmann’s rule? *Am. Nat.* **175**, 269–276 (2010). https://doi.org/10.1086/649583
+75. Ho, C. K., Pennings, S. C. & Carefoot, T. H. Is diet quality an overlooked mechanism for Bergmann’s rule? *Am. Nat.* **175**, 269–276 (2010). [DOI](https://doi.org/10.1086/649583)
 
 76. Piersma, T. et al. Fuel storage rates in Red Knots worldwide: facing the severest ecological constraint in tropical intertidal environments? In *Birds of Two Worlds: Ecology and Evolution of Migration* (eds Greenburg, R. & Marra, P. P.) (Smithsonian Institution Press, 2005).
 
-77. Hedenström, A. & Rosén, M. Predator versus prey: on aerial hunting and escape strategies in birds. *Behav. Ecol.* **12**, 150–156 (2001). https://doi.org/10.1093/beheco/12.2.150
+77. Hedenström, A. & Rosén, M. Predator versus prey: on aerial hunting and escape strategies in birds. *Behav. Ecol.* **12**, 150–156 (2001). [DOI](https://doi.org/10.1093/beheco/12.2.150)
 
-78. Van Den Hout, P. J., Mathot, K. J., Maas, L. R. M. & Piersma, T. Predator escape tactics in birds: linking ecology and aerodynamics. *Behav. Ecol.* **21**, 16–25 (2010). https://doi.org/10.1093/beheco/arp146
+78. Van Den Hout, P. J., Mathot, K. J., Maas, L. R. M. & Piersma, T. Predator escape tactics in birds: linking ecology and aerodynamics. *Behav. Ecol.* **21**, 16–25 (2010). [DOI](https://doi.org/10.1093/beheco/arp146)
 
-79. Schemske, D. W., Mittelbach, G. G., Cornell, H. V., Sobel, J. M. & Roy, K. Is there a latitudinal gradient in the importance of biotic interactions? *Annu. Rev. Ecol. Evol. Syst.* **40**, 245–269 (2009). https://doi.org/10.1146/annurev.ecolsys.39.110707.173430
+79. Schemske, D. W., Mittelbach, G. G., Cornell, H. V., Sobel, J. M. & Roy, K. Is there a latitudinal gradient in the importance of biotic interactions? *Annu. Rev. Ecol. Evol. Syst.* **40**, 245–269 (2009). [DOI](https://doi.org/10.1146/annurev.ecolsys.39.110707.173430)
 
-80. Cain, K. E. et al. Conspicuous plumage does not increase predation risk: a continent-wide test using model songbirds. *Am. Nat.* **193**, 359–372 (2019). https://doi.org/10.1086/701632
+80. Cain, K. E. et al. Conspicuous plumage does not increase predation risk: a continent-wide test using model songbirds. *Am. Nat.* **193**, 359–372 (2019). [DOI](https://doi.org/10.1086/701632)
 
-81. Cohen, J. E., Pimm, S. L., Yodzis, P. & Saldana, J. Body sizes of animal predators and animal prey in food webs. *J. Anim. Ecol.* **62**, 67–78 (1993). https://doi.org/10.2307/5483
+81. Cohen, J. E., Pimm, S. L., Yodzis, P. & Saldana, J. Body sizes of animal predators and animal prey in food webs. *J. Anim. Ecol.* **62**, 67–78 (1993). [DOI](https://doi.org/10.2307/5483)
 
-82. Gotmark, F. & Post, P. Prey selection by sparrowhawks, *Accipiter nisus*: relative predation risk for breeding passerine birds in relation to their size, ecology and behaviour. *Philos. Trans. R. Soc. B Biol. Sci.* **351**, 1559–1577 (1996). https://doi.org/10.1098/rstb.1996.0141
+82. Gotmark, F. & Post, P. Prey selection by sparrowhawks, *Accipiter nisus*: relative predation risk for breeding passerine birds in relation to their size, ecology and behaviour. *Philos. Trans. R. Soc. B Biol. Sci.* **351**, 1559–1577 (1996). [DOI](https://doi.org/10.1098/rstb.1996.0141)
 
-83. McQueen, A. et al. Evolutionary drivers of seasonal plumage colours: colour change by moult correlates with sexual selection, predation risk and seasonality across passerines. *Ecol. Lett.* **22**, 1838–1849 (2019). https://doi.org/10.1111/ele.13375
+83. McQueen, A. et al. Evolutionary drivers of seasonal plumage colours: colour change by moult correlates with sexual selection, predation risk and seasonality across passerines. *Ecol. Lett.* **22**, 1838–1849 (2019). [DOI](https://doi.org/10.1111/ele.13375)
 
-84. Martínez, A. E. & Zenil, R. T. Foraging guild influences dependence on heterospecific alarm calls in Amazonian bird flocks. *Behav. Ecol.* **23**, 544–550 (2012). https://doi.org/10.1093/beheco/arr222
+84. Martínez, A. E. & Zenil, R. T. Foraging guild influences dependence on heterospecific alarm calls in Amazonian bird flocks. *Behav. Ecol.* **23**, 544–550 (2012). [DOI](https://doi.org/10.1093/beheco/arr222)
 
 85. Gauthreaux, S. A. The ecological significance of behavioral dominance. In *Social Behavior. Perspectives in Ethology*, vol 3 (eds Bateson, P. P. G. & Klopfer, P. H.) (Springer, 1978).
 
 86. Friedman, N. R. et al. Evolution of a multifunctional trait: Shared effects of foraging ecology and thermoregulation on beak morphology, with consequences for song evolution. *Proc. R. Soc. B Biol. Sci*. **286**, 20192474 (2019).
 
-87. Campbell-Tennant, D. J. E., Gardner, J. L., Kearney, M. R. & Symonds, M. R. E. Climate-related spatial and temporal variation in bill morphology over the past century in Australian parrots. *J. Biogeogr.* **42**, 1163–1175 (2015). https://doi.org/10.1111/jbi.12499
+87. Campbell-Tennant, D. J. E., Gardner, J. L., Kearney, M. R. & Symonds, M. R. E. Climate-related spatial and temporal variation in bill morphology over the past century in Australian parrots. *J. Biogeogr.* **42**, 1163–1175 (2015). [DOI](https://doi.org/10.1111/jbi.12499)
 
-88. Sullivan, T. N., Meyers, M. A. & Arzt, E. Scaling of bird wings and feathers for efficient flight. *Sci. Adv.* **5**, 1–9 (2019). https://doi.org/10.1126/sciadv.aat4269
+88. Sullivan, T. N., Meyers, M. A. & Arzt, E. Scaling of bird wings and feathers for efficient flight. *Sci. Adv.* **5**, 1–9 (2019). [DOI](https://doi.org/10.1126/sciadv.aat4269)
 
-89. Gosler, A. G., Greenwood, J. J. D., Baker, J. K. & Davidson, N. C. The field determination of body size and condition in passerines: a report to the British Ringing Committee. *Bird. Study* **45**, 92–103 (1998). https://doi.org/10.1080/00063659809461082
+89. Gosler, A. G., Greenwood, J. J. D., Baker, J. K. & Davidson, N. C. The field determination of body size and condition in passerines: a report to the British Ringing Committee. *Bird. Study* **45**, 92–103 (1998). [DOI](https://doi.org/10.1080/00063659809461082)
 
-90. Tattersall, G. J., Chaves, J. A. & Danner, R. M. Thermoregulatory windows in Darwin’s finches. *Funct. Ecol.* **32**, 358–368 (2018). https://doi.org/10.1111/1365-2435.12990
+90. Tattersall, G. J., Chaves, J. A. & Danner, R. M. Thermoregulatory windows in Darwin’s finches. *Funct. Ecol.* **32**, 358–368 (2018). [DOI](https://doi.org/10.1111/1365-2435.12990)
 
-91. Weeks, B. C. et al. Shared morphological consequences of global warming in North American migratory birds. *Ecol. Lett.* **23**, 316–325 (2020). https://doi.org/10.1111/ele.13434
+91. Weeks, B. C. et al. Shared morphological consequences of global warming in North American migratory birds. *Ecol. Lett.* **23**, 316–325 (2020). [DOI](https://doi.org/10.1111/ele.13434)
 
 92. Minton, C. The history and achievements of the Victorian Wader Study Group. *Stilt* **50**, 285–294 (2006).
 
@@ -410,24 +402,24 @@ The authors declare no competing interests.
 
 95. Aarif, K. M. Some aspects of feeding ecology of the lesser sand plover *Charadrius mongolus* in three different zones in the Kadalundy Estuary, Kerala, South India. *Podoces* **4**, 100–1007 (2009).
 
-96. Bates, D., Maechler, M. & Bolker, B. Fitting linear mixed-effects models using lme4. *J. Stat. Softw.* **67**, 1–48 (2015). https://doi.org/10.18637/jss.v067.i01
+96. Bates, D., Maechler, M. & Bolker, B. Fitting linear mixed-effects models using lme4. *J. Stat. Softw.* **67**, 1–48 (2015). [DOI](https://doi.org/10.18637/jss.v067.i01)
 
-97. Rue, H. et al. Bayesian computing with INLA: a review. *Annu. Rev. Stat. Its Appl.* **4**, 395–421 (2017). https://doi.org/10.1146/annurev-statistics-060116-054045
+97. Rue, H. et al. Bayesian computing with INLA: a review. *Annu. Rev. Stat. Its Appl.* **4**, 395–421 (2017). [DOI](https://doi.org/10.1146/annurev-statistics-060116-054045)
 
-98. Li, D., Dinnage, R., Nell, L. A., Helmus, M. R. & Ives, A. R. phyr: an r package for phylogenetic species-distribution modelling in ecological communities. *Methods Ecol. Evol.* **11**, 1455–1463 (2020). https://doi.org/10.1111/2041-210x.13471
+98. Li, D., Dinnage, R., Nell, L. A., Helmus, M. R. & Ives, A. R. phyr: an r package for phylogenetic species-distribution modelling in ecological communities. *Methods Ecol. Evol.* **11**, 1455–1463 (2020). [DOI](https://doi.org/10.1111/2041-210x.13471)
 
-99. Simpson, D., Rue, H., Riebler, A., Martins, T. G. & Sørbye, S. H. Penalising model component complexity: a principled, practical approach to constructing priors. *Stat. Sci.* **32**, 1–28 (2017). https://doi.org/10.1214/16-sts576
+99. Simpson, D., Rue, H., Riebler, A., Martins, T. G. & Sørbye, S. H. Penalising model component complexity: a principled, practical approach to constructing priors. *Stat. Sci.* **32**, 1–28 (2017). [DOI](https://doi.org/10.1214/16-sts576)
 
-100. Jetz, W., Thomas, G. H., Joy, J. B., Hartmann, K. & Mooers, A. O. The global diversity of birds in space and time. *Nature* **491**, 444–448 (2012). https://doi.org/10.1038/nature11631
+100. Jetz, W., Thomas, G. H., Joy, J. B., Hartmann, K. & Mooers, A. O. The global diversity of birds in space and time. *Nature* **491**, 444–448 (2012). [DOI](https://doi.org/10.1038/nature11631)
 
-101. Schliep, K. Phangorn: phylogenetic analysis in R. *Bioinformatics* **27**, 592–593 (2011). https://doi.org/10.1093/bioinformatics/btq706
+101. Schliep, K. Phangorn: phylogenetic analysis in R. *Bioinformatics* **27**, 592–593 (2011). [DOI](https://doi.org/10.1093/bioinformatics/btq706)
 
 102. McQueen, A et al. Data from: thermal adaptation best explains Bergmann’s and Allen’s rule across ecologically diverse shorebirds. *Dryad Dataset*. [https://doi.org/10.5061/dryad.xsj3tx9j5](https://doi.org/10.5061/dryad.xsj3tx9j5).
 
-103. Tattersall, G. J., Andrade, D. V. & Abe, A. S. Heat exchange from the toucan bill reveals a controllable vascular thermal radiator. *Science* **325**, 468–470 (2009). https://doi.org/10.1126/science.1175553
+103. Tattersall, G. J., Andrade, D. V. & Abe, A. S. Heat exchange from the toucan bill reveals a controllable vascular thermal radiator. *Science* **325**, 468–470 (2009). [DOI](https://doi.org/10.1126/science.1175553)
 
-104. Greenberg, R., Cadena, V., Danner, R. M. & Tattersall, G. Heat loss may explain bill size differences between birds occupying different habitats. *PLoS One* **7**, 1–9 (2012). https://doi.org/10.1371/annotation/7720a3b2-ef08-42e3-818b-6199c3a86b2c
+104. Greenberg, R., Cadena, V., Danner, R. M. & Tattersall, G. Heat loss may explain bill size differences between birds occupying different habitats. *PLoS One* **7**, 1–9 (2012). [DOI](https://doi.org/10.1371/annotation/7720a3b2-ef08-42e3-818b-6199c3a86b2c)
 
-105. Ryeland, J., Weston, M. A. & Symonds, M. R. E. Bill size mediates behavioural thermoregulation in birds. *Funct. Ecol.* **31**, 885–893 (2017). https://doi.org/10.1111/1365-2435.12814
+105. Ryeland, J., Weston, M. A. & Symonds, M. R. E. Bill size mediates behavioural thermoregulation in birds. *Funct. Ecol.* **31**, 885–893 (2017). [DOI](https://doi.org/10.1111/1365-2435.12814)
 
-106. Pavlovic, G., Weston, M. A. & Symonds, M. R. E. Morphology and geography predict the use of heat conservation behaviours across birds. *Funct. Ecol.* **33**, 286–296 (2019). https://doi.org/10.1111/1365-2435.13233
+106. Pavlovic, G., Weston, M. A. & Symonds, M. R. E. Morphology and geography predict the use of heat conservation behaviours across birds. *Funct. Ecol.* **33**, 286–296 (2019). [DOI](https://doi.org/10.1111/1365-2435.13233)

@@ -5,18 +5,21 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 import pytest
+from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.markdown_render.tables import render_table_block
-from paper_fetch.models.builders import article_from_markdown, article_from_structure
-from paper_fetch.models.schema import Section
+from paper_fetch.extraction.xml_nodes import xml_local_name
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
 from paper_fetch.providers import _elsevier_assets
 from tests.golden_criteria import golden_criteria_asset
-from tests.support.elsevier_routes import build_elsevier_markdown
+from tests.support.elsevier_routes import (
+    build_elsevier_article,
+    build_elsevier_markdown,
+)
 from tests.support.elsevier_structure import assert_markdown_table_row
 
 
@@ -45,16 +48,69 @@ def _render_elsevier_golden_markdown(
 
 def _build_elsevier_golden_structure(doi: str):
     xml_body = _load_elsevier_golden_xml(doi)
-    slug = doi.replace("/", "_")
     return elsevier_document.build_article_structure(
         metadata={"doi": doi, "title": f"Elsevier Golden Fixture {doi}"},
         xml_body=xml_body,
-        xml_path=Path(f"{slug}.xml"),
-        assets=_elsevier_assets.extract_elsevier_asset_references(xml_body),
     )
 
 
 class ElsevierMarkdownTests(unittest.TestCase):
+    def test_outer_float_precedes_the_list_with_its_own_nested_float(self):
+        from paper_fetch.models.codec import article_from_payload
+        from paper_fetch.models.segments import ListBlock, ObjectEmbed, walk_content
+        from tests.golden_corpus import golden_corpus_fixture_for_doi
+        from tests.support.replay import replay_with_content
+        from tests.support.verification.source_audit import audit_source
+
+        fixture = golden_corpus_fixture_for_doi("10.1016/j.rse.2024.114346")
+        root = ET.fromstring(fixture.raw_path.read_bytes())
+        paragraph = root.find(".//{*}para[@id='p0120']")
+        first = paragraph.find("{*}float-anchor")
+        listing = paragraph.find("{*}list")
+        items = listing.findall("{*}list-item/{*}para")
+        second = items[1].find("{*}float-anchor")
+        assert list(paragraph).index(first) < list(paragraph).index(listing)
+        targets = [first.get("refid"), second.get("refid")]
+        assert targets == ["f0010", "f0015"]
+        figures = [root.find(f".//{{*}}figure[@id='{key}']") for key in targets]
+        captions = [n.findtext("{*}caption/{*}simple-para") for n in figures]
+        assert items[1].find("{*}cross-ref[@id='cf0305']").tail == "b"
+
+        content, fresh = replay_with_content(fixture)
+        article = article_from_payload(fresh.to_dict())
+        assert not audit_source(content, article)["checks"]["issues"]
+        objects = article.object_registry.objects
+        owner = next(s for s in article.sections if paragraph.text[:60] in s.text)
+        floats = [
+            b
+            for b in walk_content(owner.segments)
+            if isinstance(b, ObjectEmbed)
+            and b.role == "figure"
+            and objects[b.object_id].source_anchor in targets
+        ]
+        assert [objects[b.object_id].source_anchor for b in floats] == targets
+        containing = next(b for b in owner.segments if isinstance(b, ListBlock))
+        assert owner.segments.index(floats[0]) < owner.segments.index(containing)
+        assert floats[1] in containing.items[1]
+        rendered = article.to_ai_markdown(
+            max_tokens="full_text", include_refs="all", asset_profile="none"
+        )
+        ordered = (
+            paragraph.text[:60],
+            "[Fig. 2](#elsevier-f0010)",
+            first.tail.strip(),
+            captions[0][:44],
+            items[0].text.strip(),
+            items[1].text.strip(),
+            "[Fig. 3](#elsevier-f0015)b" + second.tail[:38],
+            list(items[1])[-1].tail.strip()[-59:],
+            captions[1][:45],
+            items[2].text[:16],
+        )
+        cursor = 0
+        for value in ordered:
+            cursor = rendered.index(value, cursor) + len(value)
+
     def test_wrapped_display_retains_equation_and_surrounding_paragraph(self):
         from dataclasses import replace
 
@@ -77,7 +133,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertEqual(display.tail.strip(), "where")
         original = build_article_from_fixture(fixture)
         owner = next(s for s in original.sections if before in s.text)
-        self.assertRegex(owner.text, rf"{re.escape(label)}\s+\$\$.*")
+        self.assertRegex(owner.text, rf"\*\*{re.escape(label)}\*\*\s+\$\$.*")
         wrapper = ET.Element("wrapper")
         wrapper.tail, display.tail = display.tail, None
         paragraph.insert(list(paragraph).index(display), wrapper)
@@ -95,7 +151,11 @@ class ElsevierMarkdownTests(unittest.TestCase):
             variant = build_article_from_fixture(
                 replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
             )
-        self.assertEqual(original.sections, variant.sections)
+        # Native paths change under the explicit wrapper, visible text must not.
+        self.assertEqual(
+            [(s.heading, s.text) for s in original.sections],
+            [(s.heading, s.text) for s in variant.sections],
+        )
         self.assertEqual(
             original.to_ai_markdown(max_tokens="full_text", asset_profile="all"),
             variant.to_ai_markdown(max_tokens="full_text", asset_profile="all"),
@@ -143,56 +203,26 @@ class ElsevierMarkdownTests(unittest.TestCase):
         markdown = _words(article.to_ai_markdown(max_tokens="full_text"))
         self.assertLess(markdown.index(expected[0]), markdown.index(expected[1]))
 
-    def test_build_article_structure_extracts_numbered_xml_references(self) -> None:
+    def test_build_article_preserves_publisher_reference_labels(self) -> None:
         doi = "10.1016/j.agrformet.2024.109975"
-        structure = elsevier_document.build_article_structure(
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            xml_body=_load_elsevier_golden_xml(doi),
-            xml_path=Path("10.1016_j.agrformet.2024.109975.xml"),
-            assets=[],
-        )
-
-        assert structure is not None
-        self.assertGreater(len(structure.references), 20)
-        first_reference = structure.references[0]
-        self.assertTrue(
-            re.sub(r'<a id="elsevier-[^"]+"></a>', "", first_reference.raw).startswith(
-                "1. A. Anav, P. Friedlingstein"
-            )
-        )
+        xml = _load_elsevier_golden_xml(doi)
+        article = build_elsevier_article(xml, metadata={"doi": doi})
+        entries = ET.fromstring(xml).findall(".//{*}bib-reference")
+        self.assertEqual(len(article.references), len(entries))
+        first_reference = article.references[0]
+        self.assertEqual(first_reference.label, entries[0].findtext("{*}label"))
+        text = re.sub(r'<a id="elsevier-[^"]+"></a>', "", first_reference.raw)
+        self.assertTrue(text.startswith("Anav et al., 2015 A. Anav, P. Friedlingstein"))
         self.assertIn(
             "Spatiotemporal patterns of terrestrial gross primary production: a review",
-            first_reference.raw,
+            text,
         )
-        self.assertIn("Reviews of Geophysics, 53(3): 785-818", first_reference.raw)
-        self.assertIn("10.1002/2015rg000483", first_reference.raw)
-        self.assertIn("[Anav et al., 2015]", first_reference.raw)
-
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            doi=doi,
-            abstract_lines=[],
-            body_sections=[
-                Section(
-                    "",
-                    2,
-                    "body",
-                    "A short body paragraph keeps the article renderable.",
-                )
-            ],
-            figure_entries=[],
-            table_entries=[],
-            supplement_entries=[],
-            conversion_notes=[],
-            references=structure.references,
-        )
-        rendered = article.to_ai_markdown(max_tokens="full_text")
-
-        self.assertIn(
-            "1. A. Anav, P. Friedlingstein",
-            re.sub(r'<a id="elsevier-[^"]+"></a>', "", rendered),
-        )
+        self.assertIn("Reviews of Geophysics, 53(3): 785-818", text)
+        self.assertEqual(first_reference.raw_identifier, "10.1002/2015RG000483")
+        self.assertEqual(first_reference.canonical_doi, "10.1002/2015rg000483")
+        self.assertIn(first_reference.raw_identifier, text)
+        rendered = article.to_ai_markdown(max_tokens="full_text", include_refs="all")
+        self.assertIn(first_reference.raw, rendered)
         self.assertNotIn(
             "- Spatiotemporal patterns of terrestrial gross primary production: a review",
             rendered,
@@ -214,15 +244,25 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         assert structure is not None
         table = next(
-            entry for entry in structure.table_entries if entry["heading"] == "Table 1"
+            entry
+            for entry in structure.inputs.sources.registry.objects.values()
+            if entry.label == "Table 1"
         )
-        groups = table["_table_groups"]
-        rendered = "\n".join(render_table_block(table))
-
-        self.assertEqual([len(group["headers"]) for group in groups], [3, 5])
-        self.assertEqual([len(group["rows"]) for group in groups], [5, 19])
-        self.assertEqual(len(re.findall(r"(?m)^\| -+(?:\s+\|.*)$", rendered)), 2)
-        self.assertEqual(rendered.count("Table 1"), 1)
+        groups = table.parts
+        markdown = _render_elsevier_golden_markdown(doi)
+        self.assertEqual(markdown.count("**Table 1**"), 1)
+        rendered = markdown.split("**Table 1**", 1)[1].split("**Table 2**", 1)[0]
+        self.assertEqual([len(group.grid[0]) for group in groups], [3, 5])
+        self.assertEqual(
+            [[len(region.rows) for region in group.groups] for group in groups],
+            [[1, 5], [2, 19]],
+        )
+        self.assertEqual(len(re.findall(r"(?m)^\| -+(?:\s+\|.*)$", rendered)), 1)
+        self.assertEqual(rendered.count("<table>"), 1)
+        self.assertLess(rendered.index("| ---"), rendered.index("<table>"))
+        second = BeautifulSoup(rendered, "html.parser").table
+        self.assertEqual(len(second.thead.find_all("tr")), 2)
+        self.assertEqual(len(second.tbody.find_all("tr")), 19)
         self.assertEqual(
             structure.semantic_losses.table_fallback_count,
             0,
@@ -237,9 +277,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             node
             for node in root.iter()
             if isinstance(node.tag, str)
-            and elsevier_document.xml_local_name(node.tag) == "table"
+            and xml_local_name(node.tag) == "table"
             and any(
-                elsevier_document.xml_local_name(child.tag) == "label"
+                xml_local_name(child.tag) == "label"
                 and elsevier_document.normalize_text("".join(child.itertext()))
                 == "Table 1"
                 for child in list(node)
@@ -252,11 +292,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
                     1
                     for row in group.iter()
                     if isinstance(row.tag, str)
-                    and elsevier_document.xml_local_name(row.tag) in {"row", "tr"}
+                    and xml_local_name(row.tag) in {"row", "tr"}
                 )
                 for group in source_table.iter()
-                if isinstance(group.tag, str)
-                and elsevier_document.xml_local_name(group.tag) == "tgroup"
+                if isinstance(group.tag, str) and xml_local_name(group.tag) == "tgroup"
             ],
             [6, 21],
         )
@@ -267,17 +306,27 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         assert structure is not None
         table = next(
-            entry for entry in structure.table_entries if entry["heading"] == "Table 2"
+            entry
+            for entry in structure.inputs.sources.registry.objects.values()
+            if entry.label == "Table 2"
         )
-        groups = table["_table_groups"]
-        rendered = "\n".join(render_table_block(table))
-
+        rendered = (
+            _render_elsevier_golden_markdown(doi)
+            .split("**Table 2**", 1)[1]
+            .split("**Table 3**", 1)[0]
+        )
         self.assertEqual(
-            [group.get("_table_prefix_rows") for group in groups],
-            [["(a) WBGT"], ["(b) T"], ["(c) AT"]],
+            [[len(region.rows) for region in group.groups] for group in table.parts],
+            [[3, 18]] * 3,
         )
-        self.assertEqual([len(group["rows"]) for group in groups], [18, 18, 18])
-        self.assertEqual(len(re.findall(r"(?m)^\| -+(?:\s+\|.*)$", rendered)), 3)
+        groups = BeautifulSoup(rendered, "html.parser").find_all("table")
+        self.assertEqual(
+            [g.th.get_text(strip=True) for g in groups], ["(a) WBGT", "(b) T", "(c) AT"]
+        )
+        self.assertEqual([g.th.get("colspan") for g in groups], ["11", "13", "13"])
+        self.assertEqual(
+            [len(group.tbody.find_all("tr")) for group in groups], [18, 18, 18]
+        )
         self.assertLess(rendered.index("(a) WBGT"), rendered.index("(b) T"))
         self.assertLess(rendered.index("(b) T"), rendered.index("(c) AT"))
         self.assertEqual(structure.semantic_losses.table_fallback_count, 0)
@@ -288,9 +337,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
             node
             for node in root.iter()
             if isinstance(node.tag, str)
-            and elsevier_document.xml_local_name(node.tag) == "table"
+            and xml_local_name(node.tag) == "table"
             and any(
-                elsevier_document.xml_local_name(child.tag) == "label"
+                xml_local_name(child.tag) == "label"
                 and elsevier_document.normalize_text("".join(child.itertext()))
                 == "Table 2"
                 for child in list(node)
@@ -303,11 +352,10 @@ class ElsevierMarkdownTests(unittest.TestCase):
                     1
                     for row in group.iter()
                     if isinstance(row.tag, str)
-                    and elsevier_document.xml_local_name(row.tag) in {"row", "tr"}
+                    and xml_local_name(row.tag) in {"row", "tr"}
                 )
                 for group in source_table.iter()
-                if isinstance(group.tag, str)
-                and elsevier_document.xml_local_name(group.tag) == "tgroup"
+                if isinstance(group.tag, str) and xml_local_name(group.tag) == "tgroup"
             ],
             [21, 21, 21],
         )
@@ -328,10 +376,12 @@ class ElsevierMarkdownTests(unittest.TestCase):
         structure = _build_elsevier_golden_structure(doi)
 
         assert structure is not None
+        article = build_elsevier_article(
+            _load_elsevier_golden_xml(doi), metadata={"doi": doi}
+        )
         formula_lines = [
             line
-            for section in structure.body_sections
-            for line in section.text.splitlines()
+            for line in article.to_ai_markdown(max_tokens="full_text").splitlines()
             if line.startswith("![Formula](")
         ]
         self.assertEqual(len(formula_lines), 2)
@@ -346,79 +396,41 @@ class ElsevierMarkdownTests(unittest.TestCase):
             )
         )
 
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": doi, "title": "Formula image regression"},
-            doi=doi,
-            abstract_lines=structure.abstract_lines,
-            body_sections=structure.body_sections,
-            abstract_sections=structure.abstract_sections,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
-            semantic_losses=structure.semantic_losses,
-            inline_figure_keys=sorted(structure.used_figure_keys),
-            inline_table_keys=sorted(structure.used_table_keys),
-        )
         self.assertEqual(article.quality.confidence, "medium")
         self.assertIn("formula_fallback_present", article.quality.flags)
 
-    def test_elsevier_real_multilevel_header_is_flattened_without_body_header_row(
-        self,
-    ) -> None:
+    def test_elsevier_real_multilevel_header_keeps_both_source_rows(self) -> None:
         markdown = _render_elsevier_golden_markdown("10.1016/j.rse.2024.114346")
-
-        assert_markdown_table_row(
-            self,
-            markdown,
-            [
-                "Region",
-                "Freeze-up date / Mean value (DOY)",
-                "Freeze-up date / Trend (days per decade)",
-                "Break-up date / Mean value (DOY)",
-                "Break-up date / Trend (days per decade)",
-                "Ice duration / Mean value (days)",
-                "Ice duration / Trend (days per decade)",
-            ],
+        table = BeautifulSoup(markdown, "html.parser").table
+        upper, lower = table.thead.find_all("tr")
+        self.assertEqual(
+            [c.get_text(strip=True) for c in upper.find_all("th")],
+            ["Region", "Freeze-up date", "Break-up date", "Ice duration"],
         )
-        self.assertNotRegex(
-            markdown,
-            r"(?m)^\|\s*Region\s*\|\s*Mean value \(DOY\)\s*\|\s*Trend",
+        self.assertEqual(upper.th.get("rowspan"), "2")
+        self.assertEqual(
+            [c.get("colspan") for c in upper.find_all("th")[1:]], ["2"] * 3
         )
+        self.assertEqual(
+            [c.get_text(" ", strip=True) for c in lower.find_all("th")],
+            ["Mean value (DOY)", "Trend (days per decade)"] * 2
+            + ["Mean value (days)", "Trend (days per decade)"],
+        )
+        self.assertNotIn("Region", table.tbody.get_text())
 
     def test_elsevier_real_complex_table_records_successful_normalization(
         self,
     ) -> None:
         doi = "10.1016/j.jhydrol.2021.126210"
-        structure = elsevier_document.build_article_structure(
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            xml_body=_load_elsevier_golden_xml(doi),
-            xml_path=Path("10.1016_j.jhydrol.2021.126210.xml"),
-            assets=[],
-        )
-
-        assert structure is not None
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            doi=doi,
-            abstract_lines=structure.abstract_lines,
-            body_sections=structure.body_sections,
-            abstract_sections=structure.abstract_sections,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
-            semantic_losses=structure.semantic_losses,
-            inline_figure_keys=sorted(structure.used_figure_keys),
-            inline_table_keys=sorted(structure.used_table_keys),
+        article = build_elsevier_article(
+            _load_elsevier_golden_xml(doi), metadata={"doi": doi}
         )
         self.assertEqual(article.quality.semantic_losses.table_layout_degraded_count, 0)
         self.assertNotIn("table_layout_degraded", article.quality.flags)
-        self.assertFalse(
-            any(note.startswith("- Table 1:") for note in structure.conversion_notes)
+        table = next(
+            o for o in article.object_registry.objects.values() if o.label == "Table 1"
         )
+        self.assertNotIn(table.parts[0].status, {"missing", "unresolved"})
 
     def _render_real_elsevier_appendix_markdown(self) -> str:
         return _render_elsevier_golden_markdown(
@@ -512,32 +524,21 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
         for asset in assets:
             asset["path"] = asset["filename_hint"]
-        structure = elsevier_document.build_article_structure(
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            xml_body=xml_body,
-            xml_path=Path("article.xml"),
-            assets=assets,
-        )
-        assert structure is not None
-        self.assertEqual(len(structure.supplement_entries), 2)
-        self.assertEqual(
-            structure.supplement_entries[0]["heading"], "Supplementary Data 1"
+        article = build_elsevier_article(xml_body, assets=assets, metadata={"doi": doi})
+        manuscript = next(
+            o
+            for o in article.object_registry.objects.values()
+            if o.origins[0].source.role == "accepted_manuscript"
         )
         self.assertEqual(
-            [entry["path"] for entry in structure.supplement_entries],
-            [asset["path"] for asset in assets],
+            [o.role for o in manuscript.origins], ["definition", "reference"]
         )
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": doi, "title": structure.title},
-            doi=doi,
-            abstract_lines=structure.abstract_lines,
-            body_sections=structure.body_sections,
-            abstract_sections=structure.abstract_sections,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
+        self.assertEqual(
+            [
+                o.source.node_path.split("/")[-1].split("[")[0]
+                for o in manuscript.origins
+            ],
+            ["object", "attachment"],
         )
         supplements = [
             asset for asset in article.assets if asset.kind == "supplementary"
@@ -555,16 +556,11 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self,
     ) -> None:
         doi = "10.1016/j.scitotenv.2022.158499"
-        structure = elsevier_document.build_article_structure(
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            xml_body=_load_elsevier_golden_xml(doi),
-            xml_path=Path("10.1016_j.scitotenv.2022.158499.xml"),
+        article = build_elsevier_article(
+            _load_elsevier_golden_xml(doi),
+            metadata={"doi": doi},
             assets=[
-                {
-                    "asset_type": "image",
-                    "source_ref": "gr1",
-                    "path": "gr1.jpg",
-                },
+                {"asset_type": "image", "source_ref": "gr1", "path": "gr1.jpg"},
                 {
                     "asset_type": "graphical_abstract",
                     "source_ref": "ga1",
@@ -572,21 +568,17 @@ class ElsevierMarkdownTests(unittest.TestCase):
                 },
             ],
         )
-
-        assert structure is not None
-        self.assertTrue(
-            any(entry["path"] == "gr1.jpg" for entry in structure.figure_entries)
+        self.assertTrue(any(a.path == "gr1.jpg" for a in article.assets))
+        graphical = next(a for a in article.assets if a.path == "ga1.jpg")
+        self.assertEqual(graphical.section, "abstract")
+        self.assertEqual(graphical.render_state, "inline")
+        self.assertIn(
+            "ga1.jpg",
+            "\n".join(s.text for s in article.sections if s.kind == "abstract"),
         )
-        graphical = next(
-            entry
-            for entry in structure.figure_entries
-            if entry.get("path") == "ga1.jpg"
-        )
-        self.assertEqual(graphical["section"], "abstract")
-        self.assertIn(graphical["key"], structure.used_figure_keys)
-        self.assertIn("ga1.jpg", "\n".join(structure.abstract_lines))
         self.assertNotIn(
-            "ga1.jpg", "\n".join(section.text for section in structure.body_sections)
+            "ga1.jpg",
+            "\n".join(s.text for s in article.sections if s.kind != "abstract"),
         )
 
     def _render_real_elsevier_body_table_markdown(self) -> str:
@@ -594,22 +586,13 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def _assert_real_elsevier_body_table_is_inserted_near_reference(self) -> None:
         markdown = self._render_real_elsevier_body_table_markdown()
-        visible_markdown = re.sub(r"\[([^\]]+)\]\(#elsevier-[^)]+\)", r"\1", markdown)
         reference_idx = markdown.index(
-            visible_markdown[
-                visible_markdown.index(
-                    "The detailed information on the hydro-meteorological data"
-                ) :
-            ].split("Table 1", 1)[0]
+            "The detailed information on the hydro-meteorological data"
         )
         caption_idx = markdown.index("Study area and data used in this study.")
-        header_match = re.search(
-            r"(?m)^\|\s*Type\s*\|\s*Location\s*\|\s*Station\s*\|", markdown
+        header_idx = markdown.index(
+            "<tr><th>Type</th><th>Location</th><th>Station</th>"
         )
-        self.assertIsNotNone(header_match)
-        assert header_match is not None
-        header_idx = header_match.start()
-
         self.assertLess(reference_idx, caption_idx)
         self.assertLess(caption_idx, header_idx)
         self.assertLess(header_idx - reference_idx, 500)
@@ -619,20 +602,26 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         markdown = self._render_real_elsevier_body_table_markdown()
 
-        assert_markdown_table_row(
-            self,
-            markdown,
+        table = BeautifulSoup(markdown, "html.parser").table
+        first, second = table.tbody.find_all("tr")[:2]
+        self.assertEqual(
             [
-                "Hydrometric",
-                "China",
-                "Jiuzhou",
-                "385",
-                "1960–2006",
-                "23°04′12″N",
-                "114°35′24″E",
-                "Water Conservancy and Electric Power Bureau, Guangdong Province, China",
+                (cell.get_text(strip=True), cell.get("rowspan"))
+                for cell in first.find_all("td")
+                if cell.get("rowspan")
             ],
-            allow_more_cells=True,
+            [
+                ("Hydrometric", "6"),
+                ("China", "2"),
+                (
+                    "Water Conservancy and Electric Power Bureau, Guangdong Province, China",
+                    "2",
+                ),
+            ],
+        )
+        self.assertEqual(
+            [c.get_text(strip=True) for c in second.find_all("td")],
+            ["Jiuzhou", "385", "1960–2006", "23°04′12″N", "114°35′24″E"],
         )
         self.assertNotIn("Merged table spans were semantically expanded", markdown)
         self.assertNotIn("- Table 1: None", markdown)
@@ -642,28 +631,8 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self,
     ) -> None:
         doi = "10.1016/j.jhydrol.2021.126210"
-        structure = elsevier_document.build_article_structure(
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            xml_body=_load_elsevier_golden_xml(doi),
-            xml_path=Path("10.1016_j.jhydrol.2021.126210.xml"),
-            assets=[],
-        )
-
-        assert structure is not None
-        article, _ = article_from_structure(
-            source="elsevier_xml",
-            metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
-            doi=doi,
-            abstract_lines=structure.abstract_lines,
-            body_sections=structure.body_sections,
-            abstract_sections=structure.abstract_sections,
-            figure_entries=structure.figure_entries,
-            table_entries=structure.table_entries,
-            supplement_entries=structure.supplement_entries,
-            conversion_notes=structure.conversion_notes,
-            semantic_losses=structure.semantic_losses,
-            inline_figure_keys=sorted(structure.used_figure_keys),
-            inline_table_keys=sorted(structure.used_table_keys),
+        article = build_elsevier_article(
+            _load_elsevier_golden_xml(doi), metadata={"doi": doi}
         )
         rendered = article.to_ai_markdown(asset_profile="body")
 
@@ -720,30 +689,17 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertIn("Main text only.", markdown)
         self.assertIn("## Additional Tables", markdown)
         self.assertIn("Floating table.", markdown)
-        structure = elsevier_document.build_article_structure(
-            metadata={},
-            xml_body=xml_body,
-            xml_path=Path("table.xml"),
-            assets=[],
-        )
-        assert structure is not None
-        self.assertEqual(len(structure.table_entries), 1)
-        table = "\n".join(render_table_block(structure.table_entries[0]))
-        assert_markdown_table_row(self, table, ["A", "B"])
-        assert_markdown_table_row(self, table, ["1", "2"])
+        self.assertEqual(markdown.count("**Table 1**"), 1)
+        assert_markdown_table_row(self, markdown, ["A", "B"])
+        assert_markdown_table_row(self, markdown, ["1", "2"])
 
     def test_elsevier_golden_fixture_classifies_data_and_code_availability_sections(
         self,
     ) -> None:
         doi = "10.1016/j.rse.2025.114648"
-        markdown = _render_elsevier_golden_markdown(doi)
-        article = article_from_markdown(
-            source="elsevier_xml",
-            metadata={"title": f"Elsevier Golden Fixture {doi}"},
-            doi=doi,
-            markdown_text=markdown,
+        article = build_elsevier_article(
+            _load_elsevier_golden_xml(doi), metadata={"doi": doi}
         )
-
         section_pairs = [
             (section.heading, section.kind) for section in article.sections
         ]
@@ -895,7 +851,10 @@ def test_xml_reference_authors_and_source_links_follow_archived_nodes(suffix, su
             for link in links:
                 href = link.get("{http://www.w3.org/1999/xlink}href")
                 label = "".join(link.itertext()).strip()
-                bound = f"[{label}]({href})"
+                # Markdown URLs percent-encode non-ASCII path and fragment text.
+                escaped = quote(href, safe=":/?#[]@!$&'()*+,;=%")
+                assert unquote(escaped) == unquote(href)
+                bound = f"[{label}]({escaped})"
                 assert ref.raw.count(bound) == 1
                 assert bound + (link.tail or "").rstrip() in ref.raw
                 if href.startswith("https://doi.org/"):
@@ -903,6 +862,150 @@ def test_xml_reference_authors_and_source_links_follow_archived_nodes(suffix, su
             assert ref.raw in modes["all"]
             assert (ref.raw in modes["top1"]) == (i == 0)
             assert ref.raw not in modes["none"]
+
+
+def test_article_api_preamble_hypothesis_panels_and_appendix_cells(tmp_path):
+    import hashlib
+    import json
+
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.crossref import CrossrefClient
+    from paper_fetch.providers.elsevier import ElsevierClient
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
+    from tests.support.canonical_content import source_xml_soup
+    from tests.support.elsevier_routes import ReplayTransport
+    from tests.support.replay import freeze_reading_artifacts
+    from tests.support.verification.source_audit import audit_source as verify_fields
+
+    doi = "10.1016/j.ssci.2025.106899"
+    provenance = golden_criteria_asset(doi, "acquisition/provenance.json")
+    (record,) = json.loads(provenance.read_bytes())["records"]
+    raw = golden_criteria_asset(doi, record["body_file"]).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == record["sha256"]
+    source = source_xml_soup(raw)
+    assert source.select_one("coredata > doi").get_text(strip=True) == doi
+    meta = {"doi": doi, "title": source.select_one("coredata > title").get_text()}
+    transport = ReplayTransport(raw)
+    client = ElsevierClient(transport, {"ELSEVIER_API_KEY": "replay"})
+    with RuntimeContext(
+        env={},
+        transport=transport,
+        download_dir=tmp_path,
+        asset_profile="none",
+        clients={"crossref": CrossrefClient(transport, {})},
+    ) as context:
+        context.initialize_deadline(120)
+        result = client.fetch_result(
+            doi, meta, tmp_path, asset_profile="none", context=context
+        )
+    assert result.article.source == "elsevier_xml" and result.content.body == raw
+    article = article_from_payload(json.loads(result.article.to_json()))
+    assert not audit_source(result.content, article)["checks"]["issues"]
+    assert not verify_fields(result.content, article)["checks"]["issues"]
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "none", root=tmp_path
+    )
+    assert not checks.publication.issues and not checks.issues
+    sections = {
+        s["section_id"]: s for s in json.loads(files["sections.json"])["sections"]
+    }
+    objects = json.loads(files["objects.json"])["objects"]
+    body = files["body.md"]
+
+    def excerpt(entry):
+        return body[entry["start_byte"] : entry["end_byte"]].decode()
+
+    def text(node):
+        return " ".join(node.get_text().split())
+
+    for entry, ref in zip(
+        source.select("bib-reference"), article.references, strict=True
+    ):
+        if title := entry.select_one("host maintitle > italic"):
+            rendered = BeautifulSoup(MarkdownIt().renderInline(ref.raw), "lxml")
+            assert text(title) in [text(n) for n in rendered.select("em")]
+            assert ref.raw.encode() in body
+    for section in article.sections:
+        if section.continuation_of:
+            first = sections[section.continuation_of]
+            assert section.source_scope_id == first["source_scope_id"]
+            assert section.parent_id == first["parent_id"]
+
+    # The six paragraphs precede every numbered section, with no wrapper heading.
+    original = source.select_one("article > body > sections")
+    lead = original.find_all("para", recursive=False)
+    intro = next(s for s in article.sections if s.kind == "body")
+    assert not intro.heading and len(lead) == 6
+    visible = MarkdownIt().render(excerpt(sections[intro.section_id]))
+    assert [text(n) for n in BeautifulSoup(visible, "lxml").select("p")] == [
+        text(n) for n in lead
+    ]
+    top = original.find_all("section", recursive=False)
+    (hypothesis_node,) = original.select("para > enunciation")
+    for i, node in enumerate(top, start=1):
+        (section,) = [
+            s
+            for s in article.sections
+            if s.rich_heading
+            and s.source_selector
+            and s.source_selector.endswith(f"/sections[1]/section[{i}]")
+        ]
+        entry = sections[section.section_id]
+        assert section.parent_id is None and entry["parent_id"] is None
+        assert entry["start_byte"] >= sections[intro.section_id]["end_byte"]
+        if node is hypothesis_node.find_parent("section"):
+            label = text(hypothesis_node.find("label"))
+            hypothesis = text(hypothesis_node.select_one("para > italic"))
+            expected = f"{label}\n\n*{hypothesis}*"
+            assert section.text.count(expected) == excerpt(entry).count(expected) == 1
+            assert body.count(expected.encode()) == 1
+
+    # Compare the source locator, the selected high-resolution object and
+    # the actual destination at each native float anchor, including 4a–5c.
+    figures = {n["id"]: n for n in source.select("article > floats > figure")}
+    urls = {
+        n["ref"]: n.get_text(strip=True)
+        for n in source.select('objects > object[type="IMAGE-HIGH-RES"]')
+    }
+    positions = []
+    for anchor in source.select("article > body float-anchor"):
+        key = anchor["refid"]
+        if key not in figures:
+            continue
+        figure = figures[key]
+        locator = figure.find("link")["locator"]
+        (obj,) = [o for o in objects if o["source_anchor"] == key]
+        assert obj["kind"] == "figure" and obj["region"] == "body"
+        (rep,) = obj["representations"]
+        assert rep["source_locator"]["source_ref"] == locator
+        assert rep["source_locator"]["url"] == urls[locator]
+        (use,) = [u for u in obj["occurrences"] if u["role"] == "inline_media"]
+        assert use["representation_id"] == rep["representation_id"]
+        assert use["section_id"] == obj["section_id"]
+        assert urls[locator] in excerpt(use)
+        assert body.count(urls[locator].encode()) == 1
+        positions.append(use["start_byte"])
+    assert len(positions) == len(figures) == 10 and positions == sorted(positions)
+
+    # One questionnaire prints numbers as text, the other uses list labels.
+    plain, labelled = source.select("article > body > appendices table")
+    for table in (plain, labelled):
+        (obj,) = [o for o in objects if o["source_anchor"] == table["id"]]
+        assert obj["region"] == "appendix"
+        (use,) = [u for u in obj["occurrences"] if u["role"] == "table_body"]
+        assert use["section_id"] == obj["section_id"]
+        cells = BeautifulSoup(excerpt(use), "lxml").select("td")
+        for cell, native in zip(cells, table.select("entry"), strict=True):
+            if table is plain:
+                assert not cell.find("dl") and text(cell) == text(native)
+            else:
+                (marker,) = cell.select("dl > dt")
+                (line,) = cell.select("dl > dd > p")
+                assert text(marker) == text(native.select_one("list-item > label"))
+                assert text(line) == text(native.select_one("list-item > para"))
 
 
 def test_wrapped_elsevier_list_items_keep_their_sibling_text_and_source_order(tmp_path):
@@ -950,3 +1053,63 @@ def test_wrapped_elsevier_list_items_keep_their_sibling_text_and_source_order(tm
         for marker in [listing.text, *expected, wrapper.tail]:
             assert visible.count(marker) == 1
             pos = visible.index(marker, pos) + len(marker)
+
+
+@pytest.mark.parametrize(
+    "suffix, roles",
+    [
+        ("agrformet.2024.109975", ("data_availability", "back_matter")),
+        ("ecolind.2024.112140", ("back_matter", "back_matter")),
+        ("scitotenv.2022.158499", ("back_matter", "back_matter")),
+        ("uclim.2019.100528", ("back_matter", "back_matter")),
+    ],
+)
+def test_terminal_declaration_group_stays_in_place_with_original_contribution_edges(
+    suffix, roles
+):
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+    from tests.support.markdown_presentation import visible_markdown
+
+    fixture = golden_corpus_fixture_for_doi("10.1016/j." + suffix)
+    root = ET.fromstring(fixture.raw_path.read_bytes())
+    research, first, last = root.findall(".//{*}body/{*}sections/{*}section")[-3:]
+    assert research.findtext("{*}label")
+    assert all(n.find("{*}label") is None for n in (first, last))
+    headings = [n.findtext("{*}section-title") for n in (first, last)]
+    article = build_article_from_fixture(fixture)
+    rows = [s for s in article.sections if s.heading in headings]
+    assert [s.heading for s in rows] == headings
+    assert tuple(s.kind for s in rows) == roles
+    rendered = visible_markdown(article.to_ai_markdown(max_tokens="full_text"))
+    assert (
+        rendered.index(headings[0])
+        < rendered.index(headings[1])
+        < rendered.rindex("References")
+    )
+    if headings[0] == "Author contributions":
+        p = first.find("{*}para")
+        original = " ".join("".join(p.itertext()).split())
+        (contribution,) = [
+            r for r in article.metadata.contributions if r.record_id == p.get("id")
+        ]
+        people = article.metadata.author_records
+        owners = [a.author_id for a in people if a.display_name in original]
+        assert len(owners) == (8 if suffix.startswith("scitotenv") else 0)
+        assert (
+            contribution.source_text == original and contribution.author_ids == owners
+        )
+        assert [
+            a.author_id for a in people if p.get("id") in a.contribution_ids
+        ] == owners
+        assert (
+            visible_markdown(rows[0].text) == original and rendered.count(original) == 1
+        )
+    markers = [
+        n.get("id") for s in (first, last) for n in s.iterfind(".//{*}grant-sponsor")
+    ]
+    assert [
+        f.funding_id for f in article.metadata.funding if f.funding_id in markers
+    ] == markers

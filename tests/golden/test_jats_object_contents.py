@@ -16,6 +16,54 @@ from tests.golden_corpus import (
 
 
 @pytest.mark.parametrize(
+    ("doi", "works"),
+    [
+        ("10.5194/hess-28-1-2024", [(1, "1958–2015", "2018")]),
+        (
+            "10.5194/amt-17-1-2024",
+            [
+                (8, "1 July 2023", "2016"),
+                (12, "28 November 2023", None),
+                (15, "1999–2049", "2020"),
+            ],
+        ),
+        (
+            "10.5194/gmd-17-1-2024",
+            [
+                (84, "2011a.", "2011"),
+                (85, "2011b.", "2011"),
+                (127, "September 2020", "2020"),
+                (130, "2019 World Population Prospects", None),
+            ],
+        ),
+        ("10.1371/journal.pcbi.1003118", [(4, "Stein C (2001)", "2001")]),
+        ("10.1371/journal.pone.0218513", [(8, "(QIA33).2002", "2002")]),
+        (
+            "10.1371/journal.pone.0263725",
+            [
+                (23, "2010–2019", "2021"),
+                (39, "2013: Springer", "2013"),
+            ],
+        ),
+        ("10.3389/fmars.2023.1101972", [(44, "August 1, 2022", None)]),
+    ],
+)
+def test_printed_years_are_owned_by_the_work(doi, works):
+    fixture = golden_corpus_fixture_for_doi(doi)
+    root = parse_xml(fixture.raw_path.read_bytes(), allow_external_doctype=True)
+    entries = root.findall(".//ref-list/ref")
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    assert len(entries) == len(article.references)
+    for ordinal, detail, expected in works:
+        source = " ".join("".join(entries[ordinal - 1].itertext()).split())
+        reference = article.references[ordinal - 1]
+        assert detail in source and detail in " ".join(reference.raw.split())
+        assert reference.year == expected
+        if expected:
+            assert expected in source and expected in reference.raw
+
+
+@pytest.mark.parametrize(
     ("doi", "journal", "count"),
     [
         ("10.1371/journal.pcbi.1003118", "ploscompbiol", 1),
@@ -276,6 +324,26 @@ def test_jats_list_keeps_wrapped_items_and_explicit_source_labels(
         title.text in section.text and section.kind == "body"
         for section in article.sections
     )
+    if listing.get("list-type") == "order":
+        # CommonMark consumes the numeric marker and exposes the start on ol.
+        from paper_fetch.models.segments import ListBlock
+
+        titles = doc.find(string=title.text)
+        ordered = titles.find_next("ol")
+        assert ordered["start"] == "4"
+        assert [
+            li.strong.get_text(strip=True)
+            for li in ordered.find_all("li", recursive=False)
+        ] == markers
+        block = next(
+            block
+            for section in article.sections
+            if title.text in section.text
+            for block in section.segments
+            if isinstance(block, ListBlock)
+        )
+        assert block.explicit_markers == tuple(i.findtext("label") for i in items)
+        return
     offset = visible.index(title.text)
     for position, marker in enumerate(markers):
         offset = visible.index(str(position + 4) + ")", offset)
@@ -391,69 +459,108 @@ def test_source_object_doi_stays_on_its_own_label(doi):
 )
 @pytest.mark.parametrize("shared", [True, False])
 def test_jats_attachment_and_body_duplicate_diagnostics(doi, shared, tmp_path):
-    """Retain source identities, simulate identical payloads for the two links."""
+    """Two original object anchors, with controlled shared or distinct XML targets."""
     import json
+    from hashlib import sha256
 
     from paper_fetch.delivery.receipts import save_reading_artifacts
     from paper_fetch.models.codec import envelope_from_payload
-    from paper_fetch.models.schema import Asset, SupplementaryResult
-    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+    from paper_fetch.models.schema import SupplementaryResult
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
     from tests.support._paper_fetch_support import build_envelope
+    from tests.support.acquired_publisher_inputs import _record
+    from tests.support.replay import replay_with_content
     from tests.support.wiley_page_assets import png_bytes
 
     fixture = golden_corpus_fixture_for_doi(doi)
-    raw = fixture.raw_path.read_bytes()
-    original = BeautifulSoup(raw, "xml")
-    extraction = parse_jats_xml(raw, source_url=fixture.source_url)
-    figure = next(a for a in extraction.assets if a["kind"] == "figure")
-    supplement = next(a for a in extraction.assets if a["kind"] == "supplementary")
-    assert original.find("fig", id=figure["anchor_key"])
-    assert original.find("supplementary-material", id=supplement["anchor_key"])
-    article = build_article_from_fixture(fixture)
-    paths = [tmp_path / "body.png", tmp_path / "extra.png"]
-    for path in paths:
-        path.write_bytes(png_bytes())
-    url = "https://journal.test/body.png"
-    extra = url if shared else "https://journal.test/extra.png"
-    article.assets = [
-        Asset(
-            kind="figure",
-            heading=figure["heading"],
-            anchor_key=figure["anchor_key"],
-            url=url,
-            download_url=url,
-            path=str(paths[0]),
+    root = parse_xml(
+        fixture.raw_path.read_bytes(), source=doi, allow_external_doctype=True
+    )
+    figure = root.find(".//fig")
+    supplement = root.find(".//supplementary-material")
+    anchors = [node.attrib["id"] for node in (figure, supplement)]
+    href = "{http://www.w3.org/1999/xlink}href"
+    graphic = figure.find(".//graphic")
+    assert graphic.get(href) and graphic.get(href) != supplement.get(href)
+    if fixture.provider == "frontiers":
+        capture = next(
+            t
+            for t in fixture.sample["asset_collection"]["targets"]
+            if t["asset"]["anchor_key"] == anchors[0]
         )
-    ]
+        url = capture["download_url"]
+        record, data = _record(doi, capture["record"])
+        assert sha256(data).hexdigest() == record["sha256"]
+        media_type = "webp"
+    else:
+        # PLOS has the original XML but no captured picture for this object.
+        url = "https://journal.test/body.png"
+        graphic.set(href, url)
+        data = png_bytes()
+        media_type = "png"
+    extra = url if shared else "https://journal.test/extra." + media_type
+    supplement.set(href, extra)
+    supplement.set("mimetype", "image/" + media_type)
+    source = tmp_path / "variant.xml"
+    source.write_bytes(ET.tostring(root))
+    binding = dict(
+        fixture.baseline_input,
+        path=str(source),
+        source_url=fixture.source_url,
+        route_kind="xml",
+    )
+    variant = replace(fixture, sample=dict(fixture.sample, baseline_input=binding))
+    downloads = []
+
+    def download(client, metadata, payload):
+        assert payload.content.body == source.read_bytes()
+        for anchor, target in zip(anchors, (url, extra), strict=True):
+            asset = next(
+                r for r in payload.content.extracted_assets if r["anchor_key"] == anchor
+            )
+            assert asset["url"] == target
+            path = tmp_path / (anchor + "." + media_type)
+            path.write_bytes(data)
+            downloads.append(
+                dict(
+                    asset,
+                    download_url=target,
+                    source_url=target,
+                    path=str(path),
+                    content_type="image/" + media_type,
+                    downloaded_bytes=len(data),
+                    sha256=sha256(data).hexdigest(),
+                )
+            )
+        return downloads
+
+    _, article = replay_with_content(variant, asset_profile="all", download=download)
     env = build_envelope(article)
     env.supplementary = SupplementaryResult(
         operation="download",
         discovery_complete=True,
         identity_verified=True,
-        assets=[
-            dict(
-                supplement,
-                link=extra,
-                original_url=extra,
-                download_url=extra,
-                source_url=extra,
-                content_type="image/png",
-                path=str(paths[1]),
-            )
-        ],
+        assets=[downloads[1]],
     )
     env = envelope_from_payload(env.to_dict())
     report = evaluate_fetch_acceptance(env, asset_profile="all")
-    assert report.supplementary_goal_satisfied("download") == shared
+    assert report.supplementary_goal_satisfied("download") is shared
+    assert report.asset.supplementary.placeholder_suspected == int(not shared)
     save_reading_artifacts(
         tmp_path, envelope=env, asset_profile="all", output_dir=tmp_path
     )
     index = json.loads((tmp_path / "objects.json").read_bytes())
-    for row in index["objects"]:
-        rep = row["representations"][0]
-        assert ("duplicate_sha256" in rep["suspected_reasons"]) != shared
-    assert {o["source_anchor"] for o in index["objects"]} == {
-        figure["anchor_key"],
-        supplement["anchor_key"],
+    media = {m["media_id"]: m for m in index["media_files"]}
+    bound = {
+        obj["source_anchor"]: (obj, rep)
+        for obj in index["objects"]
+        for rep in obj["representations"]
+        if rep.get("media_id")
     }
+    assert set(bound) == set(anchors)
+    for anchor, asset in zip(anchors, downloads, strict=True):
+        obj, rep = bound[anchor]
+        assert obj["object_id"] == asset["object_id"]
+        assert rep["binding_status"] == "verified"
+        assert media[rep["media_id"]]["sha256"] == sha256(data).hexdigest()
+        assert ("duplicate_sha256" in rep["suspected_reasons"]) is not shared

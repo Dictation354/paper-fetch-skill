@@ -1,12 +1,20 @@
 ---
 title: "The Tipping Effect of Delayed Interventions on the Evolution of COVID-19 Incidence"
 authors: "Kristoffer Rypdal"
+journal: "International Journal of Environmental Research and Public Health"
 doi: "10.3390/ijerph18094484"
+publication_dates: [{"kind": "unspecified", "value": "2021/5", "source": "citation_publication_date"}, {"kind": "online", "value": "2021/04/23", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2021-04-23", "source": "dc.date"}, {"kind": "unspecified", "value": "2021-04-23", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10697
+token_estimate: 10668
 ---
 
 # The Tipping Effect of Delayed Interventions on the Evolution of COVID-19 Incidence
@@ -23,9 +31,9 @@ A year after the COVID-19 pandemic began its rapid geographic expansion across t
 
 Based on the experience from the first wave, countries should have been better prepared for the second wave than for the first, and mitigation should have been be more feasible. There is no apparent microbiological mechanisms that could have driven the strong second wave, even though new and more contagious mutants have started to make an impact as we enter the calendar year of 2021. Hence, the explanation seems to be associated to how our societies respond to the threats of the pandemic.
 
-Some evidence suggest that the wavy pattern during the first year of the pandemic has been driven by an interaction between the pathogen’s natural tendency to reproduce and the non-pharmaceutical interventions (NPIs) implemented by governments \[2\]. Even though the emergence of new and more contagious mutants of the SARS-CoV-2 virus with higher basic reproduction numbers ℛ and the roll-out of vaccines will play an increasingly important role in reducing the effective reproduction numbers ℛeff, NPIs are expected to play an important role in regulating and controlling the incidence rate also in the upcoming year.
+Some evidence suggest that the wavy pattern during the first year of the pandemic has been driven by an interaction between the pathogen’s natural tendency to reproduce and the non-pharmaceutical interventions (NPIs) implemented by governments \[2\]. Even though the emergence of new and more contagious mutants of the SARS-CoV-2 virus with higher basic reproduction numbers $\mathcal{R}$ and the roll-out of vaccines will play an increasingly important role in reducing the effective reproduction numbers $\mathcal{R}_{\mathrm{eff}}$, NPIs are expected to play an important role in regulating and controlling the incidence rate also in the upcoming year.
 
-In this paper the term incidence rate 𝑋⁡(𝑡) will refer to the daily number of actual infections taking place in a country at the time *t*. It does not refer to the recorded incidence (case notification rate), and the time *t* is the time of infection, not the time the infection is detected. The instantaneous basic reproduction number ℛ⁡(𝑡) refers to the average number of new infections transmitted by an infected individual at the time *t* in a population where all individuals are susceptible to the infection. The effective reproduction number ℛeff⁡(𝑡) is the reproduction rate in a population where only a fraction 𝑆⁡(𝑡) is susceptible at time *t*.
+In this paper the term incidence rate $X(t)$ will refer to the daily number of actual infections taking place in a country at the time *t*. It does not refer to the recorded incidence (case notification rate), and the time *t* is the time of infection, not the time the infection is detected. The instantaneous basic reproduction number $\mathcal{R}(t)$ refers to the average number of new infections transmitted by an infected individual at the time *t* in a population where all individuals are susceptible to the infection. The effective reproduction number $\mathcal{R}_{\mathrm{eff}}(t)$ is the reproduction rate in a population where only a fraction $S(t)$ is susceptible at time *t*.
 
 There is clear and strong correlation between case notification rate and NPIs in most countries, and the time lag between NPIs and changes in recorded incidence corresponds roughly to the sum of incubation period and time for testing, analysis and registration. Thus, it is reasonable to assume that the effect of NPI-induced changes of $\mathcal{R}(t)$ on the actual transmission of the infection is more or less instantaneous. The same is not the case with the effect of disease incidence on the NPIs. Here we would expect considerable delay between cause and effect, a delay we shall refer to as the social response time.
 
@@ -199,15 +207,16 @@ The potentially disastrous effect of delayed NPI response was recognized by Pei,
 
 The idea of NPIs trigged as incidence rates exceed a certain threshold is not new either. In a paper on strategies for mitigation and suppression of COVID-19 in countries of different income level, Walker et al. (2020) \[9\] modeled an oscillatory pattern of occupancy in intensive care units (ICUs) by assuming NPIs resulting in instantaneous reduction of 75% in $\mathcal{R}$ from a basic level 3.0 each time the threshold is exceeded, and a duration of the NPIs of 1 month. Thus, in that model $\mathcal{R}(t)$ flips between 0.75 and a value that starts at 3.0 but is slightly reduced in successive flips as herd immunity starts to emerge. By construction, this model will not allow the oscillations of disease incidence rate to grow in amplitude; the incidence threshold cannot be exceeded since the reproduction number drops instantaneously below 1 once the threshold is attained. The model presented here differs from \[9\] in two important respects:
 
-1. The effect on $\mathcal{R}(t)$ of crossing the incidence threshold is not an instantaneous shift, but an effect on the rate of change $d_{t}\ln \mathcal{R}(t)$ which is proportional to the deviation from the threshold. In this way one allows for an inertia in the response, which gives rise to a damped oscillation around the threshold incidence. This can be seen from introducing the perturbations $\widetilde{\mathcal{R}}(t) = \mathcal{R}(t) - 1$, $\tilde{I}(t) = I(t) - 1$ around the equilibrium $\left(\mathcal{R},I \right) = (1,1)$, and linearizing the model system ([6](https://www.mdpi.com/1660-4601/18/9/4484#FD6-ijerph-18-04484)) for $\delta = 0$, which yields the damped harmonic oscillator equation;
+- (1) The effect on $\mathcal{R}(t)$ of crossing the incidence threshold is not an instantaneous shift, but an effect on the rate of change $d_{t}\ln \mathcal{R}(t)$ which is proportional to the deviation from the threshold. In this way one allows for an inertia in the response, which gives rise to a damped oscillation around the threshold incidence. This can be seen from introducing the perturbations $\widetilde{\mathcal{R}}(t) = \mathcal{R}(t) - 1$, $\tilde{I}(t) = I(t) - 1$ around the equilibrium $\left(\mathcal{R},I \right) = (1,1)$, and linearizing the model system ([6](https://www.mdpi.com/1660-4601/18/9/4484#FD6-ijerph-18-04484)) for $\delta = 0$, which yields the damped harmonic oscillator equation;
 
-   $$
-   d_{t}^{2}\tilde{I} + \kappa d_{t}\tilde{I} + \kappa\tilde{I} = 0,
-   $$
-   (10)
+  $$
+  d_{t}^{2}\tilde{I} + \kappa d_{t}\tilde{I} + \kappa\tilde{I} = 0,
+  $$
 
-   where the “friction coefficient” and the “spring constant” both are the same and given by $\kappa$.
-2. We allow for a delay $\delta$ in the NPI-response with respect to the time the incidence threshold is crossed, and demonstrate that a sufficiently large delay may lead to a transition from a damped oscillation to a growing oscillation.
+  (10)
+
+  where the “friction coefficient” and the “spring constant” both are the same and given by $\kappa$.
+- (2) We allow for a delay $\delta$ in the NPI-response with respect to the time the incidence threshold is crossed, and demonstrate that a sufficiently large delay may lead to a transition from a damped oscillation to a growing oscillation.
 
 The only damping taking place in \[9\] is a very slow reduction in effective reproduction number arising from emerging herd immunity, i.e., reduction of the fraction of susceptible individuals, *S*. This damping effect is not taken into account in our model, since it assumed to be a negligible effect until vaccines effective against disease transmission have been rolled out in all adult age groups. On the other hand, the present work takes immunity due to vaccination into account and shows that it can prolong the quiet periods between outbreaks, but may not alone be sufficient to prevent new outbreaks altogether. Effective prevention of repeated outbreaks may require a permanent reduction of the basic reproduction number, or in other words, a societal transformation to a new post-pandemic normal. Some countries, like China, New-Zealand, and Australia, have had some success in adopting such a new normal by implementing varying approaches to reduce $\mathcal{R}_{N}$. Common to all, though, is that this has been achieved without extensive vaccination.
 
@@ -243,28 +252,32 @@ The author declares no conflict of interest.
 
 The following abbreviations are used in this manuscript:
 
-|            |                                                  |
-| ---------- | ------------------------------------------------ |
-| COVID-19   | Coronavirus disease 19                           |
-| NPI        | Non-pharmaceutical intervention                  |
-| SARS-CoV-2 | Severe accute respiratory syndrome coronavirus 2 |
+- COVID-19
+
+  Coronavirus disease 19
+- NPI
+
+  Non-pharmaceutical intervention
+- SARS-CoV-2
+
+  Severe accute respiratory syndrome coronavirus 2
 
 ## References (9 total, showing 9)
 
-1. European Centre for Disease Prevention and Control. Available online: https://covid19-country-overviews.ecdc.europa.eu (accessed on 19 February 2021).
+1. European Centre for Disease Prevention and Control. Available online: [https://covid19-country-overviews.ecdc.europa.eu](https://covid19-country-overviews.ecdc.europa.eu) (accessed on 19 February 2021).
 
-2. Rypdal, K.; Bianchi, F.M.; Rypdal, M. Intervention Fatigue is the Primary Cause of Strong Secondary Waves in the COVID-19 Pandemic. Int. J. Environ. Res. Public Health **2020**, 17, 9592. https://doi.org/10.3390/ijerph17249592
+2. Rypdal, K.; Bianchi, F.M.; Rypdal, M. Intervention Fatigue is the Primary Cause of Strong Secondary Waves in the COVID-19 Pandemic. *Int. J. Environ. Res. Public Health* **2020**, *17*, 9592. [DOI](https://doi.org/10.3390/ijerph17249592)
 
-3. Smith, H. An Introduction to Delay Differential Equations with Application to Life Sciences; Springer: Berlin, Germany, 2011; ISBN 13:978-1441976451.
+3. Smith, H. *An Introduction to Delay Differential Equations with Application to Life Sciences*; Springer: Berlin, Germany, 2011; ISBN 13:978-1441976451.
 
-4. Kermack, W.O.; McKendrick, A.G. A contribution to the mathematical theory of epidemics. Proc. R. Soc. **1927**, A 115, 700–721.
+4. Kermack, W.O.; McKendrick, A.G. A contribution to the mathematical theory of epidemics. *Proc. R. Soc.* **1927**, *A 115*, 700–721.
 
-5. Aschwanden, C. Why Herd Immunity for COVID is Probably Impossible. Nature. Available online: https://www.nature.com/articles/d41586-021-00728-2 (accessed on 25 March 2021).
+5. Aschwanden, C. Why Herd Immunity for COVID is Probably Impossible. Nature. Available online: [https://www.nature.com/articles/d41586-021-00728-2](https://www.nature.com/articles/d41586-021-00728-2) (accessed on 25 March 2021).
 
-6. Powell, A. What Will the New Post-Pandemic Normal Look Like? The Harvard Gazette. Available online: https://news.harvard.edu/gazette/story/2020/11/our-post-pandemic-world-and-whats-likely-to-hang-round/ (accessed on 24 November 2020).
+6. Powell, A. What Will the New Post-Pandemic Normal Look Like? The Harvard Gazette. Available online: [https://news.harvard.edu/gazette/story/2020/11/our-post-pandemic-world-and-whats-likely-to-hang-round/](https://news.harvard.edu/gazette/story/2020/11/our-post-pandemic-world-and-whats-likely-to-hang-round/) (accessed on 24 November 2020).
 
-7. Agger Ganassi, S. Prevention and Innovation for the Post-Pandemic New Normal, HealthManagment.org. Available online: https://healthmanagement.org/c/healthmanagement/issuearticle/prevention-and-innovation-for-the-post-pandemic-new-normal (accessed on 22 April 2021).
+7. Agger Ganassi, S. Prevention and Innovation for the Post-Pandemic New Normal, HealthManagment.org. Available online: [https://healthmanagement.org/c/healthmanagement/issuearticle/prevention-and-innovation-for-the-post-pandemic-new-normal](https://healthmanagement.org/c/healthmanagement/issuearticle/prevention-and-innovation-for-the-post-pandemic-new-normal) (accessed on 22 April 2021).
 
-8. Pei, S.; Kandula, S.; Shaman, J. Differential effects of intervention timing on COVID-19 spread in the United States. Sci. Adv. **2020**, 6, eabd6370. https://doi.org/10.1126/sciadv.abd6370
+8. Pei, S.; Kandula, S.; Shaman, J. Differential effects of intervention timing on COVID-19 spread in the United States. *Sci. Adv.* **2020**, *6*, eabd6370. [DOI](https://doi.org/10.1126/sciadv.abd6370)
 
-9. Walker, P.G.T. The impact of COVID-19 and strategies for mitigation and suppression in low- and middle-income countries. Science **2020**, 369, 413–422. https://doi.org/10.1126/science.abc0035
+9. Walker, P.G.T. The impact of COVID-19 and strategies for mitigation and suppression in low- and middle-income countries. *Science* **2020**, *369*, 413–422. [DOI](https://doi.org/10.1126/science.abc0035)

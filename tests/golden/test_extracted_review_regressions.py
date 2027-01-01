@@ -41,8 +41,10 @@ def test_reviewed_complete_output_matches_captured_adapter_replay(doi, tmp_path)
         assert r"**TABLE I** Threshold Values of $\Gamma _{ic}$" in markdown
         assert r"**TABLE II** $|P({\mathcal {D}}_{j}^{i})|$" in markdown
     if fixture.sample_id == "10.48550_arxiv.2606.00587v2":
-        assert r"\$75/MWh" in markdown
-        assert r"\$0.15/TH/s/day" in markdown
+        # Five MathML amounts of each kind and one ordinary prose pair.
+        for amount, unit in ((r"\$75", "/MWh"), (r"\$0.15", "/TH/s/day")):
+            assert markdown.count("$$" + amount + "$$" + unit) == 5
+            assert markdown.count(amount + unit) == 1
     if fixture.sample_id == "10.48550_arxiv.2006.11239v2":
         assert (
             r"$\|\tilde{\boldsymbol{\mu}}-\tilde{\boldsymbol{\mu}}_{\theta}\|^{2}$"

@@ -7,10 +7,8 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.providers import (
-    _annualreviews_html,
     _elsevier_html,
     _iop_html,
-    _mdpi_assets,
     royalsocietypublishing,
 )
 from paper_fetch.providers._definitions import PROVIDER_DEFINITIONS
@@ -59,19 +57,14 @@ def test_real_article_supplement_href_and_body_scope(provider, tmp_path):
     raw = golden_criteria_asset(
         doi, "sciencedirect.html" if provider == "elsevier" else "original.html"
     ).read_text()
-    owner = {"mdpi": _mdpi_assets, "annualreviews": _annualreviews_html}.get(provider)
     if provider == "elsevier":
-        all_assets = _elsevier_html.extract_assets(raw, source_url, asset_profile="all")
-        body_assets = _elsevier_html.extract_assets(
-            raw, source_url, asset_profile="body"
+        from paper_fetch.extraction.html.assets import filter_assets_for_profile
+
+        _, extraction = _elsevier_html.extract_markdown(
+            raw, source_url, metadata={"doi": doi}
         )
-    elif owner is not None:
-        all_assets = owner.extract_scoped_html_assets(
-            raw, source_url, asset_profile="all"
-        )
-        body_assets = owner.extract_scoped_html_assets(
-            raw, source_url, asset_profile="body"
-        )
+        all_assets = extraction["extracted_assets"]
+        body_assets = filter_assets_for_profile(all_assets, asset_profile="body")
     else:
         client_class = (
             royalsocietypublishing.RoyalsocietypublishingClient
@@ -79,23 +72,21 @@ def test_real_article_supplement_href_and_body_scope(provider, tmp_path):
             else CLIENTS[provider]
         )
         client = client_class(None, {})
-        with RuntimeContext(env={}) as runtime:
+        _, extraction = client.extract_markdown(raw, source_url, metadata={"doi": doi})
 
-            def plan(profile):
-                return plan_browser_asset_download(
-                    article_id=doi,
-                    output_dir=tmp_path,
-                    html_text=raw,
-                    source_url=source_url,
-                    client=client,
-                    context=runtime,
-                    asset_profile=profile,
-                )
+        def plan(profile):
+            return plan_browser_asset_download(
+                article_id=doi,
+                output_dir=tmp_path,
+                client=client,
+                asset_profile=profile,
+                assets=extraction["extracted_assets"],
+            )
 
-            all_plan, body_plan = plan("all"), plan("body")
-            all_assets = all_plan.body_assets + all_plan.supplementary_assets
-            body_assets = body_plan.body_assets
-            assert not body_plan.supplementary_assets
+        all_plan, body_plan = plan("all"), plan("body")
+        all_assets = all_plan.body_assets + all_plan.supplementary_assets
+        body_assets = body_plan.body_assets
+        assert not body_plan.supplementary_assets
     supplements = [asset for asset in all_assets if asset["kind"] == "supplementary"]
     assert body_assets == [
         asset for asset in all_assets if asset["kind"] != "supplementary"
@@ -108,6 +99,17 @@ def test_real_article_supplement_href_and_body_scope(provider, tmp_path):
             assert urlsplit(urljoin(source_url, asset["source_href"])).path == (
                 urlsplit(source_url).path + "/s1"
             )
+        elif provider == "ams":
+            control = urlsplit(urljoin(source_url, asset["source_href"]))
+            stable = {
+                urljoin(source_url, href)
+                for href in hrefs
+                if not urlsplit(href).query
+                and urlsplit(urljoin(source_url, href)).netloc == control.netloc
+                and urlsplit(urljoin(source_url, href)).path.replace("//", "/")
+                == control.path.replace("//", "/")
+            }
+            assert stable == {asset["url"]}
         else:
             assert urljoin(source_url, asset["source_href"]) == asset["url"]
     if provider in {
@@ -180,8 +182,7 @@ def test_independent_supplementary_scope_replays_publisher_material_links(
     provider, files
 ):
     from paper_fetch.extraction.html._metadata import parse_html_metadata
-    from paper_fetch.providers import annualreviews, mdpi
-    from paper_fetch.providers.supplementary import _html_assets
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
 
     sample = provider_benchmark_sample(provider)
     doi, url = sample.doi, sample.landing_url
@@ -205,14 +206,8 @@ def test_independent_supplementary_scope_replays_publisher_material_links(
         doi = "10.1098/rsos.150470"
         url = "https://royalsocietypublishing.org/doi/" + doi
     html = golden_criteria_asset(doi, "original.html").read_text()
-    client_class = {
-        "royalsocietypublishing": royalsocietypublishing.RoyalsocietypublishingClient,
-        "mdpi": mdpi.MdpiClient,
-        "annualreviews": annualreviews.AnnualreviewsClient,
-    }.get(provider, CLIENTS.get(provider))
-    client = client_class(None, {})
-    with RuntimeContext(env={}) as context:
-        assets, _ = _html_assets(client, html, url, context)
+    assets, failures = _html_assets(_material_inputs(html, url), provider)
+    assert not failures
     names = []
     for asset in assets:
         target = urlsplit(asset["url"])
@@ -284,18 +279,26 @@ def test_independent_iop_index_expands_only_declared_directory_files(monkeypatch
 
 
 def test_independent_springer_scope_keeps_extended_and_source_data():
+    from paper_fetch.extraction.html.landing import build_landing_html_result
     from paper_fetch.providers.springer import SpringerClient
-    from paper_fetch.providers.supplementary import _html_assets
+    from paper_fetch.providers.supplementary import inspect_springer_landing
 
     doi = "10.1038/s41561-022-00912-7"
-    html = golden_criteria_asset(doi, "original.html").read_text()
+    url = "https://www.nature.com/articles/s41561-022-00912-7"
+    landing = build_landing_html_result(
+        dict(
+            url=url,
+            body=golden_criteria_asset(doi, "original.html").read_bytes(),
+            status_code=200,
+            headers={"content-type": "text/html"},
+        ),
+        current_url=url,
+    )
     with RuntimeContext(env={}) as context:
-        assets, _ = _html_assets(
-            SpringerClient(None, {}),
-            html,
-            "https://www.nature.com/articles/s41561-022-00912-7",
-            context,
+        payload = inspect_springer_landing(
+            SpringerClient(None, {}), {"doi": doi}, landing, context
         )
+    assets = payload.content.extracted_assets
     assert any(asset.get("asset_kind") == "source_data" for asset in assets)
     assert any("Extended Data" in asset.get("heading", "") for asset in assets)
     assert all(

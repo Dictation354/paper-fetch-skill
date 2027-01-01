@@ -15,10 +15,9 @@ from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.elsevier import ElsevierClient
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.session_cache import CROSSREF_METADATA_KEY
 from tests.support.transport import fake_pool_result, mock_pool_request
-from tests.support.workflow_acceptance import _envelope
+from tests.support.workflow_acceptance import _envelope, checked_export
 
 DOI = "10.1016/example"
 REF_DOI = "10.1000/matched"
@@ -260,7 +259,8 @@ def test_reuse_parent_key_after_reordering_and_conversion_has_no_network():
     payload, article = complete(client, context)
     assert article.source == "elsevier_xml"
     assert [r.doi for r in article.references] == [REF_DOI]
-    assert article.references[0].raw.startswith("1. ")
+    assert article.references[0].raw.startswith("7. ")
+    assert article.references[0].label == "7"
     assert REF_DOI in article.to_ai_markdown(max_tokens="full_text", include_refs="all")
     matches = payload.content.diagnostics["reference_doi_completion"]["matches"]
     assert matches[0]["source"] == "crossref_parent"
@@ -403,7 +403,7 @@ def test_zero_matches_preserve_xml_and_report_crossref_availability(
     assert payload.trace[-1].outcome == outcome
     envelope = _envelope()
     envelope.trace.extend(payload.trace)
-    report = evaluate_fetch_acceptance(envelope, asset_profile="none")
+    report = checked_export(envelope, asset_profile="none")
     assert report.content.has_fulltext
     assert report.overall == overall
     browser.assert_not_called()
@@ -595,3 +595,85 @@ def test_replay_matches_stable_reference_evidence_after_reordering():
     assert [(m["index"], m["doi"]) for m in result["matches"]] == [(1, REF_DOI)]
     crossref.fetch_metadata.assert_not_called()
     crossref.search_bibliographic_candidates.assert_not_called()
+
+
+@pytest.mark.parametrize("endpoint", ["parent", "search"])
+@pytest.mark.parametrize("fault", ["source_swap", "unregistered", "invented"])
+def test_completed_doi_needs_its_original_crossref_record(endpoint, fault):
+    import json
+
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from paper_fetch.providers.crossref import CrossrefClient
+    from tests.support.verification.source_audit import audit_source
+
+    if endpoint == "parent":
+        original = [
+            parent_record(key="different-xml-owner"),
+            parent_record(DOI=REF_DOI.upper()),
+        ]
+        result = {"DOI": DOI, "reference": original}
+    else:
+        item = {
+            "DOI": REF_DOI.upper(),
+            "title": [TITLE],
+            "author": [{"family": "Writer"}],
+            "issued": {"date-parts": [[2024, 2, 1]]},
+            "volume": "12",
+            "page": "101-123",
+        }
+        original = [dict(item, title=["Another result"]), item]
+        result = {"items": original}
+    api = "https://api.crossref.org/works"
+    response = {
+        "status_code": 200,
+        "headers": {"content-type": "application/json"},
+        "body": json.dumps({"message": result}).encode(),
+        "url": api if endpoint == "search" else api + "/10.1016%2Fexample",
+    }
+    transport = Mock(request=Mock(return_value=response))
+    client, _, _, _ = setup()
+    crossref = CrossrefClient(transport, {})
+    context = RuntimeContext(env={}, clients={"crossref": crossref})
+    if endpoint == "search":
+        context.set_session_cache((CROSSREF_METADATA_KEY, DOI), {"doi": DOI})
+    payload, article = complete(client, context)
+    sources = payload.content.source_inputs.sources
+    restored = article_from_payload(json.loads(json.dumps(model_to_payload(article))))
+    ref = restored.references[0]
+    block = ref.segments[0]
+    suffix = block.content[-1]
+    address = suffix.source
+    assert ref.raw_identifier == REF_DOI.upper() and ref.canonical_doi == REF_DOI
+    assert (
+        address.node_path == "/1/DOI" and sources.roots[address.resource_id] == original
+    )
+    assert not audit_source(payload.content, restored)["checks"]["issues"]
+    assert not crossref.lookup.retain_candidates
+    if fault == "source_swap":
+        # Mutate both consumers. The API's first row has the same DOI, but its
+        # author/title or explicit XML citation key does not name this record.
+        ref.segments = (
+            replace(
+                block,
+                content=(
+                    *block.content[:-1],
+                    replace(suffix, source=replace(address, node_path="/0/DOI")),
+                ),
+            ),
+        )
+        sources.roots["subresources/reference_completion.json"][0]["source_index"] = 0
+    elif fault == "unregistered":
+        for store in (sources.roots, sources.resources, sources.ledgers):
+            store.pop(address.resource_id)
+    else:
+        ref.raw_identifier = "10.1000/elsewhere"
+    issues = audit_source(payload.content, restored)["checks"]["issues"]
+    assert any(
+        i["code"]
+        == (
+            "source_entry_missing"
+            if fault == "unregistered"
+            else "reference_target_mismatch"
+        )
+        for i in issues
+    )

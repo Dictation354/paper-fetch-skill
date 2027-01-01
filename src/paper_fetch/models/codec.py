@@ -6,18 +6,22 @@ from collections.abc import Mapping
 from dataclasses import asdict, replace
 from typing import Any, cast
 
-from ..acquisition import coerce_acquisition_provenance
+from ..acquisition import coerce_acquisition_provenance, is_pdf_article
 from ..publication_dates import normalize_publication_dates
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text
+from .objects import registry_from_payload, validate_references
 from .quality import coerce_asset_integer, coerce_asset_provenance, coerce_asset_timing
+from .render_map import RenderMap
 from .schema import (
+    EXTRACTION_REVISION,
     ArticleModel,
     Asset,
     FetchEnvelope,
     Metadata,
     Quality,
     Reference,
+    RenderOptions,
     Section,
     SourceKind,
     SupplementaryResult,
@@ -37,12 +41,13 @@ def metadata_from_payload(value: Mapping[str, Any] | None) -> Metadata | None:
             for item in value.get("authors") or []
             if normalize_text(item)
         ],
-        abstract=normalize_text(value.get("abstract")) or None,
+        abstract=value.get("abstract"),
         journal=normalize_text(value.get("journal")) or None,
         article_type=normalize_text(value.get("article_type")) or None,
         publication_dates=normalize_publication_dates(value.get("publication_dates")),
         relations=list(value.get("relations") or []),
         update_to=list(value.get("update_to") or []),
+        field_conflicts=list(value.get("field_conflicts") or []),
         keywords=[
             normalize_text(item)
             for item in value.get("keywords") or []
@@ -87,19 +92,32 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
     metadata = metadata_from_payload(value.get("metadata"))
     if metadata is None:
         return None
-    if not str(value.get("source", "")).endswith("_pdf") and any(
+    acquisition = coerce_acquisition_provenance(value.get("acquisition"))
+    pdf = str(value.get("source", "")).endswith("_pdf") or (
+        acquisition is not None and acquisition.representation == "pdf"
+    )
+    quality = quality_from_payload(value.get("quality"))
+    legacy = quality.extraction_revision != EXTRACTION_REVISION
+    if not pdf and any(
         not item.get("source_scope_id")
         or not item.get("region")
         or "parent_id" not in item
         for item in value.get("sections") or []
     ):
-        raise ValueError("Missing v10 source section ownership")
+        raise ValueError("Missing source section ownership")
+    if not (legacy or pdf) and any(
+        "segments" not in entry or "rich_heading" not in entry or "text" in entry
+        for entry in value.get("sections") or []
+    ):
+        raise ValueError("Missing or ambiguous source segments")
     sections = [
         Section(
             heading=normalize_text(entry.get("heading")) or "",
             level=int(entry.get("level") or 0),
             kind=normalize_text(entry.get("kind")) or "body",
-            text=str(entry.get("text") or ""),
+            text=entry.get("text") if legacy or pdf else None,
+            segments=entry.get("segments", ()),
+            rich_heading=entry.get("rich_heading", ()),
             source_selector=entry.get("source_selector"),
             language=entry.get("language"),
             section_id=entry.get("section_id"),
@@ -113,9 +131,36 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
         for entry in value.get("sections") or []
         if isinstance(entry, Mapping)
     ]
+    if not (legacy or pdf) and value.get("object_registry") is not None:
+        for entry in value["references"]:
+            if (
+                not {
+                    "segments",
+                    "label",
+                    "raw_identifier",
+                    "canonical_doi",
+                    "rendered_target",
+                    "doi",
+                }
+                <= entry.keys()
+            ):
+                raise ValueError("Missing source reference fields")
+            if entry["doi"] and (
+                not entry["raw_identifier"]
+                or not entry["rendered_target"]
+                or entry["canonical_doi"] != entry["doi"]
+            ):
+                raise ValueError("Incomplete reference identifier")
     references = [
         Reference(
-            raw=normalize_reference_raw(entry.get("raw")) or "",
+            raw=entry["raw"]
+            if entry.get("segments")
+            else normalize_reference_raw(entry.get("raw")) or "",
+            segments=entry.get("segments", ()),
+            label=entry.get("label"),
+            raw_identifier=entry.get("raw_identifier"),
+            canonical_doi=entry.get("canonical_doi"),
+            rendered_target=entry.get("rendered_target"),
             doi=normalize_text(entry.get("doi")) or None,
             title=normalize_text(entry.get("title")) or None,
             year=normalize_text(entry.get("year")) or None,
@@ -124,16 +169,44 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
         for entry in value.get("references") or []
         if isinstance(entry, Mapping) and normalize_text(entry.get("raw"))
     ]
-    quality = quality_from_payload(
-        value.get("quality") if isinstance(value.get("quality"), Mapping) else None
-    )
-
+    index = value.get("object_registry")
+    registry = registry_from_payload(index) if index is not None else None
+    if not (pdf or legacy):
+        ids: set[str] = set()
+        for section in sections:
+            if (
+                not section.section_id
+                or section.section_id in ids
+                or any(
+                    key and key not in ids
+                    for key in (section.parent_id, section.continuation_of)
+                )
+            ):
+                raise ValueError("Invalid section owner")
+            ids.add(section.section_id)
+            validate_references((*section.rich_heading, *section.segments), registry)
+        for reference in references:
+            validate_references(reference.segments, registry)
+        if not {"route_kind", "object_registry", "source_evidence"} <= value.keys():
+            raise ValueError("Missing document fidelity fields")
+        if acquisition and value["route_kind"] != acquisition.representation:
+            raise ValueError("Article and acquisition route differ")
+        if registry and (
+            (acquisition and registry.provider != acquisition.provider)
+            or (
+                value.get("doi") and registry.article_id.lower() != value["doi"].lower()
+            )
+        ):
+            raise ValueError("Article and object inventory differ")
     return ArticleModel(
         _assess_quality=False,
+        route_kind=value.get("route_kind"),
+        object_registry=registry,
+        source_evidence=value.get("source_evidence"),
         doi=normalize_text(value.get("doi")) or None,
         source=cast(SourceKind, normalize_text(value.get("source")) or "crossref_meta"),
         metadata=metadata,
-        acquisition=coerce_acquisition_provenance(value.get("acquisition")),
+        acquisition=acquisition,
         diagnostics=dict(value.get("diagnostics") or {}),
         sections=sections,
         references=references,
@@ -203,6 +276,8 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         payload.get("quality"), Mapping
     ):
         raise ValueError("Unsupported fetch-envelope structure.")
+    diagnostics = dict(payload.get("diagnostics") or {})
+    options = diagnostics.pop("render_options", None)
     article_payload = payload.get("article")
     if isinstance(article_payload, Mapping):
         if {"quality", "acquisition", "trace", "diagnostics"}.intersection(
@@ -215,7 +290,7 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
                 "quality": payload["quality"],
                 "acquisition": payload["acquisition"],
                 "trace": payload["trace"],
-                "diagnostics": payload.get("diagnostics") or {},
+                "diagnostics": diagnostics,
             }
         )
     else:
@@ -230,17 +305,52 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         quality = quality_from_payload(payload["quality"])
         acquisition = coerce_acquisition_provenance(payload["acquisition"])
         trace = trace_from_payload(payload["trace"])
-    supplementary = payload.get("supplementary")
+    raw_materials = payload.get("supplementary")
+    supplementary = None
+    if isinstance(raw_materials, Mapping):
+        supplementary = SupplementaryResult(**raw_materials)
+        index = raw_materials.get("object_registry")
+        if index is not None:
+            registry = registry_from_payload(index)
+            # The material index lists controls. Pictures within their fields
+            # are separate objects whose ownership must survive round trips.
+            children = {
+                (target, obj.object_id, role)
+                for obj in registry.objects.values()
+                for role, target, _ in obj.embedded_objects()
+            }
+            if (
+                payload["target"] != "supplementary"
+                or registry.provider != payload["source"]
+                or (
+                    payload.get("doi")
+                    and registry.article_id.lower() != payload["doi"].lower()
+                )
+                or children
+                != {
+                    (obj.object_id, obj.parent_object_id, obj.parent_role)
+                    for obj in registry.objects.values()
+                    if obj.parent_object_id
+                }
+                or tuple(
+                    oid
+                    for oid, obj in registry.objects.items()
+                    if not obj.parent_object_id
+                )
+                != tuple(a.get("object_id") for a in supplementary.assets)
+            ):
+                raise ValueError(
+                    "Supplementary objects do not match their source inventory"
+                )
+            supplementary.object_registry = registry
     envelope = FetchEnvelope(
         doi=payload["doi"],
         source=payload["source"],
         target=payload["target"],
-        supplementary=SupplementaryResult(**supplementary)
-        if isinstance(supplementary, Mapping)
-        else None,
+        supplementary=supplementary,
         quality=quality,
         acquisition=acquisition,
-        diagnostics=dict(payload.get("diagnostics") or {}),
+        diagnostics=diagnostics,
         trace=trace,
         article=article,
         markdown=payload["markdown"],
@@ -248,11 +358,32 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         diagnostic_artifacts=[dict(item) for item in payload["diagnostic_artifacts"]],
     )
 
-    if "render_sections" in envelope.diagnostics:
-        envelope.__dict__["_render_sections"] = [
-            (pos, Section(**s))
-            for pos, s in envelope.diagnostics.pop("render_sections")
-        ]
+    if (
+        article is not None
+        and article.object_registry is not None
+        and envelope.markdown is not None
+    ):
+        # Keep the request only. Source-bound sections and every component
+        # interval come from the one production renderer on reload.
+        if not isinstance(options, Mapping) or set(options) != {
+            "include_refs",
+            "asset_profile",
+            "max_tokens",
+        }:
+            raise ValueError("Missing render options for structured document")
+        render = RenderOptions(**options)
+        if not render.asset_profile:
+            raise ValueError("Missing asset profile for structured document")
+        cursors = RenderMap()
+        markdown, _ = article._render_markdown(
+            include_refs=render.include_refs,
+            asset_profile=render.asset_profile,
+            max_tokens=render.max_tokens,
+            cursors=cursors,
+        )
+        if markdown != envelope.markdown:
+            raise ValueError("Saved Markdown does not match the document and request")
+        envelope.__dict__["_render_map"] = cursors
     return envelope
 
 
@@ -266,24 +397,38 @@ def model_to_payload(
         payload["article"] = {
             "doi": content.doi,
             "source": content.source,
+            "route_kind": content.route_kind,
+            "source_evidence": content.source_evidence,
+            "object_registry": asdict(content.object_registry)
+            if content.object_registry is not None
+            else None,
             "metadata": asdict(content.metadata),
             "sections": [asdict(item) for item in content.sections],
             "references": [asdict(item) for item in content.references],
             "assets": [asdict(item) for item in content.assets],
         }
+        cursors = getattr(model, "_render_map", None)
+        if cursors and cursors.request:
+            payload["diagnostics"]["render_options"] = asdict(cursors.request)
     else:
         payload = asdict(model)
-    if isinstance(model, FetchEnvelope) and hasattr(model, "_render_sections"):
-        payload["diagnostics"]["render_sections"] = [
-            (pos, {**asdict(section), "text": ""})
-            for pos, section in model.__dict__["_render_sections"]
-        ]
     article = payload if isinstance(model, ArticleModel) else payload.get("article")
     if article:
+        document = model.article if isinstance(model, FetchEnvelope) else model
+        if isinstance(document, ArticleModel) and is_pdf_article(document):
+            for item, section in zip(
+                article["sections"], document.sections, strict=True
+            ):
+                item["text"] = section.text
+                del item["segments"], item["rich_heading"]
         for reference in article["references"]:
             if reference["group_intro"] is None:
                 del reference["group_intro"]
     if isinstance(model, FetchEnvelope) and (supplementary := payload["supplementary"]):
+        if model.target != "supplementary" or not supplementary["source_evidence"]:
+            del supplementary["source_evidence"]
+        if model.target != "supplementary" or supplementary["object_registry"] is None:
+            del supplementary["object_registry"]
         if not supplementary["discovery_failures"]:
             del supplementary["discovery_failures"]
         if supplementary["discovery_status"] is None:

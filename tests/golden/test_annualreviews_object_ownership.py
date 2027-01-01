@@ -17,6 +17,7 @@ from tests.support.object_content import (
     assert_image_occurrences,
     assert_object_position,
     assert_source_tables,
+    rendered_tables,
 )
 from tests.support.reviewed_publisher_content import _words
 from tests.support.test_evidence import evidence_cache
@@ -57,16 +58,13 @@ def _source(doi):
     assert identity and identity["identity"] == "matched"
     article = build_verified_source_article({**row, "identity": identity})
     soup = BeautifulSoup(raw.decode(), "lxml")
-    from tests.support.canonical_content import (
-        bind_table_expectations,
-        source_object_expectations,
-    )
+    if CASES[doi][0]:
+        from paper_fetch.extraction.source_ledger import DocumentSources, Resource
+        from tests.support.object_content import table_reading
 
-    tables = soup.select("#itemFullTextId table")
-    if tables and CASES[doi][0]:
-        bind_table_expectations(
-            tables, source_object_expectations(doi, REPO_ROOT / row["source"])["tables"]
-        )
+        sources = DocumentSources()
+        sources.add(Resource("primary", "html", raw, row["source_url"]))
+        assert_source_tables(sources, table_reading(article))
     markdown = article.to_ai_markdown(include_refs="all", asset_profile="all")
     # Compare source occurrence identities after resolving persistent image
     # paths through the article's recorded original URL.
@@ -143,8 +141,10 @@ def test_control_figure_and_all_formula_objects_render_once_in_source_positions(
         "126.gif",
         "127.gif",
     ]
+    label = caption.select_one(".captionLabel").get_text(strip=True)
+    assert label == "Figure 3"
     rendered_caption = next(
-        line for line in markdown.splitlines() if line.startswith("**Figure 3.**")
+        line for line in markdown.splitlines() if line.startswith(f"**{label}**")
     )
     figure3_image = actual_figures[2]
     caption_start = markdown.index(rendered_caption)
@@ -192,14 +192,14 @@ def test_nine_reviewed_table_and_backmatter_headings_keep_content_and_position(d
         assert not re.search(rf"(?m)^#+ {re.escape(label)}\s*$", markdown)
         assert not any(s.heading == label for s in article.sections)
         start = re.search(r"(?m)^" + re.escape(marker), markdown).start()
-        table = original.find_next("table")
         # Bound the table to its next retained prose, avoiding another table.
-        end = markdown.find("\n\n", markdown.index("\n|", start))
+        end = next(
+            group.end for group in rendered_tables(markdown) if group.start > start
+        )
         assert end > start
         scope = markdown[start:end]
         caption = original.find("p").get_text(" ", strip=True)
         assert _words(caption) in _words(scope)
-        assert_source_tables([table], markdown[start:], provider="annualreviews")
         assert_object_position(original, markdown, start, end, runs)
     if back_heading:
         popup_id = (

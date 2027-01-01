@@ -5,7 +5,6 @@ from __future__ import annotations
 import urllib.parse
 from collections.abc import Mapping as MappingABC
 from types import MappingProxyType
-from typing import Any
 
 from .acquisition import AcquisitionProvenance
 from .provider_contracts import (
@@ -486,17 +485,6 @@ def matches_article_api(provider: str, url: urllib.parse.SplitResult) -> bool:
     definition = PROVIDER_DEFINITIONS.get(provider)
     scope = definition.article_api if definition else None
     return bool(scope and url.hostname == scope[0] and url.path.startswith(scope[1]))
-
-
-def provider_render_policy_for_source(source_name: str | None) -> Any | None:
-    provider_name = provider_for_source(source_name)
-    if not provider_name:
-        return None
-
-    try:
-        return provider_bundle(provider_name).render_policy
-    except KeyError:
-        return None
 
 
 def default_asset_profile_for_source(source_name: str | None) -> AssetDefault:

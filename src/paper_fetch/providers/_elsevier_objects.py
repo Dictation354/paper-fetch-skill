@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Set
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
-from ..extraction.xml_tables import _local_name
+from ..extraction.source_ledger import local_name
 from ..utils import normalize_text
 from ._elsevier_xml_rules import (
     ELSEVIER_IMAGE_ASSET_TYPES,
-    classify_elsevier_asset_kind,
     infer_elsevier_asset_group_key,
 )
 
@@ -46,52 +45,25 @@ def _normalized_locator(value: str | None) -> str:
     return normalize_text(infer_elsevier_asset_group_key(normalized))
 
 
-def resolve_elsevier_formula_locator(element: ET.Element | None) -> str:
+def resolve_elsevier_formula_locator(formula: ET.Element) -> str:
     """Resolve a formula link locator, falling back to an href basename."""
 
-    if element is None:
-        return ""
-    formula_nodes = [
-        node
-        for node in element.iter()
-        if isinstance(node.tag, str)
-        and _local_name(node.tag) in {"formula", "inline-formula"}
-    ]
-    for formula in formula_nodes:
-        for node in formula.iter():
-            if not isinstance(node.tag, str) or _local_name(node.tag) != "link":
-                continue
-            locator = _normalized_locator(node.get("locator"))
-            if locator:
-                return locator
-            href = _normalized_locator(node.get(XLINK_HREF) or node.get("href"))
-            if href:
-                return href
+    for node in formula.iter():
+        if local_name(node) != "link":
+            continue
+        locator = _normalized_locator(node.get("locator")) or _normalized_locator(
+            node.get(XLINK_HREF) or node.get("href")
+        )
+        if locator:
+            return locator
     return ""
 
 
-def elsevier_formula_locators(root: ET.Element) -> frozenset[str]:
-    locators: set[str] = set()
+def iter_elsevier_objects(root: ET.Element) -> Iterator[dict[str, Any]]:
+    """Read the original declarations before ranking objects and attachments together."""
+
     for element in root.iter():
-        if not isinstance(element.tag, str) or _local_name(element.tag) not in {
-            "formula",
-            "inline-formula",
-        }:
-            continue
-        locator = resolve_elsevier_formula_locator(element)
-        if locator:
-            locators.add(locator)
-    return frozenset(locators)
-
-
-def extract_elsevier_object_references(
-    root: ET.Element, formula_locators: Set[str]
-) -> list[dict[str, Any]]:
-    """Select the best official resource for each semantic object group."""
-
-    selected: dict[tuple[str, str], tuple[int, dict[str, Any]]] = {}
-    for element in root.iter():
-        if not isinstance(element.tag, str) or _local_name(element.tag) != "object":
+        if not isinstance(element.tag, str) or local_name(element) != "object":
             continue
 
         source_url = normalize_text(element.text)
@@ -101,13 +73,7 @@ def extract_elsevier_object_references(
         category = normalize_text(element.get("category"))
         object_mimetype = normalize_text(element.get("mimetype"))
         ref = normalize_text(element.get("ref")) or source_url
-        group_key = _normalized_locator(ref)
-        asset_kind = classify_elsevier_asset_kind(ref, object_type, category)
-        if group_key in formula_locators and asset_kind in ELSEVIER_IMAGE_ASSET_TYPES:
-            asset_kind = "image"
-
-        reference: dict[str, Any] = {
-            "asset_type": asset_kind,
+        yield {
             "source_kind": "object",
             "source_ref": ref,
             "source_url": source_url,
@@ -116,12 +82,6 @@ def extract_elsevier_object_references(
             "object_type": object_type or None,
             "category": category or None,
         }
-        priority = elsevier_asset_priority(asset_kind, object_type, category)
-        key = (asset_kind, group_key)
-        existing = selected.get(key)
-        if existing is None or priority < existing[0]:
-            selected[key] = (priority, reference)
-    return [item[1] for item in selected.values()]
 
 
 def build_elsevier_object_index(

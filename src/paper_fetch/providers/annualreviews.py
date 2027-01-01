@@ -31,16 +31,12 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 ANNUALREVIEWS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_annualreviews_html.extract_authors,
     blocked_resource_types=("image", "font", "media"),
 )
 
 
 class AnnualreviewsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
-    supplementary_extractor = staticmethod(
-        _annualreviews_html.extract_supplementary_index
-    )
     profile = ANNUALREVIEWS_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
@@ -125,8 +121,6 @@ class AnnualreviewsClient(BrowserWorkflowClient):
             context=context,
         )
 
-    page_asset_extractor = staticmethod(_annualreviews_html.extract_scoped_html_assets)
-
 
 __all__ = ["AnnualreviewsClient"]
 
@@ -143,10 +137,13 @@ PROVIDER_BUNDLE = ProviderBundle(
         preload_figure_selector="img.content-image[src], img.content-image[data-src]",
     ),
     client_factory=AnnualreviewsClient,
+    attachment_role=_annualreviews_html.attachment_role,
+    material_fields=_annualreviews_html.material_fields,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
+        license_scope=".article-title-and-authors > .author-footnote > p",
         availability=AvailabilityPolicy(
             paywall_gate_selectors=".js-launch-price-overlay",
         ),

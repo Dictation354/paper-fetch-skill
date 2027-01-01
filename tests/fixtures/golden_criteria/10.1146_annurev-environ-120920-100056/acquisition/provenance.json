@@ -1,0 +1,32 @@
+{
+  "records": [
+    {
+      "doi": "10.1146/annurev-environ-120920-100056",
+      "provider": "annualreviews",
+      "route": "browser_html",
+      "requested_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-environ-120920-100056",
+      "final_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-environ-120920-100056",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T09:42:17.908726+00:00",
+      "capture_time_basis": "Completion of browser readiness and HTML extraction.",
+      "body_file": "acquisition/original.html",
+      "size": 1107658,
+      "sha256": "7a3da6c82dc4094669a720d2c201323ee16be0a60ab0e5baaa3e3b08b1b6e320",
+      "source_sha256": "86cfa097ffd5c3a066efd7082d9486a43b19f3abf9a349b7d13c1540dec76a39",
+      "snapshot_sha256": "48dfac880146b7d92f62a3823ba614433a382d2bfb421a94628608e6642bd03a",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "AnnualreviewsClient browser_html",
+      "access_conditions": "Digitalization and the Anthropocene (2022) by Felix Creutzig, Daron Acemoglu, Xuemei Bai, Paul N. Edwards, Marie Josefine Hintz, Lynn H. Kaack, Siir Kilkis, Stefanie Kunkel, Amy Luers, Nikola Milojevic-Dupont, Dave Rejeski, Jürgen Renn, David Rolnick, Christoph Rosol, Daniela Russ, Thomas Turnbull, Elena Verdolini, Felix Wagner, Charlie Wilson, Aicha Zekar, Marius Zumwald. The publisher identifies this article as open access under the Creative Commons Attribution 4.0 International License. The article licence is stated at http://creativecommons.org/licenses/by/4.0/. The captions retain the third-party credits and the permission statement for Figure 2. No media or separate figure files are included. The browser snapshot omits non-content fields. One external advertising iframe URL was stripped of its query for fixture storage.",
+      "security_redactions": [
+        {
+          "resource_id": "primary",
+          "role": "external_advertising_iframe_query",
+          "node_path": "/html/body/ins/div/iframe"
+        }
+      ]
+    }
+  ]
+}

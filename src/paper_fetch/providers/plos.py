@@ -5,12 +5,14 @@ from __future__ import annotations
 import re
 import threading
 import urllib.parse
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
+from xml.etree.ElementTree import Element
 
 from ..config import build_publisher_user_agent, resolve_asset_download_concurrency
+from ..extraction.attachment_ledger import AttachmentEntry, jats_attachments
 from ..extraction.html.assets import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
@@ -19,6 +21,7 @@ from ..extraction.html.assets import (
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderHtmlRules
+from ..extraction.source_ledger import DocumentSources
 from ..failure import FailureDiagnostics
 from ..http import (
     HttpRequestPolicy,
@@ -45,18 +48,25 @@ from ..source_snapshot import SourceInputs
 from ..tracing import fulltext_event
 from ..utils import combine_asset_results, empty_asset_results, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
-from ._article_markdown_common import XLINK_HREF, iter_descendants, xml_local_name
+from ._article_markdown_common import (
+    XLINK_HREF,
+    first_child,
+    iter_children,
+    iter_descendants,
+    xml_local_name,
+)
 from ._article_markdown_jats import parse_jats_xml
 from ._definitions import PROVIDER_DEFINITIONS
 from ._errors import direct_route_status
 from ._jats_body import JatsExtraction, assess_jats_body_availability
+from ._jats_metadata import _article_id, _article_meta
 from ._payloads import (
     article_from_provider_payload,
     build_provider_payload,
     fetch_jats_pdf_fallback,
     pdf_fallback_artifacts,
 )
-from ._registry import ProviderBundle, ProviderRenderPolicy
+from ._registry import ProviderBundle
 from .base import (
     ProviderClient,
     ProviderFailure,
@@ -196,29 +206,51 @@ def _normalize_plos_asset_links(assets, doi):
             asset["source_url"] = asset["url"]
 
 
-def _rewrite_plos_asset_links(markdown_text, assets, doi):
-    """Bind by paper DOI and object ID; shared endpoint names are not identities."""
-    from ..markdown.images import render_markdown_image
-    from ..models.markdown import replace_markdown_images
-
-    identities = {}
-    for asset in assets:
-        asset_id = _doi_asset_id(asset.original_url or "")
-        if doi and asset_id.startswith(doi + "."):
-            identities[asset_id] = asset
-
-    def bind(image):
-        asset = identities.get(_doi_asset_id(image.url))
-        if asset is None:
-            return image.text
-        destination = asset.path or (
-            _plos_formula_image_url(_doi_asset_id(image.url))
-            if asset.kind == "formula"
-            else _plos_figure_image_url(_doi_asset_id(image.url))
+def _plos_publication_year(item: Element, label: str) -> str | None:
+    """Read a printed publication slot without mistaking a study period for it."""
+    start = item.text or ""
+    end = (item[-1].tail if len(item) else item.text) or ""
+    match = (
+        re.match(r"^[^.;()]+\s+\((\d{4})\)\s", start)
+        or re.search(
+            r";\s+(\d{4})(?=:|\s+\[Available from:|\.(?:\s+Available from:|\s*$))",
+            start,
         )
-        return render_markdown_image(asset.kind, image.alt, destination)
+        or re.search(r"\.\s+(\d{4})\s+\[cited\s", start)
+        or re.search(r"(?:\.\s+|\)\.)(\d{4})\.?\s*$", end)
+    )
+    return match[1] if match else None
 
-    return replace_markdown_images(markdown_text, bind)
+
+def _review_documents(root: Element, doi: str) -> Iterator[Element]:
+    """PLOS publishes separately identified review letters alongside the article."""
+    if not doi:
+        return
+    for child in iter_children(root, "sub-article"):
+        stub = first_child(child, "front-stub")
+        identifier = normalize_doi(_article_id(stub, "doi"))
+        if not PLOS_DOI_JOURNAL_PATTERN.match(identifier) or identifier == doi:
+            continue
+        if any(
+            link.get("link-type")
+            in {"peer-reviewed-article", "rebutted-decision-letter"}
+            and link.get("document-id-type") == "doi"
+            and normalize_doi(link.get("document-id")) == doi
+            for link in iter_children(stub, "related-object")
+        ):
+            yield child
+
+
+def _plos_attachments(
+    root: Element, url: str, resource: str
+) -> Iterator[AttachmentEntry]:
+    doi = normalize_doi(_article_id(_article_meta(root), "doi"))
+    excluded = {
+        node for review in _review_documents(root, doi) for node in review.iter()
+    }
+    for entry in jats_attachments(root, url, resource):
+        if entry.control not in excluded:
+            yield entry
 
 
 def parse_plos_xml(
@@ -232,14 +264,10 @@ def parse_plos_xml(
         root = parse_xml(body, source="PLOS JATS XML", allow_external_doctype=True)
     except XmlParseFailure:
         return None
-    doi = next(
-        (
-            normalize_doi(node.text or "")
-            for node in iter_descendants(root, "article-id")
-            if node.get("pub-id-type") == "doi"
-        ),
-        "",
-    )
+    sources = DocumentSources.xml(body, source_url, root)
+    doi = normalize_doi(_article_id(_article_meta(root), "doi"))
+    for review in _review_documents(root, doi):
+        root.remove(review)
     journal = _plos_journal_path_from_url(source_url)
     if not journal and (match := PLOS_DOI_JOURNAL_PATTERN.match(doi)):
         journal = PLOS_JOURNAL_PATHS.get(match.group("code"))
@@ -262,6 +290,7 @@ def parse_plos_xml(
                         XLINK_HREF,
                         f"{PLOS_HOST}/{journal}/article?id={doi}#{rid}",
                     )
+            continue
         for graphic in owner.iter():
             if xml_local_name(graphic.tag) not in {"graphic", "inline-graphic"}:
                 continue
@@ -270,40 +299,11 @@ def parse_plos_xml(
             if not href.startswith("info:doi/"):
                 continue
             asset_id = _doi_asset_id(href)
-            if owner_tag in {"inline-formula", "disp-formula"}:
-                if doi and asset_id.startswith(doi + ".") and asset_id != doi + ".":
-                    graphic.set(key, _plos_formula_image_url(asset_id))
-                elif owner_tag == "inline-formula":
-                    # Only this article's equation IDs resolve on the formula route.
-                    graphic.attrib.pop(key, None)
-            elif doi and re.fullmatch(
-                re.escape(doi) + r"\.[gt]\d+", asset_id, re.IGNORECASE
-            ):
-                graphic.set(key, _plos_figure_image_url(asset_id))
-    for ref in iter_descendants(root, "ref"):
-        # Mixed citations put names directly under mixed-citation, whereas
-        # element citations usually wrap them in person-group.
-        for group in ref.iter():
-            children = list(group)
-            for index, name in enumerate(children):
-                if xml_local_name(name.tag) != "name":
-                    continue
-                # Element-citation names have semantic boundaries even when
-                # the XML contains no whitespace between its child nodes.
-                text = " ".join(
-                    normalize_text("".join(part.itertext())) for part in name
-                ).strip()
-                if text:
-                    tail = name.tail
-                    name.clear()
-                    name.text = text
-                    name.tail = tail
-                if (
-                    index + 1 < len(children)
-                    and xml_local_name(children[index + 1].tag) == "name"
-                    and not normalize_text(name.tail)
-                ):
-                    name.tail = ", "
+            if doi and asset_id.startswith(doi + ".") and asset_id != doi + ".":
+                graphic.set(key, _plos_formula_image_url(asset_id))
+            elif owner_tag == "inline-formula":
+                # Only this article's equation IDs resolve on the formula route.
+                graphic.attrib.pop(key, None)
     # Older PLOS XML leaves the enclosing section untyped. An attachment-only
     # section has a role regardless of its translated/display heading.
     for section in iter_descendants(root, "sec"):
@@ -311,12 +311,19 @@ def parse_plos_xml(
             xml_local_name(node.tag) for node in section
         } - {"label", "title"} == {"supplementary-material"}:
             section.set("sec-type", "supplementary-material")
-    return parse_jats_xml(
+    extraction = parse_jats_xml(
         body,
         source_url=source_url,
         base_metadata=base_metadata,
+        sources=sources,
+        provider="plos",
         xml_root=root,
     )
+    if extraction is not None:
+        _normalize_plos_asset_links(extraction.assets, doi)
+        assert sources.registry is not None
+        sources.registry.set_media_targets(extraction.assets)
+    return extraction
 
 
 def _plos_supplementary_file_url(asset_id: str) -> str:
@@ -420,21 +427,6 @@ def _normalize_plos_supplementary_assets(
     return normalized_assets
 
 
-def _prepare_sections(content, assets, doi):
-    if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
-        _normalize_plos_asset_links(assets, doi)
-    for asset in assets:
-        if (
-            asset.get("kind") == "table"
-            and asset.get("table_render_kind") == "structured"
-            and asset.get("path")
-        ):
-            # The text table is already inline; expose its separately
-            # downloaded publisher bitmap through the existing appendix.
-            asset["render_state"] = "appendix"
-    return content.body_sections
-
-
 class PlosClient(ProviderClient):
     name = "plos"
 
@@ -528,6 +520,9 @@ class PlosClient(ProviderClient):
             self._discovered_journal_paths[normalized_doi] = discovered
         return discovered, discovery_reason
 
+    def fetch_image_source(self, doi, metadata, *, context):
+        return self._fetch_xml_payload(doi, metadata)
+
     def _fetch_xml_payload(
         self, doi: str, metadata: Mapping[str, Any]
     ) -> RawFulltextPayload:
@@ -617,11 +612,11 @@ class PlosClient(ProviderClient):
             content_type=content_type,
             body=body,
             source_inputs=SourceInputs(
+                sources=extraction.sources,
                 parameters=dict(
                     journal_path=journal_path, discovery_reason=discovery_reason
-                )
+                ),
             ),
-            markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.metadata,
             diagnostics={
@@ -889,7 +884,6 @@ class PlosClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
         context: RuntimeContext | None = None,
     ):
-        del context
         route = normalize_text(raw_payload.content.route_kind).lower()
         source: SourceKind = "plos_pdf" if route == PDF_FALLBACK else "plos_xml"
         return article_from_provider_payload(
@@ -900,7 +894,7 @@ class PlosClient(ProviderClient):
             empty_warning="PLOS retrieval did not produce usable Markdown.",
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,
-            prepare_sections=_prepare_sections,
+            asset_profile=context.download_profile if context else None,
         )
 
     describe_artifacts = pdf_fallback_artifacts
@@ -910,6 +904,8 @@ __all__ = ["PlosClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    xml_attachments=_plos_attachments,
+    jats_publication_year=_plos_publication_year,
     client_factory=PlosClient,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
@@ -919,5 +915,4 @@ PROVIDER_BUNDLE = ProviderBundle(
             publication_keywords=("plos", "public library of science"),
         ),
     ),
-    render_policy=ProviderRenderPolicy(rewrite_asset_links=_rewrite_plos_asset_links),
 )

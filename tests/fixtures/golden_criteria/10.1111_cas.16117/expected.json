@@ -11,7 +11,7 @@
     "authors": true,
     "abstract": true,
     "body": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "data_availability": false,
     "code_availability": false
@@ -19,8 +19,8 @@
   "counts": {
     "sections": 15,
     "abstract_sections": 1,
-    "body_sections": 12,
-    "figures": 0,
+    "body_sections": 7,
+    "figures": 4,
     "tables": 0,
     "references": 61
   },

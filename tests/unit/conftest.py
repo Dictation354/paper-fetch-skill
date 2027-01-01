@@ -9,7 +9,7 @@ def mock_tex_validation(monkeypatch):
 
     monkeypatch.setattr(
         TexValidationSession,
-        "validate",
+        "_validate",
         lambda self, expression, display_mode: TexValidation(True),
     )
 

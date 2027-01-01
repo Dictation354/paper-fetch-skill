@@ -1,10 +1,10 @@
 {
   "counts": {
-    "abstract_sections": 0,
-    "body_sections": 9,
+    "abstract_sections": 1,
+    "body_sections": 6,
     "figures": 10,
-    "references": 0,
-    "sections": 9,
+    "references": 41,
+    "sections": 10,
     "tables": 1
   },
   "expected_content_kind": "fulltext",
@@ -15,7 +15,7 @@
     "code_availability": false,
     "data_availability": false,
     "figures": true,
-    "references": false,
+    "references": true,
     "title": true
   },
   "source_review": {
@@ -34,7 +34,7 @@
       },
       "references": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
-        "source_count": 0,
+        "source_count": 41,
         "scope": "all captured reference text, numeric tokens and independently decoded DOI, in source order"
       },
       "prose": {

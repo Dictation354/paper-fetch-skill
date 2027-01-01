@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from typing import Any
+from urllib.parse import urljoin
 
 from ..utils import normalize_text
 
@@ -84,3 +86,30 @@ def render_literal_inline_text(
 
 def child_text(element: ET.Element | None, local_name: str) -> str:
     return render_literal_inline_text(first_child(element, local_name))
+
+
+def graphic_fields(
+    node: ET.Element, source_url: str, index: int
+) -> dict[str, Any] | None:
+    """Preserve the publisher's media identity separately from its resolved URL."""
+    href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href")
+    if not href:
+        return None
+    url = (
+        "https://doi.org/" + href.removeprefix("info:doi/")
+        if href.startswith("info:doi/")
+        else urljoin(source_url, href)
+    )
+    mimetype = node.get("mimetype") or node.get("mime-type") or ""
+    if mimetype and "/" not in mimetype and node.get("mime-subtype"):
+        mimetype += "/" + node.attrib["mime-subtype"]
+    return dict(
+        url=url,
+        original_url=href,
+        content_type=mimetype or None,
+        media_type=xml_local_name(node.tag),
+        source_id=node.get("id")
+        or node.get("{http://www.w3.org/XML/1998/namespace}id"),
+        specific_use=node.get("specific-use") or node.get("content-type"),
+        panel_index=index,
+    )

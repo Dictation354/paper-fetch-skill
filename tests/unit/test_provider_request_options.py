@@ -74,18 +74,20 @@ def png_body(label: bytes) -> bytes:
     return png_header(100, 100) + label
 
 
-def elsevier_body_asset_xml(urls: list[str]) -> bytes:
-    return (
-        b"<?xml version='1.0'?><full-text-retrieval-response>"
-        + b"".join(
-            (
-                f"<object type='IMAGE-HIGH-RES' mimetype='image/png' ref='fig{index}'>"
-                f"{url}</object>"
-            ).encode()
-            for index, url in enumerate(urls)
-        )
-        + b"</full-text-retrieval-response>"
-    )
+def elsevier_body_references(urls: list[str]):
+    return [
+        {
+            "kind": "figure",
+            "asset_type": "image",
+            "section": "body",
+            "source_ref": f"fig{i}",
+            "source_url": url,
+            "heading": f"Figure {i}",
+            "object_id": f"object-{i}",
+            "representation_id": f"image-{i}",
+        }
+        for i, url in enumerate(urls)
+    ]
 
 
 class ProviderRequestOptionsTests(unittest.TestCase):
@@ -540,12 +542,23 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = download_elsevier_related_assets(
-                transport,
-                doi="10.1016/test",
-                xml_body=xml_body,
-                output_dir=Path(tmpdir),
-                headers={"User-Agent": "unit-test", "X-ELS-APIKey": "secret"},
+            from paper_fetch.providers.elsevier import ElsevierClient
+
+            client = ElsevierClient(transport, {"ELSEVIER_API_KEY": "secret"})
+            payload = RawFulltextPayload(
+                provider="elsevier",
+                content=ProviderContent(
+                    route_kind="xml",
+                    source_url="https://api.elsevier.com/content/article/doi/10.1016/test",
+                    content_type="text/xml",
+                    body=xml_body,
+                ),
+            )
+            result = client.download_related_assets(
+                "10.1016/test",
+                {"doi": "10.1016/test"},
+                payload,
+                Path(tmpdir),
                 asset_profile="all",
             )
 
@@ -556,6 +569,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         self.assertEqual(asset["section"], "supplementary")
         self.assertEqual(asset["download_tier"], "supplementary_file")
         self.assertEqual(asset["source_ref"], "mmc1")
+        (declared,) = payload.content.extracted_assets
+        for key in ("object_id", "representation_id"):
+            assert asset[key] == declared[key]
         self.assertEqual(asset["content_type"], "application/pdf")
         self.assertEqual(asset["downloaded_bytes"], len(b"%PDF-1.7 supplementary"))
         self.assertEqual(result["asset_failures"], [])
@@ -564,7 +580,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         self,
     ) -> None:
         urls = [f"https://api.elsevier.com/content/object/eid/fig{n}" for n in range(4)]
-        xml_body = elsevier_body_asset_xml(urls)
+        references = elsevier_body_references(urls)
 
         class SynchronizedTransport(RecordingTransport):
             def __init__(self, expected):
@@ -597,7 +613,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                     result = download_elsevier_related_assets(
                         transport,
                         doi="10.1016/test",
-                        xml_body=xml_body,
+                        selected_references=references,
                         output_dir=Path(tmpdir),
                         headers={"User-Agent": "unit-test"},
                         asset_profile="body",
@@ -656,7 +672,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             result = download_elsevier_related_assets(
                 transport,
                 doi="10.1016/test",
-                xml_body=elsevier_body_asset_xml(urls),
+                selected_references=elsevier_body_references(urls),
                 output_dir=Path(tmpdir),
                 headers={"User-Agent": "unit-test", "X-ELS-APIKey": "secret"},
                 asset_profile="body",
@@ -684,7 +700,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             result = download_elsevier_related_assets(
                 transport,
                 doi="10.1016/test",
-                xml_body=elsevier_body_asset_xml([url]),
+                selected_references=elsevier_body_references([url]),
                 output_dir=Path(tmpdir),
                 headers={"User-Agent": "unit-test", "X-ELS-APIKey": "secret"},
                 asset_profile="body",
@@ -724,7 +740,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             result = download_elsevier_related_assets(
                 transport,
                 doi="10.1016/test",
-                xml_body=elsevier_body_asset_xml([url]),
+                selected_references=elsevier_body_references([url]),
                 output_dir=Path(tmpdir),
                 headers={"User-Agent": "unit-test", "X-ELS-APIKey": "secret"},
                 asset_profile="body",
@@ -796,7 +812,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             result = download_elsevier_related_assets(
                 transport,
                 doi="10.1016/test",
-                xml_body=elsevier_body_asset_xml(urls),
+                selected_references=elsevier_body_references(urls),
                 output_dir=Path(tmpdir),
                 headers={"User-Agent": "unit-test", "X-ELS-APIKey": "secret"},
                 asset_profile="body",

@@ -1,0 +1,58 @@
+{
+  "records": [
+    {
+      "doi": "10.1088/2515-7620/ab92af",
+      "provider": "iop",
+      "route": "browser_html",
+      "resource_id": "primary",
+      "transport": "IopClient via managed Scrapling Chromium",
+      "requested_url": "https://iopscience.iop.org/article/10.1088/2515-7620/ab92af",
+      "final_url": "https://iopscience.iop.org/article/10.1088/2515-7620/ab92af",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-12-31T08:21:25.233069+00:00",
+      "capture_time_basis": "Completion of the managed article retrieval.",
+      "body_file": "original.html",
+      "size": 136106,
+      "sha256": "fac1718cc5e33e4043b7fe667d6fdd9fd7c43cb63f1c848e698999d1311ed830",
+      "original_sha256": "98c92ebe56f470c445c4983a8776a9157a1e2d9b097cb7f4e08dff873f7be1bd",
+      "snapshot_sha256": "1d151531c1ffc55fc68e8bb0985471500602cb574c0a35d20caee169d16e03b8",
+      "access_conditions": "The article declares CC BY 4.0 at http://creativecommons.org/licenses/by/4.0. IOP Publishing Ltd. The original article retains author credit and licence information.",
+      "redactions": [
+        "SourceSnapshotBundle removed executable scripts and private parameters.",
+        "Excluded non-article navigation, forms, site header and footer, styles, iframes, consent, advertising, notification and sharing controls.",
+        "Replaced the correspondence email address in the desktop and mobile author panels with [redacted]."
+      ]
+    },
+    {
+      "doi": "10.1088/2515-7620/ab92af",
+      "provider": "iop",
+      "route": "browser_html",
+      "resource_id": "subresources/iop-data-001.html",
+      "transport": "IopClient supplementary index fetcher",
+      "requested_url": "https://iopscience.iop.org/article/10.1088/2515-7620/ab92af/data",
+      "final_url": "https://iopscience.iop.org/article/10.1088/2515-7620/ab92af/data",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-31T08:21:26.538889+00:00",
+      "capture_time_basis": "Completion of the associated index retrieval.",
+      "body_file": "acquisition/iop-data-001.html",
+      "size": 27805,
+      "sha256": "94f7f998649d370702a55b2fcff43a2cc5d6c5d9ab05ea74e2ed5372abc62e5d",
+      "original_sha256": "23f53b282257936892e66aa96e9f0a2c05e5e8f8c438d73bae12e447a4262ccf",
+      "snapshot_sha256": "386592b9666bdc29d154128468fdda5832c8a723bf84b308fb2db2332316438a",
+      "access_conditions": "The article declares CC BY 4.0 at http://creativecommons.org/licenses/by/4.0. IOP Publishing Ltd. The original article retains author credit and licence information.",
+      "redactions": [
+        "SourceSnapshotBundle removed executable scripts and private parameters.",
+        "Excluded non-article navigation, forms, site header and footer, styles, iframes, consent, advertising, notification and sharing controls."
+      ],
+      "parent_resource_id": "primary"
+    }
+  ]
+}

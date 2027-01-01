@@ -6,14 +6,12 @@ from bs4 import BeautifulSoup, Comment
 from paper_fetch.extraction.html.inline import render_html_inline_node
 from paper_fetch.extraction.markdown_render.formulas import (
     normalize_tex_formula_text,
-    render_html_formula_container,
 )
-from paper_fetch.extraction.markdown_render.sections import (
-    render_clean_text_from_html,
-    render_container_markdown,
-)
+from paper_fetch.extraction.rich_text import read_inline
 from paper_fetch.formula.convert import normalize_latex
+from paper_fetch.models.segments import inline_text
 from paper_fetch.providers._oxfordacademic_html import extract_markdown
+from tests.support.html_fragment import render_fragment
 from tests.support.oxford_html import build_oxford_html_article
 
 URL = "https://academic.oup.com/journal/article/1/2/example/3"
@@ -41,10 +39,8 @@ def test_comments_ignored_in_containers_blocks_and_inline_nodes():
         </article>""",
         "lxml",
     )
-    lines = []
-    render_container_markdown(soup.article, lines, level=2)
+    lines = render_fragment(soup.article).splitlines()
     assert "\n".join(lines).strip() == "Before and after."
-    assert render_clean_text_from_html(Comment("template")) == ""
     assert render_html_inline_node(Comment("template")) == ""
 
 
@@ -59,6 +55,23 @@ def test_supplementary_links_resolve_relative_urls_without_downloading():
         == 2
     )
     assert result.extracted_assets == []
+
+
+def test_standalone_oxford_download_control_requires_a_local_file_link():
+    from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
+    from tests.support.oxford_html import build_oxford_html_payload
+
+    payload = build_oxford_html_payload(
+        '<article><h2>Results</h2><p><a href="/ordinary.zip">Data</a></p>'
+        '<div class="dataSuppLink"><a href="/official.zip">Data</a></div>'
+        '<div class="dataSuppLink"><a href="https://other.test/external.zip">Data</a></div>'
+        "</article>",
+        URL,
+    )
+    article = OxfordAcademicClient(None, {}).to_article_model({}, payload)
+    assert [a.original_url for a in article.assets if a.kind == "supplementary"] == [
+        "https://academic.oup.com/official.zip"
+    ]
 
 
 def test_download_slide_control_retains_original_image_asset_only():
@@ -86,17 +99,17 @@ def test_structured_abstract_preserves_inline_format_language_and_paragraphs():
       <h2>Results</h2><p>Body text.</p></article>"""
     result = extract(html)
     block = result.abstract_sections[0]
-    assert block["language"] == "en" and block["order"] == 0
-    assert block["source_selector"]
+    assert block.language == "en" and block.source_order == 0
+    assert block.source_selector
     assert (
-        block["text"]
+        block.text
         == "CO<sub>2</sub> and m<sup>2</sup>, $x_i$.\n\nSecond paragraph.\n\nSecond paragraph."
     )
     article = build_oxford_html_article(html, URL)
     markdown = article.to_ai_markdown(
         include_refs="all", asset_profile="none", max_tokens="full_text"
     )
-    assert block["text"] in markdown
+    assert block.text in markdown
     assert markdown.count("CO<sub>2</sub>") == 1
 
 
@@ -125,7 +138,11 @@ def test_reference_dois_repaired_only_from_links_and_distinct_dois_survive():
       Unlinked 10. 1234/example.</div></div></div></article>""")
     reference = result.metadata["references"][0]
     assert reference["label"] == "1."
-    assert reference["raw"].count("10.1029/2023ABC") == 2  # two distinct DOIs
+    from tests.support.markdown_presentation import visible_markdown
+
+    assert visible_markdown(reference["raw"]).count("10.1029/2023ABC") == 2
+    assert reference["raw"].count("](https://doi.org/10.1029/2023ABC2)") == 1
+    assert reference["canonical_doi"] == "10.1029/2023abc"
     assert "10.1029/2023ABC2" in reference["raw"]
     assert "10. 1234/example" in reference["raw"]
     assert "10. 1029" not in reference["raw"]
@@ -145,9 +162,7 @@ def test_figure_caption_preserves_distinct_nodes_and_keeps_labels_and_subcaption
         "**Figure 3.** Same caption.",
     ]
     assert result.markdown_text.split("\n\n") == expected
-    assert [section["text"] for section in result.body_sections] == [
-        "\n\n".join(expected)
-    ]
+    assert [section.text for section in result.body_sections] == ["\n\n".join(expected)]
 
 
 @pytest.mark.parametrize("operator", [r"\sum", r"\prod", r"\int", r"\bigcup"])
@@ -171,12 +186,10 @@ def test_tex_wrappers_and_equation_environment_preserve_mathematical_pipes():
       </div></div>""",
         "lxml",
     )
-    result = render_html_formula_container(soup.div)
+    result = inline_text(read_inline(soup.div))
     assert (
         result
-        == "\n\n$$\n"
-        + r"\begin{equation}\mathop \sum_{i=1}^n |x_i|\end{equation}"
-        + "\n$$\n\n"
+        == "$$\n" + r"\begin{equation}\mathop \sum_{i=1}^n |x_i|\end{equation}" + "\n$$"
     )
 
 
@@ -320,3 +333,212 @@ def test_reused_images_and_attachment_urls_keep_each_source_object():
     assert md.count("Identical caption.") == 2
     assert md.count("](https://example.org/f.png)") == 2
     assert md.count("[Materials](https://academic.oup.com/suppl_file/m.zip)") == 2
+
+
+def test_duplicate_popup_grid_keeps_only_one_body_and_both_distinct_notes():
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import segment_text
+
+    grid = "<table><tr><th>Temperature</th></tr><tr><td>−3.6 °C</td></tr></table>"
+    html = f"""<article><div class="table-wrap">
+    <div class="table-overflow">{grid}</div>
+    <div class="table-modal">{grid}
+    <div class="table-note"><p>Recorded at dawn.</p></div></div>
+    <div class="table-wrap-foot"><p>Measured in shade.</p></div>
+    </div></article>"""
+    article = article_from_payload(build_oxford_html_article(html, URL).to_dict())
+    (obj,) = [o for o in article.object_registry.objects.values() if o.kind == "table"]
+    assert len(obj.parts) == 1
+    notes = ["Recorded at dawn.", "Measured in shade."]
+    assert [segment_text(n) for n in obj.notes] == notes
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert all(markdown.count(value) == 1 for value in ("−3.6 °C", *notes))
+    assert (
+        markdown.index("−3.6 °C") < markdown.index(notes[0]) < markdown.index(notes[1])
+    )
+
+
+@pytest.mark.parametrize(
+    "names,assigned",
+    [
+        (["Ada One", "Bo Two"], True),
+        (["Ada One", "Bo Two", "Ada One"], False),
+        ([], False),
+    ],
+)
+def test_author_note_needs_two_unambiguous_cards(names, assigned):
+    """Constructed variants of the Oxford full-text author note."""
+    cards = "".join(
+        f"""<span class="al-author-name"><div class="al-author-info-wrap">
+        <div class="info-card-author"><div class="name-role-wrap">
+        <div class="info-card-name">{name}</div></div></div></div></span>"""
+        for name in names
+    )
+    statement = "Ada One and Bo Two contributed equally to this work."
+    html = f"""<article><div class="widget-ArticleTopInfo">
+      <div class="wi-authors">{cards}</div></div>
+      <div id="ContentTab"><h2 class="authorNotes-section-title" id="authorNotesSectionTitle">Author notes</h2>
+      <div class="footnote" content-id="FN1"><div class="footnote-content">
+      <p class="footnote-compatibility">{statement}</p></div></div></div></article>"""
+    article = build_oxford_html_article(html, URL)
+    authors = article.metadata.author_records
+    assert [person.display_name for person in authors] == names
+    [record] = article.metadata.contributions
+    assert record.author_ids == ([a.author_id for a in authors] if assigned else [])
+    assert all(a.equal_contribution is (True if assigned else None) for a in authors)
+    assert article.to_ai_markdown(max_tokens="full_text").count(statement) == 1
+
+
+@pytest.mark.parametrize("wrapper", ['div class="widget-ArticleFulltext"', "article"])
+def test_footnote_title_is_not_the_first_note_target(wrapper):
+    """Constructed full-text and bare article variants without table-note anchors."""
+    from paper_fetch.models.segments import Link, walk_content
+
+    html = f"""<{wrapper}><h2>Results</h2><p class="chapter-para">Target
+    <a class="xref" reveal-id="fn1" data-open="fn1">1</a>.</p>
+    <h2 id="notes" class="backfootnotegroup-title">Footnotes</h2>
+    <div class="footnote" content-id="fn1"><p>First.</p></div>
+    <div class="footnote" content-id="fn2"><p>Second.</p></div></{wrapper.split()[0]}>"""
+    article = build_oxford_html_article(html, URL)
+    body, notes = article.sections
+    [link] = [x for x in walk_content(body.segments) if isinstance(x, Link)]
+    assert link.target_ids == ("fn1",) and not link.destination
+    assert notes.heading == "Footnotes" and notes.kind == "back_matter"
+    assert notes.text == "First.\n\nSecond."
+    assert "#notes" not in article.to_ai_markdown(max_tokens="full_text")
+
+
+def test_display_tex_without_outer_dollars_keeps_label_and_trailing_prose():
+    """Constructed block-child-p with an explicit display formula and tail."""
+    from paper_fetch.models.segments import MathInline, walk_content
+
+    expression = r"\begin{equation}x^2\end{equation}"
+    html = f"""<article><h2>Method</h2><div class="block-child-p">Before.
+    <div class="formula-wrap"><div class="disp-formula" id="jumplink-e1">
+    <div class="tex-math display-math">{expression}</div></div>
+    <span class="label title-label">1</span></div>After.</div></article>"""
+    [section] = build_oxford_html_article(html, URL).sections
+    [formula] = [x for x in walk_content(section.segments) if isinstance(x, MathInline)]
+    assert formula.display and formula.latex == expression
+    assert section.text == f"Before.\n\n$$\n{expression}\n$$\n\n1\n\nAfter."
+
+
+@pytest.mark.parametrize(
+    "viewer_tex,code,parts",
+    [
+        (r"|x|+\text{a  b}", True, 1),
+        (r"|y|+\text{a  b}", True, 2),
+        (r"|x|+\text{a b}", True, 2),
+        (r"|x|+\text{a  b}", False, 2),
+    ],
+)
+def test_oxford_table_tex_pipes_are_local_to_the_formula(viewer_tex, code, parts):
+    """Constructed paired grids with distinct notes, TeX and unit styles."""
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import (
+        MathInline,
+        Styled,
+        segment_text,
+        walk_content,
+    )
+    from tests.support.verification.observations import _same_grid
+
+    value = r"|x|+\text{a  b}"
+    unit = "<monospace>km</monospace>" if code else "km"
+    html = f"""<article><h2>Results</h2><p>Left | right.</p>
+    <div class="table-wrap"><div class="table-wrap-title" id="tbl1" data-id="tbl1">
+    <span class="label">Table 1.</span></div>
+    <div class="table-overflow"><table><tr><th>Distance</th></tr>
+    <tr><td>left | <span class="inline-formula">|${value}$|</span> | <span class="monospace">km</span></td></tr></table></div>
+    <div class="table-modal"><table><tr><th>Distance</th></tr><tr><td>left | <inline-formula><tex-math notation="LaTeX">${viewer_tex}$</tex-math></inline-formula> | {unit}</td></tr></table>
+    <div class="table-note"><p>Viewer only.</p></div></div>
+    <div class="table-wrap-foot"><p>Printed note.</p></div></div></article>"""
+    main, popup = BeautifulSoup(html, "lxml").select("table")
+    assert _same_grid(main, popup) is (parts == 1)
+    article = article_from_payload(build_oxford_html_article(html, URL).to_dict())
+    [table] = article.object_registry.objects.values()
+    assert table.kind == "table" and len(table.parts) == parts
+    for i, part in enumerate(table.parts):
+        [header], [measurement] = [row for group in part.groups for row in group.rows]
+        assert header.tag == "th" and measurement.tag == "td"
+        fields = list(walk_content(measurement.content))
+        [formula] = [v for v in fields if isinstance(v, MathInline)]
+        assert not formula.display and formula.latex == (value, viewer_tex)[i]
+        styles = [v.style for v in fields if isinstance(v, Styled)]
+        assert styles == (["code"] if not i or code else [])
+    assert [segment_text(n) for n in table.notes] == ["Viewer only.", "Printed note."]
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert "Left | right." in markdown
+    assert markdown.count(r"left \| $") == markdown.count(r"$ \| ") == parts
+    assert markdown.count("Printed note.") == markdown.count("Viewer only.") == 1
+
+
+def test_oxford_control_titles_do_not_exclude_matching_article_headings():
+    """Constructed same-title controls and two real article headings."""
+    from tests.support.verification.publisher_regions import publisher_owner
+
+    html = """<div class="article-body"><div id="ContentTab">
+    <div class="widget-ArticleFulltext"><h2>Comments</h2><p>One.</p>
+    <h2>Astrophysics Data System</h2><p>Two.</p></div>
+    <div class="comments"><div class="widget-UserCommentBody">
+    <div class="comment-body__title"><h2>Comments</h2></div></div></div></div></div>
+    <div class="page-column--right"><div class="widget-AstrophysicsDataSystem">
+    <h2>Astrophysics Data System</h2></div></div>"""
+    nodes = BeautifulSoup(html, "lxml").select("h2")
+    assert [publisher_owner(n, "oxfordacademic") for n in nodes] == [
+        "prose",
+        "prose",
+        "publisher_controls",
+        "publisher_controls",
+    ]
+    assert (
+        extract(html).markdown_text
+        == "## Comments\n\nOne.\n\n## Astrophysics Data System\n\nTwo."
+    )
+
+
+def test_abstract_only_fallback_preserves_structured_and_graphical_siblings():
+    """Constructed legacy div.title and graphical abstract without an article wrapper."""
+    html = """<header>Menu</header><div role="doc-abstract" data-title="Summary">
+    <div class="sec"><div class="title">Background</div><p>First.</p></div></div>
+    <section class="abstract graphicalAbstract"><div class="fig-section" data-id="ga1">
+    <div class="graphic-wrap"><figure><img src="/pic.jpg"><figcaption class="graphic-bottom">
+    <div class="label fig-label">Visual summary</div></figcaption></figure></div></div>
+    </section><p>Outside the abstract.</p>"""
+    article = build_oxford_html_article(html, URL)
+    main, child, graphic = article.sections
+    assert main.kind == child.kind == graphic.kind == "abstract"
+    assert main.heading == "Summary" and child.heading == "Background"
+    assert child.parent_id == main.section_id and child.text == "First."
+    assert not graphic.heading and graphic.parent_id is None
+    [figure] = article.object_registry.objects.values()
+    assert figure.region == "abstract" and figure.section_id == graphic.section_id
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count("Visual summary") == 1
+    assert "Outside the abstract" not in markdown and "Menu" not in markdown
+
+
+def test_literal_dollar_text_is_distinct_from_table_tex():
+    """Constructed equal text with only one explicit formula field."""
+    from paper_fetch.models.segments import MathInline, walk_content
+    from tests.support.verification.observations import _same_grid
+
+    html = """<article><div class="table-wrap">
+    <div class="table-overflow"><table><tr><td>
+    <span class="inline-formula">|$x$|</span></td></tr></table></div>
+    <div class="table-modal"><table><tr><td>$x$</td></tr></table></div>
+    </div></article>"""
+    original, viewer = BeautifulSoup(html, "lxml").select("table")
+    assert not _same_grid(original, viewer)
+    article = build_oxford_html_article(html, URL)
+    [table] = article.object_registry.objects.values()
+    formula, literal = table.parts
+    assert [
+        v.latex
+        for v in walk_content(formula.groups[0].rows[0][0].content)
+        if isinstance(v, MathInline)
+    ] == ["x"]
+    assert not any(
+        isinstance(v, MathInline)
+        for v in walk_content(literal.groups[0].rows[0][0].content)
+    )

@@ -9,10 +9,10 @@ from paper_fetch.http import HttpTransport
 from paper_fetch.provider_catalog import SOURCE_PROVIDER_MAP
 from paper_fetch.providers import _oxfordacademic_html
 from paper_fetch.providers._registry import provider_bundle
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from tests.support._atypon_browser_workflow_provider_support import png_header
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+from tests.support.oxford_html import build_oxford_html_payload
 
 HTML_DOI = "10.1093/bioinformatics/btaa161"
 PDF_DOI = "10.1093/bioinformatics/btaa153"
@@ -64,33 +64,13 @@ def test_html_asset_download_supports_none_body_and_all_profiles(
         }
     )
     client = OxfordAcademicClient(transport, {})
-    assets = [
-        {
-            "kind": "figure",
-            "heading": "Figure 1",
-            "url": figure_url,
-            "original_url": figure_url,
-            "section": "body",
-        },
-        {
-            "kind": "supplementary",
-            "heading": "Supplementary data",
-            "url": supplementary_url,
-            "original_url": supplementary_url,
-            "section": "supplementary",
-        },
-    ]
-    raw_payload = RawFulltextPayload(
-        provider="oxfordacademic",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=source_url,
-            content_type="text/html",
-            body=b"<article>body</article>",
-            markdown_text=f"# Example\n\n![Figure 1]({figure_url})",
-            merged_metadata={"doi": HTML_DOI, "title": "Example"},
-            extracted_assets=assets,
-        ),
+    html = f"""<article><h2>Results</h2><p>Measured responses.</p>
+      <div class="fig fig-section" id="f1"><figure>
+        <div class="graphic-wrap"><img alt="Figure 1" src="{figure_url}"></div>
+      </figure></div></article>
+      <div class="dataSuppLink"><a href="{supplementary_url}">Supplementary data</a></div>"""
+    raw_payload = build_oxford_html_payload(
+        html, source_url, HTML_DOI, metadata={"title": "Example"}
     )
 
     none_result = client.download_related_assets(
@@ -140,33 +120,20 @@ def test_html_preview_images_stay_inline_after_model_rendering(
     downloaded_count: int,
 ) -> None:
     source_url = "https://academic.oup.com/example"
-    assets = [
-        {
-            "kind": "figure",
-            "heading": f"Figure {number}",
-            "url": f"https://oup.silverchair-cdn.com/article/f{number}.jpeg",
-            "original_url": f"https://oup.silverchair-cdn.com/article/f{number}.jpeg",
-            "preview_url": f"https://oup.silverchair-cdn.com/article/m_f{number}.jpeg",
-            "section": "body",
-        }
-        for number in (1, 2)
+    previews = [
+        f"https://oup.silverchair-cdn.com/article/m_f{number}.jpeg" for number in (1, 2)
     ]
-    markdown = "## Results\n\n" + "\n\n".join(
-        f"Before figure {number}.\n\n![Figure {number}]({asset['preview_url']})"
-        f"\n\nAfter figure {number}."
-        for number, asset in enumerate(assets, 1)
+    figures = "".join(
+        f'<p>Before figure {number}.</p><div class="fig fig-section" id="f{number}">'
+        f'<figure><div class="graphic-wrap"><img alt="Figure {number}" src="{url}"></div></figure></div>'
+        f"<p>After figure {number}.</p>"
+        for number, url in enumerate(previews, 1)
     )
-    raw_payload = RawFulltextPayload(
-        provider="oxfordacademic",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=source_url,
-            content_type="text/html",
-            body=b"<article>body</article>",
-            markdown_text=markdown,
-            extracted_assets=assets,
-        ),
+    raw_payload = build_oxford_html_payload(
+        f"<article><h2>Results</h2>{figures}</article>", source_url, HTML_DOI
     )
+    assets = raw_payload.content.extracted_assets
+    assert [asset["preview_url"] for asset in assets] == previews
     downloaded_assets = []
     for number, asset in enumerate(assets[:downloaded_count], 1):
         path = tmp_path / f"figure-{number}.png"
@@ -205,8 +172,7 @@ def test_html_preview_images_stay_inline_after_model_rendering(
 
 
 def test_oxford_reference_meta_fallback_strips_citation_keys() -> None:
-    metadata = _oxfordacademic_html.merge_metadata_with_html(
-        {"doi": HTML_DOI},
+    extraction = _oxfordacademic_html.extract_markdown(
         """
         <html><head>
           <meta name="citation_reference"
@@ -214,10 +180,10 @@ def test_oxford_reference_meta_fallback_strips_citation_keys() -> None:
         </head><body><article><h2>References</h2></article></body></html>
         """,
         "https://academic.oup.com/example",
-        doi=HTML_DOI,
+        metadata={"doi": HTML_DOI},
     )
 
-    references = metadata.get("references")
+    references = extraction.metadata.get("references")
 
     assert isinstance(references, list)
     assert (

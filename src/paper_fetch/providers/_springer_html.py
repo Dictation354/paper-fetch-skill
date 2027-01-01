@@ -8,7 +8,8 @@ from contextlib import nullcontext
 from time import monotonic, perf_counter
 from typing import TYPE_CHECKING, Any, cast
 
-from ..extraction.html._runtime import decode_html
+from bs4 import BeautifulSoup
+
 from ..extraction.html.assets.requester import (
     build_cookie_seeded_opener,
     request_with_opener,
@@ -18,7 +19,9 @@ from ..extraction.html.landing import (
     fetch_landing_response,
     landing_response_url,
 )
+from ..extraction.html.parsing import choose_parser, decode_html
 from ..extraction.html.signals import summarize_html
+from ..extraction.source_ledger import Resource
 from ..failure import FailureDiagnostics
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
@@ -51,7 +54,6 @@ from . import _springer_dom
 from ._springer_attempt import (
     MARKDOWN_TEXT_KEY,
     SpringerHtmlAttempt,
-    _cached_springer_html_payload,
     _decoded_springer_html,
     _raise_for_springer_paywall,
     _springer_html_failure_code,
@@ -147,7 +149,7 @@ def _fetch_html_landing(
     *,
     context: RuntimeContext,
     trace: list[TraceEvent] | None = None,
-) -> LandingHtmlFetchResult:
+) -> tuple[LandingHtmlFetchResult, BeautifulSoup]:
     started = perf_counter()
     try:
         response, final_url = self._fetch_html_response(landing_url, context=context)
@@ -162,23 +164,30 @@ def _fetch_html_landing(
         trace.append(_springer_html_timing("springer_html_http", started, "ok"))
 
     started = perf_counter()
+    result = _read_landing(response, final_url, context)
+    if trace is not None:
+        trace.append(_springer_html_timing("springer_html_parse", started, "ok"))
+    return result
+
+
+def _read_landing(
+    response: Mapping[str, Any], final_url: str, context: RuntimeContext
+) -> tuple[LandingHtmlFetchResult, BeautifulSoup]:
     html_text = _decoded_springer_html(
         context,
         response["body"],
         final_url,
         _springer_response_content_type(response) or "text/html",
     )
-    metadata = _springer_dom.parse_html_metadata(html_text, final_url)
-    if trace is not None:
-        trace.append(_springer_html_timing("springer_html_parse", started, "ok"))
+    original = BeautifulSoup(html_text, choose_parser())
     return LandingHtmlFetchResult(
         response=response,
         final_url=final_url,
         html_text=html_text,
-        metadata=metadata,
+        metadata=_springer_dom.parse_html_metadata(html_text, final_url, original),
         status_code=int(response.get("status_code") or 0),
         headers=response.get("headers") or {},
-    )
+    ), original
 
 
 def _fetch_html_response(
@@ -295,69 +304,74 @@ def _prepare_html_attempt(
     asset_profile: AssetProfile = "all",
 ) -> SpringerHtmlAttempt:
     trace: list[TraceEvent] = []
-    landing = self._fetch_html_landing(landing_url, context=context, trace=trace)
-    inputs = (
-        SourceInputs(parameters={"landing_url": landing_url})
-        if context.retain_source_snapshot
-        else None
+    landing, original = self._fetch_html_landing(
+        landing_url, context=context, trace=trace
     )
     merged, evidence, access_html = _validate_landing(
-        self, normalized_doi, metadata, landing, trace
+        self, normalized_doi, metadata, landing, trace, original, context
     )
-    tables = self._prepare_html_with_inline_tables(
-        landing.html_text,
-        landing.final_url,
-        context=context,
-        asset_profile=asset_profile,
-        trace=trace,
-        inputs=inputs,
+    inputs = SourceInputs(
+        primary=landing.response["body"], parameters={"landing_url": landing_url}
     )
-    return _extract_attempt(
-        self,
-        normalized_doi,
-        landing_url,
-        landing,
-        merged,
-        evidence,
-        access_html,
-        tables,
-        context,
-        trace,
-        inputs,
+    inputs.sources.remember_metadata(metadata)
+    inputs.sources.add(
+        Resource("primary", "html", landing.response["body"], landing.final_url),
+        root=original,
     )
+    with inputs.sources.extract(self.name, normalized_doi, "direct_html"):
+        tables = self._prepare_html_with_inline_tables(
+            landing.html_text,
+            landing.final_url,
+            context=context,
+            asset_profile=asset_profile,
+            trace=trace,
+            inputs=inputs,
+        )
+        return _extract_attempt(
+            self,
+            normalized_doi,
+            landing_url,
+            landing,
+            merged,
+            evidence,
+            access_html,
+            tables,
+            trace,
+            inputs,
+            context,
+        )
 
 
 def replay_springer_html(
     self: SpringerClient, bundle: SourceSnapshotBundle, context: RuntimeContext
 ):
     from ._springer_attempt import _springer_html_payload_from_attempt
+    from ._springer_downloads import _filter_springer_assets_for_profile
     from ._springer_tables import (
         TableResponse,
         apply_table_responses,
         discover_table_requests,
     )
-    from .springer import _html_assets
 
     info = bundle.info
     url = info["source_url"]
-    parameters = info["parameters"]
+    parameters = dict(info["parameters"])
     doi = info["doi"]
     content_type = info["content_type"] + "; charset=" + info["charset"]
     headers = {"content-type": content_type}
     assert bundle.primary is not None
-    text = _decoded_springer_html(context, bundle.primary, url, content_type)
-    landing = LandingHtmlFetchResult(
-        response={"body": bundle.primary, "headers": headers, "status_code": 200},
-        final_url=url,
-        html_text=text,
-        metadata=_springer_dom.parse_html_metadata(text, url),
-        status_code=200,
-        headers=headers,
+    landing, original = _read_landing(
+        {"body": bundle.primary, "headers": headers, "status_code": 200}, url, context
     )
     trace: list[TraceEvent] = []
     merged, evidence, access_html = _validate_landing(
-        self, doi, bundle.metadata, landing, trace
+        self, doi, bundle.metadata, landing, trace, original, context
     )
+    inputs = SourceInputs(
+        primary=bundle.primary, parameters=parameters, resources=bundle.resources
+    )
+    inputs.sources.remember_metadata(bundle.metadata)
+    inputs.sources.add(Resource("primary", "html", bundle.primary, url), root=original)
     responses: dict[str, TableResponse] = {}
     profile = cast(AssetProfile, context.asset_profile)
     for page in parameters.get("tables", ()):
@@ -365,7 +379,7 @@ def replay_springer_html(
             responses[page["url"]] = ProviderFailure(
                 page["code"], "Table was unavailable during acquisition."
             )
-        elif page["status"] == "acquired":
+        elif page["status"] == "acquired" and page["name"] in bundle.resources:
             responses[page["url"]] = (
                 {
                     "body": bundle.resources[page["name"]],
@@ -373,30 +387,43 @@ def replay_springer_html(
                 },
                 page["final_url"],
             )
-    soup, requests, _ = discover_table_requests(text, url, profile)
-    tables = (
-        apply_table_responses(self, soup, url, requests, responses)
-        if soup is not None
-        else (text, [], [])
-    )
-    attempt = _extract_attempt(
-        self,
-        doi,
-        parameters.get("landing_url", url),
-        landing,
-        merged,
-        evidence,
-        access_html,
-        tables,
-        context,
-        trace,
-        None,
-    )
+    with inputs.sources.extract(self.name, doi, "direct_html"):
+        soup, requests = discover_table_requests(landing.html_text, url, profile)
+        # A legacy archive may never have listed a viewer present in the
+        # original page. Carry the missing dependency into the new snapshot.
+        known = {page["url"] for page in parameters.get("tables", ())}
+        absent = {
+            request.url for request in requests if request.requested and request.url
+        } - known
+        if absent:
+            parameters["tables"] = [
+                *parameters.get("tables", ()),
+                *(
+                    {"url": target, "status": "unavailable"}
+                    for target in sorted(absent)
+                ),
+            ]
+        tables = apply_table_responses(self, soup, requests, responses, inputs=inputs)
+        attempt = _extract_attempt(
+            self,
+            doi,
+            parameters.get("landing_url", url),
+            landing,
+            merged,
+            evidence,
+            access_html,
+            tables,
+            trace,
+            inputs,
+            context,
+        )
     return _springer_html_payload_from_attempt(
         attempt,
         trace_events=[],
         reason="Re-extracted the retained Springer HTML.",
-        extracted_assets=_html_assets(attempt, context, profile),
+        extracted_assets=_filter_springer_assets_for_profile(
+            attempt.extracted_assets, asset_profile=profile
+        ),
     )
 
 
@@ -406,6 +433,8 @@ def _validate_landing(
     metadata: Mapping[str, Any],
     landing: LandingHtmlFetchResult,
     trace: list[TraceEvent],
+    original: BeautifulSoup,
+    context: RuntimeContext,
 ):
     response_url = landing.final_url
     html_text = landing.html_text
@@ -426,17 +455,27 @@ def _validate_landing(
                 trace_event("identity", self.name, "fail", code=IDENTITY_MISMATCH),
             ],
         )
-    access_html = _springer_dom.access_check_html(html_text)
+    access_html = _springer_dom.access_check_html(html_text, original)
     try:
         raise_for_paywall(
             access_html,
             metadata=expected_identity,
             source_url=response_url,
             provider=self.name,
+            context=context,
         )
     except ProviderFailure as exc:
         raise exc.with_updates(trace=merge_trace(trace, exc.trace)) from exc
     merged_metadata = _springer_dom.merge_html_metadata(metadata, html_metadata)
+    if (
+        not metadata.get("title")
+        and (heading := original.select_one("article h1.c-article-title"))
+        and (visible := " ".join(heading.get_text().split()))
+        and str(merged_metadata.get("title") or "").startswith(visible + " | ")
+        and original.title
+        and original.title.get_text(strip=True) == merged_metadata["title"]
+    ):
+        merged_metadata["title"] = visible
     if not merged_metadata.get("doi"):
         merged_metadata["doi"] = normalized_doi
     return merged_metadata, evidence, access_html
@@ -450,74 +489,62 @@ def _extract_attempt(
     merged_metadata: Mapping[str, Any],
     evidence: dict[str, str | None],
     access_html: str,
-    tables: tuple[str, list[str], list[dict[str, Any]]],
-    context: RuntimeContext,
+    tables: tuple[BeautifulSoup, list[str], list[dict[str, Any]]],
     trace: list[TraceEvent],
-    inputs: SourceInputs | None,
+    inputs: SourceInputs,
+    context: RuntimeContext,
 ) -> SpringerHtmlAttempt:
     response = landing.response
     response_url = landing.final_url
     html_text = landing.html_text
     prepared_html, table_warnings, table_assets = tables
     started = perf_counter()
-    extraction_payload = _cached_springer_html_payload(
-        context,
-        prepared_html,
-        response_url,
-    )
-    asset_body_html, asset_supplementary_html, asset_source_data_html = (
-        extraction_payload.get("asset_scopes", ("", "", ""))
-    )
-    structured = {
-        a["anchor_key"]: a for a in table_assets if a.get("no_binary_required")
-    }
-    if structured:
-        from bs4 import BeautifulSoup
+    from ._attribution import published_title
+    from ._springer_markdown import extract_html_payload
 
-        from ..extraction.html.parsing import choose_parser
-
-        # Count only the same media nodes as ordered_image_scope, after scope selection.
-        scope = BeautifulSoup(asset_body_html, choose_parser())
-        order = 0
-        for node in scope.select(
-            "img, math, [data-altimg], [data-paper-fetch-table-url]"
-        ):
-            if url := node.get("data-paper-fetch-table-url"):
-                structured[url]["before_image"] = order
-            else:
-                order += 1
-    body_sections = extraction_payload.get("body_sections")
+    extraction_payload = extract_html_payload(
+        html_text, response_url, prepared=prepared_html, tables=table_assets
+    )
+    assert inputs.sources.registry is not None
+    article_url = inputs.sources.registry.source_url
+    if article_url != response_url:
+        merged_metadata = {**merged_metadata, "landing_page_url": article_url}
+    original = inputs.sources.roots["primary"]
+    attribution = extraction_payload.setdefault("attribution", {})
+    attribution.update(
+        published_title(
+            original,
+            original.select_one(
+                'article h1.c-article-title, h1[data-test="article-title"]'
+            ),
+            inputs.sources.resolver_metadata,
+        )
+    )
+    materials = extraction_payload["materials"]
+    body_sections = extraction_payload["body_sections"]
     markdown_text = extraction_payload[MARKDOWN_TEXT_KEY]
     abstract_sections = list(extraction_payload["abstract_sections"])
-    section_hints = list(extraction_payload["section_hints"])
-    body_markdown = extraction_payload.get("body_markdown")
     assessment_metadata = merged_metadata
     if abstract_sections:
         assessment_metadata = {
             **merged_metadata,
-            "abstract": abstract_sections[0]["text"],
+            "abstract": abstract_sections[0].text,
         }
     diagnostics = assess_html_fulltext_availability(
-        markdown_text if body_markdown is None else body_markdown,
+        markdown_text,
         assessment_metadata,
         provider=self.name,
-        structure_html_text=extraction_payload.get("body_html"),
+        context=context,
+        structure_dom=extraction_payload.pop("structure_dom", None),
         confirmed_body_sections=extraction_payload.get("confirmed_body_sections"),
         html_text=access_html,
         title=str(merged_metadata.get("title") or ""),
         requested_url=landing_url,
         final_url=response_url,
         response_status=int(response.get("status_code") or 0) or None,
-        section_hints=(
-            [hint for hint in section_hints if hint["kind"] == "body"]
-            if body_sections is not None
-            else section_hints
-        ),
     )
-    if body_sections is not None:
-        title = str(merged_metadata.get("title") or "")
-        if title:
-            markdown_text = f"# {title}\n\n{markdown_text}".strip()
+    if title := str(merged_metadata.get("title") or ""):
+        markdown_text = f"# {title}\n\n{markdown_text}".strip()
     trace.append(_springer_html_timing("springer_html_extract", started, "ok"))
     return SpringerHtmlAttempt(
         normalized_doi=normalized_doi,
@@ -528,11 +555,10 @@ def _extract_attempt(
         merged_metadata=dict(merged_metadata),
         warnings=list(table_warnings),
         markdown_text=markdown_text,
-        body_markdown=body_markdown,
         body_sections=body_sections,
         abstract_sections=abstract_sections,
-        section_hints=section_hints,
-        attribution=extraction_payload.get("attribution", {}),
+        attribution=attribution,
+        semantic_losses=extraction_payload.get("semantic_losses", {}),
         extracted_authors=list(extraction_payload.get("extracted_authors") or []),
         extracted_references=list(extraction_payload.get("references") or []),
         inline_table_assets=table_assets,
@@ -541,9 +567,8 @@ def _extract_attempt(
             response_url,
             normalized_doi,
         ).name,
-        asset_body_html=asset_body_html,
-        asset_supplementary_html=asset_supplementary_html,
-        asset_source_data_html=asset_source_data_html,
+        extracted_assets=extraction_payload["extracted_assets"],
+        materials=materials,
         identity_evidence=evidence,
         trace=trace,
         landing=landing,

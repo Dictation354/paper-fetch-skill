@@ -126,33 +126,30 @@ def test_mixed_script_authors_retain_source_spelling_order_and_identity():
     }
 
 
-def test_acs_completed_empty_extraction_skips_fallback_and_old_payload_can_rescan():
+def test_completed_extraction_does_not_rescan_html_for_authors_or_assets():
     from paper_fetch.http import HttpTransport
+    from paper_fetch.models.schema import Section
     from paper_fetch.providers.acs import AcsClient
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-    from paper_fetch.providers.browser_workflow.article import (
-        merge_provider_owned_authors,
-    )
-
-    client = AcsClient(HttpTransport(), {})
-    extraction = {"extracted_authors": [], "extracted_assets": []}
-    content = ProviderContent(
-        route_kind="html",
-        source_url="https://pubs.acs.org/",
-        content_type="text/html",
-        body='<meta name="citation_author" content="张伟">'.encode(),
-        diagnostics={"extraction": extraction},
-    )
-    raw = RawFulltextPayload(provider="acs", content=content)
-    assert merge_provider_owned_authors({}, raw, client) == {}
-    assert client.inventory_for_profile(extraction, "all") == []
     from paper_fetch.providers.wiley import WileyClient
 
-    wiley = WileyClient(HttpTransport(), {})
-    assert merge_provider_owned_authors({}, raw, wiley) == {}
-    assert wiley.inventory_for_profile(extraction, "all") is None
-    extraction["extracted_authors"] = None
-    assert merge_provider_owned_authors({}, raw, client)["authors"] == ["张伟"]
-    extraction.clear()
-    assert client.inventory_for_profile(extraction, "all") is None
-    assert merge_provider_owned_authors({}, raw, client)["authors"] == ["张伟"]
+    for client in (AcsClient(HttpTransport(), {}), WileyClient(HttpTransport(), {})):
+        extraction = {"extracted_authors": [], "extracted_assets": []}
+        content = ProviderContent(
+            route_kind="html",
+            source_url="https://example.test/",
+            content_type="text/html",
+            body='<meta name="citation_author" content="张伟">'.encode(),
+            body_sections=[Section("Results", 2, "body", "Observed results.")],
+            diagnostics={"extraction": extraction},
+        )
+        raw = RawFulltextPayload(provider=client.name, content=content)
+        assert not client.to_article_model({}, raw).metadata.authors
+        assert client.inventory_for_profile(content, "all") == []
+        extraction["extracted_authors"] = ["王芳"]
+        assert client.to_article_model(
+            {"authors": ["王芳", "Ana García"]}, raw
+        ).metadata.authors == ["王芳", "Ana García"]
+        extraction.clear()
+        assert client.inventory_for_profile(content, "all") == []
+        assert not client.to_article_model({}, raw).metadata.authors

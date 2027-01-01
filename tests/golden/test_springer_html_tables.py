@@ -1,15 +1,31 @@
 from __future__ import annotations
 
-import re
+import json
 import unittest
+from urllib.parse import urljoin
 
+import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.html.tables import render_table_markdown
+from paper_fetch.extraction.rich_text import read_blocks, source_ref
+from paper_fetch.extraction.table_grid import table_parts
+from paper_fetch.extraction.table_parts import table_fragment
 from paper_fetch.providers import _springer_markdown
 from paper_fetch.providers import springer as springer_provider
+from paper_fetch.runtime import RuntimeContext
+from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
-from tests.support.springer_table_pages import TablePageTransport
+from tests.support._paper_fetch_support import http_response
+from tests.support.markdown_presentation import visible_markdown
+from tests.support.replay import freeze_reading_artifacts
+from tests.support.springer_table_pages import TablePageTransport, captured_table_pages
+from tests.support.verification.fidelity import Checks
+from tests.support.verification.table_fidelity import (
+    check_rendered_table,
+    check_table_part,
+    observe_table,
+)
+from tests.support.wiley_page_assets import png_bytes
 
 SPRINGER_CLASSIC_DOI = "10.1007/s10584-011-0143-4"
 SPRINGER_CLASSIC_TITLE = "Hydrological response to climate change in a glacierized catchment in the Himalayas"
@@ -40,6 +56,57 @@ OLD_NATURE_DOI = "10.1038/nature13376"
 OLD_NATURE_TITLE = "Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle"
 OLD_NATURE_LANDING_URL = "https://www.nature.com/articles/nature13376"
 OLD_NATURE_ARTICLE_FIXTURE = golden_criteria_asset(OLD_NATURE_DOI, "original.html")
+
+
+@pytest.mark.parametrize(
+    "dotted", [False, True], ids=["original", "punctuation-variant"]
+)
+def test_extended_table_title_keeps_one_label_across_article_and_viewer(
+    tmp_path, dotted
+):
+    fixture = golden_corpus_fixture_for_doi(OLD_NATURE_DOI)
+    primary = fixture.raw_path.read_bytes()
+    node = BeautifulSoup(primary, "lxml").select_one("#table-1")
+    url = urljoin(
+        fixture.source_url, node.select_one("a[data-test=table-link]")["href"]
+    )
+    pages = captured_table_pages(fixture)
+    pages[fixture.source_url] = http_response(fixture.source_url, primary, "text/html")
+    expected = node.select_one("figcaption > b#Tab1").get_text(strip=True)
+    assert BeautifulSoup(pages[url]["body"], "lxml").h1.get_text(strip=True) == expected
+    label = "Extended Data Table 1"
+    assert expected.startswith(label + " ")
+    if dotted:
+        # A controlled spelling from the Desk article, limited to the two title nodes.
+        original = f">{expected}<".encode()
+        variant = original.replace(b"Table 1 ", b"Table. 1 ")
+        for page in (pages[fixture.source_url], pages[url]):
+            assert page["body"].count(original) == 1
+            page["body"] = page["body"].replace(original, variant)
+    transport = TablePageTransport(pages)
+    client = springer_provider.SpringerClient(transport, {})
+    metadata = {"doi": fixture.doi, "landing_page_url": fixture.source_url}
+    with RuntimeContext(
+        env={}, transport=transport, asset_profile="all", artifact_mode="none"
+    ) as context:
+        raw = client.fetch_raw_fulltext(fixture.doi, metadata, context=context)
+        article = client.to_article_model(metadata, raw, context=context)
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues
+    objects = json.loads(files["objects.json"])["objects"]
+    (entry,) = [o for o in objects if o["source_anchor"] == "#table-1"]
+    table = article.object_registry.objects[entry["object_id"]]
+    assert entry["region"] == table.region == "supplementary"
+    assert entry["label"] == table.label == label
+    assert entry["title"] == table.title == expected.removeprefix(label + " ")
+    assert not table.rich_caption
+    (caption,) = [r for r in entry["occurrences"] if r["role"] == "caption"]
+    assert caption["artifact"] == "body.md"
+    assert caption["section_id"] == entry["section_id"]
+    data = files["body.md"][caption["start_byte"] : caption["end_byte"]]
+    assert visible_markdown(data.decode()) == expected
 
 
 class SpringerHtmlTableTests(unittest.TestCase):
@@ -76,11 +143,17 @@ class SpringerHtmlTableTests(unittest.TestCase):
         table = soup.find("table")
         assert table is not None
 
-        markdown = render_table_markdown(
-            table, label="Table 1.", caption="Model parameters"
+        reference = source_ref(table, "table")
+        [part] = table_parts(
+            table, source=reference, read_cell=read_blocks, provider="springer"
         )
-
-        self.assertIn("**Table 1.** Model parameters", markdown)
+        markdown = table_fragment(part).text
+        checks = Checks()
+        [observed] = observe_table(table, source=reference, provider="springer")
+        check_table_part(checks, observed, part)
+        check_rendered_table(checks, part, markdown, target="body.md")
+        assert not checks.issues
+        assert soup.h1.get_text(" ", strip=True) == "Table 1 Model parameters"
         self.assertRegex(
             markdown,
             r"\|\s*Parameter\s*\|\s*Description\s*\|\s*Value\s*\|\s*Units\s*\|",
@@ -89,7 +162,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertIn("τ<sub>0</sub>", markdown)
         self.assertIn("N m<sup>-2</sup>", markdown)
 
-    def test_springer_html_injects_real_nature_inline_table_page_with_flattened_headers(
+    def test_springer_html_injects_real_nature_inline_table_page_with_header_spans(
         self,
     ) -> None:
         metadata = {
@@ -124,26 +197,31 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "springer_html")
         self.assertNotIn("PAPER_FETCH_TABLE_PLACEHOLDER", markdown)
-        self.assertIn("**Table 1.**", markdown)
+        self.assertIn("**Table 1**", markdown)
         self.assertIn(
-            "**Table 1.** The mean correlation values of SPI-x and SSI-1, and SPI-x and SGI-1 for each European region",
+            "**Table 1** The mean correlation values of SPI-x and SSI-1, and SPI-x and SGI-1 for each European region",
             markdown,
         )
-        self.assertRegex(
-            markdown,
-            r"\|\s*Region in Europe\s*\|\s*SSI-1 / SPI-1\s*\|\s*SSI-1 / SPI-3\s*\|\s*SSI-1 / SPI-6\s*\|",
+        header = BeautifulSoup(markdown, "html.parser").table.thead
+        first, second = header.select("tr")
+        self.assertEqual(
+            [(c.text, c.get("colspan")) for c in first.select("th")],
+            [("Region in Europe", None), ("SSI-1", "4"), ("SGI-1", "4")],
         )
-        self.assertIn("SGI-1 / SPI-12", markdown)
-        self.assertIn("**0.539**", markdown)
-        self.assertIn("**0.579**", markdown)
+        self.assertEqual(
+            [c.text for c in second.select("th")],
+            ["", *(["SPI-1", "SPI-3", "SPI-6", "SPI-12"] * 2)],
+        )
+        self.assertIn("<strong>0.539</strong>", markdown)
+        self.assertIn("<strong>0.579</strong>", markdown)
         note = "Values in bold indicate the highest correlation for each region."
         self.assertIn(note, markdown)
         self.assertNotIn("View all journals", markdown)
         self.assertLess(
             markdown.index("catchment properties and human activities"),
-            markdown.index("**Table 1.**"),
+            markdown.index("**Table 1**"),
         )
-        self.assertLess(markdown.index("**0.579**"), markdown.index(note))
+        self.assertLess(markdown.index("<strong>0.579</strong>"), markdown.index(note))
         self.assertLess(markdown.index(note), markdown.index("## Discussion"))
 
     def test_springerlink_real_inline_table_keeps_its_position_in_the_article(self):
@@ -172,7 +250,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
         assert raw.content is not None
         article = client.to_article_model(metadata, raw)
         markdown = article.to_ai_markdown()
-        caption = "**Table 1.** Model parameters"
+        caption = "**Table 1** Model parameters"
         self.assertIn("Equilibrium shear stress", markdown)
         self.assertLess(markdown.index("## 2 Study area"), markdown.index(caption))
         self.assertLess(
@@ -216,13 +294,13 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertNotIn("PAPER_FETCH_TABLE_PLACEHOLDER", markdown)
         self.assertNotRegex(markdown, r"\|\s*Parameter\s*\|\s*Description\s*\|")
         self.assertIn(
-            f"**Table 1.** Model parameters [Full table]({SPRINGER_CLASSIC_TABLE_URL}) "
-            "[Table body unavailable: Springer inline table supplement for Table 1. did not include a table element.]",
+            f"**Table 1** Model parameters\n\nTable body unavailable.\n\n[View source table]({SPRINGER_CLASSIC_TABLE_URL})",
             markdown,
         )
-        self.assertFalse(
-            any(asset.get("kind") == "table" for asset in extracted_assets)
-        )
+        [missing] = [asset for asset in extracted_assets if asset["kind"] == "table"]
+        self.assertEqual(missing["viewer_status"], "failed")
+        self.assertEqual(missing["figure_page_url"], SPRINGER_CLASSIC_TABLE_URL)
+        self.assertFalse(missing.get("url"))
         self.assertTrue(
             any(
                 "did not include a table element" in warning
@@ -261,7 +339,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
             },
             table_1_image_url: {
                 "headers": {"content-type": "image/png"},
-                "body": b"\x89PNG\r\n\x1a\ntable-one-image",
+                "body": png_bytes(441, 254),
                 "url": table_1_image_url,
                 "status_code": 200,
             },
@@ -299,37 +377,33 @@ class SpringerHtmlTableTests(unittest.TestCase):
         markdown = raw_payload.content.markdown_text or ""
         extracted_assets = list(raw_payload.content.extracted_assets)
 
-        for number in range(1, 5):
-            label = f"Extended Data Table {number}"
-            has_markdown_table = f"**{label}." in markdown and re.search(
-                r"\|\s*Model\s*\|\s*Scenario\s*\|",
-                markdown,
-            )
-            has_image_asset = any(
-                asset.get("kind") == "table"
-                and label in str(asset.get("heading") or "")
-                and (asset.get("url") or asset.get("path"))
-                for asset in extracted_assets
-            )
-            has_degraded_placeholder = any(
-                line.startswith(f"**{label}.** ") and "[Table body unavailable:" in line
-                for line in markdown.splitlines()
-            )
-            self.assertTrue(
-                has_markdown_table or has_image_asset or has_degraded_placeholder,
-                f"{label} was not rendered as a table, image asset, or degraded placeholder",
-            )
+        controls = {
+            asset["heading"]: asset
+            for asset in extracted_assets
+            if asset["kind"] == "table"
+        }
+        self.assertEqual(controls["Extended Data Table 1"]["url"], table_1_image_url)
+        self.assertEqual(controls["Extended Data Table 2"]["url"], table_2_image_url)
+        self.assertEqual(controls["Extended Data Table 3"]["viewer_status"], "failed")
+        self.assertFalse(controls["Extended Data Table 3"].get("url"))
+        self.assertRegex(markdown, r"\|\s*Model\s*\|\s*Scenario\s*\|")
+        self.assertRegex(markdown, r"\|\s*Model A\s*\|\s*RCP8.5\s*\|")
         self.assertIn(f"![Extended Data Table 1]({table_1_image_url})", markdown)
         self.assertIn(
-            "**Extended Data Table 1.** Global summary of annual NEE", markdown
+            "**Extended Data Table 1** Global summary of annual NEE", markdown
         )
         self.assertIn(f"![Extended Data Table 2]({table_2_image_url})", markdown)
         self.assertIn(
-            f"**Extended Data Table 3.** Total carbon emissions from wildfire for each TransCom region [Full table]({table_3_url}) "
-            "[Table body unavailable: Springer inline table supplement for Extended Data Table 3. did not include a table element.]",
+            f"**Extended Data Table 3** Total carbon emissions from wildfire for each TransCom region\n\nTable body unavailable.\n\n[View source table]({table_3_url})",
             markdown,
         )
-        self.assertIn("**Extended Data Table 4.** CMIP5 model summary", markdown)
+        self.assertIn(
+            "**Extended Data Table 4** CMIP5 Earth system models from PCMDI node 9",
+            markdown,
+        )
+        self.assertLess(
+            markdown.index("CMIP5 model summary"), markdown.index("Model A |")
+        )
         self.assertIn(
             table_1_image_url, [asset.get("url") for asset in extracted_assets]
         )

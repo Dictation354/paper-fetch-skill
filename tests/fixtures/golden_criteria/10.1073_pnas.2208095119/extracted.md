@@ -1,12 +1,20 @@
 ---
 title: "The importance of internal climate variability in climate impact projections"
 authors: "Kevin Schwarzwald, Nathan Lenssen"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2208095119"
+publication_dates: [{"kind": "unspecified", "value": "2022/10/18", "source": "citation_publication_date"}, {"kind": "online", "value": "2022/10/10", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2022-10-10", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12429
+token_estimate: 12424
 ---
 
 # The importance of internal climate variability in climate impact projections
@@ -37,7 +45,7 @@ In this study, we quantify and partition the climate uncertainty in socioeconomi
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2208095119/asset/fe63a48e-fbf5-4187-b029-9bea1f47cef0/assets/images/large/pnas.2208095119fig01.jpg)
 
-**Figure 1.** Climate uncertainty in the projections of climate impacts. (*A*–*H*) Dose–response functions (*E*–*G*) relate a variable of societal interest to historical climate distributions (*D* and *H*, showing the 1980 to 2009 county-level population-weighted and corn yield–weighted temperature distributions, respectively), thereby estimating an exposure to the impact (*A*–*C*, blue line). Future projections of impact variables are constructed by inputting future temperature projections (*D* and *H*, red line, representing the average distribution across all LE runs), leading to exposure to a future impact distribution (*A*–*C*, red line, representing the average impact across all LE runs). However, future temperatures are uncertain (*D* and *H*, red filled region showing range of future temperature distributions across all runs of all LEs, representing internal and model uncertainty), leading to uncertainty in impacts projections (*A*–*C*, red filled region). (*I*–*N*) This climate uncertainty can be decomposed into contributions from internal (orange), scenario (green), and model (blue) uncertainty, which are shown as relative (*I*–*K*; values in [*SI Appendix*, Table S1](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)) and absolute variances (*L*–*N*; values in [*SI Appendix*, Table S2](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). Internal variability is substantial in the early 21st century (*I*–*K*, left column), especially for projections of mortality and corn yields, while model (for mortality) or scenario (for GDP per capita and corn yields) uncertainty dominates by the end of century (*I*–*K*, right column). Internal variability remains roughly constant in absolute terms throughout the century, while model and scenario uncertainty increase over time (*L*–*N*).
+**Fig. 1.** Climate uncertainty in the projections of climate impacts. (*A*–*H*) Dose–response functions (*E*–*G*) relate a variable of societal interest to historical climate distributions (*D* and *H*, showing the 1980 to 2009 county-level population-weighted and corn yield–weighted temperature distributions, respectively), thereby estimating an exposure to the impact (*A*–*C*, blue line). Future projections of impact variables are constructed by inputting future temperature projections (*D* and *H*, red line, representing the average distribution across all LE runs), leading to exposure to a future impact distribution (*A*–*C*, red line, representing the average impact across all LE runs). However, future temperatures are uncertain (*D* and *H*, red filled region showing range of future temperature distributions across all runs of all LEs, representing internal and model uncertainty), leading to uncertainty in impacts projections (*A*–*C*, red filled region). (*I*–*N*) This climate uncertainty can be decomposed into contributions from internal (orange), scenario (green), and model (blue) uncertainty, which are shown as relative (*I*–*K*; values in [*SI Appendix*, Table S1](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)) and absolute variances (*L*–*N*; values in [*SI Appendix*, Table S2](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). Internal variability is substantial in the early 21st century (*I*–*K*, left column), especially for projections of mortality and corn yields, while model (for mortality) or scenario (for GDP per capita and corn yields) uncertainty dominates by the end of century (*I*–*K*, right column). Internal variability remains roughly constant in absolute terms throughout the century, while model and scenario uncertainty increase over time (*L*–*N*).
 
 We investigate the importance of internal variability by revisiting three classic dose–response functions. We selected studies with three different common shapes of dose–response functions, providing a broad survey of the possible effects of internal variability on impact uncertainty. For ease of comparison, we chose dose–response functions that all relate an impact variable to temperature over CONUS, calculated at the county level. While the current state-of-the-art dose–response functions often use multiple climate variables as inputs and evolve in time to account for changes in adaptation ([4](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r4), [6](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r6)), focusing on simple, stationary functions of temperature applied to a constant population distribution allows for clear interpretation of the decomposed climate uncertainty. Specifically, we selected the U-shaped relationship between mortality and temperature of ref. [32](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r32) ([Fig. 1<em>E</em>](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#fig01)); the roughly decreasing relationship between GDP per capita and temperature of ref. [33](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r33) ([Fig. 1<em>F</em>](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#fig01)); and the cutoff-style relationship between corn yield and temperature, where yield rapidly decreases with temperature after a threshold temperature is exceeded, of ref. [34](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r34) ([Fig. 1<em>G</em>](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#fig01)).
 
@@ -63,13 +71,13 @@ The projection of climate impacts interacts with internal variability in complex
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2208095119/asset/d046f835-29e8-4e48-b47b-a5ae92a6fc38/assets/images/large/pnas.2208095119fig02.jpg)
 
-**Figure 2.** Example of how internal uncertainty propagates through projections of changes in heat-related mortality CESM1-CAM5. This figure shows the ensemble mean change in temperature (black line in *A* and *B*) and mortality rate (*E*; 1,300 additional annual deaths vs. historical average), the same for the ensemble member projecting the highest mortality in midcentury (7,900 additional annual deaths vs. historical average; red in *A*, shown in *C* and *F*), and the same for the ensemble member projecting the lowest mortality in midcentury (4,300 fewer annual deaths vs. historical average; blue in *A*, shown in *D* and *G*). Note the different ranges on the color bar between the ensemble mean (*B* and *E*) and the relative changes (*C*, *D*, *F*, and *G*). Variability in trends is produced by both seasonal ([*SI Appendix*, Fig. S2](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)) and geographic (*C* and *D*; [*SI Appendix*, Fig. S3](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)) differences.
+**Fig. 2.** Example of how internal uncertainty propagates through projections of changes in heat-related mortality CESM1-CAM5. This figure shows the ensemble mean change in temperature (black line in *A* and *B*) and mortality rate (*E*; 1,300 additional annual deaths vs. historical average), the same for the ensemble member projecting the highest mortality in midcentury (7,900 additional annual deaths vs. historical average; red in *A*, shown in *C* and *F*), and the same for the ensemble member projecting the lowest mortality in midcentury (4,300 fewer annual deaths vs. historical average; blue in *A*, shown in *D* and *G*). Note the different ranges on the color bar between the ensemble mean (*B* and *E*) and the relative changes (*C*, *D*, *F*, and *G*). Variability in trends is produced by both seasonal ([*SI Appendix*, Fig. S2](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)) and geographic (*C* and *D*; [*SI Appendix*, Fig. S3](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)) differences.
 
 A large portion of model uncertainty, particularly in projections of mortality, is due to the outlier Geophysical Fluid Dynamics Laboratory CM3 model (GFDL-CM3) ([Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#fig03) and [*SI Appendix*, Fig. S4](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)), which projects particularly strong warming during the summer over much of CONUS. That is, GFDL-CM3 projects a substantial shift in the shape of the average seasonal cycle not found in other models ([*SI Appendix*, Figs. S5 and S6](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). These differences are less pronounced when mean temperature is weighted by historical corn yields, explaining the lower discrepancy between variability calculations with or without GFDL-CM3 in corn yield projections ([*SI Appendix*, Figs. S4 and S5](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). Although the global warming response to increased greenhouse gas concentrations in GFDL-CM3 falls within the limit of plausible climate sensitivities based on our current understanding of historical and paleoclimate records and emergent constraints ([43](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r43)), many aspects of the model’s performance over CONUS have not yet been evaluated. Removing GFDL-CM3 from the variability partitioning calculation increases the relative importance of internal variability in all three impact projections ([*SI Appendix*, Fig. S7 *G*–*I*](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). Further subsetting to the four models that best replicate the internal and forced response over North America \[MPI-ESM, CESM1-CAM5, the Canadian Earth System Model, version 2 (CanESM2), and the GFDL-ES2M model ([41](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r41))\] does not substantially change the absolute magnitude of internal variability but further decreases the relative importance of model uncertainty ([*SI Appendix*, Fig. S7 *J*–*L*](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)), as would be expected from selecting models based on a common, observational target.
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2208095119/asset/d9686f8d-baba-464a-aab8-ab7c69bb14d9/assets/images/large/pnas.2208095119fig03.jpg)
 
-**Figure 3.** Histogram of projections of heat-related mortality changes in CONUS across LEs by the (*A*) early (2010 to 2039), (*B*) middle (2040 to 2069), and (*C*) late (2070 to 2099) 21st century, compared to the 1980 to 2009 period. Each dot represents a projection constructed from a single LE run, colored by model. Figure shows internal variability as the spread of dots of a single color and intermodel variability as the spread between dots of different colors. Internal variability dominates at the start of the century, i.e., the spread of dots of a given color is similar to the spread of all runs (*A*), while intermodel variability dominates by the end of the century. GFDL-CM3 is an outlier due to its unique shifts in its seasonal cycle in CONUS ([*SI Appendix*, Figs. S5 and S6](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)).
+**Fig. 3.** Histogram of projections of heat-related mortality changes in CONUS across LEs by the (*A*) early (2010 to 2039), (*B*) middle (2040 to 2069), and (*C*) late (2070 to 2099) 21st century, compared to the 1980 to 2009 period. Each dot represents a projection constructed from a single LE run, colored by model. Figure shows internal variability as the spread of dots of a single color and intermodel variability as the spread between dots of different colors. Internal variability dominates at the start of the century, i.e., the spread of dots of a given color is similar to the spread of all runs (*A*), while intermodel variability dominates by the end of the century. GFDL-CM3 is an outlier due to its unique shifts in its seasonal cycle in CONUS ([*SI Appendix*, Figs. S5 and S6](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)).
 
 The partitioning of climate uncertainty in each impact is robust to ensemble size as shown by repeating the calculation with 16 ensemble members per model, the number of runs in the smallest ensemble ([*SI Appendix*, Fig. S7 *D*–*F*](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials)). This suggests that 16 ensemble members are sufficient to sample the internal variability of relevance to these dose–response functions over CONUS. Similar results have been found in projections of trends of climate variables alone; ref. [44](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r44), for example, showed that 10 ensemble members may be enough to sample the spread of mean temperatures in the middle of the CONUS region. Note that substantially more ensemble members may be needed to fully sample internal variability in regions with larger and more complex patterns of internal variability.
 
@@ -79,7 +87,7 @@ Decomposing the projected mortality uncertainty spatially shows that internal va
 
 ![Figure 4](https://www.pnas.org/cms/10.1073/pnas.2208095119/asset/c3455310-32af-4ae4-b780-264a8c4672f5/assets/images/large/pnas.2208095119fig04.jpg)
 
-**Figure 4.** A spatial decomposition of the three sources of climate uncertainty on (*A*–*C*) mortality, (*D*–*F*) per capita GDP, and (*G*–*I*) corn yield impacts for 30-y periods in early (*A*, *D*, and *G*), middle (*B*, *E*, and *H*), and late (*C*, *F*, and *I*) 21st century projections. The band of counties in end-of-century mortality projections dominated by model uncertainty reflect the turning point in the dose–response function of ref. [32](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r32); in counties north of this band, mortality is expected to decrease, while in counties south of this strip, mortality is expected to increase. Blank counties in *G*–*I* had no corn production reported in the National Agricultural Statistics Service database from 1979 to 2010. See [*SI Appendix*, Figs. S8–S10](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials), for maps showing the magnitude of each individual source of uncertainty.
+**Fig. 4.** A spatial decomposition of the three sources of climate uncertainty on (*A*–*C*) mortality, (*D*–*F*) per capita GDP, and (*G*–*I*) corn yield impacts for 30-y periods in early (*A*, *D*, and *G*), middle (*B*, *E*, and *H*), and late (*C*, *F*, and *I*) 21st century projections. The band of counties in end-of-century mortality projections dominated by model uncertainty reflect the turning point in the dose–response function of ref. [32](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r32); in counties north of this band, mortality is expected to decrease, while in counties south of this strip, mortality is expected to increase. Blank counties in *G*–*I* had no corn production reported in the National Agricultural Statistics Service database from 1979 to 2010. See [*SI Appendix*, Figs. S8–S10](https://www.pnas.org/doi/10.1073/pnas.2208095119#supplementary-materials), for maps showing the magnitude of each individual source of uncertainty.
 
 The spatial distribution of uncertainty also highlights why scenario uncertainty is less important in end-of-century projections of mortality than in projections of corn yields or GDP per capita. The dose–response function has a turning point close to the middle of the temperature distribution, and the various scenarios are approximately centered on this turning point. As a result, in each projection scenario, some counties are expected to experience decreases in mortality due to a reduction in exposure to extreme cold that outweighs the increase in exposure to extreme heat, and vice versa. The geographic area where both effects cancel each other out is visible as the counties with nearly no relative contribution to uncertainty from scenario uncertainty in [Fig. 4<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#fig04).
 
@@ -117,7 +125,7 @@ We use daily mean, maximum, and minimum near-surface air temperature data from �
 
 We develop a series of climate projections for each climate model and ensemble member to quantify the uncertainty in future projections of climate impacts. Daily temperature projections are made with the delta method ([48](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r48), [49](https://www.pnas.org/doi/full/10.1073/pnas.2208095119#r49)) (sometimes also known as the change factor method), which assumes that model changes are less biased in absolute terms than model mean states. All calculations occur for each pixel separately. First, 1980 to 2009 “ERA-Interim” daily temperature at all pixels covering CONUS are regridded to each model’s grid to create $T_{i}^{\mathit{ERA}}$, the base period temperature time series for day *d* in month *m* for a particular model. Then, temperature projections *T<sub>f</sub>* are constructed as follows for each future time period $f = \lbrack 2010,2039\rbrack,\ {}\lbrack 2040,2069\rbrack,\ {}\lbrack 2070,2099\rbrack$:
 
-**Equation 1.**
+**\[1\]**
 
 $$
 T_{f}(d,m) = T_{i}^{\mathit{ERA}}(d,m) + \left({{\overline{T}}_{f}^{\mathit{mod}}(m) - {\overline{T}}_{i}^{\mathit{mod}}(m)} \right){},
@@ -226,103 +234,103 @@ The authors declare no competing interest.
 
 ## References (54 total, showing 54)
 
-1. M. Auffhammer, S. M. Hsiang, W. Schlenker, A. Sobel, Using weather data and climate model output in economic analyses of climate change. *Rev. Environ. Econ. Policy* **7**, 181–198 (2013). https://doi.org/10.1093/reep/ret016
+1. M. Auffhammer, S. M. Hsiang, W. Schlenker, A. Sobel, Using weather data and climate model output in economic analyses of climate change. *Rev. Environ. Econ. Policy* **7**, 181–198 (2013). [DOI](https://doi.org/10.1093/reep/ret016)
 
-2. M. Burke, J. Dykema, D. B. Lobell, E. Miguel, S. Satyanath, Incorporating climate uncertainty into estimates of climate change impacts. *Rev. Econ. Stat.* **97**, 461–471 (2015). https://doi.org/10.1162/rest_a_00478
+2. M. Burke, J. Dykema, D. B. Lobell, E. Miguel, S. Satyanath, Incorporating climate uncertainty into estimates of climate change impacts. *Rev. Econ. Stat.* **97**, 461–471 (2015). [DOI](https://doi.org/10.1162/rest_a_00478)
 
-3. E. Hawkins, R. Sutton, The potential to narrow uncertainty in regional climate predictions. *Bull. Am. Meteorol. Soc.* **90**, 1095–1108 (2009). https://doi.org/10.1175/2009bams2607.1
+3. E. Hawkins, R. Sutton, The potential to narrow uncertainty in regional climate predictions. *Bull. Am. Meteorol. Soc.* **90**, 1095–1108 (2009). [DOI](https://doi.org/10.1175/2009bams2607.1)
 
-4. T. A. Carleton, S. M. Hsiang, Social and economic impacts of climate. *Science* **353**, aad9837 (2016). https://doi.org/10.1126/science.aad9837
+4. T. A. Carleton, S. M. Hsiang, Social and economic impacts of climate. *Science* **353**, aad9837 (2016). [DOI](https://doi.org/10.1126/science.aad9837)
 
-5. S. Hsiang et al., Estimating economic damage from climate change in the United States. *Science* **356**, 1362–1369 (2017). https://doi.org/10.1126/science.aal4369
+5. S. Hsiang et al., Estimating economic damage from climate change in the United States. *Science* **356**, 1362–1369 (2017). [DOI](https://doi.org/10.1126/science.aal4369)
 
-6. D. Diaz, F. Moore, Quantifying the economic risks of climate change. *Nat. Clim. Chang.* **7**, 774–782 (2017). https://doi.org/10.1038/nclimate3411
+6. D. Diaz, F. Moore, Quantifying the economic risks of climate change. *Nat. Clim. Chang.* **7**, 774–782 (2017). [DOI](https://doi.org/10.1038/nclimate3411)
 
-7. C. Deser, R. Knutti, S. Solomon, A. S. Phillips, Communication of the role of natural variability in future North American climate. *Nat. Clim. Chang.* **2**, 775–779 (2012). https://doi.org/10.1038/nclimate1562
+7. C. Deser, R. Knutti, S. Solomon, A. S. Phillips, Communication of the role of natural variability in future North American climate. *Nat. Clim. Chang.* **2**, 775–779 (2012). [DOI](https://doi.org/10.1038/nclimate1562)
 
-8. C. Deser, A. Phillips, V. Bourdette, H. Teng, Uncertainty in climate change projections: The role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012). https://doi.org/10.1007/s00382-010-0977-x
+8. C. Deser, A. Phillips, V. Bourdette, H. Teng, Uncertainty in climate change projections: The role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012). [DOI](https://doi.org/10.1007/s00382-010-0977-x)
 
 9. D. Hillel, C. Rosenzweig, *Handbook of Climate Change and Agroecosystems: Global and Regional Aspects and Implications* (World Scientific, 2013).
 
-10. M. L. L’Heureux et al., “ENSO prediction” in *El Niño Southern Oscillation in a Changing Climate*, M. J. McPhaden, A. Santoso, W. Cai, Eds. (Wiley, ed. 1, 2020), pp. 227–246. https://doi.org/10.1002/9781119548164.ch10
+10. M. L. L’Heureux et al., “ENSO prediction” in *El Niño Southern Oscillation in a Changing Climate*, M. J. McPhaden, A. Santoso, W. Cai, Eds. (Wiley, ed. 1, 2020), pp. 227–246. [DOI](https://doi.org/10.1002/9781119548164.ch10)
 
-11. E. Hawkins, R. S. Smith, J. M. Gregory, D. A. Stainforth, Irreducible uncertainty in near-term climate projections. *Clim. Dyn.* **46**, 3807–3819 (2016). https://doi.org/10.1007/s00382-015-2806-8
+11. E. Hawkins, R. S. Smith, J. M. Gregory, D. A. Stainforth, Irreducible uncertainty in near-term climate projections. *Clim. Dyn.* **46**, 3807–3819 (2016). [DOI](https://doi.org/10.1007/s00382-015-2806-8)
 
-12. N. J. L. Lenssen, L. Goddard, S. Mason, Seasonal forecast skill of ENSO teleconnection maps. *Weather Forecast.* **35**, 2387–2406 (2020). https://doi.org/10.1175/waf-d-19-0235.1
+12. N. J. L. Lenssen, L. Goddard, S. Mason, Seasonal forecast skill of ENSO teleconnection maps. *Weather Forecast.* **35**, 2387–2406 (2020). [DOI](https://doi.org/10.1175/waf-d-19-0235.1)
 
-13. L. Goddard, A. Gershunov, “Impact of El Niño on weather and climate extremes” in *El Niño Southern Oscillation in a Changing Climate*, M. J. McPhaden, A. Santoso, W. Cai, Eds. (Wiley, ed. 1, 2020), pp. 361–375. https://doi.org/10.1002/9781119548164.ch16
+13. L. Goddard, A. Gershunov, “Impact of El Niño on weather and climate extremes” in *El Niño Southern Oscillation in a Changing Climate*, M. J. McPhaden, A. Santoso, W. Cai, Eds. (Wiley, ed. 1, 2020), pp. 361–375. [DOI](https://doi.org/10.1002/9781119548164.ch16)
 
-14. W. Anderson, R. Seager, W. Baethgen, M. Cane, Life cycles of agriculturally relevant ENSO teleconnections in North and South America. *Int. J. Climatol.* **37**, 3297–3318 (2017). https://doi.org/10.1002/joc.4916
+14. W. Anderson, R. Seager, W. Baethgen, M. Cane, Life cycles of agriculturally relevant ENSO teleconnections in North and South America. *Int. J. Climatol.* **37**, 3297–3318 (2017). [DOI](https://doi.org/10.1002/joc.4916)
 
-15. B. T. Jong, M. Ting, R. Seager, W. B. Anderson, ENSO teleconnections and impacts on U.S. summertime temperature during a multiyear La Niña life cycle. *J. Clim.* **33**, 6009–6024 (2020). https://doi.org/10.1175/jcli-d-19-0701.1
+15. B. T. Jong, M. Ting, R. Seager, W. B. Anderson, ENSO teleconnections and impacts on U.S. summertime temperature during a multiyear La Niña life cycle. *J. Clim.* **33**, 6009–6024 (2020). [DOI](https://doi.org/10.1175/jcli-d-19-0701.1)
 
-16. M. Ting, Y. Kushnir, R. Seager, C. Li, Forced and internal twentieth-century SST trends in the North Atlantic. *J. Clim.* **22**, 1469–1481 (2009). https://doi.org/10.1175/2008jcli2561.1
+16. M. Ting, Y. Kushnir, R. Seager, C. Li, Forced and internal twentieth-century SST trends in the North Atlantic. *J. Clim.* **22**, 1469–1481 (2009). [DOI](https://doi.org/10.1175/2008jcli2561.1)
 
-17. C. Deser, M. A. Alexander, S. P. Xie, A. S. Phillips, Sea surface temperature variability: Patterns and mechanisms. *Annu. Rev. Mar. Sci.* **2**, 115–143 (2010). https://doi.org/10.1146/annurev-marine-120408-151453
+17. C. Deser, M. A. Alexander, S. P. Xie, A. S. Phillips, Sea surface temperature variability: Patterns and mechanisms. *Annu. Rev. Mar. Sci.* **2**, 115–143 (2010). [DOI](https://doi.org/10.1146/annurev-marine-120408-151453)
 
-18. S. Nigam, B. Guan, A. Ruiz-Barradas, Key role of the Atlantic Multidecadal Oscillation in 20th century drought and wet periods over the Great Plains. *Geophys. Res. Lett.* **38**, L16713 (2011). https://doi.org/10.1029/2011gl048650
+18. S. Nigam, B. Guan, A. Ruiz-Barradas, Key role of the Atlantic Multidecadal Oscillation in 20th century drought and wet periods over the Great Plains. *Geophys. Res. Lett.* **38**, L16713 (2011). [DOI](https://doi.org/10.1029/2011gl048650)
 
-19. T. G. Shepherd, Atmospheric circulation as a source of uncertainty in climate change projections. *Nat. Geosci.* **7**, 703–708 (2014). https://doi.org/10.1038/ngeo2253
+19. T. G. Shepherd, Atmospheric circulation as a source of uncertainty in climate change projections. *Nat. Geosci.* **7**, 703–708 (2014). [DOI](https://doi.org/10.1038/ngeo2253)
 
-20. K. A. McKinnon, C. Deser, Internal variability and regional climate trends in an observational large ensemble. *J. Clim.* **31**, 6783–6802 (2018). https://doi.org/10.1175/jcli-d-17-0901.1
+20. K. A. McKinnon, C. Deser, Internal variability and regional climate trends in an observational large ensemble. *J. Clim.* **31**, 6783–6802 (2018). [DOI](https://doi.org/10.1175/jcli-d-17-0901.1)
 
-21. C. Deser et al., Insights from Earth system model initial-condition large ensembles and future prospects. *Nat. Clim. Chang.* **10**, 277–286 (2020). https://doi.org/10.1038/s41558-020-0731-2
+21. C. Deser et al., Insights from Earth system model initial-condition large ensembles and future prospects. *Nat. Clim. Chang.* **10**, 277–286 (2020). [DOI](https://doi.org/10.1038/s41558-020-0731-2)
 
-22. L. Suarez-Gutierrez, S. Milinski, N. Maher, Exploiting large ensembles for a better yet simpler climate model evaluation. *Clim. Dyn.* **57**, 2557–2580 (2021). https://doi.org/10.1007/s00382-021-05821-w
+22. L. Suarez-Gutierrez, S. Milinski, N. Maher, Exploiting large ensembles for a better yet simpler climate model evaluation. *Clim. Dyn.* **57**, 2557–2580 (2021). [DOI](https://doi.org/10.1007/s00382-021-05821-w)
 
-23. H. Nissan et al., On the use and misuse of climate change projections in international development. *Wiley Interdiscip. Rev. Clim. Change* **10**, e579 (2019). https://doi.org/10.1002/wcc.579
+23. H. Nissan et al., On the use and misuse of climate change projections in international development. *Wiley Interdiscip. Rev. Clim. Change* **10**, e579 (2019). [DOI](https://doi.org/10.1002/wcc.579)
 
-24. S. Hallegatte, Strategies to adapt to an uncertain climate change. *Glob. Environ. Change* **19**, 240–247 (2009). https://doi.org/10.1016/j.gloenvcha.2008.12.003
+24. S. Hallegatte, Strategies to adapt to an uncertain climate change. *Glob. Environ. Change* **19**, 240–247 (2009). [DOI](https://doi.org/10.1016/j.gloenvcha.2008.12.003)
 
 25. S. Hallegatte, A. Shah, R. Lempert, C. Brown, S. Gill, “Investment decision making under deep uncertainty—Application to climate change” (Policy Research Working Papers, The World Bank, 2012). [https://ssrn.com/abstract=2143067](https://ssrn.com/abstract=2143067). Accessed 23 September 2022.
 
-26. C. Proistosescu, G. Wagner, Uncertainties in climate and weather extremes increase the cost of carbon. *One Earth* **2**, 515–517 (2020). https://doi.org/10.1016/j.oneear.2020.06.002
+26. C. Proistosescu, G. Wagner, Uncertainties in climate and weather extremes increase the cost of carbon. *One Earth* **2**, 515–517 (2020). [DOI](https://doi.org/10.1016/j.oneear.2020.06.002)
 
-27. R. W. Katz, B. G. Brown, Extreme events in a changing climate: Variability is more important than averages. *Clim. Change* **21**, 289–302 (1992). https://doi.org/10.1007/bf00139728
+27. R. W. Katz, B. G. Brown, Extreme events in a changing climate: Variability is more important than averages. *Clim. Change* **21**, 289–302 (1992). [DOI](https://doi.org/10.1007/bf00139728)
 
-28. R. L. Revesz et al., Global warming: Improve economic models of climate change. *Nature* **508**, 173–175 (2014). https://doi.org/10.1038/508173a
+28. R. L. Revesz et al., Global warming: Improve economic models of climate change. *Nature* **508**, 173–175 (2014). [DOI](https://doi.org/10.1038/508173a)
 
-29. F. Piontek et al., Integrated perspective on translating biophysical to economic impacts of climate change. *Nat. Clim. Chang.* **11**, 563–572 (2021). https://doi.org/10.1038/s41558-021-01065-y
+29. F. Piontek et al., Integrated perspective on translating biophysical to economic impacts of climate change. *Nat. Clim. Chang.* **11**, 563–572 (2021). [DOI](https://doi.org/10.1038/s41558-021-01065-y)
 
-30. A. Dale, C. Fant, K. Strzepek, M. Lickley, S. Solomon, Climate model uncertainty in impact assessments for agriculture: A multi-ensemble case study on maize in sub-Saharan Africa. *Earths Future* **5**, 337–353 (2017). https://doi.org/10.1002/2017ef000539
+30. A. Dale, C. Fant, K. Strzepek, M. Lickley, S. Solomon, Climate model uncertainty in impact assessments for agriculture: A multi-ensemble case study on maize in sub-Saharan Africa. *Earths Future* **5**, 337–353 (2017). [DOI](https://doi.org/10.1002/2017ef000539)
 
-31. B. Qian et al., Quantifying the uncertainty introduced by internal climate variability in projections of Canadian crop production. *Environ. Res. Lett.* **15**, 074032 (2020). https://doi.org/10.1088/1748-9326/ab88fc
+31. B. Qian et al., Quantifying the uncertainty introduced by internal climate variability in projections of Canadian crop production. *Environ. Res. Lett.* **15**, 074032 (2020). [DOI](https://doi.org/10.1088/1748-9326/ab88fc)
 
-32. O. Deschênes, M. Greenstone, Climate change, mortality, and adaptation: Evidence from annual fluctuations in weather in the US. *Am. Econ. J. Appl. Econ.* **3**, 152–185 (2011). https://doi.org/10.1257/app.3.4.152
+32. O. Deschênes, M. Greenstone, Climate change, mortality, and adaptation: Evidence from annual fluctuations in weather in the US. *Am. Econ. J. Appl. Econ.* **3**, 152–185 (2011). [DOI](https://doi.org/10.1257/app.3.4.152)
 
 33. T. Deryugina, S. M. Hsiang, “Does the environment still matter? Daily temperature and income in the United States” (National Bureau of Economic Research, Working Paper 20750, 2014). [https://www.nber.org/papers/w20750](https://www.nber.org/papers/w20750). Accessed 23 September 2022.
 
-34. W. Schlenker, M. J. Roberts, Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 15594–15598 (2009).
+34. W. Schlenker, M. J. Roberts, Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proc. Natl. Acad. Sci. U.S.A.* **106**, 15594–15598 (2009). [DOI](https://doi.org/10.1073/pnas.0906865106)
 
-35. D. P. Dee et al., The ERA-Interim Reanalysis: Configuration and Performance of the Data Assimilation System. *Q. J. R. Meteorol. Soc.* **137**, 553–97 (2011). https://doi.org/10.1002/qj.828
+35. D. P. Dee et al., The ERA-Interim Reanalysis: Configuration and Performance of the Data Assimilation System. *Q. J. R. Meteorol. Soc.* **137**, 553–97 (2011). [DOI](https://doi.org/10.1002/qj.828)
 
-36. M. A. Haugen, M. L. Stein, E. J. Moyer, R. L. Sriver, Estimating changes in temperature distributions in a large ensemble of climate simulations using quantile regression. *J. Clim.* **31**, 8573–8588 (2018). https://doi.org/10.1175/jcli-d-17-0782.1
+36. M. A. Haugen, M. L. Stein, E. J. Moyer, R. L. Sriver, Estimating changes in temperature distributions in a large ensemble of climate simulations using quantile regression. *J. Clim.* **31**, 8573–8588 (2018). [DOI](https://doi.org/10.1175/jcli-d-17-0782.1)
 
-37. M. A. Haugen, M. L. Stein, R. L. Sriver, E. J. Moyer, Future climate emulations using quantile regressions on large ensembles. *Adv. Stat. Climatol. Meteorol. Oceanogr.* **5**, 37–55 (2019). https://doi.org/10.5194/ascmo-5-37-2019
+37. M. A. Haugen, M. L. Stein, R. L. Sriver, E. J. Moyer, Future climate emulations using quantile regressions on large ensembles. *Adv. Stat. Climatol. Meteorol. Oceanogr.* **5**, 37–55 (2019). [DOI](https://doi.org/10.5194/ascmo-5-37-2019)
 
-38. D. P. van Vuuren et al., The representative concentration pathways: An overview. *Clim. Change* **109**, 5–31 (2011). https://doi.org/10.1007/s10584-011-0148-z
+38. D. P. van Vuuren et al., The representative concentration pathways: An overview. *Clim. Change* **109**, 5–31 (2011). [DOI](https://doi.org/10.1007/s10584-011-0148-z)
 
-39. F. Lehner et al., Partitioning climate projection uncertainty with multiple large ensembles and CMIP5/6. *Earth Syst. Dyn.* **11**, 491–508 (2020). https://doi.org/10.5194/esd-11-491-2020
+39. F. Lehner et al., Partitioning climate projection uncertainty with multiple large ensembles and CMIP5/6. *Earth Syst. Dyn.* **11**, 491–508 (2020). [DOI](https://doi.org/10.5194/esd-11-491-2020)
 
-40. N. Maher, F. Lehner, J. Marotzke, Quantifying the role of internal variability in the temperature we expect to observe in the coming decades. *Environ. Res. Lett.* **15**, 054014 (2020). https://doi.org/10.1088/1748-9326/ab7d02
+40. N. Maher, F. Lehner, J. Marotzke, Quantifying the role of internal variability in the temperature we expect to observe in the coming decades. *Environ. Res. Lett.* **15**, 054014 (2020). [DOI](https://doi.org/10.1088/1748-9326/ab7d02)
 
 41. L. Suarez-Gutierrez, N. Maher, S. Milinski, Evaluating the internal variability and forced response in Large Ensembles. *US CLIVAR Var.* **18**, 27–35 (2020).
 
 42. Centers for Disease Control and Prevention, National Center for Health Statistics, National Vital Statistics System, Mortality 1999–2020, CDC WONDER Online Database (2021). [https://wonder.cdc.gov/](https://wonder.cdc.gov/). Accessed 4 August 2022.
 
-43. S. C. Sherwood et al., Aln assessment of Earth’s climate sensitivity using multiple lines of evidence. *Rev. Geophys.* **58**, e2019RG000678 (2020). https://doi.org/10.1029/2019rg000678
+43. S. C. Sherwood et al., Aln assessment of Earth’s climate sensitivity using multiple lines of evidence. *Rev. Geophys.* **58**, e2019RG000678 (2020). [DOI](https://doi.org/10.1029/2019rg000678)
 
-44. S. Milinski, N. Maher, D. Olonscheck, How large does a large ensemble need to be? *Earth Syst. Dyn.* **11**, 885–901 (2020). https://doi.org/10.5194/esd-11-885-2020
+44. S. Milinski, N. Maher, D. Olonscheck, How large does a large ensemble need to be? *Earth Syst. Dyn.* **11**, 885–901 (2020). [DOI](https://doi.org/10.5194/esd-11-885-2020)
 
-45. A. Dai, C. E. Bloecker, Impacts of internal variability on temperature and precipitation trends in large ensemble simulations by two climate models. *Clim. Dyn.* **52**, 289–306 (2019). https://doi.org/10.1007/s00382-018-4132-4
+45. A. Dai, C. E. Bloecker, Impacts of internal variability on temperature and precipitation trends in large ensemble simulations by two climate models. *Clim. Dyn.* **52**, 289–306 (2019). [DOI](https://doi.org/10.1007/s00382-018-4132-4)
 
-46. R. R. Wood, F. Lehner, A. G. Pendergrass, S. Schlunegger, Changes in precipitation variability across time scales in multiple global climate model large ensembles. *Environ. Res. Lett.* **16**, 084022 (2021). https://doi.org/10.1088/1748-9326/ac10dd
+46. R. R. Wood, F. Lehner, A. G. Pendergrass, S. Schlunegger, Changes in precipitation variability across time scales in multiple global climate model large ensembles. *Environ. Res. Lett.* **16**, 084022 (2021). [DOI](https://doi.org/10.1088/1748-9326/ac10dd)
 
-47. K. E. Taylor, R. J. Stouffer, G. A. Meehl, An overview of CMIP5 and the experiment design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2011). https://doi.org/10.1175/bams-d-11-00094.1
+47. K. E. Taylor, R. J. Stouffer, G. A. Meehl, An overview of CMIP5 and the experiment design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2011). [DOI](https://doi.org/10.1175/bams-d-11-00094.1)
 
-48. E. Hawkins, T. M. Osborne, C. K. Ho, A. J. Challinor, Calibration and bias correction of climate projections for crop modelling: An idealised case study over Europe. *Agric. For. Meteorol.* **170**, 19–31 (2013). https://doi.org/10.1016/j.agrformet.2012.04.007
+48. E. Hawkins, T. M. Osborne, C. K. Ho, A. J. Challinor, Calibration and bias correction of climate projections for crop modelling: An idealised case study over Europe. *Agric. For. Meteorol.* **170**, 19–31 (2013). [DOI](https://doi.org/10.1016/j.agrformet.2012.04.007)
 
-49. J. Diaz-Nieto, R. L. Wilby, A comparison of statistical downscaling and climate change factor methods: Impacts on low flows in the River Thames, United Kingdom. *Clim. Change* **69**, 245–268 (2005). https://doi.org/10.1007/s10584-005-1157-6
+49. J. Diaz-Nieto, R. L. Wilby, A comparison of statistical downscaling and climate change factor methods: Impacts on low flows in the River Thames, United Kingdom. *Clim. Change* **69**, 245–268 (2005). [DOI](https://doi.org/10.1007/s10584-005-1157-6)
 
 50. National Cancer Institute, Surveillance, Epidemiology, and End Results (SEER) program populations (1969–2019) (2021). [https://seer.cancer.gov/](https://seer.cancer.gov/). Accessed 22 March 2022.
 

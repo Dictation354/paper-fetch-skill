@@ -93,6 +93,9 @@ def fetch_rows(records, root, duplicates, resolved):
             if full
             else report.content.status.value,
             goal=target_satisfied(record),
+            fidelity_status=report.fidelity.status,
+            fidelity_scope=report.fidelity.scope,
+            snapshot_status=report.fidelity.snapshot_status,
             requested=requested and (full or report.target == "supplementary"),
             reasons=reasons,
             manifest_path=str(
@@ -139,10 +142,24 @@ def write_summary(path: Path, rows, *, overwrite=False):
             0,
         )
     )
+    fidelity = {
+        "fidelity_status": Counter(
+            dict.fromkeys(("passed", "degraded", "not_applicable"), 0)
+        ),
+        "fidelity_scope": Counter(
+            dict.fromkeys(("fulltext", "supplementary", "not_applicable"), 0)
+        ),
+        "snapshot_status": Counter(
+            dict.fromkeys(("replayable", "partial", "unavailable", "not_requested"), 0)
+        ),
+    }
     dois = set()
     repairs = {}
     for row in rows:
         counts["inputs"] += 1
+        for field, totals in fidelity.items():
+            if field in row:
+                totals[row[field]] += 1
         if row["doi"]:
             dois.add(row["doi"])
         counts[row["execution"]] += 1
@@ -166,7 +183,9 @@ def write_summary(path: Path, rows, *, overwrite=False):
     counts["distinct_dois"] = len(dois)
     try:
         ArtifactStore.from_download_dir(path.parent).write_json_file(
-            path, {**counts, "repairs": list(repairs.values())}, overwrite=overwrite
+            path,
+            {**counts, **fidelity, "repairs": list(repairs.values())},
+            overwrite=overwrite,
         )
     except OSError as exc:
         raise OutputDirectoryError(f"Could not write batch summary: {exc}") from exc

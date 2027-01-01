@@ -114,6 +114,7 @@ def test_reviewed_wiley_appendix_complete_paragraph_and_citations(asset):
             body=html.encode(),
             markdown_text=markdown,
             merged_metadata={"doi": DOI},
+            body_sections=extraction.pop("body_sections"),
             diagnostics={"extraction": extraction},
         ),
     )

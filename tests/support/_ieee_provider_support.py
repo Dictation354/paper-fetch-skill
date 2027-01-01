@@ -95,11 +95,12 @@ def _raw_ieee_html_payload(
             diagnostics={
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
+                    "semantic_losses": extraction.semantic_losses,
                     "marker_counts": extraction.marker_counts,
                 }
             },
             reason="Downloaded full text from the IEEE Xplore clean-browser HTML fallback route.",
+            source_inputs=extraction.source_inputs,
             extracted_assets=extraction.extracted_assets,
         ),
         trace=trace_events or [trace_event("fulltext", "ieee_html", "ok")],
@@ -262,11 +263,12 @@ def _real_ieee_fixture_article(
             diagnostics={
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
+                    "semantic_losses": extraction.semantic_losses,
                     "marker_counts": extraction.marker_counts,
                 }
             },
             reason="Loaded IEEE real HTML fixture.",
+            source_inputs=extraction.source_inputs,
             extracted_assets=extraction.extracted_assets,
         ),
         trace=[trace_event("fulltext", "ieee_html", "ok")],

@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from paper_fetch.http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, RequestFailure
+from paper_fetch.models.render import render_provider_preview
 from paper_fetch.providers import _pdf_common
 from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
 from paper_fetch.providers._article_markdown_jats import parse_jats_xml
@@ -125,6 +126,64 @@ def _abstract_only_xml_fixture(*, body: str = "<body/>", back: str = "") -> byte
 
 
 class CopernicusProviderTests(unittest.TestCase):
+    def test_download_boxes_require_the_article_file_and_an_equivalent_row(self):
+        """Constructed variant of the desktop and mobile download lists."""
+        from dataclasses import replace
+
+        from paper_fetch.runtime import RuntimeContext
+        from tests.support.verification.source_audit import audit_supplementary
+
+        file = "acp-24-1-2024-supplement.zip"
+        row = f'<li><a class="triangle" href="{file}">Supplement</a> (500 KB)</li>'
+        neighbours = "".join(
+            f'<li><a class="triangle" href="{url}">Supplement</a></li>'
+            for url in (
+                PDF_URL,
+                XML_URL,
+                "acp-24-2-2024-supplement.zip",
+                "https://other.example/" + file,
+            )
+        )
+        body = f'<a href="{file}">Supplement</a>' + "".join(
+            f'<div id="{box}" class="widget">'
+            f'<ul class="additional_info">{control}{neighbours}</ul></div>'
+            for box, control in (
+                ("oldMobileDownloadBox", row.replace("(500 KB)", "Additional data")),
+                ("downloadBoxOneColumn", row),
+                ("leftColumnExtras", row),
+            )
+        )
+        transport = RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(body=body), "text/html"
+                )
+            }
+        )
+        with RuntimeContext(env={}, transport=transport, asset_profile="none") as ctx:
+            index, _ = CopernicusClient(transport, {}).fetch_supplementary(
+                DOI, {"doi": DOI, "landing_page_url": LANDING_URL}, None, context=ctx
+            )
+        self.assertFalse(audit_supplementary(index, "copernicus")["checks"]["issues"])
+        entries = index._sources.attachments["primary"]
+        self.assertEqual(len(entries), 3)
+        self.assertIsNone(entries[0].equivalent_to)
+        self.assertEqual(entries[1].equivalent_to, entries[2].source)
+        self.assertEqual(len(index.object_registry.objects), 2)
+        self.assertEqual(
+            [(r["url"], r["caption"], len(r["origins"])) for r in index.assets],
+            [
+                (LANDING_URL + file, "Additional data", 1),
+                (LANDING_URL + file, "(500 KB)", 2),
+            ],
+        )
+        index._sources.attachments["primary"] = (
+            replace(entries[0], equivalent_to=entries[2].source),
+            *entries[1:],
+        )
+        issues = audit_supplementary(index, "copernicus")["checks"]["issues"]
+        self.assertIn("source_unclaimed", [i["code"] for i in issues])
+
     def test_pdf_fallback_keeps_explicit_diagnostics_and_asset_failures(self):
         from paper_fetch.providers._payloads import build_provider_payload
 
@@ -202,6 +261,65 @@ class CopernicusProviderTests(unittest.TestCase):
         self.assertIn("application/xml", xml_call["headers"]["Accept"])
         self.assertEqual(xml_call["timeout"], DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
         self.assertTrue(xml_call["retry_on_transient"])
+
+    def test_inline_material_keeps_the_sentence_and_its_bound_control(self):
+        from dataclasses import replace
+
+        from paper_fetch.models.codec import article_from_payload
+        from tests.support.verification.source_audit import audit_source
+
+        transport = RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(), "text/html"
+                ),
+                ("GET", XML_URL): http_response(
+                    XML_URL, _xml_fixture(), "application/xml"
+                ),
+            }
+        )
+        client = CopernicusClient(transport, {})
+        payload = client.fetch_raw_fulltext(
+            DOI, {"doi": DOI, "landing_page_url": LANDING_URL}
+        )
+        article = article_from_payload(
+            client.to_article_model({"doi": DOI}, payload).to_dict()
+        )
+        (section,) = (s for s in article.sections if s.kind == "supplementary")
+        self.assertEqual(
+            section.text,
+            f"Supplement at [supplement](https://doi.org/{DOI}-supplement).",
+        )
+        (paragraph,) = section.segments
+        before, link, tail = paragraph.content
+        (attachment,) = (
+            obj
+            for obj in article.object_registry.objects.values()
+            if obj.kind == "attachment"
+        )
+        self.assertEqual(link.target_object_id, attachment.object_id)
+        self.assertFalse(audit_source(payload.content, article)["checks"]["issues"])
+        for damaged in (
+            (link, tail),
+            (before, link),
+            (before, replace(link, destination="https://other.test/file"), tail),
+        ):
+            section.segments = (replace(paragraph, content=damaged),)
+            issues = audit_source(payload.content, article)["checks"]["issues"]
+            self.assertIn(
+                "reference_target_mismatch"
+                if len(damaged) == 3
+                else "inline_semantics_lost",
+                [i["code"] for i in issues],
+            )
+        section.segments = ()
+        self.assertIn(
+            "block_missing",
+            [
+                i["code"]
+                for i in audit_source(payload.content, article)["checks"]["issues"]
+            ],
+        )
 
     def test_xml_candidate_can_be_discovered_from_landing_link(self) -> None:
         linked_xml_url = "https://acp.copernicus.org/articles/24/1/2024/linked.xml"
@@ -566,13 +684,12 @@ class CopernicusProviderTests(unittest.TestCase):
         self.assertEqual(
             payload.content.diagnostics["extraction"]["references_count"], 1
         )
+        article = client.to_article_model({"doi": DOI}, payload)
+        markdown = article.to_ai_markdown(asset_profile="all", include_refs="none")
         self.assertEqual(
+            [line for line in markdown.splitlines() if line.startswith("## ")],
             [
-                line
-                for line in payload.content.markdown_text.splitlines()
-                if line.startswith("## ")
-            ],
-            [
+                "## Abstract",
                 "## Executive summary",
                 "## 1 Introduction",
                 "## 2 Conclusions",
@@ -884,10 +1001,11 @@ class CopernicusProviderTests(unittest.TestCase):
         assert extraction is not None
         self.assertIsNotNone(generic_extraction)
         self.assertEqual(extraction.metadata["doi"], DOI)
-        self.assertIn("Introduction", extraction.markdown_text)
-        self.assertIn("$$", extraction.markdown_text)
-        self.assertIn("| Season | Value |", extraction.markdown_text)
-        self.assertNotIn("<article", extraction.markdown_text)
+        markdown = render_provider_preview(extraction.body_sections)
+        self.assertIn("Introduction", markdown)
+        self.assertIn("$$", markdown)
+        self.assertIn("| Season | Value |", markdown)
+        self.assertNotIn("<article", markdown)
         self.assertTrue(
             [asset for asset in extraction.assets if asset["kind"] == "figure"]
         )
@@ -895,7 +1013,7 @@ class CopernicusProviderTests(unittest.TestCase):
             [asset for asset in extraction.assets if asset["kind"] == "supplementary"]
         )
         self.assertEqual(extraction.references[0]["doi"], "10.1000/example")
-        self.assertIn("Data availability", extraction.markdown_text)
+        self.assertIn("Data availability", markdown)
         table_assets = [
             asset for asset in extraction.assets if asset["kind"] == "table"
         ]
@@ -961,7 +1079,7 @@ class CopernicusProviderTests(unittest.TestCase):
             for asset in extraction.assets
             if asset["kind"] == "table" and asset["key"] == "table-graphic"
         )
-        self.assertEqual(graphic_table["table_render_kind"], "fallback")
+        self.assertEqual(graphic_table["table_render_kind"], "image")
         self.assertEqual(
             graphic_table["alternatives"][0]["url"],
             "https://acp.copernicus.org/articles/24/1/2024/table-2.png",
@@ -1153,7 +1271,7 @@ def test_legacy_xml_encoded_inline_tags_keep_scientific_angle_brackets():
     from markdown_it import MarkdownIt
 
     rendered = BeautifulSoup(
-        MarkdownIt().render(parsed.abstract_sections[0]["text"]), "html.parser"
+        MarkdownIt().render(parsed.abstract_sections[0].text), "html.parser"
     )
     assert rendered.get_text().strip() == "Use <sample> for the H2O calculation."
     assert rendered.sub.get_text() == "2"
@@ -1219,8 +1337,9 @@ def test_separate_copernicus_renditions_keep_intervening_text_and_attachment():
     )
     figures = [asset for asset in extraction.assets if asset["kind"] == "figure"]
     assert [asset["key"] for asset in figures] == ["f", "f:panel:2"]
+    markdown = render_provider_preview(extraction.body_sections)
     positions = [
-        extraction.markdown_text.index(item)
+        markdown.index(item)
         for item in ("a.png)", "Panel commentary.", "b.png)", "[Panel data](")
     ]
     assert positions == sorted(positions)
@@ -1339,3 +1458,190 @@ def test_copernicus_multiple_pdf_attempts_and_unknown_retry():
         ("direct_pdf", None, "dns_error", None),
         ("direct_pdf", 404, None, False),
     ]
+
+
+def test_mixed_citation_year_comes_from_label_or_publication_slot():
+    """Constructed controls for printed years, access dates and DOI digits."""
+    extraction = parse_copernicus_xml(
+        b"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><back><ref-list>
+        <ref><label>Li et al.(2018b)Li and Chen</label><mixed-citation>Li and Chen: Results for 1999-2015.</mixed-citation></ref>
+        <ref><label>2</label><mixed-citation>Archive, last access: 13 September 2020.</mixed-citation></ref>
+        <ref><label>3</label><mixed-citation>Records (last access: 2 April 2024), September 2020.</mixed-citation></ref>
+        <ref><label>4</label><mixed-citation>Results <year>2007</year>, last access: 4 May 2021.</mixed-citation></ref>
+        <ref><label>5</label><mixed-citation>Study, <ext-link xlink:href="https://doi.org/10.5194/example-1998">10.5194/example-1998</ext-link>, 2021..</mixed-citation></ref>
+        <ref><label>6</label><mixed-citation>Study, <ext-link xlink:href="https://doi.org/10.5194/example-1998">10.5194/example-1998</ext-link>..</mixed-citation></ref>
+        <ref><label>7</label><mixed-citation>Archive, records through 2021..</mixed-citation></ref>
+        </ref-list></back></article>""",
+        source_url=XML_URL,
+    )
+    assert [(r["label"], r["year"]) for r in extraction.references] == [
+        (None, "2018"),
+        ("2", None),
+        ("3", "2020"),
+        ("4", "2007"),
+        ("5", "2021"),
+        ("6", None),
+        ("7", None),
+    ]
+    assert extraction.references[0]["raw"] == "Li and Chen: Results for 1999-2015."
+    assert extraction.references[4]["raw"].endswith(", 2021..")
+
+
+def test_copernicus_citation_notes_and_empty_section_labels():
+    """Constructed controls for pre/post notes, explicit labels and mixed text."""
+    from paper_fetch.models.segments import Link, Text, walk_content
+
+    xml = b"""<article><body><sec id="methods"><label>2.1</label><title>Methods</title>
+      <p>See Sect. <xref ref-type="sec" rid="methods"/> and
+        <xref ref-type="sec" rid="methods">our protocol</xref>.</p>
+      <p>Measured <xref ref-type="bibr" id="paren.1" rid="a b"><named-content content-type="pre">e.g.,</named-content><named-content content-type="post">see <italic>Appendix</italic> S2</named-content></xref> here.</p>
+      <p>Printed <xref ref-type="bibr" rid="b">Smith <named-content content-type="post">p. 5</named-content></xref> already.</p>
+      </sec></body><back><ref-list>
+      <ref id="a"><label>Li et al.(2024a)Li and Wu</label><mixed-citation>Li and Wu, 2024a.</mixed-citation></ref>
+      <ref id="b"><label>Smith(2022)</label><mixed-citation>Smith, 2022.</mixed-citation></ref>
+      </ref-list></back></article>"""
+    extracted = parse_copernicus_xml(xml, source_url=XML_URL)
+    preview = render_provider_preview(extracted.body_sections)
+    assert f"See Sect. [2.1]({XML_URL}#methods) and our protocol." in preview
+    assert (
+        f"Measured (e.g., [Li et al., 2024a]({XML_URL}#a); "
+        f"[Smith, 2022]({XML_URL}#b), see *Appendix* S2) here."
+    ) in preview
+    assert "Printed Smith p. 5 already." in preview
+    assert "Li and Wu" not in preview
+    assert [(r["year"], r["label"]) for r in extracted.references] == [
+        ("2024", None),
+        ("2022", None),
+    ]
+    citation = [
+        item
+        for item in walk_content(extracted.body_sections[0].segments)
+        if item.source.node_path.endswith("/p[2]/xref[1]")
+    ]
+    assert [
+        (i.source.ordinal, i.target_ids) for i in citation if isinstance(i, Link)
+    ] == [
+        (0, ("a",)),
+        (1, ("b",)),
+    ]
+    assert [
+        (i.source.ordinal, i.value)
+        for i in citation
+        if isinstance(i, Text) and i.source.role == "tail"
+    ] == [(1, "; "), (2, ", "), (0, " here.")]
+
+
+def test_copernicus_float_with_two_cals_groups_and_empty_xref():
+    """Constructed variant. Archived Copernicus tables each have one tgroup."""
+    extraction = parse_copernicus_xml(
+        b"""<article xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table">
+        <body><sec><title>Results</title><p>Table <xref ref-type="table" rid="soil"/> records salinity.</p></sec></body>
+        <floats-group><table-wrap id="soil"><label>Table 4</label><caption><p>Soil properties.</p></caption>
+        <oasis:table>
+        <oasis:tgroup cols="2"><oasis:tbody><oasis:row><oasis:entry>Salinity</oasis:entry><oasis:entry>0.25</oasis:entry></oasis:row></oasis:tbody></oasis:tgroup>
+        <oasis:tgroup cols="1"><oasis:tbody><oasis:row><oasis:entry>Cottonseed meal</oasis:entry></oasis:row></oasis:tbody></oasis:tgroup>
+        </oasis:table></table-wrap></floats-group></article>""",
+        source_url=XML_URL,
+    )
+    (table,) = extraction.sources.registry.objects.values()
+    assert table.source_anchor == "soil"
+    assert [len(part.grid[0]) for part in table.parts] == [2, 1]
+    text = render_provider_preview(extraction.body_sections)
+    assert text.count("Table 4") == 2
+    assert (
+        text.index("records salinity.")
+        < text.index("Soil properties.")
+        < text.index("0.25")
+        < text.index("Cottonseed meal")
+    )
+
+
+def test_copernicus_author_year_keeps_a_campaign_year_in_the_group_name():
+    """Constructed group name, parenthetical citation and original XML tail."""
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import check_content
+
+    xml = b"""<article><body><sec><title>Data</title><p>
+        See <xref ref-type="bibr" id="paren.1" rid="r1"/> for details.</p></sec></body>
+        <back><ref-list><ref id="r1"><label>Field 2018 Team(2020)</label>
+        <mixed-citation>Field 2018 Team, 2020.</mixed-citation></ref></ref-list></back>
+        </article>"""
+    extracted = parse_copernicus_xml(xml, source_url=XML_URL)
+    assert (
+        f"([Field 2018 Team, 2020]({XML_URL}#r1)) for details."
+        in render_provider_preview(extracted.body_sections)
+    )
+    assert extracted.references[0]["year"] == "2020"
+    checks = Checks()
+    expected = [("citation", "Field 2018 Team(2020)")]
+    check_content(checks, "r1", "body", expected, [("text", "Field 2018 Team, 2020")])
+    assert not checks.issues
+    check_content(checks, "r1", "body", expected, [("text", "Field 2018")])
+    assert "reference_target_mismatch" in checks.codes("G4")
+
+
+def test_copernicus_math_evidence_requires_each_operator():
+    """Constructed MathML and compiler-output pairs for the observed operators."""
+    from xml.etree import ElementTree
+
+    from paper_fetch.models.segments import MathInline, SourceRef
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.formula_fidelity import check_formula
+
+    for expression, expected, corrupt in [
+        ("<mo>⪆</mo><mn>200</mn>", r"\gtrapprox 200", ">200"),
+        (r"<mo>\</mo>", r"\backslash", "/"),
+        (
+            '<munder><mo movablelimits="false">lim&#x2061;</mo>'
+            "<mrow><mi>p</mi><mo>→</mo><mi>∞</mi></mrow></munder>",
+            "\\operatorname{lim\u2061}" + r"\limits_{p\rightarrow\infty}",
+            r"\operatorname{lim}\limits_{p\rightarrow 0}",
+        ),
+    ]:
+        node = ElementTree.fromstring(f"<math>{expression}</math>")
+        source = SourceRef("primary", "/math[1]", "formula")
+        checks = Checks()
+        assert check_formula(
+            checks, node, MathInline(source, expected), source="math", target="body"
+        )
+        assert not checks.issues
+        assert not check_formula(
+            checks, node, MathInline(source, corrupt), source="math", target="body"
+        )
+        assert "inline_semantics_lost" in checks.codes("G2")
+
+
+def test_copernicus_pipe_cell_emphasis_follows_the_reader_nesting():
+    """Constructed variant of the italic and bold value in the HESS table."""
+    from tests.support.markdown_presentation import markdown_soup
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import (
+        check_content,
+        markdown_events,
+    )
+
+    xml = (
+        _xml_fixture()
+        .replace(b"1</td>", b"<italic><bold>2.413</bold></italic></td>")
+        .replace(b"2</td>", b"<bold><italic>4</italic></bold></td>")
+    )
+    extracted = parse_copernicus_xml(xml, source_url=XML_URL)
+    markdown = render_provider_preview(extracted.body_sections)
+    assert "***2.413***" in markdown
+    table = markdown_soup(markdown).table
+    assert table.select_one("td em > strong").text == "2.413"
+    assert table.select_one("td strong > em").text == "4"
+    events = list(markdown_events("***2.413***", pipe=True))
+    assert events == [
+        ("em", ""),
+        ("strong", ""),
+        ("text", "2.413"),
+        ("/strong", ""),
+        ("/em", ""),
+    ]
+    for broken in ("**2.413**", "<strong><em>2.413</em></strong>"):
+        checks = Checks()
+        check_content(
+            checks, "entry", "table", events, markdown_events(broken), rendered=True
+        )
+        assert "inline_semantics_lost" in checks.codes("G2")

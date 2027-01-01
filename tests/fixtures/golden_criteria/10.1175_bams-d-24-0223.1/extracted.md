@@ -1,17 +1,27 @@
 ---
 title: "What Makes a Successful Community Model for Research and Operations? Lessons Learned from WAVEWATCH III®"
 authors: "Hendrik L. Tolman"
+journal: "Bulletin of the American Meteorological Society"
 doi: "10.1175/bams-d-24-0223.1"
+publication_dates: [{"kind": "unspecified", "value": "2026/05/08", "source": "citation_publication_date"}, {"kind": "published", "value": "2026-05-08", "source": "article:published_time"}]
 source: "ams_html"
+acquisition:
+  provider: "ams"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12506
+token_estimate: 12512
 ---
 
 # What Makes a Successful Community Model for Research and Operations? Lessons Learned from WAVEWATCH III®
 
-**Hendrik L. Tolman** Office of Science and Technology Integration, National Weather Service, National Oceanographic and Oceanic Administration, Silver Spring, Maryland
+**Hendrik L. Tolman**
+
+Office of Science and Technology Integration, National Weather Service, National Oceanographic and Oceanic Administration, Silver Spring, Maryland
 
 [https://orcid.org/0000-0003-4922-4921](https://orcid.org/0000-0003-4922-4921)
 
@@ -33,7 +43,7 @@ Such a community approach is closely linked to a “Unified Modeling” approach
 
 Community and open-source modeling has a long history. Successful community coding arguably started with Linus Torvalds’ development of the Linux operating system as well as his initial development of Git to enable team-based open-source software development. Within the NWS, community modeling was greatly influenced by the efforts of the late Paul van Delst and his leadership in managing and developing the Community Radiative Transfer Model (CRTM; e.g., [Van Delst 2008](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib41)). His efforts were crucial for later development of community modeling efforts around the WAVEWATCH III<sup>®</sup> (WW3) wind-wave model and the Hurricane Weather Research and Forecasting (WRF) (HWRF<sup>®</sup>) hurricane model ([Tallapragada 2016](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib25)) as well as its NOAA-funded development projects (e.g., [Hurricane Forecast Improvement Program 2017](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib12)). Other examples of successful community models are NOAA’s MOM6 ocean model (e.g., [Adcroft et al. 2019](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib1)), the Department of Energy’s CICE sea ice model ([Hunke et al. 2020](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib11); [Duvivier and Hunke 2018](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib7)), the well-known National Center for Atmospheric Research (NCAR) WRF ([Skamarock et al. 2021a](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib23)), Model for Prediction Across Scales (MPAS) (e.g., [Skamarock et al. 2012](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib22), [2021b](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib24)), and Community Earth System Model (CESM) models (e.g., [Kay et al. 2015](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib14)).
 
-NOAA used a close collaboration with NCAR through a formal Memorandum of Agreement (MoA) to jointly develop coupled infrastructure for the CESM and the UFS,<sup>[3](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN3)</sup>,<sup>[4](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN4)</sup> and NOAA used the CESM community governance as a starting point for a fledgling UFS governance. Note that the list of community efforts is intended to be illustrative and does not claim to be complete.
+NOAA used a close collaboration with NCAR through a formal Memorandum of Agreement (MoA) to jointly develop coupled infrastructure for the CESM and the UFS,<sup>[3](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN3)</sup><sup>,</sup><sup>[4](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN4)</sup> and NOAA used the CESM community governance as a starting point for a fledgling UFS governance. Note that the list of community efforts is intended to be illustrative and does not claim to be complete.
 
 In this ecosystem of community models, WW3 has one of the longest histories of community modeling. This model has effectively been a community model since 1999, with its history going back to the start of its development in 1986 and its first publication in 1989 ([Tolman 1989](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib26)). Together with the Simulating Waves Nearshore (SWAN) model ([Booij et al. 1999](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib3); [Ris et al. 1999](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#bib21)), they are the most widely used wind-wave models, with SWAN focusing more on high-resolution coastal modeling and WW3 more on large-scale applications. Being an internally developed NOAA model, experience gained with WW3 was also material in the decision of NOAA to move toward community modeling based on the UFS, and WW3 is a component model in the UFS.
 
@@ -103,7 +113,7 @@ Following experience gained with the CRTM and the NOPP project, WW3 now uses a G
 
 ### d. Assign an authoritative code manager.
 
-The code manager is responsible for merging innovations back into the official code but has the authority to refer any issues encountered in the process back to the associated developer. Having this as a dedicated (funded) position may be the strongest driver for successful community modeling.<sup>[9](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN9)</sup>,<sup>[10](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN10)</sup> The NOPP project used a single repository and a single code manager. Presently, there are several repositories with their own code managers, with the NOAA repository being the authoritative one to which the others are regularly synced by the formal code managers.
+The code manager is responsible for merging innovations back into the official code but has the authority to refer any issues encountered in the process back to the associated developer. Having this as a dedicated (funded) position may be the strongest driver for successful community modeling.<sup>[9](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN9)</sup><sup>,</sup><sup>[10](https://journals.ametsoc.org/view/journals/bams/107/5/BAMS-D-24-0223.1.xml#FN10)</sup> The NOPP project used a single repository and a single code manager. Presently, there are several repositories with their own code managers, with the NOAA repository being the authoritative one to which the others are regularly synced by the formal code managers.
 
 ### e. Do no harm.
 
@@ -252,88 +262,88 @@ There are no new or unpublished data used in this essay.
 
 ## References (43 total, showing 43)
 
-- Adcroft, A., and Coauthors, 2019: The GFDL global ocean and sea ice model OM4.0: Model description and simulation features. <em>J. Adv. Model. Earth Syst.</em>, **11**, 3167–3211, [https://doi.org/10.1029/2019MS001726](https://doi.org/10.1029/2019MS001726).
+- Adcroft, A., and Coauthors, 2019: The GFDL global ocean and sea ice model OM4.0: Model description and simulation features. <em>*J. Adv. Model. Earth Syst.*</em>, **11**, 3167–3211, [https://doi.org/10.1029/2019MS001726](https://doi.org/10.1029/2019MS001726).
 
-- Alves, J.-H., H. Tolman, A. Roland, A. Abdolali, F. Ardhuin, G. Mann, A. Chawla, and J. Smith, 2023: NOAA’s Great Lakes wave prediction system: A successful framework for accelerating the transition of innovations to operations. <em>Bull. Amer. Meteor. Soc.</em>, **104**, E837–E850, [https://doi.org/10.1175/BAMS-D-22-0094.1](https://doi.org/10.1175/BAMS-D-22-0094.1).
+- Alves, J.-H., H. Tolman, A. Roland, A. Abdolali, F. Ardhuin, G. Mann, A. Chawla, and J. Smith, 2023: NOAA’s Great Lakes wave prediction system: A successful framework for accelerating the transition of innovations to operations. <em>*Bull. Amer. Meteor. Soc.*</em>, **104**, E837–E850, [https://doi.org/10.1175/BAMS-D-22-0094.1](https://doi.org/10.1175/BAMS-D-22-0094.1).
 
-- Booij, N., R. C. Ris, and L. H. Holthuijsen, 1999: A third‐generation wave model for coastal regions: 1. Model description and validation. <em>J. Geophys. Res.</em>, **104**, 7649–7666, [https://doi.org/10.1029/98JC02622](https://doi.org/10.1029/98JC02622).
+- Booij, N., R. C. Ris, and L. H. Holthuijsen, 1999: A third‐generation wave model for coastal regions: 1. Model description and validation. <em>*J. Geophys. Res.*</em>, **104**, 7649–7666, [https://doi.org/10.1029/98JC02622](https://doi.org/10.1029/98JC02622).
 
-- Brown, A., S. Milton, M. Cullen, B. Golding, J. Mitchell, and A. Shelly, 2012: Unified modeling and prediction of weather and climate: A 25-year journey. <em>Bull. Amer. Meteor. Soc.</em>, **93**, 1865–1877, [https://doi.org/10.1175/BAMS-D-12-00018.1](https://doi.org/10.1175/BAMS-D-12-00018.1).
+- Brown, A., S. Milton, M. Cullen, B. Golding, J. Mitchell, and A. Shelly, 2012: Unified modeling and prediction of weather and climate: A 25-year journey. <em>*Bull. Amer. Meteor. Soc.*</em>, **93**, 1865–1877, [https://doi.org/10.1175/BAMS-D-12-00018.1](https://doi.org/10.1175/BAMS-D-12-00018.1).
 
-- Collins, N., and Coauthors, 2005: Design and implementation of components in the Earth System Modeling Framework. <em>Int. J. High Perform. Comput. Appl.</em>, **19**, 341–350, [https://doi.org/10.1177/1094342005056120](https://doi.org/10.1177/1094342005056120).
+- Collins, N., and Coauthors, 2005: Design and implementation of components in the Earth System Modeling Framework. <em>*Int. J. High Perform. Comput. Appl.*</em>, **19**, 341–350, [https://doi.org/10.1177/1094342005056120](https://doi.org/10.1177/1094342005056120).
 
-- Collins-Sussmann, B., B. W. Fitzpatrick, and C. M. Pilato, 2004: <em>Version Control with Subversion.</em> O’Reilly, 320 pp.
+- Collins-Sussmann, B., B. W. Fitzpatrick, and C. M. Pilato, 2004: <em>*Version Control with Subversion.*</em> O’Reilly, 320 pp.
 
 - Duvivier, A., and E. Hunke, 2018: Community-driven sea ice modeling with the CICE consortium. Witness Community Highlights, Arctic Research Consortium of the United States, [https://www.arcus.org/witness-the-arctic/2018/5/highlight/1](https://www.arcus.org/witness-the-arctic/2018/5/highlight/1).
 
-- Fletcher, C. A. J., 1988a: <em>Computational Techniques for Fluid Dynamics, Part I.</em> Springer, 409 pp.
+- Fletcher, C. A. J., 1988a: <em>*Computational Techniques for Fluid Dynamics, Part I.*</em> Springer, 409 pp.
 
-- Fletcher, C. A. J., 1988b: <em>Computational Techniques for Fluid Dynamics, Part II.</em> Springer, 484 pp.
+- Fletcher, C. A. J., 1988b: <em>*Computational Techniques for Fluid Dynamics, Part II.*</em> Springer, 484 pp.
 
-- Hunke, E., and Coauthors, 2020: Should sea-ice modeling tools designed for climate research be used for short-term forecasting? <em>Curr. Climate Change Rep.</em>, **6**, 121–136, [https://doi.org/10.1007/s40641-020-00162-y](https://doi.org/10.1007/s40641-020-00162-y).
+- Hunke, E., and Coauthors, 2020: Should sea-ice modeling tools designed for climate research be used for short-term forecasting? <em>*Curr. Climate Change Rep.*</em>, **6**, 121–136, [https://doi.org/10.1007/s40641-020-00162-y](https://doi.org/10.1007/s40641-020-00162-y).
 
 - Hurricane Forecast Improvement Program, 2017: 2016 R&D activities summary; recent results and operational implementations. HFIP Tech. Rep. HFIP2017-1, NOAA, 49 pp.
 
-- Jacobs, N. A., 2021: Open innovation and the case for community model development. <em>Bull. Amer. Meteor. Soc.</em>, **102**, E2002–E2011, [https://doi.org/10.1175/BAMS-D-21-0030.1](https://doi.org/10.1175/BAMS-D-21-0030.1).
+- Jacobs, N. A., 2021: Open innovation and the case for community model development. <em>*Bull. Amer. Meteor. Soc.*</em>, **102**, E2002–E2011, [https://doi.org/10.1175/BAMS-D-21-0030.1](https://doi.org/10.1175/BAMS-D-21-0030.1).
 
-- Kay, J. E., and Coauthors, 2015: The Community Earth System Model (CESM) large ensemble project: A community resource for studying climate change in the presence of internal climate variability. <em>Bull. Amer. Meteor. Soc.</em>, **96**, 1333–1349, [https://doi.org/10.1175/BAMS-D-13-00255.1](https://doi.org/10.1175/BAMS-D-13-00255.1).
+- Kay, J. E., and Coauthors, 2015: The Community Earth System Model (CESM) large ensemble project: A community resource for studying climate change in the presence of internal climate variability. <em>*Bull. Amer. Meteor. Soc.*</em>, **96**, 1333–1349, [https://doi.org/10.1175/BAMS-D-13-00255.1](https://doi.org/10.1175/BAMS-D-13-00255.1).
 
-- Komen, G. J., L. Cavaleri, M. Donelan, K. Hasselmann, S. Hasselmann, and P. A. E. M. Janssen, 1994: <em>Dynamics and Modelling of Ocean Waves.</em> Cambridge University Press, 532 pp.
+- Komen, G. J., L. Cavaleri, M. Donelan, K. Hasselmann, S. Hasselmann, and P. A. E. M. Janssen, 1994: <em>*Dynamics and Modelling of Ocean Waves.*</em> Cambridge University Press, 532 pp.
 
-- Link, J., H. L. Tolman, and K. Robinson, 2017: Earth systems: NOAA’s strategy for unified modelling. <em>Nature</em>, **549**, 458, [https://doi.org/10.1038/549458b](https://doi.org/10.1038/549458b).
+- Link, J., H. L. Tolman, and K. Robinson, 2017: Earth systems: NOAA’s strategy for unified modelling. <em>*Nature*</em>, **549**, 458, [https://doi.org/10.1038/549458b](https://doi.org/10.1038/549458b).
 
 - Magnusson, A. K., 1993: Modelling wave-current interactions. Ph.D. thesis, Geophysical Institute, University of Bergen.
 
-- Mariotti, A., P. M. Rutti, and M. Rixen, 2018: Progress in subseasonal to seasonal prediction through a joint weather and climate community effort. <em>npj Climate Atmos. Sci.</em>, **1**, 4, [https://doi.org/10.1038/s41612-018-0014-z](https://doi.org/10.1038/s41612-018-0014-z).
+- Mariotti, A., P. M. Rutti, and M. Rixen, 2018: Progress in subseasonal to seasonal prediction through a joint weather and climate community effort. <em>*npj Climate Atmos. Sci.*</em>, **1**, 4, [https://doi.org/10.1038/s41612-018-0014-z](https://doi.org/10.1038/s41612-018-0014-z).
 
-- Moon, I. J., 2005: Impact of a coupled ocean wave–tide–circulation system on coastal modeling. <em>Ocean Modell.</em>, **8**, 203–236, [https://doi.org/10.1016/j.ocemod.2004.02.001](https://doi.org/10.1016/j.ocemod.2004.02.001).
+- Moon, I. J., 2005: Impact of a coupled ocean wave–tide–circulation system on coastal modeling. <em>*Ocean Modell.*</em>, **8**, 203–236, [https://doi.org/10.1016/j.ocemod.2004.02.001](https://doi.org/10.1016/j.ocemod.2004.02.001).
 
 - Morgan, M., and Coauthors, 2024: NOAA Modeling Strategy: Strategic plan 2024-2033. National Oceanic and Atmospheric Administration, 22 pp., [https://doi.org/10.25923/qggz-jb43](https://doi.org/10.25923/qggz-jb43).
 
-- Ris, R. C., L. H. Holthuijsen, and N. Booij, 1999: A third-generation wave model for coastal regions, 2. Verification. <em>J. Geophys. Res.</em>, **104**, 7667–7681, [https://doi.org/10.1029/1998JC900123](https://doi.org/10.1029/1998JC900123).
+- Ris, R. C., L. H. Holthuijsen, and N. Booij, 1999: A third-generation wave model for coastal regions, 2. Verification. <em>*J. Geophys. Res.*</em>, **104**, 7667–7681, [https://doi.org/10.1029/1998JC900123](https://doi.org/10.1029/1998JC900123).
 
-- Skamarock, W. C., J. B. Klemp, M. G. Duda, L. Fowler, S.-H. Park, and T. D. Ringler, 2012: A multiscale nonhydrostatic atmospheric model using centroidal Voronoi tesselations and C-grid staggering. <em>Mon. Wea. Rev.</em>, **140**, 3090–3105, [https://doi.org/10.1175/MWR-D-11-00215.1](https://doi.org/10.1175/MWR-D-11-00215.1).
+- Skamarock, W. C., J. B. Klemp, M. G. Duda, L. Fowler, S.-H. Park, and T. D. Ringler, 2012: A multiscale nonhydrostatic atmospheric model using centroidal Voronoi tesselations and C-grid staggering. <em>*Mon. Wea. Rev.*</em>, **140**, 3090–3105, [https://doi.org/10.1175/MWR-D-11-00215.1](https://doi.org/10.1175/MWR-D-11-00215.1).
 
 - Skamarock, W. C., J. B. Klemp, J. Dudhia, D. O. Gill, Z. Liu, J. Berner, and X. Y. Huang, 2021a: A description of the Advanced Research WRF version 4.3. University Corporation for Atmospheric Research Rep. NCAR/TN-556+STR, 165 pp., [https://doi.org/10.5065/1dfh-6p97](https://doi.org/10.5065/1dfh-6p97).
 
-- Skamarock, W. C., H. Ong, and J. B. Klemp, 2021b: A fully compressible nonhydrostatic deep-atmosphere equations solver for MPAS. <em>Mon. Wea. Rev.</em>, **149**, 571–583, [https://doi.org/10.1175/MWR-D-20-0286.1](https://doi.org/10.1175/MWR-D-20-0286.1).
+- Skamarock, W. C., H. Ong, and J. B. Klemp, 2021b: A fully compressible nonhydrostatic deep-atmosphere equations solver for MPAS. <em>*Mon. Wea. Rev.*</em>, **149**, 571–583, [https://doi.org/10.1175/MWR-D-20-0286.1](https://doi.org/10.1175/MWR-D-20-0286.1).
 
-- Tallapragada, V., 2016: Overview of the NOAA/NCEP operational Hurricane Weather Research and Forecasting (HWRF) modeling system. <em>Advanced Numerical Modeling and Data Assimilation Techniques for Tropical Cyclone Prediction</em>, U. C. Mohanty and G. Gopolakrishnan, Eds., Springer, 51–106.
+- Tallapragada, V., 2016: Overview of the NOAA/NCEP operational Hurricane Weather Research and Forecasting (HWRF) modeling system. <em>*Advanced Numerical Modeling and Data Assimilation Techniques for Tropical Cyclone Prediction*</em>, U. C. Mohanty and G. Gopolakrishnan, Eds., Springer, 51–106.
 
-- The Wamdi Group, 1988: The WAM model—A third generation ocean wave prediction model. <em>J. Phys. Oceanogr.</em>, **18**, 1775–1810, [https://doi.org/10.1175/1520-0485(1988)018<1775:TWMTGO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281988%29018%3C1775:TWMTGO%3E2.0.CO;2).
+- The Wamdi Group, 1988: The WAM model—A third generation ocean wave prediction model. <em>*J. Phys. Oceanogr.*</em>, **18**, 1775–1810, [https://doi.org/10.1175/1520-0485(1988)018&lt;1775:TWMTGO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485(1988)018%3C1775:TWMTGO%3E2.0.CO;2).
 
 - Tolman, H. L., 1989: The numerical model WAVEWATCH: A third generation model for the hindcasting of wind waves on tides in shelf seas. Communications on Hydraulic and Geotechnical Engineering 89-2, Delft University of Technology, 72 pp., [https://library.metoffice.gov.uk/portal/Default/en-GB/RecordView/Index/176340](https://library.metoffice.gov.uk/portal/Default/en-GB/RecordView/Index/176340).
 
 - Tolman, H. L., 1990: Wind wave propagation in tidal seas. Ph.D. thesis, Delft University of Technology, 195 pp.
 
-- Tolman, H. L., 1991a: Effects of tides and storm surges on North Sea wind waves. <em>J. Phys. Oceanogr.</em>, **21**, 766–781, [https://doi.org/10.1175/1520-0485(1991)021<0766:EOTASS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281991%29021%3C0766:EOTASS%3E2.0.CO;2).
+- Tolman, H. L., 1991a: Effects of tides and storm surges on North Sea wind waves. <em>*J. Phys. Oceanogr.*</em>, **21**, 766–781, [https://doi.org/10.1175/1520-0485(1991)021&lt;0766:EOTASS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485(1991)021%3C0766:EOTASS%3E2.0.CO;2).
 
-- Tolman, H. L., 1991b: A third-generation model for wind waves on slowly varying, unsteady, and inhomogeneous depths and currents. <em>J. Phys. Oceanogr.</em>, **21**, 782–797, [https://doi.org/10.1175/1520-0485(1991)021<0782:ATGMFW&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281991%29021%3C0782:ATGMFW%3E2.0.CO;2).
+- Tolman, H. L., 1991b: A third-generation model for wind waves on slowly varying, unsteady, and inhomogeneous depths and currents. <em>*J. Phys. Oceanogr.*</em>, **21**, 782–797, [https://doi.org/10.1175/1520-0485(1991)021&lt;0782:ATGMFW&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485(1991)021%3C0782:ATGMFW%3E2.0.CO;2).
 
-- Tolman, H. L., 1992: Effects of numerics on the physics in a third-generation wind-wave model. <em>J. Phys. Oceanogr.</em>, **22**, 1095–1111, [https://doi.org/10.1175/1520-0485(1992)022<1095:EONOTP&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281992%29022%3C1095:EONOTP%3E2.0.CO;2).
+- Tolman, H. L., 1992: Effects of numerics on the physics in a third-generation wind-wave model. <em>*J. Phys. Oceanogr.*</em>, **22**, 1095–1111, [https://doi.org/10.1175/1520-0485(1992)022&lt;1095:EONOTP&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485(1992)022%3C1095:EONOTP%3E2.0.CO;2).
 
 - Tolman, H. L., 1999: User manual and system documentation of WAVEWATCH III version 1.18. NOAA/NWS/NCEP/OMB Tech. Note 166, 110 pp.
 
-- Tolman, H. L., 2002: Distributed-memory concepts in the wave model WAVEWATCH III. <em>Parallel Comput.</em>, **28**, 35–52, [https://doi.org/10.1016/S0167-8191(01)00130-2](https://doi.org/10.1016/S0167-8191%2801%2900130-2).
+- Tolman, H. L., 2002: Distributed-memory concepts in the wave model WAVEWATCH III. <em>*Parallel Comput.*</em>, **28**, 35–52, [https://doi.org/10.1016/S0167-8191(01)00130-2](https://doi.org/10.1016/S0167-8191(01)00130-2).
 
 - Tolman, H. L., 2009: User manual and system documentation of WAVEWATCH III version 3.14. NOAA/NWS/NCEP/MMAB Tech. Note 276, 194 pp.
 
 - Tolman, H. L., 2010: WAVEWATCH III <sup>®</sup> development best practices. Version 0.1. NOAA/NWS/NCEP/MMAB Tech. Note 286, 19 pp.
 
-- Tolman, H. L., and N. Booij, 1998: Modeling wind waves using wavenumber-direction spectra and a variable wavenumber grid. <em>Global Atmos. Ocean Syst.</em>, **6**, 295–309.
+- Tolman, H. L., and N. Booij, 1998: Modeling wind waves using wavenumber-direction spectra and a variable wavenumber grid. <em>*Global Atmos. Ocean Syst.*</em>, **6**, 295–309.
 
 - Tolman, H. L., and J. Cortinas, 2020a: 2017-2018 roadmap for the production suite at NCEP. NOAA Rep., 69 pp., [https://doi.org/10.25923/kr4a-zy63](https://doi.org/10.25923/kr4a-zy63).
 
 - Tolman, H. L., and J. Cortinas, 2020b: A strategic vision for NOAA’s Physical Environmental Modeling Enterprise. NOAA Rep., 9 pp., [https://doi.org/10.25923/0rac-9017](https://doi.org/10.25923/0rac-9017).
 
-- Tolman, H. L., B. Balasubramaniyan, L. D. Burroughs, D. V. Chalikov, Y. Y. Chao, H. S. Chen, and V. M. Gerald, 2002: Development and implementation of wind-generated ocean surface wave models NCEP. <em>Wea. Forecasting</em>, **17**, 311–333, [https://doi.org/10.1175/1520-0434(2002)017<0311:DAIOWG&gt;2.0.CO;2](https://doi.org/10.1175/1520-0434%282002%29017%3C0311:DAIOWG%3E2.0.CO;2).
+- Tolman, H. L., B. Balasubramaniyan, L. D. Burroughs, D. V. Chalikov, Y. Y. Chao, H. S. Chen, and V. M. Gerald, 2002: Development and implementation of wind-generated ocean surface wave models NCEP. <em>*Wea. Forecasting*</em>, **17**, 311–333, [https://doi.org/10.1175/1520-0434(2002)017&lt;0311:DAIOWG&gt;2.0.CO;2](https://doi.org/10.1175/1520-0434(2002)017%3C0311:DAIOWG%3E2.0.CO;2).
 
-- Tolman, H. L., M. L. Banner, and J. M. Kaihatu, 2013: The NOPP operational wave model improvement project. <em>Ocean Modell</em>, **70**, 2–10, [https://doi.org/10.1016/j.ocemod.2012.11.011](https://doi.org/10.1016/j.ocemod.2012.11.011).
+- Tolman, H. L., M. L. Banner, and J. M. Kaihatu, 2013: The NOPP operational wave model improvement project. <em>*Ocean Modell*</em>, **70**, 2–10, [https://doi.org/10.1016/j.ocemod.2012.11.011](https://doi.org/10.1016/j.ocemod.2012.11.011).
 
-- Uccellini, L. W., R. W. Spinrad, D. M. Koch, C. N. McLean, and W. M. Lapenta, 2022: EPIC as a catalyst for NOAA’s future Earth prediction system. <em>Bull. Amer. Meteor. Soc.</em>, **103**, E2246–E2264, [https://doi.org/10.1175/BAMS-D-21-0061.1](https://doi.org/10.1175/BAMS-D-21-0061.1).
+- Uccellini, L. W., R. W. Spinrad, D. M. Koch, C. N. McLean, and W. M. Lapenta, 2022: EPIC as a catalyst for NOAA’s future Earth prediction system. <em>*Bull. Amer. Meteor. Soc.*</em>, **103**, E2246–E2264, [https://doi.org/10.1175/BAMS-D-21-0061.1](https://doi.org/10.1175/BAMS-D-21-0061.1).
 
 - Van Delst, P., 2008: CRTM: Fortran95 coding guidelines. Joint Center for Satellite Data Assimilation Tech. Rep., 8 pp.
 
-- Weller, R., M. Donelan, M. Briscoe, and N. Huang, 1991: Riding the crest: A tale of two wave experiments. <em>Bull. Amer. Meteor. Soc.</em>, **72**, 163–183, [https://doi.org/10.1175/1520-0477(1991)072<0163:RTCATO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0477%281991%29072%3C0163:RTCATO%3E2.0.CO;2).
+- Weller, R., M. Donelan, M. Briscoe, and N. Huang, 1991: Riding the crest: A tale of two wave experiments. <em>*Bull. Amer. Meteor. Soc.*</em>, **72**, 163–183, [https://doi.org/10.1175/1520-0477(1991)072&lt;0163:RTCATO&gt;2.0.CO;2](https://doi.org/10.1175/1520-0477(1991)072%3C0163:RTCATO%3E2.0.CO;2).
 
-- Yanenko, N. N., 1971: <em>The Method of Fractional Steps.</em> Springer, 160 pp.
+- Yanenko, N. N., 1971: <em>*The Method of Fractional Steps.*</em> Springer, 160 pp.

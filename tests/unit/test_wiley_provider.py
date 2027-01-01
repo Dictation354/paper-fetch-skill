@@ -216,3 +216,130 @@ def test_wiley_chromium_workflow_ignores_explicit_browser_user_agent(
     )
 
     assert captured["browser_user_agent"] is None
+
+
+def test_constructed_wiley_file_rows_keep_their_own_descriptions():
+    """Constructed fallback panels use the same boundaries as the full section."""
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+    from tests.support.browser_assets import asset_fragment_page
+
+    url = "https://onlinelibrary.wiley.com/doi/10.1111/example"
+    source = asset_fragment_page(
+        "wiley",
+        """<article>
+        <p><a href="/action/downloadSupplement?file=article.csv">Article link</a></p>
+        <section data-suppl="/doi/suppl/10.1111/example"><h2>Supporting Information</h2>
+          <table class="support-info__table"><tbody>
+            <tr><td headers="article-filename">
+              <a href="/action/downloadSupplement?file=first.docx">First</a></td>
+              <td headers="article-description"><p><b>Fig S1.</b></p><p>CO<sub>2</sub></p></td></tr>
+            <tr><td headers="article-filename">
+              <a href="/action/downloadSupplement?filename=second.pdf">Second</a></td>
+              <td headers="article-description">Data S1</td></tr>
+          </tbody></table>
+        </section>
+        <div class="accordion__content" role="region" aria-labelledby="support-information-section">
+          <a href="/cms/asset/files/example-sup-0003-data.zip">Third</a>
+          <p><a href="/cms/asset/files/example-fig-0003.png">Figure link</a></p>
+        </div>
+        </article>""",
+    )
+    index, failures = _html_assets(_material_inputs(source, url), "wiley")
+    assert not failures
+    _, extracted = wiley_provider.WileyClient(None, {}).extract_markdown(
+        source, url, metadata={"doi": "10.1111/example"}
+    )
+    for assets in (index, extracted["extracted_assets"]):
+        assert [row["kind"] for row in assets] == ["supplementary"] * 3
+        assert [row["heading"] for row in assets] == ["First", "Second", "Third"]
+        assert [row["filename_hint"] for row in assets[:2]] == [
+            "first.docx",
+            "second.pdf",
+        ]
+        assert [row["caption"] for row in assets[:2]] == [
+            "**Fig S1.**\nCO<sub>2</sub>",
+            "Data S1",
+        ]
+    sections = extracted["body_sections"]
+    supplements = "\n".join(s.text for s in sections if s.kind == "supplementary")
+    assert (
+        supplements.index("First")
+        < supplements.index("Second")
+        < supplements.index("Third")
+    )
+    assert "Figure link" in supplements
+    assert any("Article link" in s.text for s in sections if s.kind == "body")
+
+
+def test_constructed_wiley_citation_pairs_title_and_printed_year():
+    """Constructed citation fields model different Wiley bibliography entries."""
+    from tests.support.browser_assets import asset_fragment_page
+
+    source = asset_fragment_page(
+        "wiley",
+        """<article><section class="article-section__references"><ul>
+        <li data-bib-id="r1"><span class="bullet">7</span>
+          <span class="chapterTitle">Ocean CO<sub>2</sub></span> in
+          <i class="bookTitle">Climate</i> <span class="pubYear">2015b</span>
+          <div class="extra-links">Find articles (2025)</div></li>
+        <li data-bib-id="r2"><span class="otherTitle">Record 1</span>
+          <span class="otherTitle">Record 2</span> (2017)</li>
+        </ul></section></article>""",
+    )
+    _, fields = wiley_provider.WileyClient(None, {}).extract_markdown(
+        source,
+        "https://onlinelibrary.wiley.com/doi/10.1111/example",
+        metadata={"doi": "10.1111/example"},
+    )
+    first, second = fields["references"]
+    assert (first["title"], first["year"], first["label"]) == (
+        "Ocean CO2",
+        "2015b",
+        "7",
+    )
+    assert "CO<sub>2</sub>" in first["raw"] and "*Climate*" in first["raw"]
+    assert "Find articles" not in first["raw"]
+    assert (second["title"], second["year"]) == (None, "2017")
+    assert "Record 1" in second["raw"] and "Record 2" in second["raw"]
+
+
+def test_constructed_wiley_manuscript_icon_requires_its_own_article_link():
+    """Constructed variants of the Information tab's author manuscript control."""
+    from tests.support.browser_assets import asset_fragment_page
+
+    base = "https://onlinelibrary.wiley.com"
+    src = "/products/pericles/releasedAssets/images/chorus-badge-"
+    source = asset_fragment_page(
+        "wiley",
+        f"""<article><section class="article-section__full"></section>
+        <div id="pane-pcw-details"><section class="info-tab-wrapper">
+          <section class="details"><h3>Details</h3>
+          <ul class="cross-mark">
+            <li><div class="manuscript">
+              <img class="manuscript-img" src="{src}1.svg">
+              <a href="/doi/am-pdf/10.1111/example">This manuscript</a>
+            </div></li>
+            <li><div class="manuscript">
+              <img class="manuscript-img" src="{src}2.svg" alt="Manuscript diagram">
+              <a href="/doi/am-pdf/10.1111/example">Annotated manuscript</a>
+            </div></li>
+            <li><div class="manuscript">
+              <img class="manuscript-img" src="{src}3.svg">
+              <a href="/doi/am-pdf/10.1111/other">Related manuscript</a>
+            </div></li>
+          </ul>
+          </section>
+        </section></div></article>""",
+    )
+    markdown, extracted = wiley_provider.WileyClient(None, {}).extract_markdown(
+        source, f"{base}/doi/10.1111/example", metadata={"doi": "10.1111/example"}
+    )
+    assert [a["url"] for a in extracted["extracted_assets"]] == [
+        f"{base}{src}2.svg",
+        f"{base}{src}3.svg",
+    ]
+    assert f"{src}1.svg" not in markdown
+    assert extracted["extracted_assets"][0]["source_alt"] == "Manuscript diagram"
+    assert f"{base}{src}2.svg" in markdown and f"{base}{src}3.svg" in markdown
+    assert f"[This manuscript]({base}/doi/am-pdf/10.1111/example)" in markdown
+    assert f"[Related manuscript]({base}/doi/am-pdf/10.1111/other)" in markdown

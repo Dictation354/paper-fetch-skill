@@ -1,51 +1,46 @@
-"""arXiv reference extraction and semantic block rendering."""
+"""arXiv and ar5iv reference extraction."""
 
 from __future__ import annotations
 
 import copy
 import re
 from typing import Any
+from urllib.parse import urlsplit
 
-from bs4 import NavigableString
+from bs4 import NavigableString, Tag
 
-from ..extraction.html.shared import class_tokens
-from ..extraction.html.tables import render_table_markdown
-from ..extraction.markdown_render.figures import (
-    INLINE_FIGURE_ALT_ATTR,
-    INLINE_FIGURE_SRC_ATTR,
-)
-from ..extraction.markdown_render.sections import (
-    render_clean_text_from_html,
-    render_container_markdown,
-)
-from ..models.markdown import normalize_markdown_text
+from ..extraction.references import reference_entry
+from ..extraction.rich_text import read_blocks, source_ref
 from ..utils import normalize_text
 from ._arxiv_html import (
-    ArxivSemanticPreparation,
-    Tag,
     _arxiv_ar5iv_selectors,
-    _arxiv_node_has_class,
     _arxiv_select,
     _arxiv_select_one,
 )
-from ._reference_doi import reference_doi_match as _reference_doi_match
+from ._reference_doi import reference_doi, reference_doi_match
 
 _REFERENCE_YEAR_PATTERN = re.compile(r"\b((?:18|19|20)\d{2})\b")
 
 
-def _extract_reference_doi(node: Any) -> str | None:
-    if not isinstance(node, Tag):
-        return None
-    for anchor in node.find_all("a", href=True):
-        href = normalize_text(str(anchor.get("href") or ""))
-        match = _reference_doi_match(href)
-        if match is not None:
-            return normalize_text(match.group(0).rstrip(").,;"))
-    text = normalize_text(node.get_text(" ", strip=True))
-    match = _reference_doi_match(text)
-    if match is None:
-        return None
-    return normalize_text(match.group(0).rstrip(").,;"))
+def _identifier(node: Tag) -> tuple[str | None, str | None]:
+    # Prefer the resolver; a JSTOR stable item can also carry a complete DOI.
+    from ._html_references import citation_identifier
+
+    href, doi = citation_identifier(node)
+    if doi:
+        return href, doi
+    for link in node.select("a[href]"):
+        source = str(link["href"])
+        url = urlsplit(source)
+        if url.hostname in {"jstor.org", "www.jstor.org"} and url.path.startswith(
+            "/stable/10."
+        ):
+            if doi := reference_doi(url.path[len("/stable/") :], structured=True):
+                return source, doi
+    text = node.get_text(" ", strip=True)
+    if match := reference_doi_match(text):
+        return match[0], reference_doi(text)
+    return None, None
 
 
 def _extract_reference_year(text: str, node: Any) -> str | None:
@@ -107,221 +102,28 @@ def _clean_arxiv_reference_node(node: Any) -> Any:
     return clone
 
 
-def _normalize_reference_text(text: str) -> str:
-    normalized = normalize_text(text)
-    normalized = re.sub(r"\s+([,.;:)])", r"\1", normalized)
-    normalized = re.sub(r"([(])\s+", r"\1", normalized)
-    return normalize_text(normalized)
-
-
-def _arxiv_reference_text(node: Any) -> str:
-    clone = _clean_arxiv_reference_node(node)
-    if not isinstance(clone, Tag):
-        return ""
-    from ..markdown.citations import normalize_inline_citation_markdown
-
-    return _normalize_reference_text(
-        normalize_inline_citation_markdown(render_clean_text_from_html(clone))
-    )
-
-
-def _candidate_arxiv_bibitems(root: Any) -> list[Any]:
-    if not isinstance(root, Tag):
-        return []
-    return [
-        item
-        for item in _arxiv_select(root, "bibliography_items")
-        if isinstance(item, Tag)
-    ]
-
-
-def _extract_arxiv_html_references(root: Any) -> list[dict[str, str | None]]:
-    references: list[dict[str, str | None]] = []
-    for node in _candidate_arxiv_bibitems(root):
-        raw = _arxiv_reference_text(node)
-        if not raw:
-            continue
-        references.append(
-            {
-                "raw": raw,
-                "doi": _extract_reference_doi(node),
-                "title": _extract_reference_title(node),
-                "year": _extract_reference_year(raw, node),
-            }
-        )
-    return references
-
-
-def _is_arxiv_table_figure(node: Any) -> bool:
-    return (
-        isinstance(node, Tag)
-        and node.name == "figure"
-        and node.find("table") is not None
-        and (
-            _arxiv_node_has_class(node, "ltx_table")
-            or node.select_one(":scope > figcaption .ltx_tag_table") is not None
-        )
-    )
-
-
-def _is_arxiv_tabular_table(node: Any) -> bool:
-    return (
-        isinstance(node, Tag)
-        and node.name == "table"
-        and _arxiv_node_has_class(node, "ltx_tabular")
-    )
-
-
-def _is_arxiv_listing_node(node: Any) -> bool:
-    return (
-        isinstance(node, Tag)
-        and node.name == "div"
-        and _arxiv_node_has_class(node, "ltx_listing")
-    )
-
-
-def _is_arxiv_algorithm_figure(node: Any) -> bool:
-    if not isinstance(node, Tag) or node.name != "figure":
-        return False
-    classes = class_tokens(node)
-    if "ltx_algorithm" not in classes and "ltx_float" not in classes:
-        return False
-    return _arxiv_select_one(node, "algorithm_listing") is not None
-
-
-def _is_arxiv_inline_figure_container(node: Any) -> bool:
-    if not isinstance(node, Tag) or node.name != "figure":
-        return False
-    classes = class_tokens(node)
-    if classes.intersection(
-        {"ltx_table", "ltx_algorithm", "ltx_equation", "ltx_listing"}
-    ):
-        return False
-    return not _is_arxiv_table_figure(node) and not _is_arxiv_algorithm_figure(node)
-
-
-def _arxiv_table_markdown_has_body(markdown_text: str) -> bool:
-    normalized = normalize_text(markdown_text)
-    if not normalized:
-        return False
-    lines = [
-        line.strip() for line in markdown_text.splitlines() if normalize_text(line)
-    ]
-    return any(line.startswith("|") for line in lines) or any(
-        line.startswith("- ") for line in lines
-    )
-
-
-def _arxiv_table_markdown_is_key_value_fallback(markdown_text: str) -> bool:
-    lines = [
-        line.strip() for line in markdown_text.splitlines() if normalize_text(line)
-    ]
-    return any(line.startswith("- ") for line in lines) and not any(
-        line.startswith("|") for line in lines
-    )
-
-
-def _render_arxiv_table_cell(node: Any) -> str:
-    from ..markdown.images import render_markdown_image
-
-    cell = copy.deepcopy(node)
-    for bold in cell.select(".ltx_font_bold:not(.ltx_text)"):
-        bold.name = "strong"
-    for image in cell.find_all("img"):
-        url = str(image.get(INLINE_FIGURE_SRC_ATTR) or image.get("src") or "")
-        if url:
-            raw = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-            raw.string = render_markdown_image(
-                "figure", image.get(INLINE_FIGURE_ALT_ATTR) or image.get("alt"), url
-            )
-            image.replace_with(raw)
-    return render_clean_text_from_html(cell)
-
-
-def _render_arxiv_table_block(node: Any) -> tuple[str, bool, bool]:
-    if not isinstance(node, Tag):
-        return "", False, False
-    markdown = render_table_markdown(
-        node,
-        label="",
-        caption="",
-        render_inline_text=_render_arxiv_table_cell,
-    )
-    rendered = _arxiv_table_markdown_has_body(markdown)
-    return (
-        normalize_markdown_text(markdown),
-        rendered,
-        _arxiv_table_markdown_is_key_value_fallback(markdown),
-    )
-
-
-def _render_arxiv_listing_block(node: Any) -> tuple[str, bool]:
-    if not isinstance(node, Tag):
-        return "", False
-    listing = copy.deepcopy(node)
-    for line in listing.select(".ltx_listingline"):
-        for marker in _arxiv_select(line, "listing_noise"):
+def _extract_arxiv_html_references(
+    article: Tag, source_url: str
+) -> list[dict[str, Any]]:
+    references = []
+    for original in _arxiv_select(article, "bibliography_items"):
+        node = _clean_arxiv_reference_node(original)
+        identifier, doi = _identifier(node)
+        year = _extract_reference_year(node.get_text(" ", strip=True), node)
+        marker = node.select_one(".ltx_tag_bibitem")
+        label = marker.get_text(strip=True) if marker else ""
+        if marker:
             marker.decompose()
-        line.name = "div"
-    lines: list[str] = []
-    render_container_markdown(listing, lines, level=2)
-    markdown = normalize_markdown_text("\n".join(lines))
-    return markdown, bool(markdown)
-
-
-def _prepare_arxiv_semantic_blocks(article: Any, soup: Any) -> ArxivSemanticPreparation:
-    if not isinstance(article, Tag):
-        return ArxivSemanticPreparation(diagnostics={}, warnings=[])
-
-    warnings: list[str] = []
-    table_total = 0
-    listing_total = 0
-    table_rendered = 0
-    listing_rendered = 0
-    table_key_value_fallback = 0
-    semantic_loss_count = 0
-
-    for node in article.select("table, div.ltx_listing"):
-        if node.find_parent("table") or node.find_parent("div", class_="ltx_listing"):
-            continue
-        key_value_fallback = False
-        if _is_arxiv_tabular_table(node) or (
-            node.name == "table" and _is_arxiv_table_figure(node.find_parent("figure"))
-        ):
-            kind = "table"
-            table_total += 1
-            markdown, rendered, key_value_fallback = _render_arxiv_table_block(node)
-        elif _is_arxiv_listing_node(node):
-            kind = "listing"
-            listing_total += 1
-            markdown, rendered = _render_arxiv_listing_block(node)
-        else:
-            continue
-        if not rendered:
-            semantic_loss_count += 1
-            warnings.append(
-                f"arXiv HTML {kind} block could not be rendered with semantic content."
+        if blocks := read_blocks(node, source_url=source_url):
+            references.append(
+                reference_entry(
+                    blocks,
+                    source=source_ref(original, "reference"),
+                    label=label,
+                    doi=doi,
+                    raw_identifier=identifier,
+                    title=_extract_reference_title(node),
+                    year=year,
+                )
             )
-            continue
-
-        if kind == "table":
-            table_rendered += 1
-            if key_value_fallback:
-                table_key_value_fallback += 1
-        else:
-            listing_rendered += 1
-        block = soup.new_tag("div", attrs={"data-paper-fetch-markdown": "1"})
-        block.string = markdown
-        node.replace_with(block)
-
-    diagnostics = {
-        "table_block_count": table_total,
-        "table_block_rendered_count": table_rendered,
-        "table_key_value_fallback_count": table_key_value_fallback,
-        "listing_block_count": listing_total,
-        "listing_block_rendered_count": listing_rendered,
-        "semantic_block_count": table_total + listing_total,
-        "semantic_block_rendered_count": table_rendered + listing_rendered,
-        "semantic_block_loss_count": semantic_loss_count,
-    }
-    return ArxivSemanticPreparation(diagnostics=diagnostics, warnings=warnings)
+    return references

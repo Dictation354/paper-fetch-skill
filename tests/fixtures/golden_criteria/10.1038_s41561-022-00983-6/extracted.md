@@ -7,7 +7,7 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2056
+token_estimate: 2053
 ---
 
 # Ozone depletion over the Arctic affects spring climate in the Northern Hemisphere
@@ -24,9 +24,9 @@ Observations alone cannot be used to directly assess the causality of the link b
 
 By comparing model simulations that include and exclude ozone effects, we found that the influence of ozone depletion on Northern Hemisphere climate is larger than previously expected. Ozone depletion increases spring sea-level pressure anomalies over Eurasia by up to 3 hectopascal (hPa) compared with the results of simulations that exclude ozone effects, resulting in a warmer and drier climate across Europe (Fig. [1](https://www.nature.com/articles/s41561-022-00983-6#Fig1)). Additionally, in seasons in which strong Arctic ozone depletion occurred springtime climate in the Northern Hemisphere can only be accurately reproduced by the models when ozone effects are included in the simulations. When the effects of ozone depletion are excluded, spring climate anomalies are underestimated by the models relative to the observed climate. These results therefore identify the lack of ozone effects in state-of-the-art forecast models of surface climate as a source of uncertainty in seasonal predictions.
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41561-022-00983-6/MediaObjects/41561_2022_983_Fig1_HTML.png)
+**Fig. 1:** **The effect of ozone depletion on the surface climate of the Northern Hemisphere.**
 
-**Figure 1.** **The effect of ozone depletion on the surface climate of the Northern Hemisphere.**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41561-022-00983-6/MediaObjects/41561_2022_983_Fig1_HTML.png)
 
 Average deviation of the modelled surface temperature (**a**, **c**) and precipitation (**b**, **d**) from the spring climatologies of these variables in the 30 days after springtime Arctic ozone depletion in the 50 springs out of 200 with the most extreme ozone loss. Two models were used to perform the simulations, one with interactive ozone chemistry (INT-3D), which includes the effects of ozone on climate (**a**, **b**) and one with three-dimensional climatological ozone (CLIM-3D), which excludes such ozone effects (**c**, **d**). Stippling shows statistical significance on a 4.6% level following a bootstrapping test. © 2022, Friedel, M. et al.
 
@@ -52,7 +52,7 @@ Research on the link between Arctic ozone and climate began in 2011, when one of
 
 ## From the editor
 
-“Friedel et al. show for the first time how the continued emission of ozone-destroying chemicals can perturb climate patterns across the Northern Hemisphere. Their innovative atmospheric chemistry modelling also opens up intriguing ways to improve temperature and precipitation predictions months into the future.” **James Super, Senior Editor**, <strong><em>Nature Geoscience.</em></strong>
+“Friedel et al. show for the first time how the continued emission of ozone-destroying chemicals can perturb climate patterns across the Northern Hemisphere. Their innovative atmospheric chemistry modelling also opens up intriguing ways to improve temperature and precipitation predictions months into the future.” **James Super, Senior Editor**, <strong>*Nature Geoscience.*</strong>
 
 ## Additional information
 
@@ -62,8 +62,8 @@ Research on the link between Arctic ozone and climate began in 2011, when one of
 
 ## References (3 total, showing 3)
 
-1. Solomon, S. A review of concepts and history. *Rev. Geophys.* **37**, 275–316 (1999). **A review article describing the history and processes of the depletion of Antarctic ozone.** https://doi.org/10.1029/1999rg900008
+1. Solomon, S. A review of concepts and history. *Rev. Geophys.* **37**, 275–316 (1999). **A review article describing the history and processes of the depletion of Antarctic ozone.** [DOI](https://doi.org/10.1029/1999rg900008)
 
-2. Thompson, D. et al. Signatures of the Antarctic ozone hole in Southern Hemisphere Surface Climate Change. *Nat. Geosci.* **4**, 741–749 (2011). **A review article describing the effects of the ozone hole on the Southern Hemisphere climate.** https://doi.org/10.1038/ngeo1296
+2. Thompson, D. et al. Signatures of the Antarctic ozone hole in Southern Hemisphere Surface Climate Change. *Nat. Geosci.* **4**, 741–749 (2011). **A review article describing the effects of the ozone hole on the Southern Hemisphere climate.** [DOI](https://doi.org/10.1038/ngeo1296)
 
-3. Manney, G. L. et al. Record-Low Arctic Stratospheric Ozone in 2020: MLS Observations of Chemical Processes and Comparisons With Previous Extreme Winters. *Geophys. Res. Lett.* **47**, e2020GL089063 (2020). **This paper describes the Arctic ozone depletion event of 2020 and puts it into context.** https://doi.org/10.1029/2020gl089063
+3. Manney, G. L. et al. Record-Low Arctic Stratospheric Ozone in 2020: MLS Observations of Chemical Processes and Comparisons With Previous Extreme Winters. *Geophys. Res. Lett.* **47**, e2020GL089063 (2020). **This paper describes the Arctic ozone depletion event of 2020 and puts it into context.** [DOI](https://doi.org/10.1029/2020gl089063)

@@ -8,14 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20090
+token_estimate: 20033
 ---
 
 # Encoded and non-genetic protein variants expand the human functional proteome
-
-**Vyacheslav Tretyachenko** · [ORCID: orcid.org/0000-0001-9421-4664](https://orcid.org/0000-0001-9421-4664)
-
-**Yitzhak Pilpel** · [ORCID: orcid.org/0000-0003-3200-9344](https://orcid.org/0000-0003-3200-9344)
 
 ## Abstract
 
@@ -35,9 +31,9 @@ In addition to genetically encoded proteoforms, protein variants resulting from 
 
 We developed an improved approach towards detection of amino acid substitutions within proteins, using mass spectrometry (MS) proteomic data. A detailed description is provided in Fig. [1](https://www.nature.com/articles/s41586-026-11124-z#Fig1) and Supplementary Note [1](https://www.nature.com/articles/s41586-026-11124-z#MOESM1). Statistics on machine learning-assisted validation and examples of well and poorly predicted spectra by machine learning are shown in Extended Data Figs. [1](https://www.nature.com/articles/s41586-026-11124-z#Fig6) and [2](https://www.nature.com/articles/s41586-026-11124-z#Fig7).
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig1_HTML.png)
+**Fig. 1:** **Substitution strategy overview and outputs.**
 
-**Figure 1.** **Substitution strategy overview and outputs.**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig1_HTML.png)
 
 **a**, Overview of the amino acid substitution detection pipeline used in this work. Raw proteomic data are split into identified and unidentified subsets, and the identified peptides are in silico mutagenized and searched for within the unidentified subset of the raw data. Substituted peptide candidates are validated by PepQuery2, localized by Ascore, verified for RNA-seq evidence in transcriptomics data and further filtered for the quantification purposes. ML, machine learning; PTMs, post-translational modifications. **b**, Substituted peptides identified by the MaxQuant dependent-peptide search protocol<sup>[9](https://www.nature.com/articles/s41586-026-11124-z#ref-CR9)</sup> (orange), the open-search-based deTEL pipeline<sup>[36](https://www.nature.com/articles/s41586-026-11124-z#ref-CR36)</sup> (blue) and the method presented here (green) from the same dataset. Asterisk, substitutions are often not accompanied by MS1 intensity. **c**, The relative abundances of substituted peptides and their reference variants as the ratios of their precursor (MS1) intensities. The orange line indicates substitutions without mRNA-seq support; the blue line shows substitutions found in immunoglobulins (with or without mRNA-seq support); and the green line shows substitutions with mRNA-seq evidence. The antibody, organs, ribosome, mRNA and tRNA icons were created using BioRender; Dahan, O. [https://BioRender.com/5l6nzom](https://BioRender.com/5l6nzom) (**a**), [https://BioRender.com/wzjcs3i](https://BioRender.com/wzjcs3i) (**a**), [https://BioRender.com/mhmqdpo](https://BioRender.com/mhmqdpo) (**c**) and [https://BioRender.com/88yiadq](https://BioRender.com/88yiadq) (**c**) (2026).
 
@@ -51,9 +47,9 @@ Our collection of substitutions contains both genetically encoded single-amino-a
 
 When the MS- and RNA-seq-derived substitution ratios are plotted against one another, several substitution groups emerge (Fig. [2](https://www.nature.com/articles/s41586-026-11124-z#Fig2)). The first is centred around 0–0 coordinates, where both proteome MS and RNA-seq abundance ratios of the reference amino acid and the substituted one are about equal. Equality of the RNA read counts for the reference and substituted variant suggests heterozygosity of the individual sample donor, and an approximately equal mRNA expression level of the two alleles. Notably, the deviations from equal protein MS substitution abundance in this group may represent variable proteoforms that may result either from (1) differentially translated allelic variants or (2) differential stability of the reference and alternative proteoforms.
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig2_HTML.png)
+**Fig. 2:** **Quantification of substituted variants.**
 
-**Figure 2.** **Quantification of substituted variants.**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig2_HTML.png)
 
 Comparison of substitution abundances provided by RNA-seq coverage and MS1 intensity ratios of substituted and reference peptides. Right, substitutions found at both the protein and mRNA level and their corresponding abundances in comparison to the reference peptide and transcript. The grey background area shows the position of data present in expanded set but filtered out in the filtered set. Left, MS observed substitutions without evidence in RNA-seq data and sequencing coverage of at least 1 supporting only the reference protein variant. Yellow points show members of the immunoglobulin superfamily; blue points show substitutions of all other (non-immunoglobulin) proteins. The violin plots on the *x* and *y* axes represent the distributions of immunoglobulin (yellow) and non-immunoglobulin (blue) coverage (*x* axis) and abundance ratios (*y* axis). Top, immunoglobulin substitutions, split on the basis of whether a supporting genetic variant was detected (right) or not (left). The pie charts show the substitution counts (below) and proportions (size) across complementarity-determining region (CDR), framework (FWR) and constant regions (left to right). The pie chart colours indicate substitutions reachable by one (light blue), two (dark blue) or three (pink) codon mutations. aa, amino acids. The antibody icon was created using BioRender; Dahan, O. [https://BioRender.com/mhmqdpo](https://BioRender.com/mhmqdpo) (2026).
 
@@ -69,9 +65,9 @@ Nevertheless, we experimentally assessed the ionization efficiencies for seven r
 
 We analysed the abundance ratios of genetic SAAVs (heterozygous and somatic variants) considering their allele frequencies (AFs) in the human population from the gnomAD 4.1 database<sup>[39](https://www.nature.com/articles/s41586-026-11124-z#ref-CR39)</sup> (Supplementary Table [5](https://www.nature.com/articles/s41586-026-11124-z#MOESM4)). To classify an identified substituent as a heterozygotic allelic variant, we required its log<sub>10</sub>-transformed mRNA coverage ratio to be between –0.33 and 0.33 (maximum of around twofold transcript abundance difference) and a minimal sequencing coverage of 10 reads. In total, 630 unique variants fit into these criteria; for 498 of them, AF annotations are available in the gnomAD database. Most of these allelic variants expectedly show about equal protein abundances of reference and substituted variant (Fig. [2](https://www.nature.com/articles/s41586-026-11124-z#Fig2)). Nonetheless, some variants showed substantially different protein abundance ratios than would be expected based on their mRNA expression ratios. Notably, annotated rare variants in human population also tend to have lower abundance in comparison to the co-expressed reference variants corresponding to the more frequent allele variant. Despite the potential confounding effect of differential ionization efficiency of SAAV peptides, we observed a positive correlation between the variant’s human population AF and its substitution abundance ratio (Pearson = 0.24, *P* = 8.1 × 10<sup>−11</sup>; Fig. [3a,d](https://www.nature.com/articles/s41586-026-11124-z#Fig3)). This confirms and broadens the suggested connection between the translation efficiency of transcripts with a missense mutation and its AF in the human population<sup>[40](https://www.nature.com/articles/s41586-026-11124-z#ref-CR40)</sup>. Alternatively, this result may also indicate a lower protein stability of variants that are rare in the human population.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig3_HTML.png)
+**Fig. 3:** **The relationship of substitution abundance and its population frequency.**
 
-**Figure 3.** **The relationship of substitution abundance and its population frequency.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig3_HTML.png)
 
 **a**, Subset of the abundance ratio plot (Fig. [2](https://www.nature.com/articles/s41586-026-11124-z#Fig2)) representing detected heterozygotic allele variants of proteins. RNA coverage ratio (−0.33, 0.33) corresponds to an approximately twofold difference in the transcript abundance. The coloured points represent substitutions also found in human population; the colour corresponds to their AF (log<sub>10</sub> scale; the same colour scheme as in **b** and **c**). The grey points represent substitutions not found in the GnomAD database. **b**, Subset of the abundance ratio plot representing somatic variants of the proteins. The coloured points represent substitutions also found in human population with the colour corresponding to their AF. The grey points represent substitutions not found in the GnomAD database. **c**, Subset of the abundance ratio plot representing variants without RNA-seq evidence. The sequencing coverage for each substitution is at least 10 reads. The coloured points represent substitutions found in human population with the colour corresponding to their minor AF. **d**, Correlation between population AF and heterozygotic variant substitution abundance ratio. **e**, Correlation between AF in population and abundance ratio of somatic variants. **f**, Correlation between population AF and protein abundance ratio of variants without RNA-seq support. *P* values in **d**–**f** were obtained using the Pearson correlation significance test.
 
@@ -83,9 +79,9 @@ Variants without RNA-seq support for the substituted sequence (6,510 substitutio
 
 Notably, the abundant substitutions observed in our and other analyses—Ile to Val<sup>[41](https://www.nature.com/articles/s41586-026-11124-z#ref-CR41)</sup>, Tyr to Phe<sup>[42](https://www.nature.com/articles/s41586-026-11124-z#ref-CR42)</sup> and Ser to Asn<sup>[43](https://www.nature.com/articles/s41586-026-11124-z#ref-CR43)</sup>—reflect high levels of mistranslation within specific substituted positions of proteins rather than a uniform trend across the proteome. Consequently, particular substitutions appear to be more prevalent in some protein contexts than in others, indicating a potential underlying mechanism involving either *cis* or *trans* regulation of translation errors. Our analysis revealed a markedly high prevalence of Cys to Ala, Cys to Ser, His to Asp, Met to Asp and Trp to Asp substitutions across the dataset (Fig. [4b](https://www.nature.com/articles/s41586-026-11124-z#Fig4)). These classes of substitutions were abundant among identifications from all three substitution detection pipelines tested here (Supplementary Tables [1](https://www.nature.com/articles/s41586-026-11124-z#MOESM4)–[3](https://www.nature.com/articles/s41586-026-11124-z#MOESM4)). A literature review suggested that these events can arise from technical chemical transformations: Cys to Ala/Ser has been associated with desulfurization during proteomic sample preparation<sup>[44](https://www.nature.com/articles/s41586-026-11124-z#ref-CR44)</sup>; His to Asp has been reported after sample oxidation<sup>[45](https://www.nature.com/articles/s41586-026-11124-z#ref-CR45)</sup>; and Met to Asp and Trp to Asp have been observed under specific conditions such as harsh transition-metal-catalysed oxidation<sup>[46](https://www.nature.com/articles/s41586-026-11124-z#ref-CR46),[47](https://www.nature.com/articles/s41586-026-11124-z#ref-CR47)</sup>. We therefore consider that this class of substitutions potentially comprises a mixture of non-biological and biological events, as we consistently detect them in additional datasets that were not exposed to overt oxidative damage or desulfurization-promoting reagents (see below). Accordingly, we flag these substitutions as cautionary in the main text (Fig. [4b](https://www.nature.com/articles/s41586-026-11124-z#Fig4)) and Supplementary Data and treat them as non-biological unless supported by orthogonal evidence. All analyses of non-genetic variation from healthy tissue data presented here exclude these five substitution types (5,216 variants without RNA-seq support), unless stated otherwise.
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig4_HTML.png)
+**Fig. 4:** **Statistics of amino acid substitutions.**
 
-**Figure 4.** **Statistics of amino acid substitutions.**
+![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig4_HTML.png)
 
 **a**, Summary of counts of detected genetic substitution types (RNA-seq and MS evidence; bubble size, relative to the total count of all substitutions) and their minimal mutational distance (bubble colour). **b**, Summary of counts of detected non-genetic substitution types (only MS evidence; bubble size) and their minimal mutational distance (bubble colour). **c**, Notable changes in substitution counts between starved and control cells. Left, Trp or Tyr starvation; top right, Leu starvation; bottom right, Arg starvation. **d**, Substitution abundance distributions (the lines show the 25th, 50th and 75th percentiles of the data) associated with different mutational distances in genetic (red) and non-genetic (blue) substitutions; the sample sizes are shown above each distribution. **e**, Substitution counts associated with distinct BLOSUM62 scores for genetic (red) and non-genetic substitutions (blue). Non-genetic variants represent more distant substitutions.
 
@@ -99,9 +95,9 @@ We next investigated the mutational distances between the codons of the referenc
 
 We analysed the potential functional impact of substitutions using AlphaMissense pathogenicity score<sup>[56](https://www.nature.com/articles/s41586-026-11124-z#ref-CR56)</sup> (Supplementary Table [9](https://www.nature.com/articles/s41586-026-11124-z#MOESM4)). A high pathogenicity score of the substitution indicates a disturbance of a functionally important site with potential functional outcomes such as a change of protein structure or activity or gain of a new function. Considering that substituted variants mostly represent the minority of the synthesized protein, we interpret their pathogenicity scores as a potential modulation of the main protein function, implemented by the reference proteoform. The higher pathogenicity score serves as a proxy for the potential disruptiveness of a given substitution. We performed a separate functional analysis on non-genetic and genetic substitutions in our dataset. To classify a non-genetic substitution, we specified a minimum RNA-seq coverage threshold of 10 reads per reference and 0 reads per substituted position. We observed a negative correlation between the predicted pathogenicity and the substitution abundance ratio in both the genetic and non-genetic variant groups, indicating that more-disruptive substitutions tend to be present at lower levels in the proteome (Fig. [5a](https://www.nature.com/articles/s41586-026-11124-z#Fig5)). For genetic variants, this relationship probably reflects the greater disruptive potential of low-abundance somatic substitutions relative to germline variants. The analogous trend among non-genetic variants is consistent with either (1) preferential synthesis of non-pathogenic variants or, more plausibly, (2) enhanced degradation of more deleterious protein variants. Notably, correlation with predicted pathogenicity is weak and cannot fully explain the observed abundance ratios. Moreover, non-genetic substitutions that are classified as pathogenic cannot impose a comparable fitness burden, as they are incorporated into a fraction of a protein’s molecules rather than uniformly affecting all copies, as implicitly assumed by AlphaMissense. Such partial incorporation could expand functional diversity while avoiding the full fitness cost of a fixed genetic mutation.
 
-![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig5_HTML.png)
+**Fig. 5:** **Functional characteristics of amino acid substitutions.**
 
-**Figure 5.** **Functional characteristics of amino acid substitutions.**
+![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig5_HTML.png)
 
 **a**, AlphaMissense pathogenicity scores plotted against substitution abundances of genetic (left) and non-genetic (right) variants. Less-pathogenic substitutions are more abundant. Significance defined by Pearson correlation significance test. **b**, The distributions of alternative variant substitution abundances in proteasome-inhibited (left) and non-inhibited (right) conditions. **c**, Haemoglobin substitutions identified in three datasets. Red, substitutions found in the healthy tissue dataset; orange, substitutions found in purified haemoglobin isolates, single replicate measurement; blue, substitutions found in in vitro differentiated hematopoietic precursor cell cultures. **d**, Positions with identified substitutions in human haemoglobin in the healthy tissue dataset. Spheres indicate the Cα position of the substituted residues. The colour scheme corresponds to recurrence of a substitutions in each site among the tissues. Sites with associated changes in O<sub>2</sub> affinity are highlighted.
 
@@ -149,7 +145,7 @@ $$
 
 *ε* is the assumed per-base error rate (PCR/sequencing, 0.001 used in this Article based on reported values from ref. <sup>[63](https://www.nature.com/articles/s41586-026-11124-z#ref-CR63)</sup>), and the division by 3 reflects that (under a simple symmetric model) an error at a base can convert to any of the other three nucleotides, but we are testing one specific alternative nucleotide.
 
-Finally, we apply Benjamini–Hochberg correction across all substitutions tested to control the false-discovery rate (FDR). The binomial test is performed at the RNA-seq level, and the proteomics observation is not incorporated into the<em> P</em>-value calculation to avoid inflation of the dataset with the false positive genetic identifications.
+Finally, we apply Benjamini–Hochberg correction across all substitutions tested to control the false-discovery rate (FDR). The binomial test is performed at the RNA-seq level, and the proteomics observation is not incorporated into the *P*-value calculation to avoid inflation of the dataset with the false positive genetic identifications.
 
 ### MSFragger search for the substituted candidates
 
@@ -217,7 +213,7 @@ All experiments were performed in one replicate as the purpose of the analysis w
 
 ### Graphics
 
-Selected icons were created by O.D. using BioRender: organs (Fig. [1a](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/5l6nzom](https://BioRender.com/5l6nzom)), ribosome (Fig. [1c](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/6ozp6rp](https://BioRender.com/6ozp6rp)), mRNA (Fig. [1a](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/wzjcs3i](https://BioRender.com/wzjcs3i); Fig. [1c](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/88yiadq](https://BioRender.com/88yiadq)); antibody (Figs. [1c](https://www.nature.com/articles/s41586-026-11124-z#Fig1) and [2](https://www.nature.com/articles/s41586-026-11124-z#Fig2), [https://BioRender.com/mhmqdpo](https://BioRender.com/mhmqdpo)).
+Selected icons were created by O.D. using BioRender: organs (Fig. [1a](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/5l6nzom](https://BioRender.com/5l6nzom))*,* ribosome (Fig. [1c](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/6ozp6rp](https://BioRender.com/6ozp6rp)), mRNA (Fig. [1a](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/wzjcs3i](https://BioRender.com/wzjcs3i); Fig. [1c](https://www.nature.com/articles/s41586-026-11124-z#Fig1), [https://BioRender.com/88yiadq](https://BioRender.com/88yiadq)); antibody (Figs. [1c](https://www.nature.com/articles/s41586-026-11124-z#Fig1) and [2](https://www.nature.com/articles/s41586-026-11124-z#Fig2), [https://BioRender.com/mhmqdpo](https://BioRender.com/mhmqdpo)).
 
 ### Reporting summary
 
@@ -276,61 +272,61 @@ The authors declare no competing interests
 
 ### [Extended Data Fig. 1 Analyses of peptide retention time and MS2 spectra predictions.](https://www.nature.com/articles/s41586-026-11124-z/figures/6)
 
-![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig6_ESM.jpg)
+![Extended Data Figure 1](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig6_ESM.jpg)
 
 Comparisons of predicted and experimental retention times (left column) and fragmentation spectra separated by distinct isotopic offsets of MS1 precursor (middle column) and precursor charge (right column). Comparisons presented for reference proteome peptides (a,b,c); alternative variants without genetic support (d,e,f) and alternative variants with genetic support (g,h,i). The inner boxes of the violin plots show the median (50th percentile; centre line), first and third quartiles (25th and 75th percentiles; lower and upper box bounds), and whiskers extending to the most extreme observations within the quartiles. Points beyond the whiskers represent outliers. “n” under the violins stand for a number of distinct peptide-spectrum matches associated with plotted values of predicted spectral similarity.
 
 ### [Extended Data Fig. 2 Examples of predicted and observed substitution supporting spectra.](https://www.nature.com/articles/s41586-026-11124-z/figures/7)
 
-![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig7_ESM.jpg)
+![Extended Data Figure 2](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig7_ESM.jpg)
 
 Mirror plots representing predicted (bottom) and observed (top) fragmentation spectra of alternatively substituted precursors. Sample demonstrates spectra of substitutions within mutational distance &gt;1. (a,b,c) Spectra well aligned with the prediction; (d,e,f) spectra with lower similariy with prediction.
 
 ### [Extended Data Fig. 3 Evaluation of trypsin cleavage bias in peptide termini.](https://www.nature.com/articles/s41586-026-11124-z/figures/8)
 
-![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig8_ESM.jpg)
+![Extended Data Figure 3](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig8_ESM.jpg)
 
 Distribution of positions within the tryptic peptide length where substitution was detected. Left – substitutions within the “extended set”, right – substitutions in “filtered set”. Orange – substitutions mapped to RNA sequencing data, blue – substitutions without RNA sequencing support.
 
 ### [Extended Data Fig. 4 Detectability evaluation of synthetic peptides with increased abundance in healthy tissue data.](https://www.nature.com/articles/s41586-026-11124-z/figures/9)
 
-![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig9_ESM.jpg)
+![Extended Data Figure 4](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig9_ESM.jpg)
 
 LC–MS analysis of seven synthetic peptide pairs selected from cases where the alternative (non-genetic) form appeared unusually abundant relative to the reference in our dataset. Substituted peptides are shown in red and reference peptides in grey. log10(A/R)syn denotes the detectability ratio of alternative/reference peptides measured from an equimolar synthetic mixture. log10(A/R)tis denotes the log10 substitution-abundance ratio of alternative/reference peptides measured in the healthy-tissue dataset.
 
 ### [Extended Data Fig. 5 Analysis of arginine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/10)
 
-![Extended Data Figure 5](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig10_ESM.jpg)
+![Extended Data Figure 5](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig10_ESM.jpg)
 
 Amino acid substitution matrices with counts (numbers in cells) and substitution fraction (colour) of the specific substitutions in control (a,b,c) and arginine depleted (d,e,f) breast cancer MB-231 cells. Substitution fraction is defined as ratio of substituted origin amino acids to its total observed count in the MS data.
 
 ### [Extended Data Fig. 6 Analysis of leucine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/11)
 
-![Extended Data Figure 6](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig11_ESM.jpg)
+![Extended Data Figure 6](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig11_ESM.jpg)
 
 Amino acid substitution matrices with counts (numbers in cells) and substitution fraction (colour) of the specific substitutions in control (a,b) and leucine depleted (c,d) breast cancer MB-231 cells. Substitution fraction is defined as ratio of substituted origin amino acids to its total observed count in the MS data.
 
 ### [Extended Data Fig. 7 Analysis of tryptophan/tyrosine starvation dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/12)
 
-![Extended Data Figure 7](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig12_ESM.jpg)
+![Extended Data Figure 7](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig12_ESM.jpg)
 
 Amino acid substitution matrices with counts (numbers in cells) and substitution fraction (colour) of the specific substitutions in control (a,b), tryptophan depleted (c,d) and tyrosine depleted (e,f) melanoma MD55A3 cells. Substitution fraction is defined as ratio of substituted origin amino acids to its total observed count in the MS data.
 
-### [Extended Data Fig. 8 Analysis of W &gt; D substitution-bearing peptides in three independent proteomic datasets.](https://www.nature.com/articles/s41586-026-11124-z/figures/13)
+### [Extended Data Fig. 8 Analysis of W > D substitution-bearing peptides in three independent proteomic datasets.](https://www.nature.com/articles/s41586-026-11124-z/figures/13)
 
-![Extended Data Figure 8](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig13_ESM.jpg)
+![Extended Data Figure 8](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig13_ESM.jpg)
 
-(a) Venn diagram showing the number of W &gt; D identifications in each dataset, with overlaps indicating peptides detected in common. (b–f) Annotated MS/MS spectra of the five W &gt; D peptides identified across all three datasets (<sup>18</sup>O-labelled HeLa cells, healthy tissues, and W/Y-starved human cell lines). Some W &gt; D peptides were detected in multiple healthy tissues and starvation conditions (top left corner of each spectrum). Similarity of the experimental and predicted spectra in the top right corner of each spectrum. Fragments supporting the substitution are highlighted in red, the site-determining fragment is marked with a black star, and +2 Da/+4 Da suffixes on y-ion labels indicate the presence of one or two <sup>18</sup>O atoms at the precursor C-terminus.
+(a) Venn diagram showing the number of W > D identifications in each dataset, with overlaps indicating peptides detected in common. (b–f) Annotated MS/MS spectra of the five W > D peptides identified across all three datasets (<sup>18</sup>O-labelled HeLa cells, healthy tissues, and W/Y-starved human cell lines). Some W > D peptides were detected in multiple healthy tissues and starvation conditions (top left corner of each spectrum). Similarity of the experimental and predicted spectra in the top right corner of each spectrum. Fragments supporting the substitution are highlighted in red, the site-determining fragment is marked with a black star, and +2 Da/+4 Da suffixes on y-ion labels indicate the presence of one or two <sup>18</sup>O atoms at the precursor C-terminus.
 
 ### [Extended Data Fig. 9 Analysis of proteasome inhibition dataset.](https://www.nature.com/articles/s41586-026-11124-z/figures/14)
 
-![Extended Data Figure 9](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig14_ESM.jpg)
+![Extended Data Figure 9](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig14_ESM.jpg)
 
 (Left) Violin plots showing the distributions of substitution abundances in untreated U2OS cells (blue) and MG-132–treated U2OS cells (red), shown separately for each biological replicate. The middle line within the violin shows the median. Number of observations in each replicate are indicated as N above each respective violin.
 
 ### [Extended Data Fig. 10 Substitutions detected in recombinant antibody.](https://www.nature.com/articles/s41586-026-11124-z/figures/15)
 
-![Extended Data Figure 10](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig15_ESM.jpg)
+![Extended Data Figure 10](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41586-026-11124-z/MediaObjects/41586_2026_11124_Fig15_ESM.jpg)
 
 Substitutions detected in heavy (top) and light (bottom) chains of affinity purified human recombinant immunoglobulin protein R1. Amino acid positions covered by MS highlighted by the green panel above the x-axis. Each bar represents the count of different substitutions detected in respective positions of the protein. CDR areas highlighted in orange, framework regions in purple/green. Inset – proportions of the mutational distances among detected substitutions of each chain.
 
@@ -348,158 +344,158 @@ Supplementary Tables 1–18.
 
 ## References (78 total, showing 78)
 
-1. Wang, D. et al. A deep proteome and transcriptome abundance atlas of 29 healthy human tissues. *Mol. Syst. Biol.* **15**, MSB188503 (2019). https://doi.org/10.15252/msb.20188503
+1. Wang, D. et al. A deep proteome and transcriptome abundance atlas of 29 healthy human tissues. *Mol. Syst. Biol.* **15**, MSB188503 (2019). [DOI](https://doi.org/10.15252/msb.20188503)
 
-2. Sinitcyn, P. et al. Global detection of human variants and isoforms by deep proteome sequencing. *Nat. Biotechnol.* **41**, 1776–1786 (2023). https://doi.org/10.1038/s41587-023-01714-x
+2. Sinitcyn, P. et al. Global detection of human variants and isoforms by deep proteome sequencing. *Nat. Biotechnol.* **41**, 1776–1786 (2023). [DOI](https://doi.org/10.1038/s41587-023-01714-x)
 
-3. Park, E., Pan, Z., Zhang, Z., Lin, L. & Xing, Y. The expanding landscape of alternative splicing variation in human populations. *Am. J. Hum. Genet.* **102**, 11–26 (2018). https://doi.org/10.1016/j.ajhg.2017.11.002
+3. Park, E., Pan, Z., Zhang, Z., Lin, L. & Xing, Y. The expanding landscape of alternative splicing variation in human populations. *Am. J. Hum. Genet.* **102**, 11–26 (2018). [DOI](https://doi.org/10.1016/j.ajhg.2017.11.002)
 
-4. Suskiewicz, M. J. The logic of protein post-translational modifications (PTMs): Chemistry, mechanisms and evolution of protein regulation through covalent attachments. *BioEssays* **46**, e2300178 (2024). https://doi.org/10.1002/bies.202300178
+4. Suskiewicz, M. J. The logic of protein post-translational modifications (PTMs): Chemistry, mechanisms and evolution of protein regulation through covalent attachments. *BioEssays* **46**, e2300178 (2024). [DOI](https://doi.org/10.1002/bies.202300178)
 
-5. Qi, G. et al. Single-cell allele-specific expression analysis reveals dynamic and cell-type-specific regulatory effects. *Nat. Commun.* **14**, 6317 (2023). https://doi.org/10.1038/s41467-023-42016-9
+5. Qi, G. et al. Single-cell allele-specific expression analysis reveals dynamic and cell-type-specific regulatory effects. *Nat. Commun.* **14**, 6317 (2023). [DOI](https://doi.org/10.1038/s41467-023-42016-9)
 
-6. Chapman, M. S. et al. Lineage tracing of human development through somatic mutations. *Nature* **595**, 85–90 (2021). https://doi.org/10.1038/s41586-021-03548-6
+6. Chapman, M. S. et al. Lineage tracing of human development through somatic mutations. *Nature* **595**, 85–90 (2021). [DOI](https://doi.org/10.1038/s41586-021-03548-6)
 
-7. Deutsch, E. W. et al. Expanding the human proteome with microproteins and peptideins. *Nature* **654**, 813–825 (2026). https://doi.org/10.1038/s41586-026-10459-x
+7. Deutsch, E. W. et al. Expanding the human proteome with microproteins and peptideins. *Nature* **654**, 813–825 (2026). [DOI](https://doi.org/10.1038/s41586-026-10459-x)
 
-8. Chung, C. et al. The fidelity of transcription in human cells. *Proc. Natl Acad. Sci. USA* **120**, e2210038120 (2023). https://doi.org/10.1073/pnas.2210038120
+8. Chung, C. et al. The fidelity of transcription in human cells. *Proc. Natl Acad. Sci. USA* **120**, e2210038120 (2023). [DOI](https://doi.org/10.1073/pnas.2210038120)
 
-9. Mordret, E. et al. Systematic detection of amino acid substitutions in proteomes reveals mechanistic basis of ribosome errors and selection for translation fidelity. *Mol. Cell* **75**, 427–441 (2019). https://doi.org/10.1016/j.molcel.2019.06.041
+9. Mordret, E. et al. Systematic detection of amino acid substitutions in proteomes reveals mechanistic basis of ribosome errors and selection for translation fidelity. *Mol. Cell* **75**, 427–441 (2019). [DOI](https://doi.org/10.1016/j.molcel.2019.06.041)
 
-10. Rak, R. et al. Dynamic changes in tRNA modifications and abundance during T cell activation. *Proc. Natl Acad. Sci. USA* **118**, e2106556118 (2021). https://doi.org/10.1073/pnas.2106556118
+10. Rak, R. et al. Dynamic changes in tRNA modifications and abundance during T cell activation. *Proc. Natl Acad. Sci. USA* **118**, e2106556118 (2021). [DOI](https://doi.org/10.1073/pnas.2106556118)
 
-11. Albers, S. et al. Engineered tRNAs suppress nonsense mutations in cells and in vivo. *Nature* **618**, 842–848 (2023). https://doi.org/10.1038/s41586-023-06133-1
+11. Albers, S. et al. Engineered tRNAs suppress nonsense mutations in cells and in vivo. *Nature* **618**, 842–848 (2023). [DOI](https://doi.org/10.1038/s41586-023-06133-1)
 
-12. Fragoza, R. et al. Extensive disruption of protein interactions by genetic variants across the allele frequency spectrum in human populations. *Nat. Commun.* **10**, 4141 (2019). https://doi.org/10.1038/s41467-019-11959-3
+12. Fragoza, R. et al. Extensive disruption of protein interactions by genetic variants across the allele frequency spectrum in human populations. *Nat. Commun.* **10**, 4141 (2019). [DOI](https://doi.org/10.1038/s41467-019-11959-3)
 
-13. She, R. & Jarosz, D. F. Mapping causal variants with single-nucleotide resolution reveals biochemical drivers of phenotypic change. *Cell* **172**, 478–490 (2018). https://doi.org/10.1016/j.cell.2017.12.015
+13. She, R. & Jarosz, D. F. Mapping causal variants with single-nucleotide resolution reveals biochemical drivers of phenotypic change. *Cell* **172**, 478–490 (2018). [DOI](https://doi.org/10.1016/j.cell.2017.12.015)
 
-14. Weatherall, D. J. Genetic variation and susceptibility to infection: the red cell and malaria. *Br. J. Haematol.* **141**, 276–286 (2008). https://doi.org/10.1111/j.1365-2141.2008.07085.x
+14. Weatherall, D. J. Genetic variation and susceptibility to infection: the red cell and malaria. *Br. J. Haematol.* **141**, 276–286 (2008). [DOI](https://doi.org/10.1111/j.1365-2141.2008.07085.x)
 
-15. Hedrick, P. W. A heterozygote advantage. *Science* **302**, 57–57 (2003). https://doi.org/10.1126/science.302.5642.57
+15. Hedrick, P. W. A heterozygote advantage. *Science* **302**, 57–57 (2003). [DOI](https://doi.org/10.1126/science.302.5642.57)
 
-16. Madian, A. G., Wheeler, H. E., Jones, R. B. & Dolan, M. E. Relating human genetic variation to variation in drug responses. *Trends Genet.* **28**, 487–495 (2012). https://doi.org/10.1016/j.tig.2012.06.008
+16. Madian, A. G., Wheeler, H. E., Jones, R. B. & Dolan, M. E. Relating human genetic variation to variation in drug responses. *Trends Genet.* **28**, 487–495 (2012). [DOI](https://doi.org/10.1016/j.tig.2012.06.008)
 
-17. Martincorena, I. & Campbell, P. J. Somatic mutation in cancer and normal cells. *Science* **349**, 1483–1489 (2015). https://doi.org/10.1126/science.aab4082
+17. Martincorena, I. & Campbell, P. J. Somatic mutation in cancer and normal cells. *Science* **349**, 1483–1489 (2015). [DOI](https://doi.org/10.1126/science.aab4082)
 
-18. Maizels, N. Immunoglobulin gene diversification. *Genetics* **39**, 23–46 (2005). https://doi.org/10.1146/annurev.genet.39.073003.110544
+18. Maizels, N. Immunoglobulin gene diversification. *Genetics* **39**, 23–46 (2005). [DOI](https://doi.org/10.1146/annurev.genet.39.073003.110544)
 
-19. Huang, X. et al. Proteomic profile of the antibody diversity in circulating extracellular vesicles of lung adenocarcinoma. *Sci. Rep.* **14**, 27953 (2024). https://doi.org/10.1038/s41598-024-78955-6
+19. Huang, X. et al. Proteomic profile of the antibody diversity in circulating extracellular vesicles of lung adenocarcinoma. *Sci. Rep.* **14**, 27953 (2024). [DOI](https://doi.org/10.1038/s41598-024-78955-6)
 
-20. Lai-Cheong, J. E., McGrath, J. A. & Uitto, J. Revertant mosaicism in skin: natural gene therapy. *Trends Mol. Med.* **17**, 140–148 (2011). https://doi.org/10.1016/j.molmed.2010.11.003
+20. Lai-Cheong, J. E., McGrath, J. A. & Uitto, J. Revertant mosaicism in skin: natural gene therapy. *Trends Mol. Med.* **17**, 140–148 (2011). [DOI](https://doi.org/10.1016/j.molmed.2010.11.003)
 
-21. Kramer, E. B. & Farabaugh, P. J. The frequency of translational misreading errors in *E. coli* is largely determined by tRNA competition. *RNA* **13**, 87–96 (2007). https://doi.org/10.1261/rna.294907
+21. Kramer, E. B. & Farabaugh, P. J. The frequency of translational misreading errors in *E. coli* is largely determined by tRNA competition. *RNA* **13**, 87–96 (2007). [DOI](https://doi.org/10.1261/rna.294907)
 
-22. Landerer, C., Poehls, J. & Toth-Petroczy, A. Fitness effects of phenotypic mutations at proteome-scale reveal optimality of translation machinery. *Mol. Biol. Evol.* **41**, msae048 (2024). https://doi.org/10.1093/molbev/msae048
+22. Landerer, C., Poehls, J. & Toth-Petroczy, A. Fitness effects of phenotypic mutations at proteome-scale reveal optimality of translation machinery. *Mol. Biol. Evol.* **41**, msae048 (2024). [DOI](https://doi.org/10.1093/molbev/msae048)
 
-23. Wu, X., Xu, M., Yang, J.-R. & Lu, J. Genome-wide impact of codon usage bias on translation optimization in *Drosophila melanogaster*. *Nat. Commun.* **15**, 8329 (2024). https://doi.org/10.1038/s41467-024-52660-4
+23. Wu, X., Xu, M., Yang, J.-R. & Lu, J. Genome-wide impact of codon usage bias on translation optimization in *Drosophila melanogaster*. *Nat. Commun.* **15**, 8329 (2024). [DOI](https://doi.org/10.1038/s41467-024-52660-4)
 
-24. Willensdorfer, M., Bürger, R. & Nowak, M. A. Phenotypic mutation rates and the abundance of abnormal proteins in yeast. *PLoS Comput. Biol.* **3**, e203 (2007). https://doi.org/10.1371/journal.pcbi.0030203
+24. Willensdorfer, M., Bürger, R. & Nowak, M. A. Phenotypic mutation rates and the abundance of abnormal proteins in yeast. *PLoS Comput. Biol.* **3**, e203 (2007). [DOI](https://doi.org/10.1371/journal.pcbi.0030203)
 
-25. Reynolds, N. M., Lazazzera, B. A. & Ibba, M. Cellular mechanisms that control mistranslation. *Nat. Rev. Microbiol.* **8**, 849–856 (2010). https://doi.org/10.1038/nrmicro2472
+25. Reynolds, N. M., Lazazzera, B. A. & Ibba, M. Cellular mechanisms that control mistranslation. *Nat. Rev. Microbiol.* **8**, 849–856 (2010). [DOI](https://doi.org/10.1038/nrmicro2472)
 
-26. Kapur, M. & Ackerman, S. L. mRNA translation gone awry: translation fidelity and neurological disease. *Trends Genet.* **34**, 218–231 (2018). https://doi.org/10.1016/j.tig.2017.12.007
+26. Kapur, M. & Ackerman, S. L. mRNA translation gone awry: translation fidelity and neurological disease. *Trends Genet.* **34**, 218–231 (2018). [DOI](https://doi.org/10.1016/j.tig.2017.12.007)
 
-27. Lee, J. W. et al. Editing-defective tRNA synthetase causes protein misfolding and neurodegeneration. *Nature* **443**, 50–55 (2006). https://doi.org/10.1038/nature05096
+27. Lee, J. W. et al. Editing-defective tRNA synthetase causes protein misfolding and neurodegeneration. *Nature* **443**, 50–55 (2006). [DOI](https://doi.org/10.1038/nature05096)
 
-28. Miranda, I. et al. *Candida albicans* CUG mistranslation is a mechanism to create cell surface variation. *mBio* **4**, e00285-13 (2013). https://doi.org/10.1128/mbio.00285-13
+28. Miranda, I. et al. *Candida albicans* CUG mistranslation is a mechanism to create cell surface variation. *mBio* **4**, e00285-13 (2013). [DOI](https://doi.org/10.1128/mbio.00285-13)
 
-29. Netzer, N. et al. Innate immune and chemically triggered oxidative stress modifies translational fidelity. *Nature* **462**, 522–526 (2009). https://doi.org/10.1038/nature08576
+29. Netzer, N. et al. Innate immune and chemically triggered oxidative stress modifies translational fidelity. *Nature* **462**, 522–526 (2009). [DOI](https://doi.org/10.1038/nature08576)
 
-30. Santos, M., Fidalgo, A., Varanda, A. S., Oliveira, C. & Santos, M. A. S. tRNA deregulation and its consequences in cancer. *Trends Mol. Med.* **25**, 853–865 (2019). https://doi.org/10.1016/j.molmed.2019.05.011
+30. Santos, M., Fidalgo, A., Varanda, A. S., Oliveira, C. & Santos, M. A. S. tRNA deregulation and its consequences in cancer. *Trends Mol. Med.* **25**, 853–865 (2019). [DOI](https://doi.org/10.1016/j.molmed.2019.05.011)
 
-31. Whitehead, D. J., Wilke, C. O., Vernazobres, D. & Bornberg-Bauer, E. The look-ahead effect of phenotypic mutations. *Biol. Direct* **3**, 18 (2008).
+31. Whitehead, D. J., Wilke, C. O., Vernazobres, D. & Bornberg-Bauer, E. The look-ahead effect of phenotypic mutations. *Biol. Direct* **3**, 18 (2008). [DOI](https://doi.org/10.1186/1745-6150-3-18)
 
-32. Bratulic, S., Toll-Riera, M. & Wagner, A. Mistranslation can enhance fitness through purging of deleterious mutations. *Nat. Commun.* **8**, 15410 (2017). https://doi.org/10.1038/ncomms15410
+32. Bratulic, S., Toll-Riera, M. & Wagner, A. Mistranslation can enhance fitness through purging of deleterious mutations. *Nat. Commun.* **8**, 15410 (2017). [DOI](https://doi.org/10.1038/ncomms15410)
 
-33. Yanagida, H. et al. The evolutionary potential of phenotypic mutations. *PLoS Genet.* **11**, e1005445 (2015). https://doi.org/10.1371/journal.pgen.1005445
+33. Yanagida, H. et al. The evolutionary potential of phenotypic mutations. *PLoS Genet.* **11**, e1005445 (2015). [DOI](https://doi.org/10.1371/journal.pgen.1005445)
 
-34. de Pouplana, L. R., Santos, M. A. S., Zhu, J.-H., Farabaugh, P. J. & Javid, B. Protein mistranslation: friend or foe? *Trends Biochem. Sci.* **39**, 355–362 (2014). https://doi.org/10.1016/j.tibs.2014.06.002
+34. de Pouplana, L. R., Santos, M. A. S., Zhu, J.-H., Farabaugh, P. J. & Javid, B. Protein mistranslation: friend or foe? *Trends Biochem. Sci.* **39**, 355–362 (2014). [DOI](https://doi.org/10.1016/j.tibs.2014.06.002)
 
-35. Drummond, D. A. & Wilke, C. O. Mistranslation-induced protein misfolding as a dominant constraint on coding-sequence evolution. *Cell* **134**, 341–352 (2008). https://doi.org/10.1016/j.cell.2008.05.042
+35. Drummond, D. A. & Wilke, C. O. Mistranslation-induced protein misfolding as a dominant constraint on coding-sequence evolution. *Cell* **134**, 341–352 (2008). [DOI](https://doi.org/10.1016/j.cell.2008.05.042)
 
-36. Landerer, C., Scheremetjew, M., Moon, H., Hersemann, L. & Toth-Petroczy, A. deTELpy: Python package for high-throughput detection of amino acid substitutions in mass spectrometry datasets. *Bioinformatics* **40**, btae424 (2024). https://doi.org/10.1093/bioinformatics/btae424
+36. Landerer, C., Scheremetjew, M., Moon, H., Hersemann, L. & Toth-Petroczy, A. deTELpy: Python package for high-throughput detection of amino acid substitutions in mass spectrometry datasets. *Bioinformatics* **40**, btae424 (2024). [DOI](https://doi.org/10.1093/bioinformatics/btae424)
 
 37. Keil, B. *Specificity of Proteolysis* [https://doi.org/10.1007/978-3-642-48380-6](https://doi.org/10.1007/978-3-642-48380-6) (Springer, 1992).
 
-38. Tsour, S. et al. Alternate RNA decoding results in stable and abundant proteins in mammals. *Nature* **656**, 506–515 (2026). https://doi.org/10.1038/s41586-026-10678-2
+38. Tsour, S. et al. Alternate RNA decoding results in stable and abundant proteins in mammals. *Nature* **656**, 506–515 (2026). [DOI](https://doi.org/10.1038/s41586-026-10678-2)
 
-39. Karczewski, K. J. et al. The mutational constraint spectrum quantified from variation in 141,456 humans. *Nature* **581**, 434–443 (2020). https://doi.org/10.1038/s41586-020-2308-7
+39. Karczewski, K. J. et al. The mutational constraint spectrum quantified from variation in 141,456 humans. *Nature* **581**, 434–443 (2020). [DOI](https://doi.org/10.1038/s41586-020-2308-7)
 
-40. He, J. et al. Deep learning prediction of ribosome profiling with Translatomer reveals translational regulation and interprets disease variants. *Nat. Mach. Intell.* **6**, 1314–1329 (2024). https://doi.org/10.1038/s42256-024-00915-6
+40. He, J. et al. Deep learning prediction of ribosome profiling with Translatomer reveals translational regulation and interprets disease variants. *Nat. Mach. Intell.* **6**, 1314–1329 (2024). [DOI](https://doi.org/10.1038/s42256-024-00915-6)
 
-41. Kok, G. et al. Isoleucine-to-valine substitutions support cellular physiology during isoleucine deprivation. *Nucleic Acids Res.* **53**, gkae1184 (2024). https://doi.org/10.1093/nar/gkae1184
+41. Kok, G. et al. Isoleucine-to-valine substitutions support cellular physiology during isoleucine deprivation. *Nucleic Acids Res.* **53**, gkae1184 (2024). [DOI](https://doi.org/10.1093/nar/gkae1184)
 
-42. Raina, M. et al. Reduced amino acid specificity of mammalian tyrosyl-tRNA synthetase is associated with elevated mistranslation of Tyr codons. *J. Biol. Chem.* **289**, 17780–17790 (2014). https://doi.org/10.1074/jbc.m114.564609
+42. Raina, M. et al. Reduced amino acid specificity of mammalian tyrosyl-tRNA synthetase is associated with elevated mistranslation of Tyr codons. *J. Biol. Chem.* **289**, 17780–17790 (2014). [DOI](https://doi.org/10.1074/jbc.m114.564609)
 
-43. Khetan, A. et al. Control of misincorporation of serine for asparagine during antibody production using CHO cells. *Biotechnol. Bioeng.* **107**, 116–123 (2010). https://doi.org/10.1002/bit.22771
+43. Khetan, A. et al. Control of misincorporation of serine for asparagine during antibody production using CHO cells. *Biotechnol. Bioeng.* **107**, 116–123 (2010). [DOI](https://doi.org/10.1002/bit.22771)
 
-44. Wang, Z., Rejtar, T., Zhou, Z. S. & Karger, B. L. Desulfurization of cysteine-containing peptides resulting from sample preparation for protein characterization by mass spectrometry. *Rapid Commun. Mass Spectrom.* **24**, 267–275 (2010). https://doi.org/10.1002/rcm.4383
+44. Wang, Z., Rejtar, T., Zhou, Z. S. & Karger, B. L. Desulfurization of cysteine-containing peptides resulting from sample preparation for protein characterization by mass spectrometry. *Rapid Commun. Mass Spectrom.* **24**, 267–275 (2010). [DOI](https://doi.org/10.1002/rcm.4383)
 
-45. Wither, M. et al. Hemoglobin oxidation at functional amino acid residues during routine storage of red blood cells. *Transfusion* **56**, 421–426 (2016). https://doi.org/10.1111/trf.13363
+45. Wither, M. et al. Hemoglobin oxidation at functional amino acid residues during routine storage of red blood cells. *Transfusion* **56**, 421–426 (2016). [DOI](https://doi.org/10.1111/trf.13363)
 
-46. Rees, D. C. et al. A novel silent posttranslational mechanism converts methionine to aspartate in hemoglobin Bristol (β67\[E11\] Val-Met → Asp). *Blood* **88**, 341–348 (1996). https://doi.org/10.1182/blood.v88.1.341.341
+46. Rees, D. C. et al. A novel silent posttranslational mechanism converts methionine to aspartate in hemoglobin Bristol (β67\[E11\] Val-Met → Asp). *Blood* **88**, 341–348 (1996). [DOI](https://doi.org/10.1182/blood.v88.1.341.341)
 
-47. Ranganathan, S., Ranganathan, D. & Bhattacharyya, D. The transformation of tryptophan to aspartic acid in peptides. *J. Chem. Soc. Chem. Commun.* **0**, 1085–1086 (1987). https://doi.org/10.1039/c39870001085
+47. Ranganathan, S., Ranganathan, D. & Bhattacharyya, D. The transformation of tryptophan to aspartic acid in peptides. *J. Chem. Soc. Chem. Commun.* **0**, 1085–1086 (1987). [DOI](https://doi.org/10.1039/c39870001085)
 
-48. Guo, M. et al. Paradox of mistranslation of serine for alanine caused by AlaRS recognition dilemma. *Nature* **462**, 808–812 (2009). https://doi.org/10.1038/nature08612
+48. Guo, M. et al. Paradox of mistranslation of serine for alanine caused by AlaRS recognition dilemma. *Nature* **462**, 808–812 (2009). [DOI](https://doi.org/10.1038/nature08612)
 
-49. Tennakoon, R., Bily, T. M. I., Hasan, F., Hoffman, K. S. & O’Donoghue, P. Natural human tRNA Ala anticodon variants mistranslate the genetic code. *RNA* **31**, 791–806 (2025). https://doi.org/10.1261/rna.080450.125
+49. Tennakoon, R., Bily, T. M. I., Hasan, F., Hoffman, K. S. & O’Donoghue, P. Natural human tRNA Ala anticodon variants mistranslate the genetic code. *RNA* **31**, 791–806 (2025). [DOI](https://doi.org/10.1261/rna.080450.125)
 
-50. Hasan, F., Lant, J. T. & O’Donoghue, P. Perseverance of protein homeostasis despite mistranslation of glycine codons with alanine. *Philos. Trans. R. Soc. B* **378**, 20220029 (2023). https://doi.org/10.1098/rstb.2022.0029
+50. Hasan, F., Lant, J. T. & O’Donoghue, P. Perseverance of protein homeostasis despite mistranslation of glycine codons with alanine. *Philos. Trans. R. Soc. B* **378**, 20220029 (2023). [DOI](https://doi.org/10.1098/rstb.2022.0029)
 
-51. Rozik, P. et al. Mistranslation from an endogenous tRNA variant in human pan-genome cell lines. *Nucleic Acids Res.* **54**, gkag224 (2026). https://doi.org/10.1093/nar/gkag224
+51. Rozik, P. et al. Mistranslation from an endogenous tRNA variant in human pan-genome cell lines. *Nucleic Acids Res.* **54**, gkag224 (2026). [DOI](https://doi.org/10.1093/nar/gkag224)
 
-52. Pataskar, A. et al. Tryptophan depletion results in tryptophan-to-phenylalanine substitutants. *Nature* **603**, 721–727 (2022). https://doi.org/10.1038/s41586-022-04499-2
+52. Pataskar, A. et al. Tryptophan depletion results in tryptophan-to-phenylalanine substitutants. *Nature* **603**, 721–727 (2022). [DOI](https://doi.org/10.1038/s41586-022-04499-2)
 
-53. Yang, C. et al. Arginine deprivation enriches lung cancer proteomes with cysteine by inducing arginine-to-cysteine substitutants. *Mol. Cell* **84**, 1904–1916 (2024). https://doi.org/10.1016/j.molcel.2024.04.012
+53. Yang, C. et al. Arginine deprivation enriches lung cancer proteomes with cysteine by inducing arginine-to-cysteine substitutants. *Mol. Cell* **84**, 1904–1916 (2024). [DOI](https://doi.org/10.1016/j.molcel.2024.04.012)
 
-54. Kochavi, A. et al. Chemotherapeutic agents and leucine deprivation induce codon-biased aberrant protein production in cancer. *Nucleic Acids Res.* **52**, 13964–13979 (2024). https://doi.org/10.1093/nar/gkae1110
+54. Kochavi, A. et al. Chemotherapeutic agents and leucine deprivation induce codon-biased aberrant protein production in cancer. *Nucleic Acids Res.* **52**, 13964–13979 (2024). [DOI](https://doi.org/10.1093/nar/gkae1110)
 
-55. Kuznetsova, K. G. et al. Cysteine alkylation methods in shotgun proteomics and their possible effects on methionine residues. *J. Proteom.* **231**, 104022 (2021). https://doi.org/10.1016/j.jprot.2020.104022
+55. Kuznetsova, K. G. et al. Cysteine alkylation methods in shotgun proteomics and their possible effects on methionine residues. *J. Proteom.* **231**, 104022 (2021). [DOI](https://doi.org/10.1016/j.jprot.2020.104022)
 
-56. Cheng, J. et al. Accurate proteome-wide missense variant effect prediction with AlphaMissense. *Science* **381**, eadg7492 (2023). https://doi.org/10.1126/science.adg7492
+56. Cheng, J. et al. Accurate proteome-wide missense variant effect prediction with AlphaMissense. *Science* **381**, eadg7492 (2023). [DOI](https://doi.org/10.1126/science.adg7492)
 
-57. Trulsson, F. et al. Deubiquitinating enzymes and the proteasome regulate preferential sets of ubiquitin substrates. *Nat. Commun.* **13**, 2736 (2022). https://doi.org/10.1038/s41467-022-30376-7
+57. Trulsson, F. et al. Deubiquitinating enzymes and the proteasome regulate preferential sets of ubiquitin substrates. *Nat. Commun.* **13**, 2736 (2022). [DOI](https://doi.org/10.1038/s41467-022-30376-7)
 
-58. Huttlin, E. L. et al. Dual proteome-scale networks reveal cell-specific remodeling of the human interactome. *Cell* **184**, 3022–3040 (2021). https://doi.org/10.1016/j.cell.2021.04.011
+58. Huttlin, E. L. et al. Dual proteome-scale networks reveal cell-specific remodeling of the human interactome. *Cell* **184**, 3022–3040 (2021). [DOI](https://doi.org/10.1016/j.cell.2021.04.011)
 
-59. Worth, E. H. et al. An α-chain modification rivals the effect of fetal hemoglobin in retarding the rate of sickle cell fiber formation. *Sci. Rep.* **13**, 21997 (2023). https://doi.org/10.1038/s41598-023-48919-3
+59. Worth, E. H. et al. An α-chain modification rivals the effect of fetal hemoglobin in retarding the rate of sickle cell fiber formation. *Sci. Rep.* **13**, 21997 (2023). [DOI](https://doi.org/10.1038/s41598-023-48919-3)
 
-60. Karayel, Ö et al. Integrative proteomics reveals principles of dynamic phosphosignaling networks in human erythropoiesis. *Mol. Syst. Biol.* **16**, MSB20209813 (2020). https://doi.org/10.15252/msb.20209813
+60. Karayel, Ö et al. Integrative proteomics reveals principles of dynamic phosphosignaling networks in human erythropoiesis. *Mol. Syst. Biol.* **16**, MSB20209813 (2020). [DOI](https://doi.org/10.15252/msb.20209813)
 
-61. Li, H. & Durbin, R. Fast and accurate short read alignment with Burrows–Wheeler transform. *Bioinformatics* **25**, 1754–1760 (2009). https://doi.org/10.1093/bioinformatics/btp324
+61. Li, H. & Durbin, R. Fast and accurate short read alignment with Burrows–Wheeler transform. *Bioinformatics* **25**, 1754–1760 (2009). [DOI](https://doi.org/10.1093/bioinformatics/btp324)
 
-62. Danecek, P. et al. Twelve years of SAMtools and BCFtools. *GigaScience* **10**, giab008 (2021). https://doi.org/10.1093/gigascience/giab008
+62. Danecek, P. et al. Twelve years of SAMtools and BCFtools. *GigaScience* **10**, giab008 (2021). [DOI](https://doi.org/10.1093/gigascience/giab008)
 
-63. Petrackova, A. et al. Standardization of sequencing coverage depth in ngs: recommendation for detection of clonal and subclonal mutations in cancer diagnostics. *Front. Oncol.* **9**, 851 (2019). https://doi.org/10.3389/fonc.2019.00851
+63. Petrackova, A. et al. Standardization of sequencing coverage depth in ngs: recommendation for detection of clonal and subclonal mutations in cancer diagnostics. *Front. Oncol.* **9**, 851 (2019). [DOI](https://doi.org/10.3389/fonc.2019.00851)
 
-64. Kong, A. T., Leprevost, F. V., Avtonomov, D. M., Mellacheruvu, D. & Nesvizhskii, A. I. MSFragger: ultrafast and comprehensive peptide identification in mass spectrometry–based proteomics. *Nat. Methods* **14**, 513–520 (2017). https://doi.org/10.1038/nmeth.4256
+64. Kong, A. T., Leprevost, F. V., Avtonomov, D. M., Mellacheruvu, D. & Nesvizhskii, A. I. MSFragger: ultrafast and comprehensive peptide identification in mass spectrometry–based proteomics. *Nat. Methods* **14**, 513–520 (2017). [DOI](https://doi.org/10.1038/nmeth.4256)
 
 65. Desai, H. et al. Chemoproteogenomic stratification of the missense variant cysteinome. *Nat. Commun.* **15**, 9287 (2024).
 
-66. Yang, K. L. et al. MSBooster: improving peptide identification rates using deep learning-based features. *Nat. Commun.* **14**, 4539 (2023). https://doi.org/10.1038/s41467-023-40129-9
+66. Yang, K. L. et al. MSBooster: improving peptide identification rates using deep learning-based features. *Nat. Commun.* **14**, 4539 (2023). [DOI](https://doi.org/10.1038/s41467-023-40129-9)
 
 67. Lautenbacher, L. et al. Koina: Democratizing machine learning for proteomics research. *Nat. Commun.* **16**, 9933 (2025).
 
-68. Yu, F., Haynes, S. E. & Nesvizhskii, A. I. IonQuant enables accurate and sensitive label-free quantification with FDR-controlled match-between-runs. *Mol. Cell. Proteom.* **20**, 100077 (2021). https://doi.org/10.1016/j.mcpro.2021.100077
+68. Yu, F., Haynes, S. E. & Nesvizhskii, A. I. IonQuant enables accurate and sensitive label-free quantification with FDR-controlled match-between-runs. *Mol. Cell. Proteom.* **20**, 100077 (2021). [DOI](https://doi.org/10.1016/j.mcpro.2021.100077)
 
-69. Demichev, V., Messner, C. B., Vernardis, S. I., Lilley, K. S. & Ralser, M. DIA-NN: neural networks and interference correction enable deep proteome coverage in high throughput. *Nat. Methods* **17**, 41–44 (2020). https://doi.org/10.1038/s41592-019-0638-x
+69. Demichev, V., Messner, C. B., Vernardis, S. I., Lilley, K. S. & Ralser, M. DIA-NN: neural networks and interference correction enable deep proteome coverage in high throughput. *Nat. Methods* **17**, 41–44 (2020). [DOI](https://doi.org/10.1038/s41592-019-0638-x)
 
-70. Zeng, W.-F. et al. AlphaPeptDeep: a modular deep learning framework to predict peptide properties for proteomics. *Nat. Commun.* **13**, 7238 (2022). https://doi.org/10.1038/s41467-022-34904-3
+70. Zeng, W.-F. et al. AlphaPeptDeep: a modular deep learning framework to predict peptide properties for proteomics. *Nat. Commun.* **13**, 7238 (2022). [DOI](https://doi.org/10.1038/s41467-022-34904-3)
 
-71. Creasy, D. M. & Cottrell, J. S. Unimod: protein modifications for mass spectrometry. *Proteomics* **4**, 1534–1536 (2004). https://doi.org/10.1002/pmic.200300744
+71. Creasy, D. M. & Cottrell, J. S. Unimod: protein modifications for mass spectrometry. *Proteomics* **4**, 1534–1536 (2004). [DOI](https://doi.org/10.1002/pmic.200300744)
 
-72. Bandeira, N., Olsen, J. V., Mann, J. V., Mann, M. & Pevzner, P. A. Multi-spectra peptide sequencing and its applications to multistage mass spectrometry. *Bioinformatics* **24**, i416–i423 (2008). https://doi.org/10.1093/bioinformatics/btn184
+72. Bandeira, N., Olsen, J. V., Mann, J. V., Mann, M. & Pevzner, P. A. Multi-spectra peptide sequencing and its applications to multistage mass spectrometry. *Bioinformatics* **24**, i416–i423 (2008). [DOI](https://doi.org/10.1093/bioinformatics/btn184)
 
-73. Tyanova, S., Temu, T. & Cox, J. The MaxQuant computational platform for mass spectrometry-based shotgun proteomics. *Nat. Protoc.* **11**, 2301–2319 (2016). https://doi.org/10.1038/nprot.2016.136
+73. Tyanova, S., Temu, T. & Cox, J. The MaxQuant computational platform for mass spectrometry-based shotgun proteomics. *Nat. Protoc.* **11**, 2301–2319 (2016). [DOI](https://doi.org/10.1038/nprot.2016.136)
 
-74. Adusumilli, R. & Mallick, P. Proteomics, methods and protocols. *Methods Mol. Biol.* **1550**, 339–368 (2017).
+74. Adusumilli, R. & Mallick, P. Proteomics, methods and protocols. *Methods Mol. Biol.* **1550**, 339–368 (2017). [DOI](https://doi.org/10.1007/978-1-4939-6747-6_23)
 
-75. Rainer, J., Gatto, L. & Weichenberger, C. X. ensembldb: an R package to create and use Ensembl-based annotation resources. *Bioinformatics* **35**, 3151–3153 (2019). https://doi.org/10.1093/bioinformatics/btz031
+75. Rainer, J., Gatto, L. & Weichenberger, C. X. ensembldb: an R package to create and use Ensembl-based annotation resources. *Bioinformatics* **35**, 3151–3153 (2019). [DOI](https://doi.org/10.1093/bioinformatics/btz031)
 
-76. Ye, J., Ma, N., Madden, T. L. & Ostell, J. M. IgBLAST: an immunoglobulin variable domain sequence analysis tool. *Nucleic Acids Res.* **41**, W34–W40 (2013). https://doi.org/10.1093/nar/gkt382
+76. Ye, J., Ma, N., Madden, T. L. & Ostell, J. M. IgBLAST: an immunoglobulin variable domain sequence analysis tool. *Nucleic Acids Res.* **41**, W34–W40 (2013). [DOI](https://doi.org/10.1093/nar/gkt382)
 
 77. Kabat, E. A., Wu, T. T., Perry, H. M., Gottesman, K. S. & Foeller, C. *Sequences of Proteins of Immunological Interest* 5th edn (US Department of Health and Human Services, National Institutes of Health, 1991).
 
-78. Elinger, D., Gabashvili, A. & Levin, Y. Suspension trapping (S-Trap) is compatible with typical protein extraction buffers and detergents for bottom-up proteomics. *J. Proteome Res.* **18**, 1441–1445 (2019). https://doi.org/10.1021/acs.jproteome.8b00891
+78. Elinger, D., Gabashvili, A. & Levin, Y. Suspension trapping (S-Trap) is compatible with typical protein extraction buffers and detergents for bottom-up proteomics. *J. Proteome Res.* **18**, 1441–1445 (2019). [DOI](https://doi.org/10.1021/acs.jproteome.8b00891)

@@ -21,9 +21,6 @@ from ..extraction.image_payloads import (
     image_dimensions_from_path,
     payload_mime_type_from_path,
 )
-from ..extraction.markdown_render.sections import (
-    render_clean_text_from_html,
-)
 from ..http import (
     HttpRequestPolicy,
     HttpStreamOptions,
@@ -35,19 +32,13 @@ from ..http.headers import header_value
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, normalize_text, sanitize_filename
 from ._arxiv_browser import ArxivBrowser
-from ._arxiv_figures import (
-    _arxiv_figure_label_from_dom_id,
-    _postprocess_arxiv_html_asset,
-)
-from ._arxiv_html import BeautifulSoup, Tag, _looks_like_html
-from ._arxiv_inline_images import _arxiv_image_url_candidates
-from ._arxiv_parsing import ARXIV_HTML_PARSER
-from ._arxiv_references import _is_arxiv_inline_figure_container
+from ._arxiv_html import _looks_like_html
 from ._arxiv_source_archive import (
     _arxiv_source_url,
     _ArxivSourceMember,
     _cleanup_arxiv_source_members,
     _read_arxiv_source_files_from_path,
+    _safe_arxiv_source_member_name,
 )
 
 ARXIV_SOURCE_ACCEPT = (
@@ -172,45 +163,50 @@ def _arxiv_source_downloaded_asset(
     return asset
 
 
-def _extract_arxiv_missing_html_figure_placeholders(
-    article_html: str, source_url: str
-) -> list[dict[str, Any]]:
-    soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
-    article = soup.find("article") or soup
-    placeholders: list[dict[str, Any]] = []
-    for figure in article.find_all("figure"):
-        if not isinstance(figure, Tag) or not _is_arxiv_inline_figure_container(figure):
-            continue
-        images = [image for image in figure.find_all("img") if isinstance(image, Tag)]
-        missing_images = [
-            image
-            for image in images
-            if not _arxiv_image_url_candidates(image, source_url)
-        ]
-        if not missing_images or len(missing_images) != len(images):
-            continue
-        caption_node = figure.find("figcaption")
-        caption = (
-            render_clean_text_from_html(caption_node)
-            if isinstance(caption_node, Tag)
-            else ""
+def replay_graphic(info, source, item):
+    """Rebind a recovered source member or an embedded vector to its HTML occurrence."""
+    if any(source.get(k) != item.get(k) for k in ("dom_id", "image_id", "asset_order")):
+        return None
+    if item.get("object_id") and item["object_id"] != source["object_id"]:
+        return None
+    if item["source_kind"] == "arxiv_inline_svg":
+        origin = info["source_url"] + "#" + str(source.get("image_id") or "")
+        if (
+            source.get("source_kind") != "arxiv_inline_svg"
+            or item.get("source_url") != origin
+        ):
+            return None
+        return dict(
+            source,
+            source_url=origin,
+            content_type="image/svg+xml",
+            download_tier="full_size",
+            binding_status="verified",
         )
-        for order, image in enumerate(missing_images):
-            placeholders.append(
-                _postprocess_arxiv_html_asset(
-                    {
-                        "kind": "figure",
-                        "heading": _arxiv_figure_label_from_dom_id(figure.get("id")),
-                        "caption": caption,
-                        "dom_id": figure.get("id"),
-                        "image_id": image.get("id"),
-                        "asset_order": str(order),
-                        "section": "body",
-                        "source_kind": "arxiv_source",
-                    }
-                )
-            )
-    return placeholders
+    arxiv_id = info["parameters"]["arxiv_id"]
+    archive = _arxiv_source_url(arxiv_id)
+    member = _safe_arxiv_source_member_name(item.get("source_path"))
+    if (
+        not member
+        or member != item.get("source_path")
+        or not source.get("dom_id")
+        or archive != item.get("source_url")
+        or item.get("download_url")
+        != archive + "#" + urllib.parse.quote(member, safe="/._-")
+    ):
+        return None
+    return dict(
+        source,
+        url=f"arxiv-source://{arxiv_id}/{member}",
+        source_kind="arxiv_source",
+        source_path=member,
+        source_url=archive,
+        download_url=item["download_url"],
+        content_type=item.get("content_type"),
+        download_tier="full_size",
+        binding_status="verified",
+        final_fetcher=item.get("final_fetcher"),
+    )
 
 
 def _admit_arxiv_source_placeholders(
@@ -294,22 +290,17 @@ def download_arxiv_source_figure_assets(
     *,
     arxiv_id: str,
     article_id: str,
-    article_html: str,
     source_url: str,
     output_dir: Path | None,
     user_agent: str,
     runtime_context: RuntimeContext | None = None,
-    placeholders: Sequence[Mapping[str, Any]] | None = None,
+    placeholders: Sequence[Mapping[str, Any]],
     admit_placeholders: bool = True,
     browser: ArxivBrowser | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     if output_dir is None:
         return empty_asset_results()
-    active_placeholders = (
-        [dict(item) for item in placeholders]
-        if placeholders is not None
-        else _extract_arxiv_missing_html_figure_placeholders(article_html, source_url)
-    )
+    active_placeholders = [dict(item) for item in placeholders]
     if not active_placeholders:
         return empty_asset_results()
 

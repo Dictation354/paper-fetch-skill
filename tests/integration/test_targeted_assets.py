@@ -245,53 +245,64 @@ def test_compact_invalid_kind_is_a_usage_error(tmp_path):
     assert "invalid choice" in process.stderr
 
 
-def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
-    # First process produces the durable identity/index; the next only downloads selected images.
-    seed = SETUP + textwrap.dedent(r"""
+def _seed_paper(
+    directory, blocks="", *, shared_preview=False, expected_source_issues=()
+):
+    seed = SETUP + textwrap.dedent(f"""
         import sys
         from paper_fetch import cli
         from paper_fetch.cli import fetch_runner
-        from paper_fetch.providers.base import ProviderContent
-        from tests.support.fetch_fixtures import sample_envelope
-        def fetch(*args, **kwargs):
-            envelope = sample_envelope(modes={"article", "markdown"})
-            envelope._asset_context = asset_state()
-            envelope._asset_context.provider = "elsevier"
-            envelope._asset_context.assets = targeted_assets.image_index([
-                *envelope._asset_context.assets,
-                *targeted_assets.discover_content_images(
-                    ProviderContent(
-                        route_kind="xml", content_type="application/xml", source_url=SOURCE,
-                        body=b'<article><body><table-wrap><graphic href="table.png"/></table-wrap></body></article>',
-                    ),
-                    provider="",
-                ),
-            ])
-            envelope.markdown = (
-                "# Example Article\n"
-                "![Formula](https://example.test/math-1.gif) ![Formula](https://example.test/math-1.gif)\n"
-                "![Figure](https://example.test/fig1.png) ![Figure](https://example.test/fig1.png)\n"
-                "![Table](https://example.test/table.png)\n"
-                "![Figure](https://example.test/fig1.png)\n"
-            )
-            for asset in envelope._asset_context.assets:
-                asset["caption"] = (asset["asset_id"] + " long caption. ") * 100
-            return envelope
+        from tests.support.fetch_fixtures import plos_envelope, pnas_shared_preview
+
+        def fetch(query, *, modes, render, context, **kwargs):
+            if {shared_preview!r}:
+                return pnas_shared_preview(query, context.download_dir, modes=modes, render=render)
+            return plos_envelope(modes=modes, render=render, blocks={blocks!r},
+                                 expected_source_issues={expected_source_issues!r})
+
         fetch_runner.fetch_paper = fetch
-        fetch_runner.build_runtime_env = lambda: {}
+        fetch_runner.build_runtime_env = lambda: {{}}
         raise SystemExit(cli.main(sys.argv[1:]))
     """)
     first = run_cli(
-        tmp_path,
+        directory.parent,
         "fetch",
         "--query",
-        "10.1000/example",
+        "10.1073/pnas.2513381122" if shared_preview else "10.1000/example",
         "--output-dir",
-        str(tmp_path / "paper"),
+        str(directory),
+        "--asset-profile",
+        "body" if shared_preview else "none",
+        "--max-tokens",
+        "1200",
         script=seed,
     )
     assert first.returncode == 0, first.stderr
     paper = json.loads(first.stdout)
+    body = Path(paper["body_path"]).read_text().splitlines()
+    return paper, body
+
+
+def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
+    # The last formula is discovered but its paragraph exceeds the reading budget.
+    caption = "This is a long caption. " * 46
+    blocks = f"""
+        <p>Observed <inline-formula><inline-graphic href="https://example.test/math-1.gif"/></inline-formula>
+        with <inline-formula><inline-graphic href="https://example.test/math-1.gif"/></inline-formula>.</p>
+        <fig id="f1"><label>Figure 1.</label><caption><p>{caption}</p></caption>
+        <graphic href="https://example.test/fig1.png"/></fig>
+        <table-wrap id="t1"><label>Table 1.</label><caption><p>Measured.</p></caption>
+        <graphic href="https://example.test/table.png"/></table-wrap>
+        <p>{"Supplementary discussion. " * 280}
+        <inline-formula><inline-graphic href="https://example.test/math-2.gif"/></inline-formula>.</p>
+    """
+    paper, body = _seed_paper(
+        tmp_path / "paper", blocks, expected_source_issues=("formula_degraded",)
+    )
+    assert paper["acceptance"]["fidelity"]["issue_codes"] == ["formula_degraded"]
+    (line,) = [n for n, text in enumerate(body, 1) if "math-1.gif" in text]
+    assert body[line - 1].count("math-1.gif") == 2
+    assert not any("math-2.gif" in text for text in body)
     manifest = Path(paper["manifest_path"])
     original = manifest.read_bytes()
     manifest.write_text(json.dumps(dict(json.loads(original), schema_version=3)))
@@ -305,6 +316,11 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     index = json.loads(Path(paper["object_index_path"]).read_text(encoding="utf-8"))
     selected = [item for item in list(descriptors(index)) if item["kind"] == "formula"]
     assert len(selected) == 3
+    assert (
+        selected[0]["body_positions"][0]["column"]
+        < selected[1]["body_positions"][0]["column"]
+    )
+    assert selected[0]["asset_id"] != selected[1]["asset_id"]
     selected = [selected[0], selected[2]]
     fetch = SETUP + textwrap.dedent("""
         def reject_source(*args, **kwargs):
@@ -337,7 +353,7 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
         item["caption"] for item in selected
     ]
     formula, other_formula = receipt["results"]
-    assert formula["kind"] == "formula" and formula["lines"] == [2]
+    assert formula["kind"] == "formula" and formula["lines"] == [line]
     assert set(other_formula) == {
         "asset_id",
         "object_id",
@@ -349,7 +365,9 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
         "sha256",
     }
 
-    for kind, lines in (("figure", [3, 5]), ("table", [4])):
+    for kind, name in (("figure", "fig1.png"), ("table", "table.png")):
+        lines = [n for n, text in enumerate(body, 1) if name in text]
+        assert len(lines) == 1
         process = run_cli(
             tmp_path,
             "fetch-assets",
@@ -387,41 +405,22 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
             "sha256": hashlib.sha256(PNG).hexdigest(),
         }
         assert full["body_positions"] == indexed["body_positions"]
+        if kind == "figure":
+            assert full["caption"].strip() == caption.strip()
+            assert "long caption" not in process.stdout
         assert Path(item["path"]).read_bytes() == PNG
 
 
 def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
-    # Produce both the manifest and positions via the fetch CLI, then reopen in a fresh process.
-    seed = SETUP + textwrap.dedent(r"""
-        import sys
-        from paper_fetch import cli
-        from paper_fetch.cli import fetch_runner
-        from tests.support.fetch_fixtures import sample_envelope
-        from paper_fetch.providers.base import ProviderContent
-        def fetch(*args, **kwargs):
-            envelope = sample_envelope(modes={"article", "markdown"})
-            state = asset_state()
-            state.provider = "elsevier"
-            source = b'<article><figure id="f1"><img src="/fig1.png"/><figcaption>Figure 1. First observation.</figcaption></figure><figure id="f2"><img src="/fig1.png"/><figcaption>Figure 2. Second observation.</figcaption></figure></article>'
-            state.assets = targeted_assets.discover_content_images(ProviderContent(route_kind="html", content_type="text/html", source_url=SOURCE, body=source), provider="", article_identity=state.doi)
-            envelope._asset_context = state
-            envelope.markdown = "# Example Article\n\n![Figure 1](https://example.test/fig1.png)\n\n![Figure 2](https://example.test/fig1.png)\n"
-            return envelope
-        fetch_runner.fetch_paper = fetch
-        fetch_runner.build_runtime_env = lambda: {}
-        raise SystemExit(cli.main(sys.argv[1:]))
-    """)
-    first = run_cli(
-        tmp_path,
-        "fetch",
-        "--query",
-        "10.1000/example",
-        "--output-dir",
-        str(tmp_path / "paper"),
-        script=seed,
-    )
-    assert first.returncode == 0, first.stderr
-    paper = json.loads(first.stdout)
+    blocks = """
+        <fig id="f1"><label>Figure 1.</label><caption><p>First observation.</p></caption>
+        <graphic href="https://example.test/fig1.png"/></fig>
+        <fig id="f2"><label>Figure 2.</label><caption><p>Second observation.</p></caption>
+        <graphic href="https://example.test/fig1.png"/></fig>
+    """
+    paper, body = _seed_paper(tmp_path / "paper", blocks)
+    locations = [n for n, text in enumerate(body, 1) if "fig1.png" in text]
+    assert len(locations) == 2
     path = Path(paper["object_index_path"])
     index = json.loads(path.read_text())
     left, right = list(descriptors(index))
@@ -448,35 +447,16 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
         return payload["results"]
 
     (one,) = select("--asset-id", right["asset_id"])
-    assert one["anchor_key"] == "#f2" and one["body_positions"][0]["line"] == 5
+    assert (
+        one["anchor_key"] == "f2" and one["body_positions"][0]["line"] == locations[1]
+    )
     both = select("--asset-url", url)
     assert [row["asset_id"] for row in both] == [left["asset_id"], right["asset_id"]]
-    assert [row["body_positions"][0]["line"] for row in both] == [3, 5]
+    assert [row["body_positions"][0]["line"] for row in both] == locations
     assert both[0]["path"] == both[1]["path"]
 
-    # A verified local representation for one object cannot supply a different original.
-    saved = path.parent / "historical.png"
-    saved.write_bytes(Path(both[0]["path"]).read_bytes())
-    left["path"] = saved.relative_to(tmp_path / "paper").as_posix()
-    left["scope"] = "archive"
-    right["full_size_url"] = SOURCE + "/original.png"
-    index["objects"][0]["representations"][0].update(
-        media_id="media-test", acquisition_status="available", binding_status="verified"
-    )
-    index["objects"][0]["representations"][0]["source_locator"]["download_url"] = url
-    index["media_files"].append(
-        dict(
-            media_id="media-test",
-            path=left["path"],
-            scope="archive",
-            sha256=hashlib.sha256(saved.read_bytes()).hexdigest(),
-            byte_count=saved.stat().st_size,
-            verification_status="verified",
-        )
-    )
-    index["objects"][1]["representations"][0]["source_locator"]["full_size_url"] = (
-        right["full_size_url"]
-    )
+    # A fresh file hash cannot replace the binding to the original extraction.
+    index["objects"][0]["source_anchor"] = "f2"
     path.write_text(json.dumps(index))
     rejected = run_cli(
         tmp_path,
@@ -495,16 +475,26 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     artifact.update(
         size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest()
     )
-    record["output_artifacts"].append(
-        dict(
-            artifact,
-            path=left["path"],
-            kind="local_asset",
-            size=saved.stat().st_size,
-            sha256=hashlib.sha256(saved.read_bytes()).hexdigest(),
-        )
-    )
     manifest.write_text(json.dumps(record))
+    rejected = run_cli(
+        tmp_path,
+        "fetch-assets",
+        "--manifest",
+        str(manifest),
+        "--asset-id",
+        left["asset_id"],
+    )
+    assert rejected.returncode == 1
+
+    # Two source objects share an address. Only the first has archived bytes.
+    paper, body = _seed_paper(tmp_path / "held", shared_preview=True)
+    path = Path(paper["object_index_path"])
+    left, right = list(descriptors(json.loads(path.read_bytes())))
+    url = left["url"]
+    assert right["url"] == url
+    assert left["path"] and not right.get("path")
+    locations = [n for n, text in enumerate(body, 1) if text.startswith("![Figure")]
+    assert len(locations) == 2
     (old,) = select("--asset-id", left["asset_id"])
     data = Path(old["path"]).read_bytes()
     assert (old["size"], old["sha256"]) == (len(data), hashlib.sha256(data).hexdigest())
@@ -517,7 +507,7 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
         (r["status"], r["caption"], r["body_positions"][0]["line"])
         for r in (success, failure)
     ] == [
-        ("ok", "Figure 1. First observation.", 3),
-        ("failed", "Figure 2. Second observation.", 5),
+        ("ok", "**Figure 1.** First observation.", locations[0]),
+        ("failed", "**Figure 2.** Second observation.", locations[1]),
     ]
     assert failure["failures"][0]["anchor_key"] == "#f2"

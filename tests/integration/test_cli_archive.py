@@ -13,7 +13,11 @@ from paper_fetch.models.schema import Asset
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.types import PaperFetchFailure
-from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
+from tests.support.fetch_fixtures import (
+    plos_envelope,
+    sample_envelope,
+    sample_resolved_query,
+)
 from tests.support.wiley_page_assets import png_bytes
 
 DOI = "10.1000/example"
@@ -30,29 +34,19 @@ def archive_fetch(tmp_path, monkeypatch, capsys):
         if isinstance(result, Exception):
             raise result
         kind, text, title = result
-        envelope = sample_envelope(modes=set(modes), doi=query)
-        if title:
-            envelope.article.metadata.title = title
-        envelope.markdown = f"# Article\n\n{text}\n"
-        if kind == "complete":
-            envelope.quality.flags.clear()
-        if kind == "abstract":
-            envelope.quality.content_kind = "abstract_only"
-            envelope.quality.has_fulltext = False
+        figure = None
         if context.asset_profile == "body" and context.artifact_mode != "none":
-            path = context.download_dir / "figure.png"
-            path.write_bytes(png_bytes(width=320 + sum(text.encode()) % 120))
-            envelope.article.assets.append(
-                Asset(
-                    kind="figure",
-                    heading="Figure 1",
-                    url="https://example.test/figure.png",
-                    download_url="https://example.test/figure.png",
-                    path=str(path),
-                    downloaded_bytes=path.stat().st_size,
-                )
-            )
-        return envelope
+            figure = context.download_dir / "figure.png"
+            figure.write_bytes(png_bytes(width=320 + sum(text.encode()) % 120))
+        return plos_envelope(
+            modes=set(modes),
+            doi=query,
+            text=text,
+            title=title,
+            grade=kind,
+            render=kwargs["render"],
+            figure=figure,
+        )
 
     monkeypatch.setattr(fetch_runner, "build_runtime_env", dict)
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
@@ -435,18 +429,24 @@ def test_batch_fallback_deduplicates_and_resume_rechecks_original_request(
 def test_pnas_per_image_reuse_after_export_conflict(
     archive_fetch, monkeypatch, tmp_path
 ):
+    from unittest.mock import Mock
+
+    from paper_fetch.delivery.archive import ArchiveIndex
+    from paper_fetch.delivery.image_reuse import ImageReuse
     from paper_fetch.extraction.html.assets import (
         FIGURE_KIND,
         AssetDownloadOptions,
         download_assets,
     )
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.models.objects import descriptors
     from paper_fetch.providers.pnas import PnasClient
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
     from tests.support._paper_fetch_support import (
         FixtureHtmlTransport,
         build_envelope,
         http_response,
     )
+    from tests.support.silverchair import build_html_payload
 
     _, _, invoke = archive_fetch
     doi = "10.1073/pnas.2215278120"
@@ -454,39 +454,30 @@ def test_pnas_per_image_reuse_after_export_conflict(
     urls = [f"https://www.pnas.org/images/large/fig0{i}.png" for i in range(1, 5)]
     transport = FixtureHtmlTransport({})
     client = PnasClient(transport, {})
+    changed_rendition = False
 
     def fetch(query, *, context, **kwargs):
-        assets = [
-            dict(
-                kind="figure",
-                section="body",
-                anchor_key=f"#fig0{i}",
-                heading=f"Figure {i}",
-                url=url,
-                full_size_url=url,
-                original_url=url,
-            )
+        figures = "".join(
+            f'<figure id="fig0{i}"><img src="{url}"><figcaption>Figure {i}. Measurements.</figcaption></figure>'
             for i, url in enumerate(urls, 1)
-        ]
+        )
+        if changed_rendition:
+            # Keep figure, origin URL and bytes. The image occupies a different
+            # slot within the same object on the refreshed page.
+            image = f'<img src="{urls[2]}">'
+            figures = figures.replace(image, f"<span>{image}</span>")
+        html = f"""<meta name="citation_doi" content="{doi}"><article><h1>Article</h1>
+        <section id="bodymatter"><h2>Results</h2>
+        <p>{"The temperature depends on the humidity. " * 120}</p>
+        {figures}</section></article>"""
+        raw = build_html_payload(client, html, page, {"doi": doi, "title": "Article"})
+        assets = raw.content.source_inputs.sources.registry.asset_rows()
+        assert [row["url"] for row in assets] == urls
         for i, url in enumerate(urls):
             transport.responses[url] = http_response(
                 url, png_bytes(width=1200 + i), "image/png"
             )
-        content = ProviderContent(
-            route_kind="html",
-            source_url=page,
-            content_type="text/html",
-            body=f'<meta name="citation_doi" content="{doi}"><article>Results</article>'.encode(),
-            merged_metadata={"response_doi": doi},
-            extracted_assets=assets,
-            markdown_text="# Article\n\n## Results\n\n"
-            + "The temperature depends on the humidity. " * 120,
-        )
-        monkeypatch.setattr(
-            client,
-            "fetch_raw_fulltext",
-            lambda *a, **kw: RawFulltextPayload("pnas", content),
-        )
+        monkeypatch.setattr(client, "fetch_raw_fulltext", lambda *a, **kw: raw)
         monkeypatch.setattr(
             client,
             "download_related_assets",
@@ -509,6 +500,8 @@ def test_pnas_per_image_reuse_after_export_conflict(
             asset_profile=context.asset_profile,
             context=context,
         )
+        result.article.source_evidence = audit_source(raw.content, result.article)
+        assert not result.article.source_evidence["checks"]["issues"]
         return build_envelope(result.article)
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
@@ -520,10 +513,21 @@ def test_pnas_per_image_reuse_after_export_conflict(
     primary.write_text("manual edit")
     [conflict] = invoke("fetch", "--query", doi, "--asset-profile", "body", code=1)
     assert conflict["error"]["status"] == "output_conflict"
-    from paper_fetch.models.objects import descriptors
-
     old = list(descriptors(json.loads(Path(conflict["object_index_path"]).read_text())))
     assert len(old) == len(transport.calls) == 4
+    manifest = parse_manifest_record(
+        json.loads(Path(conflict["manifest_path"]).read_bytes())
+    )
+    recovery = ImageReuse(ArchiveIndex(tmp_path), require_full_size=False)
+    recovery.prepare(doi, client.name, manifest.acceptance.provenance.source, page)
+    unbound = [
+        {k: v for k, v in old[0].items() if k != field}
+        for field in ("object_id", "representation_id")
+    ]
+    unbound.append(dict(old[0], object_id=old[1]["object_id"]))
+    store = Mock()
+    assert recovery.select(client.name, doi, unbound, tmp_path, store) == (unbound, [])
+    store.write_bytes_file.assert_not_called()
     primary.unlink()
     transport.calls.clear()
     [recovered] = invoke(*args, "--reuse-existing")
@@ -533,10 +537,9 @@ def test_pnas_per_image_reuse_after_export_conflict(
     )
     assert len(images) == 4
     for image, prior in zip(images, old, strict=True):
-        assert (
-            image["reused_from"]["record_id"]
-            == json.loads(Path(conflict["manifest_path"]).read_bytes())["record_id"]
-        )
+        assert image["object_id"] == prior["object_id"]
+        assert image["representation_id"] == prior["representation_id"]
+        assert image["reused_from"]["record_id"] == str(manifest.record_id)
         path = tmp_path / image["path"]
         assert path.is_relative_to(Path(recovered["manifest_path"]).parent)
         assert path.read_bytes() == (tmp_path / prior["path"]).read_bytes()
@@ -544,8 +547,16 @@ def test_pnas_per_image_reuse_after_export_conflict(
         path = tmp_path / image["path"]
         path.write_bytes(b"x" * path.stat().st_size)
     urls[1] = urls[1].replace("fig02", "changed")
-    invoke(*args, "--reuse-existing")
-    assert sorted(c["url"] for c in transport.calls) == sorted(urls[:2])
+    changed_rendition = True
+    [refreshed] = invoke(*args, "--reuse-existing")
+    current = list(
+        descriptors(json.loads(Path(refreshed["object_index_path"]).read_text()))
+    )
+    assert current[2]["object_id"] == old[2]["object_id"]
+    assert current[2]["representation_id"] != old[2]["representation_id"]
+    assert sorted(c["url"] for c in transport.calls) == sorted(urls[:3])
+    assert all("reused_from" not in image for image in current[:3])
+    assert current[3]["reused_from"]["asset_id"] == old[3]["object_id"]
     transport.calls.clear()
     invoke(*args)
     assert sorted(c["url"] for c in transport.calls) == sorted(urls)
@@ -561,8 +572,6 @@ def test_attached_materials_gate_and_resume(
 
     def fetch(query, *, context, modes, **kwargs):
         calls.append(query)
-        envelope = sample_envelope(modes=set(modes), doi=query)
-        envelope.quality.flags.clear()
         complete = state not in {"unverified", "incomplete"}
         materials = SupplementaryResult(
             discovery_status=("empty" if state == "empty" else "complete")
@@ -587,8 +596,9 @@ def test_attached_materials_gate_and_resume(
                     path.write_text(f"attachment {i}")
                     asset["path"] = str(path)
                 materials.assets.append(asset)
-        envelope.supplementary = materials
-        return envelope
+        return plos_envelope(
+            modes=set(modes), doi=query, render=kwargs["render"], materials=materials
+        )
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     args = ("fetch", "--query", DOI, "--asset-profile", "all")
@@ -672,20 +682,14 @@ def test_body_requirement_reassessed_independently_of_attached_goal(
 
     def fetch(query, *, context, modes, **kwargs):
         calls.append(query)
-        envelope = sample_envelope(modes=set(modes), doi=query)
-        envelope.quality.flags.clear()
         image = context.download_dir / "preview.png"
         image.write_bytes(png_bytes(width=1400))
-        envelope.article.assets.append(
-            Asset(
-                kind="figure",
-                heading="Figure",
-                url="https://example.test/figure.png",
-                download_url="https://example.test/figure.png",
-                path=str(image),
-                download_tier="preview",
-                preview_accepted=True,
-            )
+        envelope = plos_envelope(
+            modes=set(modes),
+            doi=query,
+            render=kwargs["render"],
+            figure=image,
+            preview=True,
         )
         if profile == "all":
             envelope.supplementary = SupplementaryResult(
@@ -785,7 +789,7 @@ def test_legacy_asset_needs_size_for_relocation(
     assert "resumed_from" not in new
 
 
-@pytest.mark.parametrize("version", [3, 4, 5, 6])
+@pytest.mark.parametrize("version", [3, 4, 5, 6, 7])
 def test_relocate_reading_and_image_evidence(
     version, archive_fetch, tmp_path, monkeypatch, capsys
 ):
@@ -804,7 +808,7 @@ def test_relocate_reading_and_image_evidence(
     manifest = Path(receipt["manifest_path"])
     data = json.loads(manifest.read_bytes())
     image = Path(receipt["object_index_path"])
-    if version < 6:
+    if version < 7:
         data.update(schema_version=version)
         with pytest.raises(ValueError):
             parse_manifest_record(data)
@@ -881,7 +885,7 @@ def test_revision_selection_deduplicates_reuse_and_rejects_downgrade(
         manifest.write_text(json.dumps(record))
         return receipt
 
-    preferred = replay(52, "complete")
+    preferred = replay(origin["extraction_revision"], "complete")
     downgrade = replay(78, "degraded")
     replay(80, "degraded", json.loads(Path(downgrade["manifest_path"]).read_bytes()))
     merged = rebuild_archive_index(tmp_path)
@@ -1154,8 +1158,8 @@ def test_old_html_revision_is_not_an_automatic_reuse_candidate(archive_fetch):
     [old] = invoke("fetch", DOI)
     path = Path(old["manifest_path"])
     data = json.loads(path.read_bytes())
-    assert data["extraction_revision"] == 52
-    data["extraction_revision"] = 51
+    assert data["extraction_revision"] == 53
+    data["extraction_revision"] = 52
     path.write_text(json.dumps(data))
     results[DOI] = ("complete", "Current", "New reading")
     [current] = invoke("fetch", DOI, "--reuse-existing")

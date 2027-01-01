@@ -1,5 +1,5 @@
 ---
-title: "How Australia's Millennium drought induced hydrological shifts"
+title: "How Australia’s Millennium drought induced hydrological shifts"
 authors: "Yanhua Chen"
 journal: "Nature Water"
 doi: "10.1038/s44221-022-00024-x"
@@ -11,11 +11,11 @@ has_abstract: false
 token_estimate: 716
 ---
 
-# How Australia's Millennium drought induced hydrological shifts
+# How Australia’s Millennium drought induced hydrological shifts
 
 Hydrological shifts, or changes in the ratio between rainfall and runoff caused by multi-year drought may largely impact urban water supply, agriculture, environment and hydropower generation. A thorough understanding and robust modelling of the hydrological response to multi-year drought are essential for developing water management strategies. Research so far has managed to establish where and when shifts take place, but convincing explanations about underlying processes are still lacking in many cases. There are still many open questions, such as the limited information on historical multi-year drought, insufficient observations of all components relevant for the catchment water balance and modelling ability in highly variable climates.
 
-![Image](https://media.springernature.com/w300/springer-static/image/art%3A10.1038%2Fs44221-022-00024-x/MediaObjects/44221_2022_24_Figa_HTML.png)
+![Figure](https://media.springernature.com/w300/springer-static/image/art%3A10.1038%2Fs44221-022-00024-x/MediaObjects/44221_2022_24_Figa_HTML.png)
 
 Credit: John Carnemolla/Corbis Documentary/Getty
 

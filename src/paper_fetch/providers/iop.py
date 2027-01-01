@@ -9,12 +9,11 @@ from typing import Any
 from ..extraction.html import decode_html
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    ProviderAssetRules,
-    ProviderCleanupRules,
     ProviderFormulaRules,
     ProviderHtmlRules,
 )
 from ..extraction.html.signals import HtmlExtractionFailure
+from ..extraction.source_ledger import Resource
 from ..http import redact_url_for_cache
 from ..http.headers import header_value
 from ..models.schema import AssetProfile
@@ -24,6 +23,7 @@ from ..utils import empty_asset_results, extend_unique, normalize_text
 from . import _iop_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
+from .atypon_browser_workflow.markdown import prepare_dynamic_links
 from .base import (
     ProviderFailure,
     RawFulltextPayload,
@@ -40,7 +40,6 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 IOP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_iop_html.extract_authors,
     blocked_resource_types=("image", "font", "media"),
 )
 
@@ -95,17 +94,47 @@ def _redact_iop_supplementary_urls(
     return redacted
 
 
-def _retain_data_page(inputs, url, html_text):
+def _retain_data_page(inputs, url, html_text, *, name=None, request_url="", root=None):
     pages = inputs.parameters.setdefault("supplementary_pages", [])
-    name = f"iop-data-{len(pages) + 1:03d}.html"
-    pages.append(dict(url=url, name=name))
-    inputs.resources[name] = html_text.encode()
+    sources = inputs.sources
+    name = name or next(
+        (p["name"] for p in pages if p["url"] == url),
+        f"iop-data-{len(pages) + 1:03d}.html",
+    )
+    key = "subresources/" + name
+    if key not in sources.resources:
+        controls = (
+            tuple(
+                e.source
+                for e in sources.attachment_entries("iop")
+                if e.source.role == "index"
+                and e.targets
+                and _canonical_iop_index_url(e.targets[0])
+                == _canonical_iop_index_url(request_url or url)
+            )
+            if "primary" in sources.resources
+            else ()
+        )
+        if not any(p["name"] == name for p in pages):
+            pages.append(dict(url=url, name=name))
+        body = inputs.resources[name] = html_text.encode()
+        sources.add(
+            Resource(
+                key,
+                "html",
+                body,
+                url,
+                parent=controls[0] if controls else None,
+                request_url=request_url,
+                aliases=controls[1:],
+            ),
+            root=root,
+        )
+    return sources.attachment_entries("iop", key)
 
 
-def replay_supplementary_pages(bundle, materials):
+def replay_supplementary_pages(bundle, materials, *, inputs=None):
     """The separate data pages affect only the attached file inventory."""
-    from .supplementary import finalize_supplementary_archive
-
     discovered = []
     for page in bundle.info["parameters"]["supplementary_pages"]:
         body = bundle.resources.get(page["name"])
@@ -117,7 +146,12 @@ def replay_supplementary_pages(bundle, materials):
         try:
             discovered.extend(
                 _iop_html.extract_supplementary_data_assets(
-                    body.decode(), page["url"], expected_doi=bundle.info["doi"]
+                    body.decode(),
+                    page["url"],
+                    expected_doi=bundle.info["doi"],
+                    inputs=inputs,
+                    name=page["name"],
+                    failures=materials.discovery_failures,
                 )
             )
         except HtmlExtractionFailure as exc:
@@ -128,12 +162,9 @@ def replay_supplementary_pages(bundle, materials):
         materials.discovery_complete = False
         materials.discovery_status = "incomplete"
     if discovered:
-        local = [a for a in materials.assets if a.get("path")]
         materials.assets = _redact_iop_supplementary_urls(
             IopClient._deduplicate_supplementary_assets(discovered)
         )
-        if materials.operation == "download":
-            finalize_supplementary_archive(materials, {"assets": local})
 
 
 def _canonical_iop_index_url(value: str) -> str:
@@ -187,12 +218,6 @@ class IopClient(BrowserWorkflowClient):
             doi=normalized_doi,
         )
 
-    def extract_asset_html_scopes(
-        self, html_text: str, source_url: str
-    ) -> tuple[str, str]:
-        # IOP's extractor scopes the original DOM; supplementary files live on the separate index.
-        return html_text, ""
-
     def _resolve_supplementary_data_assets(
         self,
         normalized_doi: str,
@@ -202,11 +227,27 @@ class IopClient(BrowserWorkflowClient):
         context: RuntimeContext,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         normalized_indexes = _dedupe_iop_index_urls(index_urls)
-        if not normalized_indexes:
-            return [], []
         resolved_assets: list[dict[str, Any]] = []
         failures: list[dict[str, Any]] = []
         content = raw_payload.content
+        if (
+            content.source_inputs
+            and "primary" in content.source_inputs.sources.resources
+        ):
+            for entry in content.source_inputs.sources.attachment_entries("iop"):
+                if entry.source.role == "index" and (
+                    not entry.targets
+                    or not _iop_html._iop_supplementary_index_url_matches(
+                        entry.targets[0], normalized_doi
+                    )
+                ):
+                    failures.append(
+                        _supplementary_index_failure(
+                            content.source_url,
+                            "supplementary_url_unresolved",
+                            details={"source_anchor": entry.source.node_path},
+                        )
+                    )
         pending_indexes: list[tuple[str, str]] = []
         for index_url, canonical_url in normalized_indexes:
             cache_key = (
@@ -225,12 +266,15 @@ class IopClient(BrowserWorkflowClient):
                     if "page" not in cached:
                         pending_indexes.append((index_url, canonical_url))
                         continue
-                    _retain_data_page(content.source_inputs, *cached["page"])
+                    _retain_data_page(
+                        content.source_inputs, *cached["page"], request_url=index_url
+                    )
                 resolved_assets.extend(
                     dict(asset)
                     for asset in list(cached.get("assets") or [])
                     if isinstance(asset, Mapping)
                 )
+                failures.extend(cached.get("failures", ()))
                 continue
             if state == "deterministic_failure":
                 failures.append(
@@ -361,11 +405,15 @@ class IopClient(BrowserWorkflowClient):
                     "content-type",
                 )
                 html_text = decode_html(bytes(body), content_type=content_type)
+                page_failures: list[dict[str, Any]] = []
                 try:
                     parsed_assets = _iop_html.extract_supplementary_data_assets(
                         html_text,
                         final_url,
                         expected_doi=normalized_doi,
+                        inputs=content.source_inputs,
+                        request_url=index_url,
+                        failures=page_failures,
                     )
                 except HtmlExtractionFailure as exc:
                     deterministic_details = {
@@ -393,16 +441,17 @@ class IopClient(BrowserWorkflowClient):
                     )
                 else:
                     page = {}
-                    if inputs := content.source_inputs:
-                        _retain_data_page(inputs, final_url, html_text)
+                    if content.source_inputs:
                         page["page"] = (final_url, html_text)
                     resolved_assets.extend(parsed_assets)
+                    failures.extend(page_failures)
                     context.set_session_cache(
                         cache_key,
                         {
                             "state": "success",
                             **page,
                             "assets": [dict(asset) for asset in parsed_assets],
+                            "failures": page_failures,
                         },
                         copy_value=True,
                     )
@@ -450,28 +499,22 @@ class IopClient(BrowserWorkflowClient):
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
-        html_text = content.body.decode("utf-8", errors="replace")
-        extraction = content.diagnostics.get("extraction") or {}
-        if "extracted_assets" in extraction:
-            assets = [
-                dict(asset)
-                for asset in extraction["extracted_assets"]
-                if asset.get("kind") in {"figure", "formula"} and asset.get("url")
-            ]
-        else:
-            assets = _iop_html.extract_scoped_html_assets(
-                html_text,
-                content.source_url,
-                asset_profile=asset_profile,
-            )
+        assets = [
+            dict(asset)
+            for asset in content.extracted_assets or ()
+            if asset.get("kind") in {"figure", "formula"} and asset.get("url")
+        ]
         index_failures: list[dict[str, Any]] = []
         if asset_profile == "all" and "attached_supplementary" in content.diagnostics:
             assets.extend(content.diagnostics["attached_supplementary"]["assets"])
         elif asset_profile == "all":
             index_urls = _iop_html.extract_supplementary_index_urls(
-                html_text,
+                content.body.decode("utf-8", errors="replace"),
                 content.source_url,
                 doi=normalized_doi,
+                sources=content.source_inputs.sources
+                if content.source_inputs
+                else None,
             )
             supplementary_assets, index_failures = (
                 self._resolve_supplementary_data_assets(
@@ -521,9 +564,11 @@ def _activate_directory_attachment(page, link, remaining_ms):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_iop_html.attachment_role,
+    attachment_identity=_iop_html.attachment_identity,
     browser_page_policy=BrowserPagePolicy(
+        prepare_article_links=prepare_dynamic_links,
         extract_source_markdown=_iop_html.extract_source_markdown,
-        scoped_asset_extractor=_iop_html.extract_scoped_html_assets,
         body_selectors=(
             "[itemprop='articleBody']",
             "[property='articleBody']",
@@ -540,16 +585,11 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=IopClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope=".article-content .media-body p",
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
-        cleanup=ProviderCleanupRules(
-            extraction_cleanup_selectors=_iop_html.IOP_EXTRACTION_CLEANUP_SELECTORS,
-        ),
         formula=ProviderFormulaRules(
             container_tokens=_iop_html.IOP_FORMULA_CONTAINER_TOKENS,
-        ),
-        assets=ProviderAssetRules(
-            supplementary_text_tokens=_iop_html.IOP_SUPPLEMENTARY_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
             paywall_gate_selectors="#wd-jnl-art-turn-away-panel, .js-launch-price-overlay",

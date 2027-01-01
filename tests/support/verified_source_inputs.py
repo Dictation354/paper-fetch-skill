@@ -294,10 +294,11 @@ def build_verified_source_article(row: dict):
             diagnostics={
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
                     "marker_counts": extraction.marker_counts,
                 }
             },
+            body_sections=extraction.body_sections,
+            source_inputs=extraction.source_inputs,
             extracted_assets=extraction.extracted_assets,
         ),
         trace=[trace_event("fulltext", "ieee_html", "ok")],

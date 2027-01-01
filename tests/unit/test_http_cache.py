@@ -476,6 +476,9 @@ class HttpTransportCacheTests(unittest.TestCase):
 
     def test_sensitive_headers_do_not_leak_to_structured_http_logs(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
+        request_url = (
+            "https://example.test/article;jsessionid=FAKE_MATRIX;lang=en/2.0.CO;2"
+        )
         http_logger = logging.getLogger("paper_fetch.http")
         original_level = http_logger.level
         handler = RecordCaptureHandler()
@@ -487,13 +490,13 @@ class HttpTransportCacheTests(unittest.TestCase):
                 transport,
                 return_value=fake_pool_result(
                     b"ok",
-                    "https://example.test/article",
+                    request_url,
                     headers={"content-type": "text/plain"},
                 ),
             ):
-                transport.request(
+                response = transport.request(
                     "GET",
-                    "https://example.test/article",
+                    request_url,
                     headers={
                         "Accept": "text/plain",
                         "Authorization": "Bearer log-secret-token",
@@ -516,6 +519,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertNotIn("Bearer", rendered_logs)
         self.assertNotIn("log-secret-token", rendered_payloads)
         self.assertNotIn("Bearer", rendered_payloads)
+        self.assertEqual(response["url"], request_url)
+        self.assertNotIn("FAKE_MATRIX", rendered_logs + rendered_payloads)
+        self.assertIn("article;lang=en/2.0.CO;2", rendered_payloads)
 
     def test_url_redaction_covers_aws_signed_query_parameters(self) -> None:
         signed_url = (

@@ -3,12 +3,15 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 
 import pytest
+from bs4 import BeautifulSoup
 
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.paths import REPO_ROOT
+from tests.support.full_read_assertions import assert_equation_rows
 from tests.support.replay import build_article_from_fixture
 
 CONTRACTS = json.loads(
@@ -17,6 +20,24 @@ CONTRACTS = json.loads(
         / "tests/fixtures/golden_criteria/_scenarios/review_contracts/expected.json"
     ).read_text()
 )
+
+
+def html_cell_formulas(source, markdown, expected):
+    """Read actual Tier 2 table cells. Remark treats raw HTML as an opaque block."""
+    native = source.select("table.ltx_tabular")
+    tables = list(re.finditer(r"<table\b.*?</table>", markdown, re.S))
+    expressions = []
+    for table, (index, count) in zip(tables, expected, strict=True):
+        cells = BeautifulSoup(table[0], "html.parser").select("td,th")
+        line = markdown.count("\n", 0, table.start()) + 1
+        before = len(expressions)
+        for original, final in zip(native[index].select("td,th"), cells, strict=True):
+            assert final.get("colspan", "1") == original.get("colspan", "1")
+            actual = re.findall(r"\$([^$]+)\$", final.get_text())
+            assert actual == [m["alttext"] for m in original.select("math")]
+            expressions.extend((line, value) for value in actual)
+        assert len(expressions) - before == count
+    return expressions
 
 
 @pytest.mark.parametrize("sample_id", CONTRACTS["samples"])
@@ -44,6 +65,14 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
         if archived_path
         else REPO_ROOT / "tests/fixtures/golden_criteria" / sample_id / "extracted.md"
     )
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml", from_encoding="utf-8")
+    body = actual.read_text()
+    html = html_cell_formulas(source, body, current.get("html_tables", []))
+    cells = tmp_path / "cell-expressions.md"
+    # Exercise the reader's actual engine on the HTML text separately.
+    cells.write_text(
+        "\n\n".join(f"Cell {index} ${value}$." for index, (_, value) in enumerate(html))
+    )
     reviewed = subprocess.run(
         [
             "node",
@@ -53,13 +82,19 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
             "--include-formulas",
             str(actual),
             str(baseline),
+            str(cells),
         ],
         capture_output=True,
         text=True,
         timeout=120,
     )
     assert reviewed.returncode == 0, reviewed.stderr or reviewed.stdout[-1000:]
-    replay, persisted = json.loads(reviewed.stdout)["files"]
+    replay, persisted, cell_render = json.loads(reviewed.stdout)["files"]
+    assert not replay["errors"] and not cell_render["errors"]
+    assert [n["expression"] for n in cell_render["formulaNodes"]] == [
+        value for _, value in html
+    ]
+    assert cell_render["inline"] == len(html)
     assert persisted["sha256"] == current["baseline_sha256"]
     assert (replay["formulas"], replay["inline"], replay["display"]) == (
         current["formulas"],
@@ -85,10 +120,32 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
             json.dumps(containers, separators=(",", ":")).encode()
         ).hexdigest()
 
-    assert [(n["expression"], n["displayMode"]) for n in replay["formulaNodes"]] == [
-        (expected_latex(n["expression"]), n["displayMode"])
-        for n in persisted["formulaNodes"]
+    observed = [
+        (n["line"], n["expression"], n["displayMode"]) for n in replay["formulaNodes"]
     ]
+    if "arxiv" in sample_id:
+        assert_equation_rows(source, article, body)
+    if archived_path:
+        # The October reader saw pipe tables. Their formulas now reside in
+        # semantic HTML, in the original order relative to the surrounding text.
+        observed.extend((line, value, False) for line, value in html)
+        observed.sort(key=lambda row: row[0])
+    previous = persisted["formulaNodes"]
+    if sample_id == "10.1098_rsos.201188":
+        containers = source.select(".disp-formula, .inline-formula")
+        modes = ["disp-formula" in m["class"] for m in containers]
+    else:
+        modes = [n["displayMode"] for n in previous]
+    for (_, expression, mode), n, expected_mode in zip(
+        observed, previous, modes, strict=True
+    ):
+        assert mode == expected_mode
+        prior = expected_latex(n["expression"])
+        if archived_path and prior.startswith(r"\begin{aligned}"):
+            # The old delivery omitted empty alignment cells. The source and
+            # every slot were independently checked in assert_equation_rows.
+            expression = expression.replace("\n & ", "\n")
+        assert expression == prior
     # Some archives predate recovery of emphasis and strong from LaTeXML.
     assert container_sha256(persisted) == current.get(
         "baseline_container_sha256", current["container_sha256"]

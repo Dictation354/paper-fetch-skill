@@ -274,20 +274,18 @@ def build_ieee_landing_attempt(
     references_advertised = isinstance(sections, Mapping) and ieee_metadata._boolish(
         sections.get("references")
     )
-    inputs = None
-    if context is not None and (context.retain_source_snapshot):
-        from ..source_snapshot import SourceInputs
+    from ..source_snapshot import SourceInputs
 
-        inputs = SourceInputs(
-            parameters=dict(
-                landing_url=response_url,
-                article_number=article_number,
-                reference_count=max(0, reference_count),
-            )
+    inputs = SourceInputs(
+        parameters=dict(
+            landing_url=response_url,
+            article_number=article_number,
+            reference_count=max(0, reference_count),
         )
-        inputs.add_json("landing.json", ieee_metadata.landing_input(landing_metadata))
+    )
+    inputs.add_json("landing.json", ieee_metadata.landing_input(landing_metadata))
     if reference_count > 0 or (references_advertised and not reference_count_known):
-        pages: list[dict[str, Any]] | None = [] if inputs is not None else None
+        pages: list[dict[str, Any]] = []
         try:
             reference_metadata = client._fetch_reference_metadata(
                 article_number,
@@ -295,8 +293,7 @@ def build_ieee_landing_attempt(
                 expected_count=reference_count,
                 pages=pages,
             )
-            if inputs is not None:
-                inputs.add_json("references.json", pages)
+            inputs.add_json("references.json", pages)
         except RequestFailure:
             reference_metadata = []
         if reference_metadata:

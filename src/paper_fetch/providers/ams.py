@@ -5,13 +5,11 @@ from __future__ import annotations
 import re
 import urllib.parse
 from collections.abc import Mapping
-from functools import partial
 from typing import Any
 
 from ..browser_runtime_policy import selected_backend
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    AMS_SITE_RULE_OVERRIDES,
     ProviderFormulaRules,
     ProviderHtmlRules,
 )
@@ -29,13 +27,10 @@ from ..reason_codes import (
     PUBLISHER_PAYWALL,
 )
 from ..utils import extend_unique, normalize_text
-from . import _ams_assets, _ams_authors, _ams_dom, _ams_markdown
+from . import _ams_assets, _ams_markdown, _ams_snapshot
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
-from .atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from .base import ProviderFailure
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import ProviderBrowserProfile
@@ -44,9 +39,24 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ams"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
+AMS_SITE_RULE_OVERRIDES: dict[str, Any] = {
+    "candidate_selectors": [
+        "#articleBody",
+        "#contentRoot",
+        ".component-content-item.component-container.container-fulltext-display",
+        ".component-content-item.component-content-html",
+        ".article__fulltext",
+        ".articleFullText",
+        ".NLM_article",
+        ".NLM_body",
+        "#bodymatter",
+    ],
+    "remove_selectors": [".article__toolbar", ".article__metrics", ".core-collateral"],
+    "drop_keywords": {"citation"},
+}
+
 AMS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_ams_authors.extract_authors,
     blocked_resource_types=("image", "font", "media"),
 )
 AMS_SICI_DOI_PATTERN = re.compile(
@@ -98,20 +108,8 @@ def _ams_pdf_candidate_urls_from_landing_url(
 
 
 class AmsClient(BrowserWorkflowClient):
-    extract_asset_html_scopes = staticmethod(
-        partial(
-            extract_browser_workflow_asset_html_scopes,
-            publisher=_PROVIDER_SPEC.name,
-            select_scopes=_ams_assets.extract_asset_html_scopes,
-            refine=_ams_dom.refine_selected_container,
-        )
-    )
     name = _PROVIDER_SPEC.name
-    supplementary_extractor = staticmethod(
-        _ams_assets._extract_ams_supplementary_assets
-    )
     profile = AMS_BROWSER_PROFILE
-    asset_rescan = "sections"
 
     def to_article_model(self, metadata, raw_payload, *, asset_failures=None, **kwargs):
         article = super().to_article_model(
@@ -224,9 +222,13 @@ def _propagate_failure(exc: ProviderFailure) -> bool:
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_ams_assets.attachment_role,
+    attachment_alias=_ams_assets.attachment_alias,
+    material_fields=_ams_assets.material_fields,
     browser_page_policy=BrowserPagePolicy(
+        public_article_fields=_ams_snapshot.public_article_fields,
+        register_article_inputs=_ams_snapshot.register_article_inputs,
         extract_source_markdown=_ams_markdown.extract_source_markdown,
-        scoped_asset_extractor=_ams_assets.scoped_asset_extractor,
         body_selectors=(
             "#articleBody",
             "#bodymatter",
@@ -241,6 +243,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=AmsClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope=".contributor-note contributor-notes p, .accessIcon .license-link",
         name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
             paywall_gate_selectors="button[data-popover-anchor]",
@@ -252,7 +255,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         formula=ProviderFormulaRules(
             container_tokens=("formula",),
-            display_selectors=("div.formula",),
         ),
     ),
 )

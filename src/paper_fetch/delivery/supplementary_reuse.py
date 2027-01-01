@@ -7,11 +7,17 @@ from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from .._scoped_fs import copy_verified_file
 from ..artifacts import ArtifactStore
 from ..http.cache import redact_url_for_cache
 from ..publisher_identity import normalize_doi
-from ._scoped_fs import _scoped_file, copy_verified_file, inspect_scoped_file
-from .archive_reader import asset_file_evidence, load_manifest, verified_json
+from ..quality.media import verified_media
+from .archive_reader import (
+    asset_file_evidence,
+    load_manifest,
+    rejected_bindings,
+    verified_json,
+)
 
 
 def _asset_key(asset):
@@ -63,19 +69,22 @@ def supplementary_file_details(envelope, root):
                 ],
                 [asdict(d) for d in summary.diagnostics if d.kind == "supplement"],
             )
-            for detail in files:
-                if detail["size"] is None and (
-                    path := _scoped_file(root, detail["path"])
-                ):
-                    detail["size"] = path.stat().st_size
-            return files
+            return [
+                {**detail, "size": file.stat.st_size}
+                for detail in files
+                if (
+                    file := verified_media(
+                        root, {**detail, "byte_count": detail["size"]}
+                    )
+                )
+            ]
     files = []
     if envelope.supplementary and envelope.supplementary.identity_verified:
         for asset in envelope.supplementary.assets:
             key = _asset_key(asset)
             if not key or not asset.get("path"):
                 continue
-            if source := inspect_scoped_file(root, asset["path"]):
+            if source := verified_media(root, asset):
                 path, digest, size = source.path, source.sha256, source.stat.st_size
                 if not size or asset.get("downloaded_bytes") not in (None, size):
                     continue
@@ -116,6 +125,13 @@ def supplementary_inventory(envelope, files):
         if key and failure.get("reason"):
             reasons.setdefault(key, set()).add(failure["reason"])
     items = []
+    structured = (
+        result.structured_tables(
+            envelope.article.object_registry if envelope.article else None
+        )
+        if result and result.operation == "download"
+        else set()
+    )
     for asset in assets:
         key = _asset_key(asset)
         item = {
@@ -126,7 +142,9 @@ def supplementary_inventory(envelope, files):
         }
         path = asset.get("path")
         detail = verified.get((key, str(Path(path).resolve()))) if path else None
-        if detail:
+        if asset.get("object_id") in structured:
+            item["status"] = "no_binary_required"
+        elif detail:
             item.update(detail, status="verified")
         elif key in reasons:
             item.update(status="failed")
@@ -147,11 +165,13 @@ def supplementary_inventory(envelope, files):
         "discovery_status": discovery,
         "operation": result.operation if result else None,
         "identity_verified": result.identity_verified if result else None,
+        "discovery_complete": result.discovery_complete if result else False,
+        "discovered": len(items),
         "items": items,
     }
 
 
-def supplementary_items(index, *, transfers=None):
+def supplementary_items(index, *, transfers=None, rejected=()):
     """Match each inventory claim to its own representation and file."""
     from ..models.objects import descriptors
 
@@ -162,7 +182,17 @@ def supplementary_items(index, *, transfers=None):
         if not item:
             continue
         if item.get("status") == "verified":
-            rep = obj["representations"][0]
+            reps = [
+                r
+                for r in obj["representations"]
+                if r["selected"] and r["role"] in {"image", "attachment_file"}
+            ]
+            if len(reps) != 1 or obj["object_id"] in rejected:
+                yield dict(
+                    item, status="unverified", reason="object_binding_unverified"
+                )
+                continue
+            rep = reps[0]
             file = files.get(rep["media_id"])
             image = images.get(obj["object_id"])
             if (
@@ -225,7 +255,11 @@ class SupplementaryArchive:
         transfers: dict[str, dict] = {}
         files = [
             item
-            for item in supplementary_items(index, transfers=transfers)
+            for item in supplementary_items(
+                index,
+                transfers=transfers,
+                rejected=rejected_bindings(root, record, index),
+            )
             if item["status"] == "verified" and item.get("sha256") and item.get("size")
         ]
         proofs = asset_file_evidence(record, index)
@@ -269,14 +303,11 @@ class SupplementaryArchive:
     def _publish(self, detail, output_dir, store):
         digest = detail["sha256"]
         source = self.root / detail["path"]
+        verified = verified_media(self.root, {**detail, "byte_count": detail["size"]})
+        if verified is None:
+            return None
         if source.is_relative_to(output_dir.resolve()):
-            verified = inspect_scoped_file(
-                self.root,
-                detail["path"],
-                expected_size=detail.get("size"),
-                expected_sha256=digest,
-            )
-            return verified.path if verified else None
+            return verified.path
         directory = output_dir / "supplementary-reused" / digest
         if (
             directory.resolve()

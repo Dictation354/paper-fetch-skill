@@ -16,6 +16,8 @@ class AuthorRecord:
     note_ids: list[str] = field(default_factory=list)
     contribution_ids: list[str] = field(default_factory=list)
     source_selector: str | None = None
+    corresponding: bool | None = None
+    equal_contribution: bool | None = None
 
 
 @dataclass

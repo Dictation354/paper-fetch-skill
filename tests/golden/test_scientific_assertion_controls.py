@@ -84,18 +84,19 @@ def test_real_figure_bindings_reject_swapped_assets():
 
 
 def test_real_table_checks_reject_row_loss_and_whole_table_relocation():
-    from tests.support.canonical_content import source_prose_blocks, source_tables
-    from tests.support.object_content import assert_source_tables, rendered_tables
+    from tests.support.object_content import (
+        assert_source_tables,
+        rendered_tables,
+        table_reading,
+    )
+    from tests.support.replay import replay_with_content
 
     fixture = golden_corpus_fixture_for_doi("10.5194/bg-21-1-2024")
-    soup = source_soup(fixture)
-    article = build_article_from_fixture(fixture)
-    markdown = article.to_ai_markdown(
-        include_refs="all", asset_profile="all", max_tokens="full_text"
-    )
-    tables = source_tables(fixture, soup)
-    prose = [r for _, runs in source_prose_blocks(fixture, soup) for r in runs]
-    assert_source_tables(tables, markdown, prose_runs=prose, provider=fixture.provider)
+    content, article = replay_with_content(fixture)
+    sources = content.source_inputs.sources
+    reading = table_reading(article)
+    markdown = reading.envelope.markdown
+    assert_source_tables(sources, reading)
     group = rendered_tables(markdown)[0]
     without = markdown[: group.start] + markdown[group.end :]
     rows = markdown[group.start : group.end].splitlines()
@@ -114,9 +115,7 @@ def test_real_table_checks_reject_row_loss_and_whole_table_relocation():
         without + "\n\n" + markdown[group.start : group.end],
     ]:
         with pytest.raises(AssertionError):
-            assert_source_tables(
-                tables, damaged, prose_runs=prose, provider=fixture.provider
-            )
+            assert_source_tables(sources, reading, markdown=damaged)
 
 
 def test_oxford_argmax_requires_theta_beneath_the_operator():

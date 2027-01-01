@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +19,7 @@ from ..manifest import (
     ManifestRecord,
     ManifestResumeSource,
     build_manifest_request_fingerprint,
+    update_delivery,
 )
 from ..manifest_writer import (
     deterministic_manifest_record_id,
@@ -29,18 +32,13 @@ from ..workflow.batch_runner import (
     BatchItemResult,
     BatchItemStatus,
 )
-from .archive import reuse_order
+from .archive import find_archive_paper
 from .archive_index import publish_run_index
-from .batch_resume import (
-    evaluate_reuse_eligibility,
-    load_resumable_record,
-    verify_record_outputs,
-)
+from .batch_resume import load_resumable_record
 from .contracts import (
     OutputDirectoryError,
     OutputOverwriteRequired,
 )
-from .lookup import reading_candidates
 from .manifest_io import (
     CliManifestAttempt,
     CliManifestBuildContext,
@@ -51,6 +49,7 @@ from .manifest_io import (
     _write_cli_receipt,
     delivery_binding,
 )
+from .output import lock_outputs, retained_targets
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,28 +133,23 @@ def resume_record(
     completed_at = context.deps.clock()
     # A retained DOI can be requested again via a URL or different casing.
     request = previous.request.model_copy(update={"query": item.query})
-    record = previous.model_copy(
-        update={
-            "request": request,
-            "delivery_binding": delivery_binding(
-                context.options, context.output_dir, source=previous
-            ),
-            "request_fingerprint": build_manifest_request_fingerprint(request),
-            "tool_version": context.tool_version,
-            "run_id": context.run_id,
-            "record_id": deterministic_manifest_record_id(
-                context.run_id,
-                index=item.index,
-                attempt=item.attempt,
-            ),
-            "index": item.index,
-            "attempt": item.attempt,
-            "started_at": completed_at,
-            "completed_at": completed_at,
-            "resumed_from": ManifestResumeSource(
-                run_id=previous.run_id, record_id=previous.record_id
-            ),
-        }
+    record = update_delivery(
+        previous,
+        request=request,
+        delivery_binding=delivery_binding(context.options, context.output_dir),
+        request_fingerprint=build_manifest_request_fingerprint(request),
+        tool_version=context.tool_version,
+        run_id=context.run_id,
+        record_id=deterministic_manifest_record_id(
+            context.run_id, index=item.index, attempt=item.attempt
+        ),
+        index=item.index,
+        attempt=item.attempt,
+        started_at=completed_at,
+        completed_at=completed_at,
+        resumed_from=ManifestResumeSource(
+            run_id=previous.run_id, record_id=previous.record_id
+        ),
     )
     _write_cli_receipt(
         record,
@@ -166,55 +160,46 @@ def resume_record(
     return record
 
 
-def reusable_papers(
-    context: CliManifestBuildContext, dois: set[str]
-) -> dict[str, ManifestRecord]:
-    """Check matching deliveries once per DOI before scheduling any network work."""
-    if not dois:
-        return {}
-    parameters = _manifest_request_parameters(
-        context.options, output_dir=context.output_dir
-    )
-    candidates = [
-        (candidate, matches)
-        for record, matches, _ in reading_candidates(dois, context.output_dir)
-        if record.resumed_from is None
-        and (
-            candidate := evaluate_reuse_eligibility(
-                record,
-                parameters,
-                output_format=context.options.output_plan.output_format,
-            )
-        )
-    ]
-    candidates.sort(key=lambda pair: reuse_order(pair[0]))
-    results: dict[str, ManifestRecord] = {}
-    for record, matches in candidates:
-        missing = matches - results.keys()
-        if missing and (
-            verified := verify_record_outputs(
-                context.output_dir, record, parameters, context.deps
-            )
-        ):
-            results.update(dict.fromkeys(missing, verified))
-    return results
-
-
-def resumable_record(
-    context: CliManifestBuildContext, run: UUID, item: CliBatchItem
-) -> ManifestRecord | None:
-    parameters = _manifest_request_parameters(
-        context.options, output_dir=context.output_dir
-    )
-    return load_resumable_record(
-        context.output_dir,
-        run,
-        item.index,
-        build_manifest_request_fingerprint(
-            {"query": item.query, "parameters": parameters}
-        ),
-        context.deps,
-    )
+@contextmanager
+def previous_delivery(
+    context: CliManifestBuildContext,
+    item: CliBatchItem,
+    *,
+    resume_run: UUID | None = None,
+) -> Iterator[ManifestRecord | None]:
+    """Refresh the qualifying delivery under the output locks through receipt publication."""
+    root = context.output_dir
+    parameters = _manifest_request_parameters(context.options, output_dir=root)
+    targets: set[Path] = set()
+    while True:
+        with lock_outputs([], None, additional=targets):
+            previous = None
+            if resume_run is not None:
+                previous = load_resumable_record(
+                    root,
+                    resume_run,
+                    item.index,
+                    build_manifest_request_fingerprint(
+                        {"query": item.query, "parameters": parameters}
+                    ),
+                    context.deps,
+                    delivery=delivery_binding(context.options, root),
+                )
+            elif item.canonical_doi:
+                selected = find_archive_paper(
+                    root,
+                    item.canonical_doi,
+                    parameters,
+                    above_grade=0,
+                    output_format=context.options.output_plan.output_format,
+                    deps=context.deps,
+                )
+                previous = selected[0] if selected else None
+            if previous and not (needed := retained_targets(root, previous)) <= targets:
+                targets.update(needed)
+                continue
+            yield previous
+            return
 
 
 def publish_batch(

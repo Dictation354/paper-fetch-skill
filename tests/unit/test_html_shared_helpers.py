@@ -10,7 +10,6 @@ from unittest import mock
 import pytest
 from bs4 import BeautifulSoup
 
-import paper_fetch.providers._wiley_html as wiley_html
 from paper_fetch.common_patterns import (
     FIGURE_LABEL_PATTERN,
     TABLE_LABEL_PATTERN,
@@ -20,14 +19,11 @@ from paper_fetch.common_patterns import (
 from paper_fetch.extraction.html import _metadata as html_metadata
 from paper_fetch.extraction.html import _runtime as html_runtime
 from paper_fetch.extraction.html import assets as html_assets
-from paper_fetch.extraction.html import cleanup_policy
+from paper_fetch.extraction.html import cleanup_policy, parsing
 from paper_fetch.extraction.html import shared as html_shared
-from paper_fetch.extraction.html.assets.figures import _tag_class_tokens
-from paper_fetch.extraction.html.cleanup_policy import should_drop_markdown_line
 from paper_fetch.extraction.html.formula_rules import (
-    GENERIC_DISPLAY_FORMULA_SELECTORS,
     GENERIC_FORMULA_CONTAINER_TOKENS,
-    formula_heading_for_image,
+    is_formula_container,
     looks_like_formula_image,
 )
 from paper_fetch.extraction.html.formula_rules import (
@@ -39,25 +35,54 @@ from paper_fetch.extraction.html.provider_rules import (
     provider_html_rules,
 )
 from paper_fetch.extraction.html.semantics import classify_html_paragraph
-from paper_fetch.extraction.html.tables import render_table_markdown
 from paper_fetch.extraction.markdown_render.sections import (
-    render_clean_text_from_html,
-    render_container_markdown,
-    render_heading_text_from_html,
+    render_retained_text_from_html,
 )
+from paper_fetch.extraction.rich_text import read_blocks, read_heading
+from paper_fetch.extraction.table_grid import table_parts
+from paper_fetch.extraction.table_parts import table_fragment
 from paper_fetch.http import HttpTransport
 from paper_fetch.image_tools import ImageConversionFailure, SourceImagePathConversion
 from paper_fetch.markdown.inline_tokens import (
     inline_markdown_tokens,
     render_inline_tokens,
 )
-from paper_fetch.providers import _springer_assets
-from paper_fetch.providers.wiley import WileyClient
+from paper_fetch.models.segments import SourceRef, inline_text
+from paper_fetch.providers import _oxfordacademic_html, _springer_markdown
+from paper_fetch.providers.acs import AcsClient
+from paper_fetch.providers.supplementary import _html_assets, _material_inputs
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
 from tests.support._atypon_browser_workflow_provider_support import (
     science_section_payload,
 )
+from tests.support.browser_assets import fragment_assets
+from tests.support.html_fragment import fragment_article, render_fragment
+from tests.support.silverchair import html_inventory
 from tests.support.transport import RecordedStreamTransport
+
+
+def _fragment_assets(html):
+    return fragment_article(
+        BeautifulSoup(html, "lxml").body, source_url="https://example.test/article"
+    ).object_registry.asset_rows()
+
+
+def _oxford_figures(html):
+    return _oxfordacademic_html.extract_markdown(
+        html.replace("<body>", '<body><div class="article-body">').replace(
+            "</body>", "</div></body>"
+        ),
+        "https://academic.oup.com/article",
+        metadata={},
+        asset_profile="body",
+    ).extracted_assets
+
+
+def _render_table(table):
+    (part,) = table_parts(
+        table, source=SourceRef("primary", "/table[1]", "table"), read_cell=read_blocks
+    )
+    return table_fragment(part).text
 
 
 def _render_inline_text(text, *, policy="body"):
@@ -104,7 +129,6 @@ class SharedHtmlHelperTests(unittest.TestCase):
     def test_class_token_parsers_share_html_input_contract(self) -> None:
         parsers = (
             ("shared", html_shared.class_tokens),
-            ("html figures", _tag_class_tokens),
             ("formula rules", _formula_class_tokens),
         )
         for consumer, parser in parsers:
@@ -164,12 +188,6 @@ class SharedHtmlHelperTests(unittest.TestCase):
         self.assertEqual(html_shared.short_text(article.find("p")), "First paragraph")
         self.assertIs(html_shared.soup_root(article), soup)
 
-        html_shared.append_text_block(article, "Appended text", tag_name="aside")
-
-        appended = article.find("aside")
-        self.assertIsNotNone(appended)
-        self.assertEqual(appended.get_text(strip=True), "Appended text")
-
     def test_shared_payload_helpers_unescape_html_snippets_and_detect_images(
         self,
     ) -> None:
@@ -217,11 +235,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        assets = html_assets.extract_figure_assets(html, "https://example.test/article")
+        assets = _fragment_assets(html)
 
         self.assertEqual(len(assets), 1)
-        self.assertEqual(assets[0]["heading"], "Figure 1. Overview figure.")
-        self.assertEqual(assets[0]["caption"], "Figure 1. Overview figure.")
+        self.assertEqual(assets[0]["heading"], "Figure 1.")
+        self.assertEqual(assets[0]["caption"], "**Figure 1.** Overview figure.")
         self.assertEqual(assets[0]["url"], "https://example.test/fig1.png")
 
     def test_extract_figure_assets_reads_silverchair_figure_sections(self) -> None:
@@ -243,9 +261,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        assets = html_assets.extract_figure_assets(
-            html, "https://academic.oup.com/article"
-        )
+        assets = _oxford_figures(html)
 
         self.assertEqual(len(assets), 1)
         self.assertEqual(assets[0]["kind"], "figure")
@@ -276,9 +292,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
         </div>
         """
 
-        assets = html_assets.extract_figure_assets(
-            html,
+        assets = html_inventory(
+            AcsClient(None, {}),
+            f'<div class="article-body">{html}</div>',
             "https://pubs.acs.org/acsodf/article/example",
+            asset_profile="body",
         )
 
         self.assertEqual(len(assets), 1)
@@ -315,9 +333,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
         </div>
         """
 
-        assets = html_assets.extract_figure_assets(
-            html,
+        assets = html_inventory(
+            AcsClient(None, {}),
+            f'<div class="article-body">{html}</div>',
             "https://pubs.acs.org/acsodf/article/example",
+            asset_profile="body",
         )
 
         self.assertEqual(len(assets), 1)
@@ -342,23 +362,14 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        formula_assets = html_assets.extract_formula_assets(
-            html,
-            "https://academic.oup.com/article",
-        )
-        scoped_assets = html_assets.extract_scoped_html_assets(
-            html,
-            "https://academic.oup.com/article",
-            asset_profile="body",
-        )
+        scoped_assets = _oxford_figures(html)
 
-        self.assertEqual(formula_assets, [])
         self.assertEqual([asset["kind"] for asset in scoped_assets], ["figure"])
 
     def test_pnas_caption_formula_image_is_not_a_figure_asset(self) -> None:
         html = """
 <html>
-  <body>
+  <body><article>
     <figure id="F2">
       <div class="graphic">
         <img src="/cms/asset/main/assets/graphic/zpq9990969600002.jpeg" alt="Figure 2" />
@@ -376,25 +387,15 @@ class SharedHtmlHelperTests(unittest.TestCase):
         where n = 86.
       </figcaption>
     </figure>
-  </body>
+  </article></body>
 </html>
 """
 
-        figure_assets = html_assets.extract_figure_assets(
-            html,
-            "https://www.pnas.org/doi/full/10.1073/pnas.0810156106",
+        scoped_assets = fragment_assets(
+            "pnas", html, "https://www.pnas.org/doi/full/10.1073/pnas.0810156106"
         )
-        formula_assets = html_assets.extract_formula_assets(
-            html,
-            "https://www.pnas.org/doi/full/10.1073/pnas.0810156106",
-            noise_profile="pnas",
-        )
-        scoped_assets = html_assets.extract_scoped_html_assets(
-            html,
-            "https://www.pnas.org/doi/full/10.1073/pnas.0810156106",
-            asset_profile="body",
-            noise_profile="pnas",
-        )
+        figure_assets = [a for a in scoped_assets if a["kind"] == "figure"]
+        formula_assets = [a for a in scoped_assets if a["kind"] == "formula"]
 
         self.assertEqual(len(figure_assets), 1)
         self.assertEqual(figure_assets[0]["kind"], "figure")
@@ -425,24 +426,15 @@ class SharedHtmlHelperTests(unittest.TestCase):
 """
         source_url = "https://onlinelibrary.wiley.com/doi/full/10.1029/2018JG004401"
 
-        figure_assets = html_assets.extract_figure_assets(html, source_url)
-        formula_assets = html_assets.extract_formula_assets(
-            html,
-            source_url,
-            noise_profile="wiley",
-        )
-        scoped_assets = html_assets.extract_scoped_html_assets(
-            html,
-            source_url,
-            asset_profile="body",
-            noise_profile="wiley",
-        )
+        scoped_assets = fragment_assets("wiley", html, source_url)
+        figure_assets = [a for a in scoped_assets if a["kind"] == "figure"]
+        formula_assets = [a for a in scoped_assets if a["kind"] == "formula"]
 
         self.assertEqual(len(figure_assets), 1)
         self.assertIn("jgrg21136-fig-0003-m.jpg", figure_assets[0]["url"])
         self.assertEqual(len(formula_assets), 1)
         self.assertIn("jgrg21136-math-0029.png", formula_assets[0]["url"])
-        self.assertEqual(formula_assets[0]["preview_accepted"], "true")
+        self.assertIs(formula_assets[0]["preview_accepted"], True)
         self.assertEqual(
             [asset["kind"] for asset in scoped_assets], ["figure", "formula"]
         )
@@ -452,7 +444,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
     ) -> None:
         html = """
 <html>
-  <body>
+  <body><article>
     <figure id="F1">
       <img src="/cms/asset/shared/assets/graphic/zpq01009-6960-m01.jpeg" alt="Figure 1" />
       <figcaption>Figure 1. Reused equation artwork.</figcaption>
@@ -462,17 +454,13 @@ class SharedHtmlHelperTests(unittest.TestCase):
         <img src="/cms/asset/shared/assets/graphic/zpq01009-6960-m01.jpeg" />
       </div>
     </div>
-  </body>
+  </article></body>
 </html>
 """
 
-        scoped_assets = html_assets.extract_scoped_html_assets(
-            html,
-            "https://www.pnas.org/doi/full/10.1073/pnas.0810156106",
-            asset_profile="body",
-            noise_profile="pnas",
+        scoped_assets = fragment_assets(
+            "pnas", html, "https://www.pnas.org/doi/full/10.1073/pnas.0810156106"
         )
-
         self.assertEqual([a["kind"] for a in scoped_assets], ["figure", "formula"])
         self.assertEqual(scoped_assets[0]["url"], scoped_assets[1]["url"])
         self.assertNotEqual(
@@ -492,30 +480,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
         html = str(soup)
 
         self.assertFalse(looks_like_formula_image(soup.select_one("img")))
-        self.assertEqual(
-            [
-                asset["kind"]
-                for asset in html_assets.extract_figure_assets(
-                    html, "https://example.test/article"
-                )
-            ],
-            ["figure"],
-        )
-        self.assertEqual(
-            html_assets.extract_formula_assets(html, "https://example.test/article"),
-            [],
-        )
-        self.assertEqual(
-            [
-                asset["kind"]
-                for asset in html_assets.extract_scoped_html_assets(
-                    html,
-                    "https://example.test/article",
-                    asset_profile="body",
-                )
-            ],
-            ["figure"],
-        )
+        self.assertEqual([a["kind"] for a in _fragment_assets(html)], ["figure"])
 
     def test_extract_figure_assets_reads_multi_image_multi_caption_figure_blocks(
         self,
@@ -533,7 +498,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        assets = html_assets.extract_figure_assets(html, "https://example.test/article")
+        assets = _fragment_assets(html)
 
         self.assertEqual(len(assets), 2)
         self.assertEqual(
@@ -543,13 +508,13 @@ class SharedHtmlHelperTests(unittest.TestCase):
             ],
             [
                 (
-                    "Figure 9. First result.",
+                    "**Figure 9.** First result.",
                     "https://example.test/fig9.png",
                     "F10",
                     "F10.g1",
                 ),
                 (
-                    "Figure 10. Second result.",
+                    "**Figure 10.** Second result.",
                     "https://example.test/fig10.png",
                     "F10",
                     "F10.g2",
@@ -571,27 +536,29 @@ class SharedHtmlHelperTests(unittest.TestCase):
 """,
             "html.parser",
         )
-        lines: list[str] = []
-        render_container_markdown(soup.article, lines, level=2)
-        markdown = "\n".join(lines)
+        markdown = render_fragment(soup.article)
 
         self.assertIn("**Figure 9.** First result.", markdown)
         self.assertIn("**Figure 10.** Second result.", markdown)
         self.assertNotIn("First result. Second result.", markdown)
 
-    def test_extract_supplementary_assets_reads_supported_links(self) -> None:
+    def test_file_link_requires_a_material_section(self) -> None:
         html = """
 <html>
   <body>
-    <a href="/supplement.pdf">Supplementary Data</a>
+    <p><a href="/read.pdf">Supplementary Data</a></p>
+    <section><h2>Supplementary Materials</h2>
+      <a href="/supplement.pdf">Supplementary Data</a>
+    </section>
   </body>
 </html>
 """
 
-        assets = html_assets.extract_supplementary_assets(
-            html, "https://example.test/article"
+        assets, failures = _html_assets(
+            _material_inputs(html, "https://example.test/article"), "mdpi"
         )
 
+        self.assertFalse(failures)
         self.assertEqual(len(assets), 1)
         self.assertEqual(assets[0]["heading"], "Supplementary Data")
         self.assertEqual(assets[0]["url"], "https://example.test/supplement.pdf")
@@ -606,18 +573,19 @@ class SharedHtmlHelperTests(unittest.TestCase):
 """
 
         self.assertEqual(
-            html_assets.extract_supplementary_assets(
-                html, "https://example.test/article"
+            _html_assets(
+                _material_inputs(html, "https://example.test/article"), "mdpi"
             ),
-            [],
+            ([], []),
         )
-        assets = wiley_html.extract_scoped_html_assets(
-            "",
-            "https://onlinelibrary.wiley.com/doi/full/10.1111/example",
-            asset_profile="all",
-            supplementary_html_text=html,
+        assets, failures = _html_assets(
+            _material_inputs(
+                html, "https://onlinelibrary.wiley.com/doi/full/10.1111/example"
+            ),
+            "wiley",
         )
 
+        self.assertFalse(failures)
         self.assertEqual(len(assets), 1)
         self.assertEqual(assets[0]["heading"], "Open")
         self.assertEqual(
@@ -630,27 +598,20 @@ class SharedHtmlHelperTests(unittest.TestCase):
     ) -> None:
         body_html = """
 <html>
-  <body>
+  <body><article>
     <figure>
       <img src="/fig1.png" alt="Overview figure" />
       <figcaption>Figure 1. Overview figure.</figcaption>
     </figure>
-  </body>
+  </article></body>
 </html>
 """
-        supplementary_html = """
-<html>
-  <body>
-    <a href="/supplement.pdf">Supplementary Data</a>
-  </body>
-</html>
-"""
-
-        assets = html_assets.extract_scoped_html_assets(
-            body_html,
-            "https://example.test/article",
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
+        html = body_html.replace(
+            "</article></body>",
+            '<section id="supplementary-materials"><a download href="/supplement.pdf">Supplementary Data</a></section></article></body>',
+        )
+        assets = fragment_assets(
+            "pnas", html, "https://example.test/article", asset_profile="all"
         )
 
         self.assertEqual(
@@ -701,18 +662,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        body_html, supplementary_html = WileyClient.extract_asset_html_scopes(
-            html_text, source_url
+        assets = fragment_assets("wiley", html_text, source_url, asset_profile="all")
+        self.assertEqual(
+            [a["url"] for a in assets if "downloadSupplement" in a.get("url", "")],
+            [assets[1]["url"]],
         )
-        assets = wiley_html.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-        )
-
-        self.assertIn("downloadSupplement", supplementary_html)
-        self.assertNotIn("downloadSupplement", body_html)
         self.assertEqual(
             [(asset["kind"], asset["section"]) for asset in assets],
             [("figure", "body"), ("supplementary", "supplementary")],
@@ -886,11 +840,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </section>
 """
 
-        assets = wiley_html.extract_scoped_html_assets(
+        assets = fragment_assets(
+            "wiley",
             body_html,
             "https://onlinelibrary.wiley.com/doi/full/10.1111/example",
             asset_profile="all",
-            supplementary_html_text="",
         )
 
         self.assertEqual([asset["kind"] for asset in assets], ["figure"])
@@ -907,13 +861,15 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </section>
 """
 
-        assets = wiley_html.extract_scoped_html_assets(
-            "<article></article>",
-            "https://onlinelibrary.wiley.com/doi/full/10.1111/example",
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
+        assets, failures = _html_assets(
+            _material_inputs(
+                supplementary_html,
+                "https://onlinelibrary.wiley.com/doi/full/10.1111/example",
+            ),
+            "wiley",
         )
 
+        self.assertFalse(failures)
         self.assertEqual(len(assets), 4)
         self.assertEqual(
             assets[0]["url"],
@@ -933,17 +889,14 @@ class SharedHtmlHelperTests(unittest.TestCase):
     ) -> None:
         body_html = """
 <html>
-  <body>
+  <body><article>
     <a href="https://example.test/data.csv">Data file, not supplementary material.</a>
-  </body>
+  </article></body>
 </html>
 """
 
-        assets = html_assets.extract_scoped_html_assets(
-            body_html,
-            "https://example.test/article",
-            asset_profile="all",
-            supplementary_html_text="",
+        assets = fragment_assets(
+            "pnas", body_html, "https://example.test/article", asset_profile="all"
         )
 
         self.assertFalse(any(asset["kind"] == "supplementary" for asset in assets))
@@ -1308,7 +1261,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
             [asset["heading"] for asset in assets],
         )
 
-    def test_clean_html_for_extraction_removes_noise_but_keeps_sections(self) -> None:
+    def test_article_selection_excludes_page_navigation(self) -> None:
         html = """
 <html>
   <body>
@@ -1321,7 +1274,9 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        cleaned = str(html_runtime.prepare_html_extraction_tree(html))
+        cleaned = _springer_markdown.extract_html_payload(
+            html, "https://www.nature.com/articles/example"
+        )["markdown_text"]
 
         self.assertIn("Introduction", cleaned)
         self.assertIn("Important body text.", cleaned)
@@ -1330,7 +1285,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
     def test_decode_html_uses_http_charset_after_utf8_fails(self) -> None:
         body = "<html><body><p>Résumé</p></body></html>".encode("iso-8859-1")
 
-        decoded = html_runtime.decode_html(
+        decoded = parsing.decode_html(
             body,
             content_type="text/html; charset=iso-8859-1",
         )
@@ -1343,13 +1298,13 @@ class SharedHtmlHelperTests(unittest.TestCase):
             "<body><p>“quoted”</p></body></html>"
         ).encode("windows-1252")
 
-        decoded = html_runtime.decode_html(body)
+        decoded = parsing.decode_html(body)
 
         self.assertIn("“quoted”", decoded)
 
     def test_decode_html_uses_charset_normalizer_before_replace_fallback(self) -> None:
         body = b"\xffnot-utf8"
-        original = html_runtime._charset_normalizer_from_bytes
+        original = parsing._charset_normalizer_from_bytes
 
         class _FakeBest:
             def __str__(self) -> str:
@@ -1360,28 +1315,28 @@ class SharedHtmlHelperTests(unittest.TestCase):
                 return _FakeBest()
 
         try:
-            html_runtime._charset_normalizer_from_bytes = lambda value: _FakeMatches()
-            decoded = html_runtime.decode_html(body)
+            parsing._charset_normalizer_from_bytes = lambda value: _FakeMatches()
+            decoded = parsing.decode_html(body)
         finally:
-            html_runtime._charset_normalizer_from_bytes = original
+            parsing._charset_normalizer_from_bytes = original
 
         self.assertEqual(decoded, "detected text")
 
     def test_decode_html_short_circuits_valid_utf8(self) -> None:
-        original = html_runtime._charset_normalizer_from_bytes
+        original = parsing._charset_normalizer_from_bytes
 
         def fail_if_called(_: bytes):
             raise AssertionError("charset-normalizer should not run for UTF-8")
 
         try:
-            html_runtime._charset_normalizer_from_bytes = fail_if_called
-            decoded = html_runtime.decode_html("naïve UTF-8".encode())
+            parsing._charset_normalizer_from_bytes = fail_if_called
+            decoded = parsing.decode_html("naïve UTF-8".encode())
         finally:
-            html_runtime._charset_normalizer_from_bytes = original
+            parsing._charset_normalizer_from_bytes = original
 
         self.assertEqual(decoded, "naïve UTF-8")
 
-    def test_no_root_cleanup_skips_per_node_classification(self) -> None:
+    def test_selected_body_omits_scripts_and_keeps_unwrapped_orcid(self) -> None:
         html = """
 <html>
   <body>
@@ -1391,124 +1346,63 @@ class SharedHtmlHelperTests(unittest.TestCase):
   </body>
 </html>
 """
-        original = html_runtime.should_drop_html_element
-        calls = 0
+        rendered = render_fragment(BeautifulSoup(html, "html.parser").body)
 
-        def count_calls(*args, **kwargs):
-            nonlocal calls
-            calls += 1
-            return original(*args, **kwargs)
+        self.assertIn("Important body text.", rendered)
+        self.assertNotIn("bad()", rendered)
+        self.assertIn("[ORCID](https://orcid.org/0000-0000-0000-0001)", rendered)
 
-        try:
-            html_runtime.should_drop_html_element = count_calls
-            cleaned = str(html_runtime.prepare_html_extraction_tree(html))
-        finally:
-            html_runtime.should_drop_html_element = original
-
-        self.assertEqual(calls, 0)
-        self.assertIn("Important body text.", cleaned)
-        self.assertNotIn("bad()", cleaned)
-        self.assertNotIn("orcid.org", cleaned)
-
-    def test_raw_trafilatura_fallback_skips_large_raw_html(self) -> None:
-        calls: list[str] = []
-
-        class _Backend:
-            def extract(self, html_text: str, **kwargs) -> str | None:
-                del kwargs
-                calls.append(html_text)
-                return None
-
-        cleaned_html = "<article><p>Fallback body text remains.</p></article>"
-        raw_html = "x" * (html_runtime.RAW_TRAFILATURA_FALLBACK_CHAR_LIMIT + 1)
-
-        markdown = html_runtime.extract_article_markdown_from_cleaned_html(
-            cleaned_html,
-            "https://example.test/article",
-            trafilatura_backend=_Backend(),
-            raw_html=raw_html,
-        )
-
-        self.assertEqual(calls, [cleaned_html])
-        self.assertIn("Fallback body text remains.", markdown)
-
-    def test_extract_article_markdown_falls_back_without_trafilatura(self) -> None:
-        original_import_module = html_runtime.importlib.import_module
-
-        def import_without_trafilatura(name: str, *args, **kwargs):
-            if name == "trafilatura":
-                raise ImportError("missing trafilatura")
-            return original_import_module(name, *args, **kwargs)
-
-        html = """
-<html>
-  <body>
-    <article>
-      <h1>Fallback Article</h1>
-      <p>Fallback body text remains readable.</p>
-    </article>
-  </body>
-</html>
-"""
-
-        html_runtime._import_trafilatura.cache_clear()
-        try:
-            with mock.patch.object(
-                html_runtime.importlib,
-                "import_module",
-                side_effect=import_without_trafilatura,
-            ):
-                markdown = html_runtime.extract_article_markdown(
-                    html, "https://example.test/article"
-                )
-        finally:
-            html_runtime._import_trafilatura.cache_clear()
-
-        self.assertIn("# Fallback Article", markdown)
-        self.assertIn("Fallback body text remains readable.", markdown)
-
-    def test_pruning_keeps_orcid_in_an_article_paragraph(self) -> None:
+    def test_selected_body_keeps_orcid_in_an_article_paragraph(self) -> None:
         soup = BeautifulSoup(
             '<article><p>Registry: <a href="https://orcid.org/0000">ORCID</a>.</p></article>',
             "html.parser",
         )
 
-        html_runtime.prune_html_tree(soup)
+        rendered = render_fragment(soup.article)
+        self.assertEqual(rendered, "Registry: [ORCID](https://orcid.org/0000).")
 
-        self.assertEqual(soup.p.a["href"], "https://orcid.org/0000")
-
-    def test_prune_html_tree_ignores_semantic_attributes_for_noise_tokens(self) -> None:
-        soup = BeautifulSoup(
-            """
+    def test_article_scope_distinguishes_navigation_and_collapsed_prose(self) -> None:
+        html = """
             <article>
-              <div
-                class="c-article-section__figure"
-                id="figure-2"
-                data-title="Nature-related increases in PD."
-              >
-                <figure>
-                  <figcaption>Fig. 2: Nature-related increases in PD.</figcaption>
-                  <p>Current and additional default probability values.</p>
-                </figure>
-              </div>
+              <nav>Site menu</nav>
               <div role="navigation" class="related-articles" id="recommended-reading">
                 <p>Recommended articles</p>
               </div>
-              <aside hidden id="shared-metrics"><p>Recommended articles</p></aside>
+              <section class="c-article-body">
+                <div class="c-article-section__figure" id="figure-2"
+                     data-title="Nature-related increases in PD.">
+                  <figure>
+                    <img src="fig.jpg" />
+                    <figcaption>Fig. 2: Nature-related increases in PD.</figcaption>
+                    <p>Current and additional default probability values.</p>
+                  </figure>
+                </div>
+                <aside hidden id="shared-metrics"><p>Recommended articles</p></aside>
+                <aside><p>Author note</p></aside>
+                <table><tr hidden><td>42</td></tr></table>
+                <section aria-hidden="true"><p>Protocol</p></section>
+              </section>
             </article>
-            """,
-            "html.parser",
-        )
+        """
+        rendered = _springer_markdown.extract_html_payload(
+            html, "https://www.nature.com/articles/example"
+        )["markdown_text"]
+        self.assertNotIn("Site menu", rendered)
+        self.assertEqual(rendered.count("Recommended articles"), 1)
+        positions = [
+            rendered.index(text)
+            for text in (
+                "Nature-related increases in PD.",
+                "Current and additional default probability values.",
+                "Recommended articles",
+                "Author note",
+                "42",
+                "Protocol",
+            )
+        ]
+        self.assertEqual(positions, sorted(positions))
 
-        html_runtime.prune_html_tree(soup)
-
-        self.assertIsNotNone(soup.find(id="figure-2"))
-        self.assertIsNone(soup.find(id="recommended-reading"))
-        self.assertEqual(
-            soup.find(id="shared-metrics").p.string, "Recommended articles"
-        )
-
-    def test_extract_html_section_hints_reads_structural_data_availability(
+    def test_selected_section_preserves_structural_data_availability(
         self,
     ) -> None:
         html = """
@@ -1527,13 +1421,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
             classify_html_paragraph(soup.p, soup.p.get_text()), "data_availability"
         )
         _, payload = science_section_payload(soup)
-        hints = payload["section_hints"]
+        (section,) = payload["body_sections"]
+        self.assertEqual(section.heading, "Availability Statement")
+        self.assertEqual(section.kind, "data_availability")
 
-        self.assertEqual(len(hints), 1)
-        self.assertEqual(hints[0]["heading"], "Availability Statement")
-        self.assertEqual(hints[0]["kind"], "data_availability")
-
-    def test_extract_html_section_hints_reads_structural_code_availability(
+    def test_selected_section_preserves_structural_code_availability(
         self,
     ) -> None:
         html = """
@@ -1552,13 +1444,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
             classify_html_paragraph(soup.p, soup.p.get_text()), "code_availability"
         )
         _, payload = science_section_payload(soup)
-        hints = payload["section_hints"]
+        (section,) = payload["body_sections"]
+        self.assertEqual(section.heading, "Availability Statement")
+        self.assertEqual(section.kind, "code_availability")
 
-        self.assertEqual(len(hints), 1)
-        self.assertEqual(hints[0]["heading"], "Availability Statement")
-        self.assertEqual(hints[0]["kind"], "code_availability")
-
-    def test_extract_article_markdown_preserves_data_availability_section(self) -> None:
+    def test_article_preserves_data_availability_section(self) -> None:
         html = """
 <html>
   <body>
@@ -1573,9 +1463,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        markdown = html_runtime.extract_article_markdown(
-            html, "https://example.test/article", trafilatura_backend=None
-        )
+        markdown = render_fragment(BeautifulSoup(html, "html.parser").article)
 
         self.assertIn("## Results", markdown)
         self.assertIn("## Data Availability", markdown)
@@ -1584,46 +1472,36 @@ class SharedHtmlHelperTests(unittest.TestCase):
         )
 
     def test_pnas_alert_text_requires_source_component_for_removal(self) -> None:
-        markdown = """
-# Article
+        from paper_fetch.providers.atypon_browser_workflow import (
+            extract_atypon_browser_workflow_markdown,
+        )
 
-Sign up for PNAS alerts.
+        html = (
+            '<article><section id="bodymatter"><h2>Results</h2>'
+            "<p>Sign up for PNAS alerts.</p><p>"
+            + "We observed an important condition under strong pressure. " * 45
+            + "</p></section></article>"
+        )
+        markdown, _ = extract_atypon_browser_workflow_markdown(
+            html, "https://www.pnas.org/article", "pnas", metadata={"title": "Article"}
+        )
+        self.assertIn("## Results\n\nSign up for PNAS alerts.", markdown)
 
-## Results
-
-Important body text.
-"""
-
-        generic_cleaned = html_runtime.clean_markdown(markdown)
-        pnas_cleaned = html_runtime.clean_markdown(markdown, noise_profile="pnas")
-
-        self.assertIn("Sign up for PNAS alerts.", generic_cleaned)
-        self.assertIn("Sign up for PNAS alerts.", pnas_cleaned)
-
-    def test_clean_markdown_learn_more_preserves_body_sentences(self) -> None:
-        policy = cleanup_policy_for_profile(None)
-        body_sentences = (
+    def test_selected_prose_keeps_action_phrases_in_order(self) -> None:
+        paragraphs = [
             "We aim to learn more efficient representations of the input distribution.",
             "Readers who want to learn more about this dataset can consult the appendix.",
+            "Learn more",
+            "Subscribe to the treatment group.",
+            "Menu",
+        ]
+        html = (
+            "<article>"
+            + "".join(f"<p>{text}</p>" for text in paragraphs)
+            + "</article>"
         )
-        for sentence in body_sentences:
-            with self.subTest(sentence=sentence):
-                self.assertFalse(should_drop_markdown_line(sentence, policy=policy))
-
-        markdown = f"""
-# Article
-
-## Results
-
-{body_sentences[1]}
-
-Learn more
-"""
-
-        cleaned = html_runtime.clean_markdown(markdown)
-
-        self.assertIn(body_sentences[1], cleaned)
-        self.assertNotIn("Learn more", cleaned.splitlines())
+        rendered = render_fragment(BeautifulSoup(html, "html.parser").article)
+        self.assertEqual(rendered.split("\n\n"), paragraphs)
 
     def test_body_metrics_learn_more_preserves_body_sentence(self) -> None:
         body_sentence = "Readers who want to learn more about this dataset can consult the appendix."
@@ -1639,10 +1517,6 @@ Learn more
         generic_cleanup = cleanup_policy_for_profile()
         pnas_cleanup = cleanup_policy_for_profile("pnas")
 
-        self.assertIn("toolbar", generic_cleanup.dom_attr_tokens)
-        self.assertIn("toolbar", pnas_cleanup.dom_attr_tokens)
-        self.assertNotIn("signup-alert-ad", generic_cleanup.dom_attr_tokens)
-        self.assertNotIn("signup-alert-ad", pnas_cleanup.dom_attr_tokens)
         self.assertNotIn(
             "sign up for pnas alerts",
             generic_cleanup.markdown_contains_tokens,
@@ -1655,14 +1529,6 @@ Learn more
     def test_cleanup_policy_preserves_generic_runtime_tokens(self) -> None:
         policy = cleanup_policy_for_profile(None)
 
-        self.assertEqual(policy.dom_drop_selectors, cleanup_policy.HTML_DROP_SELECTORS)
-        self.assertEqual(policy.dom_exact_texts, cleanup_policy.HTML_EXACT_NOISE_TEXTS)
-        self.assertEqual(
-            policy.dom_prefix_texts, cleanup_policy.HTML_PREFIX_NOISE_TEXTS
-        )
-        self.assertEqual(
-            policy.markdown_exact_texts, cleanup_policy.MARKDOWN_EXACT_NOISE_TEXTS
-        )
         self.assertEqual(
             policy.markdown_prefix_texts, cleanup_policy.MARKDOWN_PREFIX_NOISE_TEXTS
         )
@@ -1678,11 +1544,7 @@ Learn more
             "sign up for pnas alerts", pnas_policy.markdown_contains_tokens
         )
 
-    def test_cleanup_policy_preserves_ieee_extraction_cleanup_selectors(self) -> None:
-        ieee_policy = cleanup_policy_for_profile("ieee")
-
-        self.assertIn("document-actions", ieee_policy.dom_attr_tokens)
-        self.assertIn(".document-actions", ieee_policy.extraction_cleanup_selectors)
+    def test_availability_policy_preserves_ieee_document_controls(self) -> None:
         self.assertIn(
             "document-actions",
             availability_rules_for_provider("ieee").container_rules.drop_keywords,
@@ -1712,8 +1574,7 @@ Learn more
             rules.availability.overrides,
             availability_rules_for_provider("springer_nature").overrides,
         )
-        self.assertTrue(rules.formula.display_selectors)
-        self.assertTrue(rules.assets.supplementary_text_tokens)
+        self.assertTrue(rules.formula.container_tokens)
 
     def test_front_matter_publication_keywords_keep_atypon_browser_workflow_provider_scoped(
         self,
@@ -1876,9 +1737,9 @@ Learn more
             "html.parser",
         )
 
-        body_text = render_clean_text_from_html(soup.p)
-        heading_text = render_heading_text_from_html(soup.h2)
-        table_markdown = render_table_markdown(soup.table, label="", caption="")
+        body_text = render_retained_text_from_html(soup.p)
+        heading_text = inline_text(read_heading(soup.h2))
+        table_markdown = _render_table(soup.table)
 
         self.assertEqual(heading_text, "CO<sub>2</sub> and x<sup>2</sup>")
         self.assertEqual(
@@ -1886,34 +1747,40 @@ Learn more
         )
         self.assertIn("AB<sub>3</sub>", table_markdown)
 
-    def test_table_header_flattening_removes_redundant_global_spanner(self) -> None:
+    def test_global_spanner_remains_a_single_header(self) -> None:
         soup = BeautifulSoup(
             """
 <table>
   <thead>
-    <tr><th colspan="2">Production MoE models</th></tr>
+    <tr><th colspan="2" id="production">Production MoE models</th></tr>
     <tr><th>Model</th><th>Parameters</th></tr>
   </thead>
-  <tbody><tr><td>A</td><td>1B</td></tr></tbody>
+  <tbody><tr><td headers="production">A</td><td headers="production">1B</td></tr></tbody>
 </table>
 """,
             "html.parser",
         )
 
-        markdown = render_table_markdown(soup.table, label="", caption="")
+        markdown = _render_table(soup.table)
 
-        self.assertTrue(markdown.startswith("Production MoE models\n\n| Model"))
-        self.assertIn("| Model | Parameters |", markdown)
-        self.assertNotIn("Production MoE models / Model", markdown)
+        rendered = BeautifulSoup(markdown, "lxml")
+        self.assertEqual(
+            [n.text for n in rendered.select("thead th")],
+            ["Production MoE models", "Model", "Parameters"],
+        )
+        self.assertEqual(rendered.th["colspan"], "2")
+        self.assertTrue(
+            all(rendered.th["id"] in td["headers"] for td in rendered.select("td"))
+        )
 
-    def test_table_header_flattening_lifts_full_width_title_and_keeps_pipe_rows_valid(
+    def test_full_width_title_stays_in_the_original_header(
         self,
     ) -> None:
         soup = BeautifulSoup(
             r"""
 <table>
   <tr><th colspan="5">Probability of quota violations
-  with <span data-paper-fetch-markdown="1">$(1,x,y)$</span> uniform on <span data-paper-fetch-markdown="1">$\{1&lt;x&lt;y\}$</span></th></tr>
+  with <math><mi>x</mi></math> uniform on <math><mn>1</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mi>y</mi></math></th></tr>
   <tr><th>Method</th><td>M</td><td>Theoretical Probability</td><td>Sample Probability</td><td>95% Confidence Interval</td></tr>
   <tr><th>Huntington-Hill</th><td>10</td><td>0.257</td><td>0.257</td><td>(0.254, 0.260)</td></tr>
 </table>
@@ -1921,16 +1788,18 @@ Learn more
             "html.parser",
         )
 
-        markdown = render_table_markdown(soup.table, label="", caption="")
-        pipe_lines = [line for line in markdown.splitlines() if line.startswith("|")]
-
-        self.assertIn(
-            "Probability of quota violations with $(1,x,y)$ uniform", markdown
+        markdown = _render_table(soup.table)
+        rendered = BeautifulSoup(markdown, "lxml")
+        self.assertEqual(rendered.th["colspan"], "5")
+        self.assertEqual(
+            rendered.th.text,
+            "Probability of quota violations with $x$ uniform on $1 < x < y$",
         )
-        self.assertIn("| Method", markdown)
-        self.assertFalse(markdown.splitlines()[0].startswith("|"))
-        self.assertTrue(pipe_lines)
-        self.assertEqual({line.count("|") for line in pipe_lines}, {6})
+        self.assertEqual(
+            [len(row.find_all(["th", "td"])) for row in rendered.select("tr")],
+            [1, 5, 5],
+        )
+        self.assertEqual(rendered.select("tr")[1].th.text, "Method")
 
     def test_table_markdown_escapes_edge_cells_and_pads_ragged_rows(self) -> None:
         soup = BeautifulSoup(
@@ -1946,7 +1815,7 @@ Learn more
             "html.parser",
         )
 
-        markdown = render_table_markdown(soup.table, label="", caption="")
+        markdown = _render_table(soup.table)
         pipe_lines = [line for line in markdown.splitlines() if line.startswith("|")]
 
         self.assertIn(r"Value\|Unit", markdown)
@@ -1957,26 +1826,35 @@ Learn more
             {line.replace(r"\|", "").count("|") for line in pipe_lines}, {3}
         )
 
-    def test_table_header_flattening_preserves_distinguishing_group_spanners(
+    def test_header_relationships_preserve_distinguishing_group_spanners(
         self,
     ) -> None:
         soup = BeautifulSoup(
             """
 <table>
   <thead>
-    <tr><th colspan="2">Configuration</th><th colspan="2">Inference</th></tr>
-    <tr><th>n_r</th><th>k</th><th>MMLU</th><th>GPQA</th></tr>
+    <tr><th id="a" colspan="2">Configuration</th><th id="b" colspan="2">Inference</th></tr>
+    <tr><th id="r">n_r</th><th id="k">k</th><th id="m">MMLU</th><th id="g">GPQA</th></tr>
   </thead>
-  <tbody><tr><td>2</td><td>4</td><td>80</td><td>50</td></tr></tbody>
+  <tbody><tr><td headers="a r">2</td><td headers="a k">4</td><td headers="b m">80</td><td headers="b g">50</td></tr></tbody>
 </table>
 """,
             "html.parser",
         )
 
-        markdown = render_table_markdown(soup.table, label="", caption="")
+        markdown = _render_table(soup.table)
 
-        self.assertIn(r"Configuration / n\_r", markdown)
-        self.assertIn("Inference / MMLU", markdown)
+        rendered = BeautifulSoup(markdown, "lxml")
+        headers = {c["id"]: c.text for c in rendered.select("th")}
+        self.assertEqual(
+            [[headers[k] for k in c["headers"]] for c in rendered.select("td")],
+            [
+                ["Configuration", "n_r"],
+                ["Configuration", "k"],
+                ["Inference", "MMLU"],
+                ["Inference", "GPQA"],
+            ],
+        )
 
     def test_section_renderer_collapses_prose_hard_linebreaks_without_touching_blocks(
         self,
@@ -1998,9 +1876,7 @@ Learn more
 """,
             "html.parser",
         )
-        lines: list[str] = []
-        render_container_markdown(soup.article, lines, level=2)
-        markdown = "\n".join(lines)
+        markdown = render_fragment(soup.article)
 
         self.assertIn(
             "Drosophila melanogaster embryos possess coordinated cell cycles", markdown
@@ -2020,9 +1896,7 @@ Learn more
 """,
             "html.parser",
         )
-        lines: list[str] = []
-        render_container_markdown(soup.article, lines, level=2)
-        markdown = "\n".join(lines)
+        markdown = render_fragment(soup.article)
 
         self.assertIn("$s(s + 1)$", markdown)
         self.assertIn("$(D + 1)$-dimensional", markdown)
@@ -2038,12 +1912,7 @@ Learn more
 """,
             "html.parser",
         )
-        table_markdown = render_table_markdown(
-            table.table,
-            label="",
-            caption="",
-            render_inline_text=render_clean_text_from_html,
-        )
+        table_markdown = _render_table(table.table)
         self.assertIn("s + 1", table_markdown)
 
     def test_inline_tex_formula_container_renders_with_math_delimiters(self) -> None:
@@ -2054,7 +1923,7 @@ Learn more
             "html.parser",
         )
 
-        body_text = render_clean_text_from_html(soup.p)
+        body_text = render_retained_text_from_html(soup.p)
 
         self.assertEqual(body_text, "Let $x+y$ stay inline.")
 
@@ -2066,9 +1935,7 @@ Learn more
 
         self.assertNotIn("c-article-equation", GENERIC_FORMULA_CONTAINER_TOKENS)
         self.assertNotIn("fallback__mathequation", GENERIC_FORMULA_CONTAINER_TOKENS)
-        self.assertNotIn(".c-article-equation", GENERIC_DISPLAY_FORMULA_SELECTORS)
         self.assertIn("c-article-equation", springer_rules.formula.container_tokens)
-        self.assertIn(".c-article-equation", springer_rules.formula.display_selectors)
         self.assertIn("fallback__mathequation", wiley_rules.formula.container_tokens)
 
     def test_provider_formula_container_tokens_require_explicit_profile(self) -> None:
@@ -2086,13 +1953,9 @@ Learn more
                 noise_profile="springer_nature",
             )
         )
-        self.assertEqual(
-            formula_heading_for_image(
-                image,
-                1,
-                noise_profile="springer_nature",
-            ),
-            "EqCustom",
+        self.assertFalse(is_formula_container(image.parent))
+        self.assertTrue(
+            is_formula_container(image.parent, noise_profile="springer_nature")
         )
 
     def test_wiley_formula_asset_extractor_accepts_altimg_fallback_span(self) -> None:
@@ -2106,15 +1969,13 @@ Learn more
         </div>
         """
 
-        assets = wiley_html.extract_scoped_html_assets(
-            html,
-            "https://onlinelibrary.wiley.com/doi/10.1111/gcb.70901",
-            asset_profile="body",
+        assets = fragment_assets(
+            "wiley", html, "https://onlinelibrary.wiley.com/doi/10.1111/gcb.70901"
         )
 
         formula_assets = [asset for asset in assets if asset["kind"] == "formula"]
         self.assertEqual(len(formula_assets), 1)
-        self.assertEqual(formula_assets[0]["heading"], "gcb70901-disp-0001")
+        self.assertEqual(formula_assets[0]["anchor_key"], "#gcb70901-disp-0001")
         self.assertEqual(
             formula_assets[0]["url"],
             "https://onlinelibrary.wiley.com/cms/asset/d936e789/gcb70901-math-0001.png",
@@ -2127,11 +1988,10 @@ Learn more
             "</div>"
         )
 
-        assets = _springer_assets.extract_scoped_html_assets(
-            html,
+        assets = _springer_markdown.extract_html_payload(
+            f"<article><section>{html}</section></article>",
             "https://www.nature.com/articles/example",
-            asset_profile="body",
-        )
+        )["extracted_assets"]
 
         formula_assets = [asset for asset in assets if asset["kind"] == "formula"]
         self.assertEqual(len(formula_assets), 1)
@@ -2141,39 +2001,27 @@ Learn more
             "https://www.nature.com/rendered.png",
         )
 
-    def test_supplementary_nature_text_tokens_are_provider_extensions(self) -> None:
+    def test_nature_source_data_uses_a_publisher_control(self) -> None:
         html = '<a href="/files/source-data">Source data</a>'
-
-        generic_assets = html_assets.extract_supplementary_assets(
-            html, "https://example.test/article"
+        url = "https://www.nature.com/articles/example"
+        self.assertEqual(
+            _html_assets(_material_inputs(html, url), "springer"), ([], [])
         )
-        springer_assets = html_assets.extract_supplementary_assets(
-            html,
-            "https://example.test/article",
-            noise_profile="springer_nature",
+        control = f'<h3 class="c-article-supplementary__title">{html}</h3>'
+        self.assertEqual(_html_assets(_material_inputs(control, url), "mdpi"), ([], []))
+        assets, failures = _html_assets(_material_inputs(control, url), "springer")
+        self.assertFalse(failures)
+        self.assertEqual(assets[0]["heading"], "Source data")
+        self.assertEqual(assets[0]["asset_kind"], "source_data")
+
+    def test_article_keeps_unclassified_springer_text(self) -> None:
+        html = "<article><h2>Results</h2><p>Sign up for alerts</p><p>Important body text.</p></article>"
+        rendered = _springer_markdown.extract_html_payload(
+            html, "https://www.nature.com/articles/example"
+        )["markdown_text"]
+        self.assertIn(
+            "## Results\n\nSign up for alerts\n\nImportant body text.", rendered
         )
-
-        self.assertEqual(generic_assets, [])
-        self.assertEqual(springer_assets[0]["heading"], "Source data")
-
-    def test_clean_markdown_registers_springer_nature_profile(self) -> None:
-        markdown = """
-# Article
-
-Sign up for alerts
-
-## Results
-
-Important body text.
-"""
-
-        generic_cleaned = html_runtime.clean_markdown(markdown)
-        springer_cleaned = html_runtime.clean_markdown(
-            markdown, noise_profile="springer_nature"
-        )
-
-        self.assertIn("Sign up for alerts", generic_cleaned)
-        self.assertNotIn("Sign up for alerts", springer_cleaned)
 
     def test_formula_bitmap_download_is_an_accepted_preview(self) -> None:
         formula_url = "https://example.test/cms/example-math-0001.png"

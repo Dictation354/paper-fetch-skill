@@ -60,17 +60,6 @@ def soup_root(node: Tag | None) -> BeautifulSoup | None:
     return None
 
 
-def append_text_block(
-    parent: Tag, text: str, *, tag_name: str = "p", soup: BeautifulSoup | None = None
-) -> None:
-    root = soup or soup_root(parent)
-    if root is None:
-        return
-    block = root.new_tag(tag_name)
-    block.string = text
-    parent.append(block)
-
-
 def image_magic_type(body: bytes | bytearray | None) -> str:
     return image_mime_type_from_bytes(body)
 
@@ -113,18 +102,3 @@ def source_selector(node: Tag) -> str:
         return node.name
     index = 1 + len(node.find_previous_siblings(node.name))
     return f"{source_selector(node.parent)} > {node.name}:nth-of-type({index})"
-
-
-def mark_asset_sources(root: Tag) -> None:
-    for index, node in enumerate(root.select("figure,img,a[href],[data-altimg],math")):
-        node["data-paper-fetch-source"] = source_selector(node)
-        node["data-paper-fetch-order"] = str(index)
-
-
-def ordered_image_scope(html: str) -> str:
-    from .parsing import choose_parser
-
-    soup = BeautifulSoup(html, choose_parser())
-    for i, node in enumerate(soup.select("img, math, [data-altimg]")):
-        node["data-paper-fetch-order"] = str(i)
-    return str(soup)

@@ -9,12 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ..common_patterns import EXTENDED_DATA_FIGURE_LABEL
-from ..extraction.html import assets as html_assets
-from ..extraction.html.shared import source_selector
 from ..utils import normalize_text
-from ._arxiv_html import BeautifulSoup
-from ._arxiv_parsing import ARXIV_HTML_PARSER
-from ._asset_retry import AssetRetryPolicy, is_retryable_asset_failure
 
 _ARXIV_FIGURE_CAPTION_LABEL_PATTERN = re.compile(
     rf"^(?P<label>(?:Figure|Fig\.?|{re.escape(EXTENDED_DATA_FIGURE_LABEL)}\.?)\s+\d+[A-Za-z]?)[.:]?\s*(?P<caption>.*)$",
@@ -44,118 +39,6 @@ def _asset_candidate_urls(asset: Mapping[str, Any]) -> set[str]:
     }
 
 
-def _arxiv_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
-    if key := asset.get("anchor_key"):
-        return (key,)
-    return (
-        tuple(sorted(_asset_candidate_urls(asset))),
-        normalize_text(str(asset.get("heading") or "")),
-        normalize_text(str(asset.get("caption") or "")),
-    )
-
-
-def _arxiv_asset_matches_failure(
-    asset: Mapping[str, Any], failure: Mapping[str, Any]
-) -> bool:
-    if asset.get("anchor_key") and failure.get("anchor_key"):
-        return asset["anchor_key"] == failure["anchor_key"]
-    failure_url = normalize_text(
-        str(failure.get("source_url") or failure.get("url") or "")
-    )
-    if failure_url and failure_url in _asset_candidate_urls(asset):
-        return True
-    failure_heading = normalize_text(str(failure.get("heading") or ""))
-    asset_heading = normalize_text(str(asset.get("heading") or ""))
-    failure_caption = normalize_text(str(failure.get("caption") or ""))
-    asset_caption = normalize_text(str(asset.get("caption") or ""))
-    return bool(
-        failure_heading
-        and failure_heading == asset_heading
-        and failure_caption == asset_caption
-    )
-
-
-ARXIV_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    key_fn=_arxiv_asset_retry_key,
-    retryable_failure=is_retryable_asset_failure,
-    failure_match=_arxiv_asset_matches_failure,
-)
-
-
-def _asset_has_download_candidate(asset: Mapping[str, Any]) -> bool:
-    return bool(
-        normalize_text(
-            str(
-                asset.get("url")
-                or asset.get("full_size_url")
-                or asset.get("preview_url")
-                or asset.get("download_url")
-                or asset.get("original_url")
-                or asset.get("link")
-                or ""
-            )
-        )
-    )
-
-
-def _extract_arxiv_html_assets(
-    article_html: str, source_url: str
-) -> list[dict[str, Any]]:
-    soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
-    graphics = soup.select("img[data-arxiv-graphic]")
-    if graphics or soup.select_one("figure img"):
-        for index, image in enumerate(soup.find_all("img")):
-            image["data-paper-fetch-order"] = str(index)
-        article_html = str(soup)
-    assets = [
-        _postprocess_arxiv_html_asset(item)
-        for item in html_assets.extract_figure_assets(article_html, source_url)
-        if item.get("kind") == "figure" and _asset_has_download_candidate(item)
-    ]
-    by_order = {item["source_order"]: item for item in assets if "source_order" in item}
-    for figure in soup.select("figure"):
-        panels = [
-            img
-            for img in figure.select("img")
-            if not img.find_parent("figcaption")
-            and (
-                img.find_parent("figure") is figure
-                or (
-                    "ltx_figure_panel" in img.find_parent("figure").get("class", [])
-                    and img.find_parent("figure").find_parent("figure") is figure
-                )
-            )
-        ]
-        if len(panels) > 1:
-            for img in panels:
-                if child := by_order.get(str(img.get("data-paper-fetch-order"))):
-                    child.update(
-                        parent_anchor=source_selector(figure), parent_role="panel"
-                    )
-    for image in graphics:
-        order = str(image["data-paper-fetch-order"])
-        asset = by_order.get(order)
-        if asset is None:
-            # LaTeXML also places graphs directly inside a paragraph.
-            asset = {
-                "kind": "figure",
-                "section": "body",
-                "url": image["src"],
-                "anchor_key": source_selector(image),
-                "image_id": image.get("id"),
-                "dom_id": image.get("id"),
-                "heading": str(image.get("alt") or "Figure"),
-                "caption": "",
-                "source_order": order,
-            }
-            assets.append(asset)
-        asset["source_kind"] = image["data-arxiv-graphic"]
-        asset["full_size_url"] = image["src"]
-    if graphics:
-        assets.sort(key=lambda item: int(item["source_order"]))
-    return assets
-
-
 def _arxiv_figure_label_from_text(text: str) -> str:
     normalized = normalize_text(str(text or "").replace("\n", " "))
     match = _ARXIV_FIGURE_CAPTION_LABEL_PATTERN.match(normalized)
@@ -178,28 +61,9 @@ def _arxiv_figure_label_from_dom_id(dom_id: Any) -> str:
     return f"Figure {match.group('number')}"
 
 
-def _clean_arxiv_asset_caption(text: Any) -> str:
-    return html_assets.clean_noisy_image_alt_text(str(text or "").replace("\n", " "))
-
-
-def _postprocess_arxiv_html_asset(asset: Mapping[str, Any]) -> dict[str, Any]:
-    result = dict(asset)
-    caption = _clean_arxiv_asset_caption(result.get("caption"))
-    heading = _clean_arxiv_asset_caption(result.get("heading")) or "Figure"
-    short_heading = _arxiv_figure_label_from_text(
-        caption
-    ) or _arxiv_figure_label_from_text(heading)
-    if not short_heading:
-        short_heading = _arxiv_figure_label_from_dom_id(
-            result.get("dom_id")
-        ) or _arxiv_figure_label_from_dom_id(result.get("image_id"))
-    result["heading"] = short_heading or heading
-    result["caption"] = caption
-    return result
-
-
 def _caption_match_text(value: Any) -> str:
     normalized = normalize_text(str(value or "")).lower()
+    normalized = re.sub(r"^\*\*([^*]+)\*\*", r"\1", normalized)
     match = _ARXIV_FIGURE_CAPTION_LABEL_PATTERN.match(normalized)
     if match is not None:
         normalized = normalize_text(match.group("caption")).lower()

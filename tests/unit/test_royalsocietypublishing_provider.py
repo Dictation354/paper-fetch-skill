@@ -22,7 +22,6 @@ from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
-    _typed_raw_payload,
     png_header,
 )
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
@@ -31,7 +30,146 @@ from tests.support._paper_fetch_support import (
     fetch_paper_model,
     fulltext_pdf_bytes,
 )
+from tests.support.silverchair import build_html_payload
 from tests.support.trace import trace_facts
+
+
+def test_contour_integrals_retain_their_operator_and_subscript():
+    """Constructed MathML and TeX distinguish closed paths from open ones."""
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        "<math><msub><mo>∮</mo><mi>C</mi></msub><mi>x</mi></math>", "lxml"
+    ).math
+    expected = tuple(_mathml(math))
+    assert expected == ("∮", "subscript", "C", "x")
+    assert tuple(_latex_symbols(r"\oint_{C}x")) == expected
+    assert tuple(_latex_symbols(r"\int_{C}x")) != expected
+    assert tuple(_latex_symbols(r"\text{oint}_{C}x")) != expected
+    assert tuple(_latex_symbols(r"\oint C x")) != expected
+
+
+@pytest.mark.parametrize("root", ["article-body", "widget-ArticleFulltext"])
+def test_statement_ends_before_the_parent_paragraph_in_its_container(root):
+    """Constructed from adjacent statement and parent wrappers on the flat page."""
+    html = f"""
+    <div class="{root}">
+      <h2 class="section-title" id="a">Results</h2>
+      <h3 class="section-title" id="b">Model</h3><p>Setup.</p>
+      <h4 class="formalstatement-title" id="c">Theorem</h4>
+      <div>
+        <div class="article-section-wrapper" id="c-content" data-section-parent-id="b">
+          <div class="statement"><p>First.</p><p>Second.</p></div>
+        </div>
+        <div class="article-section-wrapper" id="d-content" data-section-parent-id="b">
+          <p>Discussion.</p>
+        </div>
+      </div>
+      <h4 class="formalstatement-title" id="e">Proof</h4>
+      <div>
+        <div class="article-section-wrapper" id="e-content" data-section-parent-id="b">
+          <div class="statement"><p>Argument.</p></div>
+        </div>
+      </div>
+      <h3 class="section-title" id="f">Limits</h3><p>Next.</p>
+    </div>
+    """
+    result = _royalsocietypublishing_html.extract_markdown(
+        html, "https://royalsocietypublishing.org/article"
+    )
+    assert [(s.heading, s.level, s.text) for s in result.body_sections] == [
+        ("Results", 2, ""),
+        ("Model", 3, "Setup."),
+        ("Theorem", 4, "First.\n\nSecond."),
+        ("", 3, "Discussion."),
+        ("Proof", 4, "Argument."),
+        ("Limits", 3, "Next."),
+    ]
+    top, model, theorem, tail, proof, peer = result.body_sections
+    assert theorem.parent_id == proof.parent_id == model.section_id
+    assert tail.continuation_of == model.section_id
+    assert model.parent_id == tail.parent_id == peer.parent_id == top.section_id
+
+
+@pytest.mark.parametrize("parent", ['data-section-parent-id="s"', ""])
+def test_statement_parent_requires_a_source_relationship(parent):
+    """Constructed pair with and without the wrapper's explicit parent ID."""
+    from tests.support.verification.source_audit import audit_source
+
+    html = f"""
+    <div class="article-body">
+      <h2 class="section-title" id="r">Results</h2>
+      <h3 class="section-title" id="s">Model</h3>
+      <p>{"The model compares independent observations. " * 27}</p>
+      <h4 class="formalstatement-title" id="t">Claim</h4>
+      <div>
+        <div class="article-section-wrapper" id="t-content" {parent}>
+          <div class="statement"><p>Statement.</p></div>
+        </div>
+        <div class="article-section-wrapper" {parent}>
+          <p>Discussion.</p>
+        </div>
+      </div>
+      <h4 id="u">Limits</h4><div><p>Ordinary paragraph.</p></div>
+    </div>
+    """
+    meta = {"doi": "10.1098/rsos.123456", "title": "Study"}
+    client = RoyalsocietypublishingClient(None, {})
+    payload = build_html_payload(
+        client, html, "https://royalsocietypublishing.org/article", meta
+    )
+    article = client.to_article_model(meta, payload)
+
+    def issues():
+        result = audit_source(payload.content, article)
+        return {item["code"] for item in result["checks"]["issues"]}
+
+    assert not issues()
+    assert article.sections[-1].text == "Ordinary paragraph."
+    if not parent:
+        assert article.sections[-2].text == "Statement.\n\nDiscussion."
+        assert not any(s.continuation_of for s in article.sections)
+        return
+    top, model, claim, tail, _ = article.sections
+    assert tail.continuation_of == model.section_id
+    claim.parent_id = top.section_id
+    assert "section_owner_mismatch" in issues()
+    claim.parent_id = model.section_id
+    tail.continuation_of = claim.section_id
+    assert "section_owner_mismatch" in issues()
+
+
+@pytest.mark.parametrize("root", ["article-body", "widget-ArticleFulltext"])
+def test_declaration_and_appendix_scopes_end_at_the_next_peer(root):
+    """Constructed Silverchair boundaries for the article and fallback roots."""
+    html = f"""
+    <div class="{root}">
+      <h2 class="section-title">Data accessibility</h2><p>Study methods.</p>
+      <h2 class="dataavailabilitystatement-title">Data accessibility</h2>
+      <div><p>Archive A.</p><p>Archive B.</p></div>
+      <h2 class="backappendixgroup-title">Appendix</h2>
+      <h3 class="appendix-title">A</h3><div><p>Panel A.</p></div>
+      <h3 class="appendix-title">B</h3><div><p>Panel B.</p></div>
+      <h2 class="section-title">Appendix</h2><p>Study results.</p>
+      <h2 class="backsection-title">Data accessibility</h2><p>Archive C.</p>
+    </div>
+    """
+    extraction = _royalsocietypublishing_html.extract_markdown(
+        html, "https://royalsocietypublishing.org/article"
+    )
+    assert [(s.kind, s.heading, s.text) for s in extraction.body_sections] == [
+        ("body", "Data accessibility", "Study methods."),
+        ("data_availability", "Data accessibility", "Archive A.\n\nArchive B."),
+        ("appendix", "Appendix", ""),
+        ("appendix", "A", "Panel A."),
+        ("appendix", "B", "Panel B."),
+        ("body", "Appendix", "Study results."),
+        ("data_availability", "Data accessibility", "Archive C."),
+    ]
+    assert [e.paragraphs for e in extraction.body_evidence] == [
+        ("Study methods.",),
+        ("Study results.",),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -110,6 +248,45 @@ def _royal_article_html(
     </html>
     """
     return html.encode("utf-8")
+
+
+def test_reference_label_next_to_mixed_citation_stays_separate_from_prose():
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1098/rsos.201188"
+    url = "https://royalsocietypublishing.org/doi/10.1098/rsos.201188"
+    page = BeautifulSoup(_royal_article_html(doi=doi), "lxml")
+    page.figure.decompose()
+    page.table.decompose()
+    markup = """<span class="label title-label">7</span>
+    <div class="citation mixed-citation"><span class="person-group">Lim A</span>.
+    <div class="year">2012</div> <div class="article-title">Measurements</div>.
+    <a href="https://doi.org/10.1000/example">doi:10.1000/example</a></div>"""
+    page.select_one(".citation-links").insert_before(
+        BeautifulSoup(markup, "html.parser")
+    )
+    client = RoyalsocietypublishingClient(AssetTransport({}), {})
+    payload = build_html_payload(client, str(page), url, {"doi": doi})
+    article = article_from_payload(
+        client.to_article_model({"doi": doi}, payload).to_dict()
+    )
+
+    def problems():
+        return {
+            (issue["gate"], issue["code"])
+            for issue in audit_source(payload.content, article)["checks"]["issues"]
+        }
+
+    assert not problems()
+    (reference,) = article.references
+    assert (reference.label, reference.year) == ("7", "2012")
+    assert (
+        article.to_ai_markdown(include_refs="all").count("7. Lim A. 2012 Measurements.")
+        == 1
+    )
+    reference.label = "1"
+    assert ("G4", "reference_target_mismatch") in problems()
 
 
 def _runtime_config(tmpdir: str, doi: str) -> browser_types.BrowserRuntimeConfig:
@@ -241,22 +418,7 @@ def test_article_html_fetch_result_downloads_figure_assets_and_rewrites_inline_l
     )
     image_bytes = png_header(640, 480)
     client = RoyalsocietypublishingClient(AssetTransport({}), {})
-    markdown_text, extraction = client.extract_markdown(
-        html,
-        article_url,
-        metadata={"doi": doi},
-    )
-    raw_payload = _typed_raw_payload(
-        provider="royalsocietypublishing",
-        source_url=article_url,
-        content_type="text/html",
-        body=html.encode("utf-8"),
-        route="html",
-        markdown_text=markdown_text,
-        events=[trace_event("fulltext", "royalsocietypublishing_html", "ok")],
-        extraction=extraction,
-        browser_context_seed={"browser_final_url": article_url},
-    )
+    raw_payload = build_html_payload(client, html, article_url, {"doi": doi})
     shared_fetcher = mock.Mock(
         return_value={
             "status_code": 200,
@@ -298,6 +460,12 @@ def test_article_html_fetch_result_downloads_figure_assets_and_rewrites_inline_l
         assert downloaded_asset["path"] in markdown
         assert "![Figure 1](" in markdown
         assert figure_url not in markdown
+        assert downloaded_asset["download_url"] == figure_url
+        (published,) = (item for item in article.assets if item.kind == "figure")
+        assert published.download_url == figure_url.split("&Signature=")[0]
+        assert published.preview_url == preview_url.split("&Signature=")[0]
+        exported = article.to_json()
+        assert "Signature=" not in exported and "Key-Pair-Id=" not in exported
         assert markdown.index("Figure 1 as the main visual evidence") < markdown.index(
             "![Figure 1]("
         )
@@ -372,22 +540,7 @@ def test_royal_figure_asset_uses_viewer_only_when_direct_original_is_missing() -
         )
     )
     client = RoyalsocietypublishingClient(AssetTransport({}), {})
-    markdown_text, extraction = client.extract_markdown(
-        html,
-        article_url,
-        metadata={"doi": doi},
-    )
-    raw_payload = _typed_raw_payload(
-        provider="royalsocietypublishing",
-        source_url=article_url,
-        content_type="text/html",
-        body=html.encode("utf-8"),
-        route="html",
-        markdown_text=markdown_text,
-        events=[trace_event("fulltext", "royalsocietypublishing_html", "ok")],
-        extraction=extraction,
-        browser_context_seed={"browser_final_url": article_url},
-    )
+    raw_payload = build_html_payload(client, html, article_url, {"doi": doi})
     image_bytes = png_header(1200, 800)
     shared_fetcher = mock.Mock(
         return_value={
@@ -716,7 +869,7 @@ def test_scoped_sections_keep_prose_and_neighbouring_bibliography_notes():
     assert model_md.index("Note from authors.") < model_md.index(
         "Explanation from authors."
     )
-    assert [s["language"] for s in payload["abstract_sections"]] == ["en", "fr"]
+    assert [s.language for s in payload["abstract_sections"]] == ["en", "fr"]
     assert (
         "[Download citation](https://royalsocietypublishing.org/prior)"
         in payload["references"][0]["raw"]

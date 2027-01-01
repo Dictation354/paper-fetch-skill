@@ -13,6 +13,7 @@ from typing import Any
 from cachetools import TTLCache
 
 from ..redaction import redact_text_for_diagnostics as _redact_text_for_diagnostics
+from ..redaction import redact_url_parameters
 from .content_types import is_textual_content_type
 
 DEFAULT_CACHE_TTL_SECONDS = 30
@@ -36,6 +37,7 @@ SENSITIVE_QUERY_PARAM_NAMES = {
     "authorization",
     "mailto",
     "signature",
+    "view_only",
 }
 REDACTED_CACHE_VALUE = "***"
 REDACTED_CACHE_HEADER_DIGEST_PREFIX = "sha256:"
@@ -106,7 +108,7 @@ def redact_url_for_diagnostics(url: str) -> str:
 
     if not url:
         return url
-    parsed = urllib.parse.urlsplit(url)
+    parsed = urllib.parse.urlsplit(redact_url_parameters(url))
     hostname = str(parsed.hostname or "")
     if ":" in hostname and not hostname.startswith("["):
         hostname = f"[{hostname}]"
@@ -123,8 +125,8 @@ def diagnostic_url_payload(url: str) -> dict[str, str]:
 
     if not url:
         return {}
-    parsed = urllib.parse.urlsplit(url)
     redacted = redact_url_for_diagnostics(url)
+    parsed = urllib.parse.urlsplit(redacted)
     return {
         "url": redacted,
         "host": str(parsed.hostname or "").lower(),

@@ -6,31 +6,27 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
+from ..extraction.html._metadata import include_licenses
 from ..http.headers import header_value
-from ..quality.html_availability import (
-    assess_html_fulltext_availability,
-    availability_failure_message,
-)
+from ..quality.html_availability import availability_failure_message
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
 from ..tracing import fulltext_event
 from ._ieee_html import IeeeHtmlExtraction, _extract_ieee_html
-from ._ieee_metadata import IeeeLandingAttempt
+from ._ieee_metadata import IeeeLandingAttempt, landing_input
 from ._payloads import build_provider_payload
 from .base import ProviderFailure, RawFulltextPayload
 from .browser_runtime.types import BrowserRuntimeFailure
 
 
 def apply_multimedia(payload: RawFulltextPayload, assets: list[dict[str, Any]]) -> None:
-    from ._ieee_html import IEEE_ASSET_URL_FIELDS, _dedupe_ieee_assets_by_priority
-
-    payload.content = replace(
-        payload.content,
-        extracted_assets=_dedupe_ieee_assets_by_priority(
-            [*payload.content.extracted_assets, *assets],
-            merge_fields=IEEE_ASSET_URL_FIELDS,
-        ),
-    )
+    inputs = payload.content.source_inputs
+    if inputs and (registry := inputs.sources.registry):
+        registry.declare(assets)
+        rows = registry.asset_rows()
+    else:
+        rows = [*payload.content.extracted_assets, *assets]
+    payload.content = replace(payload.content, extracted_assets=rows)
 
 
 def _retain_partial_html(
@@ -53,6 +49,7 @@ def _retain_partial_html(
             source_url=source_url,
             content_type="text/html",
             body=extraction.html_text.encode(),
+            source_inputs=replace(extraction.source_inputs),
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=attempt.merged_metadata,
@@ -61,7 +58,7 @@ def _retain_partial_html(
                 "availability_diagnostics": dict(diagnostics),
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
+                    "semantic_losses": extraction.semantic_losses,
                 },
             },
             reason="Retained source sections after insufficient IEEE main text.",
@@ -88,22 +85,28 @@ def build_ieee_html_payload(
         context.raise_if_cancelled()
     route = "browser_html" if browser_diagnostics is not None else "rest_html"
     metadata = landing_attempt.merged_metadata
+    from ..extraction.source_ledger import DocumentSources
+    from ..source_snapshot import SourceInputs
+
+    inputs = landing_attempt.source_inputs or SourceInputs()
+    # A rejected REST page and its browser retry have different original documents.
+    if "primary" in inputs.sources.resources:
+        inputs.sources = DocumentSources()
+    if "landing.json" not in inputs.resources and landing_attempt.landing_metadata:
+        inputs.add_json("landing.json", landing_input(landing_attempt.landing_metadata))
+    inputs.primary = source_bytes if source_bytes is not None else html_text.encode()
+    inputs.parameters["requested_url"] = requested_url
     extraction = _extract_ieee_html(
-        html_text, source_url, metadata=metadata, context=context
-    )
-    availability = assess_html_fulltext_availability(
-        extraction.markdown_text,
-        metadata,
-        provider=provider_name,
-        html_text=html_text,
-        structure_html_text=extraction.html_text,
-        title=str(metadata.get("title") or ""),
-        requested_url=requested_url,
-        final_url=source_url,
+        html_text,
+        source_url,
+        metadata=metadata,
+        context=context,
+        inputs=inputs,
+        route=route,
         response_status=response_status,
-        section_hints=extraction.section_hints,
-        confirmed_body_sections=extraction.body_evidence,
     )
+    availability = extraction.availability
+    assert availability is not None
     diagnostics = availability.to_dict()
     if not availability.accepted:
         _retain_partial_html(
@@ -122,18 +125,14 @@ def build_ieee_html_payload(
         route_details = {"landing": dict(landing_attempt.diagnostics)}
         trace = []
     else:
+        metadata = dict(metadata)
+        include_licenses(metadata, inputs.sources.roots["primary"], {}, provider_name)
         route_details = {"browser_html": dict(browser_diagnostics)}
         trace = [
             fulltext_event(provider_name, "fail", route="html"),
             fulltext_event(provider_name, "ok", route=route),
         ]
     trace.append(fulltext_event(provider_name, "ok", route="html"))
-    inputs = landing_attempt.source_inputs
-    if inputs is not None:
-        inputs.primary = (
-            source_bytes if source_bytes is not None else html_text.encode()
-        )
-        inputs.parameters["requested_url"] = requested_url
     return build_provider_payload(
         provider=provider_name,
         route_kind="html",
@@ -148,7 +147,7 @@ def build_ieee_html_payload(
             "availability_diagnostics": diagnostics,
             "extraction": {
                 "abstract_sections": extraction.abstract_sections,
-                "section_hints": extraction.section_hints,
+                "semantic_losses": extraction.semantic_losses,
                 "marker_counts": extraction.marker_counts,
             },
             **route_details,

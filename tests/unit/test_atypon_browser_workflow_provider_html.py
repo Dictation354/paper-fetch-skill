@@ -78,22 +78,19 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         with tempfile.TemporaryDirectory() as tmpdir:
             asset_path = Path(tmpdir) / "science-figure-1.png"
             asset_path.write_bytes(b"science-figure")
-            raw_payload = _typed_raw_payload(
-                provider="science",
-                source_url=SCIENCE_SAMPLE.landing_url,
-                content_type="text/html",
-                body=b"<html></html>",
-                route="html",
-                markdown_text="\n\n".join(
-                    [
-                        f"# {SCIENCE_SAMPLE.title}",
-                        "## Results",
-                        ("Body text " * 80).strip(),
-                        "![Figure 1](https://www.science.org/images/figure-1.jpg)",
-                        "**Figure 1.** Caption body for the science figure.",
-                    ]
+            from tests.support.browser_assets import asset_fragment_page
+            from tests.support.silverchair import build_html_payload
+
+            raw_payload = build_html_payload(
+                client,
+                asset_fragment_page(
+                    "science",
+                    '<article><h2>Results</h2><figure id="f1">'
+                    '<img src="https://www.science.org/images/figure-1.jpg">'
+                    '<figcaption><span class="label">Figure 1</span> Caption body for the science figure.</figcaption></figure></article>',
                 ),
-                events=[trace_event("fulltext", "science_html", "ok")],
+                SCIENCE_SAMPLE.landing_url,
+                {"doi": SCIENCE_SAMPLE.doi, "title": SCIENCE_SAMPLE.title},
             )
 
             article = client.to_article_model(
@@ -101,9 +98,7 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
                 raw_payload,
                 downloaded_assets=[
                     {
-                        "kind": "figure",
-                        "heading": "Figure 1",
-                        "caption": "Caption body for the science figure.",
+                        **raw_payload.content.extracted_assets[0],
                         "path": str(asset_path),
                         "source_url": "https://www.science.org/images/figure-1.jpg",
                         "section": "body",
@@ -124,7 +119,7 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         )
         self.assertEqual(article.assets[0].path, str(asset_path))
 
-    def test_science_provider_uses_extracted_dom_abstract_and_restores_lead_body_text(
+    def test_science_lead_body_requires_a_source_paragraph_beyond_the_abstract(
         self,
     ) -> None:
         scenario = json.loads(
@@ -133,30 +128,39 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
             ).read_text(encoding="utf-8")
         )
         client = science_provider.ScienceClient(transport=None, env={})
-        raw_payload = _typed_raw_payload(
-            provider=str(scenario["provider"]),
-            source_url=str(scenario["source_url"]),
-            content_type="text/html",
-            body=str(scenario["body_html"]).encode("utf-8"),
-            route="html",
-            markdown_text=str(scenario["markdown_text"]),
-            events=[trace_event("fulltext", "science_html", "ok")],
-            extraction=scenario["extraction"],
-        )
-
-        article = client.to_article_model(
-            {
-                "doi": str(scenario["doi"]),
-                "title": str(scenario["title"]),
-                "abstract": str(scenario["metadata_abstract"]),
-            },
-            raw_payload,
-        )
-
-        self.assertEqual(article.metadata.abstract, "Short DOM abstract.")
-        self.assertEqual(article.sections[0].heading, "Main Text")
-        self.assertIn("Lead body paragraph", article.sections[0].text)
-        self.assertEqual(article.sections[1].heading, "Results")
+        metadata = {
+            "doi": scenario["doi"],
+            "title": scenario["title"],
+            "abstract": scenario["metadata_abstract"],
+        }
+        abstract = scenario["extraction"]["abstract_text"]
+        lead = scenario["metadata_abstract"].removeprefix(abstract).strip()
+        for present in (False, True):
+            with self.subTest(source_paragraph=present):
+                text = "Measurements from three sites agreed on all survey dates. " * 12
+                paragraph = f"<p>{lead}</p>" if present else ""
+                html = f"""<article><h1>{scenario["title"]}</h1><div data-core-wrapper="content">
+                <div id="abstracts"><section id="abstract" role="doc-abstract"><h2>Abstract</h2>
+                <p>{abstract}</p></section></div>
+                <section id="bodymatter" property="articleBody"><div class="core-container">
+                {paragraph}<section id="s1"><h2>Results</h2><p>{text}</p></section>
+                </div></section></div></article>"""
+                _, _, raw_payload = self._build_browser_html_raw_payload(
+                    client,
+                    html=html,
+                    landing_url=scenario["source_url"],
+                    extraction_metadata=metadata,
+                )
+                article = client.to_article_model(metadata, raw_payload)
+                self.assertEqual(article.metadata.abstract, abstract)
+                body = [s for s in article.sections if s.kind == "body"]
+                self.assertEqual(
+                    [s.heading for s in body],
+                    ["Main Text", "Results"] if present else ["Results"],
+                )
+                if present:
+                    self.assertEqual(body[0].text, lead)
+                self.assertEqual(article.to_ai_markdown().count(lead), int(present))
 
     def test_science_provider_falls_back_to_dom_authors_when_datalayer_is_missing(
         self,

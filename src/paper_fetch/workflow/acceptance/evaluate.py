@@ -19,6 +19,7 @@ from ...reason_codes import (
 from ...utils import normalize_text
 from .assets import REQUEST_ASSET_CODES, _asset_facet, _collect_asset_summary
 from .content import _content_facet, _fetch_facet, _output_facet
+from .fidelity import Checks, Fidelity, SnapshotStatus, assess_fidelity
 from .identity import _identity_facet
 from .models import (
     FETCH_ACCEPTANCE_SCHEMA_VERSION,
@@ -45,6 +46,7 @@ from .supplementary import _evaluate_supplementary_acceptance, _summarize_supple
 
 def _overall_status(
     *,
+    fidelity: Fidelity,
     identity: IdentityAcceptanceFacet,
     fetch: FetchAcceptanceFacet,
     content: ContentAcceptanceFacet,
@@ -80,6 +82,7 @@ def _overall_status(
             AssetAcceptanceStatus.UNKNOWN,
             AssetAcceptanceStatus.UNAVAILABLE,
         }
+        or fidelity.status == "degraded"
         or provenance.status != ProvenanceAcceptanceStatus.COMPLETE
         or provenance.fallback_codes
         or provenance.warning_codes
@@ -106,6 +109,7 @@ def reassess_body_requirements(
         update={"warning_codes": tuple(sorted(warnings))}
     )
     overall = _overall_status(
+        fidelity=report.fidelity,
         identity=report.identity,
         fetch=report.fetch,
         content=report.content,
@@ -138,6 +142,8 @@ def evaluate_fetch_acceptance(
     canonical_landing_verified: bool = False,
     canonical_landing_unique: bool = False,
     supplementary_operation: Literal["index", "download"] | None = None,
+    delivery_checks: Checks | None = None,
+    snapshot_status: SnapshotStatus = "not_requested",
 ) -> FetchAcceptanceReport:
     """Collect local file facts and evaluate the request without network access."""
 
@@ -148,11 +154,18 @@ def evaluate_fetch_acceptance(
         raise ValueError("failure_code cannot be combined with a completed envelope")
     effective_failure = normalized_failure or (ERROR if envelope is None else None)
     target = envelope.target if envelope is not None else target
+    fidelity = assess_fidelity(
+        envelope,
+        target=target,
+        delivery_checks=delivery_checks,
+        snapshot_status=snapshot_status,
+    )
     if target == "supplementary":
         if envelope is not None:
             return _evaluate_supplementary_acceptance(
                 envelope,
                 expected_doi=expected_doi,
+                fidelity=fidelity,
                 requested_outputs=requested_outputs,
                 materials=_summarize_supplementary(
                     envelope.supplementary, supplementary_operation, envelope=envelope
@@ -178,7 +191,25 @@ def evaluate_fetch_acceptance(
         envelope,
         profile=asset_profile,
         explicit_summary=asset_summary,
+        supplementary_operation=supplementary_operation,
     )
+    # Only a checked inventory distinguishes zero required binaries from a
+    # provider returning no candidates. A structured table needs no download.
+    if (
+        asset_summary is None
+        and summary.requested
+        and summary.audited
+        and summary.expected is None
+        and summary.discovered == 0
+        and not any(summary.media_obligations.values())
+        and fidelity.scope == "fulltext"
+        and fidelity.status == "passed"
+        and envelope is not None
+        and envelope.article is not None
+        and envelope.article.object_registry is not None
+        and envelope.article.object_registry.discovery_complete
+    ):
+        summary = summary.model_copy(update={"expected": 0})
     materials = None
     if target == "supplementary" or (
         envelope is not None
@@ -189,7 +220,6 @@ def evaluate_fetch_acceptance(
         materials = _summarize_supplementary(
             envelope.supplementary if envelope is not None else None,
             supplementary_operation,
-            attached=target == "paper",
             envelope=envelope,
         )
 
@@ -235,6 +265,7 @@ def evaluate_fetch_acceptance(
         failure_code=effective_failure,
     )
     overall = _overall_status(
+        fidelity=fidelity,
         identity=identity,
         fetch=fetch,
         content=content,
@@ -243,6 +274,7 @@ def evaluate_fetch_acceptance(
         provenance=provenance,
     )
     return FetchAcceptanceReport(
+        fidelity=fidelity,
         schema_version=FETCH_ACCEPTANCE_SCHEMA_VERSION,
         overall=overall,
         target=target,

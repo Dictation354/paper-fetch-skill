@@ -96,6 +96,52 @@ def test_browser_index_ignores_body_and_requests_supplementary_mode():
     assert acquisition.transport == "browser"
 
 
+@pytest.mark.parametrize(
+    "corruption", ["different_object", "different_file", "missing_ids"]
+)
+def test_shared_material_link_cannot_transfer_an_unrelated_download(corruption):
+    from paper_fetch.models.objects import ObjectRegistry
+    from paper_fetch.models.schema import SupplementaryResult
+    from paper_fetch.providers.supplementary import finish_attached_supplementary
+
+    materials = [
+        {
+            "kind": "supplementary",
+            "heading": f"File {i}",
+            "anchor_key": "#download",
+            "source_anchor": f"#material-{i}",
+            "url": "https://publisher.test/one-file.zip",
+        }
+        for i in (1, 2)
+    ]
+    registry = ObjectRegistry(DOI, "science", URL, "html", True)
+    registry.declare(materials)
+    first, second = materials
+    download = dict(second, path="second.zip")
+    if corruption == "different_object":
+        download["object_id"] = first["object_id"]
+    elif corruption == "different_file":
+        download["representation_id"] = first["representation_id"]
+    else:
+        del download["object_id"], download["representation_id"]
+    result = SupplementaryResult(assets=materials, operation="download")
+    finish_attached_supplementary(
+        SimpleNamespace(name="science"),
+        result,
+        [download],
+        [dict(first, reason="timeout")],
+    )
+    assert all(r["archive_state"] == "not_archived" for r in result.assets)
+    assert [f["object_id"] for f in result.asset_failures] == [
+        first["object_id"],
+        second["object_id"],
+    ]
+    assert [f["reason"] for f in result.asset_failures] == [
+        "timeout",
+        "asset_not_archived",
+    ]
+
+
 @pytest.mark.parametrize("profile", ["none", "body", "all"])
 def test_supplementary_scope_is_independent_of_body_profile(profile):
     transport = RecordingTransport({("GET", URL): response(URL, html_page())})
@@ -119,7 +165,7 @@ def test_supplementary_scope_is_independent_of_body_profile(profile):
             [{"url": "https://x/s", "path": "/a"}],
             [],
             True,
-            "complete",
+            "degraded",  # no immutable index or source evidence in this model-only fixture
             "complete",
             None,
         ),
@@ -145,8 +191,13 @@ def test_supplementary_scope_is_independent_of_body_profile(profile):
     ],
 )
 def test_supplementary_acceptance(
-    assets, failures, complete, overall, asset_status, code
+    tmp_path, assets, failures, complete, overall, asset_status, code
 ):
+    local = tmp_path / "support.csv"
+    local.write_text("a,b\n1,2\n")
+    assets = [
+        {**item, "path": str(local)} if item.get("path") else item for item in assets
+    ]
     report = evaluate_fetch_acceptance(
         envelope(assets, failures=failures, complete=complete),
         asset_profile="none",
@@ -269,29 +320,21 @@ def test_unverified_index_is_not_reported_as_complete_empty_discovery():
     assert caught.value.code == "error"
 
 
-@pytest.mark.parametrize(
-    "reason,has_attachment",
-    [
-        (None, False),
-        ("parser_failed", False),
-        ("parser_failed", True),
-        ("insufficient_body", True),
-        ("article_container_not_found", False),
-        ("article_container_not_found", True),
-    ],
-)
+@pytest.mark.parametrize("malformed", [False, True])
+@pytest.mark.parametrize("has_attachment", [False, True])
 @pytest.mark.parametrize("archive", [False, True])
 def test_browser_discovery_preserves_failures_and_recovered_assets(
-    monkeypatch, tmp_path, reason, has_attachment, archive
+    monkeypatch, tmp_path, malformed, has_attachment, archive
 ):
-    from paper_fetch.extraction.html.signals import HtmlExtractionFailure
-    from paper_fetch.providers.browser_workflow import assets as browser_assets
+    from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 
-    failure = HtmlExtractionFailure(reason, "Original parser diagnostic")
-    failure.details = {"selector": ".article-body", "phase": "scope"}
-    scanner = mock.Mock(side_effect=failure) if reason else mock.Mock(return_value=[])
-    monkeypatch.setattr(browser_assets, "_cached_browser_workflow_assets", scanner)
-    page = html_page() if has_attachment else html_page(links="")
+    # Discovery is independent of the availability and parser state of the body.
+    scanner = mock.Mock(side_effect=AssertionError("body parser"))
+    monkeypatch.setattr(BrowserWorkflowClient, "extract_markdown", scanner)
+    links = '<a href="/support.csv">Supplementary data</a>' if has_attachment else ""
+    if malformed:
+        links = "<a download>Missing attachment target</a>" + links
+    page = html_page(links=f'<section id="supplementary">{links}</section>')
     fetched = BrowserFetchedHtml(
         source_url=URL,
         final_url=URL,
@@ -326,20 +369,19 @@ def test_browser_discovery_preserves_failures_and_recovered_assets(
         result, _ = client.fetch_supplementary(
             DOI, META, tmp_path if archive else None, context=context
         )
-    failed = reason not in {None, "article_container_not_found"}
-    assert result.discovery_complete is not failed
+    scanner.assert_not_called()
+    assert result.discovery_complete is not malformed
     assert len(result.assets) == int(has_attachment)
     assert result.asset_failures == (
         [
             {
                 "kind": "supplementary",
                 "source_url": URL,
-                "reason": reason,
-                "message": failure.message,
-                "details": failure.details,
+                "reason": "unsupported_media",
+                "source_anchor": "/html[1]/body[1]/section[1]/a[1]",
             }
         ]
-        if failed
+        if malformed
         else []
     )
     assert downloader.call_count == int(archive and has_attachment)

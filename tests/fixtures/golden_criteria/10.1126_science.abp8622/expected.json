@@ -1,8 +1,8 @@
 {
   "counts": {
-    "abstract_sections": 1,
-    "body_sections": 19,
-    "figures": 0,
+    "abstract_sections": 5,
+    "body_sections": 14,
+    "figures": 6,
     "references": 130,
     "sections": 97,
     "tables": 0
@@ -14,7 +14,7 @@
     "body": true,
     "code_availability": false,
     "data_availability": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "title": true
   },

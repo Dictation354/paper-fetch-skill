@@ -12,9 +12,9 @@
   "counts": {
     "sections": 26,
     "abstract_sections": 1,
-    "body_sections": 18,
+    "body_sections": 13,
     "figures": 9,
-    "tables": 0,
+    "tables": 1,
     "references": 69
   },
   "expected_content_kind": "fulltext",

@@ -319,7 +319,7 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
 ):
     from pathlib import Path
 
-    from paper_fetch.providers.base import ProviderContent
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
     from paper_fetch.providers.pnas import PnasClient
     from paper_fetch.runtime import RuntimeContext
@@ -338,12 +338,19 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
     target = "https://www.pnas.org" + path
     fragment = (
         '<article><section id="bodymatter">'
+        "<h2>Results</h2><p>The first expression is a legacy inline formula. "
+        "The image that follows is a full article figure from the same source. "
+        "Both assets are served from the journal's original graphic directory. "
         f'<span role="math"><span class="inline-graphic"><img src="{path}"></span></span>'
+        "</p><p>The reader can select only the inline formula while leaving "
+        "the neighboring figure untouched. Its full image is available from the "
+        "original URL through normal browser navigation.</p>"
         f'<figure class="graphic"><img src="{path.replace("eq.gif", "fig.jpeg")}"></figure>'
         "</section></article>"
     )
     content = ProviderContent(
         route_kind="html",
+        route_name="browser_html",
         source_url=page,
         content_type="text/html",
         body=fragment.encode(),
@@ -386,14 +393,20 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
         )
         fetcher._context = context
         fetcher._page = context.new_page()
+        payload = client.ensure_html_markdown(
+            RawFulltextPayload(provider="pnas", content=content),
+            {"doi": doi},
+            context=runtime,
+        )
         assets = discover_content_images(
-            content,
+            payload.content,
             provider="pnas",
             article_identity=doi,
             client=client,
             context=runtime,
         )
         formula, figure = assets
+        assert formula["kind"] == "formula"
         assert figure["kind"] == "figure"
         result = fetch_selected_assets(
             AssetContext(

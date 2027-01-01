@@ -30,7 +30,7 @@ from ..signals import (
     SUPPLEMENTARY_BLOCKING_BODY_TOKENS,
     SUPPLEMENTARY_BLOCKING_TITLE_TOKENS,
 )
-from ..ui_tokens import SPRINGER_FULL_SIZE_IMAGE_LABEL
+from ..ui_tokens import FIGURE_FULL_SIZE_IMAGE_LABEL
 
 FULL_SIZE_URL_TOKENS = (
     "/full/",
@@ -67,7 +67,7 @@ ACCEPTABLE_WIDE_PREVIEW_MIN_HEIGHT = 120
 
 
 FIGURE_PAGE_HINTS = (
-    SPRINGER_FULL_SIZE_IMAGE_LABEL,
+    FIGURE_FULL_SIZE_IMAGE_LABEL,
     "view figure",
     "open in viewer",
     "view large",

@@ -7,9 +7,8 @@ import pytest
 
 from paper_fetch import cli, targeted_assets
 from paper_fetch.cli import fetch_runner
-from paper_fetch.models.schema import Asset, FetchEnvelope, SupplementaryResult
 from paper_fetch.tracing import trace_event
-from tests.support.fetch_fixtures import sample_envelope
+from tests.support.fetch_fixtures import plos_envelope, sample_envelope
 
 DOI = "10.1073/pnas.2513381122"
 
@@ -25,22 +24,11 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
     calls = []
 
     def fetch(query, *, modes, context, **kwargs):
-        env = sample_envelope(modes=modes, doi=query)
         path = context.download_dir / "file.png"
         from tests.support.wiley_page_assets import png_bytes
 
         path.write_bytes(png_bytes())
-        env.article.assets = [
-            Asset(
-                kind="figure",
-                heading="Figure 1",
-                url="https://example.org/figure.png",
-                download_url="https://example.org/figure.png",
-                path=str(path),
-            )
-        ]
-        env.diagnostics["image_discovery_complete"] = True
-        return env
+        return plos_envelope(modes=modes, doi=query, figure=path)
 
     def download(state, items, output, runtime):
         assert len(items) == 1 and "path" not in items[0]
@@ -141,41 +129,51 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
 def test_repair_only_supplements_and_preserve_read_only_intent(
     tmp_path, monkeypatch, capsys
 ):
-    calls = []
-    workbook = b"workbook"
+    from paper_fetch.providers.plos import PlosClient
+    from paper_fetch.workflow import supplementary
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.fetch_fixtures import sample_resolved_query
+    from tests.support.supplementary import DOI as doi
+    from tests.support.supplementary import META, XML_URL
 
-    def fetch(query, *, target, modes, context, **kwargs):
+    calls = []
+    attachment = "https://journals.plos.org/plosone/supp.csv"
+    contents = b"trial,rate\n1,42\n"
+    xml = f"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta>
+        <article-id pub-id-type="doi">{doi}</article-id>
+        </article-meta></front><body>
+        <supplementary-material id="S1" xlink:href="{attachment}">
+        <label>Supplementary data</label>
+        </supplementary-material></body></article>""".encode()
+    monkeypatch.setattr(
+        supplementary,
+        "resolve_query_with_session_cache",
+        lambda query, **_: sample_resolved_query(query),
+    )
+    monkeypatch.setattr(
+        supplementary,
+        "fetch_metadata_for_resolved_query",
+        lambda *args, **kwargs: (META, "plos", []),
+    )
+
+    def fetch(query, *, target, modes, context, strategy, render, **kwargs):
         calls.append(target)
         if target == "paper":
-            env = sample_envelope(modes=modes, doi=query)
-            env.diagnostics["image_discovery_complete"] = True
-            env.source = env.article.source = "pnas"
-            return env
-        path = context.download_dir / "supp.xlsx"
-        path.write_bytes(workbook)
-        si = SupplementaryResult(
-            assets=[
-                {
-                    "kind": "supplementary",
-                    "url": "https://www.pnas.org/supp.xlsx",
-                    "path": str(path),
-                }
-            ],
-            identity_verified=True,
-            discovery_complete=True,
-            source_urls=["https://www.pnas.org/doi/" + query],
-            operation="download",
+            return plos_envelope(modes=modes, doi=query, render=render)
+        transport = FixtureHtmlTransport(
+            {
+                XML_URL: http_response(XML_URL, xml, "application/xml"),
+                attachment: http_response(attachment, contents, "text/csv"),
+            }
         )
-        return FetchEnvelope(
-            doi=query,
-            source="pnas",
-            target="supplementary",
-            supplementary=si,
-            markdown="Supplementary material",
+        client = PlosClient(transport, {})
+        monkeypatch.setattr(context, "get_clients", lambda: {"plos": client})
+        return supplementary.fetch_supplementary(
+            query, strategy=strategy, context=context, modes=modes
         )
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
-    [receipt] = invoke(capsys, "fetch", DOI, "--output-dir", tmp_path / "paper")
+    [receipt] = invoke(capsys, "fetch", doi, "--output-dir", tmp_path / "paper")
     args = (
         "fetch-assets",
         "--missing",
@@ -188,11 +186,14 @@ def test_repair_only_supplements_and_preserve_read_only_intent(
     assert not first["executed"]
     [done] = invoke(capsys, *args, "--asset-profile", "all")
     assert done["after"]["supplementary"]["verified"] == 1
+    material = json.loads(Path(done["supplementary_manifest_path"]).read_bytes())
+    assert material["acceptance"]["overall"] == "complete"
+    assert material["acceptance"]["fidelity"]["delivery_issue_codes"] == []
     [again] = invoke(capsys, *args, "--asset-profile", "all")
     assert not again["executed"]
     assert calls == ["paper", "supplementary"]
     # A second valid independent delivery disagrees on the same source key.
-    workbook = b"changed"
+    contents = b"trial,rate\n1,47\n"
     other = tmp_path / "other"
     invoke(capsys, *args[:-1], other, "--asset-profile", "all")
     [conflict] = invoke(
@@ -206,9 +207,9 @@ def test_repair_only_supplements_and_preserve_read_only_intent(
 def test_provider_denials_batch_summary_and_resume(tmp_path, monkeypatch, capsys):
     calls = []
 
-    def fetch(query, *, modes, **kwargs):
+    def fetch(query, *, modes, render, **kwargs):
         calls.append(query)
-        env = sample_envelope(modes=modes, doi=query)
+        env = plos_envelope(modes=modes, doi=query, render=render)
         if query.startswith("10.1073/"):
             env.quality.has_fulltext = False
             env.quality.content_kind = "abstract_only"
@@ -280,12 +281,11 @@ def test_repair_cancel_stops_dispatch_and_persists_each_receipt(
     from paper_fetch.http import RequestCancelledError
 
     def fetch(query, *, modes, **kwargs):
-        env = sample_envelope(modes=modes, doi=query)
-        env.diagnostics["image_discovery_complete"] = True
-        env.article.assets = [
-            Asset(kind="figure", heading="Figure 1", url="https://example.org/fig.png")
-        ]
-        return env
+        return plos_envelope(
+            modes=modes,
+            doi=query,
+            blocks='<fig id="f1"><label>Figure 1</label><graphic href="https://example.org/fig.png"/></fig>',
+        )
 
     def cancel(*args):
         raise RequestCancelledError("cancelled")
@@ -378,32 +378,31 @@ def test_non_denials_reset_the_publisher_counter(tmp_path, monkeypatch, capsys):
 def test_pnas_indexed_single_rendition_and_unconfirmed_preview(
     tmp_path, monkeypatch, capsys
 ):
-    from paper_fetch.providers import _pnas_html
     from paper_fetch.providers.pnas import PnasClient
     from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
+    from paper_fetch.workflow.rendering import build_fetch_envelope
     from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.silverchair import build_html_payload
     from tests.support.wiley_page_assets import png_bytes
 
     page = f"https://www.pnas.org/doi/full/{DOI}"
     url = f"https://www.pnas.org/cms/{DOI}/asset/key/assets/images/medium/table.png"
-    scope, _ = PnasClient.extract_asset_html_scopes(
-        f'<article><section id="bodymatter"><figure class="table" id="t1"><img src="{url}"></figure></section></article>',
-        page,
-    )
-    [table] = _pnas_html.scoped_asset_extractor(scope, page, asset_profile="body")
-    preview = {**table, "anchor_key": "#old"}
-    preview.pop("download_url")
+    prose = "The protocol recorded each observation before releasing the data. " * 20
+    html = f"""<article><h1>Measurements</h1><section id="bodymatter">
+        <h2>Results</h2><p>{prose}</p>
+        <figure class="table preview" id="old"><img src="{url}"></figure>
+        <figure class="table" id="t1"><img src="{url}"></figure>
+    </section></article>"""
 
-    def fetch(query, *, modes, **kwargs):
-        env = sample_envelope(modes=modes, doi=query)
-        env.source = env.article.source = "pnas"
-        env.diagnostics.update(
-            object_index=[preview, table],
-            image_provider="pnas",
-            image_source_url=page,
-            image_discovery_complete=True,
-        )
-        return env
+    def fetch(query, *, modes, render, **kwargs):
+        publisher = PnasClient(FixtureHtmlTransport({}), {})
+        meta = {"doi": query, "title": "Measurements"}
+        raw = build_html_payload(publisher, html, page, meta)
+        article = publisher.to_article_model(meta, raw)
+        article.source_evidence = audit_source(raw.content, article)
+        assert not article.source_evidence["checks"]["issues"]
+        return build_fetch_envelope(article, modes=modes, render=render)
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     [receipt] = invoke(capsys, "fetch", DOI, "--output-dir", tmp_path / "paper")

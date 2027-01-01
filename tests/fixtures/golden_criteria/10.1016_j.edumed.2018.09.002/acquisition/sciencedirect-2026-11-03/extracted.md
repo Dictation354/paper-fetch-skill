@@ -1,4 +1,24 @@
-# Simulación de la cesárea perimortem , más allá del «saber qué»
+# Simulación de la cesárea *perimortem*, más allá del «saber qué»
+
+## Article category
+
+ORIGINAL
+
+## Translated title
+
+Simulation of the peri-mortem caesarean; beyond the «know-how»
+
+## Affiliations
+
+<a id="elsevier-aff0005"></a>Jorge Norvey Alvarez Ríos a Grupo de Investigación Cognición y Educación, Universidad Autónoma de Manizales, Manizales, Colombia
+
+<a id="elsevier-aff0010"></a>Juan Felipe Valencia Ríos b Área Perioperatoria, Servicios Especiales de Salud (SES) Hospital de Caldas, Manizales, Colombia
+
+<a id="elsevier-aff0015"></a>Laura Alarcón Hernández c Grupo de Investigación Biomedicina, Fundación Universitaria Autónoma de las Américas, Pereira, Colombia
+
+## Correspondence
+
+<a id="elsevier-cor0005"></a>Jorge Norvey Alvarez Ríos ⁎ Autor para correspondencia.
 
 ## Resumen
 
@@ -62,12 +82,13 @@ Una vez identificado el paro cardiorrespiratorio, es necesario empezar las manio
 
 Se procede a la cesárea *perimortem* si no existe retorno de la circulación espontánea. Es recomendable que el niño nazca un minuto después de haber dado inicio a la cirugía. Muchos autores recomiendan la incisión infraumbilical, lo cual permite un acceso más rápido a la cavidad abdominal: proponen dejarlo a elección del médico. No se recomienda perder tiempo en la auscultación de los latidos fetales porque esto retrasa el procedimiento. Cuando la condición de la madre es evidentemente no viable (por ejemplo, casos de traumatismo), se podrá realizar sin esperar los 4 a 5 min[3](#elsevier-sbref0130), [5](#elsevier-sbref0140) ([fig. 1](#elsevier-fig0005)).
 
+<a id="elsevier-fig0005"></a>
+
 ![Figura 1](https://ars.els-cdn.com/content/image/1-s2.0-S1575181318302614-gr1_lrg.jpg)
 
-<a id="elsevier-fig0005"></a>Figura 1. Protocolo de parto *perimortem.*
+**Figura 1**. Protocolo de parto *perimortem.*
 
 Fuente: Sáenz Madrigal[<sup>6</sup>](#elsevier-sbref0145).
-
 
 Como se ha observado, realizar las maniobras de RCP y la cesárea *perimortem* requiere de conocimientos y habilidades. Frente a la poca ocurrencia de paro cardiorrespiratorio y la necesidad de entrenamiento de los equipos de salud, la simulación es la principal herramienta para disminuir los errores, entre ellos, el retraso de la activación del equipo neonatal. Esta mejora se traduce en rapidez y en el aumento de la tasa de partos exitosos[7](#elsevier-sbref0150), [8](#elsevier-sbref0155), [9](#elsevier-sbref0160).
 
@@ -105,11 +126,17 @@ La rúbrica es un instrumento de evaluación que se fundamenta en escalas de des
 
 Tabla 1. Rúbrica evaluada por expertos
 
-| Etapas de la simulación clínica | Nivel de valoración / Alto                                                                                                                                                                                                   | Nivel de valoración / Medio                                                                                                                                                                                                                | Nivel de valoración / Bajo                                                                                                                                                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Diagnóstico clínico             | El participante es capaz de identificar los signos y síntomas del PCR y analizar el balance entre los beneficios y los riesgos de la cesárea *perimortem*                                                                    | El participante es capaz de identificar los signos y síntomas del PCR, pero no de analizar el balance entre los beneficios y los riesgos de la cesárea *perimortem*                                                                        | El participante no es capaz de identificar los signos y síntomas del PCR ni analizar el balance entre los beneficios y los riesgos de la cesárea *perimortem*                                                                  |
-| Intervención                    | El participante es capaz de reconocer y aplicar los protocolos de RCP y de cesárea *perimortem* según guías                                                                                                                  | El participante es capaz de reconocer, pero no de aplicar, los protocolos de RCP y de cesárea *perimortem* según guías                                                                                                                     | El participante no es capaz de reconocer ni aplicar los protocolos de RCP y de cesárea *perimortem* según guías                                                                                                                |
-| Reflexión                       | El participante es capaz de describir objetiva y subjetivamente la experiencia en términos de quién, qué, cómo, cuándo y dónde, así como sentimientos, percepciones y pensamientos, y de admitir errores de juicio en la RCP | El participante es capaz de describir objetiva y subjetivamente la experiencia en términos de quién, qué, cómo, cuándo y dónde, así como sentimientos, percepciones, pensamientos, pero no es capaz de admitir errores de juicio en la RCP | El participante no es capaz de describir objetiva y subjetivamente la experiencia en términos de quién, qué, cómo, cuándo y dónde, así como sentimientos, percepciones, pensamientos ni de admitir errores de juicio en la RCP |
+<table>
+<thead>
+<tr><th rowspan="2" scope="col">Etapas de la simulación clínica</th><th colspan="3" scope="col">Nivel de valoración</th></tr>
+<tr><th scope="col">Alto</th><th scope="col">Medio</th><th scope="col">Bajo</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Diagnóstico clínico</th><td>El participante es capaz de identificar los signos y síntomas del PCR y analizar el balance entre los beneficios y los riesgos de la cesárea <em>perimortem</em></td><td>El participante es capaz de identificar los signos y síntomas del PCR, pero no de analizar el balance entre los beneficios y los riesgos de la cesárea <em>perimortem</em></td><td>El participante no es capaz de identificar los signos y síntomas del PCR ni analizar el balance entre los beneficios y los riesgos de la cesárea <em>perimortem</em></td></tr>
+<tr><th scope="row">Intervención</th><td>El participante es capaz de reconocer y aplicar los protocolos de RCP y de cesárea <em>perimortem</em> según guías</td><td>El participante es capaz de reconocer, pero no de aplicar, los protocolos de RCP y de cesárea <em>perimortem</em> según guías</td><td>El participante no es capaz de reconocer ni aplicar los protocolos de RCP y de cesárea <em>perimortem</em> según guías</td></tr>
+<tr><th scope="row">Reflexión</th><td>El participante es capaz de describir objetiva y subjetivamente la experiencia en términos de quién, qué, cómo, cuándo y dónde, así como sentimientos, percepciones y pensamientos, y de admitir errores de juicio en la RCP</td><td>El participante es capaz de describir objetiva y subjetivamente la experiencia en términos de quién, qué, cómo, cuándo y dónde, así como sentimientos, percepciones, pensamientos, pero no es capaz de admitir errores de juicio en la RCP</td><td>El participante no es capaz de describir objetiva y subjetivamente la experiencia en términos de quién, qué, cómo, cuándo y dónde, así como sentimientos, percepciones, pensamientos ni de admitir errores de juicio en la RCP</td></tr>
+</tbody>
+</table>
 
 Fuente: Elaboración propia.
 
@@ -119,12 +146,13 @@ Fuente: Elaboración propia.
 
 Se analizó el nivel de pensamiento crítico (alto, medio y bajo) (Facione y Olivares) en las respectivas etapas planteadas en el proceso de simulación clínica[<sup>11</sup>](#elsevier-sbref0170) ([fig. 2](#elsevier-fig0010)).
 
+<a id="elsevier-fig0010"></a>
+
 ![Figura 2](https://ars.els-cdn.com/content/image/1-s2.0-S1575181318302614-gr2_lrg.jpg)
 
-<a id="elsevier-fig0010"></a>Figura 2. Niveles de pensamiento crítico en el diagnóstico, intervención y reflexión.
+**Figura 2**. Niveles de pensamiento crítico en el diagnóstico, intervención y reflexión.
 
 Fuente: Tomado de Valencia Castro[<sup>11</sup>](#elsevier-sbref0170).
-
 
 ### Diagnóstico clínico
 
@@ -152,12 +180,13 @@ Los participantes señalan las dificultades de desarrollar el procedimiento fuer
 
 Según la rúbrica aplicada y los resultados obtenidos, se identifica de manera general que la fortaleza desde los niveles de pensamiento crítico está centrada en la intervención. Los participantes lograron interpretar y aplicar los protocolos con reflexiones constantes alrededor de las guías. Finalmente, se concluye que el nivel más bajo de pensamiento crítico se da en la reflexión: se dificulta de manera significativa reconocer los errores ([fig. 3](#elsevier-fig0015)).
 
+<a id="elsevier-fig0015"></a>
+
 ![Figura 3](https://ars.els-cdn.com/content/image/1-s2.0-S1575181318302614-gr3_lrg.jpg)
 
-<a id="elsevier-fig0015"></a>Figura 3. Integración de pensamiento crítico en la simulación clínica.
+**Figura 3**. Integración de pensamiento crítico en la simulación clínica.
 
 Fuente: Elaboración propia.
-
 
 ## Discusión
 
@@ -187,19 +216,19 @@ A la Fundación Universitaria Autónoma de las Américas por facilitar el prést
 
 ## References
 
-1. <a id="elsevier-oref0005"></a>DeCS, Descriptores en Ciencias de la Salud [Internet] [consultado 6 diciembre 2017]. Disponible en: http://decs.bvs.br/E/homepagee.htm.
+1. <a id="elsevier-oref0005"></a>DeCS, Descriptores en Ciencias de la Salud \[Internet\] \[consultado 6 diciembre 2017\]. Disponible en: http://decs.bvs.br/E/homepagee.htm.
 
 2. <a id="elsevier-sbref0125"></a>E.P. Leyva, G.J. de la Llera Domínguez Paro cardiorrespiratorio (PCR): Etiología. Diagnóstico. Tratamiento Rev Cubana Cir, 45 (3-4) (2006)
 
-3. <a id="elsevier-sbref0130"></a>M. Vasco-Ramírez Resucitación cardiopulmonar y cerebral en la embarazada. Al final del colapso materno Rev Colomb Obstetr Ginecol., 65 (2014), pp. 228-242. 10.18597/rcog.50
+3. <a id="elsevier-sbref0130"></a>M. Vasco-Ramírez Resucitación cardiopulmonar y cerebral en la embarazada. Al final del colapso materno Rev Colomb Obstetr Ginecol., 65 (2014), pp. 228-242 [DOI](https://doi.org/10.18597/rcog.50)
 
-4. <a id="elsevier-sbref0135"></a>L.A. Urrego, D.P. Cárdenas, J.F. Velázquez, A. Archila, M.A. Perdomo, D.A. Muñoz, et al. Cesárea perimortem y reanimación materno-fetal en el Servicio de Urgencias. Reporte de caso y revisión de la literatura Arch Med Urg Mex., 4 (2012), pp. 131-135
+4. <a id="elsevier-sbref0135"></a>L.A. Urrego, D.P. Cárdenas, J.F. Velázquez, A. Archila, M.A. Perdomo, D.A. Muñoz,  *et al.* Cesárea *perimortem* y reanimación materno-fetal en el Servicio de Urgencias. Reporte de caso y revisión de la literatura Arch Med Urg Mex., 4 (2012), pp. 131-135
 
-5. <a id="elsevier-sbref0140"></a>M.C. Matera Cesárea perimortem: a propósito de un caso Rev Hosp Mat Inf Ramón Sardá., 30 (2011), pp. 122-126
+5. <a id="elsevier-sbref0140"></a>M.C. Matera Cesárea *perimortem*: a propósito de un caso Rev Hosp Mat Inf Ramón Sardá., 30 (2011), pp. 122-126
 
 6. <a id="elsevier-sbref0145"></a>M.E. Saenz Madrigal Paro cardiaco en el embarazo Rev Costarr Cardiol., 15 (2.) (2013)
 
-7. <a id="elsevier-sbref0150"></a>A.J. Eldridge, R. Ford Partos por cesárea perimotem Int J Obstetr Anesth., 27 (2016), pp. 46-54
+7. <a id="elsevier-sbref0150"></a>A.J. Eldridge, R. Ford Partos por cesárea *perimotem* Int J Obstetr Anesth., 27 (2016), pp. 46-54
 
 8. <a id="elsevier-sbref0155"></a>S.S. Lipman, K.L. Daniels, J. Arafeh, L.P. Halamek El caso de OBLS: un programa de apoyo vital obstétrico basado en simulación Semin Perinatol, 35 (2011), pp. 74-79
 
@@ -207,15 +236,15 @@ A la Fundación Universitaria Autónoma de las Américas por facilitar el prést
 
 10. <a id="elsevier-sbref0165"></a>A. Aroca-Araujo, D.A. Acosta, C.E. Vasco Habilidades, competencias y experticias: más allá del saber qué y el saber cómo. Bogotá: Corporación Universitaria Unitec, Universidad de Manizales, Fundación Centro Internacional de Educación y Desarrollo Humano, Educación Unisinos (2013)
 
-11. <a id="elsevier-sbref0170"></a>J.L. Valencia Castro, S. Tapia Vallejo, S.L. Olivares Olivares La simulación clínica como estrategia para el desarrollo del pensamiento crítico en estudiantes de medicina Investigación en Educación Médica [Internet]. (2016) [consultado 24 noviembre 2017]. Disponible en: http://www.sciencedirect.com/science/article/pii/S200750571630045X.
+11. <a id="elsevier-sbref0170"></a>J.L. Valencia Castro, S. Tapia Vallejo, S.L. Olivares Olivares La simulación clínica como estrategia para el desarrollo del pensamiento crítico en estudiantes de medicina Investigación en Educación Médica \[Internet\]. (2016) \[consultado 24 noviembre 2017\]. Disponible en: http://www.sciencedirect.com/science/article/pii/S200750571630045X.
 
-12. <a id="elsevier-sbref0175"></a>S. Núñez-López, J.E. Ávila-Palet, S.L. Olivares-Olivares El desarrollo del pensamiento crítico en estudiantes universitarios por medio del aprendizaje basado en problemas Rev Iberoam Educ Sup, 8 (2017), pp. 84-103. 10.22201/iisue.20072872e.2017.23.3012
+12. <a id="elsevier-sbref0175"></a>S. Núñez-López, J.E. Ávila-Palet, S.L. Olivares-Olivares El desarrollo del pensamiento crítico en estudiantes universitarios por medio del aprendizaje basado en problemas Rev Iberoam Educ Sup, 8 (2017), pp. 84-103 [DOI](https://doi.org/10.22201/iisue.20072872e.2017.23.3012)
 
 13. <a id="elsevier-sbref0180"></a>R. Hernández Sampieri Metodología de la Investigación Quinta edición, México (2016)
 
-14. <a id="elsevier-oref0070"></a>Betancourt Galeano W, Castrillón Muñoz E, Godoy Jaimes KA, Matheus Lamus J, Ramírez Rivera SM, Ríos Castañeda SV. Experiencia pedagógica: escenario de simulación de entrevista psiquiátrica con la participación de actores del grupo de teatro representativo Altergesto. Rev Colomb Psiquiatr [Internet]. 2016:45(2) [consultado 19 febrero 2018]. Disponible en: http://www.redalyc.org/resumen.oa?id = 80646794007.
+14. <a id="elsevier-oref0070"></a>Betancourt Galeano W, Castrillón Muñoz E, Godoy Jaimes KA, Matheus Lamus J, Ramírez Rivera SM, Ríos Castañeda SV. Experiencia pedagógica: escenario de simulación de entrevista psiquiátrica con la participación de actores del grupo de teatro representativo Altergesto. Rev Colomb Psiquiatr \[Internet\]. 2016:45(2) \[consultado 19 febrero 2018\]. Disponible en: http://www.redalyc.org/resumen.oa?id = 80646794007.
 
-15. <a id="elsevier-sbref0190"></a>J.R. Navarro-Vargas, H. Matiz-Camacho, J. Osorio-Esquivel Manual de práctica clínica basado en la evidencia: Reanimación cardiocerebropulmonar Rev Colomb Anestesiol., 43 (2015), pp. 9-19. 10.1016/j.rca.2014.10.004
+15. <a id="elsevier-sbref0190"></a>J.R. Navarro-Vargas, H. Matiz-Camacho, J. Osorio-Esquivel Manual de práctica clínica basado en la evidencia: Reanimación cardiocerebropulmonar Rev Colomb Anestesiol., 43 (2015), pp. 9-19 [DOI](https://doi.org/10.1016/j.rca.2014.10.004)
 
 16. <a id="elsevier-sbref0195"></a>M. Oliveira Botelho, C. Vancini-Campanharo, M. López, M. Okuno, A. Góis, R. Batista El uso de un metrónomo durante la resucitación cardiopulmonar en la salida de urgencia de un hospital Rev Lat Am Enfermagem., 21 (2016), p. 24
 
@@ -225,10 +254,10 @@ A la Fundación Universitaria Autónoma de las Américas por facilitar el prést
 
 19. <a id="elsevier-sbref0210"></a>L. Juguera La simulación clínica como herramienta pedagógica Rev Electrón Enferm., 33 (2014), pp. 1-13
 
-20. <a id="elsevier-sbref0215"></a>R. Brydges, J. Manzone, D. Shanks, R. Hatala, S.J. Hamstra, B. Zendejas, et al. Aprendizaje autorregulado en la formación basada en simulación: una revisión sistemática y un metaanálisis Med Educ., 49 (2015), pp. 368-378. 10.1111/medu.12649
+20. <a id="elsevier-sbref0215"></a>R. Brydges, J. Manzone, D. Shanks, R. Hatala, S.J. Hamstra, B. Zendejas,  *et al.* Aprendizaje autorregulado en la formación basada en simulación: una revisión sistemática y un metaanálisis Med Educ., 49 (2015), pp. 368-378 [DOI](https://doi.org/10.1111/medu.12649)
 
-21. <a id="elsevier-sbref0220"></a>M.A. Kinney, C.H. Rose, K.D. Traynor, E. Deutsch, H.U. Memon, S. Tanouye, et al. Partos de urgencia por cesárea: lecciones aprendidas en el trabajo de equipo y la seguridad del paciente BMC Res Notes., 5 (2012), p. 412
+21. <a id="elsevier-sbref0220"></a>M.A. Kinney, C.H. Rose, K.D. Traynor, E. Deutsch, H.U. Memon, S. Tanouye,  *et al.* Partos de urgencia por cesárea: lecciones aprendidas en el trabajo de equipo y la seguridad del paciente BMC Res Notes., 5 (2012), p. 412
 
-22. <a id="elsevier-oref0110"></a>Jedd Roe E. Parto por cesárea perimortem: resumen, técnica y preparación. 2017 [consultado 6 marzo 2018]. Disponible en: https://emedicine.medscape.com/article/83059-overview.‘13 Hernández Sampieri, R. Metodología de la Investigación. Quinta edición. México; 2016.
+22. <a id="elsevier-oref0110"></a>Jedd Roe E. Parto por cesárea perimortem: resumen, técnica y preparación. 2017 \[consultado 6 marzo 2018\]. Disponible en: https://emedicine.medscape.com/article/83059-overview.‘13 Hernández Sampieri, R. Metodología de la Investigación. Quinta edición. México; 2016.
 
 23. <a id="elsevier-sbref0230"></a>D. Fernández-Ayuso, C. del Campo-Cazallas, R.M. Fernández-Ayuso Aprendizaje en entornos de simulación de alta fidelidad: evaluación del estrés en estudiantes de enfermería Educ Méd, 17 (2016), pp. 25-28

@@ -1,6 +1,7 @@
 """Replay 2026-09-14 response bytes, preserving endpoint and evidence limits."""
 
 import json
+from dataclasses import replace
 
 import pymupdf
 import pytest
@@ -13,7 +14,7 @@ from paper_fetch.extraction.html.assets import (
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
 from paper_fetch.models.schema import RenderOptions
-from paper_fetch.providers import _frontiers_assets, elsevier, frontiers, springer
+from paper_fetch.providers import _frontiers_xml, elsevier, frontiers, springer
 from paper_fetch.providers._iop_html import extract_supplementary_data_assets
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.tracing import trace_event
@@ -205,7 +206,9 @@ def test_tandf_actual_figure_challenge_reports_failed_asset(tmp_path):
         a for a in extraction["extracted_assets"] if a.get("preview_url") == preview
     )
     assert figure["full_size_url"] == url
-    assert figure["source_href"] == preview
+    assert figure["url"] == url
+    assert thumbnail.parent["data-id"] in figure["reference_targets"]
+    assert preview == figure["preview_url"] and figure["source_alt"] == thumbnail["alt"]
     assert url in markdown
     transport = RecordingTransport(
         {
@@ -222,9 +225,7 @@ def test_tandf_actual_figure_challenge_reports_failed_asset(tmp_path):
         FIGURE_KIND,
         transport,
         article_id=DOI,
-        assets=[
-            {"kind": "figure", "heading": "Figure 1", "url": url, "section": "body"}
-        ],
+        assets=[figure],
         output_dir=tmp_path,
         user_agent="offline replay",
         asset_profile="body",
@@ -254,29 +255,31 @@ def test_frontiers_actual_api_resolves_same_article_supplementary_link():
     )
     fixture = golden_corpus_fixture_for_doi(doi)
     client = frontiers.FrontiersClient(transport, {})
-    from paper_fetch.models.builders import article_from_markdown
-    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
-
-    extraction = parse_jats_xml(
-        fixture.raw_path.read_bytes(), source_url=fixture.source_url
+    metadata = {"doi": doi}
+    payload = _frontiers_xml.extract_xml_payload(
+        client,
+        doi,
+        metadata,
+        fixture.raw_path.read_bytes(),
+        fixture.source_url,
+        fixture.content_type or "text/xml",
+        fixture.landing_url,
+        "canonical",
     )
-    assets, _ = _frontiers_assets._normalize_frontiers_extracted_assets(
-        extraction.assets, doi=doi, landing_url=fixture.landing_url
+    inputs = payload.content.source_inputs
+    assets = client._resolve_supplementary_urls(
+        payload.content.extracted_assets, doi, inputs=inputs
     )
-    pending = [
+    (resolved,) = [
         a for a in assets if a.get("source_href", "").casefold() == "table_1.docx"
     ]
-    assert len(pending) == 1
-    resolved = client._resolve_supplementary_urls(pending, doi)
     official_url = json.loads(api_body)[0]["downloadUrl"]
-    assert resolved[0]["download_url"] == official_url
-    article = article_from_markdown(
-        source="frontiers_xml",
-        doi=doi,
-        metadata=extraction.metadata,
-        markdown_text=extraction.markdown_text,
-        assets=resolved,
+    assert resolved["download_url"] == official_url
+    assert (
+        inputs.sources.resources["subresources/supplemental-data.json"].body == api_body
     )
+    payload.content = replace(payload.content, extracted_assets=assets)
+    article = client.to_article_model(metadata, payload)
     rendered = article.to_ai_markdown(
         include_refs="none", max_tokens="full_text", asset_profile="all"
     )
@@ -285,6 +288,7 @@ def test_frontiers_actual_api_resolves_same_article_supplementary_link():
         for a in article.assets
     )
     assert "Supplementary material" in rendered
+    assert rendered.count(f"]({official_url})") == 1
     assert len(transport.calls) == 1
 
 

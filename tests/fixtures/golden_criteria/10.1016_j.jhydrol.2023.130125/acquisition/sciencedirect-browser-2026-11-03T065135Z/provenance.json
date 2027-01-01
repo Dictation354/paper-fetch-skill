@@ -320,13 +320,13 @@
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.jhydrol.2023.130125/acquisition/sciencedirect-browser-2026-11-03T065135Z/extracted.md",
-      "size": 81489,
-      "sha256": "740c0306a6dec6edfa0629f8e4e9b485b6c4ee5d35d6ed9582d2103f57a4574a"
+      "size": 80467,
+      "sha256": "017cd0838b4a16a826ca6b9d5360e64cc7aa0ff3f7da1f4a06cdbd0ff0e0ed9a"
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.jhydrol.2023.130125/acquisition/sciencedirect-browser-2026-11-03T065135Z/article.md",
-      "size": 81181,
-      "sha256": "2729fbda44daf431b52301e0c4f4ea32128b4b0d5cfbe2f8161a979332897357"
+      "size": 81187,
+      "sha256": "4dda74f511d7a33dcc8c9b7169d1ff0a4b1560af19162d01c3d1299e1552f586"
     }
   ]
 }

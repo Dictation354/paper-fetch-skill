@@ -5,8 +5,6 @@ from dataclasses import replace
 from types import MethodType
 from unittest.mock import Mock
 
-from paper_fetch.providers import _elsevier_html
-from paper_fetch.providers._elsevier_assets import extract_elsevier_asset_references
 from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
@@ -19,7 +17,7 @@ from paper_fetch.workflow.session_cache import CROSSREF_METADATA_KEY
 from tests.support.transport import RecordedStreamTransport
 
 
-def build_elsevier_markdown(xml_body, *, assets=None, metadata=None):
+def build_elsevier_article(xml_body, *, assets=None, metadata=None):
     article_metadata = {
         "doi": "10.1016/test",
         "title": "Elsevier Markdown Example",
@@ -33,9 +31,30 @@ def build_elsevier_markdown(xml_body, *, assets=None, metadata=None):
         content_type="text/xml",
         body=xml_body,
     )
-    article = ElsevierClient(None, {}).to_article_model(
-        article_metadata, raw, downloaded_assets=assets
-    )
+    client = ElsevierClient(None, {})
+    if assets:
+        # Simulated transfer responses carry the identities of the requested rows.
+        client._ensure_xml_structure(article_metadata, raw, None)
+        requests = raw.content.extracted_assets
+        assets = [
+            {
+                **next(
+                    (
+                        row
+                        for row in requests
+                        if row.get("source_ref") == asset["source_ref"]
+                    ),
+                    {},
+                ),
+                **asset,
+            }
+            for asset in assets
+        ]
+    return client.to_article_model(article_metadata, raw, downloaded_assets=assets)
+
+
+def build_elsevier_markdown(xml_body, *, assets=None, metadata=None):
+    article = build_elsevier_article(xml_body, assets=assets, metadata=metadata)
     return article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
 
 
@@ -106,11 +125,7 @@ def replay_route(
     def discover(
         self, doi, metadata, raw_payload, output_dir, *, asset_profile, context
     ):
-        assets = (
-            _elsevier_html.extract_assets(html_text, url, asset_profile=asset_profile)
-            if route == "html"
-            else extract_elsevier_asset_references(xml_body, xml_root=None)
-        )
+        assets = self.inventory_for_profile(raw_payload.content, asset_profile)
         return {"assets": assets, "asset_failures": []}
 
     client.download_related_assets = MethodType(discover, client)

@@ -1,0 +1,30 @@
+{
+  "records": [
+    {
+      "doi": "10.1017/qrd.2022.16",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "primary",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/qrd.2022.16",
+      "final_url": "https://www.cambridge.org/core/journals/qrb-discovery/article/towards-design-of-drugs-and-delivery-systems-with-the-martini-coarsegrained-model/BF2AA08FACA5AF1980FD683EC4BF1517",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-12-31T07:50:00.367117+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "original.html",
+      "size": 1348120,
+      "sha256": "cf3f697a1f303128dd9ffe6fe95bf9a7539b0a78d3baca3101b8f7cd45a33f14",
+      "original_sha256": "eba1b825a5a15eb28807cbe59804e1c9eb956a3f02256ba4ed477aaa7eaabc0e",
+      "snapshot_sha256": "a0c6687244e7ec30a0772b05c2fe00d15365d2d0a9342a903ba8caf89f56ba7a",
+      "access_conditions": "The article declares CC BY 4.0 at http://creativecommons.org/licenses/by/4.0. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ]
+    }
+  ]
+}

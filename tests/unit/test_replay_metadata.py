@@ -90,5 +90,8 @@ def test_replay_rejects_other_article_source_before_content_conversion(
     builder = (
         _build_elsevier_article if provider == "elsevier" else _build_springer_article
     )
-    with pytest.raises(ValueError, match="response DOI does not match"):
+    from paper_fetch.providers.base import ProviderFailure
+
+    error = ValueError if provider == "elsevier" else ProviderFailure
+    with pytest.raises(error, match="response DOI does not match"):
         builder(fixture)

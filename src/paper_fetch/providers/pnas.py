@@ -6,18 +6,14 @@ from functools import partial
 from urllib.parse import urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
-from ..extraction.html.provider_rules import (
-    PNAS_SITE_RULE_OVERRIDES,
-    ProviderHtmlRules,
-)
+from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..publisher_identity import normalize_doi
 from ..quality.html_signals import PNAS_SIGNAL_SET
 from . import _pnas_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
-from .atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
+from .atypon_browser_workflow.attachments import atypon_attachment_role
+from .atypon_browser_workflow.markdown import prepare_collateral_links
 from .browser_runtime.types import BrowserHtmlReadiness
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import (
@@ -39,9 +35,25 @@ def _is_sidebar_metrics_url(url: str) -> bool:
     )
 
 
+PNAS_SITE_RULE_OVERRIDES = {
+    "candidate_selectors": [
+        ".article__fulltext",
+        ".core-container",
+        ".article-content",
+    ],
+    "remove_selectors": [
+        ".article__access",
+        ".article__footer",
+        ".article__reference-links",
+        ".core-collateral",
+        ".card",
+        ".signup-alert-ad",
+    ],
+    "drop_keywords": {"tab-nav"},
+}
+
 PNAS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_pnas_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
     supplementary_index_wait_seconds=8.0,
     blocked_resource_types=("image", "font", "media"),
@@ -49,17 +61,8 @@ PNAS_BROWSER_PROFILE = ProviderBrowserProfile(
 
 
 class PnasClient(BrowserWorkflowClient):
-    extract_asset_html_scopes = staticmethod(
-        partial(
-            extract_browser_workflow_asset_html_scopes,
-            publisher=_PROVIDER_SPEC.name,
-            select_scopes=_pnas_html.extract_asset_html_scopes,
-        )
-    )
     name = _PROVIDER_SPEC.name
-    supplementary_extractor = staticmethod(_pnas_html.extract_supplementary_index)
     profile = PNAS_BROWSER_PROFILE
-    asset_rescan = "html"
 
     def html_candidates(self, doi: str, metadata) -> list[str]:
         del metadata
@@ -119,8 +122,8 @@ PROVIDER_BUNDLE = ProviderBundle(
         small_formula_images=True,
     ),
     browser_page_policy=_PnasPagePolicy(
+        prepare_article_links=prepare_collateral_links,
         extract_source_markdown=_pnas_html.extract_source_markdown,
-        scoped_asset_extractor=_pnas_html.scoped_asset_extractor,
         body_selectors=(
             "#bodymatter [data-extent='bodymatter'][property='articleBody']",
             "#bodymatter [property='articleBody']",
@@ -132,8 +135,11 @@ PROVIDER_BUNDLE = ProviderBundle(
         document_hosts=("pnas.org", "www.pnas.org"),
     ),
     client_factory=PnasClient,
+    attachment_role=atypon_attachment_role,
+    material_fields=_pnas_html.material_fields,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope="#tab-information .core-copyright",
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         availability=AvailabilityPolicy(

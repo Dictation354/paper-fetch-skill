@@ -467,10 +467,17 @@ def _complete_full_html_candidate(
             f"{candidate.config.backend} returned empty publisher HTML.",
         )
 
-    restore = candidate.page_policy.restore_document
-    if restore is not None and status == 200 and not candidate.supplementary_index:
-        html = restore(
+    capture = candidate.page_policy.capture_document
+    if (
+        inputs is not None
+        and capture is not None
+        and status == 200
+        and not candidate.supplementary_index
+    ):
+        inputs.record_html(html, final_url)
+        capture(
             html,
+            inputs=inputs,
             response=response,
             page=candidate.page,
             source_url=final_url,

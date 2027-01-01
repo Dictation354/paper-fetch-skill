@@ -8,15 +8,28 @@ import re
 import threading
 import time
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.parsing import choose_parser
+from ..extraction.rich_text import read_blocks, read_inline, source_ref
+from ..extraction.source_ledger import (
+    Resource,
+    current_sources,
+    mark_paths,
+    walk_elements,
+)
+from ..extraction.source_objects import read_table_fields
+from ..models.objects import ObjectOrigin
+from ..models.segments import Segment
 from ..utils import normalize_text
 from ._script_json import extract_assignment_json
 from .browser_runtime.navigation import navigator_for, recover_get_result
+
+if TYPE_CHECKING:
+    from ..source_snapshot import SourceInputs
 
 _TANDF_TABLE_DOWNLOAD_SELECTOR = (
     '.tableDownloadOption[id$="-table-wrapper"] '
@@ -181,32 +194,21 @@ _TANDF_INJECT_TABLE_SCRIPT = """
 """
 
 
-def _tandf_document_root(node: Tag) -> Tag:
-    root = node
-    while isinstance(root.parent, Tag):
-        root = root.parent
-    return root
-
-
-def _tandf_viewer_payload(root: Tag) -> Mapping[str, Any]:
+def _tandf_viewer_payload(root: Tag) -> dict[str, list[tuple[str, str]]]:
+    """Read the paired identifiers and fragments once for both viewers."""
     for script in root.find_all("script"):
         script_text = script.string if script.string is not None else script.get_text()
         if "tandf.tfviewerdata" not in script_text:
             continue
         candidate = extract_assignment_json(script_text, "tandf.tfviewerdata")
         if isinstance(candidate, Mapping):
-            return candidate
-    return {}
+            break
+    else:
+        return {}
 
-
-def public_viewer_data(html: str) -> dict[str, list[dict[str, str]]]:
-    """Keep only the fragments used for table structure and figure originals."""
-    from ..source_snapshot import sanitized_source
-
-    payload = _tandf_viewer_payload(BeautifulSoup(html, choose_parser()))
-    result: dict[str, list[dict[str, str]]] = {}
+    result: dict[str, list[tuple[str, str]]] = {}
     for key in ("tables", "figures"):
-        entries = payload.get(key)
+        entries = candidate.get(key)
         if not isinstance(entries, list):
             continue
         for entry in entries:
@@ -218,13 +220,63 @@ def public_viewer_data(html: str) -> dict[str, list[dict[str, str]]]:
                 and re.fullmatch(r"[A-Za-z0-9_-]+", object_id)
                 and isinstance(content, str)
             ):
-                result.setdefault(key, []).append(
-                    {
-                        "id": object_id,
-                        "content": sanitized_source(content.encode(), "html").decode(),
-                    }
-                )
+                result.setdefault(key, []).append((object_id, content))
     return result
+
+
+def public_article_fields(root: Tag, source_url: str) -> dict[str, Any]:
+    """Keep only the fragments used for table structure and figure originals."""
+    from ..source_snapshot import sanitized_source
+
+    result = {
+        key: [
+            {
+                "id": object_id,
+                "content": sanitized_source(content.encode(), "html").decode(),
+            }
+            for object_id, content in entries
+        ]
+        for key, entries in _tandf_viewer_payload(root).items()
+    }
+    return {"viewer.json": result} if result else {}
+
+
+def register_table_csv(inputs: SourceInputs) -> None:
+    """Locate each captured CSV on the primary DOM before reading the table."""
+    captures = inputs.parameters.get("table_csv")
+    if not captures:
+        return
+    sources = inputs.sources
+    root = sources.roots["primary"]
+    entries = {
+        e.source.node_path: e
+        for e in sources.ledgers["primary"].entries
+        if "/action/downloadTable" in e.target
+    }
+    for path, node in walk_elements(root):
+        if path not in entries or not isinstance(node, Tag):
+            continue
+        control = node.get("id") or (node.parent and node.parent.get("id"))
+        identity = str(control or "").removesuffix("-table-wrapper")
+        name = captures.get(identity)
+        if name and name in inputs.resources:
+            entry = entries[path]
+            inputs.add_resource(
+                name,
+                inputs.resources[name],
+                entry.target,
+                "csv",
+                parent=entry.source,
+            )
+
+
+def replay_article_html(inputs: SourceInputs, html: str) -> str:
+    if viewer := inputs.resources.get("viewer.json"):
+        page = inputs.sources.resources["primary"]
+        inputs.add_resource("viewer.json", viewer, page.url, "json")
+    return replay_table_inputs(
+        html, inputs.parameters.get("table_csv", {}), inputs.resources
+    )
 
 
 def replay_table_inputs(
@@ -259,62 +311,166 @@ def replay_table_inputs(
     return html
 
 
-def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
-    """Hydrate tables from the same-page payload in replayed HTML."""
-
-    payload = _tandf_viewer_payload(root)
-    entries = payload.get("tables")
-    if not isinstance(entries, list):
-        return 0
-    hydrated = 0
-    for batch_start in range(0, len(entries), _TANDF_TABLE_BATCH_SIZE):
-        for entry in entries[batch_start : batch_start + _TANDF_TABLE_BATCH_SIZE]:
-            if not isinstance(entry, Mapping):
-                continue
-            table_id = normalize_text(str(entry.get("id") or ""))
-            content = str(entry.get("content") or "")
-            if not re.fullmatch(r"[A-Za-z0-9_-]+", table_id) or not content:
-                continue
-            controls = selected.find(id=f"{table_id}-table-wrapper")
-            target = controls.find_parent(class_="tableView") if controls else None
-            if not isinstance(target, Tag):
-                continue
-            existing = target.find("table")
-            if (
-                isinstance(existing, Tag)
-                and normalize_text(
-                    str(existing.get("data-paper-fetch-hydrated-table") or "")
-                )
-                != table_id
-            ):
-                continue
-            fragment = BeautifulSoup(content, choose_parser())
-            table = fragment.find("table")
-            if not isinstance(table, Tag) or table.find(["td", "th"]) is None:
-                continue
-            footnotes = fragment.select_one(".NLM_table-wrap-foot")
-            table["data-paper-fetch-hydrated-table"] = table_id
-            hydrated_table = table.extract()
-            if isinstance(existing, Tag):
-                # Browser capture intentionally injects a row matrix.  The
-                # already-loaded publisher payload remains in the captured page and
-                # preserves richer rowspan/colspan semantics, so replay restores that
-                # representation before the shared table normalizer runs.
-                existing.replace_with(hydrated_table)
-            else:
-                target.append(hydrated_table)
-            previous_footnotes = selected.find(
-                attrs={"data-paper-fetch-hydrated-table-footnotes": table_id}
+def viewer_fragment(
+    kind: str, identity: str, content: str, control: Tag | None
+) -> BeautifulSoup:
+    """Register the viewer response before touching its rich cells or images."""
+    fragment = BeautifulSoup(content, choose_parser())
+    inputs = current_sources.get()
+    if inputs is not None and control and control.get("data-paper-fetch-path"):
+        resource_id = f"subresources/{kind}-{identity}.html"
+        if resource_id not in inputs.resources:
+            parent = source_ref(control, "link") if control.get("href") else None
+            page = inputs.resources["primary"].url
+            resource = Resource(
+                resource_id,
+                "html",
+                content.encode(),
+                page,
+                parent=parent,
+                request_url=urljoin(page, str(control.get("href") or "")),
+                embedded=True,
             )
-            if isinstance(previous_footnotes, Tag):
-                previous_footnotes.decompose()
-            if isinstance(footnotes, Tag):
-                footnotes["data-paper-fetch-hydrated-table-footnotes"] = table_id
-                # Keep notes adjacent to, but outside, the table-like container: the
-                # shared normalizer replaces that container with a Markdown placeholder.
-                target.insert_after(footnotes.extract())
-            hydrated += 1
+            inputs.add(resource)
+            inputs.attachment_entries("tandf", resource_id)
+        mark_paths(fragment)
+        fragment["data-paper-fetch-resource"] = resource_id
+    return fragment
+
+
+def _table_viewer_link(controls: Tag) -> Tag | None:
+    """Bind the popup to its own table, excluding in-text reference buttons."""
+    identity = str(controls["id"]).removesuffix("-table-wrapper")
+    return controls.find(
+        "a",
+        attrs={"data-popup-event-type": "table", "data-id": identity},
+        recursive=False,
+    )
+
+
+def _hydrate_tandf_embedded_tables(
+    selected: Tag, entries: list[tuple[str, str]]
+) -> int:
+    """Use the publisher's native grids instead of browser-injected CSV previews."""
+    hydrated = 0
+    for table_id, content in entries:
+        controls = selected.find(
+            id=f"{table_id}-table-wrapper", class_="tableDownloadOption"
+        )
+        if not controls or not (trigger := _table_viewer_link(controls)):
+            continue
+        owner = controls.find_parent(class_="tableView")
+        if not owner:
+            continue
+        existing = owner.find("table")
+        if existing and existing.get("data-paper-fetch-hydrated-table") != table_id:
+            continue
+        fragment = viewer_fragment("table", table_id, content, trigger)
+        if not fragment.find(["td", "th"]):
+            continue
+        if existing:
+            existing.decompose()
+        for old in owner.select("[data-paper-fetch-hydrated-table-footnotes]"):
+            if old.get("data-paper-fetch-hydrated-table-footnotes") == table_id:
+                old.decompose()
+        for grid in fragment.find_all("table"):
+            if grid.find_parent("table"):
+                continue
+            grid["data-paper-fetch-hydrated-table"] = table_id
+            owner.append(grid.extract())
+        for note in fragment.select(".NLM_table-wrap-foot"):
+            owner.append(note.extract())
+        if resource := fragment.get("data-paper-fetch-resource"):
+            owner["data-paper-fetch-resource"] = resource
+        hydrated += 1
     return hydrated
+
+
+def _title_key(node: Tag) -> tuple:
+    return normalize_text(node.get_text(" ", strip=True)), tuple(
+        (
+            n.name,
+            n.get("data-rid") or n.get("href") or n.get("src"),
+            normalize_text(n.get_text(" ", strip=True)),
+        )
+        for n in node.select("sup,sub,em,i,b,strong,math,a,img,button")
+    )
+
+
+def prepare_tables(root: Tag, source_url: str) -> None:
+    """Keep title and notes with the table whose controls opened the native view."""
+    inputs = current_sources.get()
+    assert inputs is not None
+    for owner in root.select(".tableView"):
+        definition = source_ref(owner, "definition")
+        control = owner.select_one(".tableDownloadOption[id]")
+        identity = str(control["id"]) if control else str(owner.get("id") or "")
+        key = "#" + identity if identity else definition.node_path
+        resource = str(owner.get("data-paper-fetch-resource") or "primary")
+        grids = [
+            table for table in owner.select("table") if not table.find_parent("table")
+        ]
+        if not grids:
+            continue
+        owner["data-paper-fetch-nonprose"] = "1"
+        origins = [ObjectOrigin(definition, "body", None, "definition")]
+        targets = [identity] if identity else []
+        if control and (trigger := _table_viewer_link(control)):
+            targets.append(str(trigger["data-id"]))
+            origins.append(
+                ObjectOrigin(
+                    source_ref(trigger, "viewer_entry"), "body", None, "viewer_entry"
+                )
+            )
+        row: dict[str, Any] = {
+            "anchor_key": key,
+            "kind": "table",
+            "origins": tuple(origins),
+            "reference_targets": targets,
+        }
+        title = owner.select_one(
+            ":scope > .tableCaption .captionText"
+        ) or owner.select_one(":scope > .tableCaption > p.fulltext")
+        unique: list[Segment] = []
+        for grid in grids:
+            if caption := grid.find("caption", recursive=False):
+                own = caption.select_one(".captionText") or caption
+                if title is None:
+                    title = own
+                    own.extract()
+                elif _title_key(title) == _title_key(own):
+                    own.decompose()
+                if caption.parent and caption.get_text(strip=True):
+                    unique.extend(
+                        read_blocks(
+                            caption,
+                            source_ref(caption, "caption", resource),
+                            source_url=source_url,
+                        )
+                    )
+        if title:
+            title_resource = "primary" if title.parent else resource
+            if marker := title.select_one(".captionLabel"):
+                row["heading"] = normalize_text(marker.get_text(" ", strip=True))
+                marker.decompose()
+            row["rich_title"] = read_inline(
+                title,
+                source_ref(title, "table_title", title_resource),
+                source_url=source_url,
+            )
+        row["rich_caption"] = tuple(unique)
+        row["notes"] = tuple(
+            block
+            for note in owner.select(".NLM_table-wrap-foot")
+            for block in read_blocks(
+                note, source_ref(note, "table_note", resource), source_url=source_url
+            )
+        )
+        read_table_fields(
+            owner, source_ref(owner, "definition", resource), source_url, row=row
+        )
+        inputs.objects.append(row)
+        owner["data-paper-fetch-object-key"] = key
 
 
 def _tandf_table_deadline(timeout_ms: int | None) -> float | None:

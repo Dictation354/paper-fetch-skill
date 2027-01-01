@@ -30,15 +30,15 @@ def _payload(
     source_url: str = "https://example.test/article",
     markers: list[str] | None = None,
 ) -> RawFulltextPayload:
-    body = b"<html><body>Article</body></html>"
+    body = "# Template Article\n\n## Results\n\n" + "Body text " * 80
     return RawFulltextPayload(
         provider="template",
         content=ProviderContent(
-            route_kind="html",
+            route_kind="plain_text",
             source_url=source_url,
-            content_type="text/html",
-            body=body,
-            markdown_text="# Template Article\n\n## Results\n\n" + "Body text " * 80,
+            content_type="text/plain",
+            body=body.encode(),
+            markdown_text=body,
         ),
         trace=list(
             [trace_event("fulltext", "template_html", "ok")]
@@ -497,68 +497,80 @@ class ProviderFetchResultTemplateTests(unittest.TestCase):
         self.assertEqual(result.content.markdown_text, final_markdown)
         self.assertIn("Final body", result.article.to_ai_markdown())
 
-    def test_base_fetch_result_auto_converts_html_fulltext_to_markdown(self) -> None:
-        body = (
-            "<html><body><article><h1>Auto HTML Article</h1><h2>Results</h2><p>"
-            + ("Automatic conversion works. " * 80)
-            + "</p></article></body></html>"
-        ).encode()
+    def test_base_fetch_result_reads_provider_html_with_payload_charset(self) -> None:
+        from unittest.mock import Mock
 
-        class HtmlOnlyClient(_TemplateClient):
-            def fetch_raw_fulltext(self, doi, metadata, *, context=None):
-                del context
-                return RawFulltextPayload(
-                    provider="template",
+        from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
+
+        for charset, sentence in (
+            ("utf-8", "Automatic conversion works."),
+            ("iso-8859-1", "Café conversion works."),
+        ):
+            with self.subTest(charset=charset):
+                client = OxfordAcademicClient(None, {})
+                paragraph = " ".join([sentence] * 80)
+                body = (
+                    '<html><body><article><h1>Auto HTML Article</h1><div class="article-body">'
+                    f"<h2>Results</h2><p>{paragraph}</p></div></article></body></html>"
+                ).encode(charset)
+                raw = RawFulltextPayload(
+                    provider=client.name,
                     content=ProviderContent(
                         route_kind="html",
-                        source_url="https://example.test/article",
-                        content_type="text/html",
+                        route_name="direct_html",
+                        source_url="https://academic.oup.com/article",
+                        content_type=f"text/html; charset={charset}",
                         body=body,
+                        markdown_text="Obsolete preview"
+                        if charset == "utf-8"
+                        else None,
                     ),
-                    trace=[trace_event("fulltext", "template_html", "ok")],
+                )
+                client.fetch_raw_fulltext = Mock(return_value=raw)
+                result = client.fetch_result(
+                    "10.1093/template",
+                    {"doi": "10.1093/template", "title": "Auto HTML Article"},
+                    None,
                 )
 
-        result = HtmlOnlyClient().fetch_result(
-            "10.5555/template",
-            {"doi": "10.5555/template", "title": "Auto HTML Article"},
-            None,
-        )
-
-        self.assertIsNotNone(result.content)
-        assert result.content is not None
-        self.assertIn("Automatic conversion works", result.content.markdown_text or "")
-        self.assertIn("Automatic conversion works", result.article.to_ai_markdown())
-
-    def test_base_fetch_result_decodes_html_with_payload_charset(self) -> None:
-        body = (
-            "<html><body><article><h1>Charset Article</h1><h2>Results</h2><p>"
-            + ("Café conversion works. " * 80)
-            + "</p></article></body></html>"
-        ).encode("iso-8859-1")
-
-        class LatinHtmlClient(_TemplateClient):
-            def fetch_raw_fulltext(self, doi, metadata, *, context=None):
-                del doi, metadata, context
-                return RawFulltextPayload(
-                    provider="template",
-                    content=ProviderContent(
-                        route_kind="html",
-                        source_url="https://example.test/article",
-                        content_type="text/html; charset=iso-8859-1",
-                        body=body,
-                    ),
-                    trace=[trace_event("fulltext", "template_html", "ok")],
+                self.assertEqual(result.content.body, body)
+                (section,) = result.content.body_sections
+                self.assertEqual(
+                    (section.heading, section.text), ("Results", paragraph)
                 )
+                self.assertEqual(
+                    result.content.source_inputs.sources.roots["primary"].p.text,
+                    paragraph,
+                )
+                self.assertTrue(section.segments)
+                self.assertIn(paragraph, result.content.markdown_text)
+                reading = result.article.to_ai_markdown()
+                self.assertIn(paragraph, reading)
+                self.assertNotIn("Obsolete preview", reading)
 
-        result = LatinHtmlClient().fetch_result(
-            "10.5555/template",
-            {"doi": "10.5555/template", "title": "Charset Article"},
-            None,
+    def test_unimplemented_html_provider_keeps_only_the_original_source(self) -> None:
+        client = ProviderClient()
+        body = b"<article><p>Source text</p></article>"
+        raw = RawFulltextPayload(
+            provider=client.name,
+            content=ProviderContent(
+                route_kind="html",
+                source_url="https://example.test/article",
+                content_type="text/html",
+                body=body,
+                markdown_text="Obsolete preview",
+                diagnostics={"extraction": {"references": ["old"]}},
+            ),
         )
-
-        self.assertIsNotNone(result.content)
-        assert result.content is not None
-        self.assertIn("Café conversion works", result.content.markdown_text or "")
+        with RuntimeContext() as context:
+            for _ in range(2):
+                client.ensure_html_markdown(raw, {}, context=context)
+        self.assertEqual(raw.content.body, body)
+        self.assertIsNone(raw.content.body_sections)
+        self.assertIsNone(raw.content.markdown_text)
+        self.assertNotIn("extraction", raw.content.diagnostics)
+        self.assertEqual(len(raw.warnings), 1)
+        self.assertIn("HTML extraction is not available", raw.warnings[0])
 
     def test_runtime_parse_cache_returns_copies_for_mutable_payloads(self) -> None:
         context = RuntimeContext(env={})
@@ -702,6 +714,7 @@ def test_html_conversion_attempt_is_bound_to_content(monkeypatch):
         raw.content = replace(
             raw.content,
             markdown_text=None,
+            route_kind="html",
             content_type="text/html; charset=iso-8859-1",
             body=b"Caf\xe9",
         )
@@ -727,7 +740,13 @@ def test_html_conversion_propagates_confirmed_paywall(monkeypatch):
     failure = paywall_failure({CONFIRMED_PAYWALL: {"confirmed": True}})
     monkeypatch.setattr(client, "html_to_markdown", Mock(side_effect=failure))
     raw = _payload()
-    raw.content = replace(raw.content, markdown_text=None)
+    raw.content = replace(
+        raw.content,
+        route_kind="html",
+        content_type="text/html",
+        body=b"<article>Paywall</article>",
+        markdown_text=None,
+    )
     with pytest.raises(ProviderFailure) as caught:
         client.to_article_model({}, raw)
     assert caught.value is failure

@@ -1,12 +1,20 @@
 ---
 title: "Current status and future direction of cancer research using artificial intelligence for clinical application"
 authors: "Ryuji Hamamoto, Masaaki Komatsu, Masayoshi Yamada, Kazuma Kobayashi, Masamichi Takahashi, Mototaka Miyake, Shunichi Jinnai, Takafumi Koyama, Nobuji Kouno, Hidenori Machino, Satoshi Takahashi, Ken Asada, Naonori Ueda, Syuzo Kaneko"
+journal: "Cancer Science"
 doi: "10.1111/cas.16395"
+publication_dates: [{"kind": "unspecified", "value": "2025/02/01", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/11/18", "source": "citation_online_date"}]
 source: "wiley_browser"
+acquisition:
+  provider: "wiley"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12825
+token_estimate: 13109
 ---
 
 # Current status and future direction of cancer research using artificial intelligence for clinical application
@@ -27,6 +35,8 @@ Ryuji Hamamoto, Division of Medical AI Research and Development, National Cancer
 
 Email: [rhamamot@ncc.go.jp](mailto:rhamamot@ncc.go.jp)
 
+Contribution: Conceptualization, Funding acquisition, ​Investigation, Project administration, Visualization, Writing - original draft, Writing - review & editing
+
 **Masaaki Komatsu**
 
 [orcid.org/0000-0003-0421-8085](https://orcid.org/0000-0003-0421-8085)
@@ -35,15 +45,21 @@ Division of Medical AI Research and Development, National Cancer Center Research
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
+
 **Masayoshi Yamada**
 
 Department of Endoscopy, National Cancer Center Hospital, Tokyo, Japan
+
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
 
 **Kazuma Kobayashi**
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
+
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
 
 **Masamichi Takahashi**
 
@@ -53,19 +69,27 @@ Department of Neurosurgery and Neuro-Oncology, National Cancer Center Hospital, 
 
 Department of Neurosurgery, School of Medicine, Tokai University, Isehara, Kanagawa, Japan
 
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
+
 **Mototaka Miyake**
 
 Department of Diagnostic Radiology, National Cancer Center Hospital, Tokyo, Japan
 
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
+
 **Shunichi Jinnai**
 
 Department of Dermatologic Oncology, National Cancer Center Hospital East, Kashiwa, Japan
+
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
 
 **Takafumi Koyama**
 
 [orcid.org/0000-0001-5807-8458](https://orcid.org/0000-0001-5807-8458)
 
 Department of Experimental Therapeutics, National Cancer Center Hospital, Tokyo, Japan
+
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
 
 **Nobuji Kouno**
 
@@ -75,6 +99,8 @@ Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Proje
 
 Department of Surgery, Graduate School of Medicine, Kyoto University, Kyoto, Japan
 
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
+
 **Hidenori Machino**
 
 [orcid.org/0000-0001-6843-7696](https://orcid.org/0000-0001-6843-7696)
@@ -83,11 +109,15 @@ Division of Medical AI Research and Development, National Cancer Center Research
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
+
 **Satoshi Takahashi**
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
+
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
 
 **Ken Asada**
 
@@ -95,9 +125,13 @@ Division of Medical AI Research and Development, National Cancer Center Research
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
+
 **Naonori Ueda**
 
 Disaster Resilience Science Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
+
+Contribution: Supervision, Writing - review & editing
 
 **Syuzo Kaneko**
 
@@ -106,6 +140,8 @@ Disaster Resilience Science Team, RIKEN Center for Advanced Intelligence Project
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
+
+Contribution: Conceptualization, ​Investigation, Writing - review & editing
 
 ## Abstract
 
@@ -153,7 +189,7 @@ A key event in the foundation of medical AI is considered to be the initiation o
 
 ![Figure 1](https://onlinelibrary.wiley.com/cms/asset/97a72655-a3a8-4a2d-8556-2a66f32dbac9/cas16395-fig-0001-m.jpg)
 
-**Figure 1.** Schematic of MYCIN configuration for the human examination process (modified from Ref. [36](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0036)). The basis for all decisions is domain-specific knowledge (“static knowledge”) obtained from experts. A group of computer programs (“rule interpreter”) uses this knowledge and data about a particular patient to draw conclusions and, in turn, generate therapeutic advice. At the same time, it records what happened, and this record can be used by the explanation routine if the physician requests justification or explanation of the conclusions reached by the program. The illustrations in this figure are from royalty-free Adobe Stock ([https://stock.adobe.com/jp/](https://stock.adobe.com/jp/)).
+**FIGURE 1** Schematic of MYCIN configuration for the human examination process (modified from Ref. [36](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0036)). The basis for all decisions is domain-specific knowledge (“static knowledge”) obtained from experts. A group of computer programs (“rule interpreter”) uses this knowledge and data about a particular patient to draw conclusions and, in turn, generate therapeutic advice. At the same time, it records what happened, and this record can be used by the explanation routine if the physician requests justification or explanation of the conclusions reached by the program. The illustrations in this figure are from royalty-free Adobe Stock ([https://stock.adobe.com/jp/](https://stock.adobe.com/jp/)).
 
 Since then, CAD has remained actively studied, with the first commercial CAD system for mammography, the ImageChecker M1000 system, approved by the US FDA in 1998.<sup>[39](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0039)</sup> Subsequently, CAD for detecting lung cancer (nodule shadows) in simple chest radiographs and chest CT images and CAD for detecting polyps in colon CT examinations were successively approved by the US FDA.<sup>[40](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0040)</sup> Insurance coverage for the use of mammography CAD became available in the United States in April 2001 (Medicare coverage), a major factor in spurring the spread of CAD.<sup>[41](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0041)</sup>
 
@@ -161,7 +197,7 @@ In 2006, auto-encoder, a deep learning technology, was developed. This advent of
 
 ![Figure 2](https://onlinelibrary.wiley.com/cms/asset/1c6ac4fe-546c-4b7d-9ad8-6f0563519d01/cas16395-fig-0002-m.jpg)
 
-**Figure 2.** Status of AI-based diagnostic imaging program medical devices that have received the CE Mark in the EU (as of August 2024). Data were extracted from the Health AI Register ([https://radiology.healthairegister.com](https://radiology.healthairegister.com)), in which one program may overlap with both the type of examination and the body part (for example, being available for both CT and MRI). \*Including mammography.
+**FIGURE 2** Status of AI-based diagnostic imaging program medical devices that have received the CE Mark in the EU (as of August 2024). Data were extracted from the Health AI Register ([https://radiology.healthairegister.com](https://radiology.healthairegister.com)), in which one program may overlap with both the type of examination and the body part (for example, being available for both CT and MRI). \*Including mammography.
 
 ## 3 AI TECHNOLOGIES USED IN CANCER RESEARCH
 
@@ -169,7 +205,7 @@ A major factor that has led to a significant focus on AI in recent years has bee
 
 ![Figure 3](https://onlinelibrary.wiley.com/cms/asset/bd4cf1ba-c7df-4d9e-930c-3d6fbacd640d/cas16395-fig-0003-m.jpg)
 
-**Figure 3.** The use of machine learning in the field of cancer research. The main analysis methods are not limited to one application (e.g., SVM is used for regression tasks in addition to classification tasks).
+**FIGURE 3** The use of machine learning in the field of cancer research. The main analysis methods are not limited to one application (e.g., SVM is used for regression tasks in addition to classification tasks).
 
 Machine learning can be divided into four types: supervised learning, unsupervised learning, semi-supervised learning, and reinforcement learning. Supervised learning corresponds to regression/classification tasks, unsupervised learning to clustering and dimensionality compression tasks, semi-supervised learning to tasks with generative or discriminative models, and reinforcement learning to optimization tasks. It should be emphasized that current AI is machine learning based and thus limited to the above tasks. There is a tendency to place excessive expectations on AI due to mass media and other factors; however, there are limits to the tasks that AI can actually handle, and it is thus necessary to understand its characteristics.
 
@@ -181,7 +217,7 @@ More recently, generative models have received considerable attention in cancer 
 
 In this section, we introduce the current state of cancer research using AI, focusing mainly on the condition in Japan. Table [1](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-tbl-0001) shows a list of AI SaMDs related to oncology that have been approved for use in Japan; they are all products related to medical image analysis. The classification of classes here is based on the international system that has been adopted in Pharmaceutical Affairs Law in Japan, with Class II defined as “those that are considered to have a relatively low risk to the human body even if a problem occurs” and Class III defined as “those that are considered to have a relatively high risk to the human body if a problem occurs.” One of the characteristics of AI SaMDs approved in Japan is that many of them are AI systems that support endoscopic diagnosis. Of the 18 types of AI-SaMD approved for tumor-related applications, nine (50%) are for the purpose of supporting endoscopic diagnosis. At the research level, in addition to image analysis, there is also active research on omics analysis, NLP, and analysis using LLMs. Here, we focus on three areas: 1. medical image analysis, 2. omics analysis, and 3. NLP and LLMs.
 
-**Table 1.** AI-SaMD approved as a medical device in the field of oncology in Japan (as of May 2024).
+**TABLE 1.** AI-SaMD approved as a medical device in the field of oncology in Japan (as of May 2024).
 
 | Research area              | Approval number  | Product                                                                        | Manufacturer            | Target inspection method                                                      | Class | Year of approval |
 | -------------------------- | ---------------- | ------------------------------------------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------- | ----- | ---------------- |
@@ -228,7 +264,7 @@ An important point in the NLP field is the rapid development of LLMs with the ad
 
 ![Figure 4](https://onlinelibrary.wiley.com/cms/asset/84227fbf-0ea6-4563-b7bf-962ed7ec1751/cas16395-fig-0004-m.jpg)
 
-**Figure 4.** Schematic of LLM retrained to meet the needs of head and neck cancer patients undergoing radiation therapy (modified from Ref. [83](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0083)). The workflow and validation process with custom trained chatbots and external databases are shown. A specialized LLM-based model was proposed that was retrained using a high-quality external database running within the Gradio interface that facilitates ChatGPT-4 training with a custom external knowledge base. During the validation process, three certified radiation oncologists (RadOncs) specializing in the treatment of HN malignancies evaluated the answers to 20 questions generated by the LLM based on four criteria: accuracy, clarity, completeness, and relevance. An automated scoring method has also been developed to evaluate and score chatbot responses using GPT-4. The illustrations in this figure are from royalty-free Adobe Stock ([https://stock.adobe.com/jp/](https://stock.adobe.com/jp/)).
+**FIGURE 4** Schematic of LLM retrained to meet the needs of head and neck cancer patients undergoing radiation therapy (modified from Ref. [83](https://onlinelibrary.wiley.com/doi/10.1111/cas.16395#cas16395-bib-0083)). The workflow and validation process with custom trained chatbots and external databases are shown. A specialized LLM-based model was proposed that was retrained using a high-quality external database running within the Gradio interface that facilitates ChatGPT-4 training with a custom external knowledge base. During the validation process, three certified radiation oncologists (RadOncs) specializing in the treatment of HN malignancies evaluated the answers to 20 questions generated by the LLM based on four criteria: accuracy, clarity, completeness, and relevance. An automated scoring method has also been developed to evaluate and score chatbot responses using GPT-4. The illustrations in this figure are from royalty-free Adobe Stock ([https://stock.adobe.com/jp/](https://stock.adobe.com/jp/)).
 
 ## 5 CHALLENGES IN CONDUCTING AI-BASED CANCER RESEARCH
 
@@ -266,17 +302,17 @@ Animal Studies: N/A.
 
 ## References (87 total, showing 87)
 
-1. LeCun Y, Bengio Y, Hinton G. Deep learning. *Nature*. 2015; 521: 436-444. https://doi.org/10.1038/nature14539
+1. LeCun Y, Bengio Y, Hinton G. Deep learning. *Nature*. 2015; 521: 436-444. [DOI](https://doi.org/10.1038/nature14539)
 
-2. Pandey M, Fernandez M, Gentile F, et al. The transformational role of GPU computing and deep learning in drug discovery. *Nat Mach Intell*. 2022; 4: 211-221. https://doi.org/10.1038/s42256-022-00463-x
+2. Pandey M, Fernandez M, Gentile F, et al. The transformational role of GPU computing and deep learning in drug discovery. *Nat Mach Intell*. 2022; 4: 211-221. [DOI](https://doi.org/10.1038/s42256-022-00463-x)
 
-3. Elish MC, Boyd D. Situating methods in the magic of big data and AI. *Commun Monogr*. 2018; 85: 57-80. https://doi.org/10.1080/03637751.2017.1375130
+3. Elish MC, Boyd D. Situating methods in the magic of big data and AI. *Commun Monogr*. 2018; 85: 57-80. [DOI](https://doi.org/10.1080/03637751.2017.1375130)
 
 4. Rosca C, Covrig B, Goanta C, van Dijck G, Spanakis G. Return of the AI: an analysis of legal research on artificial intelligence using topic modeling. Proceedings of the Natural Legal Language Processing Workshop. 2020 3–10.
 
-5. Gupta S, Modgil S, Lee C-K, Sivarajah U. The future is yesterday: use of AI-driven facial recognition to enhance value in the travel and tourism industry. *Inf Syst Front*. 2023; 25: 1179-1195. https://doi.org/10.1007/s10796-022-10271-8
+5. Gupta S, Modgil S, Lee C-K, Sivarajah U. The future is yesterday: use of AI-driven facial recognition to enhance value in the travel and tourism industry. *Inf Syst Front*. 2023; 25: 1179-1195. [DOI](https://doi.org/10.1007/s10796-022-10271-8)
 
-6. Moneus AM, Sahari Y. Artificial intelligence and human translation: a contrastive study based on legal texts. *Heliyon*. 2024; 10:e28106. https://doi.org/10.1016/j.heliyon.2024.e28106
+6. Moneus AM, Sahari Y. Artificial intelligence and human translation: a contrastive study based on legal texts. *Heliyon*. 2024; 10:e28106. [DOI](https://doi.org/10.1016/j.heliyon.2024.e28106)
 
 7. Tan K, Wu J, Zhou H, Wang Y, Chen J. Integrating advanced computer Vision and AI algorithms for autonomous driving systems. *JTPES*. 2024; 4: 41-48.
 
@@ -284,113 +320,113 @@ Animal Studies: N/A.
 
 9. Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need. *Adv Neural Inf Process Syst*. 2017; 30: 5998-6008.
 
-10. Owens B. How nature readers are using ChatGPT. *Nature*. 2023; 615: 20. https://doi.org/10.1038/d41586-023-00500-8
+10. Owens B. How nature readers are using ChatGPT. *Nature*. 2023; 615: 20. [DOI](https://doi.org/10.1038/d41586-023-00500-8)
 
-11. Stokel-Walker C, Van Noorden R. What ChatGPT and generative AI mean for science. *Nature*. 2023; 614: 214-216. https://doi.org/10.1038/d41586-023-00340-6
+11. Stokel-Walker C, Van Noorden R. What ChatGPT and generative AI mean for science. *Nature*. 2023; 614: 214-216. [DOI](https://doi.org/10.1038/d41586-023-00340-6)
 
 12. Ichikawa T. Evolution of World's AI Governance Systems Driven by the Fourth AI Boom (ChatGPT): Social Risks of ChatGPT-type AI Systems and Trend of AI Regulation and Governance Policies in the World. *IIR Working paper*. 2023 WP#23-02.
 
-13. Singhal K, Azizi S, Tu T, et al. Large language models encode clinical knowledge. *Nature*. 2023; 620: 172-180. https://doi.org/10.1038/s41586-023-06291-2
+13. Singhal K, Azizi S, Tu T, et al. Large language models encode clinical knowledge. *Nature*. 2023; 620: 172-180. [DOI](https://doi.org/10.1038/s41586-023-06291-2)
 
-14. Tu T, Azizi S, Driess D, et al. Towards generalist biomedical AI. *NEJM Ai*. 2024; 1: AIoa2300138. https://doi.org/10.1056/aioa2300138
+14. Tu T, Azizi S, Driess D, et al. Towards generalist biomedical AI. *NEJM Ai*. 2024; 1: AIoa2300138. [DOI](https://doi.org/10.1056/aioa2300138)
 
-15. Hamamoto R, Suvarna K, Yamada M, et al. Application of artificial intelligence Technology in Oncology: towards the establishment of precision medicine. *Cancers (Basel)*. 2020; 12: 3532. https://doi.org/10.3390/cancers12123532
+15. Hamamoto R, Suvarna K, Yamada M, et al. Application of artificial intelligence Technology in Oncology: towards the establishment of precision medicine. *Cancers (Basel)*. 2020; 12: 3532. [DOI](https://doi.org/10.3390/cancers12123532)
 
-16. Yamada M, Saito Y, Yamada S, Kondo H, Hamamoto R. Detection of flat colorectal neoplasia by artificial intelligence: a systematic review. *Best Pract Res Clin Gastroenterol*. 2021; 52:101745. https://doi.org/10.1016/j.bpg.2021.101745
+16. Yamada M, Saito Y, Yamada S, Kondo H, Hamamoto R. Detection of flat colorectal neoplasia by artificial intelligence: a systematic review. *Best Pract Res Clin Gastroenterol*. 2021; 52:101745. [DOI](https://doi.org/10.1016/j.bpg.2021.101745)
 
-17. Yamada M, Saito Y, Imaoka H, et al. Development of a real-time endoscopic image diagnosis support system using deep learning technology in colonoscopy. *Sci Rep*. 2019; 9: 14465. https://doi.org/10.1038/s41598-019-50567-5
+17. Yamada M, Saito Y, Imaoka H, et al. Development of a real-time endoscopic image diagnosis support system using deep learning technology in colonoscopy. *Sci Rep*. 2019; 9: 14465. [DOI](https://doi.org/10.1038/s41598-019-50567-5)
 
-18. Kobayashi K, Hataya R, Kurose Y, et al. Decomposing Normal and abnormal features of medical images for content-based image retrieval of glioma imaging. *Med Image Anal*. 2021; 74:102227. https://doi.org/10.1016/j.media.2021.102227
+18. Kobayashi K, Hataya R, Kurose Y, et al. Decomposing Normal and abnormal features of medical images for content-based image retrieval of glioma imaging. *Med Image Anal*. 2021; 74:102227. [DOI](https://doi.org/10.1016/j.media.2021.102227)
 
-19. Kobayashi K, Miyake M, Takahashi M, Hamamoto R. Observing deep radiomics for the classification of glioma grades. *Sci Rep*. 2021; 11: 10942. https://doi.org/10.1038/s41598-021-90555-2
+19. Kobayashi K, Miyake M, Takahashi M, Hamamoto R. Observing deep radiomics for the classification of glioma grades. *Sci Rep*. 2021; 11: 10942. [DOI](https://doi.org/10.1038/s41598-021-90555-2)
 
-20. Niazi MKK, Parwani AV, Gurcan MN. Digital pathology and artificial intelligence. *Lancet Oncol*. 2019; 20: e253-e261. https://doi.org/10.1016/s1470-2045(19)30154-8
+20. Niazi MKK, Parwani AV, Gurcan MN. Digital pathology and artificial intelligence. *Lancet Oncol*. 2019; 20: e253-e261. [DOI](https://doi.org/10.1016/s1470-2045(19)30154-8)
 
-21. Jinnai S, Yamazaki N, Hirano Y, Sugawara Y, Ohe Y, Hamamoto R. The development of a skin cancer classification system for pigmented skin lesions using deep learning. *Biomolecules*. 2020; 10: 1123. https://doi.org/10.3390/biom10081123
+21. Jinnai S, Yamazaki N, Hirano Y, Sugawara Y, Ohe Y, Hamamoto R. The development of a skin cancer classification system for pigmented skin lesions using deep learning. *Biomolecules*. 2020; 10: 1123. [DOI](https://doi.org/10.3390/biom10081123)
 
-22. Asada K, Kobayashi K, Joutard S, et al. Uncovering prognosis-related genes and pathways by multi-omics analysis in lung cancer. *Biomolecules*. 2020; 10: 524. https://doi.org/10.3390/biom10040524
+22. Asada K, Kobayashi K, Joutard S, et al. Uncovering prognosis-related genes and pathways by multi-omics analysis in lung cancer. *Biomolecules*. 2020; 10: 524. [DOI](https://doi.org/10.3390/biom10040524)
 
-23. Kobayashi K, Bolatkan A, Shiina S, Hamamoto R. Fully-connected neural networks with reduced parameterization for predicting histological types of lung cancer from somatic mutations. *Biomolecules*. 2020; 10: 1249. https://doi.org/10.3390/biom10091249
+23. Kobayashi K, Bolatkan A, Shiina S, Hamamoto R. Fully-connected neural networks with reduced parameterization for predicting histological types of lung cancer from somatic mutations. *Biomolecules*. 2020; 10: 1249. [DOI](https://doi.org/10.3390/biom10091249)
 
-24. Takahashi S, Asada K, Takasawa K, et al. Predicting deep learning based multi-omics parallel integration survival subtypes in lung cancer using reverse phase protein Array data. *Biomolecules*. 2020; 10: 1460. https://doi.org/10.3390/biom10101460
+24. Takahashi S, Asada K, Takasawa K, et al. Predicting deep learning based multi-omics parallel integration survival subtypes in lung cancer using reverse phase protein Array data. *Biomolecules*. 2020; 10: 1460. [DOI](https://doi.org/10.3390/biom10101460)
 
-25. Edara DC, Vanukuri LP, Sistla V, Kolli VKK. Sentiment analysis and text categorization of cancer medical records with LSTM. *Ambient Intell Humaniz Comput*. 2023; 14: 5309-5325. https://doi.org/10.1007/s12652-019-01399-8
+25. Edara DC, Vanukuri LP, Sistla V, Kolli VKK. Sentiment analysis and text categorization of cancer medical records with LSTM. *Ambient Intell Humaniz Comput*. 2023; 14: 5309-5325. [DOI](https://doi.org/10.1007/s12652-019-01399-8)
 
-26. Santos T, Tariq A, Gichoya JW, Trivedi H, Banerjee I. Automatic classification of cancer pathology reports: a systematic review. *J Pathol Inform*. 2022; 13:100003. https://doi.org/10.1016/j.jpi.2022.100003
+26. Santos T, Tariq A, Gichoya JW, Trivedi H, Banerjee I. Automatic classification of cancer pathology reports: a systematic review. *J Pathol Inform*. 2022; 13:100003. [DOI](https://doi.org/10.1016/j.jpi.2022.100003)
 
-27. Plesner LL, Müller FC, Nybing JD, et al. Autonomous chest radiograph reporting using AI: estimation of clinical impact. *Radiology*. 2023; 307:e222268. https://doi.org/10.1148/radiol.222268
+27. Plesner LL, Müller FC, Nybing JD, et al. Autonomous chest radiograph reporting using AI: estimation of clinical impact. *Radiology*. 2023; 307:e222268. [DOI](https://doi.org/10.1148/radiol.222268)
 
-28. Verma M. Personalized medicine and cancer. *J Pers Med*. 2012; 2: 1-14. https://doi.org/10.3390/jpm2010001
+28. Verma M. Personalized medicine and cancer. *J Pers Med*. 2012; 2: 1-14. [DOI](https://doi.org/10.3390/jpm2010001)
 
-29. Ginsburg GS, Phillips KA. Precision medicine: from science to value. *Health Aff*. 2018; 37: 694-701. https://doi.org/10.1377/hlthaff.2017.1624
+29. Ginsburg GS, Phillips KA. Precision medicine: from science to value. *Health Aff*. 2018; 37: 694-701. [DOI](https://doi.org/10.1377/hlthaff.2017.1624)
 
-30. Dlamini Z, Francies FZ, Hull R, Marima R. Artificial intelligence (AI) and big data in cancer and precision oncology. *Comput Struct Biotechnol J*. 2020; 18: 2300-2311. https://doi.org/10.1016/j.csbj.2020.08.019
+30. Dlamini Z, Francies FZ, Hull R, Marima R. Artificial intelligence (AI) and big data in cancer and precision oncology. *Comput Struct Biotechnol J*. 2020; 18: 2300-2311. [DOI](https://doi.org/10.1016/j.csbj.2020.08.019)
 
-31. Hamamoto R, Koyama T, Kouno N, et al. Introducing AI to the molecular tumor board: one direction toward the establishment of precision medicine using large-scale cancer clinical and biological information. *Exp Hematol Oncol*. 2022; 11: 82. https://doi.org/10.1186/s40164-022-00333-7
+31. Hamamoto R, Koyama T, Kouno N, et al. Introducing AI to the molecular tumor board: one direction toward the establishment of precision medicine using large-scale cancer clinical and biological information. *Exp Hematol Oncol*. 2022; 11: 82. [DOI](https://doi.org/10.1186/s40164-022-00333-7)
 
-32. McCorduck P, Cfe C. Machines Who Think: A Personal Inquiry into the History and Prospects of Artificial Intelligence. AK Peters/CRC Press; 2004. https://doi.org/10.1201/9780429258985
+32. McCorduck P, Cfe C. Machines Who Think: A Personal Inquiry into the History and Prospects of Artificial Intelligence. AK Peters/CRC Press; 2004. [DOI](https://doi.org/10.1201/9780429258985)
 
-33. Kaplan A, Haenlein M. Siri, Siri, in my hand: Who's the fairest in the land? On the interpretations, illustrations, and implications of artificial intelligence. *Bus Horiz*. 2019; 62: 15-25. https://doi.org/10.1016/j.bushor.2018.08.004
+33. Kaplan A, Haenlein M. Siri, Siri, in my hand: Who's the fairest in the land? On the interpretations, illustrations, and implications of artificial intelligence. *Bus Horiz*. 2019; 62: 15-25. [DOI](https://doi.org/10.1016/j.bushor.2018.08.004)
 
-34. Yanase J, Triantaphyllou E. A systematic survey of computer-aided diagnosis in medicine: past and present developments. *Expert Syst Appl*. 2019; 138:112821. https://doi.org/10.1016/j.eswa.2019.112821
+34. Yanase J, Triantaphyllou E. A systematic survey of computer-aided diagnosis in medicine: past and present developments. *Expert Syst Appl*. 2019; 138:112821. [DOI](https://doi.org/10.1016/j.eswa.2019.112821)
 
-35. Shortliffe EH, Buchanan BG. A model of inexact reasoning in medicine. *Math Biosci*. 1975; 23: 351-379. https://doi.org/10.1016/0025-5564(75)90047-4
+35. Shortliffe EH, Buchanan BG. A model of inexact reasoning in medicine. *Math Biosci*. 1975; 23: 351-379. [DOI](https://doi.org/10.1016/0025-5564(75)90047-4)
 
 36. Shortliffe EH. Mycin: a knowledge-based computer program applied to infectious diseases. Proceedings of the Annual Symposium on Computer Application in Medical Care. 1977 66.
 
-37. Yu VL, Fagan LM, Wraith SM, et al. Antimicrobial selection by a computer. A blinded evaluation by infectious diseases experts. *JAMA*. 1979; 242: 1279-1282. https://doi.org/10.1001/jama.1979.03300120033020
+37. Yu VL, Fagan LM, Wraith SM, et al. Antimicrobial selection by a computer. A blinded evaluation by infectious diseases experts. *JAMA*. 1979; 242: 1279-1282. [DOI](https://doi.org/10.1001/jama.1979.03300120033020)
 
 38. Laudon KC, Laudon JP. Management information systems: managing the digital firm. Pearson Educación; 2004.
 
-39. Kim SJ, Moon WK, Kim S-Y, Chang JM, Kim SM, Cho N. Comparison of two software versions of a commercially available computer-aided detection (CAD) system for detecting breast cancer. *Acta Radiol*. 2010; 51: 482-490. https://doi.org/10.3109/02841851003709490
+39. Kim SJ, Moon WK, Kim S-Y, Chang JM, Kim SM, Cho N. Comparison of two software versions of a commercially available computer-aided detection (CAD) system for detecting breast cancer. *Acta Radiol*. 2010; 51: 482-490. [DOI](https://doi.org/10.3109/02841851003709490)
 
-40. Li F, Engelmann R, Doi K, MacMahon H. True detection versus “accidental” detection of small lung cancer by a computer-aided detection (CAD) program on chest radiographs. *J Digit Imaging*. 2010; 23: 66-72. https://doi.org/10.1007/s10278-009-9201-0
+40. Li F, Engelmann R, Doi K, MacMahon H. True detection versus “accidental” detection of small lung cancer by a computer-aided detection (CAD) program on chest radiographs. *J Digit Imaging*. 2010; 23: 66-72. [DOI](https://doi.org/10.1007/s10278-009-9201-0)
 
-41. Fenton JJ, Green P, Baldwin L-M. Internal validation of procedure codes on Medicare claims for digital mammograms and computer-aided detection. *Cancer Epidemiol Biomarkers Prev*. 2009; 18: 2186-2189. https://doi.org/10.1158/1055-9965.epi-09-0338
+41. Fenton JJ, Green P, Baldwin L-M. Internal validation of procedure codes on Medicare claims for digital mammograms and computer-aided detection. *Cancer Epidemiol Biomarkers Prev*. 2009; 18: 2186-2189. [DOI](https://doi.org/10.1158/1055-9965.epi-09-0338)
 
 42. He K, Zhang X, Ren S, Sun J. Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification. Proceedings of the 2015 IEEE International Conference on Computer Vision (ICCV). 2015 1026–1034.
 
-43. Fu MC. Simulation-based algorithms for Markov decision processes: Monte Carlo tree search from AlphaGo to AlphaZero. *Asia-Pac J Oper Res*. 2019; 36:1940009. https://doi.org/10.1142/s0217595919400098
+43. Fu MC. Simulation-based algorithms for Markov decision processes: Monte Carlo tree search from AlphaGo to AlphaZero. *Asia-Pac J Oper Res*. 2019; 36:1940009. [DOI](https://doi.org/10.1142/s0217595919400098)
 
-44. van Leeuwen KG, Schalekamp S, Rutten MJ, van Ginneken B, de Rooij M. Artificial intelligence in radiology: 100 commercially available products and their scientific evidence. *Eur Radiol*. 2021; 31: 3797-3804. https://doi.org/10.1007/s00330-021-07892-z
+44. van Leeuwen KG, Schalekamp S, Rutten MJ, van Ginneken B, de Rooij M. Artificial intelligence in radiology: 100 commercially available products and their scientific evidence. *Eur Radiol*. 2021; 31: 3797-3804. [DOI](https://doi.org/10.1007/s00330-021-07892-z)
 
 45. Li H, Zhuang S, Li D-a, Zhao J, Ma Y. Benign and malignant classification of mammogram images based on deep learning. *Biomed*. 2019; 51: 347-354.
 
-46. Jeyaraj PR, Samuel Nadar ER. Computer-assisted medical image classification for early diagnosis of oral cancer employing deep learning algorithm. *J Cancer Res Clin Oncol*. 2019; 145: 829-837. https://doi.org/10.1007/s00432-018-02834-7
+46. Jeyaraj PR, Samuel Nadar ER. Computer-assisted medical image classification for early diagnosis of oral cancer employing deep learning algorithm. *J Cancer Res Clin Oncol*. 2019; 145: 829-837. [DOI](https://doi.org/10.1007/s00432-018-02834-7)
 
-47. Cai L, Gao J, Zhao D. A review of the application of deep learning in medical image classification and segmentation. *Ann Transl Med*. 2020; 8: 713. https://doi.org/10.21037/atm.2020.02.44
+47. Cai L, Gao J, Zhao D. A review of the application of deep learning in medical image classification and segmentation. *Ann Transl Med*. 2020; 8: 713. [DOI](https://doi.org/10.21037/atm.2020.02.44)
 
-48. Galbusera F, Cina A. Image annotation and curation in radiology: an overview for machine learning practitioners. *Eur Radiol Exp*. 2024; 8: 11. https://doi.org/10.1186/s41747-023-00408-y
+48. Galbusera F, Cina A. Image annotation and curation in radiology: an overview for machine learning practitioners. *Eur Radiol Exp*. 2024; 8: 11. [DOI](https://doi.org/10.1186/s41747-023-00408-y)
 
-49. Willemink MJ, Koszek WA, Hardell C, et al. Preparing medical imaging data for machine learning. *Radiology*. 2020; 295: 4-15. https://doi.org/10.1148/radiol.2020192224
+49. Willemink MJ, Koszek WA, Hardell C, et al. Preparing medical imaging data for machine learning. *Radiology*. 2020; 295: 4-15. [DOI](https://doi.org/10.1148/radiol.2020192224)
 
-50. Das A, Devarampati VK, Nair MS. NAS-SGAN: a semi-supervised generative adversarial network model for atypia scoring of breast cancer histopathological images. *IEEE J Biomed Health Inform*. 2021; 26: 2276-2287. https://doi.org/10.1109/jbhi.2021.3131103
+50. Das A, Devarampati VK, Nair MS. NAS-SGAN: a semi-supervised generative adversarial network model for atypia scoring of breast cancer histopathological images. *IEEE J Biomed Health Inform*. 2021; 26: 2276-2287. [DOI](https://doi.org/10.1109/jbhi.2021.3131103)
 
-51. Pang T, Wong JHD, Ng WL, Chan CS. Semi-supervised GAN-based radiomics model for data augmentation in breast ultrasound mass classification. *Comput Methods Prog Biomed*. 2021; 203:106018. https://doi.org/10.1016/j.cmpb.2021.106018
+51. Pang T, Wong JHD, Ng WL, Chan CS. Semi-supervised GAN-based radiomics model for data augmentation in breast ultrasound mass classification. *Comput Methods Prog Biomed*. 2021; 203:106018. [DOI](https://doi.org/10.1016/j.cmpb.2021.106018)
 
-52. Hossain E, Abdelrahim M, Tanasescu A, et al. Performance of a novel computer-aided diagnosis system in the characterization of colorectal polyps, and its role in meeting preservation and incorporation of valuable endoscopic innovations standards set by the American Society of Gastrointestinal Endoscopy. *DEN Open*. 2023; 3:e178. https://doi.org/10.1002/deo2.178
+52. Hossain E, Abdelrahim M, Tanasescu A, et al. Performance of a novel computer-aided diagnosis system in the characterization of colorectal polyps, and its role in meeting preservation and incorporation of valuable endoscopic innovations standards set by the American Society of Gastrointestinal Endoscopy. *DEN Open*. 2023; 3:e178. [DOI](https://doi.org/10.1002/deo2.178)
 
-53. Mori Y, Neumann H, Misawa M, Se K, Bretthauer M. Artificial intelligence in colonoscopy-now on the market. What's next? *J Gastroenterol Hepatol*. 2021; 36: 7-11. https://doi.org/10.1111/jgh.15339
+53. Mori Y, Neumann H, Misawa M, Se K, Bretthauer M. Artificial intelligence in colonoscopy-now on the market. What's next? *J Gastroenterol Hepatol*. 2021; 36: 7-11. [DOI](https://doi.org/10.1111/jgh.15339)
 
-54. Desai M, Ausk K, Brannan D, et al. Use of a novel artificial intelligence system leads to the detection of significantly higher number of adenomas during screening and surveillance colonoscopy: results from a large, Prospective, US multi-center, randomized clinical trial. *Am J Gastroenterol*. 2024; 119: 1383-1391. https://doi.org/10.14309/ajg.0000000000002664
+54. Desai M, Ausk K, Brannan D, et al. Use of a novel artificial intelligence system leads to the detection of significantly higher number of adenomas during screening and surveillance colonoscopy: results from a large, Prospective, US multi-center, randomized clinical trial. *Am J Gastroenterol*. 2024; 119: 1383-1391. [DOI](https://doi.org/10.14309/ajg.0000000000002664)
 
 55. Ministry of Economy TaIM. Medical and Welfare Equipment Industry Policy at the Ministry of Economy, Trade and Industry. 2018 [https://www.med-device.jp/pdf/20210218-kaigi\_11\_meti.pdf](https://www.med-device.jp/pdf/20210218-kaigi_11_meti.pdf)
 
 56. National Cancer Center Japan. AI-Based Real-Time Endoscopy Diagnostic Support System Development Aiming to Avoid Missed Colonoscopy. NCC Press Release; 2017 [https://www.ncc.go.jp/jp/information/pr\_release/2017/0710/index.html](https://www.ncc.go.jp/jp/information/pr_release/2017/0710/index.html)
 
-57. Byrne MF, Critchley-Thorne RJ. Move Over, Colon. It's time for the esophagus to take center stage for artificial intelligence and computer-aided detection of Barrett's! *Gastroenterology*. 2021; 161: 802-804. https://doi.org/10.1053/j.gastro.2021.06.071
+57. Byrne MF, Critchley-Thorne RJ. Move Over, Colon. It's time for the esophagus to take center stage for artificial intelligence and computer-aided detection of Barrett's! *Gastroenterology*. 2021; 161: 802-804. [DOI](https://doi.org/10.1053/j.gastro.2021.06.071)
 
-58. Abdelrahim M, Saiko M, Maeda N, et al. Development and validation of artificial neural networks model for detection of Barrett's neoplasia: a multicenter pragmatic nonrandomized trial (with video). *Gastrointest Endosc*. 2023; 97: 422-434. https://doi.org/10.1016/j.gie.2022.10.031
+58. Abdelrahim M, Saiko M, Maeda N, et al. Development and validation of artificial neural networks model for detection of Barrett's neoplasia: a multicenter pragmatic nonrandomized trial (with video). *Gastrointest Endosc*. 2023; 97: 422-434. [DOI](https://doi.org/10.1016/j.gie.2022.10.031)
 
-59. Yamada M, Shino R, Kondo H, et al. Robust automated prediction of the revised Vienna classification in colonoscopy using deep learning: development and initial external validation. *J Gastroenterol*. 2022; 57: 879-889. https://doi.org/10.1007/s00535-022-01908-1
+59. Yamada M, Shino R, Kondo H, et al. Robust automated prediction of the revised Vienna classification in colonoscopy using deep learning: development and initial external validation. *J Gastroenterol*. 2022; 57: 879-889. [DOI](https://doi.org/10.1007/s00535-022-01908-1)
 
-60. Fujimoto A, Higuchi K, Akimoto T, et al. Effect of an artificial intelligence-assisted endoscopy in the diagnosis of superficial gastric neoplasms: a multicenter PROSPECTIVE randomized CONTROL trial (gastro-ai-study). *Gastrointest Endosc*. 2024; 99: AB21. https://doi.org/10.1016/j.gie.2024.04.672
+60. Fujimoto A, Higuchi K, Akimoto T, et al. Effect of an artificial intelligence-assisted endoscopy in the diagnosis of superficial gastric neoplasms: a multicenter PROSPECTIVE randomized CONTROL trial (gastro-ai-study). *Gastrointest Endosc*. 2024; 99: AB21. [DOI](https://doi.org/10.1016/j.gie.2024.04.672)
 
-61. Kawaguchi RK, Takahashi M, Miyake M, et al. Assessing versatile machine learning models for glioma Radiogenomic studies across hospitals. *Cancers (Basel)*. 2021; 13: 3611. https://doi.org/10.3390/cancers13143611
+61. Kawaguchi RK, Takahashi M, Miyake M, et al. Assessing versatile machine learning models for glioma Radiogenomic studies across hospitals. *Cancers (Basel)*. 2021; 13: 3611. [DOI](https://doi.org/10.3390/cancers13143611)
 
-62. Paudyal R, Shah AD, Akin O, et al. Artificial intelligence in CT and MR imaging for oncological applications. *Cancer*. 2023; 15: 2573. https://doi.org/10.3390/cancers15092573
+62. Paudyal R, Shah AD, Akin O, et al. Artificial intelligence in CT and MR imaging for oncological applications. *Cancer*. 2023; 15: 2573. [DOI](https://doi.org/10.3390/cancers15092573)
 
-63. Tariq A, Purkayastha S, Padmanaban GP, et al. Current clinical applications of artificial intelligence in radiology and their best supporting evidence. *J Am Coll Radiol*. 2020; 17: 1371-1381. https://doi.org/10.1016/j.jacr.2020.08.018
+63. Tariq A, Purkayastha S, Padmanaban GP, et al. Current clinical applications of artificial intelligence in radiology and their best supporting evidence. *J Am Coll Radiol*. 2020; 17: 1371-1381. [DOI](https://doi.org/10.1016/j.jacr.2020.08.018)
 
 64. National Cancer Center Japan. Jointly developed AI development platform. NCC Press Release. 2021 [https://www.ncc.go.jp/jp/information/pr\_release/2021/0416/index.html](https://www.ncc.go.jp/jp/information/pr_release/2021/0416/index.html)
 
@@ -398,44 +434,44 @@ Animal Studies: N/A.
 
 66. Komatsu M, Sakai A, Dozen A, et al. Towards clinical application of artificial intelligence in ultrasound imaging. *Biomedicine*. 2021; 9: 720.
 
-67. Dozen A, Komatsu M, Sakai A, et al. Image segmentation of the ventricular septum in fetal cardiac ultrasound videos based on deep learning using time-series information. *Biomolecules*. 2020; 10: 1526. https://doi.org/10.3390/biom10111526
+67. Dozen A, Komatsu M, Sakai A, et al. Image segmentation of the ventricular septum in fetal cardiac ultrasound videos based on deep learning using time-series information. *Biomolecules*. 2020; 10: 1526. [DOI](https://doi.org/10.3390/biom10111526)
 
-68. Shozu K, Komatsu M, Sakai A, et al. Model-agnostic method for Thoracic Wall segmentation in fetal ultrasound videos. *Biomolecules*. 2020; 10: 1691. https://doi.org/10.3390/biom10121691
+68. Shozu K, Komatsu M, Sakai A, et al. Model-agnostic method for Thoracic Wall segmentation in fetal ultrasound videos. *Biomolecules*. 2020; 10: 1691. [DOI](https://doi.org/10.3390/biom10121691)
 
-69. Yasutomi S, Arakaki T, Matsuoka R, et al. Shadow estimation for ultrasound images using auto-encoding structures and synthetic shadows. *Appl Sci*. 2021; 11: 1127. https://doi.org/10.3390/app11031127
+69. Yasutomi S, Arakaki T, Matsuoka R, et al. Shadow estimation for ultrasound images using auto-encoding structures and synthetic shadows. *Appl Sci*. 2021; 11: 1127. [DOI](https://doi.org/10.3390/app11031127)
 
-70. Komatsu M, Sakai A, Komatsu R, et al. Detection of cardiac structural abnormalities in fetal ultrasound videos using deep learning. *Appl Sci*. 2021; 11: 371. https://doi.org/10.3390/app11010371
+70. Komatsu M, Sakai A, Komatsu R, et al. Detection of cardiac structural abnormalities in fetal ultrasound videos using deep learning. *Appl Sci*. 2021; 11: 371. [DOI](https://doi.org/10.3390/app11010371)
 
 71. Sakai A, Komatsu M, Komatsu R, et al. Medical professional enhancement using explainable artificial intelligence in fetal cardiac ultrasound screening. *Biomedicine*. 2022; 10:551.
 
-72. Bera K, Schalper KA, Rimm DL, Velcheti V, Madabhushi A. Artificial intelligence in digital pathology—new tools for diagnosis and precision oncology. *Nat Rev Clin Oncol*. 2019; 16: 703-715. https://doi.org/10.1038/s41571-019-0252-y
+72. Bera K, Schalper KA, Rimm DL, Velcheti V, Madabhushi A. Artificial intelligence in digital pathology—new tools for diagnosis and precision oncology. *Nat Rev Clin Oncol*. 2019; 16: 703-715. [DOI](https://doi.org/10.1038/s41571-019-0252-y)
 
-73. Coudray N, Ocampo PS, Sakellaropoulos T, et al. Classification and mutation prediction from non-small cell lung cancer histopathology images using deep learning. *Nat Med*. 2018; 24: 1559-1567. https://doi.org/10.1038/s41591-018-0177-5
+73. Coudray N, Ocampo PS, Sakellaropoulos T, et al. Classification and mutation prediction from non-small cell lung cancer histopathology images using deep learning. *Nat Med*. 2018; 24: 1559-1567. [DOI](https://doi.org/10.1038/s41591-018-0177-5)
 
-74. Echle A, Rindtorff NT, Brinker TJ, Luedde T, Pearson AT, Kather JN. Deep learning in cancer pathology: a new generation of clinical biomarkers. *Br J Cancer*. 2021; 124: 686-696. https://doi.org/10.1038/s41416-020-01122-x
+74. Echle A, Rindtorff NT, Brinker TJ, Luedde T, Pearson AT, Kather JN. Deep learning in cancer pathology: a new generation of clinical biomarkers. *Br J Cancer*. 2021; 124: 686-696. [DOI](https://doi.org/10.1038/s41416-020-01122-x)
 
-75. Goyal M, Knackstedt T, Yan S, Hassanpour S. Artificial intelligence-based image classification methods for diagnosis of skin cancer: challenges and opportunities. *Comput Biol Med*. 2020; 127:104065. https://doi.org/10.1016/j.compbiomed.2020.104065
+75. Goyal M, Knackstedt T, Yan S, Hassanpour S. Artificial intelligence-based image classification methods for diagnosis of skin cancer: challenges and opportunities. *Comput Biol Med*. 2020; 127:104065. [DOI](https://doi.org/10.1016/j.compbiomed.2020.104065)
 
-76. Tschandl P, Rinner C, Apalla Z, et al. Human–computer collaboration for skin cancer recognition. *Nat Med*. 2020; 26: 1229-1234. https://doi.org/10.1038/s41591-020-0942-0
+76. Tschandl P, Rinner C, Apalla Z, et al. Human–computer collaboration for skin cancer recognition. *Nat Med*. 2020; 26: 1229-1234. [DOI](https://doi.org/10.1038/s41591-020-0942-0)
 
-77. Hamamoto R, Komatsu M, Takasawa K, Asada K, Kaneko S. Epigenetics analysis and integrated analysis of multiomics data, including epigenetic data, using artificial intelligence in the era of precision medicine. *Biomolecules*. 2020; 10: 62. https://doi.org/10.3390/biom10010062
+77. Hamamoto R, Komatsu M, Takasawa K, Asada K, Kaneko S. Epigenetics analysis and integrated analysis of multiomics data, including epigenetic data, using artificial intelligence in the era of precision medicine. *Biomolecules*. 2020; 10: 62. [DOI](https://doi.org/10.3390/biom10010062)
 
-78. He X, Liu X, Zuo F, Shi H, Jing J. Artificial intelligence-based multi-omics analysis fuels cancer precision medicine. *Semin Cancer Biol*. 2023; 88: 187-200. https://doi.org/10.1016/j.semcancer.2022.12.009
+78. He X, Liu X, Zuo F, Shi H, Jing J. Artificial intelligence-based multi-omics analysis fuels cancer precision medicine. *Semin Cancer Biol*. 2023; 88: 187-200. [DOI](https://doi.org/10.1016/j.semcancer.2022.12.009)
 
-79. Li S, Harner EJ, Adjeroh DA. Random KNN feature selection-a fast and stable alternative to random forests. *BMC Bioinformatics*. 2011; 12: 1-11. https://doi.org/10.1186/1471-2105-12-450
+79. Li S, Harner EJ, Adjeroh DA. Random KNN feature selection-a fast and stable alternative to random forests. *BMC Bioinformatics*. 2011; 12: 1-11. [DOI](https://doi.org/10.1186/1471-2105-12-450)
 
-80. Savova GK, Danciu I, Alamudun F, et al. Use of natural language processing to extract clinical cancer phenotypes from electronic medical records. *Cancer Res*. 2019; 79: 5463-5470. https://doi.org/10.1158/0008-5472.can-19-0579
+80. Savova GK, Danciu I, Alamudun F, et al. Use of natural language processing to extract clinical cancer phenotypes from electronic medical records. *Cancer Res*. 2019; 79: 5463-5470. [DOI](https://doi.org/10.1158/0008-5472.can-19-0579)
 
-81. Wang L, Luo L, Wang Y, Wampfler J, Yang P, Liu H. Natural language processing for populating lung cancer clinical research data. *BMC Med Inform Decis Mak*. 2019; 19: 1-10. https://doi.org/10.1186/s12911-018-0723-6
+81. Wang L, Luo L, Wang Y, Wampfler J, Yang P, Liu H. Natural language processing for populating lung cancer clinical research data. *BMC Med Inform Decis Mak*. 2019; 19: 1-10. [DOI](https://doi.org/10.1186/s12911-018-0723-6)
 
 82. Aramaki E, Miyabe M, Honda C, et al. KOTOBAKARI study: using natural language processing of patient short narratives to detect cancer related cognitive impairment. MEDINFO 2019: Health and Wellbeing e-Networks for all. IOS Press; 2019: 1111-1115.
 
-83. Zhu L, Rong Y, McGee LA, Rwigema J-CM, Patel SH. Testing and validation of a custom retrained large language model for the supportive care of HN patients with external knowledge base. *Cancers (Basel)*. 2024; 16:2311. https://doi.org/10.3390/cancers16132311
+83. Zhu L, Rong Y, McGee LA, Rwigema J-CM, Patel SH. Testing and validation of a custom retrained large language model for the supportive care of HN patients with external knowledge base. *Cancers (Basel)*. 2024; 16:2311. [DOI](https://doi.org/10.3390/cancers16132311)
 
-84. Khene ZE, Bigot P, Mathieu R, Roupret M, Bensalah K, French Committee of Urologic Oncology. Development of a personalized chat model based on the European Association of Urology oncology guidelines: harnessing the power of generative artificial intelligence in clinical practice. *Eur Urol Oncol*. 2024; 7: 160-162. https://doi.org/10.1016/j.euo.2023.06.009
+84. Khene ZE, Bigot P, Mathieu R, Roupret M, Bensalah K, French Committee of Urologic Oncology. Development of a personalized chat model based on the European Association of Urology oncology guidelines: harnessing the power of generative artificial intelligence in clinical practice. *Eur Urol Oncol*. 2024; 7: 160-162. [DOI](https://doi.org/10.1016/j.euo.2023.06.009)
 
-85. Farquhar S, Kossen J, Kuhn L, Gal Y. Detecting hallucinations in large language models using semantic entropy. *Nature*. 2024; 630: 625-630. https://doi.org/10.1038/s41586-024-07421-0
+85. Farquhar S, Kossen J, Kuhn L, Gal Y. Detecting hallucinations in large language models using semantic entropy. *Nature*. 2024; 630: 625-630. [DOI](https://doi.org/10.1038/s41586-024-07421-0)
 
-86. Takahashi S, Takahashi M, Kinoshita M, et al. Fine-tuning approach for segmentation of gliomas in brain magnetic resonance images with a machine learning method to normalize image differences among facilities. *Cancers (Basel)*. 2021; 13: 1415. https://doi.org/10.3390/cancers13061415
+86. Takahashi S, Takahashi M, Kinoshita M, et al. Fine-tuning approach for segmentation of gliomas in brain magnetic resonance images with a machine learning method to normalize image differences among facilities. *Cancers (Basel)*. 2021; 13: 1415. [DOI](https://doi.org/10.3390/cancers13061415)
 
 87. Murakami M. Overview of medical device regulations and recent updates. *JNIPH*. 2022; 71: 156-162.

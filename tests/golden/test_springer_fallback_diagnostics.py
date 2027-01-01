@@ -49,7 +49,7 @@ def test_abstract_only_diagnostic_survives_successful_pdf_recovery(
 
     def recovered_pdf(attempt, **kwargs):
         assert attempt.diagnostics.reason == expected_reason
-        assert attempt.body_sections is not None and not attempt.body_markdown
+        assert attempt.body_sections is not None
         return pdf
 
     monkeypatch.setattr(client, "_fetch_pdf_payload_from_html_attempt", recovered_pdf)

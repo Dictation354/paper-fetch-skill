@@ -93,6 +93,35 @@ def test_mspace_preserves_known_dimensions_without_font_size_assumptions(
         )
 
 
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<msup><mi>H</mi><mo>°</mo></msup>",
+        "<msup><mrow><mi>H</mi></mrow><mrow><mo>°</mo></mrow></msup>",
+        "<msubsup><mi>H</mi><mi>c</mi><mrow><mo>°</mo></mrow></msubsup>",
+    ],
+)
+def test_degree_as_whole_superscript_is_a_single_circle(body):
+    raw = f'<math xmlns="http://www.w3.org/1998/Math/MathML">{body}</math>'
+    prepared, markers = prepare_mathml_semantics(raw)
+    assert list(markers.values()) == [r"\circ"]
+    assert next(iter(markers)) in prepared
+    assert "°" not in prepared
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<mn>30</mn><mo>°</mo>",
+        "<msup><mi>H</mi><mrow><mn>30</mn><mo>°</mo></mrow></msup>",
+        "<msubsup><mi>H</mi><mo>°</mo><mn>2</mn></msubsup>",
+    ],
+)
+def test_degree_outside_a_standalone_exponent_keeps_its_semantics(body):
+    raw = f"<math>{body}</math>"
+    assert prepare_mathml_semantics(raw) == (raw, {})
+
+
 def test_merror_children_keep_fraction_structure_and_closing_parenthesis():
     raw = "<math><merror><mfrac><mrow><mi>k</mi><mo>-</mo><mn>1</mn></mrow><mi>K</mi></mfrac><mo>)</mo></merror></math>"
     prepared, markers = prepare_mathml_semantics(raw)
@@ -118,6 +147,7 @@ def test_spacing_marker_is_unique_and_must_survive_once():
     "raw",
     [
         '<!DOCTYPE math [<!ENTITY x "expanded">]><math><merror>&x;</merror></math>',
+        '<!DOCTYPE math SYSTEM "https://example.invalid/rejected"><math/>',
         "<math>"
         + "<mrow>" * 65
         + '<mspace width="40pt"/>'
@@ -132,32 +162,87 @@ def test_semantics_preprocessing_reuses_bounded_xml_rejection(raw, monkeypatch):
         pytest.fail("Rejected XML must not reach a backend")
 
     monkeypatch.setattr(convert, "convert_with_texmath", unexpected_backend)
-    result = convert.convert_mathml_string(raw, display_mode=False, backend="texmath")
+    result = convert.convert_mathml_element_to_latex(
+        raw, display_mode=False, backend="texmath"
+    )
     assert result.status == "failed"
     assert result.raw_mathml == raw
     assert result.latex == ""
 
 
+@pytest.mark.parametrize(
+    ("payload", "limit"),
+    [
+        ("<mrow>" * 64 + "</mrow>" * 64, "depth"),
+        ("<mi/>" * 10000, "node"),
+        ("<mi>" + "x" * 1048576 + "</mi>", "byte"),
+    ],
+    ids=["depth", "node-count", "size"],
+)
+def test_document_subtrees_obey_mathml_limits(payload, limit, monkeypatch):
+    from paper_fetch.formula import convert
+    from paper_fetch.xml_security import parse_xml
+
+    source = parse_xml(f"<article><math>{payload}</math></article>")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("oversized MathML reached the backend")
+
+    monkeypatch.setattr(convert, "convert_with_texmath", unexpected)
+    result = convert.convert_mathml_element_to_latex(
+        source[0], display_mode=False, backend="texmath"
+    )
+    assert result.status == "failed" and limit in result.error
+
+
+def test_mathml_conversion_reuses_checked_tree_without_mutating_it(monkeypatch):
+    from paper_fetch.formula import convert, semantics
+    from paper_fetch.xml_security import parse_xml
+
+    source = parse_xml(
+        "<article><math><merror><mi>q</mi></merror></math> outside</article>"
+    )
+    raw = convert.stringify_mathml(source[0])
+    received = []
+    monkeypatch.setattr(convert, "_CONVERSION_CACHE", None)
+
+    def convert_formula(value, *, display_mode, env):
+        received.append(value)
+        return convert.FormulaConversionResult(
+            "texmath", "ok", "q", value, None, 0, display_mode
+        )
+
+    def repeated_parse(*args, **kwargs):
+        pytest.fail("already checked MathML was parsed again")
+
+    monkeypatch.setattr(semantics, "parse_mathml_fragment", repeated_parse)
+    monkeypatch.setattr(convert, "convert_with_texmath", convert_formula)
+    first = convert.convert_mathml_element_to_latex(
+        source[0], display_mode=False, backend="texmath"
+    )
+    second = convert.convert_mathml_element_to_latex(
+        raw, display_mode=False, backend="texmath"
+    )
+    assert first.raw_mathml == second.raw_mathml == raw
+    assert first.latex == second.latex == "q"
+    assert received == ["<math><mrow><mi>q</mi></mrow></math>"]
+    assert source[0][0].tag == "merror" and source[0].tail == " outside"
+
+
 def test_oup_source_error_diagnostic_reaches_article_warning():
     from paper_fetch.http import HttpTransport
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
+    from tests.support.oxford_html import build_oxford_html_payload
 
     source_url = "https://academic.oup.com/example"
     metadata = {"doi": "10.1093/bioinformatics/btaa153", "title": "Example"}
-    payload = RawFulltextPayload(
-        provider="oxfordacademic",
-        warnings=["existing warning"],
-        content=ProviderContent(
-            route_kind="html",
-            source_url=source_url,
-            content_type="text/html",
-            body=b"<article/>",
-            markdown_text="# Example\n\nReadable formula content.",
-            merged_metadata=metadata,
-            diagnostics={"extraction": {"source_mathml_error_count": 1}},
-        ),
+    payload = build_oxford_html_payload(
+        "<article><p>Readable formula content. <math><merror><mtext>invalid expression</mtext></merror></math></p></article>",
+        source_url,
+        metadata["doi"],
+        metadata=metadata,
     )
+    payload.warnings.append("existing warning")
     article = OxfordAcademicClient(HttpTransport(), {}).to_article_model(
         metadata, payload
     )

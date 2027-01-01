@@ -7,9 +7,12 @@ from dataclasses import fields
 from paper_fetch.extraction.html.provider_rules import availability_rules_for_provider
 from paper_fetch.provider_catalog import PROVIDER_CATALOG
 from paper_fetch.providers import (
-    _ams_assets,
+    _acs_html,
+    _ams_authors,
     _ams_markdown,
     _pnas_html,
+    _science_html,
+    _wiley_html,
 )
 from paper_fetch.providers._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
@@ -19,9 +22,6 @@ from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.ams import AmsClient
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_scoped_html_assets,
-)
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.browser_workflow.profile import ProviderBrowserProfile
@@ -108,43 +108,18 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                     )
                     continue
                 self.assertIsNotNone(profile.extract_source_markdown)
-                if name == "iop":
-                    from paper_fetch.providers import _iop_html
 
-                    self.assertIs(
-                        profile.scoped_asset_extractor,
-                        _iop_html.extract_scoped_html_assets,
-                    )
-                else:
-                    self.assertIsNotNone(profile.scoped_asset_extractor)
-
-        self.assertIsNotNone(browser_page_policy("science").extract_source_markdown)
-        self.assertIsNone(browser_page_policy("springer").scoped_asset_extractor)
-        ams_profile = browser_page_policy("ams")
         self.assertIs(
-            ams_profile.extract_source_markdown,
+            browser_page_policy("ams").extract_source_markdown,
             _ams_markdown.extract_source_markdown,
         )
         self.assertIs(
-            ams_profile.scoped_asset_extractor,
-            _ams_assets.scoped_asset_extractor,
-        )
-
-    def test_pnas_and_science_profiles_keep_module_owned_asset_callbacks(self) -> None:
-        pnas_profile = browser_page_policy("pnas")
-        science_profile = browser_page_policy("science")
-
-        self.assertIs(
-            pnas_profile.scoped_asset_extractor,
-            _pnas_html.scoped_asset_extractor,
-        )
-        self.assertIs(
-            science_profile.scoped_asset_extractor,
-            extract_scoped_html_assets,
+            browser_page_policy("pnas").extract_source_markdown,
+            _pnas_html.extract_source_markdown,
         )
         self.assertIsNot(
-            pnas_profile.scoped_asset_extractor,
-            science_profile.scoped_asset_extractor,
+            browser_page_policy("pnas").extract_source_markdown,
+            browser_page_policy("science").extract_source_markdown,
         )
 
     def test_site_rule_merges_default_and_publisher_overrides(self) -> None:
@@ -534,30 +509,18 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         </body></html>
         """
 
-        science_extract_authors = ScienceClient(
-            None, {}
-        ).profile.fallback_author_extractor
-        pnas_extract_authors = PnasClient(None, {}).profile.fallback_author_extractor
-        wiley_extract_authors = WileyClient(None, {}).profile.fallback_author_extractor
-        ams_extract_authors = AmsClient(None, {}).profile.fallback_author_extractor
-        acs_extract_authors = AcsClient(None, {}).profile.fallback_author_extractor
-        assert science_extract_authors is not None
-        assert pnas_extract_authors is not None
-        assert wiley_extract_authors is not None
-        assert ams_extract_authors is not None
-        assert acs_extract_authors is not None
-
         self.assertEqual(
-            science_extract_authors(science_html), ["Ada Lovelace", "Grace Hopper"]
+            _science_html.extract_authors(science_html),
+            ["Ada Lovelace", "Grace Hopper"],
         )
-        self.assertEqual(pnas_extract_authors(pnas_html), ["PNAS DOM"])
+        self.assertEqual(_pnas_html.extract_authors(pnas_html), ["PNAS DOM"])
         self.assertEqual(
-            pnas_extract_authors(pnas_meta_only_html),
+            _pnas_html.extract_authors(pnas_meta_only_html),
             ["Edward Example", "Dana Creator"],
         )
-        self.assertEqual(wiley_extract_authors(wiley_html), ["Meta Author"])
-        self.assertEqual(ams_extract_authors(wiley_html), ["Meta Author"])
-        self.assertEqual(acs_extract_authors(wiley_html), ["Meta Author"])
+        self.assertEqual(_wiley_html.extract_authors(wiley_html), ["Meta Author"])
+        self.assertEqual(_ams_authors.extract_authors(wiley_html), ["Meta Author"])
+        self.assertEqual(_acs_html.extract_authors(wiley_html), ["Meta Author"])
 
         wiley_dom_only_html = """
         <html><body>
@@ -569,7 +532,8 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         </body></html>
         """
         self.assertEqual(
-            wiley_extract_authors(wiley_dom_only_html), ["Ada Author", "Grace Author"]
+            _wiley_html.extract_authors(wiley_dom_only_html),
+            ["Ada Author", "Grace Author"],
         )
 
     def test_science_author_extractor_reads_balanced_assignment(self) -> None:
@@ -580,19 +544,21 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         </script></html>
         """
 
-        science_extract_authors = ScienceClient(
-            None, {}
-        ).profile.fallback_author_extractor
-        assert science_extract_authors is not None
         self.assertEqual(
-            science_extract_authors(html), ["Ada Lovelace", "Grace Hopper"]
+            _science_html.extract_authors(html), ["Ada Lovelace", "Grace Hopper"]
         )
 
-    def test_profile_author_fallback_populates_article_metadata(self) -> None:
+    def test_science_article_authors_from_unprocessed_html(self) -> None:
         client = ScienceClient(None, {})
-        html = """
-        <html><script>AAASdataLayer={"page":{"pageInfo":{"author":"Ada Lovelace|Grace Hopper"}}};</script></html>
+        html = (
+            """
+        <html><script>AAASdataLayer={"page":{"pageInfo":{"author":"Ada Lovelace|Grace Hopper"}}};</script>
+        <body><article><h1>Example</h1><div id="bodymatter"><section>
+        <h2>Results</h2><p>"""
+            + "Body text " * 120
+            + """</p></section></div></article></body></html>
         """
+        )
         raw_payload = RawFulltextPayload(
             provider="science",
             content=ProviderContent(
@@ -600,7 +566,6 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 source_url="https://www.science.org/doi/full/10.1126/example",
                 content_type="text/html",
                 body=html.encode("utf-8"),
-                markdown_text="# Example\n\n## Results\n\n" + "Body text " * 120,
             ),
             trace=[trace_event("fulltext", "science_html", "ok")],
         )
@@ -609,6 +574,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             {"doi": "10.1126/example", "title": "Example"}, raw_payload
         )
 
+        self.assertTrue(raw_payload.content.body_sections)
         self.assertEqual(article.metadata.authors, ["Ada Lovelace", "Grace Hopper"])
 
     def test_html_candidates_prioritize_matching_landing_page_url(self) -> None:

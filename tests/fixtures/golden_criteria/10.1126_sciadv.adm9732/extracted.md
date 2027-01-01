@@ -1,12 +1,20 @@
 ---
 title: "Disturbance amplifies sensitivity of dryland productivity to precipitation variability"
 authors: "Tyson J. Terry, Osvaldo E. Sala, Scott Ferrenberg, Sasha C. Reed, Brooke Osborne, Samuel Jordan, Steven Lee, Peter B. Adler"
+journal: "Science Advances"
 doi: "10.1126/sciadv.adm9732"
+publication_dates: [{"kind": "unspecified", "value": "2024-07-26", "source": "dc.date"}]
 source: "science"
+acquisition:
+  provider: "science"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10115
+token_estimate: 10259
 ---
 
 # Disturbance amplifies sensitivity of dryland productivity to precipitation variability
@@ -25,27 +33,49 @@ Comparing postdisturbance productivity and its relationship with precipitation a
 
 We analyzed average annual NPP across gradients of mean annual precipitation (MAP) traversed by multiple pipelines and the sensitivity of NPP to interannual variation in precipitation ([*3*](https://www.science.org/doi/10.1126/sciadv.adm9732#R3)) for individual pixels within and adjacent to each pipeline corridor ([*3*](https://www.science.org/doi/10.1126/sciadv.adm9732#R3), [*5*](https://www.science.org/doi/10.1126/sciadv.adm9732#R5), [*6*](https://www.science.org/doi/10.1126/sciadv.adm9732#R6)). We defined the temporal sensitivity of NPP to precipitation at a given location as the slope of the linear relationship between NPP (g C m<sup>−2</sup> year<sup>−1</sup>) and annual precipitation (mm year<sup>−1</sup>). Thus, an increase in the temporal sensitivity indicates a greater increase of annual production in a year of above-average precipitation or a greater decrease in a year of below-average precipitation. We did not consider nonlinear relationships and leveraged linear interaction terms to understand relationships. To address our first research question, we used a linear model (disturbance-only model, [Table 1](https://www.science.org/doi/10.1126/sciadv.adm9732#T1)) to quantify effects of disturbance on average production and temporal sensitivity of pixels within disturbed pipeline corridors and in undisturbed, adjacent, comparison pixels. This model uses interactions between years since disturbance (YSD), MAP, and annual deviations from that mean (Pdev) to understand disturbance effects on average productivity and sensitivity ([Table 1](https://www.science.org/doi/10.1126/sciadv.adm9732#T1)). This and subsequent models include a random effect of pipeline identity to account for differences in corridor width and construction impacts between individual pipelines.
 
-**Table 1.** Model selection table with values indicating overall model fit and fixed-effect covariates of linear models used.
+<table>
+<thead>
+<tr><th scope="col">Model</th><th scope="col">df</th><th scope="col"><em>R</em><sup>2</sup></th><th scope="col"><em>R</em><sup>2</sup> without random <br>effects</th><th scope="col">Delta AICc</th><th scope="col">Weight</th><th scope="col">Covariates</th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="8" scope="row">Composition + Disturbance</th><td rowspan="8">13</td><td rowspan="8">0.624</td><td rowspan="8">0.619</td><td rowspan="8">10.6</td><td rowspan="8">0.005</td><td>MAP, Pdev, MAP*</td></tr>
+<tr><td>Pdev, MAP*Woody, MAP*</td></tr>
+<tr><td>Herb, Pdev*Woody,</td></tr>
+<tr><td>Pdev*Herb,</td></tr>
+<tr><td>MAP*Woody*1/√YSD,</td></tr>
+<tr><td>MAP*Herb*1/√YSD,</td></tr>
+<tr><td>Pdev*Woody*1/√YSD,</td></tr>
+<tr><td>Pdev*Herb*1/√YSD</td></tr>
+<tr><th rowspan="3" scope="row">Composition</th><td rowspan="3">9</td><td rowspan="3">0.623</td><td rowspan="3">0.621</td><td rowspan="3">0</td><td rowspan="3">0.995</td><td>MAP, Pdev, MAP*Pdev,</td></tr>
+<tr><td>MAP*Woody, MAP*Herb,</td></tr>
+<tr><td>Pdev*Woody, Pdev*Herb</td></tr>
+<tr><th rowspan="3" scope="row">Disturbance</th><td rowspan="3">8</td><td rowspan="3">0.604</td><td rowspan="3">0.477</td><td rowspan="3">13,037</td><td rowspan="3">0</td><td>MAP, Pdev, MAP*Pdev</td></tr>
+<tr><td>MAP*1/√YSD,</td></tr>
+<tr><td>MAP*Pdev*1/√YSD</td></tr>
+</tbody>
+</table>
 
-| Model                     | df  | *R*<sup>2</sup> | *R*<sup>2</sup> without random effects | Delta AICc | Weight | Covariates                                                                                                                                           |
-| ------------------------- | --- | --------------- | -------------------------------------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Composition + Disturbance | 13  | 0.624           | 0.619                                  | 10.6       | 0.005  | MAP, Pdev, MAP\*Pdev, MAP\*Woody, MAP\*Herb, Pdev\*Woody, Pdev\*Herb, MAP\*Woody\*1/√YSD, MAP\*Herb\*1/√YSD, Pdev\*Woody\*1/√YSD, Pdev\*Herb\*1/√YSD |
-| Composition               | 9   | 0.623           | 0.621                                  | 0          | 0.995  | MAP, Pdev, MAP\*Pdev, MAP\*Woody, MAP\*Herb, Pdev\*Woody, Pdev\*Herb                                                                                 |
-| Disturbance               | 8   | 0.604           | 0.477                                  | 13,037     | 0      | MAP, Pdev, MAP\*Pdev MAP\*1/√YSD, MAP\*Pdev\*1/√YSD                                                                                                  |
+**Table 1.**
+
+Model selection table with values indicating overall model fit and fixed-effect covariates of linear models used.
 
 The disturbance model includes covariates of years since disturbance (YSD) and precipitation data of mean annual precipitation (MAP) and annual deviations from MAP (Pdev). The composition model includes covariates of woody (Woody) and herbaceous (Herb) plant cover and precipitation data. The composition + disturbance model includes woody and herbaceous plant cover, precipitation data, and YSD.
 
 ## RESULTS AND DISCUSSION
 
-We found that initial effects of pipeline disturbance decreased average NPP by 6 to 29% (term = MAP\*YSD, *t* = −5.47, *P* < 0.001; [Fig. 1A](https://www.science.org/doi/10.1126/sciadv.adm9732#F1)) and increased the temporal sensitivity of NPP to annual precipitation up to fivefold (term = Pdev\*YSD, *t* = 4.18, *P* < 0.001; [Fig. 2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2)). Reductions in average NPP and increases in sensitivity were both larger and longer-lasting at high precipitation locations (MAP &gt;450 mm) where average production was predicted to be 4 to 7% lower and twice as sensitive to annual precipitation than undisturbed controls even after 55 to 65 years of recovery following pipeline construction ([Figs. 1B](https://www.science.org/doi/10.1126/sciadv.adm9732#F1) and [2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2)). Impacts were smaller in locations with MAP <300 mm, where average productivity and temporal sensitivity were largely unaffected ([Figs. 1](https://www.science.org/doi/10.1126/sciadv.adm9732#F1) and [2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2)).
+We found that initial effects of pipeline disturbance decreased average NPP by 6 to 29% (term = MAP\*YSD, *t* = −5.47, *P* < 0.001; [Fig. 1A](https://www.science.org/doi/10.1126/sciadv.adm9732#F1)) and increased the temporal sensitivity of NPP to annual precipitation up to fivefold (term = Pdev\*YSD, *t* = 4.18, *P* < 0.001; [Fig. 2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2)). Reductions in average NPP and increases in sensitivity were both larger and longer-lasting at high precipitation locations (MAP &gt;450 mm) where average production was predicted to be 4 to 7% lower and twice as sensitive to annual precipitation than undisturbed controls even after 55 to 65 years of recovery following pipeline construction ([Figs. 1B](https://www.science.org/doi/10.1126/sciadv.adm9732#F1) and [2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2)). Impacts were smaller in locations with MAP &lt;300 mm, where average productivity and temporal sensitivity were largely unaffected ([Figs. 1](https://www.science.org/doi/10.1126/sciadv.adm9732#F1) and [2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2)).
 
 ![Figure 1](https://www.science.org/cms/10.1126/sciadv.adm9732/asset/fde9ecc4-d817-4e8e-b44e-65f011f8b6ff/assets/images/large/sciadv.adm9732-f1.jpg)
 
-**Figure 1.** Effects of disturbance on average net primary production (NPP, g C m<sup>2</sup> year<sup>−1</sup>) across a spatial gradient of mean annual precipitation (MAP, mm year<sup>−1</sup>). Effects of disturbance are shown 0 to 5 years (**A**) and 55 to 65 years (**B**) since disturbance (YSD). Colored points show raw values of mean NPP for subsets of the data based on time since disturbance, while lines represent predictions from a model fit to the full dataset (conditional *R*<sup>2</sup> = 0.60) assuming annual precipitation matches MAP. Black points represent mean values from observations of adjacent undisturbed vegetation during the same time frame.
+**Fig. 1.** Effects of disturbance on average net primary production (NPP, g C m<sup>2</sup> year<sup>−1</sup>) across a spatial gradient of mean annual precipitation (MAP, mm year<sup>−1</sup>).
+
+Effects of disturbance are shown 0 to 5 years (**A**) and 55 to 65 years (**B**) since disturbance (YSD). Colored points show raw values of mean NPP for subsets of the data based on time since disturbance, while lines represent predictions from a model fit to the full dataset (conditional *R*<sup>2</sup> = 0.60) assuming annual precipitation matches MAP. Black points represent mean values from observations of adjacent undisturbed vegetation during the same time frame.
 
 ![Figure 2](https://www.science.org/cms/10.1126/sciadv.adm9732/asset/20444483-6a6a-4357-9834-1d345208e688/assets/images/large/sciadv.adm9732-f2.jpg)
 
-**Figure 2.** Effects of disturbance on the temporal sensitivity of NPP to interannual variation in precipitation increase across a gradient of MAP (mm year<sup>−1</sup>). Lines show the predicted temporal sensitivity (change in annual production per change in annual precipitation) at different years since severe disturbance (YSD). Line predictions come from a linear model trained with the full dataset (conditional *R*<sup>2</sup> = 0.60). Colored margins represent 95% confidence intervals for model predictions.
+**Fig. 2.** Effects of disturbance on the temporal sensitivity of NPP to interannual variation in precipitation increase across a gradient of MAP (mm year<sup>−1</sup>).
+
+Lines show the predicted temporal sensitivity (change in annual production per change in annual precipitation) at different years since severe disturbance (YSD). Line predictions come from a linear model trained with the full dataset (conditional *R*<sup>2</sup> = 0.60). Colored margins represent 95% confidence intervals for model predictions.
 
 In the absence of disturbance, the sensitivity of NPP to interannual variation in precipitation was slightly greater in water-limited environments and decreased with increases in MAP ([Fig. 2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2), black line). This pattern, though weak in our data, is consistent with previous work ([*4*](https://www.science.org/doi/10.1126/sciadv.adm9732#R4)) and may reflect increasing limitation of productivity by nonwater resources (e.g., temperature, light, carbon, and nutrients) in ecosystems with higher MAP ([*1*](https://www.science.org/doi/10.1126/sciadv.adm9732#R1)). Disturbance reversed this expected pattern: in the years following pipeline construction, the sensitivity of NPP to annual precipitation was highest in locations with high MAP ([Fig. 2](https://www.science.org/doi/10.1126/sciadv.adm9732#F2), red line). Disturbance can change resource availability and use by releasing nutrients stored in biomass and altering the pool of plant functional traits that determine resource uptake and precipitation-use efficiency ([*4*](https://www.science.org/doi/10.1126/sciadv.adm9732#R4), [*12*](https://www.science.org/doi/10.1126/sciadv.adm9732#R12)). We hypothesize that impacts of disturbance on sensitivity were disproportionately large in locations where nonwater resources (e.g., carbon and nutrients) limit undisturbed production and, following a disturbance, a pulse of previously limited mineral resources then makes water a more primary limiting factor. The pulse of nutrients, such as phosphorus or nitrogen, may come from a release of resources ([*8*](https://www.science.org/doi/10.1126/sciadv.adm9732#R8)) formerly stored in slow turnover mineral-associated organic matter that was enhanced due to changes in the soil climate ([*21*](https://www.science.org/doi/10.1126/sciadv.adm9732#R21)). A meta-analysis showing that responses to N fertilization increase with MAP supports this hypothesis ([*22*](https://www.science.org/doi/10.1126/sciadv.adm9732#R22)). While a change in resource limitation is one mechanism that could explain the disproportionately large effects of disturbance at higher MAP, we could not test this hypothesis, and we highlight the need for future studies to investigate how nonwater resource limitation shifts following disturbance.
 
@@ -55,11 +85,15 @@ The model based solely on changes in plant functional composition, ignoring dist
 
 ![Figure 3](https://www.science.org/cms/10.1126/sciadv.adm9732/asset/dd6d928f-4a42-4c39-907c-ad2f04a370d3/assets/images/large/sciadv.adm9732-f3.jpg)
 
-**Figure 3.** NPP values at disturbed sites and their undisturbed controls 0 to 10 years after disturbance across a gradient of MAP. (**A**) shows predicted average NPP for each pixel and (**B**) shows predicted temporal variance (coefficient of variation) of NPP. Black points and lines represent observations and model predictions, respectively, for undisturbed control pixels. Red points and lines represent observations and model predictions for disturbed pixels. The red solid line represents model predictions for the composition-only model, in which disturbance can only affect production by changing composition. The red dashed line represents model predictions for the composition + disturbance model, in which disturbance can affect both composition and the average productivity and sensitivity of functional plant groups. Polygons surrounding lines represent 95% confidence intervals for model predictions.
+**Fig. 3.** NPP values at disturbed sites and their undisturbed controls 0 to 10 years after disturbance across a gradient of MAP.
+
+(**A**) shows predicted average NPP for each pixel and (**B**) shows predicted temporal variance (coefficient of variation) of NPP. Black points and lines represent observations and model predictions, respectively, for undisturbed control pixels. Red points and lines represent observations and model predictions for disturbed pixels. The red solid line represents model predictions for the composition-only model, in which disturbance can only affect production by changing composition. The red dashed line represents model predictions for the composition + disturbance model, in which disturbance can affect both composition and the average productivity and sensitivity of functional plant groups. Polygons surrounding lines represent 95% confidence intervals for model predictions.
 
 ![Figure 4](https://www.science.org/cms/10.1126/sciadv.adm9732/asset/7de10e53-a512-4112-af0c-3584cbe32225/assets/images/large/sciadv.adm9732-f4.jpg)
 
-**Figure 4.** Plant functional type cover in disturbed pixels (red) and their respective undisturbed controls (black). Disturbed points represent annual cover values for the first 10 years following disturbance; undisturbed points represent the annual cover values of undisturbed controls for the same sites and years as the disturbed data. Smoothed lines are representing general patterns of the data (with shaded margins indicating 95% confidence intervals of smooth prediction lines) for disturbed (red) and undisturbed (black) cover values. For display purposes only, values of herbaceous cover &gt;70% are not shown. The *R*<sup>2</sup> values for the left and right plots are 0.26 and 0.13, respectively.
+**Fig. 4.** Plant functional type cover in disturbed pixels (red) and their respective undisturbed controls (black).
+
+Disturbed points represent annual cover values for the first 10 years following disturbance; undisturbed points represent the annual cover values of undisturbed controls for the same sites and years as the disturbed data. Smoothed lines are representing general patterns of the data (with shaded margins indicating 95% confidence intervals of smooth prediction lines) for disturbed (red) and undisturbed (black) cover values. For display purposes only, values of herbaceous cover &gt;70% are not shown. The *R*<sup>2</sup> values for the left and right plots are 0.26 and 0.13, respectively.
 
 The model that allowed the productivity of functional groups to vary with time since disturbance showed increases in both average productivity (term = Herb\*MAP\*YSD, *t* = 9.087, *P* < 0.001) and temporal sensitivity (term = Herb\*Pdev\*YSD, *t* = 2.421, *P* = 0.015) of herbaceous cover after disturbance, and decreases in both average productivity (term = Woody\*MAP\*YSD, *t* = −7.431, *P* < 0.001) and temporal sensitivity (term = Woody\*Pdev\*YSD, *t* = −2.833, *P* = 0.005) of woody cover after disturbance. We speculate that these changes are due to two potential processes: First, postdisturbance increases in soil water ([*23*](https://www.science.org/doi/10.1126/sciadv.adm9732#R23)) and nutrients ([*24*](https://www.science.org/doi/10.1126/sciadv.adm9732#R24)) may provide competitive release for herbaceous species that are often outcompeted by woody species under conditions of low resource availability ([*25*](https://www.science.org/doi/10.1126/sciadv.adm9732#R25)). Second, species turnover following disturbance may be greater within the herbaceous functional group, where shifts from perennial herbaceous species to invasive annual herbaceous species following disturbance are common in drylands ([*19*](https://www.science.org/doi/10.1126/sciadv.adm9732#R19), [*26*](https://www.science.org/doi/10.1126/sciadv.adm9732#R26)).
 
@@ -73,7 +107,7 @@ Our results indicate that disturbance will likely amplify impacts of precipitati
 
 ### Pipelines
 
-Our analysis utilized four natural gas pipeline corridors within the western United States: Kern River Pipeline (2702 km, built in 1992), Ruby Pipeline (1090 km, built in 2011), El Paso Natural Gas Pipeline (1040 km, built in 1946), and Northwestern Pipeline (860 km, built in 1960) (fig. S1). We selected these pipelines based on width (~30 m), to allow use of fine-scale remote sensing products within the disturbed pipeline corridors, and length (&gt;160 km), to capture disturbance effects along precipitation gradients within and across unique dryland systems. We used a high-resolution satellite basemap (<1 m resolution) in Google Earth Engine ([*31*](https://www.science.org/doi/10.1126/sciadv.adm9732#R31)) and pipeline maps from the National Pipeline Mapping System ([*32*](https://www.science.org/doi/10.1126/sciadv.adm9732#R32)) to visually draw a reference line in the center of each pipeline corridor and create a parallel reference line of undisturbed vegetation of similar topography and land use adjacent to the pipeline corridor (within 60 to 150 m). Only pipeline pixels whose centroid fell within 3 m of the pipeline reference line and their respective closest undisturbed neighbor pixel along the undisturbed reference line were included in the dataset (fig. S2). We also excluded urban and agricultural locations from the dataset. NPP pixels within the pipeline corridor and the undisturbed reference line (30 m) were respectively averaged to the coarser spatial scale of precipitation pixels (1000 m) to study precipitation effects on NPP (fig. S2). Our analysis consists mostly of pixels that have been classified as drylands, meaning that the ratio of precipitation to potential evaporation in these locations is less than 0.7. Our analysis does include a small portion of pixels that exceed this value (fig. S1), but they were retained in the dataset as they belong to small breaks from “drylands” that occur in shallow mountain ranges that are surrounded by drylands and also to extend the observed precipitation gradient to the edge of dryland pixels.
+Our analysis utilized four natural gas pipeline corridors within the western United States: Kern River Pipeline (2702 km, built in 1992), Ruby Pipeline (1090 km, built in 2011), El Paso Natural Gas Pipeline (1040 km, built in 1946), and Northwestern Pipeline (860 km, built in 1960) (fig. S1). We selected these pipelines based on width (~30 m), to allow use of fine-scale remote sensing products within the disturbed pipeline corridors, and length (&gt;160 km), to capture disturbance effects along precipitation gradients within and across unique dryland systems. We used a high-resolution satellite basemap (&lt;1 m resolution) in Google Earth Engine ([*31*](https://www.science.org/doi/10.1126/sciadv.adm9732#R31)) and pipeline maps from the National Pipeline Mapping System ([*32*](https://www.science.org/doi/10.1126/sciadv.adm9732#R32)) to visually draw a reference line in the center of each pipeline corridor and create a parallel reference line of undisturbed vegetation of similar topography and land use adjacent to the pipeline corridor (within 60 to 150 m). Only pipeline pixels whose centroid fell within 3 m of the pipeline reference line and their respective closest undisturbed neighbor pixel along the undisturbed reference line were included in the dataset (fig. S2). We also excluded urban and agricultural locations from the dataset. NPP pixels within the pipeline corridor and the undisturbed reference line (30 m) were respectively averaged to the coarser spatial scale of precipitation pixels (1000 m) to study precipitation effects on NPP (fig. S2). Our analysis consists mostly of pixels that have been classified as drylands, meaning that the ratio of precipitation to potential evaporation in these locations is less than 0.7. Our analysis does include a small portion of pixels that exceed this value (fig. S1), but they were retained in the dataset as they belong to small breaks from “drylands” that occur in shallow mountain ranges that are surrounded by drylands and also to extend the observed precipitation gradient to the edge of dryland pixels.
 
 Pipeline construction involves the removal of all vegetation within the corridor via heavy equipment and results in churning of the surface soil. After topsoil is pushed aside and subsequently redistributed following pipeline installation, pipeline corridors are drill seeded with a restoration seed mix that is region-specific and typically chosen by a federal agency within each geographic district. Seed mixes include native shrub, forb, and perennial grass species with composition varying according to undisturbed vegetation type (e.g., desert scrub, sagebrush scrub, piñon juniper woodland, and desert grassland). To our knowledge, there have been no large-scale secondary disturbances or ecological treatments on the four pipelines included in this study following the initial pipeline construction. Although pipeline construction is not a close analog of common natural disturbances, it provides a near-uniform physical disturbance across space, allowing us to ask questions regarding effects of disturbance across abiotic gradients. Moreover, pipeline construction is similar to other prevalent anthropogenic physical disturbances on plants and soils, such as energy infrastructure and frequent vehicle traffic, which occur in all of the ecosystems included in our study ([*9*](https://www.science.org/doi/10.1126/sciadv.adm9732#R9), [*11*](https://www.science.org/doi/10.1126/sciadv.adm9732#R11)). Using pipeline construction as a natural experiment allowed us to compare impacts of a replicated disturbance on precipitation-production relationships across the region, a comparison that would not be possible due to variation in the type, frequency, and severity of natural disturbances at these scales.
 
@@ -85,13 +119,13 @@ We also used a fractional plant cover dataset ([*34*](https://www.science.org/do
 
 We obtained precipitation data from the gridded climate product Daymet ([*35*](https://www.science.org/doi/10.1126/sciadv.adm9732#R35)), with MAP calculated as average total precipitation for each water year (October 1 to September 30) during the years of analysis (1986 to 2019), and annual deviations in precipitation calculated as the difference between total precipitation of each water year and the MAP for that pixel.
 
-We excluded barren locations with average or interannual production values of <10 g\*C\*year/m<sup>2</sup> due to low confidence in our dataset to detect meaningful interannual variation in NPP in locations with very sparse vegetation and a lot of bare ground. We also excluded pixels from both NPP and fractional cover datasets with high levels of temporal or spatial smoothing by only using pixels with 80% cloud-free imagery during the growing season. We excluded data from the initial year of the pipeline construction due to complications that arise from variable pipeline construction timing and its subsequent influence on annual NPP.
+We excluded barren locations with average or interannual production values of &lt;10 g\*C\*year/m<sup>2</sup> due to low confidence in our dataset to detect meaningful interannual variation in NPP in locations with very sparse vegetation and a lot of bare ground. We also excluded pixels from both NPP and fractional cover datasets with high levels of temporal or spatial smoothing by only using pixels with 80% cloud-free imagery during the growing season. We excluded data from the initial year of the pipeline construction due to complications that arise from variable pipeline construction timing and its subsequent influence on annual NPP.
 
 ### Modeling disturbance effects on average production and sensitivity
 
-To answer our first research question, we used a mixed effect linear model implemented in the R package lme4 ([*36*](https://www.science.org/doi/10.1126/sciadv.adm9732#R36), [*37*](https://www.science.org/doi/10.1126/sciadv.adm9732#R37)) to analyze disturbance effects on NPP across a gradient of mean precipitation and temporal sensitivity of NPP to interannual variation in precipitation ([Eq. 2](https://www.science.org/doi/10.1126/sciadv.adm9732#E2)). This disturbance model included main effects of MAP, annual deviations in precipitation (Pdev) around the MAP at each location, and their interaction. This interaction (β<sub>3</sub>) term allowed sensitivity to change across space. We incorporated disturbance as a covariate (YSD) to allow disturbance to affect NPP relationships with MAP, Pdev, and their interaction. The YSD metric was calculated as 1 divided by the square root of years since initial disturbance and was chosen to allow for large initial impacts of disturbance that dissipate toward zero over time ([Eq. 1](https://www.science.org/doi/10.1126/sciadv.adm9732#E1)). All undisturbed data points were given a disturbance covariate of 0 to cancel disturbance effect coefficients ([Eq. 1](https://www.science.org/doi/10.1126/sciadv.adm9732#E1)), allowing us to fit both undisturbed and disturbed data within the same model. Subscripts indicate parameters that vary across years (<em>t</em>) and space (<em>x</em>). We also incorporated a random term for pipeline identity (σ<em><sub>x</sub></em>) interacting with our YSD metric to account for differences among pipelines in corridor width, initial construction, and restoration efforts. Significant (*P* < 0.05) interaction terms involving disturbance indicate that disturbance is changing average production (β<sub>4,6</sub>) and/or sensitivity (β<sub>5,6</sub>). Interpretation of coefficients is provided in table S1.
+To answer our first research question, we used a mixed effect linear model implemented in the R package lme4 ([*36*](https://www.science.org/doi/10.1126/sciadv.adm9732#R36), [*37*](https://www.science.org/doi/10.1126/sciadv.adm9732#R37)) to analyze disturbance effects on NPP across a gradient of mean precipitation and temporal sensitivity of NPP to interannual variation in precipitation ([Eq. 2](https://www.science.org/doi/10.1126/sciadv.adm9732#E2)). This disturbance model included main effects of MAP, annual deviations in precipitation (Pdev) around the MAP at each location, and their interaction. This interaction (β<sub>3</sub>) term allowed sensitivity to change across space. We incorporated disturbance as a covariate (YSD) to allow disturbance to affect NPP relationships with MAP, Pdev, and their interaction. The YSD metric was calculated as 1 divided by the square root of years since initial disturbance and was chosen to allow for large initial impacts of disturbance that dissipate toward zero over time ([Eq. 1](https://www.science.org/doi/10.1126/sciadv.adm9732#E1)). All undisturbed data points were given a disturbance covariate of 0 to cancel disturbance effect coefficients ([Eq. 1](https://www.science.org/doi/10.1126/sciadv.adm9732#E1)), allowing us to fit both undisturbed and disturbed data within the same model. Subscripts indicate parameters that vary across years (<em>*t*</em>) and space (<em>*x*</em>). We also incorporated a random term for pipeline identity (σ<em><sub>x</sub></em>) interacting with our YSD metric to account for differences among pipelines in corridor width, initial construction, and restoration efforts. Significant (*P* < 0.05) interaction terms involving disturbance indicate that disturbance is changing average production (β<sub>4,6</sub>) and/or sensitivity (β<sub>5,6</sub>). Interpretation of coefficients is provided in table S1.
 
-**Equation 1.**
+**(1)**
 
 $$
 \text{YSD}_{t} = {\{\begin{matrix} {\frac{1}{\sqrt{\text{YSD}_{t}}},\ {}\text{YSD} > 0} \\ {0,\ {}\text{if undisturbed}} \end{matrix}}
@@ -99,7 +133,7 @@ $$
 
 (Disturbance model)
 
-**Equation 2.**
+**(2)**
 
 $$
 \begin{matrix} {\text{Ln}{(\text{NPP}_{x,t})} = \mathrm{α} + \mathrm{β}_{1}\text{MAP}_{x} + \mathrm{β}_{2}*\text{Pdev}_{t} + \mathrm{β}_{3}*\text{MAP}_{x}*\text{Pdev}_{t} +} \\ {\mathrm{β}_{4}*\text{MAP}_{x}*\text{YSD}_{t} + \mathrm{β}_{5}*{\text{Pdev}_{t}}^{*}\text{YSD}_{t} + \mathrm{β}_{6}*\text{MAP}_{x}*\text{Pdev}_{t}*\text{YSD}_{t} +} \\ {\mathrm{σ}_{p}*\text{YSD}_{t} + \mathrm{ε}_{x}} \end{matrix}
@@ -113,7 +147,7 @@ Our composition model ([Eq. 3](https://www.science.org/doi/10.1126/sciadv.adm973
 
 (Composition model)
 
-**Equation 3.**
+**(3)**
 
 $$
 \begin{matrix} {\text{Ln}{(\text{NPP}_{x,t})} = \mathrm{α} + \mathrm{β}_{1}*\text{MAP}_{x} + \mathrm{β}_{2}*\text{Pdev}_{t} + \mathrm{β}_{3}*\text{Herb}_{t}*\text{Pdev}_{t} +} \\ {\mathrm{β}_{4}*\text{Woody}_{t}*\text{Pdev}_{t} + \mathrm{β}_{5}*\text{Herb}_{t}*\text{MAP}_{x} + \mathrm{β}_{6}*\text{Woody}_{t}*\text{MAP}_{x} +} \\ {\mathrm{σ}_{p} + \mathrm{ε}} \end{matrix}
@@ -121,7 +155,7 @@ $$
 
 (Composition + disturbance model)
 
-**Equation 4.**
+**(4)**
 
 $$
 \begin{array}{cl} {\text{Ln}{(\text{NPP}_{x,t})} =} & {\mathrm{α} + \mathrm{β}_{1}*\text{MAP}_{x} + \mathrm{β}_{2}*\text{Pdev}_{t} + \mathrm{β}_{3}*\text{Herb}_{t}*\text{Pdev}_{t} +} \\ & {\mathrm{β}_{4}*\text{Woody}_{t}*\text{Pdev}_{t} + \mathrm{β}_{5}*\text{Herb}_{t}*\text{MAP}_{x} +} \\ & {\mathrm{β}_{6}*\text{Woody}_{t}*\text{MAP}_{x} + \mathrm{β}_{7}*\text{Herb}_{t}*\text{MAP}_{x}*\text{YSD}_{t} +} \\ & {\mathrm{β}_{8}*\text{Woody}_{t}*\text{MAP}_{x}*\text{YSD}_{t} + \mathrm{β}_{9}*\text{Herb}_{t}*\text{Pdev}_{t}*\text{YSD}_{t} +} \\ & {\mathrm{β}_{10}*\text{Woody}_{t}*\text{Pdev}_{t}*\text{YSD}_{t} + \mathrm{σ}_{p} + \mathrm{ε}} \end{array}
@@ -155,7 +189,15 @@ Table S1
 
 References
 
-[sciadv.adm9732\_sm.pdf, PDF (880.25 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
+[Download, PDF (880.25 KB)](https://www.science.org/doi/suppl/10.1126/sciadv.adm9732/suppl_file/sciadv.adm9732_sm.pdf)
+
+#### Copyright
+
+Copyright © 2024 The Authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original U.S. Government Works. Distributed under a Creative Commons Attribution License 4.0 (CC BY).
+
+[https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
+
+This is an open-access article distributed under the terms of the [Creative Commons Attribution license](https://creativecommons.org/licenses/by/4.0/), which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.
 
 **Tyson J. Terry**
 
@@ -229,59 +271,59 @@ USU Ecology Center Research Award: A07339-1068
 
 ## References (38 total, showing 38)
 
-1. B. Poulter, D. Frank, P. Ciais, R. B. Myneni, N. Andela, J. Bi, G. Broquet, J. G. Canadell, F. Chevallier, Y. Y. Liu, S. W. Running, S. Sitch, G. R. Van Der Werf, Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle. *Nature* **509**, 600–603 (2014). https://doi.org/10.1038/nature13376
+1. B. Poulter, D. Frank, P. Ciais, R. B. Myneni, N. Andela, J. Bi, G. Broquet, J. G. Canadell, F. Chevallier, Y. Y. Liu, S. W. Running, S. Sitch, G. R. Van Der Werf, Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle. *Nature* **509**, 600–603 (2014). [DOI](https://doi.org/10.1038/nature13376)
 
 2. A. Ahlström, M. R. Raupach, G. Schurgers, B. Smith, A. Arneth, M. Jung, M. Reichstein, J. G. Canadell, P. Friedlingstein, A. K. Jain, E. Kato, B. Poulter, S. Sitch, B. D. Stocker, N. Viovy, Y. P. Wang, A. Wiltshire, S. Zaehle, N. Zeng, The dominant role of semi-arid ecosystems in the trend and variability of the land CO<sub>2</sub> sink. *Science* **348**, 895–899 (2015).
 
-3. T. E. Huxman, M. D. Smith, P. Fey, Convergence across biomes to a common rain-use efficiency. *Nature* **429**, 651–654 (2004). https://doi.org/10.1038/nature02561
+3. T. E. Huxman, M. D. Smith, P. Fey, Convergence across biomes to a common rain-use efficiency. *Nature* **429**, 651–654 (2004). [DOI](https://doi.org/10.1038/nature02561)
 
-4. G. E. Maurer, A. J. Hallmark, R. F. Brown, O. E. Sala, S. L. Collins, Sensitivity of primary production to precipitation across the United States. *Ecol. Lett.* **23**, 527–536 (2020). https://doi.org/10.1111/ele.13455
+4. G. E. Maurer, A. J. Hallmark, R. F. Brown, O. E. Sala, S. L. Collins, Sensitivity of primary production to precipitation across the United States. *Ecol. Lett.* **23**, 527–536 (2020). [DOI](https://doi.org/10.1111/ele.13455)
 
-5. A. J. Felton, R. K. Shriver, J. B. Bradford, K. N. Suding, B. W. Allred, P. B. Adler, Biotic vs abiotic controls on temporal sensitivity of primary production to precipitation across North American drylands. *New Phytol.* **231**, 2150–2161 (2021). https://doi.org/10.1111/nph.17543
+5. A. J. Felton, R. K. Shriver, J. B. Bradford, K. N. Suding, B. W. Allred, P. B. Adler, Biotic vs abiotic controls on temporal sensitivity of primary production to precipitation across North American drylands. *New Phytol.* **231**, 2150–2161 (2021). [DOI](https://doi.org/10.1111/nph.17543)
 
 6. A. K. Knapp, M. D. Smith, Variation among biomes in temporal dynamics of aboveground primary production. *Science* **291**, 481–484 (2001).
 
-7. Z. Hu, Q. Guo, S. Li, S. Piao, A. K. Knapp, P. Ciais, X. Li, G. Yu, Shifts in the dynamics of productivity signal ecosystem state transitions at the biome-scale. *Ecol. Lett.* **21**, 1457–1466 (2018). https://doi.org/10.1111/ele.13126
+7. Z. Hu, Q. Guo, S. Li, S. Piao, A. K. Knapp, P. Ciais, X. Li, G. Yu, Shifts in the dynamics of productivity signal ecosystem state transitions at the biome-scale. *Ecol. Lett.* **21**, 1457–1466 (2018). [DOI](https://doi.org/10.1111/ele.13126)
 
-8. A. Jentsch, P. White, A theory of pulse dynamics and disturbance in ecology. *Ecology* **100**, e02734 (2019). https://doi.org/10.1002/ecy.2734
+8. A. Jentsch, P. White, A theory of pulse dynamics and disturbance in ecology. *Ecology* **100**, e02734 (2019). [DOI](https://doi.org/10.1002/ecy.2734)
 
 9. B. W. Allred, W. K. Smith, D. Twidwell, J. H. Haggerty, S. W. Running, D. E. Naugle, S. D. Fuhlendorf, Ecosystem services lost to oil and gas in North America. *Science* **348**, 401–402 (2015).
 
-10. E. J. Fusco, J. T. Finn, J. K. Balch, R. Chelsea Nagy, B. A. Bradley, Invasive grasses increase fire occurrence and frequency across US ecoregions. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 23594–23599 (2019). https://doi.org/10.1073/pnas.1908253116
+10. E. J. Fusco, J. T. Finn, J. K. Balch, R. Chelsea Nagy, B. A. Bradley, Invasive grasses increase fire occurrence and frequency across US ecoregions. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 23594–23599 (2019). [DOI](https://doi.org/10.1073/pnas.1908253116)
 
 11. M. L. Brooks, B. Lair, “Ecological effects of vehicular routes in a desert ecosystem”, United States Geological Survey, Las Vegas, NV, 2 March 2005.
 
-12. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017). https://doi.org/10.1038/s41598-017-17966-y
+12. A. G. Pendergrass, R. Knutti, F. Lehner, C. Deser, B. M. Sanderson, Precipitation variability increases in a warmer climate. *Sci. Rep.* **7**, 17966 (2017). [DOI](https://doi.org/10.1038/s41598-017-17966-y)
 
-13. L. Wang, W. Jiao, N. MacBean, M. C. Rulli, S. Manzoni, G. Vico, P. D’Odorico, Dryland productivity under a changing climate. *Nat. Clim. Change* **12**, 981–994 (2022). https://doi.org/10.1038/s41558-022-01499-y
+13. L. Wang, W. Jiao, N. MacBean, M. C. Rulli, S. Manzoni, G. Vico, P. D’Odorico, Dryland productivity under a changing climate. *Nat. Clim. Change* **12**, 981–994 (2022). [DOI](https://doi.org/10.1038/s41558-022-01499-y)
 
-14. G. P. Asner, A. J. Elmore, L. P. Olander, R. E. Martin, A. T. Harris, Grazing systems, ecosystem responses, and global change. *Annu. Rev. Environ. Resour.* **29**, 261–299 (2004). https://doi.org/10.1146/annurev.energy.29.062403.102142
+14. G. P. Asner, A. J. Elmore, L. P. Olander, R. E. Martin, A. T. Harris, Grazing systems, ecosystem responses, and global change. *Annu. Rev. Environ. Resour.* **29**, 261–299 (2004). [DOI](https://doi.org/10.1146/annurev.energy.29.062403.102142)
 
-15. D. L. Hoover, B. Bestelmeyer, N. B. Grimm, T. E. Huxman, S. C. Reed, O. Sala, T. R. Seastedt, H. Wilmer, S. Ferrenberg, Traversing the wasteland: A framework for assessing ecological threats to drylands. *Bioscience* **70**, 35–47 (2020). https://doi.org/10.1093/biosci/biz126
+15. D. L. Hoover, B. Bestelmeyer, N. B. Grimm, T. E. Huxman, S. C. Reed, O. Sala, T. R. Seastedt, H. Wilmer, S. Ferrenberg, Traversing the wasteland: A framework for assessing ecological threats to drylands. *Bioscience* **70**, 35–47 (2020). [DOI](https://doi.org/10.1093/biosci/biz126)
 
-16. J. G. Pausas, J. E. Keeley, Wildfires and global change. *Front. Ecol. Environ.* **19**, 387–395 (2021). https://doi.org/10.1002/fee.2359
+16. J. G. Pausas, J. E. Keeley, Wildfires and global change. *Front. Ecol. Environ.* **19**, 387–395 (2021). [DOI](https://doi.org/10.1002/fee.2359)
 
-17. G. Bridge, B. Özkaynak, E. Turhan, Energy infrastructure and the fate of the nation: Introduction to special issue. *Energy Res. Soc. Sci.* **41**, 1–11 (2018). https://doi.org/10.1016/j.erss.2018.04.029
+17. G. Bridge, B. Özkaynak, E. Turhan, Energy infrastructure and the fate of the nation: Introduction to special issue. *Energy Res. Soc. Sci.* **41**, 1–11 (2018). [DOI](https://doi.org/10.1016/j.erss.2018.04.029)
 
-18. A. Bonet, Secondary succession of semi-arid Mediterranean old-fields in south-eastern Spain: Insights for conservation and restoration of degraded lands. *J. Arid Environ.* **56**, 213–233 (2004). https://doi.org/10.1016/s0140-1963(03)00048-x
+18. A. Bonet, Secondary succession of semi-arid Mediterranean old-fields in south-eastern Spain: Insights for conservation and restoration of degraded lands. *J. Arid Environ.* **56**, 213–233 (2004). [DOI](https://doi.org/10.1016/s0140-1963(03)00048-x)
 
-19. C. M. D’Antonio, P. M. Vitousek, Biological invasions by exotic grasses, the grass/fire cycle, and global change. *Annu. Rev. Ecol. Syst.* **23**, 63–87 (1992). https://doi.org/10.1146/annurev.es.23.110192.000431
+19. C. M. D’Antonio, P. M. Vitousek, Biological invasions by exotic grasses, the grass/fire cycle, and global change. *Annu. Rev. Ecol. Syst.* **23**, 63–87 (1992). [DOI](https://doi.org/10.1146/annurev.es.23.110192.000431)
 
-20. F. A. Bazzaz, The physiological ecology of plant succession. *Annu. Rev. Ecol. Syst.* **10**, 351–371 (1979). https://doi.org/10.1146/annurev.es.10.110179.002031
+20. F. A. Bazzaz, The physiological ecology of plant succession. *Annu. Rev. Ecol. Syst.* **10**, 351–371 (1979). [DOI](https://doi.org/10.1146/annurev.es.10.110179.002031)
 
-21. M. Kleber, K. Eusterhues, M. Keiluweit, C. Mikutta, R. Mikutta, P. S. Nico, Mineral–organic associations: Formation, properties, and relevance in soil environments. *Adv. Agron.* **130**, 1–140 (2015). https://doi.org/10.1016/bs.agron.2014.10.005
+21. M. Kleber, K. Eusterhues, M. Keiluweit, C. Mikutta, R. Mikutta, P. S. Nico, Mineral–organic associations: Formation, properties, and relevance in soil environments. *Adv. Agron.* **130**, 1–140 (2015). [DOI](https://doi.org/10.1016/bs.agron.2014.10.005)
 
-22. L. Yahdjian, L. Gherardi, O. E. Sala, Nitrogen limitation in arid-subhumid ecosystems: A meta-analysis of fertilization studies. *J. Arid Environ.* **75**, 675–680 (2011). https://doi.org/10.1016/j.jaridenv.2011.03.003
+22. L. Yahdjian, L. Gherardi, O. E. Sala, Nitrogen limitation in arid-subhumid ecosystems: A meta-analysis of fertilization studies. *J. Arid Environ.* **75**, 675–680 (2011). [DOI](https://doi.org/10.1016/j.jaridenv.2011.03.003)
 
-23. J. Belnap, Surface disturbances: Their role in accelerating desertification. *Environ. Monit. Assess.* **37**, 39–57 (1995). https://doi.org/10.1007/bf00546879
+23. J. Belnap, Surface disturbances: Their role in accelerating desertification. *Environ. Monit. Assess.* **37**, 39–57 (1995). [DOI](https://doi.org/10.1007/bf00546879)
 
-24. S. R. Abella, D. M. Gentilcore, L. P. Chiquoine, Resilience and alternative stable states after desert wildfires. *Ecol. Monogr.* **91**, e01432 (2021). https://doi.org/10.1002/ecm.1432
+24. S. R. Abella, D. M. Gentilcore, L. P. Chiquoine, Resilience and alternative stable states after desert wildfires. *Ecol. Monogr.* **91**, e01432 (2021). [DOI](https://doi.org/10.1002/ecm.1432)
 
-25. Z. Ratajczak, J. B. Nippert, S. L. Collins, Woody encroachment decreases diversity across North American grasslands and savannas. *Ecology* **93**, 697–703 (2012). https://doi.org/10.1890/11-1199.1
+25. Z. Ratajczak, J. B. Nippert, S. L. Collins, Woody encroachment decreases diversity across North American grasslands and savannas. *Ecology* **93**, 697–703 (2012). [DOI](https://doi.org/10.1890/11-1199.1)
 
-26. J. D. Corbin, C. M. D’Antonio, Competition between native perennial and exotic annual grasses: Implications for an historical invasion. *Ecology* **85**, 1273–1283 (2004). https://doi.org/10.1890/02-0744
+26. J. D. Corbin, C. M. D’Antonio, Competition between native perennial and exotic annual grasses: Implications for an historical invasion. *Ecology* **85**, 1273–1283 (2004). [DOI](https://doi.org/10.1890/02-0744)
 
-27. T. Zhang, G. Yu, Z. Chen, Z. Hu, C. Jiao, M. Yang, Z. Fu, W. Zhang, L. Han, M. Fan, R. Zhang, Z. Sun, Y. Gao, W. Li, Patterns and controls of vegetation productivity and precipitation-use efficiency across Eurasian grasslands. *Sci. Total Environ.* **741**, 140204 (2020). https://doi.org/10.1016/j.scitotenv.2020.140204
+27. T. Zhang, G. Yu, Z. Chen, Z. Hu, C. Jiao, M. Yang, Z. Fu, W. Zhang, L. Han, M. Fan, R. Zhang, Z. Sun, Y. Gao, W. Li, Patterns and controls of vegetation productivity and precipitation-use efficiency across Eurasian grasslands. *Sci. Total Environ.* **741**, 140204 (2020). [DOI](https://doi.org/10.1016/j.scitotenv.2020.140204)
 
 28. J. Fang, S. Piao, Z. Tang, C. Peng, W. Ji, Interannual variability in net primary production and precipitation. *Science* **293**, 1723–1723 (2001).
 
@@ -289,13 +331,13 @@ USU Ecology Center Research Award: A07339-1068
 
 30. IPCC, Summary for policymakers, in *Climate Change 2022: Impacts, Adaptation, and Vulnerability Contribution of Working Group II to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*, H. O. Pörtner, D. C. Roberts, E. S. Poloczanska, K. Mintenbeck, M. Tignor, A. Alegría, M. Craig, S. Langsdorf, S. Löschke, V. Möller, A. Okem, Eds. (Cambridge Univ. Press, 2022), pp. 3–33.
 
-31. N. Gorelick, M. Hancher, M. Dixon, S. Ilyushchenko, D. Thau, R. Moore, Google earth engine: Planetary-scale geospatial analysis for everyone. *Remote Sens. Environ.* **202**, 18–27 (2017). https://doi.org/10.1016/j.rse.2017.06.031
+31. N. Gorelick, M. Hancher, M. Dixon, S. Ilyushchenko, D. Thau, R. Moore, Google earth engine: Planetary-scale geospatial analysis for everyone. *Remote Sens. Environ.* **202**, 18–27 (2017). [DOI](https://doi.org/10.1016/j.rse.2017.06.031)
 
 32. United States Department of Transportation, *The National Pipeline Mapping System* (United States Department of Transportation, 2004).
 
-33. N. P. Robinson, M. O. Jones, A. Moreno, T. A. Erickson, D. E. Naugle, B. W. Allred, Rangeland productivity partitioned to subpixel plant functional types. *Remote Sens.* **11**, 1427 (2019). https://doi.org/10.3390/rs11121427
+33. N. P. Robinson, M. O. Jones, A. Moreno, T. A. Erickson, D. E. Naugle, B. W. Allred, Rangeland productivity partitioned to subpixel plant functional types. *Remote Sens.* **11**, 1427 (2019). [DOI](https://doi.org/10.3390/rs11121427)
 
-34. B. W. Allred, B. T. Bestelmeyer, C. S. Boyd, C. Brown, K. W. Davies, M. C. Duniway, L. M. Ellsworth, T. A. Erickson, S. D. Fuhlendorf, T. V. Griffiths, V. Jansen, M. O. Jones, J. Karl, A. Knight, J. D. Maestas, J. J. Maynard, S. E. McCord, D. E. Naugle, H. D. Starns, D. Twidwell, D. R. Uden, Improving Landsat predictions of rangeland fractional cover with multitask learning and uncertainty. *Methods Ecol. Evol.* **12**, 841–849 (2021). https://doi.org/10.1111/2041-210x.13564
+34. B. W. Allred, B. T. Bestelmeyer, C. S. Boyd, C. Brown, K. W. Davies, M. C. Duniway, L. M. Ellsworth, T. A. Erickson, S. D. Fuhlendorf, T. V. Griffiths, V. Jansen, M. O. Jones, J. Karl, A. Knight, J. D. Maestas, J. J. Maynard, S. E. McCord, D. E. Naugle, H. D. Starns, D. Twidwell, D. R. Uden, Improving Landsat predictions of rangeland fractional cover with multitask learning and uncertainty. *Methods Ecol. Evol.* **12**, 841–849 (2021). [DOI](https://doi.org/10.1111/2041-210x.13564)
 
 35. M. Thornton, R. Shrestha, Y. Wei, P. Thornton, S. Kao, B. E. Wilson, *Daymet: Daily Surface Weather Data on a 1-km Grid for North America, Version 4* (ORNL DAAC, 2022).
 

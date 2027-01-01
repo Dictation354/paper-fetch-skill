@@ -1,15 +1,23 @@
 ---
-title: "Partitioning the drivers of Antarctic glacier mass balance (2003-2020) using satellite observations and a regional climate model"
+title: "Partitioning the drivers of Antarctic glacier mass balance (2003–2020) using satellite observations and a regional climate model"
 authors: "Byeong-Hoon Kim, Ki-Weon Seo, Choon-Ki Lee, Jae-Seung Kim, Won Sang Lee, Emilia Kyung Jin, Michiel van den Broeke"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2322622121"
+publication_dates: [{"kind": "unspecified", "value": "2024/10/08", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/09/30", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2024-9-30", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20094
+token_estimate: 18949
 ---
 
-# Partitioning the drivers of Antarctic glacier mass balance (2003-2020) using satellite observations and a regional climate model
+# Partitioning the drivers of Antarctic glacier mass balance (2003–2020) using satellite observations and a regional climate model
 
 Edited by Anny Cazenave, Centre National d’Etudes Spatiales, Toulouse Cedex 9, France; received December 22, 2023; accepted August 18, 2024
 
@@ -41,7 +49,7 @@ From 2003 to 2020, the estimated ice mass change ($\mathrm{Δ}\boldsymbol{M}$) o
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2322622121/asset/2e47ff26-aaa4-4c57-988f-de24f8add376/assets/images/large/pnas.2322622121fig01.jpg)
 
-**Figure 1.** (*A*) $\mathrm{Δ}\boldsymbol{M}$, $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$, and $- \mathrm{Δ}\boldsymbol{D}$ over AIS. Note that $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ and $- \mathrm{Δ}\boldsymbol{D}$ were resampled to the time intervals of $\mathrm{Δ}\boldsymbol{M}$ (GRACE observation). The $\mathrm{Δ}\boldsymbol{D}$ is presented with its negative sign ($- \mathrm{Δ}\boldsymbol{D}$) for a more intuitive interpretation. (*B* and *C*) Maps of linear trends (*B*) and accelerations (*C*) in $\mathrm{Δ}\boldsymbol{M}$, accompanied by pie charts showing the contribution of $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (light colors) and $- \mathrm{Δ}\boldsymbol{D}$ (dark colors). Circle sizes indicate the combined absolute values of SMB and ice discharge, represented by blue (positive values) and red (negative values) colors, respectively. Only statistically significant values of $\mathrm{Δ}\boldsymbol{M}$ ([Table 1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#t01)) are displayed as pie charts. The black lines represent the basin boundaries from ICESat altimetry observation ([23](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r23)). The boundaries of the Pine Island (purple), Thwaites (green), and Totten (cyan) Glaciers were obtained from satellite radar imagery ([24](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r24), [25](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r25)). The background shading represents the optical image from the MODIS Mosaic of Antarctica 2013–2014 (MOA2014) project ([26](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r26)).
+**Fig. 1.** (*A*) $\mathrm{Δ}\boldsymbol{M}$, $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$, and $- \mathrm{Δ}\boldsymbol{D}$ over AIS. Note that $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ and $- \mathrm{Δ}\boldsymbol{D}$ were resampled to the time intervals of $\mathrm{Δ}\boldsymbol{M}$ (GRACE observation). The $\mathrm{Δ}\boldsymbol{D}$ is presented with its negative sign ($- \mathrm{Δ}\boldsymbol{D}$) for a more intuitive interpretation. (*B* and *C*) Maps of linear trends (*B*) and accelerations (*C*) in $\mathrm{Δ}\boldsymbol{M}$, accompanied by pie charts showing the contribution of $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (light colors) and $- \mathrm{Δ}\boldsymbol{D}$ (dark colors). Circle sizes indicate the combined absolute values of SMB and ice discharge, represented by blue (positive values) and red (negative values) colors, respectively. Only statistically significant values of $\mathrm{Δ}\boldsymbol{M}$ ([Table 1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#t01)) are displayed as pie charts. The black lines represent the basin boundaries from ICESat altimetry observation ([23](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r23)). The boundaries of the Pine Island (purple), Thwaites (green), and Totten (cyan) Glaciers were obtained from satellite radar imagery ([24](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r24), [25](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r25)). The background shading represents the optical image from the MODIS Mosaic of Antarctica 2013–2014 (MOA2014) project ([26](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r26)).
 
 The spatial patterns of linear trends ([Fig. 1<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)) and accelerations ([Fig. 1<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)) vary across the AIS. As noted in previous studies, glaciers in West Antarctica and the Antarctic Peninsula (basins 20 to 26) adjacent to the Amundsen Sea and Bellingshausen Sea, as well as the Totten Glacier in East Antarctica (basin 13), have exhibited notable mass losses. On the other hand, the stagnant Kamb Ice Stream (basin 18) in West Antarctica and glaciers in coastal Dronning Maud Land (basins 4 to 8) in East Antarctica have exhibited mass gains. Mass loss accelerations are noted for the Pine Island (basin 22) and Thwaites Glaciers (basin 21) in West Antarctica, as well as for glaciers in the western parts of Wilkes Land in East Antarctica (basins 12, 13). On the other hand, the eastern parts of Wilkes Land (basins 14, 15) show glaciers with notable positive mass change accelerations. This suggests that the overall AIS ice mass loss and acceleration observed in [Fig. 1<em>A</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01) result from spatially variable changes across the AIS.
 
@@ -55,41 +63,49 @@ However, $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ exhibits a stat
 
 The AIS is divided into 27 drainage basins according to surface elevations observed by ICESat satellite altimetry ([23](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r23)) ([Fig. 1 *B* and *C*](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)). These 27 basins have been used in previous studies to investigate regional ice mass balance ([1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r1), [19](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r19)). We calculated $\mathrm{Δ}\boldsymbol{M}$ for these 27 basins and separated the contribution of $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ and $- \mathrm{Δ}\boldsymbol{D}$. The individual time series for each basin are shown in [*SI Appendix*, Fig. S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials), and a summary of their linear trends and accelerations, along with their CI, is provided in [Table 1](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#t01). Of the 27 basins, 18 basins (basins 1, 2, 4 to 8, 13, 15, and 18 to 26) show significant trends in $\mathrm{Δ}\boldsymbol{M}$. Regarding mass change accelerations, only 11 basins (basins 12 to 15, 17, 20 to 23, 25, and 26) exhibit statistically significant values.
 
-**Table 1.** Linear trends and accelerations of Δ<em>M</em>, Δ<em>SMB</em>, and -Δ<em>D</em> over 27 Antarctic drainage basins
+**Table 1.**
 
-| Basin number | Linear trend (Gt y<sup>−1</sup>) / Δ<em>M</em> | Linear trend (Gt y<sup>−1</sup>) / Δ<em>SMB</em> | Linear trend (Gt y<sup>−1</sup>) / −Δ<em>D</em> | Acceleration (Gt y<sup>−2</sup>) / −Δ<em>M</em> | Acceleration (Gt y<sup>−2</sup>) / Δ<em>SMB</em> | Acceleration (Gt y<sup>−2</sup>) / −Δ<em>D</em> |
-| ------------ | ---------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- | ----------------------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| 1            | **8.9 ± 8.7**                                  | 1.0 ± 3.1                                        | 7.9 ± 9.3                                       | 0.6 ± 0.7                                       | 0.5 ± 0.8                                        | 0.1 ± 1.0                                       |
-| 2            | **4.2 ± 3.4**                                  | −0.7 ± 1.1                                       | **4.9 ± 3.6**                                   | 0.1 ± 0.4                                       | **0.3 ± 0.2**                                    | −0.2 ± 0.5                                      |
-| 3            | 8.7 ± 9.3                                      | **6.8 ± 1.8**                                    | 1.9 ± 9.4                                       | −0.4 ± 0.4                                      | **−0.9 ± 0.4**                                   | 0.5 ± 0.6                                       |
-| 4            | **5.5 ± 3.2**                                  | **3.3 ± 1.4**                                    | 2.2 ± 3.5                                       | −0.5 ± 0.5                                      | −0.3 ± 0.4                                       | −0.2 ± 0.7                                      |
-| 5            | **7.0 ± 1.9**                                  | **3.3 ± 1.6**                                    | **3.7 ± 2.5**                                   | 0.5 ± 0.6                                       | 0.4 ± 0.5                                        | 0.1 ± 0.7                                       |
-| 6            | **14.1 ± 4.1**                                 | **9.6 ± 4.2**                                    | 4.5 ± 5.9                                       | 0.0 ± 1.2                                       | 0.6 ± 1.4                                        | −0.6 ± 1.9                                      |
-| 7            | **16.0 ± 4.3**                                 | **11.5 ± 2.7**                                   | 4.5 ± 5.1                                       | −0.4 ± 0.9                                      | −0.3 ± 0.8                                       | −0.1 ± 1.2                                      |
-| 8            | **6.3 ± 1.6**                                  | **5.4 ± 1.0**                                    | 0.9 ± 1.9                                       | 0.0 ± 0.3                                       | −0.2 ± 0.3                                       | 0.2 ± 0.4                                       |
-| 9            | 0.6 ± 1.3                                      | **1.0 ± 0.5**                                    | −0.4 ± 1.4                                      | −0.2 ± 0.2                                      | **−0.4 ± 0.1**                                   | 0.1 ± 0.2                                       |
-| 10           | 3.3 ± 4.7                                      | 0.1 ± 1.0                                        | 3.2 ± 4.8                                       | 0.4 ± 0.4                                       | **−0.7 ± 0.2**                                   | **1.2 ± 0.4**                                   |
-| 11           | 0.3 ± 1.8                                      | 0.3 ± 0.5                                        | 0.0 ± 1.8                                       | −0.1 ± 0.2                                      | −0.1 ± 0.1                                       | 0.0 ± 0.3                                       |
-| 12           | −0.9 ± 3.6                                     | **−13.2 ± 3.4**                                  | **12.2 ± 5.0**                                  | **−2.1 ± 0.5**                                  | **−2.6 ± 0.6**                                   | 0.5 ± 0.8                                       |
-| 13           | **−17.0 ± 2.3**                                | **−22.8 ± 5.3**                                  | **5.8 ± 5.7**                                   | **−2.4 ± 0.8**                                  | **−3.6 ± 0.9**                                   | 1.2 ± 1.2                                       |
-| 14           | 3.9 ± 3.9                                      | **−6.0 ± 3.7**                                   | **9.9 ± 5.4**                                   | **1.1 ± 0.9**                                   | **1.1 ± 0.9**                                    | 0.0 ± 1.3                                       |
-| 15           | **−3.9 ± 1.6**                                 | **−1.2 ± 0.8**                                   | **−2.8 ± 1.8**                                  | **0.6 ± 0.3**                                   | **0.3 ± 0.2**                                    | 0.3 ± 0.4                                       |
-| 16           | 0.2 ± 1.4                                      | 0.4 ± 0.4                                        | −0.3 ± 1.4                                      | 0.2 ± 0.2                                       | **0.2 ± 0.1**                                    | 0.0 ± 0.3                                       |
-| 17           | 2.7 ± 5.3                                      | −1.2 ± 2.1                                       | 4.0 ± 5.8                                       | **0.9 ± 0.5**                                   | **1.2 ± 0.5**                                    | −0.2 ± 0.7                                      |
-| 18           | **22.6 ± 1.9**                                 | **28.6 ± 0.5**                                   | **−6.0 ± 2.0**                                  | 0.1 ± 0.2                                       | 0.1 ± 0.2                                        | 0.0 ± 0.3                                       |
-| 19           | **−5.5 ± 2.9**                                 | **−3.0 ± 1.2**                                   | −2.5 ± 3.2                                      | 0.4 ± 0.5                                       | −0.1 ± 0.3                                       | 0.4 ± 0.6                                       |
-| 20           | **−41.0 ± 3.6**                                | **−11.9 ± 3.3**                                  | **−29.0 ± 4.9**                                 | **−1.5 ± 1.2**                                  | 0.3 ± 0.9                                        | **−1.8 ± 1.5**                                  |
-| 21           | **−69.3 ± 3.6**                                | **−5.7 ± 2.8**                                   | **−63.6 ± 4.5**                                 | **−2.8 ± 1.0**                                  | 0.3 ± 0.7                                        | **−3.1 ± 1.2**                                  |
-| 22           | **−51.4 ± 3.9**                                | −2.0 ± 2.6                                       | **−49.5 ± 4.7**                                 | **−2.0 ± 1.1**                                  | 0.3 ± 0.8                                        | **−2.2 ± 1.4**                                  |
-| 23           | **−12.2 ± 2.5**                                | −1.2 ± 1.6                                       | **−11.0 ± 3.0**                                 | **−1.0 ± 0.6**                                  | −0.3 ± 0.4                                       | −0.7 ± 0.7                                      |
-| 24           | **−6.0 ± 2.5**                                 | 0.0 ± 2.3                                        | **−6.0 ± 3.4**                                  | −0.2 ± 0.8                                      | 0.2 ± 0.7                                        | −0.4 ± 1.0                                      |
-| 25           | **−11.5 ± 3.2**                                | −0.9 ± 1.5                                       | **−10.6 ± 3.6**                                 | **0.8 ± 0.4**                                   | −0.2 ± 0.3                                       | **1.0 ± 0.5**                                   |
-| 26           | **−7.6 ± 2.1**                                 | −0.1 ± 0.8                                       | **−7.5 ± 2.2**                                  | **0.6 ± 0.3**                                   | −0.2 ± 0.2                                       | **0.7 ± 0.4**                                   |
-| 27           | 0.6 ± 1.6                                      | **−0.7 ± 0.5**                                   | 1.4 ± 1.7                                       | 0.0 ± 0.3                                       | 0.1 ± 0.1                                        | −0.1 ± 0.3                                      |
-| WA           | **−148.0 ± 19.6**                              | 5.9 ± 14.4                                       | **−153.8 ± 24.3**                               | **−6.2 ± 4.4**                                  | 1.2 ± 3.5                                        | **−7.4 ± 5.6**                                  |
-| EA           | **50.9 ± 25.5**                                | −3.4 ± 24.7                                      | **54.3 ± 35.5**                                 | −2.3 ± 3.7                                      | **−5.0 ± 4.2**                                   | 2.7 ± 5.6                                       |
-| AP           | **−24.4 ± 5.8**                                | −1.6 ± 4.6                                       | **−22.8 ± 7.4**                                 | 1.2 ± 1.4                                       | −0.1 ± 1.0                                       | 1.3 ± 1.7                                       |
-| AIS          | **−121.5 ± 21.6**                              | 0.8 ± 38.2                                       | **−122.3 ± 43.9**                               | **−7.4 ± 3.8**                                  | **−4.0 ± 3.5**                                   | −3.4 ± 5.2                                      |
+Linear trends and accelerations of Δ<em>M</em>, Δ<em>SMB</em>, and -Δ<em>D</em> over 27 Antarctic drainage basins
+
+<table>
+<thead>
+<tr><td></td><th colspan="3">Linear trend (Gt y<sup>−1</sup>)</th><th colspan="3">Acceleration (Gt y<sup>−2</sup>)</th></tr>
+<tr><th>Basin number</th><th>Δ<em>M</em></th><th>Δ<em>SMB</em></th><th>−Δ<em>D</em></th><th>−Δ<em>M</em></th><th>Δ<em>SMB</em></th><th>−Δ<em>D</em></th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td><strong>8.9 ± 8.7</strong></td><td>1.0 ± 3.1</td><td>7.9 ± 9.3</td><td>0.6 ± 0.7</td><td>0.5 ± 0.8</td><td>0.1 ± 1.0</td></tr>
+<tr><td>2</td><td><strong>4.2 ± 3.4</strong></td><td>−0.7 ± 1.1</td><td><strong>4.9 ± 3.6</strong></td><td>0.1 ± 0.4</td><td><strong>0.3 ± 0.2</strong></td><td>−0.2 ± 0.5</td></tr>
+<tr><td>3</td><td>8.7 ± 9.3</td><td><strong>6.8 ± 1.8</strong></td><td>1.9 ± 9.4</td><td>−0.4 ± 0.4</td><td><strong>−0.9 ± 0.4</strong></td><td>0.5 ± 0.6</td></tr>
+<tr><td>4</td><td><strong>5.5 ± 3.2</strong></td><td><strong>3.3 ± 1.4</strong></td><td>2.2 ± 3.5</td><td>−0.5 ± 0.5</td><td>−0.3 ± 0.4</td><td>−0.2 ± 0.7</td></tr>
+<tr><td>5</td><td><strong>7.0 ± 1.9</strong></td><td><strong>3.3 ± 1.6</strong></td><td><strong>3.7 ± 2.5</strong></td><td>0.5 ± 0.6</td><td>0.4 ± 0.5</td><td>0.1 ± 0.7</td></tr>
+<tr><td>6</td><td><strong>14.1 ± 4.1</strong></td><td><strong>9.6 ± 4.2</strong></td><td>4.5 ± 5.9</td><td>0.0 ± 1.2</td><td>0.6 ± 1.4</td><td>−0.6 ± 1.9</td></tr>
+<tr><td>7</td><td><strong>16.0 ± 4.3</strong></td><td><strong>11.5 ± 2.7</strong></td><td>4.5 ± 5.1</td><td>−0.4 ± 0.9</td><td>−0.3 ± 0.8</td><td>−0.1 ± 1.2</td></tr>
+<tr><td>8</td><td><strong>6.3 ± 1.6</strong></td><td><strong>5.4 ± 1.0</strong></td><td>0.9 ± 1.9</td><td>0.0 ± 0.3</td><td>−0.2 ± 0.3</td><td>0.2 ± 0.4</td></tr>
+<tr><td>9</td><td>0.6 ± 1.3</td><td><strong>1.0 ± 0.5</strong></td><td>−0.4 ± 1.4</td><td>−0.2 ± 0.2</td><td><strong>−0.4 ± 0.1</strong></td><td>0.1 ± 0.2</td></tr>
+<tr><td>10</td><td>3.3 ± 4.7</td><td>0.1 ± 1.0</td><td>3.2 ± 4.8</td><td>0.4 ± 0.4</td><td><strong>−0.7 ± 0.2</strong></td><td><strong>1.2 ± 0.4</strong></td></tr>
+<tr><td>11</td><td>0.3 ± 1.8</td><td>0.3 ± 0.5</td><td>0.0 ± 1.8</td><td>−0.1 ± 0.2</td><td>−0.1 ± 0.1</td><td>0.0 ± 0.3</td></tr>
+<tr><td>12</td><td>−0.9 ± 3.6</td><td><strong>−13.2 ± 3.4</strong></td><td><strong>12.2 ± 5.0</strong></td><td><strong>−2.1 ± 0.5</strong></td><td><strong>−2.6 ± 0.6</strong></td><td>0.5 ± 0.8</td></tr>
+<tr><td>13</td><td><strong>−17.0 ± 2.3</strong></td><td><strong>−22.8 ± 5.3</strong></td><td><strong>5.8 ± 5.7</strong></td><td><strong>−2.4 ± 0.8</strong></td><td><strong>−3.6 ± 0.9</strong></td><td>1.2 ± 1.2</td></tr>
+<tr><td>14</td><td>3.9 ± 3.9</td><td><strong>−6.0 ± 3.7</strong></td><td><strong>9.9 ± 5.4</strong></td><td><strong>1.1 ± 0.9</strong></td><td><strong>1.1 ± 0.9</strong></td><td>0.0 ± 1.3</td></tr>
+<tr><td>15</td><td><strong>−3.9 ± 1.6</strong></td><td><strong>−1.2 ± 0.8</strong></td><td><strong>−2.8 ± 1.8</strong></td><td><strong>0.6 ± 0.3</strong></td><td><strong>0.3 ± 0.2</strong></td><td>0.3 ± 0.4</td></tr>
+<tr><td>16</td><td>0.2 ± 1.4</td><td>0.4 ± 0.4</td><td>−0.3 ± 1.4</td><td>0.2 ± 0.2</td><td><strong>0.2 ± 0.1</strong></td><td>0.0 ± 0.3</td></tr>
+<tr><td>17</td><td>2.7 ± 5.3</td><td>−1.2 ± 2.1</td><td>4.0 ± 5.8</td><td><strong>0.9 ± 0.5</strong></td><td><strong>1.2 ± 0.5</strong></td><td>−0.2 ± 0.7</td></tr>
+<tr><td>18</td><td><strong>22.6 ± 1.9</strong></td><td><strong>28.6 ± 0.5</strong></td><td><strong>−6.0 ± 2.0</strong></td><td>0.1 ± 0.2</td><td>0.1 ± 0.2</td><td>0.0 ± 0.3</td></tr>
+<tr><td>19</td><td><strong>−5.5 ± 2.9</strong></td><td><strong>−3.0 ± 1.2</strong></td><td>−2.5 ± 3.2</td><td>0.4 ± 0.5</td><td>−0.1 ± 0.3</td><td>0.4 ± 0.6</td></tr>
+<tr><td>20</td><td><strong>−41.0 ± 3.6</strong></td><td><strong>−11.9 ± 3.3</strong></td><td><strong>−29.0 ± 4.9</strong></td><td><strong>−1.5 ± 1.2</strong></td><td>0.3 ± 0.9</td><td><strong>−1.8 ± 1.5</strong></td></tr>
+<tr><td>21</td><td><strong>−69.3 ± 3.6</strong></td><td><strong>−5.7 ± 2.8</strong></td><td><strong>−63.6 ± 4.5</strong></td><td><strong>−2.8 ± 1.0</strong></td><td>0.3 ± 0.7</td><td><strong>−3.1 ± 1.2</strong></td></tr>
+<tr><td>22</td><td><strong>−51.4 ± 3.9</strong></td><td>−2.0 ± 2.6</td><td><strong>−49.5 ± 4.7</strong></td><td><strong>−2.0 ± 1.1</strong></td><td>0.3 ± 0.8</td><td><strong>−2.2 ± 1.4</strong></td></tr>
+<tr><td>23</td><td><strong>−12.2 ± 2.5</strong></td><td>−1.2 ± 1.6</td><td><strong>−11.0 ± 3.0</strong></td><td><strong>−1.0 ± 0.6</strong></td><td>−0.3 ± 0.4</td><td>−0.7 ± 0.7</td></tr>
+<tr><td>24</td><td><strong>−6.0 ± 2.5</strong></td><td>0.0 ± 2.3</td><td><strong>−6.0 ± 3.4</strong></td><td>−0.2 ± 0.8</td><td>0.2 ± 0.7</td><td>−0.4 ± 1.0</td></tr>
+<tr><td>25</td><td><strong>−11.5 ± 3.2</strong></td><td>−0.9 ± 1.5</td><td><strong>−10.6 ± 3.6</strong></td><td><strong>0.8 ± 0.4</strong></td><td>−0.2 ± 0.3</td><td><strong>1.0 ± 0.5</strong></td></tr>
+<tr><td>26</td><td><strong>−7.6 ± 2.1</strong></td><td>−0.1 ± 0.8</td><td><strong>−7.5 ± 2.2</strong></td><td><strong>0.6 ± 0.3</strong></td><td>−0.2 ± 0.2</td><td><strong>0.7 ± 0.4</strong></td></tr>
+<tr><td>27</td><td>0.6 ± 1.6</td><td><strong>−0.7 ± 0.5</strong></td><td>1.4 ± 1.7</td><td>0.0 ± 0.3</td><td>0.1 ± 0.1</td><td>−0.1 ± 0.3</td></tr>
+<tr><td>WA</td><td><strong>−148.0 ± 19.6</strong></td><td>5.9 ± 14.4</td><td><strong>−153.8 ± 24.3</strong></td><td><strong>−6.2 ± 4.4</strong></td><td>1.2 ± 3.5</td><td><strong>−7.4 ± 5.6</strong></td></tr>
+<tr><td>EA</td><td><strong>50.9 ± 25.5</strong></td><td>−3.4 ± 24.7</td><td><strong>54.3 ± 35.5</strong></td><td>−2.3 ± 3.7</td><td><strong>−5.0 ± 4.2</strong></td><td>2.7 ± 5.6</td></tr>
+<tr><td>AP</td><td><strong>−24.4 ± 5.8</strong></td><td>−1.6 ± 4.6</td><td><strong>−22.8 ± 7.4</strong></td><td>1.2 ± 1.4</td><td>−0.1 ± 1.0</td><td>1.3 ± 1.7</td></tr>
+<tr><td>AIS</td><td><strong>−121.5 ± 21.6</strong></td><td>0.8 ± 38.2</td><td><strong>−122.3 ± 43.9</strong></td><td><strong>−7.4 ± 3.8</strong></td><td><strong>−4.0 ± 3.5</strong></td><td>−3.4 ± 5.2</td></tr>
+</tbody>
+</table>
 
 Statistically significant values are highlighted in bold texts.
 
@@ -129,7 +145,7 @@ Pine Island and Thwaites Glaciers (outlined by purple and green lines in [Fig. 1
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2322622121/asset/d1eefb83-66e1-41e9-9527-57b5100b7de0/assets/images/large/pnas.2322622121fig02.jpg)
 
-**Figure 2.** $\mathrm{Δ}\boldsymbol{M}$ (black), $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (blue), and $- \mathrm{Δ}\boldsymbol{D}$ (red) at the Pine Island (*Left*), Thwaites (*Middle*), and Totten (*Right*) Glaciers.
+**Fig. 2.** $\mathrm{Δ}\boldsymbol{M}$ (black), $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (blue), and $- \mathrm{Δ}\boldsymbol{D}$ (red) at the Pine Island (*Left*), Thwaites (*Middle*), and Totten (*Right*) Glaciers.
 
 For Totten Glacier (outlined by cyan lines in [Fig. 1 *B* and *C*](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig01)), $\mathrm{Δ}\boldsymbol{M}$ decreased by −10.5 ± 0.9 Gt y<sup>−1</sup>, with an acceleration in loss of −0.5 ± 0.3 Gt y<sup>−2</sup> ([Fig. 2<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig02)). Unlike for Pine Island and Thwaites Glaciers, $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ exhibits a greater influence on Totten Glacier and explains about 63% of the mass loss in this region, surpassing the contribution of $- \mathrm{Δ}\boldsymbol{D}$. A slight (0.6 ± 0.4 Gt y<sup>−2</sup>) deceleration in loss is found for $- \mathrm{Δ}\boldsymbol{D}$ due to a slowdown in ice speed around mid-2010 (red line in [Fig. 2<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig02)). In a previous study ([37](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r37)), the interannual variations in the grounding line dynamics of Totten Glacier, influenced by ocean temperature changes, can occasionally disrupt the glacier flow speeds. Our analysis from satellite imagery data further supports this, showing a 5% reduction in ice speeds near the grounding line since 2015 ([*SI Appendix*, Fig. S5](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials)), which aligns well with previous estimates ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39)).
 
@@ -137,9 +153,9 @@ For Totten Glacier (outlined by cyan lines in [Fig. 1 *B* and *C*](https://www.p
 
 There are few studies available to compare our ice mass changes estimated at the basin and sub-basin scales ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15), [39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r40)). The most comprehensive is ref. [15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15), which provides 1979–2017 annual ice discharge rates ($D$) at all AIS drainage basins using the flux gate method. We compare two long-term components (linear trend and acceleration) of our indirectly derived ice discharge estimate with those directly obtained from the flux gate method. We also incorporate results from other studies ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r40)) for several other glaciers. For a comprehensive comparison of long-term components within basins, the linear trends and accelerations in $- \mathrm{Δ}\boldsymbol{D}$ are estimated from each dataset during the period 2003–2017. We then normalized to specific mass balance (mass change per unit area) by dividing by each glacier’s area. For comparison between different datasets for $- \mathrm{Δ}\boldsymbol{D}$, we select glaciers that fulfill the following criteria:
 
-1. Given the effective spatial resolution of our estimates, glaciers less than 2,000 km<sup>2</sup> in extent (less than three pixels) were excluded ([22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22)).
-2. Glaciers that the flux gate method assumes as having unchanged ice mass \[where ice discharge is assigned an identical value to the SMB model ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15))\] were also omitted.
-3. Glaciers lacking statistically significant linear trends or acceleration in our evaluations were excluded.
+1) Given the effective spatial resolution of our estimates, glaciers less than 2,000 km<sup>2</sup> in extent (less than three pixels) were excluded ([22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22)).
+2) Glaciers that the flux gate method assumes as having unchanged ice mass \[where ice discharge is assigned an identical value to the SMB model ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15))\] were also omitted.
+3) Glaciers lacking statistically significant linear trends or acceleration in our evaluations were excluded.
 
 Following these criteria, we retain 40 glaciers (17 from West Antarctica, 19 from East Antarctica, and 4 from the Antarctic Peninsula) for our linear trend comparison and 29 glaciers (15 from West Antarctica, 10 from East Antarctica, and 4 from the Antarctic Peninsula) for our acceleration comparison. The selected glaciers encompass about 43% of the total area of the AIS for the linear trend comparison and 39% for the acceleration comparison. The resulting list of glaciers is provided in [*SI Appendix*, Table S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials).
 
@@ -147,9 +163,9 @@ We first assess the agreement between the long-term components of our discharge 
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2322622121/asset/4158ec74-86c4-4e37-9197-1c21df79c126/assets/images/large/pnas.2322622121fig03.jpg)
 
-**Figure 3.** Comparison of trends (*A*–*C*) and accelerations (*D*–*F*) in ice discharge changes ($- \mathrm{Δ}\boldsymbol{D}$) estimated in this study with those from the flux gate method ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15)) across glaciers in the West Antarctica (*A* and *D*), East Antarctica (*B* and *E*), and Antarctic Peninsula (*C* and *F*). The refined list of glacier basins is provided in [*SI Appendix*, Table S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials).
+**Fig. 3.** Comparison of trends (*A*–*C*) and accelerations (*D*–*F*) in ice discharge changes ($- \mathrm{Δ}\boldsymbol{D}$) estimated in this study with those from the flux gate method ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15)) across glaciers in the West Antarctica (*A* and *D*), East Antarctica (*B* and *E*), and Antarctic Peninsula (*C* and *F*). The refined list of glacier basins is provided in [*SI Appendix*, Table S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials).
 
-There are marked discrepancies between the two methods in East Antarctica, where we find low R<sup>2</sup> and small $\beta$ values for both linear trends and accelerations ([Fig. 3 *B* and *E*](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig03)). Our results show statistically significant $- \mathrm{Δ}\boldsymbol{D}$ contribution to ice mass increase for four adjacent glaciers in Dronning Maud Land (Jutulstraumen, Jelbart, Nivl, and Vigrid) ([*SI Appendix*, Fig. S6 <em>A–</em><em>D</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials)), while the flux gate method shows values close to zero ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r40)). Additionally, our $- \mathrm{Δ}\boldsymbol{D}$ estimate shows the similar effect to ice mass increase for Denman Glacier in Wilkes Land ([*SI Appendix*, Fig. S6<em>E</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials)) associated with ice discharge decrease, which contrasts with the gradual increase in ice discharge observed since the 1970s from the flux gate method ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15), [41](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r41)). For acceleration, the flux gate method generally yields near-zero values, while our estimates present a broader range ([Fig. 3<em>E</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig03)). However, similarity is shown in some glaciers, such as Denman, which commonly yields deceleration in loss of $- \mathrm{Δ}\boldsymbol{D}$ and is supported by an independent study ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39)).
+There are marked discrepancies between the two methods in East Antarctica, where we find low R<sup>2</sup> and small $\beta$ values for both linear trends and accelerations ([Fig. 3 *B* and *E*](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig03)). Our results show statistically significant $- \mathrm{Δ}\boldsymbol{D}$ contribution to ice mass increase for four adjacent glaciers in Dronning Maud Land (Jutulstraumen, Jelbart, Nivl, and Vigrid) ([*SI Appendix*, Fig. S6 <em>A–</em>*D*](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials)), while the flux gate method shows values close to zero ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39), [40](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r40)). Additionally, our $- \mathrm{Δ}\boldsymbol{D}$ estimate shows the similar effect to ice mass increase for Denman Glacier in Wilkes Land ([*SI Appendix*, Fig. S6<em>E</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials)) associated with ice discharge decrease, which contrasts with the gradual increase in ice discharge observed since the 1970s from the flux gate method ([15](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r15), [41](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r41)). For acceleration, the flux gate method generally yields near-zero values, while our estimates present a broader range ([Fig. 3<em>E</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig03)). However, similarity is shown in some glaciers, such as Denman, which commonly yields deceleration in loss of $- \mathrm{Δ}\boldsymbol{D}$ and is supported by an independent study ([39](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r39)).
 
 For glaciers in the Antarctic Peninsula, specifically those flowing into the George VI, Stange, and Larsen C Ice Shelves, and those in West Graham Land, our estimates show strong correlations (R<sup>2</sup> = 0.87) in trends with those from the flux gate method ([Fig. 3<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig03)), but the values are much smaller ($\beta{} \approx 0.19$). In terms of accelerations ([Fig. 3<em>F</em>](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#fig03)), we observed a low correlation (R<sup>2</sup> = 0.20) and similarity ($\beta{} \approx - 1.33$) between the two datasets. However, this comparison is limited by the small number of glaciers included at the AP (4 glaciers, covering 55% of the Antarctic Peninsula area). Other glaciers were excluded from our analysis due to their small sizes (11 glaciers), the presupposed state of balance (27 glaciers), or statistically negligible values (5 glaciers).
 
@@ -177,7 +193,7 @@ Our results not only provide insight into the intricate imbalance of ice dischar
 
 To estimate Antarctic ice mass change, we used the constrained linear deconvolution (CLD) method developed by ref. [22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22). This approach spatially combines ice mass changes derived from satellite gravimetry (GRACE and GRACE Follow-On (GRACE-FO)) and multimission satellite altimetry. Compared with previous approaches that combined GRACE and altimetry data ([54](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r54)–[56](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r56)), this method effectively resolves spatial leakages inherently presented in GRACE data and provides higher temporal resolution (monthly intervals). Let the ice mass loads from GRACE and GRACE-FO to be $M_{G}$, and those from altimetry to be $\langle m\rangle$, the combined estimates ($\hat{m}$) can be calculated using a linear deconvolution as follows ([22](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r22)):
 
-**Equation 1.**
+**\[1\]**
 
 $$
 \begin{array}{l} {\hat{m} = {\langle m\rangle} + \left\lbrack {G^{T}PG + \lambda Q} \right\rbrack^{- 1}G^{T}P\left\lbrack {M_{G} - G{\langle m\rangle}} \right\rbrack,} \end{array}
@@ -201,7 +217,7 @@ For mass balance partitioning, for SMB, we used output of the Regional Atmospher
 
 The ice mass changes over a glacier basin ($\mathrm{Δ}\boldsymbol{M}$) represents/equals the difference between the time-integrated monthly SMB ($\mathit{SMB}$) and ice discharge ($D$):
 
-**Equation 2.**
+**\[2\]**
 
 $$
 \mathrm{Δ}\boldsymbol{M}(t) = \int SMB(t)\ {}dt - \int D(t)\ {}dt.
@@ -209,7 +225,7 @@ $$
 
 If time-integrated $\mathit{SMB}$ and $D$ are equal over a given period, $\mathrm{Δ}\boldsymbol{M}$ will be zero. Any anomalous variations in these two components will create an imbalance that causes an increase or decrease in $\mathrm{Δ}\boldsymbol{M}$. These anomalous variations can also be determined by comparing the values to their long-term means ($SMB_{\mathit{ref}}$ and $D_{\mathit{ref}}$). Assuming that the long-term SMB is balanced by ice discharge ($SMB_{\mathit{ref}}$ =$D_{\mathit{ref}}$), we can modify the right-hand side of Eq. ([**2**](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#eqn2)) as follows:
 
-**Equation 3.**
+**\[3\]**
 
 $$
 \begin{array}{l} {\mathrm{Δ}\boldsymbol{M}(t) = \int{(SMB(t) - SMB_{\mathit{ref}})}\ {}dt - \int{(D(t) - D_{\mathit{ref}})}\ {}dt = \mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}{(t)} - \mathrm{Δ}\boldsymbol{D}{(t)},} \end{array}
@@ -223,7 +239,7 @@ Eq. [**3**](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#eqn3) was used
 
 From $\mathrm{Δ}\boldsymbol{M}$ and $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$, we estimated linear trends and accelerations, which are critical parameters for representing long-term variability. These two parameters were estimated by a regression function that includes annual and semiannual components:
 
-**Equation 4.**
+**\[4\]**
 
 $$
 \begin{array}{l} {f(t) = a_{0} + a_{1}t + \frac{1}{2}a_{2}t^{2} + a_{3}\sin \left({2\pi t} \right) + a_{4}\cos \left({2\pi t} \right) + a_{5}sin\left({4\pi t} \right)} \\ {\hspace{3em} + a_{6}\mathrm{c}\mathrm{o}\mathrm{s}\left({4\pi t} \right),} \end{array}
@@ -251,7 +267,7 @@ Since $- \mathrm{Δ}\boldsymbol{D}$ is estimated indirectly from the difference 
 
 ## Data, Materials, and Software Availability
 
-The time series of $\mathrm{Δ}\boldsymbol{M}$ and $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (which can also be used to calculate $- \mathrm{Δ}\boldsymbol{D}$) for the basins and sub-basins estimated in this study are provided in [*Dataset S1*](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials). The high-resolution gridded ice mass change estimates are openly available via the Korea Polar Data Center (KPDC, [https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1](https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1)) ([78](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r78)).
+The time series of $\mathrm{Δ}\boldsymbol{M}$ and $\mathrm{Δ}\boldsymbol{S}\boldsymbol{M}\boldsymbol{B}$ (which can also be used to calculate $- \mathrm{Δ}\boldsymbol{D}$) for the basins and sub-basins estimated in this study are provided in [*Dataset S1*](https://www.pnas.org/lookup/doi/10.1073/pnas.2322622121#supplementary-materials). The high-resolution gridded ice mass change estimates are openly available via the Korea Polar Data Center (KPDC, [https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1](https://doi.org/10.22663/KOPRI-KPDC-00002466.1)) ([78](https://www.pnas.org/doi/full/10.1073/pnas.2322622121#r78)).
 
 ## Acknowledgments
 
@@ -320,91 +336,91 @@ Institute for Marine and Atmospheric Research, Utrecht University, Utrecht 3854 
 
 ## References (78 total, showing 78)
 
-1. I. N. Otosaka et al., Mass balance of the Greenland and Antarctic ice sheets from 1992 to 2020. *Earth Syst. Sci. Data* **15**, 1597–1616 (2023). https://doi.org/10.5194/essd-15-1597-2023
+1. I. N. Otosaka et al., Mass balance of the Greenland and Antarctic ice sheets from 1992 to 2020. *Earth Syst. Sci. Data* **15**, 1597–1616 (2023). [DOI](https://doi.org/10.5194/essd-15-1597-2023)
 
 2. B. Fox-Kemper et al. “Ocean, cryosphere and sea level change” in *Climate Change 2021: The Physical Science Basis. Contribution of Working Group I to the Sixth Assessment Report of the Intergovernmental Panel on Climate Change*. V. Masson-Delmotte et al. eds. (Cambridge, United Kingdom and New York, NY, USA, 2021), pp 1211–1362.
 
-3. F. Pattyn, M. Morlighem, The uncertain future of the Antarctic Ice sheet. *Science* **367**, 1331–1335 (2020). https://doi.org/10.1126/science.aaz5487
+3. F. Pattyn, M. Morlighem, The uncertain future of the Antarctic Ice sheet. *Science* **367**, 1331–1335 (2020). [DOI](https://doi.org/10.1126/science.aaz5487)
 
-4. J. M. van Wessem et al., Improved representation of East Antarctic surface mass balance in a regional atmospheric climate model. *J. Glaciol.* **60**, 761–770 (2014). https://doi.org/10.3189/2014jog14j051
+4. J. M. van Wessem et al., Improved representation of East Antarctic surface mass balance in a regional atmospheric climate model. *J. Glaciol.* **60**, 761–770 (2014). [DOI](https://doi.org/10.3189/2014jog14j051)
 
-5. B.-H. Kim, K.-W. Seo, J. Eom, J. Chen, C. R. Wilson, Antarctic ice mass variations from 1979 to 2017 driven by anomalous precipitation accumulation. *Sci. Rep.* **10**, 20366 (2020). https://doi.org/10.1038/s41598-020-77403-5
+5. B.-H. Kim, K.-W. Seo, J. Eom, J. Chen, C. R. Wilson, Antarctic ice mass variations from 1979 to 2017 driven by anomalous precipitation accumulation. *Sci. Rep.* **10**, 20366 (2020). [DOI](https://doi.org/10.1038/s41598-020-77403-5)
 
-6. D. Goldberg, D. M. Holland, C. Schoof, Grounding line movement and ice shelf buttressing in marine ice sheets. *J. Geophys. Res.* **114**, F04026 (2009). https://doi.org/10.1029/2008jf001227
+6. D. Goldberg, D. M. Holland, C. Schoof, Grounding line movement and ice shelf buttressing in marine ice sheets. *J. Geophys. Res.* **114**, F04026 (2009). [DOI](https://doi.org/10.1029/2008jf001227)
 
-7. J. D. Millstein, B. M. Minchew, S. S. Pegler, Ice viscosity is more sensitive to stress than commonly assumed. *Commun. Earth Environ.* **3**, 57 (2022). https://doi.org/10.1038/s43247-022-00385-x
+7. J. D. Millstein, B. M. Minchew, S. S. Pegler, Ice viscosity is more sensitive to stress than commonly assumed. *Commun. Earth Environ.* **3**, 57 (2022). [DOI](https://doi.org/10.1038/s43247-022-00385-x)
 
-8. J. Weertman, Stability of the junction of an ice sheet and an ice shelf. *J. Glaciol.* **13**, 3–11 (1974). https://doi.org/10.3189/s0022143000023327
+8. J. Weertman, Stability of the junction of an ice sheet and an ice shelf. *J. Glaciol.* **13**, 3–11 (1974). [DOI](https://doi.org/10.3189/s0022143000023327)
 
-9. T. D. Santos, J. M. Barnes, D. N. Goldberg, G. H. Gudmundsson, M. Morlighem, Drivers of change of Thwaites Glacier, West Antarctica, between 1995 and 2015. *Geophys. Res. Lett.* **48**, e2021GL093102 (2021). https://doi.org/10.1029/2021gl093102
+9. T. D. Santos, J. M. Barnes, D. N. Goldberg, G. H. Gudmundsson, M. Morlighem, Drivers of change of Thwaites Glacier, West Antarctica, between 1995 and 2015. *Geophys. Res. Lett.* **48**, e2021GL093102 (2021). [DOI](https://doi.org/10.1029/2021gl093102)
 
-10. A. J. Cook et al., Ocean forcing of glacier retreat in the western Antarctic Peninsula. *Science* **353**, 283–286 (2016). https://doi.org/10.1126/science.aae0017
+10. A. J. Cook et al., Ocean forcing of glacier retreat in the western Antarctic Peninsula. *Science* **353**, 283–286 (2016). [DOI](https://doi.org/10.1126/science.aae0017)
 
-11. P. Dutrieux et al., Strong sensitivity of Pine Island ice-shelf melting to climatic variability. *Science* **343**, 174–178 (2014). https://doi.org/10.1126/science.1244341
+11. P. Dutrieux et al., Strong sensitivity of Pine Island ice-shelf melting to climatic variability. *Science* **343**, 174–178 (2014). [DOI](https://doi.org/10.1126/science.1244341)
 
-12. I. Joughin, D. Shapero, B. Smith, P. Dutrieux, M. Barham, Ice-shelf retreat drives recent Pine Island Glacier speedup. *Sci. Adv.* **7**, eabg3080 (2021). https://doi.org/10.1126/sciadv.abg3080
+12. I. Joughin, D. Shapero, B. Smith, P. Dutrieux, M. Barham, Ice-shelf retreat drives recent Pine Island Glacier speedup. *Sci. Adv.* **7**, eabg3080 (2021). [DOI](https://doi.org/10.1126/sciadv.abg3080)
 
-13. C. Boening, M. Lebsock, F. Landerer, G. Stephens, Snowfall-driven mass change on the East Antarctic ice sheet. *Geophys. Res. Lett.* **39**, 7949 (2012). https://doi.org/10.1029/2012gl053316
+13. C. Boening, M. Lebsock, F. Landerer, G. Stephens, Snowfall-driven mass change on the East Antarctic ice sheet. *Geophys. Res. Lett.* **39**, 7949 (2012). [DOI](https://doi.org/10.1029/2012gl053316)
 
-14. B. J. Davison et al., Sea level rise from West Antarctic mass loss significantly modified by large snowfall anomalies. *Nat. Commun.* **14**, 1479 (2023). https://doi.org/10.1038/s41467-023-36990-3
+14. B. J. Davison et al., Sea level rise from West Antarctic mass loss significantly modified by large snowfall anomalies. *Nat. Commun.* **14**, 1479 (2023). [DOI](https://doi.org/10.1038/s41467-023-36990-3)
 
-15. E. Rignot et al., Four decades of Antarctic Ice Sheet mass balance from 1979–2017. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 1095–1103 (2019).
+15. E. Rignot et al., Four decades of Antarctic Ice Sheet mass balance from 1979–2017. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 1095–1103 (2019). [DOI](https://doi.org/10.1073/pnas.1812883116)
 
-16. M. Morlighem et al., Deep glacial troughs and stabilizing ridges unveiled beneath the margins of the Antarctic ice sheet. *Nat. Geosci.* **13**, 132–137 (2020). https://doi.org/10.1038/s41561-019-0510-8
+16. M. Morlighem et al., Deep glacial troughs and stabilizing ridges unveiled beneath the margins of the Antarctic ice sheet. *Nat. Geosci.* **13**, 132–137 (2020). [DOI](https://doi.org/10.1038/s41561-019-0510-8)
 
-17. E. Rignot, J. Mouginot, B. Scheuchl, Ice flow of the Antarctic ice sheet. *Science* **333**, 1427–1430 (2011). https://doi.org/10.1126/science.1208336
+17. E. Rignot, J. Mouginot, B. Scheuchl, Ice flow of the Antarctic ice sheet. *Science* **333**, 1427–1430 (2011). [DOI](https://doi.org/10.1126/science.1208336)
 
-18. T. Diener et al., Acceleration of dynamic ice loss in antarctica from satellite gravimetry. *Front. Earth Sci.* **9**, 1266 (2021). https://doi.org/10.3389/feart.2021.741789
+18. T. Diener et al., Acceleration of dynamic ice loss in antarctica from satellite gravimetry. *Front. Earth Sci.* **9**, 1266 (2021). [DOI](https://doi.org/10.3389/feart.2021.741789)
 
-19. K. W. Seo et al., Surface mass balance contributions to acceleration of Antarctic ice mass loss during 2003–2013. *J. Geophys. Res.-Solid Earth* **120**, 3617–3627 (2015). https://doi.org/10.1002/2014jb011755
+19. K. W. Seo et al., Surface mass balance contributions to acceleration of Antarctic ice mass loss during 2003–2013. *J. Geophys. Res.-Solid Earth* **120**, 3617–3627 (2015). [DOI](https://doi.org/10.1002/2014jb011755)
 
-20. V. R. Barletta et al., Observed rapid bedrock uplift in Amundsen Sea Embayment promotes ice-sheet stability. *Science* **360**, 1335–1339 (2018). https://doi.org/10.1126/science.aao1447
+20. V. R. Barletta et al., Observed rapid bedrock uplift in Amundsen Sea Embayment promotes ice-sheet stability. *Science* **360**, 1335–1339 (2018). [DOI](https://doi.org/10.1126/science.aao1447)
 
-21. M. M. Helsen et al., Elevation changes in Antarctica mainly determined by accumulation variability. *Science* **320**, 1626–1629 (2008). https://doi.org/10.1126/science.1153894
+21. M. M. Helsen et al., Elevation changes in Antarctica mainly determined by accumulation variability. *Science* **320**, 1626–1629 (2008). [DOI](https://doi.org/10.1126/science.1153894)
 
-22. B. H. Kim et al., Antarctic ice mass change (2003–2016) jointly estimated by satellite gravimetry and altimetry. *J. Geophys. Res.: Solid Earth* **127**, e2021JB023297 (2022). https://doi.org/10.1029/2021jb023297
+22. B. H. Kim et al., Antarctic ice mass change (2003–2016) jointly estimated by satellite gravimetry and altimetry. *J. Geophys. Res.: Solid Earth* **127**, e2021JB023297 (2022). [DOI](https://doi.org/10.1029/2021jb023297)
 
 23. H. J. Zwally, M. G. Giovinetto, M. A. Beckley, J. L. Saba, Antarctic and greenland drainage system, GSFC cryospheric sciences laboratory. [https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems](https://earth.gsfc.nasa.gov/cryo/data/polar-altimetry/antarctic-and-greenland-drainage-systems). Accessed 1 December 2022.
 
 24. J. Mouginot, B. Scheuchl, E. Rignot MEaSUREs Antarctic Boundaries for IPY 2007–2009 from Satellite Radar, Version 2. [https://doi.org/10.5067/AXE4121732AD](https://doi.org/10.5067/AXE4121732AD). Accessed 1 December 2022.
 
-25. E. Rignot, J. Mouginot, B. Scheuchl, *MEaSUREs InSAR-Based Antarctica Ice Velocity Map* (NASA DAAC at the National Snow and Ice Data Center, Boulder, Colorado USA, 2011), [10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001](https://10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001).
+25. E. Rignot, J. Mouginot, B. Scheuchl, *MEaSUREs InSAR-Based Antarctica Ice Velocity Map* (NASA DAAC at the National Snow and Ice Data Center, Boulder, Colorado USA, 2011), [10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001](https://10.5067/MEASURES/CRYOSPHERE/nsidc-0484.001). [DOI](https://doi.org/10.5067/measures/cryosphere/nsidc-0484.001)
 
-26. T. A. Scambos, T. M. Haran, M. A. Fahnestock, T. H. Painter, J. Bohlander, MODIS-based Mosaic of Antarctica (MOA) data sets: Continent-wide surface morphology and snow grain size. *Remote Sens. Environ.* **111**, 242–257 (2007). https://doi.org/10.1016/j.rse.2006.12.020
+26. T. A. Scambos, T. M. Haran, M. A. Fahnestock, T. H. Painter, J. Bohlander, MODIS-based Mosaic of Antarctica (MOA) data sets: Continent-wide surface morphology and snow grain size. *Remote Sens. Environ.* **111**, 242–257 (2007). [DOI](https://doi.org/10.1016/j.rse.2006.12.020)
 
-27. H. L. Selley et al., Widespread increase in dynamic imbalance in the Getz region of Antarctica from 1994 to 2018. *Nat. Commun.* **12**, 1133 (2021). https://doi.org/10.1038/s41467-021-21321-1
+27. H. L. Selley et al., Widespread increase in dynamic imbalance in the Getz region of Antarctica from 1994 to 2018. *Nat. Commun.* **12**, 1133 (2021). [DOI](https://doi.org/10.1038/s41467-021-21321-1)
 
-28. A. Shepherd et al., A reconciled estimate of ice-sheet mass balance. *Science* **338**, 1183–1189 (2012). https://doi.org/10.1126/science.1228102
+28. A. Shepherd et al., A reconciled estimate of ice-sheet mass balance. *Science* **338**, 1183–1189 (2012). [DOI](https://doi.org/10.1126/science.1228102)
 
-29. I. Velicogna, T. C. Sutterley, M. R. van den Broeke, Regional acceleration in ice mass loss from Greenland and Antarctica using GRACE time-variable gravity data. *Geophys. Res. Lett.* **41**, 8130–8137 (2014). https://doi.org/10.1002/2014gl061052
+29. I. Velicogna, T. C. Sutterley, M. R. van den Broeke, Regional acceleration in ice mass loss from Greenland and Antarctica using GRACE time-variable gravity data. *Geophys. Res. Lett.* **41**, 8130–8137 (2014). [DOI](https://doi.org/10.1002/2014gl061052)
 
-30. J. M. van Wessem et al., Modelling the climate and surface mass balance of polar ice sheets using RACMO2 – Part 2: Antarctica (1979–2016). *Cryosphere* **12**, 1479–1498 (2018). https://doi.org/10.5194/tc-12-1479-2018
+30. J. M. van Wessem et al., Modelling the climate and surface mass balance of polar ice sheets using RACMO2 – Part 2: Antarctica (1979–2016). *Cryosphere* **12**, 1479–1498 (2018). [DOI](https://doi.org/10.5194/tc-12-1479-2018)
 
-31. D. H. Bromwich, J. P. Nicolas, A. J. Monaghan, An assessment of precipitation changes over antarctica and the Southern Ocean since 1989 in Contemporary global reanalyses. *J. Clim.* **24**, 4189–4209 (2011). https://doi.org/10.1175/2011jcli4074.1
+31. D. H. Bromwich, J. P. Nicolas, A. J. Monaghan, An assessment of precipitation changes over antarctica and the Southern Ocean since 1989 in Contemporary global reanalyses. *J. Clim.* **24**, 4189–4209 (2011). [DOI](https://doi.org/10.1175/2011jcli4074.1)
 
-32. B. Smith et al., Pervasive ice sheet mass loss reflects competing ocean and atmosphere processes. *Science* **368**, 1239–1242 (2020). https://doi.org/10.1126/science.aaz5845
+32. B. Smith et al., Pervasive ice sheet mass loss reflects competing ocean and atmosphere processes. *Science* **368**, 1239–1242 (2020). [DOI](https://doi.org/10.1126/science.aaz5845)
 
-33. A. J. Cook, A. J. Fox, D. G. Vaughan, J. G. Ferrigno, Retreating glacier fronts on the Antarctic Peninsula over the past half-century. *Science* **308**, 541–544 (2005). https://doi.org/10.1126/science.1104235
+33. A. J. Cook, A. J. Fox, D. G. Vaughan, J. G. Ferrigno, Retreating glacier fronts on the Antarctic Peninsula over the past half-century. *Science* **308**, 541–544 (2005). [DOI](https://doi.org/10.1126/science.1104235)
 
-34. B. Wouters et al., Glacier mass loss. Dynamic thinning of glaciers on the Southern Antarctic Peninsula. *Science* **348**, 899–903 (2015). https://doi.org/10.1126/science.aaa5727
+34. B. Wouters et al., Glacier mass loss. Dynamic thinning of glaciers on the Southern Antarctic Peninsula. *Science* **348**, 899–903 (2015). [DOI](https://doi.org/10.1126/science.aaa5727)
 
-35. H. D. Pritchard et al., Antarctic ice-sheet loss driven by basal melting of ice shelves. *Nature* **484**, 502–505 (2012). https://doi.org/10.1038/nature10968
+35. H. D. Pritchard et al., Antarctic ice-sheet loss driven by basal melting of ice shelves. *Nature* **484**, 502–505 (2012). [DOI](https://doi.org/10.1038/nature10968)
 
-36. F. D. W. Christie et al., Antarctic ice-shelf advance driven by anomalous atmospheric and sea-ice circulation. *Nat. Geosci.* **15**, 356–362 (2022). https://doi.org/10.1038/s41561-022-00938-x
+36. F. D. W. Christie et al., Antarctic ice-shelf advance driven by anomalous atmospheric and sea-ice circulation. *Nat. Geosci.* **15**, 356–362 (2022). [DOI](https://doi.org/10.1038/s41561-022-00938-x)
 
-37. X. Li, E. Rignot, J. Mouginot, B. Scheuchl, Ice flow dynamics and mass loss of Totten Glacier, East Antarctica, from 1989 to 2015. *Geophys. Res. Lett.* **43**, 6366–6373 (2016). https://doi.org/10.1002/2016gl069173
+37. X. Li, E. Rignot, J. Mouginot, B. Scheuchl, Ice flow dynamics and mass loss of Totten Glacier, East Antarctica, from 1989 to 2015. *Geophys. Res. Lett.* **43**, 6366–6373 (2016). [DOI](https://doi.org/10.1002/2016gl069173)
 
-38. Y. Mohajerani, I. Velicogna, E. Rignot, Mass loss of totten and Moscow University Glaciers, East Antarctica, using regionally optimized GRACE Mascons. *Geophys. Res. Lett.* **45**, 7010–7018 (2018). https://doi.org/10.1029/2018gl078173
+38. Y. Mohajerani, I. Velicogna, E. Rignot, Mass loss of totten and Moscow University Glaciers, East Antarctica, using regionally optimized GRACE Mascons. *Geophys. Res. Lett.* **45**, 7010–7018 (2018). [DOI](https://doi.org/10.1029/2018gl078173)
 
-39. B. W. J. Miles et al., High spatial and temporal variability in Antarctic ice discharge linked to ice shelf buttressing and bed geometry. *Sci. Rep.* **12**, 10968 (2022). https://doi.org/10.1038/s41598-022-13517-2
+39. B. W. J. Miles et al., High spatial and temporal variability in Antarctic ice discharge linked to ice shelf buttressing and bed geometry. *Sci. Rep.* **12**, 10968 (2022). [DOI](https://doi.org/10.1038/s41598-022-13517-2)
 
-40. B. J. Davison, A. E. Hogg, T. Slater, R. Rigby Antarctic Ice Sheet grounding line discharge from 1996 through 2023. *Earth Syst. Sci. Data Discuss.* (2023), [10.5194/essd-2023-448](https://10.5194/essd-2023-448).
+40. B. J. Davison, A. E. Hogg, T. Slater, R. Rigby Antarctic Ice Sheet grounding line discharge from 1996 through 2023. *Earth Syst. Sci. Data Discuss.* (2023), [10.5194/essd-2023-448](https://10.5194/essd-2023-448). [DOI](https://doi.org/10.5194/essd-2023-448)
 
-41. B. W. J. Miles et al., Recent acceleration of Denman Glacier (1972–2017), East Antarctica, driven by grounding line retreat and changes in ice tongue configuration. *Cryosphere* **15**, 663–676 (2021). https://doi.org/10.5194/tc-15-663-2021
+41. B. W. J. Miles et al., Recent acceleration of Denman Glacier (1972–2017), East Antarctica, driven by grounding line retreat and changes in ice tongue configuration. *Cryosphere* **15**, 663–676 (2021). [DOI](https://doi.org/10.5194/tc-15-663-2021)
 
-42. Shepherd, Mass balance of the Antarctic Ice Sheet from 1992 to 2017. *Nature* **558**, 219–222 (2018). https://doi.org/10.1038/s41586-018-0179-y
+42. Shepherd, Mass balance of the Antarctic Ice Sheet from 1992 to 2017. *Nature* **558**, 219–222 (2018). [DOI](https://doi.org/10.1038/s41586-018-0179-y)
 
-43. W. van der Wal, P. L. Whitehouse, E. J. O. Schrama, Effect of GIA models with 3D composite mantle viscosity on GRACE mass balance estimates for Antarctica. *Earth Planet. Sci. Lett.* **414**, 134–143 (2015). https://doi.org/10.1016/j.epsl.2015.01.001
+43. W. van der Wal, P. L. Whitehouse, E. J. O. Schrama, Effect of GIA models with 3D composite mantle viscosity on GRACE mass balance estimates for Antarctica. *Earth Planet. Sci. Lett.* **414**, 134–143 (2015). [DOI](https://doi.org/10.1016/j.epsl.2015.01.001)
 
 44. H. Hersbach et al., ERA5 Monthly Averaged Data on Single Levels from 1940 to Present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). [https://doi.org/10.24381/cds.f17050d7](https://doi.org/10.24381/cds.f17050d7). Accessed 20 May 2024.
 
@@ -412,66 +428,66 @@ Institute for Marine and Atmospheric Research, Utrecht University, Utrecht 3854 
 
 46. S. Kobayashi et al., The JRA-55 Reanalysis: General Specifications and Basic Characteristics. Japan Meteorological Agency. [https://doi.org/10.2151/jmsj.2015-001](https://doi.org/10.2151/jmsj.2015-001). Accessed 20 May 2024.
 
-47. R. Mottram et al., What is the surface mass balance of Antarctica? An intercomparison of regional climate model estimates. *Cryosphere* **15**, 3751–3784 (2021). https://doi.org/10.5194/tc-15-3751-2021
+47. R. Mottram et al., What is the surface mass balance of Antarctica? An intercomparison of regional climate model estimates. *Cryosphere* **15**, 3751–3784 (2021). [DOI](https://doi.org/10.5194/tc-15-3751-2021)
 
-48. C. Palerme et al., Evaluation of Antarctic snowfall in global meteorological reanalyses. *Atmos. Res.* **190**, 104–112 (2017). https://doi.org/10.1016/j.atmosres.2017.02.015
+48. C. Palerme et al., Evaluation of Antarctic snowfall in global meteorological reanalyses. *Atmos. Res.* **190**, 104–112 (2017). [DOI](https://doi.org/10.1016/j.atmosres.2017.02.015)
 
-49. C. Kittel et al., Diverging future surface mass balance between the Antarctic ice shelves and grounded ice sheet. *Cryosphere* **15**, 1215–1236 (2021). https://doi.org/10.5194/tc-15-1215-2021
+49. C. Kittel et al., Diverging future surface mass balance between the Antarctic ice shelves and grounded ice sheet. *Cryosphere* **15**, 1215–1236 (2021). [DOI](https://doi.org/10.5194/tc-15-1215-2021)
 
-50. M. A. King, K. Lyu, X. Zhang, Climate variability a key driver of recent Antarctic ice-mass change. *Nat. Geosci.* **16**, 1128–1135 (2023). https://doi.org/10.1038/s41561-023-01317-w
+50. M. A. King, K. Lyu, X. Zhang, Climate variability a key driver of recent Antarctic ice-mass change. *Nat. Geosci.* **16**, 1128–1135 (2023). [DOI](https://doi.org/10.1038/s41561-023-01317-w)
 
-51. B. Zhang, Y. Yao, L. Liu, Y. Yang, Interannual ice mass variations over the Antarctic ice sheet from 2003 to 2017 were linked to El Niño-Southern Oscillation. *Earth Planet. Sci. Lett.* **560**, 116796 (2021). https://doi.org/10.1016/j.epsl.2021.116796
+51. B. Zhang, Y. Yao, L. Liu, Y. Yang, Interannual ice mass variations over the Antarctic ice sheet from 2003 to 2017 were linked to El Niño-Southern Oscillation. *Earth Planet. Sci. Lett.* **560**, 116796 (2021). [DOI](https://doi.org/10.1016/j.epsl.2021.116796)
 
-52. K. R. Clem et al., Antarctica and the Southern Ocean. *Bull. Am. Meteorol. Soc.* **104**, S322–S365 (2023). https://doi.org/10.1175/bams-d-23-0077.1
+52. K. R. Clem et al., Antarctica and the Southern Ocean. *Bull. Am. Meteorol. Soc.* **104**, S322–S365 (2023). [DOI](https://doi.org/10.1175/bams-d-23-0077.1)
 
-53. B. Noel et al., Higher Antarctic ice sheet accumulation and surface melt rates revealed at 2 km resolution. *Nat. Commun.* **14**, 7949 (2023). https://doi.org/10.1038/s41467-023-43584-6
+53. B. Noel et al., Higher Antarctic ice sheet accumulation and surface melt rates revealed at 2 km resolution. *Nat. Commun.* **14**, 7949 (2023). [DOI](https://doi.org/10.1038/s41467-023-43584-6)
 
-54. R. Forsberg, L. Sørensen, S. Simonsen, Greenland and antarctica ice sheet mass changes and effects on global sea level. *Surv. Geophys.* **38**, 89–104 (2017). https://doi.org/10.1007/s10712-016-9398-7
+54. R. Forsberg, L. Sørensen, S. Simonsen, Greenland and antarctica ice sheet mass changes and effects on global sea level. *Surv. Geophys.* **38**, 89–104 (2017). [DOI](https://doi.org/10.1007/s10712-016-9398-7)
 
-55. A. Martin-Espanol et al., Spatial and temporal Antarctic Ice Sheet mass trends, glacio-isostatic adjustment, and surface processes from a joint inversion of satellite altimeter, gravity, and GPS data. *J. Geophys. Res. Earth Surf.* **121**, 182–200 (2016). https://doi.org/10.1002/2015jf003550
+55. A. Martin-Espanol et al., Spatial and temporal Antarctic Ice Sheet mass trends, glacio-isostatic adjustment, and surface processes from a joint inversion of satellite altimeter, gravity, and GPS data. *J. Geophys. Res. Earth Surf.* **121**, 182–200 (2016). [DOI](https://doi.org/10.1002/2015jf003550)
 
-56. I. Sasgen, H. Konrad, V. Helm, K. Grosfeld, High-resolution mass trends of the antarctic ice sheet through a spectral combination of satellite gravimetry and radar altimetry observations. *Remote Sensing* **11**, 144 (2019). https://doi.org/10.3390/rs11020144
+56. I. Sasgen, H. Konrad, V. Helm, K. Grosfeld, High-resolution mass trends of the antarctic ice sheet through a spectral combination of satellite gravimetry and radar altimetry observations. *Remote Sensing* **11**, 144 (2019). [DOI](https://doi.org/10.3390/rs11020144)
 
 57. GRACE, GRACE\_GSM\_L2\_GRAV\_CSR\_RL06 (Ver. 6.0. PO.DAAC, CA, 2018). [https://doi.org/10.5067/GRGSM-20C06](https://doi.org/10.5067/GRGSM-20C06). Accessed 1 December 2022.
 
 58. GRACE-FO, GRACEFO\_L2\_CSR\_MONTHLY\_0062 (Ver. 6.2. PO.DAAC, CA, 2023). [https://doi.org/10.5067/GFL20-MC062](https://doi.org/10.5067/GFL20-MC062). Accessed 1 December 2022.
 
-59. B.-H. Kim, J. Eom, K.-W. Seo, C. R. Wilson, Spurious barometric pressure acceleration in Antarctica and propagation into GRACE Antarctic mass change estimates. *Geophys. J. Int.* **206**, 1306–1314 (2016). https://doi.org/10.1093/gji/ggw211
+59. B.-H. Kim, J. Eom, K.-W. Seo, C. R. Wilson, Spurious barometric pressure acceleration in Antarctica and propagation into GRACE Antarctic mass change estimates. *Geophys. J. Int.* **206**, 1306–1314 (2016). [DOI](https://doi.org/10.1093/gji/ggw211)
 
-60. R. A. Hardy, R. S. Nerem, D. N. Wiese, The impact of atmospheric modeling errors on GRACE estimates of mass loss in Greenland and Antarctica. *J. Geophys. Res.: Solid. Earth* **122**, 10,440–410,458 (2017). https://doi.org/10.1002/2017jb014556
+60. R. A. Hardy, R. S. Nerem, D. N. Wiese, The impact of atmospheric modeling errors on GRACE estimates of mass loss in Greenland and Antarctica. *J. Geophys. Res.: Solid. Earth* **122**, 10,440–410,458 (2017). [DOI](https://doi.org/10.1002/2017jb014556)
 
-61. B. D. Loomis, K. E. Rachlin, D. N. Wiese, F. W. Landerer, S. B. Luthcke, Replacing GRACE/GRACE-FO with satellite laser ranging: impacts on Antarctic ice sheet mass change. *Geophys. Res. Lett.* **47**, e2019GL085488 (2020). https://doi.org/10.1029/2019gl085488
+61. B. D. Loomis, K. E. Rachlin, D. N. Wiese, F. W. Landerer, S. B. Luthcke, Replacing GRACE/GRACE-FO with satellite laser ranging: impacts on Antarctic ice sheet mass change. *Geophys. Res. Lett.* **47**, e2019GL085488 (2020). [DOI](https://doi.org/10.1029/2019gl085488)
 
-62. Y. Sun, R. Riva, P. Ditmar, Optimizing estimates of annual variations and trends in geocenter motion and J(2) from a combination of GRACE data and geophysical models. *J. Geophys. Res.-Solid Earth* **121**, 8352–8370 (2016). https://doi.org/10.1002/2016jb013073
+62. Y. Sun, R. Riva, P. Ditmar, Optimizing estimates of annual variations and trends in geocenter motion and J(2) from a combination of GRACE data and geophysical models. *J. Geophys. Res.-Solid Earth* **121**, 8352–8370 (2016). [DOI](https://doi.org/10.1002/2016jb013073)
 
-63. S. Swenson, D. Chambers, J. Wahr, Estimating geocenter variations from a combination of GRACE and ocean model output. *J. Geophys. Res.: Solid Earth* **113**, B08410 (2008). https://doi.org/10.1029/2007jb005338
+63. S. Swenson, D. Chambers, J. Wahr, Estimating geocenter variations from a combination of GRACE and ocean model output. *J. Geophys. Res.: Solid Earth* **113**, B08410 (2008). [DOI](https://doi.org/10.1029/2007jb005338)
 
-64. W. R. Peltier, D. F. Argus, R. Drummond, Comment on “An Assessment of the ICE-6G\_C (VM5a) Glacial Isostatic Adjustment Model” by Purcell et al. *J. Geophys. Res.: Solid Earth* **123**, 2019–2028 (2018). https://doi.org/10.1002/2016jb013844
+64. W. R. Peltier, D. F. Argus, R. Drummond, Comment on “An Assessment of the ICE-6G\_C (VM5a) Glacial Isostatic Adjustment Model” by Purcell et al. *J. Geophys. Res.: Solid Earth* **123**, 2019–2028 (2018). [DOI](https://doi.org/10.1002/2016jb013844)
 
-65. S. Swenson, J. Wahr, Post-processing removal of correlated errors in GRACE data. *Geophys. Res. Lett.* **33**, L08402 (2006). https://doi.org/10.1029/2005gl025285
+65. S. Swenson, J. Wahr, Post-processing removal of correlated errors in GRACE data. *Geophys. Res. Lett.* **33**, L08402 (2006). [DOI](https://doi.org/10.1029/2005gl025285)
 
-66. W. E. Farrell, J. A. Clark, On postglacial sea level. *Geophys. J. Roy. Astron. Soc.* **46**, 647–667 (1976). https://doi.org/10.1111/j.1365-246x.1976.tb01252.x
+66. W. E. Farrell, J. A. Clark, On postglacial sea level. *Geophys. J. Roy. Astron. Soc.* **46**, 647–667 (1976). [DOI](https://doi.org/10.1111/j.1365-246x.1976.tb01252.x)
 
-67. J. S. Kim, K. W. Seo, T. Jeon, J. Chen, C. R. Wilson, Missing hydrological contribution to sea level rise. *Geophys. Res. Lett.* **46**, 12049–12055 (2019). https://doi.org/10.1029/2019gl085470
+67. J. S. Kim, K. W. Seo, T. Jeon, J. Chen, C. R. Wilson, Missing hydrological contribution to sea level rise. *Geophys. Res. Lett.* **46**, 12049–12055 (2019). [DOI](https://doi.org/10.1029/2019gl085470)
 
-68. J. Nilsson, A. S. Gardner, F. S. Paolo, Elevation change of the Antarctic Ice Sheet: 1985 to 2020. *Earth Syst. Sci. Data* **14**, 3573–3598 (2022). https://doi.org/10.5194/essd-14-3573-2022
+68. J. Nilsson, A. S. Gardner, F. S. Paolo, Elevation change of the Antarctic Ice Sheet: 1985 to 2020. *Earth Syst. Sci. Data* **14**, 3573–3598 (2022). [DOI](https://doi.org/10.5194/essd-14-3573-2022)
 
-69. S. B. M. Veldhuijsen, W. J. van de Berg, M. Brils, P. Kuipers Munneke, M. R. van den Broeke, Characteristics of the 1979–2020 Antarctic firn layer simulated with IMAU-FDM v1.2A. *Cryosphere* **17**, 1675–1696 (2023). https://doi.org/10.5194/tc-17-1675-2023
+69. S. B. M. Veldhuijsen, W. J. van de Berg, M. Brils, P. Kuipers Munneke, M. R. van den Broeke, Characteristics of the 1979–2020 Antarctic firn layer simulated with IMAU-FDM v1.2A. *Cryosphere* **17**, 1675–1696 (2023). [DOI](https://doi.org/10.5194/tc-17-1675-2023)
 
-70. R. Retzlaff, C. R. Bentley, Timing of stagnation of ice stream C, West Antarctica from short-pulse-radar studies of buried surface crevasses. *J. Glaciol.* **39**, 553–561 (1993). https://doi.org/10.3189/s0022143000016440
+70. R. Retzlaff, C. R. Bentley, Timing of stagnation of ice stream C, West Antarctica from short-pulse-radar studies of buried surface crevasses. *J. Glaciol.* **39**, 553–561 (1993). [DOI](https://doi.org/10.3189/s0022143000016440)
 
-71. B.-H. Kim, C.-K. Lee, K.-W. Seo, W. S. Lee, T. Scambos, Active subglacial lakes and channelized water flow beneath the Kamb Ice Stream. *Cryosphere* **10**, 2971–2980 (2016). https://doi.org/10.5194/tc-10-2971-2016
+71. B.-H. Kim, C.-K. Lee, K.-W. Seo, W. S. Lee, T. Scambos, Active subglacial lakes and channelized water flow beneath the Kamb Ice Stream. *Cryosphere* **10**, 2971–2980 (2016). [DOI](https://doi.org/10.5194/tc-10-2971-2016)
 
-72. M. S. Bos, R. M. S. Fernandes, S. D. P. Williams, L. Bastos, Fast error analysis of continuous GNSS observations with missing data. *J. Geod.* **87**, 351–360 (2012). https://doi.org/10.1007/s00190-012-0605-0
+72. M. S. Bos, R. M. S. Fernandes, S. D. P. Williams, L. Bastos, Fast error analysis of continuous GNSS observations with missing data. *J. Geod.* **87**, 351–360 (2012). [DOI](https://doi.org/10.1007/s00190-012-0605-0)
 
-73. S. D. P. Williams, P. Moore, M. A. King, P. L. Whitehouse, Revisiting GRACE Antarctic ice mass trends and accelerations considering autocorrelation. *Earth Planet. Sci. Lett.* **385**, 12–21 (2014). https://doi.org/10.1016/j.epsl.2013.10.016
+73. S. D. P. Williams, P. Moore, M. A. King, P. L. Whitehouse, Revisiting GRACE Antarctic ice mass trends and accelerations considering autocorrelation. *Earth Planet. Sci. Lett.* **385**, 12–21 (2014). [DOI](https://doi.org/10.1016/j.epsl.2013.10.016)
 
-74. M. A. King, C. S. Watson, Antarctic surface mass balance: natural variability, noise, and detecting new trends. *Geophys. Res. Lett.* **47**, e87493 (2020). https://doi.org/10.1029/2020gl087493
+74. M. A. King, C. S. Watson, Antarctic surface mass balance: natural variability, noise, and detecting new trends. *Geophys. Res. Lett.* **47**, e87493 (2020). [DOI](https://doi.org/10.1029/2020gl087493)
 
-75. L. Caron, E. R. Ivins, A baseline Antarctic GIA correction for space gravimetry. *Earth Planet. Sci. Lett.* **531**, 115957 (2020). https://doi.org/10.1016/j.epsl.2019.115957
+75. L. Caron, E. R. Ivins, A baseline Antarctic GIA correction for space gravimetry. *Earth Planet. Sci. Lett.* **531**, 115957 (2020). [DOI](https://doi.org/10.1016/j.epsl.2019.115957)
 
-76. A. Purcell, P. Tregoning, A. Dehecq, An assessment of theICE6G\_C(VM5a)glacial isostatic adjustment model. *J. Geophys. Res.: Solid Earth* **121**, 3939–3950 (2016). https://doi.org/10.1002/2015jb012742
+76. A. Purcell, P. Tregoning, A. Dehecq, An assessment of theICE6G\_C(VM5a)glacial isostatic adjustment model. *J. Geophys. Res.: Solid Earth* **121**, 3939–3950 (2016). [DOI](https://doi.org/10.1002/2015jb012742)
 
-77. P. L. Whitehouse, M. J. Bentley, G. A. Milne, M. A. King, I. D. Thomas, A new glacial isostatic adjustment model for Antarctica: Calibrated and tested using observations of relative sea-level change and present-day uplift rates. *Geophys. J. Int.* **190**, 1464–1482 (2012). https://doi.org/10.1111/j.1365-246x.2012.05557.x
+77. P. L. Whitehouse, M. J. Bentley, G. A. Milne, M. A. King, I. D. Thomas, A new glacial isostatic adjustment model for Antarctica: Calibrated and tested using observations of relative sea-level change and present-day uplift rates. *Geophys. J. Int.* **190**, 1464–1482 (2012). [DOI](https://doi.org/10.1111/j.1365-246x.2012.05557.x)
 
-78. B.-H. Kim et al., Antarctic Ice Mass Change (2003-2020) Jointly Estimated by Satellite Gravimetry and Altimetry. Korea Polar Data Center, Korea Polar Research Institute. [https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1](https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1). Deposited 10 June 2024.
+78. B.-H. Kim et al., Antarctic Ice Mass Change (2003-2020) Jointly Estimated by Satellite Gravimetry and Altimetry. Korea Polar Data Center, Korea Polar Research Institute. [https://dx.doi.org/doi:10.22663/KOPRI-KPDC-00002466.1](https://doi.org/10.22663/KOPRI-KPDC-00002466.1). Deposited 10 June 2024.

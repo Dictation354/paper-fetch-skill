@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -27,6 +28,7 @@ from pydantic import (
 from .archive_paths import Scope, archive_path, stored_path
 from .models.schema import AssetProfile, FetchEnvelope
 from .reason_codes import OUTPUT_CONFLICT
+from .source_snapshot import public_diagnostics
 from .tracing import TraceEvent
 from .utils import normalize_text
 from .workflow.acceptance import (
@@ -39,11 +41,21 @@ from .workflow.acceptance import (
     OverallAcceptanceStatus,
     evaluate_fetch_acceptance,
 )
+from .workflow.acceptance.delivery_fidelity import (
+    EvidenceBinding,
+    check_history,
+    eligible_fidelity,
+)
+from .workflow.acceptance.fidelity import (
+    Checks,
+    SnapshotStatus,
+    source_evidence,
+)
 
-MANIFEST_RECORD_SCHEMA_VERSION = 6
-MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v6.schema.json"
+MANIFEST_RECORD_SCHEMA_VERSION = 7
+MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v7.schema.json"
 MANIFEST_RECORD_SCHEMA_ID = (
-    "https://paper-fetch.local/schema/manifest-record-v6.schema.json"
+    "https://paper-fetch.local/schema/manifest-record-v7.schema.json"
 )
 
 
@@ -115,7 +127,9 @@ DEFAULT_MANIFEST_BUILDER_DEPENDENCIES = ManifestBuilderDependencies()
 
 class _ManifestModel(BaseModel):
     # Within a schema version, readers ignore additive fields they do not understand.
-    model_config = ConfigDict(extra="ignore", frozen=True, from_attributes=True)
+    model_config = ConfigDict(
+        extra="ignore", frozen=True, from_attributes=True, hide_input_in_errors=True
+    )
 
 
 class ManifestRequest(_ManifestModel):
@@ -257,7 +271,7 @@ class ManifestArchiveFallback(_ManifestModel):
 class ManifestRecord(_ManifestModel):
     """One versioned fetch result record."""
 
-    schema_version: Literal[6]
+    schema_version: Literal[7]
     delivery_binding: dict[str, JsonValue]
     extraction_revision: int | None
     acquired_at: AwareDatetime
@@ -272,6 +286,7 @@ class ManifestRecord(_ManifestModel):
     started_at: AwareDatetime
     completed_at: AwareDatetime
     acceptance: FetchAcceptanceReport
+    fidelity_binding: EvidenceBinding | None
     trace: tuple[ManifestTraceEvent, ...]
     warnings: tuple[str, ...]
     error: ManifestError | None
@@ -280,7 +295,6 @@ class ManifestRecord(_ManifestModel):
     reextracted_from: ManifestReextractedFrom | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    reused_from_manifest: str | None = None  # Historical v3 alias records.
     archive_fallback: ManifestArchiveFallback | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -309,6 +323,11 @@ class ManifestRecord(_ManifestModel):
             ):
                 raise ValueError("failed/aborted records cannot have completed fetch")
 
+        required = self.acceptance.fidelity.scope != "not_applicable"
+        if required != (self.fidelity_binding is not None) or (
+            self.fidelity_binding != _bound_evidence(self)
+        ):
+            raise ValueError("fidelity_evidence_incompatible")
         return self
 
     def to_dict(self) -> dict[str, Any]:
@@ -328,14 +347,149 @@ def build_manifest_request_fingerprint(
         if isinstance(request, ManifestRequest)
         else ManifestRequest.model_validate(request)
     )
+    return _digest(model.model_dump(mode="json"))
+
+
+def _digest(payload: object) -> str:
     encoded = json.dumps(
-        model.model_dump(mode="json"),
+        payload,
         ensure_ascii=False,
         allow_nan=False,
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def _binding(
+    report: FetchAcceptanceReport,
+    request: ManifestRequest,
+    delivery: Mapping[str, Any],
+    artifacts: Sequence[ManifestOutputArtifact],
+    *,
+    source_digest: str,
+    provider: str,
+    route: str,
+    revision: int,
+    acquired_at: datetime,
+    extraction_revision: int | None,
+    warnings: Sequence[str],
+) -> EvidenceBinding | None:
+    """Bind source, request, report and actual delivered bytes independently of mtime."""
+    fidelity = report.fidelity
+    scope = fidelity.scope
+    if scope == "not_applicable":
+        return None
+    options = {
+        k: v for k, v in delivery.items() if k not in {"manifest_path", "output_dir"}
+    }
+    files = [
+        (a.kind, a.scope, a.path, a.size, a.sha256, a.verification_status)
+        for a in artifacts
+    ]
+    identity = (report.identity.doi or "", source_digest, provider, route, revision)
+    return EvidenceBinding(
+        article_id=identity[0],
+        source_digest=source_digest,
+        provider=provider,
+        route=route,
+        revision=revision,
+        request_digest=_digest([request.model_dump(mode="json"), options]),
+        artifact_digest=_digest(files),
+        report_digest=_digest(
+            [
+                identity,
+                acquired_at.isoformat(),
+                extraction_revision,
+                warnings,
+                report.model_dump(mode="json"),
+            ]
+        ),
+        scope=scope,
+    )
+
+
+def _bound_evidence(record: ManifestRecord) -> EvidenceBinding | None:
+    retained = record.fidelity_binding
+    if retained is None:
+        return None
+    return _binding(
+        record.acceptance,
+        record.request,
+        record.delivery_binding,
+        record.output_artifacts,
+        source_digest=retained.source_digest,
+        provider=retained.provider,
+        route=retained.route,
+        revision=retained.revision,
+        acquired_at=record.acquired_at,
+        extraction_revision=record.extraction_revision,
+        warnings=record.warnings,
+    )
+
+
+def update_delivery(record: ManifestRecord, **changes: Any) -> ManifestRecord:
+    """Bind a publication once. Reassessment cannot certify replacement files."""
+    current = record.model_copy(update=changes)
+    evidence = _bound_evidence(current)
+    if evidence and current.fidelity_binding and record.output_artifacts:
+        # A resume can omit external exports. Every retained file must then
+        # match its original proof, including its exact path, scope and hash.
+        archived = tuple(a for a in record.output_artifacts if a.scope == "archive")
+        if archived == record.output_artifacts or current.output_artifacts != archived:
+            evidence = replace(
+                evidence, artifact_digest=current.fidelity_binding.artifact_digest
+            )
+    return current.model_copy(update={"fidelity_binding": evidence})
+
+
+def eligible_record(record: ManifestRecord) -> bool:
+    """Only retained, source-verified reports are candidates for automatic delivery."""
+    report = record.acceptance
+    fidelity = report.fidelity
+    scope = fidelity.scope
+    if not eligible_fidelity(fidelity, scope=scope):
+        return False
+    acquisition = report.provenance.acquisition
+    if scope == "not_applicable":
+        return (
+            record.fidelity_binding is None
+            and report.target == "paper"
+            and (
+                not report.content.has_fulltext
+                or (acquisition is not None and acquisition.representation == "pdf")
+            )
+        )
+    from .models.schema import EXTRACTION_REVISION
+
+    expected = _bound_evidence(record)
+    if (
+        expected is None
+        or expected.revision != record.extraction_revision
+        or expected.revision != EXTRACTION_REVISION
+        or (acquisition is not None and expected.provider != acquisition.provider)
+        or (scope == "fulltext") != (report.target == "paper")
+        or (
+            record.request.parameters.get("save_source_snapshot")
+            and fidelity.snapshot_status != "replayable"
+        )
+    ):
+        return False
+    checks = Checks()
+    check_history(checks, expected=expected, actual=record.fidelity_binding)
+    if checks.issues or not re.fullmatch(r"[a-f0-9]{64}", expected.source_digest):
+        return False
+    if scope == "fulltext":
+        from .provider_catalog import provider_route
+
+        route = provider_route(expected.provider, expected.route)
+        if (
+            not route
+            or route.kind not in {"html", "xml"}
+            or (acquisition and acquisition.representation != route.kind)
+        ):
+            return False
+    return True
 
 
 def _error_extra_sequence(error: ManifestError, field: str) -> Sequence[Any]:
@@ -359,7 +513,18 @@ def _trace_for_record(
     else:
         raw_trace = ()
 
-    return tuple(ManifestTraceEvent.model_validate(value) for value in raw_trace)
+    events = []
+    for value in raw_trace:
+        event = ManifestTraceEvent.model_validate(value)
+        events.append(
+            event.model_copy(
+                update={
+                    "message": public_diagnostics(event.message),
+                    "target": public_diagnostics(event.target),
+                }
+            )
+        )
+    return tuple(events)
 
 
 def _warnings_for_record(
@@ -375,7 +540,7 @@ def _warnings_for_record(
         values = _error_extra_sequence(error, "warnings")
     else:
         values = ()
-    return tuple(dict.fromkeys(str(item) for item in values))
+    return tuple(dict.fromkeys(public_diagnostics(str(item)) for item in values))
 
 
 def _failure_code(error: ManifestError) -> str:
@@ -456,6 +621,34 @@ def snapshot_output_artifact(
     )
 
 
+def snapshot_outputs(
+    specs: Sequence[ManifestOutputArtifactSpec],
+    *,
+    completed_at: datetime,
+    deps: ManifestBuilderDependencies,
+    archive_root: Path | None,
+) -> tuple[ManifestOutputArtifact, ...]:
+    snapshot_deps = deps.for_snapshot()
+    if archive_root is None:
+        archive_root = next(
+            (
+                Path(spec.path).parent
+                for spec in specs
+                if spec.kind == "reading_markdown"
+            ),
+            None,
+        )
+    return tuple(
+        snapshot_output_artifact(
+            ManifestOutputArtifactSpec.model_validate(spec),
+            completed_at=completed_at,
+            deps=snapshot_deps,
+            archive_root=archive_root,
+        )
+        for spec in specs
+    )
+
+
 def build_manifest_record(
     *,
     tool_version: str,
@@ -485,7 +678,8 @@ def build_manifest_record(
     asset_summary: AssetAcceptanceSummary | None = None,
     require_local_body_assets: bool | None = None,
     require_full_size_body_assets: bool | None = None,
-    preflight: FetchAcceptanceReport | None = None,
+    delivery_checks: Checks | None = None,
+    snapshot_status: SnapshotStatus = "not_requested",
 ) -> ManifestRecord:
     """Build one immutable record without writing any file or manifest."""
 
@@ -498,13 +692,12 @@ def build_manifest_record(
         query=query,
         parameters=dict(request_parameters or {}),
     )
-    manifest_error = (
-        error
-        if isinstance(error, ManifestError)
-        else ManifestError.model_validate(error)
-        if error is not None
-        else None
-    )
+    manifest_error = None
+    if error is not None:
+        details = (
+            error.model_dump() if isinstance(error, ManifestError) else dict(error)
+        )
+        manifest_error = ManifestError.model_validate(public_diagnostics(details))
     output_conflict = (
         envelope is not None
         and manifest_error is not None
@@ -536,8 +729,10 @@ def build_manifest_record(
     supplementary_error = (
         manifest_error if request.parameters.get("target") == "supplementary" else None
     )
-    acceptance = preflight or evaluate_fetch_acceptance(
+    acceptance = evaluate_fetch_acceptance(
         envelope,
+        delivery_checks=delivery_checks,
+        snapshot_status=snapshot_status,
         asset_profile=asset_profile,
         target="supplementary"
         if request.parameters.get("target") == "supplementary"
@@ -556,24 +751,11 @@ def build_manifest_record(
     )
     effective_started_at = started_at or deps.clock()
     effective_completed_at = completed_at or deps.clock()
-    snapshot_deps = deps.for_snapshot()
-    if archive_root is None:
-        archive_root = next(
-            (
-                Path(spec.path).parent
-                for spec in output_artifacts
-                if spec.kind == "reading_markdown"
-            ),
-            None,
-        )
-    artifacts = tuple(
-        snapshot_output_artifact(
-            ManifestOutputArtifactSpec.model_validate(spec),
-            completed_at=effective_completed_at,
-            deps=snapshot_deps,
-            archive_root=archive_root,
-        )
-        for spec in output_artifacts
+    artifacts = snapshot_outputs(
+        output_artifacts,
+        completed_at=effective_completed_at,
+        deps=deps,
+        archive_root=archive_root,
     )
     if output_conflict:
         record_status = ManifestRecordStatus.FAILED
@@ -599,15 +781,21 @@ def build_manifest_record(
         and acceptance.fetch.status != FetchAcceptanceStatus.OK
     ):
         record_status = ManifestRecordStatus.FAILED
+        failure = (
+            envelope.supplementary.discovery_failures[0]
+            if envelope.supplementary and envelope.supplementary.discovery_failures
+            else {}
+        )
         manifest_error = ManifestError(
             status=acceptance.fetch.code or "error",
             reason=(
                 "No supplementary materials were found after complete discovery."
                 if acceptance.fetch.code == "no_result"
-                else envelope.supplementary.discovery_failures[0]["message"]
-                if envelope.supplementary is not None
-                and envelope.supplementary.discovery_failures
-                else "Supplementary acquisition failed; see individual material failures."
+                else public_diagnostics(
+                    failure.get("message")
+                    or failure.get("reason")
+                    or "Supplementary acquisition failed; see individual material failures."
+                )
             ),
         )
     elif envelope is not None:
@@ -619,13 +807,32 @@ def build_manifest_record(
         record_status = ManifestRecordStatus.FAILED
         assert manifest_error is not None
 
+    evidence = source_evidence(envelope) if envelope else {}
+    delivery = dict(delivery_binding or {})
+    revision = (
+        envelope.quality.extraction_revision
+        if envelope and (envelope.article or envelope.supplementary)
+        else None
+    )
+    retained_warnings = _warnings_for_record(envelope, manifest_error, warnings)
     return ManifestRecord(
         schema_version=MANIFEST_RECORD_SCHEMA_VERSION,
+        fidelity_binding=_binding(
+            acceptance,
+            request,
+            delivery,
+            artifacts,
+            source_digest=evidence.get("source_digest", ""),
+            provider=evidence.get("provider", ""),
+            route=evidence.get("route", ""),
+            revision=evidence.get("revision", 0),
+            acquired_at=effective_completed_at,
+            extraction_revision=revision,
+            warnings=retained_warnings,
+        ),
         acquired_at=effective_completed_at,
-        extraction_revision=envelope.quality.extraction_revision
-        if envelope and (envelope.article or envelope.supplementary)
-        else None,
-        delivery_binding=dict(delivery_binding or {}),
+        extraction_revision=revision,
+        delivery_binding=delivery,
         tool_version=tool_version,
         run_id=(
             run_id
@@ -650,7 +857,7 @@ def build_manifest_record(
         completed_at=effective_completed_at,
         acceptance=acceptance,
         trace=_trace_for_record(envelope, manifest_error, trace),
-        warnings=_warnings_for_record(envelope, manifest_error, warnings),
+        warnings=retained_warnings,
         error=manifest_error,
         output_artifacts=artifacts,
     )
@@ -667,6 +874,8 @@ def parse_manifest_record(
         raise ValueError(
             "Unsupported manifest version. Only reextract accepts legacy source snapshots."
         )
+    if isinstance(payload, Mapping) and payload.get("reused_from_manifest") is not None:
+        raise ValueError("Legacy manifest aliases cannot authorize delivery")
     return ManifestRecord.model_validate(payload)
 
 
@@ -708,5 +917,6 @@ __all__ = [
     "generated_manifest_record_json_schema",
     "manifest_record_json_schema",
     "parse_manifest_record",
+    "public_diagnostics",
     "snapshot_output_artifact",
 ]

@@ -1,0 +1,42 @@
+{
+  "records": [
+    {
+      "doi": "10.3389/fmicb.2011.00094",
+      "provider": "frontiers",
+      "route": "xml",
+      "requested_url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2011.00094/xml",
+      "final_url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2011.00094/xml",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "captured_at_utc": "2026-12-31T03:42:51.945126+00:00",
+      "capture_time_basis": "Completion of the public XML request and provider extraction. The numeric response code was not retained.",
+      "body_file": "acquisition/original.xml",
+      "size": 128294,
+      "sha256": "fcea67b419e732c230ac17e6aea79dd1d1e77f4363be97f71a8f25ff540ebda8",
+      "source_sha256": "fcea67b419e732c230ac17e6aea79dd1d1e77f4363be97f71a8f25ff540ebda8",
+      "capture_kind": "http_response_entity",
+      "transport": "FrontiersClient public XML route",
+      "access_conditions": "Public open access under the non-exclusive Frontiers license printed inside the original XML. Reuse requires credit to the authors and source and compliance with the Frontiers conditions. Copyright © 2011 Goldfarb, Karaoz, Hanson, Santee, Bradford, Treseder, Wallenstein and Brodie."
+    },
+    {
+      "doi": "10.3389/fmicb.2011.00094",
+      "provider": "frontiers",
+      "route": "xml",
+      "requested_url": "https://www.frontiersin.org/api/v4/articles/00094/supplemental-data",
+      "acquisition_status": "acquired",
+      "status_code": 200,
+      "captured_at_utc": "2026-12-31T04:19:56.913240+00:00",
+      "capture_time_basis": "Completion of the supplemental-data request for file controls in the retained XML. The final response URL was not recorded separately.",
+      "body_file": "acquisition/supplemental-data.json",
+      "size": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "source_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "capture_kind": "http_response_entity",
+      "transport": "FrontiersClient supplemental-data lookup",
+      "access_conditions": "Public Frontiers file index. Only the JSON entity was acquired, without attachment binaries.",
+      "parent_url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2011.00094/xml"
+    }
+  ]
+}

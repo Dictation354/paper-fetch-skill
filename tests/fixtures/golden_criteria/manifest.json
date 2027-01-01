@@ -31251,6 +31251,670 @@
       "asset_origins": {
         "acquisition/provenance.json": "derived"
       }
+    },
+    "10.1186_s12859-018-2079-4": {
+      "doi": "10.1186/s12859-018-2079-4",
+      "publisher": "springer",
+      "source_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4",
+      "title": "Natural language processing in text mining for structural modeling of protein complexes",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "springerlink_bmc_declarations_and_additional_file",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/provenance.json",
+        "acquisition/table-001.html": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/table-001.html",
+        "acquisition/table-002.html": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/table-002.html",
+        "acquisition/table-003.html": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/table-003.html",
+        "acquisition/table-004.html": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/table-004.html",
+        "acquisition/12859_2018_2079_MOESM1_ESM.pdf": "tests/fixtures/golden_criteria/10.1186_s12859-018-2079-4/acquisition/12859_2018_2079_MOESM1_ESM.pdf"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived",
+        "acquisition/table-001.html": "real_replay",
+        "acquisition/table-002.html": "real_replay",
+        "acquisition/table-003.html": "real_replay",
+        "acquisition/table-004.html": "real_replay",
+        "acquisition/12859_2018_2079_MOESM1_ESM.pdf": "real_replay"
+      }
+    },
+    "10.1016_j.ssci.2025.106899": {
+      "doi": "10.1016/j.ssci.2025.106899",
+      "publisher": "elsevier",
+      "title": "Australia's national laws for worker psychological health: a policy evaluation and psychosocial safety climate analysis",
+      "source_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ssci.2025.106899?view=FULL",
+      "route_kind": "official",
+      "content_type": "text/xml",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "Article API XML with an unheaded preamble, a labelled hypothesis, independent lettered figures and lists in appendix table cells",
+      "fixture_family": "golden",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "acquisition/2026-12-31-xml-api/original.xml": "tests/fixtures/golden_criteria/10.1016_j.ssci.2025.106899/acquisition/2026-12-31-xml-api/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1016_j.ssci.2025.106899/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1371_journal.pbio.0040314": {
+      "doi": "10.1371/journal.pbio.0040314",
+      "publisher": "plos",
+      "source_url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0040314&type=manuscript",
+      "title": "Bacterial Fimbriae Designed to Stay with the Flow",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "plos_companion_commentary_unnumbered_figure",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.1371_journal.pbio.0040314/acquisition/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1371_journal.pbio.0040314/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1371_journal.pcbi.1011437": {
+      "doi": "10.1371/journal.pcbi.1011437",
+      "publisher": "plos",
+      "source_url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011437&type=manuscript",
+      "title": "How robust are estimates of key parameters in standard viral dynamic models?",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "plos_citation_doi_viewer_path_and_encoded_entity",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.1371_journal.pcbi.1011437/acquisition/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1371_journal.pcbi.1011437/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1371_journal.pmed.1003357": {
+      "doi": "10.1371/journal.pmed.1003357",
+      "publisher": "plos",
+      "source_url": "https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1003357&type=manuscript",
+      "title": "Primary healthcare expansion and mortality in Brazil’s urban poor: A cohort analysis of 1.2 million adults",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "plos_structured_abstracts_access_dates_and_supplementary_sections",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.1371_journal.pmed.1003357/acquisition/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1371_journal.pmed.1003357/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1371_journal.pone.0166895": {
+      "doi": "10.1371/journal.pone.0166895",
+      "publisher": "plos",
+      "source_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0166895&type=manuscript",
+      "title": "Statistical Models for Tornado Climatology: Long and Short-Term Views",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "plos_orcid_funding_contributions_binomial_and_printed_year",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.1371_journal.pone.0166895/acquisition/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1371_journal.pone.0166895/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.3389_feart.2026.1804039": {
+      "doi": "10.3389/feart.2026.1804039",
+      "publisher": "frontiers",
+      "source_url": "https://www.frontiersin.org/journals/earth-science/articles/10.3389/feart.2026.1804039/xml",
+      "title": "Spatiotemporal variation of net primary productivity and its climate-landscape-human drivers in the Yellow River Basin of Inner Mongolia",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "frontiers_jats13_roles_alt_and_supplemental_data",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.3389_feart.2026.1804039/acquisition/original.xml",
+        "acquisition/supplemental-data.json": "tests/fixtures/golden_criteria/10.3389_feart.2026.1804039/acquisition/supplemental-data.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.3389_feart.2026.1804039/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/supplemental-data.json": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.3389_fmicb.2011.00094": {
+      "doi": "10.3389/fmicb.2011.00094",
+      "publisher": "frontiers",
+      "source_url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2011.00094/xml",
+      "title": "Differential Growth Responses of Soil Bacterial Taxa to Carbon Substrates of Varying Chemical Recalcitrance",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "frontiers_nlm_caption_only_materials_and_adjacent_identifiers",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.3389_fmicb.2011.00094/acquisition/original.xml",
+        "acquisition/supplemental-data.json": "tests/fixtures/golden_criteria/10.3389_fmicb.2011.00094/acquisition/supplemental-data.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.3389_fmicb.2011.00094/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/supplemental-data.json": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.5194_acp-26-16047-2026": {
+      "doi": "10.5194/acp-26-16047-2026",
+      "publisher": "copernicus",
+      "title": "Frequent occurrence of newly formed aerosol particles over wide geographical areas in the Arctic free troposphere and atmospheric boundary layer",
+      "source_url": "https://acp.copernicus.org/articles/26/16047/2026/acp-26-16047-2026.xml",
+      "landing_url": "https://acp.copernicus.org/articles/26/16047/2026/",
+      "route_kind": "xml",
+      "content_type": "application/xml",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "Copernicus XML with author-year citations, post-notes and empty section references, plus the official landing page with three download boxes for a single supplement.",
+      "fixture_family": "golden",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.5194_acp-26-16047-2026/acquisition/original.xml",
+        "acquisition/landing.html": "tests/fixtures/golden_criteria/10.5194_acp-26-16047-2026/acquisition/landing.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.5194_acp-26-16047-2026/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.5194_gmd-9-1937-2016": {
+      "doi": "10.5194/gmd-9-1937-2016",
+      "publisher": "copernicus",
+      "title": "Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization",
+      "source_url": "https://gmd.copernicus.org/articles/9/1937/2016/gmd-9-1937-2016.xml",
+      "landing_url": "https://gmd.copernicus.org/articles/9/1937/2016/",
+      "route_kind": "xml",
+      "content_type": "application/xml",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "Copernicus XML with a list inside the abstract, a body note after a list, ordered table line breaks and appendix content.",
+      "fixture_family": "golden",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.5194_gmd-9-1937-2016/acquisition/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.5194_gmd-9-1937-2016/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1093_nar_gkae1110": {
+      "doi": "10.1093/nar/gkae1110",
+      "publisher": "oxfordacademic",
+      "source_url": "https://academic.oup.com/nar/article/52/22/13964/7908795",
+      "title": "Chemotherapeutic agents and leucine deprivation induce codon-biased aberrant protein production in cancer",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "Oxford Academic article with a separate graphical abstract, author cards, two unassigned author notes, grouped citations and a backfile supplement.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1093_nar_gkae1110/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1093_nar_gkae1110/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1021_acsomega.2c06856": {
+      "doi": "10.1021/acsomega.2c06856",
+      "publisher": "acs",
+      "source_url": "https://pubs.acs.org/acsodf/article/8/7/6492/408126/New-Method-of-NPOH-Equation-Based-to-Estimate-the",
+      "title": "New Method of NPOH Equation-Based to Estimate the Physicochemical Properties of Noncyclic Alkanes",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "ACS Omega article with grouped references in a table, paired viewer grids and a display formula containing two degree superscripts.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1021_acsomega.2c06856/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1021_acsomega.2c06856/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1021_acscentsci.1c00546": {
+      "doi": "10.1021/acscentsci.1c00546",
+      "publisher": "acs",
+      "source_url": "https://pubs.acs.org/acscii/article/7/8/1356/814209/Evidential-Deep-Learning-for-Guided-Molecular",
+      "title": "Evidential Deep Learning for Guided Molecular Property Prediction and Discovery",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "ACS Central Science article with a shared author note naming three equal contributors and one table containing two primary grids with viewer copies.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1021_acscentsci.1c00546/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1021_acscentsci.1c00546/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1063_5.0143190": {
+      "doi": "10.1063/5.0143190",
+      "publisher": "aip",
+      "source_url": "https://pubs.aip.org/aip/cha/article/33/4/043106/2882751/Sex-ducks-and-rock-n-roll-Mathematical-model-of",
+      "title": "Sex, ducks, and rock “n” roll: Mathematical model of sexual response",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "aip_chaos_mathjax_figure_captions_and_separate_supplement",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1063_5.0143190/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1063_5.0143190/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1063_5.0299305": {
+      "doi": "10.1063/5.0299305",
+      "publisher": "aip",
+      "source_url": "https://pubs.aip.org/aip/jap/article/139/4/041101/3378116/Fine-tuning-universal-machine-learned-interatomic",
+      "title": "Fine-tuning universal machine-learned interatomic potentials: A Tutorial on methods and applications",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "aip_jap_table_viewers_inline_images_and_appendix",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1063_5.0299305/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1063_5.0299305/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1098_rspa.2021.0180": {
+      "doi": "10.1098/rspa.2021.0180",
+      "publisher": "royalsocietypublishing",
+      "source_url": "https://royalsocietypublishing.org/rspa/article/477/2250/20210180/82359/Probabilistic-quantification-of-tsunami-current",
+      "title": "Probabilistic quantification of tsunami current hazard using statistical emulation",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "A Royal Society article with a standalone appendix image, three numbered appendix figures, grouped figure downloads and a separate supplementary file.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1098_rspa.2021.0180/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1098_rspa.2021.0180/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1098_rspa.2024.0753": {
+      "doi": "10.1098/rspa.2024.0753",
+      "publisher": "royalsocietypublishing",
+      "source_url": "https://royalsocietypublishing.org/rspa/article/481/2312/20240753/235259/The-role-of-edge-states-for-early-warning-of",
+      "title": "The role of edge states for early warning of tipping points",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "A Royal Society article with a data accessibility statement, two appendix headings, three numbered appendix equations and a separate supplementary file.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1098_rspa.2024.0753/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1098_rspa.2024.0753/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.5194_essd-18-8865-2026": {
+      "doi": "10.5194/essd-18-8865-2026",
+      "publisher": "copernicus",
+      "title": "Overview of ParallelClim-WestUS-Daily – high-resolution observed and counterfactual daily climate data for the western United States, 1951–2025",
+      "source_url": "https://essd.copernicus.org/articles/18/8865/2026/essd-18-8865-2026.xml",
+      "landing_url": "https://essd.copernicus.org/articles/18/8865/2026/",
+      "route_kind": "xml",
+      "content_type": "application/xml",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "Copernicus XML with a label-only appendix containing one CALS table followed by eleven figures. Distinguish its media from the six body figures in the download plan.",
+      "fixture_family": "golden",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.5194_essd-18-8865-2026/acquisition/original.xml",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.5194_essd-18-8865-2026/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1146_annurev-neuro-112723-024516": {
+      "doi": "10.1146/annurev-neuro-112723-024516",
+      "publisher": "annualreviews",
+      "source_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-neuro-112723-024516",
+      "title": "Replay and Ripples in Humans",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "annualreviews_multiple_affiliations_equal_contribution_and_figure_credits",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1146_annurev-neuro-112723-024516/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1146_annurev-neuro-112723-024516/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1039_d3dd00117b": {
+      "doi": "10.1039/d3dd00117b",
+      "publisher": "rsc",
+      "source_url": "https://pubs.rsc.org/dd/article/2/6/1937/804915/Multi-fidelity-Bayesian-optimization-of-covalent",
+      "title": "Multi-fidelity Bayesian optimization of covalent organic frameworks for xenon/krypton separations",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "rsc_digital_discovery_mathml_heading_images_viewer_captions_and_footnotes",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1039_d3dd00117b/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1039_d3dd00117b/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1017_jfm.2025.248": {
+      "doi": "10.1017/jfm.2025.248",
+      "publisher": "cambridge",
+      "source_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/most-likely-noiseinduced-tipping-of-the-overturning-circulation-in-a-twodimensional-boussinesq-fluid-model/DB658062B7C1613575C144E27546BBB0",
+      "title": "Most likely noise-induced tipping of the overturning circulation in a two-dimensional Boussinesq fluid model",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Ready JFM DOM and its navigation response with TeX in figure captions, numbered displays, list items, appendices and a bibliography title.",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1017_jfm.2025.248/original.html",
+        "acquisition/main-document.html": "tests/fixtures/golden_criteria/10.1017_jfm.2025.248/acquisition/main-document.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1017_jfm.2025.248/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1017_qrd.2022.16": {
+      "doi": "10.1017/qrd.2022.16",
+      "publisher": "cambridge",
+      "source_url": "https://www.cambridge.org/core/journals/qrb-discovery/article/towards-design-of-drugs-and-delivery-systems-with-the-martini-coarsegrained-model/BF2AA08FACA5AF1980FD683EC4BF1517",
+      "title": "Towards design of drugs and delivery systems with the Martini coarse-grained model",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Review with a collapsed byline, explicit ORCID pairs, graphical abstract, and bibliography links inside three figure captions.",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1017_qrd.2022.16/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1017_qrd.2022.16/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1088_2515-7620_ab92af": {
+      "doi": "10.1088/2515-7620/ab92af",
+      "publisher": "iop",
+      "source_url": "https://iopscience.iop.org/article/10.1088/2515-7620/ab92af",
+      "title": "Distribution of small seasonal reservoirs in semi-arid regions and associated evaporative losses",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Article-level licence and separate credit inside a figure, a prefatory notice, structured tail statements and an article-prefixed file control in the associated data panel.",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1088_2515-7620_ab92af/original.html",
+        "acquisition/iop-data-001.html": "tests/fixtures/golden_criteria/10.1088_2515-7620_ab92af/acquisition/iop-data-001.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1088_2515-7620_ab92af/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1088_1367-2630_ab14b5": {
+      "doi": "10.1088/1367-2630/ab14b5",
+      "publisher": "iop",
+      "source_url": "https://iopscience.iop.org/article/10.1088/1367-2630/ab14b5",
+      "title": "Adversarial quantum circuit learning for pure state approximation",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Numbered algorithm with source indentation and TeX in the cells between surrounding prose and equations.",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1088_1367-2630_ab14b5/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1088_1367-2630_ab14b5/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.59717_j.xinn-energy.2025.100124": {
+      "doi": "10.59717/j.xinn-energy.2025.100124",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-energy.2025.100124",
+      "title": "Greenhouse-integrated solar photovoltaics for sustainable future energy landscapes",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Two-response Energy article with in-paragraph TeX, an aligned display equation, a numbered cell and an unlinked co-first-author note.",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-energy.2025.100124/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-energy.2025.100124/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-energy.2025.100124/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.59717_j.xinn-geo.2023.100035": {
+      "doi": "10.59717/j.xinn-geo.2023.100035",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2023.100035",
+      "title": "Inland water metabolic carbon processes and associated biological mechanisms that drive carbon source-sink instability",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Geoscience review with an in-text link to a box image whose caption is empty, a graphical abstract and numbered references.",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100035/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100035/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100035/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.59717_j.xinn-geo.2023.100046": {
+      "doi": "10.59717/j.xinn-geo.2023.100046",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2023.100046",
+      "title": "Carbonate–organic decoupling during the first Neoproterozoic carbon isotope excursion",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Geoscience article with numbered author affiliations, an explicitly linked equal-contribution note and a table with spanning cells.",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100046/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100046/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2023.100046/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.59717_j.xinn-geo.2026.100199": {
+      "doi": "10.59717/j.xinn-geo.2026.100199",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2026.100199",
+      "title": "Soluble organic matter evolution during aqueous alteration in carbonaceous chondrites",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Geoscience article with gallery controls, an unnumbered display, nested declarations, individual keywords and a supplementary control without a download URL.",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2026.100199/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2026.100199/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2026.100199/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.59717_j.xinn-geo.2026.100215": {
+      "doi": "10.59717/j.xinn-geo.2026.100215",
+      "publisher": "innovation",
+      "source_url": "https://www.the-innovation.org/article/doi/10.59717/j.xinn-geo.2026.100215",
+      "title": "Eutrophication-driven widespread surface dissolved oxygen enrichment in Chinese lakes: A warming-vulnerable transient state?",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Third-level subheadings in two distinct groups sharing a section identifier, numbered equations, a separate data table and two supplementary controls without URLs.",
+      "assets": {
+        "landing.html": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2026.100215/landing.html",
+        "response.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2026.100215/response.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.59717_j.xinn-geo.2026.100215/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1146_annurev-control-062322-100607": {
+      "doi": "10.1146/annurev-control-062322-100607",
+      "publisher": "annualreviews",
+      "source_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-control-062322-100607",
+      "title": "An Overview of Soft Robotics",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "annualreviews_article_licence_before_unassigned_equal_contribution_and_numbered_subsections",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1146_annurev-control-062322-100607/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1146_annurev-control-062322-100607/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.48550_arxiv.2512.13961v2": {
+      "doi": "10.48550/arxiv.2512.13961v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2512.13961v2",
+      "title": "Olmo 3",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "Scaled LaTeXML grids, shared table and figure anchors, markers in lists and embedded vector program listings.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.48550_arxiv.2512.13961v2/acquisition/original.html",
+        "acquisition/arxiv-abstract.html": "tests/fixtures/golden_criteria/10.48550_arxiv.2512.13961v2/acquisition/arxiv-abstract.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.48550_arxiv.2512.13961v2/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/arxiv-abstract.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.48550_arxiv.2507.07024v4": {
+      "doi": "10.48550/arxiv.2507.07024v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2507.07024v4",
+      "title": "FlexOlmo: Open Language Models for Flexible Data Use",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "A separate author note and a three-column resource list with two badges, shared figures and a numbered figure containing a data table.",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.48550_arxiv.2507.07024v4/acquisition/original.html",
+        "acquisition/arxiv-abstract.html": "tests/fixtures/golden_criteria/10.48550_arxiv.2507.07024v4/acquisition/arxiv-abstract.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.48550_arxiv.2507.07024v4/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/arxiv-abstract.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1146_annurev-environ-120920-100056": {
+      "doi": "10.1146/annurev-environ-120920-100056",
+      "publisher": "annualreviews",
+      "source_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-environ-120920-100056",
+      "title": "Digitalization and the Anthropocene",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "annualreviews_erratum_article_link_and_contribution_object_references",
+      "assets": {
+        "acquisition/original.html": "tests/fixtures/golden_criteria/10.1146_annurev-environ-120920-100056/acquisition/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1146_annurev-environ-120920-100056/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.html": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.3389_fmars.2019.00227": {
+      "doi": "10.3389/fmars.2019.00227",
+      "publisher": "frontiers",
+      "source_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00227/xml",
+      "title": "Systematic Review and Meta-Analysis Toward Synthesis of Thresholds of Ocean Acidification Impacts on Calcifying Pteropods and Interactions With Warming",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "purpose": "frontiers_legacy_file_number_and_index_replay",
+      "assets": {
+        "acquisition/original.xml": "tests/fixtures/golden_criteria/10.3389_fmars.2019.00227/acquisition/original.xml",
+        "acquisition/landing.html": "tests/fixtures/golden_criteria/10.3389_fmars.2019.00227/acquisition/landing.html",
+        "acquisition/doi-supplemental-data.json": "tests/fixtures/golden_criteria/10.3389_fmars.2019.00227/acquisition/doi-supplemental-data.json",
+        "acquisition/supplemental-data.json": "tests/fixtures/golden_criteria/10.3389_fmars.2019.00227/acquisition/supplemental-data.json",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.3389_fmars.2019.00227/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/original.xml": "real_replay",
+        "acquisition/landing.html": "real_replay",
+        "acquisition/doi-supplemental-data.json": "real_replay",
+        "acquisition/supplemental-data.json": "real_replay",
+        "acquisition/provenance.json": "derived"
+      }
     }
   },
   "rejected_sources": [

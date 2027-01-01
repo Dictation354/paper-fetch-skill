@@ -22,6 +22,7 @@ from paper_fetch.providers.atypon_browser_workflow import (
 )
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
+from tests.support.silverchair import html_inventory
 
 ACS_SAMPLE_DOI = "10.1021/acsomega.4c03987"
 ACS_SAMPLE_LANDING = f"https://pubs.acs.org/doi/{ACS_SAMPLE_DOI}"
@@ -30,12 +31,13 @@ ACS_SAMPLE_LANDING = f"https://pubs.acs.org/doi/{ACS_SAMPLE_DOI}"
 def test_acs_asset_extraction_promotes_largest_srcset_rendition() -> None:
     preview_url = "https://acs.example/figure-preview.png"
     original_url = "https://acs.example/figure-original.png"
-    assets = _acs_html.scoped_asset_extractor(
+    assets = html_inventory(
+        AcsClient(None, {}),
         f"""
-        <figure id="fig1">
+        <div class="article-body"><figure id="fig1">
           <img src="{preview_url}" srcset="{preview_url} 320w, {original_url} 1600w">
           <figcaption>Figure 1. Example.</figcaption>
-        </figure>
+        </figure></div>
         """,
         ACS_SAMPLE_LANDING,
         asset_profile="body",
@@ -94,13 +96,15 @@ def test_acs_provider_identity_matches_domain_publisher_and_doi() -> None:
     assert publisher_identity.infer_provider_from_doi(ACS_SAMPLE_DOI) == "acs"
 
 
-def test_acs_browser_client_profile_and_author_fallback() -> None:
+def test_acs_browser_client_profile_and_article_authors() -> None:
     client = AcsClient(transport=None, env={})
-    html = """
+    html = f"""
     <html><head>
       <meta name="citation_author" content="Ada Lovelace" />
       <meta name="citation_author" content="Grace Hopper" />
-    </head><body></body></html>
+    </head><body><article><div class="article-body"><div class="NLM_sec">
+      <h2>Results</h2><p>{"The measurements agreed across independent stations. " * 12}</p>
+    </div></div></article></body></html>
     """
 
     assert isinstance(client, BrowserWorkflowClient)
@@ -113,8 +117,8 @@ def test_acs_browser_client_profile_and_author_fallback() -> None:
         )[0]
         == ACS_SAMPLE_LANDING
     )
-    assert client.profile.fallback_author_extractor is not None
-    assert client.profile.fallback_author_extractor(html) == [
+    _, extracted = client.extract_markdown(html, ACS_SAMPLE_LANDING, metadata={})
+    assert extracted["extracted_authors"] == [
         "Ada Lovelace",
         "Grace Hopper",
     ]
@@ -126,7 +130,6 @@ def test_acs_profile_exposes_provider_owned_hooks_for_article_html_pdf_fallback_
     profile = browser_page_policy("acs")
 
     assert profile.extract_source_markdown is _acs_html.extract_source_markdown
-    assert profile.scoped_asset_extractor is not None
 
 
 def test_acs_silverchair_browser_waits_for_article_body() -> None:
@@ -229,11 +232,16 @@ def test_acs_silverchair_references_extract_structured_citations() -> None:
     _, extraction = preview.value.partial_extraction
     references = extraction["references"]
 
-    assert references == [
+    (reference,) = references
+    assert reference["segments"]
+    assert reference["raw_identifier"] == "https://doi.org/10.1021/example"
+    assert reference["canonical_doi"] == "10.1021/example"
+    assert reference["rendered_target"] == "https://doi.org/10.1021/example"
+    assert [{k: reference[k] for k in ("label", "raw", "doi", "year")}] == [
         {
             "label": "1.",
             "raw": (
-                "Example, A.; Author, B. A complete reference title. "
+                "1. Example, A.; Author, B. A complete reference title. "
                 "*Chem. Rev.* 2024, 12, 10-20. [DOI](https://doi.org/10.1021/example)"
             ),
             "doi": "10.1021/example",
@@ -268,24 +276,19 @@ def test_acs_silverchair_supplementary_widget_is_scoped_to_all_assets() -> None:
     </div>
     """
 
-    body_html, supplementary_html = AcsClient.extract_asset_html_scopes(
-        html, ACS_SAMPLE_LANDING
-    )
-    body_assets = _acs_html.scoped_asset_extractor(
-        body_html,
+    body_assets = html_inventory(
+        AcsClient(None, {}),
+        html,
         ACS_SAMPLE_LANDING,
         asset_profile="body",
-        supplementary_html_text=supplementary_html,
     )
-    all_assets = _acs_html.scoped_asset_extractor(
-        body_html,
+    all_assets = html_inventory(
+        AcsClient(None, {}),
+        html,
         ACS_SAMPLE_LANDING,
         asset_profile="all",
-        supplementary_html_text=supplementary_html,
     )
 
-    assert "article-supplement" not in body_html
-    assert "article-supplement" in supplementary_html
     assert [asset for asset in body_assets if asset["kind"] == "supplementary"] == []
     assert [
         asset["url"] for asset in all_assets if asset["kind"] == "supplementary"
@@ -307,16 +310,13 @@ def test_acs_silverchair_missing_original_retains_preview_and_viewer_reference()
     </div>
     """
 
-    body_html, supplementary_html = AcsClient.extract_asset_html_scopes(
-        html, ACS_SAMPLE_LANDING
-    )
     figures = [
         asset
-        for asset in _acs_html.scoped_asset_extractor(
-            body_html,
+        for asset in html_inventory(
+            AcsClient(None, {}),
+            html,
             ACS_SAMPLE_LANDING,
             asset_profile="body",
-            supplementary_html_text=supplementary_html,
         )
         if asset["kind"] == "figure"
     ]
@@ -374,9 +374,9 @@ def test_acs_structured_scopes_keep_source_siblings_and_linked_objects():
         html, ACS_SAMPLE_LANDING, metadata={"title": "Test"}
     )
     sections = payload["body_sections"]
-    assert [s["heading"] for s in sections].count("References") == 2
+    assert [s.heading for s in sections].count("References") == 2
     assert markdown.count("Repeated research finding.") == 2
-    assert [s["language"] for s in payload["abstract_sections"]] == ["en", "fr"]
+    assert [s.language for s in payload["abstract_sections"]] == ["en", "fr"]
     assert markdown.count("Equal summary.") == 2
     assert all(
         x not in markdown
@@ -392,9 +392,7 @@ def test_acs_structured_scopes_keep_source_siblings_and_linked_objects():
         )
     )
     assert [
-        (s["kind"], s["source_selector"])
-        for s in sections
-        if "After both nested" in s["text"]
+        (s.kind, s.source_selector) for s in sections if "After both nested" in s.text
     ] == [("body", "#one > h2:nth-of-type(1)")]
     assert (
         markdown.index("Declared supplementary")
@@ -403,7 +401,7 @@ def test_acs_structured_scopes_keep_source_siblings_and_linked_objects():
     )
     assert (
         payload["references"][0]["raw"]
-        == "Open access [dataset](https://pubs.acs.org/paper)"
+        == "1. Open access [dataset](https://pubs.acs.org/paper)"
     )
 
 
@@ -433,6 +431,172 @@ def test_acs_backmatter_never_suffices_for_an_empty_primary_article():
             html, ACS_SAMPLE_LANDING, metadata={"title": "Preview"}
         )
     _, payload = failure.value.partial_extraction
-    assert payload["abstract_sections"][0]["text"] == "Public summary."
-    assert payload["body_sections"][0]["kind"] == "back_matter"
+    assert payload["abstract_sections"][0].text == "Public summary."
+    assert payload["body_sections"][0].kind == "back_matter"
     assert payload["availability_diagnostics"]["accepted"] is False
+
+
+@pytest.mark.parametrize("viewer_id", ["ref17", "ref18"])
+def test_acs_base_text_citation_matches_only_the_same_table_target(viewer_id):
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Link, Text, walk_content
+    from tests.support.silverchair import build_html_payload
+
+    source = f"""<div class="article-body"><h2>Results</h2>
+    <p>{"The observations span a range of catalyst concentrations. " * 30}</p>
+    <div class="table-wrap"><div class="table-wrap-title"><span class="label">Table 2.</span></div>
+    <div class="table-overflow"><table><tr><td>(<a href="javascript:;" ref-data-modal-source-id="ref17">17</a>)</td></tr></table></div>
+    <div class="table-modal"><table><tr><td><xref ref-type="bibr" rid="{viewer_id}" specific-use="ref-style=base-text">17</xref></td></tr></table>
+    <div class="table-note">Viewer-only observation.</div></div></div></div>"""
+    client = AcsClient(None, {})
+    metadata = {"doi": ACS_SAMPLE_DOI, "title": "Catalyst measurements"}
+    payload = build_html_payload(client, source, ACS_SAMPLE_LANDING, metadata)
+    article = article_from_payload(client.to_article_model(metadata, payload).to_dict())
+    (table,) = article.object_registry.objects.values()
+    cells = [
+        list(walk_content(part.groups[0].rows[0][0].content)) for part in table.parts
+    ]
+    assert [
+        (
+            "".join(t.value for t in cell if isinstance(t, Text)),
+            [t.target_ids for t in cell if isinstance(t, Link)],
+        )
+        for cell in cells
+    ] == (
+        [("(17)", [("ref17",)])]
+        if viewer_id == "ref17"
+        else [("(17)", [("ref17",)]), ("17", [("ref18",)])]
+    )
+    assert len(table.notes) == 1
+    assert (
+        article.to_ai_markdown(max_tokens="full_text").count("Viewer-only observation.")
+        == 1
+    )
+
+
+@pytest.mark.parametrize(
+    ("ids", "separator", "duplicate"),
+    [
+        (("ref18", "ref37"), ", ", True),
+        (("ref37", "ref18"), ", ", False),
+        (("ref18", "ref38"), ", ", False),
+        (("ref18", "ref37"), " and ", False),
+    ],
+)
+def test_acs_table_citation_group_requires_the_same_order_and_targets(
+    ids, separator, duplicate
+):
+    """Constructed variants of a grouped citation in the ACS table viewer."""
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Link, Text, walk_content
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.observations import _same_grid
+
+    html = f"""<div class="article-body"><h2>Results</h2>
+    <p>{"The observations span a range of catalyst concentrations. " * 30}</p>
+    <div class="table-wrap"><div class="table-wrap-title"><span class="label">Table 8.</span></div>
+    <div class="table-overflow"><table><tr><td>
+    (<a class="xref-bibr js-link-ref" ref-data-modal-source-id="ref18">18</a>,
+    <a class="xref-bibr js-link-ref" ref-data-modal-source-id="ref37">37</a>)
+    </td></tr></table></div>
+    <div class="table-modal"><table><tr><td>
+    <xref ref-type="bibr" rid="{ids[0]}">18</xref>{separator}<xref ref-type="bibr" rid="{ids[1]}">37</xref>
+    </td></tr></table><div class="table-note">Viewer-only measurement.</div></div>
+    </div></div>"""
+    client = AcsClient(None, {})
+    metadata = {"doi": ACS_SAMPLE_DOI, "title": "Catalyst measurements"}
+    payload = build_html_payload(client, html, ACS_SAMPLE_LANDING, metadata)
+    article = article_from_payload(client.to_article_model(metadata, payload).to_dict())
+    (table,) = article.object_registry.objects.values()
+    cells = [
+        list(walk_content(part.groups[0].rows[0][0].content)) for part in table.parts
+    ]
+    expected = [("(18, 37)", [("ref18",), ("ref37",)])]
+    if not duplicate:
+        expected.append((f"18{separator}37", [(ids[0],), (ids[1],)]))
+    assert [
+        (
+            "".join(t.value for t in cell if isinstance(t, Text)),
+            [t.target_ids for t in cell if isinstance(t, Link)],
+        )
+        for cell in cells
+    ] == expected
+    assert (
+        article.to_ai_markdown(max_tokens="full_text").count("Viewer-only measurement.")
+        == 1
+    )
+    assert _same_grid(*BeautifulSoup(html, "lxml").select("table")) is duplicate
+
+
+def test_acs_ad_pixel_is_outside_the_article_only_in_its_page_slot():
+    """Constructed controls for the page-level advertising image."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.source_coverage import _publisher_control
+
+    pixel = '<img width="1" height="1" border="0" alt="" src="https://ipv4.d.adroll.com/seg4/site/campaign">'
+    page = BeautifulSoup(
+        f"""<body>{pixel}
+        {pixel.replace("site/campaign", "data.png")}
+        {pixel.replace("ipv4.d.adroll.com", "images.example.org")}
+        <article class="article-body"><figure>{pixel}</figure></article></body>""",
+        "lxml",
+    )
+    assert [_publisher_control(n, "acs") for n in page.select("img")] == [
+        True,
+        False,
+        False,
+        False,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("statement", "shared"),
+    [
+        ("A.D., B.P., and C.R. contributed equally.", True),
+        ("A.D., B.P., and C.R. supervised the study equally.", False),
+        ("A.D., B.P., and C.R. have a shared affiliation.", False),
+        ("A.D. wrote that the research assistants contributed equally.", False),
+    ],
+)
+def test_acs_brief_contribution_uses_only_the_cards_pointing_to_the_note(
+    statement, shared
+):
+    """Constructed variations of an ACS shared footnote and an unrelated card."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+
+    def card(name, target):
+        marker = f'<a data-open="{target}" reveal-id="{target}" class="xref-author-notes">○</a>'
+        return f"""<div class="al-author-name"><div class="al-author-info-wrap">
+        <div class="info-card-author"><div class="name-role-wrap"><div class="info-card-name">{name}<span class="info-card-footnote">{marker}</span></div></div>
+        <div class="info-card-affilitation"><div class="aff">Institute</div></div>
+        </div></div></div>"""
+
+    html = f"""<div class="content-inner-wrap">
+    <div class="widget-ArticleTopInfo"><div class="wi-authors">
+    {card("Amy Dane", "N")}{card("Ann Doe", "M")}{card("Ben Poe", "N")}{card("Chris Roe", "N")}
+    </div><div class="wi-footnotes">
+    <div class="article-footnote"><div class="fn" id="N" content-id="N"><span>○</span><p>{statement}</p></div></div>
+    <div class="article-footnote"><div class="fn" id="M" content-id="M"><p>Present address of A.D.</p></div></div>
+    </div></div>
+    <article class="article-body"><h2>Results</h2><p>{"The catalyst was active in two consecutive trials. " * 25}</p></article></div>"""
+    client = AcsClient(None, {})
+    metadata = {"doi": ACS_SAMPLE_DOI, "title": "Catalyst activity"}
+    payload = build_html_payload(client, html, ACS_SAMPLE_LANDING, metadata)
+    article = article_from_payload(client.to_article_model(metadata, payload).to_dict())
+    authors = article.metadata.author_records
+    owners = [authors[i].author_id for i in (0, 2, 3)]
+    records = (
+        article.metadata.contributions if shared else article.metadata.author_notes
+    )
+    (record,) = [item for item in records if item.source_text == statement]
+    assert record.role == ("equal_contribution" if shared else "author_note")
+    assert record.author_ids == owners
+    assert [a.equal_contribution for a in authors] == (
+        [True, None, True, True] if shared else [None] * 4
+    )
+    assert article.metadata.author_notes[-1].author_ids == [authors[1].author_id]
+    assert article.to_ai_markdown(max_tokens="full_text").count(statement) == 1

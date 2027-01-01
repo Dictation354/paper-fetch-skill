@@ -8,10 +8,10 @@ from pathlib import Path
 from ..extraction.html.assets.media import image_binding, same_locator
 from ..publisher_identity import normalize_doi
 from ..quality.assets import is_full_size, preview_asset_is_accepted
-from ..targeted_assets import asset_urls, image_index
-from ._scoped_fs import read_scoped_file
+from ..quality.media import verified_media
+from ..targeted_assets import asset_urls
 from .archive import ArchiveIndex, reuse_order
-from .archive_reader import verified_json
+from .archive_reader import rejected_bindings, verified_json, verify_reading_contract
 from .lookup import accepted_reading
 
 
@@ -20,11 +20,9 @@ class ImageReuse:
     archive: ArchiveIndex
     require_full_size: bool
     sources: dict = field(default_factory=dict)
-    reused: dict = field(default_factory=dict)
 
     def prepare(self, doi, provider, source, source_url):
         self.sources.clear()
-        self.reused.clear()
         doi = normalize_doi(doi)
         if not doi:
             return
@@ -62,8 +60,11 @@ class ImageReuse:
                 if artifact.kind != "object_index":
                     continue
                 try:
+                    if conflict:
+                        verify_reading_contract(self.archive.root, record)
                     index = verified_json(self.archive.root, record, artifact)
-                except ValueError:
+                    rejected = rejected_bindings(self.archive.root, record, index)
+                except (ValueError, KeyError, TypeError, AttributeError):
                     continue
                 if (
                     index.get("provider") != provider
@@ -77,7 +78,9 @@ class ImageReuse:
                     local = files.get(image.get("path"))
                     if (
                         not local
-                        or not image.get("asset_id")
+                        or not image.get("object_id")
+                        or not image.get("representation_id")
+                        or image["object_id"] in rejected
                         or image.get("binding_status") != "verified"
                         or image_binding(image, doi) != "verified"
                         or image.get("suspected_reasons")
@@ -91,9 +94,13 @@ class ImageReuse:
                         or not preview_asset_is_accepted(image)
                     ):
                         continue
-                    self.sources.setdefault(
-                        (provider, doi, image["asset_id"]), []
-                    ).append(
+                    key = (
+                        provider,
+                        doi,
+                        image["object_id"],
+                        image["representation_id"],
+                    )
+                    self.sources.setdefault(key, []).append(
                         (
                             image,
                             local,
@@ -110,12 +117,13 @@ class ImageReuse:
         pending, restored = [], []
         normalized_doi = normalize_doi(doi)
         for asset in assets:
-            indexed = image_index([asset], article_identity=doi, provider=provider)
-            matches = (
-                self.sources.get((provider, normalized_doi, indexed[0]["asset_id"]), [])
-                if indexed
-                else []
+            registered = (
+                provider,
+                normalized_doi,
+                asset.get("object_id"),
+                asset.get("representation_id"),
             )
+            matches = self.sources.get(registered, ())
             urls = asset_urls(asset) if matches else set()
             for previous, artifact, manifest in matches:
                 if (
@@ -128,21 +136,25 @@ class ImageReuse:
                     )
                 ):
                     continue
-                opened = read_scoped_file(
+                opened = verified_media(
                     self.archive.root,
-                    artifact.path,
-                    expected_size=artifact.size,
-                    expected_sha256=artifact.sha256,
+                    {
+                        **previous,
+                        "path": artifact.path,
+                        "downloaded_bytes": artifact.size,
+                        "sha256": artifact.sha256,
+                    },
+                    collect=True,
                 )
                 if opened is None:
                     continue
-                path = directory / artifact.sha256 / opened[0].name
+                path = directory / artifact.sha256 / opened.path.name
                 resolved = path.resolve()
                 if resolved != path.absolute() or not resolved.is_relative_to(
                     self.archive.root.resolve()
                 ):
                     continue
-                store.write_bytes_file(path, opened[1])
+                store.write_bytes_file(path, opened.body)
                 record = {
                     **asset,
                     "path": str(path),
@@ -162,12 +174,12 @@ class ImageReuse:
                 ):
                     if key in previous:
                         record[key] = previous[key]
-                restored.append(record)
-                self.reused[str(path)] = {
+                record["reused_from"] = {
                     **manifest,
-                    "asset_id": previous["asset_id"],
+                    "asset_id": previous["object_id"],
                     "sha256": artifact.sha256,
                 }
+                restored.append(record)
                 break
             else:
                 pending.append(asset)

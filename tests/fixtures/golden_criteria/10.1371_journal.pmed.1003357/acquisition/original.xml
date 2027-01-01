@@ -1,0 +1,1343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.1d3 20150301//EN" "http://jats.nlm.nih.gov/publishing/1.1d3/JATS-journalpublishing1.dtd">
+<article article-type="research-article" dtd-version="1.1d3" xml:lang="en" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink">
+<front>
+<journal-meta>
+<journal-id journal-id-type="nlm-ta">PLoS Med</journal-id>
+<journal-id journal-id-type="publisher-id">plos</journal-id>
+<journal-id journal-id-type="pmc">plosmed</journal-id>
+<journal-title-group>
+<journal-title>PLOS Medicine</journal-title>
+</journal-title-group>
+<issn pub-type="ppub">1549-1277</issn>
+<issn pub-type="epub">1549-1676</issn>
+<publisher>
+<publisher-name>Public Library of Science</publisher-name>
+<publisher-loc>San Francisco, CA USA</publisher-loc>
+</publisher>
+</journal-meta>
+<article-meta>
+<article-id pub-id-type="doi">10.1371/journal.pmed.1003357</article-id>
+<article-id pub-id-type="publisher-id">PMEDICINE-D-20-02165</article-id>
+<article-categories>
+<subj-group subj-group-type="heading">
+<subject>Research Article</subject>
+</subj-group>
+<subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Health care</subject><subj-group><subject>Socioeconomic aspects of health</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Public and occupational health</subject><subj-group><subject>Socioeconomic aspects of health</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>People and places</subject><subj-group><subject>Geographical locations</subject><subj-group><subject>South America</subject><subj-group><subject>Brazil</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Research and analysis methods</subject><subj-group><subject>Research design</subject><subj-group><subject>Clinical research design</subject><subj-group><subject>Survival analysis</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Research and analysis methods</subject><subj-group><subject>Mathematical and statistical techniques</subject><subj-group><subject>Statistical methods</subject><subj-group><subject>Survival analysis</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Physical sciences</subject><subj-group><subject>Mathematics</subject><subj-group><subject>Statistics</subject><subj-group><subject>Statistical methods</subject><subj-group><subject>Survival analysis</subject></subj-group></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Epidemiology</subject><subj-group><subject>Medical risk factors</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Biology and life sciences</subject><subj-group><subject>Population biology</subject><subj-group><subject>Population metrics</subject><subj-group><subject>Death rates</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Public and occupational health</subject><subj-group><subject>Global health</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Medical conditions</subject><subj-group><subject>Cardiovascular diseases</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Cardiology</subject><subj-group><subject>Cardiovascular medicine</subject><subj-group><subject>Cardiovascular diseases</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3">
+<subject>Medicine and health sciences</subject><subj-group><subject>Health care</subject><subj-group><subject>Primary care</subject></subj-group></subj-group></subj-group></article-categories>
+<title-group>
+<article-title>Primary healthcare expansion and mortality in Brazil’s urban poor: A cohort analysis of 1.2 million adults</article-title>
+<alt-title alt-title-type="running-head">Primary healthcare and mortality in Brazil’s urban poor</alt-title>
+</title-group>
+<contrib-group>
+<contrib contrib-type="author" corresp="yes" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">https://orcid.org/0000-0003-0703-6973</contrib-id>
+<name name-style="western">
+<surname>Hone</surname>
+<given-names>Thomas</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Data curation</role>
+<role content-type="https://casrai.org/credit/">Formal analysis</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Investigation</role>
+<role content-type="https://casrai.org/credit/">Methodology</role>
+<role content-type="https://casrai.org/credit/">Project administration</role>
+<role content-type="https://casrai.org/credit/">Resources</role>
+<role content-type="https://casrai.org/credit/">Writing – original draft</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff001"><sup>1</sup></xref>
+<xref ref-type="corresp" rid="cor001">*</xref>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">https://orcid.org/0000-0001-7360-6490</contrib-id>
+<name name-style="western">
+<surname>Saraceni</surname>
+<given-names>Valeria</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Data curation</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Investigation</role>
+<role content-type="https://casrai.org/credit/">Resources</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff002"><sup>2</sup></xref>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">https://orcid.org/0000-0003-1757-3940</contrib-id>
+<name name-style="western">
+<surname>Medina Coeli</surname>
+<given-names>Claudia</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Conceptualization</role>
+<role content-type="https://casrai.org/credit/">Data curation</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Methodology</role>
+<role content-type="https://casrai.org/credit/">Resources</role>
+<role content-type="https://casrai.org/credit/">Software</role>
+<role content-type="https://casrai.org/credit/">Validation</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff003"><sup>3</sup></xref>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">https://orcid.org/0000-0002-4000-4984</contrib-id>
+<name name-style="western">
+<surname>Trajman</surname>
+<given-names>Anete</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Conceptualization</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Investigation</role>
+<role content-type="https://casrai.org/credit/">Project administration</role>
+<role content-type="https://casrai.org/credit/">Supervision</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff004"><sup>4</sup></xref>
+<xref ref-type="aff" rid="aff005"><sup>5</sup></xref>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">https://orcid.org/0000-0002-7260-4386</contrib-id>
+<name name-style="western">
+<surname>Rasella</surname>
+<given-names>Davide</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Conceptualization</role>
+<role content-type="https://casrai.org/credit/">Data curation</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Investigation</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff001"><sup>1</sup></xref>
+<xref ref-type="aff" rid="aff006"><sup>6</sup></xref>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">https://orcid.org/0000-0002-0793-9884</contrib-id>
+<name name-style="western">
+<surname>Millett</surname>
+<given-names>Christopher</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Conceptualization</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Methodology</role>
+<role content-type="https://casrai.org/credit/">Supervision</role>
+<role content-type="https://casrai.org/credit/">Writing – original draft</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff001"><sup>1</sup></xref>
+<xref ref-type="aff" rid="aff007"><sup>7</sup></xref>
+<xref ref-type="aff" rid="aff008"><sup>8</sup></xref>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<name name-style="western">
+<surname>Durovni</surname>
+<given-names>Betina</given-names>
+</name>
+<role content-type="https://casrai.org/credit/">Conceptualization</role>
+<role content-type="https://casrai.org/credit/">Data curation</role>
+<role content-type="https://casrai.org/credit/">Funding acquisition</role>
+<role content-type="https://casrai.org/credit/">Project administration</role>
+<role content-type="https://casrai.org/credit/">Resources</role>
+<role content-type="https://casrai.org/credit/">Writing – review &amp; editing</role>
+<xref ref-type="aff" rid="aff009"><sup>9</sup></xref>
+</contrib>
+</contrib-group>
+<aff id="aff001"><label>1</label> <addr-line>Public Health Policy Evaluation Unit, School of Public Health, Imperial College London, London, United Kingdom</addr-line></aff>
+<aff id="aff002"><label>2</label> <addr-line>Health Surveillance Branch, Secretaria Municipal de Saúde do Rio de Janeiro, Rio de Janeiro, Brazil</addr-line></aff>
+<aff id="aff003"><label>3</label> <addr-line>Instituto de Estudos em Saúde Coletiva, Universidade Federal do Rio de Janeiro, Rio de Janeiro, Brazil</addr-line></aff>
+<aff id="aff004"><label>4</label> <addr-line>Programa de Pós-graduação em Clínica Médica, Federal University of Rio de Janeiro, Rio de Janeiro, Brazil</addr-line></aff>
+<aff id="aff005"><label>5</label> <addr-line>Mestrado Profissional em Atenção Primária à Saúde, Federal University of Rio de Janeiro, Rio de Janeiro, Brazil</addr-line></aff>
+<aff id="aff006"><label>6</label> <addr-line>Instituto de Saúde Coletiva, Universidade Federal da Bahia, Salvador, Brazil</addr-line></aff>
+<aff id="aff007"><label>7</label> <addr-line>Department of Preventive Medicine, School of Medicine, University of São Paulo, São Paulo, Brazil</addr-line></aff>
+<aff id="aff008"><label>8</label> <addr-line>Center of Data and Knowledge Integration for Health (CIDACS), Instituto Gonçalo Muniz, Fundação Oswaldo Cruz, Salvador, Brazil</addr-line></aff>
+<aff id="aff009"><label>9</label> <addr-line>Centro de Estudos Estratégicos, Fundação Oswaldo Cruz, Rio de Janeiro, Brazil</addr-line></aff>
+<contrib-group>
+<contrib contrib-type="editor" xlink:type="simple">
+<name name-style="western">
+<surname>Macinko</surname>
+<given-names>James</given-names>
+</name>
+<role>Academic Editor</role>
+<xref ref-type="aff" rid="edit1"/>
+</contrib>
+</contrib-group>
+<aff id="edit1"><addr-line>University of California, Los Angeles, UNITED STATES</addr-line></aff>
+<author-notes>
+<fn fn-type="conflict" id="coi001">
+<p>I have read the journal's policy and the authors of this manuscript have the following competing interests: BD was Undersecretary of Health Promotion, Surveillance, and Primary Care at the Secretaria Municipal de Saúde, Rio de Janeiro when this project was conceived. VS is a Coordinator of Health Situation Analysis in the Health Surveillance Department, at the Secretaria Municipal de Saúde, Rio de Janeiro. All other authors declare they have no competiing interests.</p>
+</fn>
+<corresp id="cor001">* E-mail: <email xlink:type="simple">thomas.hone12@imperial.ac.uk</email></corresp>
+</author-notes>
+<pub-date pub-type="epub">
+<day>30</day>
+<month>10</month>
+<year>2020</year>
+</pub-date>
+<pub-date pub-type="collection">
+<month>10</month>
+<year>2020</year>
+</pub-date>
+<volume>17</volume>
+<issue>10</issue>
+<elocation-id>e1003357</elocation-id>
+<history>
+<date date-type="received">
+<day>18</day>
+<month>5</month>
+<year>2020</year>
+</date>
+<date date-type="accepted">
+<day>11</day>
+<month>9</month>
+<year>2020</year>
+</date>
+</history>
+<permissions>
+<copyright-year>2020</copyright-year>
+<copyright-holder>Hone et al</copyright-holder>
+<license xlink:href="http://creativecommons.org/licenses/by/4.0/" xlink:type="simple">
+<license-p>This is an open access article distributed under the terms of the <ext-link ext-link-type="uri" xlink:href="http://creativecommons.org/licenses/by/4.0/" xlink:type="simple">Creative Commons Attribution License</ext-link>, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.</license-p>
+</license>
+</permissions>
+<self-uri content-type="pdf" xlink:href="info:doi/10.1371/journal.pmed.1003357"/>
+<abstract>
+<sec id="sec001">
+<title>Background</title>
+<p>Expanding delivery of primary healthcare to urban poor populations is a priority in many low- and middle-income countries. This remains a key challenge in Brazil despite expansion of the country’s internationally recognized Family Health Strategy (FHS) over the past two decades. This study evaluates the impact of an ambitious program to rapidly expand FHS coverage in the city of Rio de Janeiro, Brazil, since 2008.</p>
+</sec>
+<sec id="sec002">
+<title>Methods and findings</title>
+<p>A cohort of 1,241,351 low-income adults (observed January 2010–December 2016; total person-years 6,498,607) with linked FHS utilization and mortality records was analyzed using flexible parametric survival models. Time-to-death from all-causes and selected causes were estimated for FHS users and nonusers. Models employed inverse probability treatment weighting and regression adjustment (IPTW-RA).</p>
+<p>The cohort was 61% female (751,895) and had a mean age of 36 years (standard deviation 16.4). Only 18,721 individuals (1.5%) had higher education, whereas 102,899 (8%) had no formal education. Two thirds of individuals (827,250; 67%) were in receipt of conditional cash transfers (<italic>Bolsa Família</italic>). A total of 34,091 deaths were analyzed, of which 8,765 (26%) were due to cardiovascular disease; 5,777 (17%) were due to neoplasms; 5,683 (17%) were due to external causes; 3,152 (9%) were due to respiratory diseases; and 3,115 (9%) were due to infectious and parasitic diseases. One third of the cohort (467,155; 37.6%) used FHS services. In IPTW-RA survival analysis, an average FHS user had a 44% lower hazard of all-cause mortality (HR: 0.56, 95% CI 0.54–0.59, <italic>p</italic> &lt; 0.001) and a 5-year risk reduction of 8.3 per 1,000 (95% CI 7.8–8.9, <italic>p</italic> &lt; 0.001) compared with a non-FHS user. There were greater reductions in the risk of death for FHS users who were black (HR 0.50, 95% CI 0.46–0.54, <italic>p</italic> &lt; 0.001) or <italic>pardo</italic> (HR 0.57, 95% CI 0.54–0.60, <italic>p</italic> &lt; 0.001) compared with white (HR 0.59, 95% CI 0.56–0.63, <italic>p</italic> &lt; 0.001); had lower educational attainment (HR 0.50, 95% CI 0.46–0.55, <italic>p</italic> &lt; 0.001) for those with no education compared to no significant association for those with higher education (<italic>p</italic> = 0.758); or were in receipt of conditional cash transfers (<italic>Bolsa Família</italic>) (HR 0.51, 95% CI 0.49–0.54, <italic>p</italic> &lt; 0.001) compared with nonrecipients (HR 0.63, 95% CI 0.60–0.67, <italic>p</italic> &lt; 0.001).</p>
+<p>Key limitations in this study are potential unobserved confounding through selection into the program and linkage errors, although analytical approaches have minimized the potential for bias.</p>
+</sec>
+<sec id="sec003">
+<title>Conclusions</title>
+<p>FHS utilization in urban poor populations in Brazil was associated with a lower risk of death, with greater reductions among more deprived race/ethnic and socioeconomic groups. Increased investment in primary healthcare is likely to improve health and reduce health inequalities in urban poor populations globally.</p>
+</sec>
+</abstract>
+<abstract abstract-type="toc">
+<p>Thomas Hone and colleagues explore the Family Health Strategy for primary health care access in a low-income population.</p>
+</abstract>
+<abstract abstract-type="summary">
+<title>Author summary</title>
+<sec id="sec004">
+<title>Why was this study done?</title>
+<list list-type="bullet">
+<list-item><p>There is evidence, predominantly from high-income countries, that health systems with stronger primary healthcare (PHC) have better health outcomes, reduced health inequalities, and reduced financial impoverishment from healthcare costs.</p></list-item>
+<list-item><p>However, evidence from low- and middle-income countries (LMICs) often has methodological weaknesses, focuses heavily on child and maternal health, does not focus on vulnerable groups such as the urban poor, and is not often disaggregated by socioeconomic groups.</p></list-item>
+<list-item><p>The city of Rio de Janeiro has undergone a major expansion of PHC services since 2008, with investments in electronic medical records that provide a valuable experimental setting for evaluating PHC.</p></list-item>
+</list>
+</sec>
+<sec id="sec005">
+<title>What did the researchers do and find?</title>
+<list list-type="bullet">
+<list-item><p>Administrative welfare records of 1.2 million low-income adults in the city of Rio de Janeiro were linked with PHC records and death certificates between 2010 and 2016.</p></list-item>
+<list-item><p>The risk of death for PHC users was compared with nonusers with statistical adjustment differences between groups.</p></list-item>
+<list-item><p>Compared with nonusers, PHC users had reduced risk of death, but those with lower education, receiving welfare, or who were black or <italic>pardo</italic> (mixed-ethnicity) had the greatest reductions.</p></list-item>
+</list>
+</sec>
+<sec id="sec006">
+<title>What do these findings mean?</title>
+<list list-type="bullet">
+<list-item><p>PHC usage is associated with health benefits in low-income urban populations in an LMIC and, with greater benefits in deprived socioeconomic groups, there is the potential to reduce health inequalities.</p></list-item>
+<list-item><p>Policymakers should continue to prioritize and invest in PHC as part of health system strengthening efforts and actions for progress toward Universal Health Coverage.</p></list-item>
+</list>
+</sec>
+</abstract>
+<funding-group>
+<award-group id="award001">
+<funding-source>
+<institution-wrap>
+<institution-id institution-id-type="funder-id">http://dx.doi.org/10.13039/501100000265</institution-id>
+<institution>Medical Research Council</institution>
+</institution-wrap>
+</funding-source>
+<award-id>MR/P014593/1</award-id>
+</award-group>
+<funding-statement>This study was jointly funded by the UK's Department for International Development (DFID), the Medical Research Council (MRC), the Economic and Social Research Council (ESRC) and Wellcome Trust's Health Systems Research Initiative (HSRI). Grant Number MR/P014593/1. All co-authors were co-investigators on the grant. DB and CM were PIs. <ext-link ext-link-type="uri" xlink:href="https://mrc.ukri.org/funding/browse/hsri-call-7/health-systems-research-initiative-call-7/" xlink:type="simple">https://mrc.ukri.org/funding/browse/hsri-call-7/health-systems-research-initiative-call-7/</ext-link> The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.</funding-statement>
+</funding-group>
+<counts>
+<fig-count count="4"/>
+<table-count count="1"/>
+<page-count count="20"/>
+</counts>
+<custom-meta-group>
+<custom-meta id="data-availability">
+<meta-name>Data Availability</meta-name>
+<meta-value>Data cannot be shared publicly because the linkage of multiple databases and extensive individual-level and household-level variables could compromise anonymity. Original raw datasets are available by contacting officials at the Secretaria Municipal de Assistência Social (Municipal Secretariat of Social Assistance [SMAS]) and the Secretaria Municipal de Saúde (Municipal Health Secretariat; SMS) in Rio de Janeiro. <ext-link ext-link-type="uri" xlink:href="http://www.rio.rj.gov.br/web/smasdh" xlink:type="simple">http://www.rio.rj.gov.br/web/smasdh</ext-link> <ext-link ext-link-type="uri" xlink:href="http://www.rio.rj.gov.br/web/sms" xlink:type="simple">http://www.rio.rj.gov.br/web/sms</ext-link> The study authors are committed to helping prospective researchers use the linked datasets generated for this study for future use. Please contact them for assistance with access and linkage queries (Kenneth Rochel de Camargo Jr (<email xlink:type="simple">kanneth@uerj.br</email>)). There are ongoing efforts for data storage in a repository. However, these are being finalized across multiple other sensitive datasets, and the authors are working to conform to the ethical and legal restrictions of the data.</meta-value>
+</custom-meta>
+</custom-meta-group>
+</article-meta>
+</front>
+<body>
+<sec id="sec007" sec-type="intro">
+<title>Introduction</title>
+<p>Strengthening primary healthcare (PHC) for urban poor populations remains a major global challenge [<xref ref-type="bibr" rid="pmed.1003357.ref001">1</xref>]. The urban poor are increasingly burdened by noncommunicable diseases from energy-dense diets and inactive lifestyles, persisting risk of infectious diseases from poor living conditions, and high levels of road traffic accidents, violence, and crime [<xref ref-type="bibr" rid="pmed.1003357.ref002">2</xref>]. Yet these populations are often ignored by society, and access to high-quality healthcare is low [<xref ref-type="bibr" rid="pmed.1003357.ref001">1</xref>]. Worldwide, one billion poor people live in slums, where barriers to expanding healthcare include poverty (and low ability to pay), hazardous environments, poor infrastructure, violence, and weak political representation [<xref ref-type="bibr" rid="pmed.1003357.ref003">3</xref>]. Progress in expanding healthcare to the urban poor is further inhibited by a paucity of evidence examining which models of PHC delivery are acceptable, feasible, and effective in these settings [<xref ref-type="bibr" rid="pmed.1003357.ref004">4</xref>] and whether PHC can address social gradients in health among urban poor populations [<xref ref-type="bibr" rid="pmed.1003357.ref005">5</xref>].</p>
+<p>Brazil is an internationally important setting for examining the impact of PHC in urban poor populations. One fifth of the population (42 million) live on less than $5.50 USD a day (the upper middle-income poverty line), whereas one fifth of the urban population live in slums or <italic>favelas</italic> [<xref ref-type="bibr" rid="pmed.1003357.ref006">6</xref>]. This is symbolic of the stark inequalities in a country forecast to achieve less than one third of health-related Sustainable Development Goal targets by 2030 [<xref ref-type="bibr" rid="pmed.1003357.ref007">7</xref>]. Although Brazil has made major progress in expanding access to PHC through expansion of the internationally recognized <italic>Estratégia de Saúde da Família</italic> (Family Health Strategy [FHS]) [<xref ref-type="bibr" rid="pmed.1003357.ref008">8</xref>], coverage has lagged substantially behind in urban poor communities living in cities including São Paulo, Salvador, and Rio de Janeiro (<xref ref-type="supplementary-material" rid="pmed.1003357.s002">S1 Fig</xref>). The FHS is a model of PHC in which multidisciplinary teams, including community health agents, cover approximately 1,000 local families and provide a range of services including acute care, referral, risk factor management, prevention, health promotion, and health education, and home visits [<xref ref-type="bibr" rid="pmed.1003357.ref009">9</xref>]. FHS expansion in Brazil has been associated with reductions in infant mortality [<xref ref-type="bibr" rid="pmed.1003357.ref010">10</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref011">11</xref>], cardiovascular disease mortality [<xref ref-type="bibr" rid="pmed.1003357.ref012">12</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref013">13</xref>], amenable mortality [<xref ref-type="bibr" rid="pmed.1003357.ref013">13</xref>], and racial health inequalities [<xref ref-type="bibr" rid="pmed.1003357.ref014">14</xref>], but the specific health and health inequality impacts in urban poor populations have not been studied.</p>
+<p>The city of Rio de Janeiro substantially expanded PHC coverage since 2008 with an ambition to deliver universal access to comprehensive, high-quality care to all residents. The early phases of the program prioritized PHC expansion predominately in poor areas lacking services where unmet health need was greatest. Before FHS expansion, low-income populations in the city, who are often priced out of private healthcare, were largely reliant on overcrowded emergency rooms [<xref ref-type="bibr" rid="pmed.1003357.ref015">15</xref>]. This study uses a novel individual-level dataset of 1.2 million low-income adults in the city (covering the poorest 25% of the population) with linked primary care, socioeconomic, welfare claimant, and mortality data to evaluate the program. Survival analysis was used to examine associations between primary care utilization and all-cause and cause-specific mortality. Large individual-level data permit a health equity assessment of program impacts, including between racial groups, which is seldom possible in PHC evaluations globally because of the reliance on ecological or survey datasets [<xref ref-type="bibr" rid="pmed.1003357.ref011">11</xref>]. This study assesses the association of PHC usage and mortality of low-income adults and whether there are differences across socioeconomic groups and causes of deaths.</p>
+<sec id="sec008">
+<title>Expansion of the FHS in Rio de Janeiro</title>
+<p>Rio de Janeiro is the second largest city in Brazil and has some of the country’s largest socioeconomic and health inequalities. Over one third of Rio’s population (2.5 million) live in <italic>favelas [<xref ref-type="bibr" rid="pmed.1003357.ref016">16</xref>]</italic>. Life expectancy varies by nearly 13 years between wealthy areas and <italic>favelas</italic> [<xref ref-type="bibr" rid="pmed.1003357.ref017">17</xref>], with infant mortality rates 5 times higher in <italic>favelas</italic> [<xref ref-type="bibr" rid="pmed.1003357.ref018">18</xref>]. Brazilian cities have considerable autonomy in the provision of local healthcare, but historical investment and coverage of PHC have been low in Rio de Janeiro. In 2008, the city had the lowest public expenditure on health of any state capital; over 80% of the city’s health budget was allocated to hospitals, and FHS coverage was 7% [<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref020">20</xref>]. Service quality was also low, with 40% of FHS teams lacking doctors [<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>]. Low-income populations were reliant on hospital and outpatient care or a few private and philanthropic clinics for healthcare [<xref ref-type="bibr" rid="pmed.1003357.ref015">15</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref021">21</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref022">22</xref>].</p>
+<p>Poor population health (including high rates of tuberculosis, congenital syphilis, and infant and maternal mortality) and attention on the city’s low FHS coverage encouraged healthcare reform [<xref ref-type="bibr" rid="pmed.1003357.ref020">20</xref>]. The 2009 Strategic Plan of the Mayor’s Office committed resources to expand FHS in the city, especially to poor and disadvantaged populations [<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>]. A strategy for PHC was developed based on fundamental principles of accessibility, continuity, coordination, and integration, drawing on international examples of PHC (including Portugal and the United Kingdom) [<xref ref-type="bibr" rid="pmed.1003357.ref004">4</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref023">23</xref>]. The Secretariat for Health was restructured around delivering this strategy. This involved quality improvement initiatives, including pay for performance, strengthened clinical governance mechanisms, and investment in electronic medical records. Novel contracting arrangements facilitated higher doctor salaries but with concurrent requirements for specialized training and participation in continuing professional development activities. A family medicine residency program was also introduced (one of the first in the country) to encourage specialization in family medicine [<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>].</p>
+<p>The FHS is Brazil’s main vehicle for achieving universal health coverage (UHC) and centers on multidisciplinary healthcare teams, geographically defined catchment populations, and proactive outreach services provided by community health workers [<xref ref-type="bibr" rid="pmed.1003357.ref009">9</xref>]. Services are free to use and cover locally registered populations. The FHS was adapted in Rio de Janeiro to focus on quality, coordination, and efficiency and to meet the needs of urban poor populations who were initially prioritized under expansion [<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>]. This was enacted through evidence-based protocols, detailed job descriptions, training and workshops, budgetary meetings with FHS teams, and close quality monitoring [<xref ref-type="bibr" rid="pmed.1003357.ref019">19</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref020">20</xref>]. Multiple FHS teams are co-located in clinics, which are equipped with radiological services, ultrasound, and equipment for minor surgery facilitating comprehensive service provision [<xref ref-type="bibr" rid="pmed.1003357.ref024">24</xref>]. The number of FHS teams increased from 128 in 2008 to 855 in 2015 (located in 194 clinics), with over 50% of the Rio de Janeiro population covered in 2016.</p>
+</sec>
+</sec>
+<sec id="sec009" sec-type="materials|methods">
+<title>Methods</title>
+<sec id="sec010">
+<title>Study design</title>
+<p>This study is a cohort analysis of 1.2 million low-income adults, residents in the city of Rio de Janeiro, Brazil. The cohort was analyzed longitudinally using survival analysis, which allowed variable periods of observation for individuals and time-varying coverage under FHS. Doubly robust inverse probability treatment weighting and regression adjustment (IPTW-RA) were employed to maximize causal inference through minimizing bias from nonrandom allocation to treatment (FHS use) and differences in between control and treated groups [<xref ref-type="bibr" rid="pmed.1003357.ref025">25</xref>].</p>
+<p>The broad analytical approach (survival analysis approaches) for this study was devised for the funding proposal (June 2016). Data linkage was completed in November 2018, and further development of analytical approaches began then. Initial data analyses in December 2019 led to further considerations for potential biases relating to potential selection into the FHS, and the need to account for time-varying exposure to the FHS and the desire to compute absolute effect sizes led to the current analytical approach. Following initial results and sensitivity analyses, the analytical approach in the paper was agreed upon in January 2020 before expanding the approach to other outcomes and subgroup analyses.</p>
+</sec>
+<sec id="sec011">
+<title>Study population and data sources</title>
+<p>The study population was adults (aged 15–84 years) registered in the <italic>Cadastro Único</italic> database between 1 January 2010 to 31 December 2014 and living in the municipality (city) of Rio de Janeiro. The <italic>Cadastro Único</italic> is a national administrative database of all individuals claiming government welfare (see <xref ref-type="supplementary-material" rid="pmed.1003357.s007">S1 Table</xref>). The dataset covers roughly 25% of the city population, contains a wide range of individual- and household-level characteristics for both FHS users and nonusers, and is feasible for linkage with healthcare and mortality records. Given the low-income coverage of the <italic>Cadastro Único</italic>, it is likely that most live in favelas.</p>
+<p>The <italic>Cadastro Único</italic> records were linked to 3 additional datasets (<xref ref-type="supplementary-material" rid="pmed.1003357.s007">S1 Table</xref> and <xref ref-type="supplementary-material" rid="pmed.1003357.s015">S1 Text</xref>): (1) FHS electronic health records, including individuals’ date of registration and utilization; (2) mortality records for 2010–2016 including date and cause of death (ICD10 code); and (3) public hospitalization records including date of admission. All datasets were linked via a combination of deterministic and probabilistic approaches (<xref ref-type="supplementary-material" rid="pmed.1003357.s015">S1 Text</xref>). This involved matching name, date of birth and <italic>Cadastro de Pessoas Físicas</italic> (CPF) numbers (Brazilian tax numbers) using deterministic linkage, phonetic matching, and Levenstien distance matching. Records were extensively reviewed by multiple investigators to ensure high-quality and accurate matching. Duplicate records, those with invalid registration throughout the period, and those erroneously registered in the <italic>Cadastro Único</italic> after their death were excluded.</p>
+</sec>
+<sec id="sec012">
+<title>Variables</title>
+<p>The primary outcome was all-cause mortality measured in survival analysis as time-to-death (identified from date on death certificates). Deaths from selected groups of causes were secondary outcomes (<xref ref-type="supplementary-material" rid="pmed.1003357.s008">S2 Table</xref>).</p>
+<p>The variable of interest (exposure) was FHS use. To identify FHS users, the date of first primary care consultation with a doctor or nurse (any time before December 2016) was used to define the beginning of an individual’s FHS coverage. As many individuals gained FHS coverage partway through the observation period, it was important to adjust for their non-FHS-covered observation time to reduce immortal time or survivor treatment selection biases [<xref ref-type="bibr" rid="pmed.1003357.ref026">26</xref>]. This was done by modeling FHS coverage as time-varying, allowing both non-FHS and FHS time periods for an individual to be captured. Individuals could change FHS status once during the cohort, from nonuser to user.</p>
+<p>Covariates were included for both modeling individuals’ likelihood of FHS use (IPTW) and adjusting survival analysis models. These were to account for demographic and socioeconomic characteristics (or proxies for these factors), which are indicative of deprivation and underlying health needs. Individual-level covariates were (see <xref ref-type="supplementary-material" rid="pmed.1003357.s007">S1 Table</xref>) sex; race/ethnicity (in Brazil, this is based on self-reported skin color); age; highest level of education; disability; unemployment; formal labor employment; and whether the individual has been hospitalized before FHS use. Household-level covariates were per capita household income decile; family members per bedroom; family size; total children in family; household flooring; household piped water access; quintiles of household expenditure on medicines; quintiles of per capita household expenditure on food; formal labor employment in the family; and whether the family receives <italic>Bolsa Familia</italic> (a conditional cash transfer program) [<xref ref-type="bibr" rid="pmed.1003357.ref027">27</xref>]. Collinearity was checked with variance inflation factors (VIFs).</p>
+</sec>
+<sec id="sec013">
+<title>Analysis</title>
+<p>Individuals in the cohort had a start date at any point from 1 January 2010 to 31 December 2014 (when they joined <italic>Cadastro Único</italic> or turned 15 years of age). End dates were defined as an individual’s date of death, or for surviving individuals (who were right-hand censored), their 85th birthday or 31 December 2016. The time scale used for analysis was time-on-study. Multiple steps of analysis were carried out.</p>
+<p>Firstly, weights for IPTW were generated using baseline data (<xref ref-type="supplementary-material" rid="pmed.1003357.s016">S2 Text</xref>). Adjusted logistic regression on the likelihood of an individual ever using the FHS (binary outcome) was used to calculate predicted probabilities of FHS use and IPTW [<xref ref-type="bibr" rid="pmed.1003357.ref025">25</xref>]. Secondly, data were descriptively analyzed with the unweighted and weighted distributions of covariates presented. Standardized difference measures were used to compare covariate balance between FHS users and nonusers, with a smaller value indicated a more balanced sample [<xref ref-type="bibr" rid="pmed.1003357.ref025">25</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref028">28</xref>] (<xref ref-type="supplementary-material" rid="pmed.1003357.s009">S3 Table</xref>).</p>
+<p>Thirdly, flexible parametric survival analysis was used to model time-to-death. Survival analysis is the most appropriate method for evaluating the association between FHS usage and mortality using time-to-event data and also incorporating the time-varying nature of FHS registration. Flexible parametric survival analysis models were chosen as they have greater flexibility than more traditional survival models permitting time-varying covariates, allow both relative and absolute effect sizes to be estimated, and are suitable for out of observation prediction [<xref ref-type="bibr" rid="pmed.1003357.ref029">29</xref>]. A proportional hazard survival distribution was chosen based on the Akaike information criteria (AIC) (<xref ref-type="supplementary-material" rid="pmed.1003357.s010">S4 Table</xref>) [<xref ref-type="bibr" rid="pmed.1003357.ref029">29</xref>]. Effect estimates are interpreted similarly to other survival analysis models such as Cox’s proportional hazards, in which hazard ratios (HRs) represent relative differences in hazard rates. The post regression prediction of absolute effect sizes was important, given the small risk of death over the study period. The 5-year risk differences (RDs) between FHS users and nonusers were also estimated from predicted survival function at 5 years and expressed per 1,000 individuals with covariates held at their mean values.</p>
+<p>The primary outcome, time until all-cause mortality, was analyzed using these flexible parametric survival models with IPTW-RA. IPTW-RA aimed to reduce potential unmeasured confounding related to an individual’s underlying health needs and the propensity to seek healthcare. The covariates employed represent deprivation and socioeconomic status associated with underlying healthcare needs. HRs and 5-year RD were reported in addition to adjusted survival curves for FHS users and nonusers. Covariates were held at their mean values for these estimates (i.e., the average individual in the cohort) with the effect estimates of FHS usage interpreted relative to the mean length time since first utilization. Secondary outcomes, by causes of death, were analyzed similarly with HRs and 5-year RD reported.</p>
+<p>Time-varying and utilization-varying associations of FHS usage were explored. Time-varying differences were examined by modeling each 6-month interval since an individual’s first use of FHS services and estimating separate HRs. Utilization-varying associations were modeled by calculating FHS users’ total consultations over the period 2010–2016 and estimating HRs for usage groups: no FHS use; 1 consultation; 2; 3; 4; 5, 6–7; 8–9; 10–14; 15–19; 20–29; 30–49; or 50 or more consultations. These modeling approaches also accounted for immortal time bias. HRs from these analyses are interpreted relative to non-FHS users.</p>
+<p>Fourthly, heterogeneity of the FHS was explored with subgroup analyses by stratification. Separate stratified regression models were undertaken for each socioeconomic group: sex, race/ethnicity, educational attainment, age group, disability status, whether the family received <italic>Bolsa Familia</italic>, and levels of prior hospitalization. All other covariates as noted here previously were included in the models. Additionally, subgroup analyses by groups of causes of death were explored (see <xref ref-type="supplementary-material" rid="pmed.1003357.s004">S3 Fig</xref> and <xref ref-type="supplementary-material" rid="pmed.1003357.s005">S4 Fig</xref>).</p>
+<p>Analyses were carried out in Stata 15 MP (StataCorp LLC; <ext-link ext-link-type="uri" xlink:href="https://www.stata.com/" xlink:type="simple">https://www.stata.com/</ext-link>) using the stpm2 command for flexible parametric models [<xref ref-type="bibr" rid="pmed.1003357.ref029">29</xref>].</p>
+</sec>
+<sec id="sec014">
+<title>Sensitivity analysis</title>
+<p>Alternative model specifications were tested to explore the robustness of the findings. This included parametric survival analysis with a Gompertz distribution, a Cox’s proportional hazard model, the use of chronological age (rather than time-on-study) as a time scale [<xref ref-type="bibr" rid="pmed.1003357.ref030">30</xref>], and unweighted analysis (<xref ref-type="supplementary-material" rid="pmed.1003357.s010">S4 Table</xref>, <xref ref-type="supplementary-material" rid="pmed.1003357.s012">S6 Table</xref> and <xref ref-type="supplementary-material" rid="pmed.1003357.s003">S2 Fig</xref>). Alternative specifications of FHS usage and registration were also tested. Stepwise addition of covariates was used to explore model stability (see <xref ref-type="supplementary-material" rid="pmed.1003357.s011">S5 Table</xref>).</p>
+</sec>
+<sec id="sec015">
+<title>Ethical approval</title>
+<p>Approval for this study was obtained from the Brazilian National Commission for Ethics in Research (<italic>Comissão Nacional de Ética em Pesquisa</italic> [CONEP])—number 2.689.528.</p>
+<p>The authors had full access to all anonymized databases employed in this analysis. Identifiable datasets for linkage securely were held by coauthor (C. Medina Coeli) for carrying out linkages and the generation of linkage keys to link the anonymized datasets.</p>
+</sec>
+</sec>
+<sec id="sec016" sec-type="results">
+<title>Results</title>
+<p>The cohort contained 1,241,351 adults (6,498,607 person-years) aged 15–84 years at any point during the period (1 January 2010 to 31 December 2016) (<xref ref-type="table" rid="pmed.1003357.t001">Table 1</xref>). This was obtained from a starting study population of 1,762,905 individuals, of which 83,583 were identified and removed as duplicates; 424,243 were aged under 15 years at the end of the period; 11,510 died before the start of the period; and 2,218 were 85 years or older at the start of the period. The mean observation period was 5.24 years. There were 34,091 deaths over the period, with cardiovascular disease (CVD) (8,765; 25.7%), neoplasms (5,777; 17.0%), external causes (5,683; 16.7%), respiratory diseases (3,152; 9.3%), and infectious and parasitic conditions (3,115; 9.1%) as the most frequent causes of death.</p>
+<table-wrap id="pmed.1003357.t001" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pmed.1003357.t001</object-id>
+<label>Table 1</label> <caption><title>Characteristics of cohort by FHS usage.</title></caption>
+<alternatives>
+<graphic id="pmed.1003357.t001g" mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.t001" xlink:type="simple"/>
+<table>
+<colgroup>
+<col align="left" valign="middle"/>
+<col align="left" valign="middle"/>
+<col align="left" valign="middle"/>
+<col align="left" valign="middle"/>
+<col align="left" valign="middle"/>
+</colgroup>
+<thead>
+<tr>
+<th align="center"/>
+<th align="center"><italic>N</italic></th>
+<th align="center"/>
+<th align="center" colspan="2">IPTW Distribution (%)</th>
+</tr>
+<tr>
+<th align="left" style="background-color:#CCCCCC"/>
+<th align="center" style="background-color:#CCCCCC">Non-FHS users</th>
+<th align="center" style="background-color:#CCCCCC">FHS users</th>
+<th align="center" style="background-color:#CCCCCC">Non-FHS users</th>
+<th align="center" style="background-color:#CCCCCC">FHS users</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left"><bold>Individual characteristics</bold></td>
+<td align="left"/>
+<td align="left"/>
+<td align="left"/>
+<td align="left"/>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Sex</td>
+<td align="left" style="background-color:#CCCCCC"/>
+<td align="left" style="background-color:#CCCCCC"/>
+<td align="left" style="background-color:#CCCCCC"/>
+<td align="left" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">Male</td>
+<td align="right">349,920</td>
+<td align="right">139,536</td>
+<td align="center">39.5</td>
+<td align="center">39.4</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Female</td>
+<td align="right" style="background-color:#CCCCCC">424,276</td>
+<td align="right" style="background-color:#CCCCCC">327,619</td>
+<td align="center" style="background-color:#CCCCCC">60.5</td>
+<td align="center" style="background-color:#CCCCCC">60.6</td>
+</tr>
+<tr>
+<td align="left">Race/Ethnicity</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">White</td>
+<td align="right" style="background-color:#CCCCCC">231,313</td>
+<td align="right" style="background-color:#CCCCCC">135,696</td>
+<td align="center" style="background-color:#CCCCCC">29.7</td>
+<td align="center" style="background-color:#CCCCCC">29.6</td>
+</tr>
+<tr>
+<td align="right">Black</td>
+<td align="right">133,224</td>
+<td align="right">83,359</td>
+<td align="center">17.4</td>
+<td align="center">17.4</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC"><italic>Parda</italic> (mixed)</td>
+<td align="right" style="background-color:#CCCCCC">390,738</td>
+<td align="right" style="background-color:#CCCCCC">239,043</td>
+<td align="center" style="background-color:#CCCCCC">50.6</td>
+<td align="center" style="background-color:#CCCCCC">50.7</td>
+</tr>
+<tr>
+<td align="right">Other</td>
+<td align="right">18,921</td>
+<td align="right">9,057</td>
+<td align="center">2.3</td>
+<td align="center">2.3</td>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Age (years)</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">15–17</td>
+<td align="right">86,792</td>
+<td align="right">45,937</td>
+<td align="center">10.9</td>
+<td align="center">10.7</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">18–19</td>
+<td align="right" style="background-color:#CCCCCC">55,419</td>
+<td align="right" style="background-color:#CCCCCC">29,742</td>
+<td align="center" style="background-color:#CCCCCC">6.8</td>
+<td align="center" style="background-color:#CCCCCC">6.8</td>
+</tr>
+<tr>
+<td align="right">20–22</td>
+<td align="right">78,923</td>
+<td align="right">40,003</td>
+<td align="center">9.4</td>
+<td align="center">9.5</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">23–24</td>
+<td align="right" style="background-color:#CCCCCC">47,931</td>
+<td align="right" style="background-color:#CCCCCC">22,990</td>
+<td align="center" style="background-color:#CCCCCC">5.6</td>
+<td align="center" style="background-color:#CCCCCC">5.7</td>
+</tr>
+<tr>
+<td align="right">25–29</td>
+<td align="right">89,739</td>
+<td align="right">45,284</td>
+<td align="center">10.7</td>
+<td align="center">10.8</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">30–34</td>
+<td align="right" style="background-color:#CCCCCC">71,538</td>
+<td align="right" style="background-color:#CCCCCC">41,687</td>
+<td align="center" style="background-color:#CCCCCC">9.0</td>
+<td align="center" style="background-color:#CCCCCC">9.1</td>
+</tr>
+<tr>
+<td align="right">35–39</td>
+<td align="right">71,519</td>
+<td align="right">43,954</td>
+<td align="center">9.2</td>
+<td align="center">9.3</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">40–44</td>
+<td align="right" style="background-color:#CCCCCC">64,731</td>
+<td align="right" style="background-color:#CCCCCC">41,320</td>
+<td align="center" style="background-color:#CCCCCC">8.6</td>
+<td align="center" style="background-color:#CCCCCC">8.5</td>
+</tr>
+<tr>
+<td align="right">45–49</td>
+<td align="right">55,399</td>
+<td align="right">37,435</td>
+<td align="center">7.6</td>
+<td align="center">7.5</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">50–59</td>
+<td align="right" style="background-color:#CCCCCC">81,072</td>
+<td align="right" style="background-color:#CCCCCC">62,393</td>
+<td align="center" style="background-color:#CCCCCC">11.8</td>
+<td align="center" style="background-color:#CCCCCC">11.7</td>
+</tr>
+<tr>
+<td align="right">60–69</td>
+<td align="right">43,973</td>
+<td align="right">38,660</td>
+<td align="center">6.8</td>
+<td align="center">6.8</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">70+</td>
+<td align="right" style="background-color:#CCCCCC">27,160</td>
+<td align="right" style="background-color:#CCCCCC">17,750</td>
+<td align="center" style="background-color:#CCCCCC">3.7</td>
+<td align="center" style="background-color:#CCCCCC">3.6</td>
+</tr>
+<tr>
+<td align="left">Education level</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Preschool/Literacy class/None</td>
+<td align="right" style="background-color:#CCCCCC">67,888</td>
+<td align="right" style="background-color:#CCCCCC">35,011</td>
+<td align="center" style="background-color:#CCCCCC">8.3</td>
+<td align="center" style="background-color:#CCCCCC">8.3</td>
+</tr>
+<tr>
+<td align="right">Elementary school</td>
+<td align="right">466,275</td>
+<td align="right">291,595</td>
+<td align="center">60.9</td>
+<td align="center">61.0</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">High school</td>
+<td align="right" style="background-color:#CCCCCC">226,173</td>
+<td align="right" style="background-color:#CCCCCC">135,688</td>
+<td align="center" style="background-color:#CCCCCC">29.2</td>
+<td align="center" style="background-color:#CCCCCC">29.2</td>
+</tr>
+<tr>
+<td align="right">Higher education</td>
+<td align="right">13,860</td>
+<td align="right">4,861</td>
+<td align="center">1.5</td>
+<td align="center">1.5</td>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Disability</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">No</td>
+<td align="right">749,625</td>
+<td align="right">444,861</td>
+<td align="center">96.1</td>
+<td align="center">96.1</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Yes</td>
+<td align="right" style="background-color:#CCCCCC">24,571</td>
+<td align="right" style="background-color:#CCCCCC">22,294</td>
+<td align="center" style="background-color:#CCCCCC">3.9</td>
+<td align="center" style="background-color:#CCCCCC">3.9</td>
+</tr>
+<tr>
+<td align="left">Unemployed</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">No</td>
+<td align="right" style="background-color:#CCCCCC">592,497</td>
+<td align="right" style="background-color:#CCCCCC">323,488</td>
+<td align="center" style="background-color:#CCCCCC">73.7</td>
+<td align="center" style="background-color:#CCCCCC">73.7</td>
+</tr>
+<tr>
+<td align="right">Yes</td>
+<td align="right">181,699</td>
+<td align="right">143,667</td>
+<td align="center">26.3</td>
+<td align="center">26.3</td>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Formally employed?</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">No</td>
+<td align="right">707,065</td>
+<td align="right">426,551</td>
+<td align="center">91.3</td>
+<td align="center">91.3</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Yes</td>
+<td align="right" style="background-color:#CCCCCC">67,131</td>
+<td align="right" style="background-color:#CCCCCC">40,604</td>
+<td align="center" style="background-color:#CCCCCC">8.7</td>
+<td align="center" style="background-color:#CCCCCC">8.7</td>
+</tr>
+<tr>
+<td align="left">Hospitalizations prior to FHS use</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">None</td>
+<td align="right" style="background-color:#CCCCCC">667,193</td>
+<td align="right" style="background-color:#CCCCCC">417,454</td>
+<td align="center" style="background-color:#CCCCCC">87.0</td>
+<td align="center" style="background-color:#CCCCCC">87.3</td>
+</tr>
+<tr>
+<td align="right">one</td>
+<td align="right">73,030</td>
+<td align="right">37,611</td>
+<td align="center">9.8</td>
+<td align="center">8.6</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">two or more</td>
+<td align="right" style="background-color:#CCCCCC">33,973</td>
+<td align="right" style="background-color:#CCCCCC">12,090</td>
+<td align="center" style="background-color:#CCCCCC">3.1</td>
+<td align="center" style="background-color:#CCCCCC">4.1</td>
+</tr>
+<tr>
+<td align="left"><bold>Household characteristics</bold></td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Income Deciles</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">Q1 (poorest)</td>
+<td align="right">79,339</td>
+<td align="right">39,498</td>
+<td align="center">9.5</td>
+<td align="center">9.6</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q2</td>
+<td align="right" style="background-color:#CCCCCC">67,763</td>
+<td align="right" style="background-color:#CCCCCC">42,851</td>
+<td align="center" style="background-color:#CCCCCC">8.8</td>
+<td align="center" style="background-color:#CCCCCC">8.9</td>
+</tr>
+<tr>
+<td align="right">Q3</td>
+<td align="right">69,608</td>
+<td align="right">44,790</td>
+<td align="center">9.1</td>
+<td align="center">9.2</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q4</td>
+<td align="right" style="background-color:#CCCCCC">71,799</td>
+<td align="right" style="background-color:#CCCCCC">45,486</td>
+<td align="center" style="background-color:#CCCCCC">9.4</td>
+<td align="center" style="background-color:#CCCCCC">9.4</td>
+</tr>
+<tr>
+<td align="right">Q5</td>
+<td align="right">75,528</td>
+<td align="right">46,582</td>
+<td align="center">9.8</td>
+<td align="center">9.8</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q6</td>
+<td align="right" style="background-color:#CCCCCC">75,506</td>
+<td align="right" style="background-color:#CCCCCC">46,291</td>
+<td align="center" style="background-color:#CCCCCC">9.8</td>
+<td align="center" style="background-color:#CCCCCC">9.8</td>
+</tr>
+<tr>
+<td align="right">Q7</td>
+<td align="right">76,262</td>
+<td align="right">47,376</td>
+<td align="center">10.0</td>
+<td align="center">10.0</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q8</td>
+<td align="right" style="background-color:#CCCCCC">78,365</td>
+<td align="right" style="background-color:#CCCCCC">49,135</td>
+<td align="center" style="background-color:#CCCCCC">10.3</td>
+<td align="center" style="background-color:#CCCCCC">10.3</td>
+</tr>
+<tr>
+<td align="right">Q9</td>
+<td align="right">83,163</td>
+<td align="right">50,223</td>
+<td align="center">10.9</td>
+<td align="center">10.8</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q10 (richest)</td>
+<td align="right" style="background-color:#CCCCCC">96,863</td>
+<td align="right" style="background-color:#CCCCCC">54,923</td>
+<td align="center" style="background-color:#CCCCCC">12.4</td>
+<td align="center" style="background-color:#CCCCCC">12.3</td>
+</tr>
+<tr>
+<td align="left">Family members per bedroom</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">2 or fewer</td>
+<td align="right" style="background-color:#CCCCCC">301,533</td>
+<td align="right" style="background-color:#CCCCCC">195,511</td>
+<td align="center" style="background-color:#CCCCCC">40.2</td>
+<td align="center" style="background-color:#CCCCCC">40.1</td>
+</tr>
+<tr>
+<td align="right">more than 2, 3, or fewer</td>
+<td align="right">193,851</td>
+<td align="right">118,202</td>
+<td align="center">25.1</td>
+<td align="center">25.1</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">more than 3, 4, or fewer</td>
+<td align="right" style="background-color:#CCCCCC">141,954</td>
+<td align="right" style="background-color:#CCCCCC">81,036</td>
+<td align="center" style="background-color:#CCCCCC">18.0</td>
+<td align="center" style="background-color:#CCCCCC">17.9</td>
+</tr>
+<tr>
+<td align="right">greater than 4</td>
+<td align="right">136,858</td>
+<td align="right">72,406</td>
+<td align="center">16.7</td>
+<td align="center">16.8</td>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Family size</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">Single person</td>
+<td align="right">49,666</td>
+<td align="right">29,810</td>
+<td align="center">6.4</td>
+<td align="center">6.4</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Two</td>
+<td align="right" style="background-color:#CCCCCC">97,785</td>
+<td align="right" style="background-color:#CCCCCC">64,920</td>
+<td align="center" style="background-color:#CCCCCC">13.2</td>
+<td align="center" style="background-color:#CCCCCC">13.1</td>
+</tr>
+<tr>
+<td align="right">Three</td>
+<td align="right">156,885</td>
+<td align="right">95,329</td>
+<td align="center">20.4</td>
+<td align="center">20.3</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Four</td>
+<td align="right" style="background-color:#CCCCCC">179,238</td>
+<td align="right" style="background-color:#CCCCCC">105,942</td>
+<td align="center" style="background-color:#CCCCCC">23.0</td>
+<td align="center" style="background-color:#CCCCCC">23.0</td>
+</tr>
+<tr>
+<td align="right">Five</td>
+<td align="right">130,340</td>
+<td align="right">76,983</td>
+<td align="center">16.7</td>
+<td align="center">16.7</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Six or more</td>
+<td align="right" style="background-color:#CCCCCC">160,282</td>
+<td align="right" style="background-color:#CCCCCC">94,171</td>
+<td align="center" style="background-color:#CCCCCC">20.3</td>
+<td align="center" style="background-color:#CCCCCC">20.4</td>
+</tr>
+<tr>
+<td align="left">Number of children in family</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">None</td>
+<td align="right" style="background-color:#CCCCCC">410,473</td>
+<td align="right" style="background-color:#CCCCCC">229,432</td>
+<td align="center" style="background-color:#CCCCCC">51.9</td>
+<td align="center" style="background-color:#CCCCCC">51.6</td>
+</tr>
+<tr>
+<td align="right">One</td>
+<td align="right">220,056</td>
+<td align="right">138,340</td>
+<td align="center">28.8</td>
+<td align="center">28.9</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Two</td>
+<td align="right" style="background-color:#CCCCCC">98,798</td>
+<td align="right" style="background-color:#CCCCCC">67,316</td>
+<td align="center" style="background-color:#CCCCCC">13.3</td>
+<td align="center" style="background-color:#CCCCCC">13.3</td>
+</tr>
+<tr>
+<td align="right">Three</td>
+<td align="right">32,202</td>
+<td align="right">22,935</td>
+<td align="center">4.4</td>
+<td align="center">4.4</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Four or more</td>
+<td align="right" style="background-color:#CCCCCC">12,667</td>
+<td align="right" style="background-color:#CCCCCC">9,132</td>
+<td align="center" style="background-color:#CCCCCC">1.7</td>
+<td align="center" style="background-color:#CCCCCC">1.7</td>
+</tr>
+<tr>
+<td align="left">Household flooring material</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Soil</td>
+<td align="right" style="background-color:#CCCCCC">205,758</td>
+<td align="right" style="background-color:#CCCCCC">90,726</td>
+<td align="center" style="background-color:#CCCCCC">23.9</td>
+<td align="center" style="background-color:#CCCCCC">23.9</td>
+</tr>
+<tr>
+<td align="right">Cement</td>
+<td align="right">133,109</td>
+<td align="right">95,085</td>
+<td align="center">18.3</td>
+<td align="center">18.4</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Repurposed wood</td>
+<td align="right" style="background-color:#CCCCCC">15,761</td>
+<td align="right" style="background-color:#CCCCCC">7931</td>
+<td align="center" style="background-color:#CCCCCC">1.9</td>
+<td align="center" style="background-color:#CCCCCC">1.9</td>
+</tr>
+<tr>
+<td align="right">Ceramics/tiles</td>
+<td align="right">404,860</td>
+<td align="right">266,307</td>
+<td align="center">54.1</td>
+<td align="center">54.1</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Other</td>
+<td align="right" style="background-color:#CCCCCC">14,708</td>
+<td align="right" style="background-color:#CCCCCC">7,106</td>
+<td align="center" style="background-color:#CCCCCC">1.8</td>
+<td align="center" style="background-color:#CCCCCC">1.8</td>
+</tr>
+<tr>
+<td align="left">Piped water in household?</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">No</td>
+<td align="right" style="background-color:#CCCCCC">23,251</td>
+<td align="right" style="background-color:#CCCCCC">11,453</td>
+<td align="center" style="background-color:#CCCCCC">2.8</td>
+<td align="center" style="background-color:#CCCCCC">2.8</td>
+</tr>
+<tr>
+<td align="right">Yes</td>
+<td align="right">750,945</td>
+<td align="right">455,702</td>
+<td align="center">97.2</td>
+<td align="center">97.2</td>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC"><bold><italic>Bolsa Familia</italic></bold>–claiming family?</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">No</td>
+<td align="right">279,001</td>
+<td align="right">135,100</td>
+<td align="center">33.6</td>
+<td align="center">33.4</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Yes</td>
+<td align="right" style="background-color:#CCCCCC">495,195</td>
+<td align="right" style="background-color:#CCCCCC">332,055</td>
+<td align="center" style="background-color:#CCCCCC">66.4</td>
+<td align="center" style="background-color:#CCCCCC">66.6</td>
+</tr>
+<tr>
+<td align="left">Quintiles of per capita medicine expenditure</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q1 (least)</td>
+<td align="right" style="background-color:#CCCCCC">625,271</td>
+<td align="right" style="background-color:#CCCCCC">369,007</td>
+<td align="center" style="background-color:#CCCCCC">80.0</td>
+<td align="center" style="background-color:#CCCCCC">80.1</td>
+</tr>
+<tr>
+<td align="right">Q2</td>
+<td align="right">53,049</td>
+<td align="right">37,775</td>
+<td align="center">7.3</td>
+<td align="center">7.3</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q3</td>
+<td align="right" style="background-color:#CCCCCC">39,559</td>
+<td align="right" style="background-color:#CCCCCC">25,664</td>
+<td align="center" style="background-color:#CCCCCC">5.3</td>
+<td align="center" style="background-color:#CCCCCC">5.3</td>
+</tr>
+<tr>
+<td align="right">Q4</td>
+<td align="right">28,599</td>
+<td align="right">18,677</td>
+<td align="center">3.8</td>
+<td align="center">3.8</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q5 (most)</td>
+<td align="right" style="background-color:#CCCCCC">27,718</td>
+<td align="right" style="background-color:#CCCCCC">16,032</td>
+<td align="center" style="background-color:#CCCCCC">3.6</td>
+<td align="center" style="background-color:#CCCCCC">3.5</td>
+</tr>
+<tr>
+<td align="left">Formal employment in family</td>
+<td align="right"/>
+<td align="right"/>
+<td align="center"/>
+<td align="center"/>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">No</td>
+<td align="right" style="background-color:#CCCCCC">607,335</td>
+<td align="right" style="background-color:#CCCCCC">367,275</td>
+<td align="center" style="background-color:#CCCCCC">78.5</td>
+<td align="center" style="background-color:#CCCCCC">78.5</td>
+</tr>
+<tr>
+<td align="right">Yes</td>
+<td align="right">166,861</td>
+<td align="right">99,880</td>
+<td align="center">21.5</td>
+<td align="center">21.5</td>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Quintiles of per capita food expenditure</td>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="right" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+<td align="center" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="right">Q1 (least)</td>
+<td align="right">178,555</td>
+<td align="right">94,117</td>
+<td align="center">21.9</td>
+<td align="center">21.9</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q2</td>
+<td align="right" style="background-color:#CCCCCC">143,986</td>
+<td align="right" style="background-color:#CCCCCC">95,867</td>
+<td align="center" style="background-color:#CCCCCC">19.2</td>
+<td align="center" style="background-color:#CCCCCC">19.3</td>
+</tr>
+<tr>
+<td align="right">Q3</td>
+<td align="right">152,954</td>
+<td align="right">96,721</td>
+<td align="center">20.1</td>
+<td align="center">20.1</td>
+</tr>
+<tr>
+<td align="right" style="background-color:#CCCCCC">Q4</td>
+<td align="right" style="background-color:#CCCCCC">153,741</td>
+<td align="right" style="background-color:#CCCCCC">93,247</td>
+<td align="center" style="background-color:#CCCCCC">20.0</td>
+<td align="center" style="background-color:#CCCCCC">19.9</td>
+</tr>
+<tr>
+<td align="right">Q5 (most)</td>
+<td align="right">144,960</td>
+<td align="right">87,203</td>
+<td align="center">18.8</td>
+<td align="center">18.7</td>
+</tr>
+<tr>
+<td align="left">Total individuals</td>
+<td align="right">774,196</td>
+<td align="right">467,155</td>
+<td align="left"/>
+<td align="left"/>
+</tr>
+<tr>
+<td align="left" style="background-color:#CCCCCC">Total families</td>
+<td align="right" style="background-color:#CCCCCC">381,918</td>
+<td align="right" style="background-color:#CCCCCC">272,974</td>
+<td align="left" style="background-color:#CCCCCC"/>
+<td align="left" style="background-color:#CCCCCC"/>
+</tr>
+<tr>
+<td align="left">Person-Years of observation</td>
+<td align="right">4,009,856</td>
+<td align="right">2,488,751</td>
+<td align="left"/>
+<td align="left"/>
+</tr>
+<tr>
+<td align="left">Total deaths (any cause)</td>
+<td align="right">30,060</td>
+<td align="right">4,031</td>
+<td align="left"/>
+<td align="left"/>
+</tr>
+</tbody>
+</table>
+</alternatives>
+<table-wrap-foot>
+<fn id="t001fn001"><p>FHS, family health strategy; IPTW, inverse probability of treatment weighting; IPTW, distribution shows percentage distributions of variables after IPTW have been applied.</p></fn>
+</table-wrap-foot>
+</table-wrap>
+<p>By the end of the period (31 December 2016), 59.9% of the cohort (742,911) had registered with FHS services—an increase from 0.001% (only 599 individuals) at the start (1 January 2010). Of these, 467,155 used FHS services (variable of interest), meaning 37.6% of the total cohort were FHS users. The total person-years of FHS users (time since first contact with the FHS) was 1,330,596 (20.5% of total person-years). The mean time since first FHS use was 2.6 years (SD ±1.5 years).</p>
+<p>In IPTW-RA survival analysis, an FHS user had a lower hazard of all-cause death (HR 0.564, 95% CI 0.544–0.585, <italic>p</italic> &lt; 0.001) compared with an FHS nonuser (<xref ref-type="fig" rid="pmed.1003357.g001">Fig 1</xref>). The HR is interpreted relative to the mean time since first FHS use (2.6 years). The predicted 5-year risk of death was 19.78 per 1,000 individuals for FHS nonusers and 11.45 per 1,000 FHS users with a RD of 8.32 (95% CI 7.8–8.9, <italic>p</italic> &lt; 0.001). The covariates in the adjusted models reveal patterns in the hazard of death across demographic and socioeconomic groups (<xref ref-type="supplementary-material" rid="pmed.1003357.s013">S7 Table</xref>). The hazard of death was higher for individuals who were male (compared with female); who self-classified as black, <italic>pardo</italic>, or other racial groups (compared with white); who were disabled (compared with no reported disability); who were informally employed (compared with formally employed); who had any prior hospitalizations (compared with no hospitalizations); and who were in households receiving a conditional cash transfer (compared with those that did not). There was a gradient of increasing HRs across age groups and a decreasing gradient HRs across educational groups (the lowest HRs for those with the highest educational attainment), household income groups (lowest HRs for the highest income groups), and household food expenditure quintiles (lowest HRs for the highest expenditure group). Time- and utilization-varying analyses revealed the largest reductions in hazard of death were found for those who had been FHS users for at least 1 year (<xref ref-type="fig" rid="pmed.1003357.g002">Fig 2</xref>) and who had 3 or more consultations over the period (see <xref ref-type="supplementary-material" rid="pmed.1003357.s014">S8 Table</xref> and <xref ref-type="supplementary-material" rid="pmed.1003357.s005">S4 Fig</xref>).</p>
+<fig id="pmed.1003357.g001" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pmed.1003357.g001</object-id>
+<label>Fig 1</label>
+<caption>
+<title>Adjusted survival function of cohort by FHS usage groups.</title>
+<p>Survival functions obtained from flexible parametric survival models with IPTW and regression adjustment for sex, race/ethnicity, age at cohort entry, highest level of education, disability, unemployment, household per capita income decile, number of family members per bedroom, family size, number of children in family, household flooring, household piped water access, quintiles of household expenditure on medicines, quintile of per capita household expenditure on food, formal labor employment, formal labor employment in the family, whether the family receives <italic>Bolsa Familia</italic> or not, and whether the individual has been hospitalized before FHS use. FHS, Family Health Strategy; IPTW, inverse probability treatment weighting.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.g001" xlink:type="simple"/>
+</fig>
+<fig id="pmed.1003357.g002" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pmed.1003357.g002</object-id>
+<label>Fig 2</label>
+<caption>
+<title>HRs for all-cause mortality by length of time since first usage.</title>
+<p>Estimated HRs obtained from flexible parametric survival models with IPTW and regression adjustment for sex, race/ethnicity, age at cohort entry, highest level of education, disability, unemployment, household per capita income decile, number of family members per bedroom, family size, number of children in family, household flooring, household piped water access, quintiles of household expenditure on medicines, quintile of per capita household expenditure on food, formal labor employment, formal labor employment in the family, whether the family receives <italic>Bolsa Familia</italic> or not, and whether the individual has been hospitalized before FHS use. HRs for lengths of time since first observation are interpreted relative to those without any FHS use. FHS, Family Health Strategy; HR, hazard ratio; IPTW, inverse probability treatment weighting.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.g002" xlink:type="simple"/>
+</fig>
+<p>By selected causes of death, FHS users had lower hazards of death all groups of causes except HIV/AIDS and maternal causes of death (<xref ref-type="fig" rid="pmed.1003357.g003">Fig 3</xref>). The largest absolute reductions (5-year RD) were found for heart disease (RD 1.5 [95% CI 1.3–1.7, <italic>p</italic> &lt; 0.001]), neoplasms (RD 0.9 [95% CI 0.6–1.2, <italic>p</italic> &lt; 0.001]), intentional injuries (RD 0.9 [95% CI 0.7–1.0, <italic>p</italic> &lt; 0.001]) and respiratory infections and diseases (RD 0.7 [95% CI 0.5–0.9, <italic>p</italic> &lt; 0.001]). By detailed subgroup causes of death (see <xref ref-type="supplementary-material" rid="pmed.1003357.s004">S3 Fig</xref>), a general pattern was evident in which FHS users had greater reductions in hazard of death for causes more amenable to healthcare (e.g., tuberculosis, intestinal infections, diabetes, cardiovascular diseases, and alcohol and drug use disorders) compared with causes less amenable to healthcare (e.g., uterine, mouth, and throat cancers; nervous system diseases; drownings; falls; and intentional self-harm) [<xref ref-type="bibr" rid="pmed.1003357.ref031">31</xref>].</p>
+<fig id="pmed.1003357.g003" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pmed.1003357.g003</object-id>
+<label>Fig 3</label>
+<caption>
+<title>HRs from FHS usage on time until death from selected causes.</title>
+<p>Estimated HRs obtained from flexible parametric survival models with IPTW and regression adjustment for sex, race/ethnicity, age at cohort entry, highest level of education, disability, unemployment, household per capita income decile, number of family members per bedroom, family size, number of children in family, household flooring, household piped water access, quintiles of household expenditure on medicines, quintile of per capita household expenditure on food, formal labor employment, formal labor employment in the family, whether the family receives <italic>Bolsa Familia</italic> or not, and whether the individual has been hospitalized before FHS use. A separate model was carried out for each groups of causes. HRs interpreted relative to a mean time since FHS usage of 2.6 years. Infectious and parasitic diseases exclude HIV/AIDs, tuberculosis, malaria, and NTDs. FHS, Family Health Strategy; HR, hazard ratio; IPTW, inverse probability treatment weighting; NTD, neglected tropical disease.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.g003" xlink:type="simple"/>
+</fig>
+<p>Exploring inequalities revealed heterogeneous associations from FHS use (<xref ref-type="fig" rid="pmed.1003357.g004">Fig 4</xref>). FHS usage was associated with larger reductions in all-cause mortality for females (HR 0.49, 95% CI 0.47–0.51, <italic>p</italic> &lt; 0.001) compared with males (HR 0.67, 95% CI 0.64–0.71, <italic>p</italic> &lt; 0.001). However, because of higher underlying mortality rates for males, the 5-year RD was similar (approximately 8 per 1,000). Significant reductions for men in the hazard of death from FHS use were only found for cardiovascular disease, digestive diseases, renal and urinary diseases, and external causes of death (see <xref ref-type="supplementary-material" rid="pmed.1003357.s005">S4 Fig</xref>).</p>
+<fig id="pmed.1003357.g004" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pmed.1003357.g004</object-id>
+<label>Fig 4</label>
+<caption>
+<title>Subgroups analysis showing HRs and 5-year RDs from FHS usage on time until death from any cause.</title>
+<p>Estimated HRs and risk differences RDs obtained from flexible parametric survival models with IPTW and regression adjustment for sex, race/ethnicity, age at cohort entry, highest level of education, disability, unemployment, household per capita income decile, number of family members per bedroom, family size, number of children in family, household flooring, household piped water access, quintiles of household expenditure on medicines, quintile of per capita household expenditure on food, formal labor employment, formal labor employment in the family, whether the family receives <italic>Bolsa Familia</italic> or not, and whether the individual has been hospitalized before FHS use. A separate model was carried out for each subpopulation. Five-year RD estimated risk of death using mean survival curves. HRs and RD interpreted relative to a mean time since FHS usage of 2.6 years. FHS, Family Health Strategy; HR, hazard ratio; IPTW, inverse probability treatment weighting; RD, risk difference.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.g004" xlink:type="simple"/>
+</fig>
+<p>By racial groups, reduction in the hazard of death for FHS users was largest for black Brazilians (HR 0.50 [95% CI 0.46–0.54, <italic>p</italic> &lt; 0.001]); 5-year RD: 11.6 (95% CI 10.3–12.9, <italic>p</italic> &lt; 0.001), compared with <italic>pardo</italic> (HR 0.57 [95% CI 0.54–0.60, <italic>p</italic> &lt; 0.001]); 5-year RD: 8.0 (95% CI 7.2–8.8, <italic>p</italic> &lt; 0.001) and white Brazilians (HR 0.59 [95% CI 0.56–0.63, <italic>p</italic> &lt; 0.001]); 5-year RD: 6.8 (95% CI 5.9–7.8, <italic>p</italic> &lt; 0.001). There were notable reductions in the hazard of death from HIV/AIDS, tuberculosis, and substance for black FHS users compared with smaller or nonsignificant reductions for white and <italic>pardo</italic> users (see <xref ref-type="supplementary-material" rid="pmed.1003357.s005">S4 Fig</xref>).</p>
+<p>By educational attainment, those with the lowest attainment (preschool, literacy class, or no education) had the greatest reductions in risk of hazard (HR 0.50 [95% CI 0.46–0.55, <italic>p</italic> &lt; 0.001]); 5-year RD: 12.8 (95% CI 10.8–14.7, <italic>p</italic> &lt; 0.001). This compared with those with elementary schooling (HR 0.56 (95% CI 0.53–0.58, <italic>p</italic> &lt; 0.001); 5-year RD: 9.0 (95% CI 8.3–9.7, <italic>p</italic> &lt; 0.001) or high-school education (HR 0.66 (95% CI 0.61–0.73, <italic>p</italic> &lt; 0.001); 5-year RD: 4.4 (95% CI 3.2–5.6, <italic>p</italic> &lt; 0.001). There was no significant association of FHS use for those with highest level of education (This gradient across educational groups was present for diabetes, cardiovascular disease, mental health and neurological disorders, respiratory infections and diseases, and external causes of death (see <xref ref-type="supplementary-material" rid="pmed.1003357.s005">S4 Fig</xref>)).</p>
+<p>For individuals in <italic>Bolsa Familia–</italic>receiving households, there were also greater associated reductions in the hazard of death from FHS use (HR 0.51 [95% CI 0.49–0.54, <italic>p</italic> &lt; 0.001]); 5-year RD: 9.7 (95% CI 9.0–10.5, <italic>p</italic> &lt; 0.001]) compared with nonrecipient households (HR 0.63 [95% CI 0.60–0.67, <italic>p</italic> &lt; 0.001]); 5-year RD: 6.7 (95% CI 5.7–7.6, <italic>p</italic> &lt; 0.001).</p>
+<sec id="sec017">
+<title>Sensitivity analyses</title>
+<p>Alternative model specifications and sequential additional of covariates demonstrate the robustness of the findings and model stability (see <xref ref-type="supplementary-material" rid="pmed.1003357.s010">S4 Table</xref>, <xref ref-type="supplementary-material" rid="pmed.1003357.s011">S5 Table</xref>, <xref ref-type="supplementary-material" rid="pmed.1003357.s012">S6 Table</xref> and <xref ref-type="supplementary-material" rid="pmed.1003357.s006">S5 Fig</xref>).</p>
+</sec>
+</sec>
+<sec id="sec018" sec-type="conclusions">
+<title>Discussion</title>
+<p>This study indicates that rapid expansion of the FHS in Rio de Janeiro was associated with substantial reductions in the risk of death in urban poor populations. Those with lower education, in <italic>Bolsa Familia–</italic>receiving households, or who were black or <italic>pardo</italic> (mixed-ethnicity) had greater relative and absolute reductions in the risk of death with evidence that the program reduced social gradients in mortality. The associated declined in mortality associated with PHC utilization was greater among those using services more frequently and over longer periods, increasing the plausibility of the findings. Furthermore, reductions in risk of death were generally greater for conditions in which PHC can exert the greater benefit through early detection, prevention, routine management, or timely referral to secondary or emergency care.</p>
+<p>The finding that PHC is associated with health improvements is consistent with evidence from Brazil [<xref ref-type="bibr" rid="pmed.1003357.ref011">11</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref013">13</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref014">14</xref>] and LMICs [<xref ref-type="bibr" rid="pmed.1003357.ref032">32</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref033">33</xref>] and identified effect sizes for mortality similar with other Brazilian cohort studies [<xref ref-type="bibr" rid="pmed.1003357.ref034">34</xref>]. PHC plausibly contributes to mortality reductions by increasing access to healthcare and improving quality of existing services, as prior to PHC expansion in the city, access for low-income populations was limited to overcrowded emergency rooms [<xref ref-type="bibr" rid="pmed.1003357.ref015">15</xref>]. In addition to alleviating acute conditions and managing chronic diseases, PHC likely delivers health gains through preventive activities, health promotion, and community outreach [<xref ref-type="bibr" rid="pmed.1003357.ref009">9</xref>]. The findings illustrate the greatest associated reductions in mortality accrue after 1 or 2 years of PHC use, which suggests services may be addressing unmet health needs.</p>
+<p>The study’s individual-level dataset permits novel insights on the associations between the FHS and health gradients in urban poor populations [<xref ref-type="bibr" rid="pmed.1003357.ref005">5</xref>]. Specifically, there was a hierarchical association of reductions in mortality across ethnic and education categories, where those with the greatest vulnerability having greater associated reductions in mortality most from FHS use. This finding is unsurprising, given black and <italic>pardo</italic> populations, those with lower educational attainment, or in receipt of conditional cash transfers have poorer health outcomes, higher rates of healthcare underutilization, higher levels of unhealthy behaviors, and exposed to structural discrimination and racism [<xref ref-type="bibr" rid="pmed.1003357.ref035">35</xref>–<xref ref-type="bibr" rid="pmed.1003357.ref037">37</xref>]. With poorer health outcomes and greater unmet needs, they are more likely to benefit more than other socioeconomic groups from increased access to healthcare. Although a universal approach was adopted, FHS expansion in Rio de Janeiro was initially prioritized to address large unmet health needs in underserved populations. The finding of synergistic health benefits between the FHS and <italic>Bolsa Familia</italic> is also concordant with other studies [<xref ref-type="bibr" rid="pmed.1003357.ref011">11</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref038">38</xref>], likely stemming from conditionalities promoting healthcare usage and the known benefits from conditional cash transfer programs in addressing the social determinants of health and improving health outcomes [<xref ref-type="bibr" rid="pmed.1003357.ref039">39</xref>]. Additionally, greater benefits from PHC use were identified among those with a prior hospitalization or a disability and also for diseases related to poverty (e.g., tuberculosis, HIV/AIDS, substance abuse, and mental health conditions). This aides an inequality-reducing interpretation of PHC but also highlights the importance of PHC in both primary and secondary prevention. International evidence also demonstrates PHC can contribute to more equitable health outcomes [<xref ref-type="bibr" rid="pmed.1003357.ref040">40</xref>], and nationwide ecological studies from Brazil show inequality-reducing effects of the FHS [<xref ref-type="bibr" rid="pmed.1003357.ref011">11</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref014">14</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref041">41</xref>].</p>
+<p>This study also raises questions on populations not registered or using the FHS in Rio de Janeiro. Over 40% of the cohort (nearly 500,000 adults) were not registered with FHS services; an additional 275,000 were registered but were not users. Our study covered a period of FHS expansion when primary care clinics were either not rolled out to all parts of the city or were not reaching all individuals in their catchment areas. Beyond program rollout of clinics, other barriers to access may exist, including forgoing income to attend the clinic, transport costs, cultural considerations, perceived discrimination, or waiting times. Understanding the health outcomes and healthcare utilization patterns of these populations is a research priority, and further expanding access within the city should be a political priority.</p>
+<p>There are key strengths to this study. It uses an extensive and large dataset of individual records with linked health and healthcare data. Linkage quality was high with a precision of 99%. In-depth analyses of socioeconomic differences are possible with detailed individual and household data which has been seldom possible in previous research. It also provides substantial statistical power to detect associations across small subgroups of causes. A key novelty is the focus on urban welfare-claiming families, which are often under-represented in other studies, are often treated as a homogenous “poor” population, and are absent from many studies on primary care in low- and middle-income countries (LMICs). Lastly, IPTW-RA was also employed as one of the strongest methods to minimize potential unobserved biases in observational studies [<xref ref-type="bibr" rid="pmed.1003357.ref025">25</xref>].</p>
+<p>However, there are key limitations. Systematic differences between registered/nonregistered individuals may exist, potentially introducing bias. Unobserved differences in underlying health status and propensity to seek healthcare may be present, potentially influencing likelihood of FHS use and risk of death. However, IPTW-RA was used to balance all observed covariates between FHS users and nonusers and to minimize the potential and impact of unobserved confounding [<xref ref-type="bibr" rid="pmed.1003357.ref025">25</xref>]. The analysis also accounted for variable time since first FHS use addressing immortal time bias [<xref ref-type="bibr" rid="pmed.1003357.ref026">26</xref>]. Additionally, FHS service rollout was not universal across the city, and some areas remained uncovered. As individuals could only register and use FHS services if they lived proximate to local clinics, there are no fees for accessing services, and there is limited ability to afford private health insurance, bias from selection into the program is minimized.</p>
+<p>We identified a reduction in intentional injuries associated with FHS registration. Primary care services may play a role in reducing intentional violence by increasing identification of at-risk populations, offering emergency treatments, addressing risk factors such as mental health conditions and improved security around healthcare units [<xref ref-type="bibr" rid="pmed.1003357.ref042">42</xref>]. However, this raises a question about whether the implementation of concurrent interventions may partly explain our findings. The rollout of the FHS in Rio de Janeiro coincided with implementation of a major violence pacification program and transport investments for the 2014 FIFA World Cup and 2016 Olympics in the city, which contributed to reduced violence, better socioeconomic and living standards, and changes in the urban environment [<xref ref-type="bibr" rid="pmed.1003357.ref043">43</xref>–<xref ref-type="bibr" rid="pmed.1003357.ref045">45</xref>]. However, these programs were not coordinated and were implemented separately, each in a phased manner, and would not explain the large reductions in mortality across a variety of conditions seen, including CVD.</p>
+<p>The linkage of administrative datasets could also have introduced bias—especially if true record linkage was associated with FHS usage. This potential bias was minimized by separate linkage of <italic>Cadastro Único</italic> to mortality datasets and primary care records without either linkage affecting the other. Furthermore, evaluation of the linkages revealed a precision of 99%. Furthermore, any disparity in the 99% linkage precision between FHS usage groups is also unlikely to substantially undermine the findings. There may have been the potential for bias from excluding duplicate records, but these only account for 4.7% of the original cohort and are unlikely to substantially alter the findings.</p>
+<p>This study provides valuable evidence on the importance of investing in PHC to improve health and reduce health inequalities in urban poor populations globally. These findings are likely generalizable to other low-income urban populations in LMICs. Strengthening PHC in poor urban environments remains a challenge to achieving UHC, including in slum populations, which are projected to reach two billion people globally by 2030 [<xref ref-type="bibr" rid="pmed.1003357.ref040">40</xref>,<xref ref-type="bibr" rid="pmed.1003357.ref046">46</xref>]. The recent financial crises in Brazil, which was felt most acutely in Rio de Janeiro, threatens PHC delivery because of substantial funding cuts. PHC has been further undermined by increases in gang-related violence in the city since the economic crisis in 2015. This underlines the importance of achieving and maintaining political support for investment in PHC, including embracing a model of universal provision around which popular support can be built—especially during periods when public expenditures are severely constrained. Other studies of PHC in Rio de Janeiro have identified long distances to clinics, wait times, staff and equipment shortages, and perceived poor treatment by healthcare professionals as barriers to accessing healthcare, and addressing these is essential to ensure investments in PHC that characterized the program in Rio de Janeiro are sustained [<xref ref-type="bibr" rid="pmed.1003357.ref047">47</xref>].</p>
+</sec>
+<sec id="sec019" sec-type="conclusions">
+<title>Conclusion</title>
+<p>Expansion of FHS in the city of Rio de Janeiro since 2008 was associated with substantial health improvements and reductions in health inequalities in urban poor populations. Increased investment in PHC is likely to improve health and reduce health inequalities among vulnerable populations globally.</p>
+</sec>
+<sec id="sec020">
+<title>Supporting information</title>
+<supplementary-material id="pmed.1003357.s001" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s001" xlink:type="simple">
+<label>S1 RECORD Checklist</label>
+<caption>
+<title/>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s002" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s002" xlink:type="simple">
+<label>S1 Fig</label>
+<caption>
+<title>FHS coverage in state capitals of Brazil 2002–2016.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s003" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s003" xlink:type="simple">
+<label>S2 Fig</label>
+<caption>
+<title>Adjusted survival function of cohort by FHS usage groups based on a chronological analysis time.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s004" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s004" xlink:type="simple">
+<label>S3 Fig</label>
+<caption>
+<title>Hazard ratios for FHS users (compared with nonusers) by selected causes of death.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s005" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s005" xlink:type="simple">
+<label>S4 Fig</label>
+<caption>
+<title>Hazard ratios for FHS users (compared with nonusers) by selected causes of death across socioeconomic and demographic groups.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s006" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s006" xlink:type="simple">
+<label>S5 Fig</label>
+<caption>
+<title>Hazard ratios for all-cause mortality and number of FHS by cumulative usage.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s007" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s007" xlink:type="simple">
+<label>S1 Table</label>
+<caption>
+<title>Overview of data sources and variables.</title>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s008" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s008" xlink:type="simple">
+<label>S2 Table</label>
+<caption>
+<title>Groups of causes of death by ICD-10 codes.</title>
+<p>ICD-10, International Classification of Disease 10th edition.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s009" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s009" xlink:type="simple">
+<label>S3 Table</label>
+<caption>
+<title>Comparison of cohort characteristics for unweighted and IPTW with standardized differences.</title>
+<p>IPTW, inverse probabilities of treatment weighting.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s010" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s010" xlink:type="simple">
+<label>S4 Table</label>
+<caption>
+<title>Alternative distribution specifications of parametric and flexible parametric models.</title>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s011" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s011" xlink:type="simple">
+<label>S5 Table</label>
+<caption>
+<title>Survival analysis results with sequential addition of groups of covariates.</title>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s012" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s012" xlink:type="simple">
+<label>S6 Table</label>
+<caption>
+<title>Survival analysis models on FHS usage on all-cause mortality with alternative time, weighting, and regression adjustment specifications.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s013" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s013" xlink:type="simple">
+<label>S7 Table</label>
+<caption>
+<title>Results from flexible proportional hazards model on time-to-death from any cause.</title>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s014" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s014" xlink:type="simple">
+<label>S8 Table</label>
+<caption>
+<title>Hazard ratios for all-cause mortality and number of FHS by cumulative usage.</title>
+<p>FHS, Family Health Strategy.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s015" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s015" xlink:type="simple">
+<label>S1 Text</label>
+<caption>
+<title>Methods for linking routine administrative datasets.</title>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+<supplementary-material id="pmed.1003357.s016" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" position="float" xlink:href="info:doi/10.1371/journal.pmed.1003357.s016" xlink:type="simple">
+<label>S2 Text</label>
+<caption>
+<title>Formula for calculating IPTW.</title>
+<p>IPTW, inverse probabilities of treatment weighting.</p>
+<p>(DOCX)</p>
+</caption>
+</supplementary-material>
+</sec>
+</body>
+<back>
+<glossary>
+<title>Abbreviations</title>
+<def-list>
+<def-item><term>CVD</term>
+<def><p>cardiovascular disease</p></def>
+</def-item>
+<def-item><term>FHS</term>
+<def><p>Family Health Strategy</p></def>
+</def-item>
+<def-item><term>IPTW-RA</term>
+<def><p>inverse probability treatment weighting and regression adjustment</p></def>
+</def-item>
+<def-item><term>LMIC</term>
+<def><p>low- and middle-income country</p></def>
+</def-item>
+<def-item><term>PHC</term>
+<def><p>primary healthcare</p></def>
+</def-item>
+<def-item><term>RD</term>
+<def><p>risk difference</p></def>
+</def-item>
+<def-item><term>UHC</term>
+<def><p>universal health coverage</p></def>
+</def-item>
+</def-list>
+</glossary>
+<ref-list>
+<title>References</title>
+<ref id="pmed.1003357.ref001"><label>1</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Shetty</surname> <given-names>P</given-names></name>. <article-title>Health care for urban poor falls through the gap</article-title>. <source>The Lancet</source>. <year>2011</year>;<volume>377</volume>(<issue>9766</issue>):<fpage>627</fpage>–<lpage>8</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1016/S0140-6736%2811%2960215-8" xlink:type="simple">10.1016/S0140-6736(11)60215-8</ext-link></comment></mixed-citation></ref>
+<ref id="pmed.1003357.ref002"><label>2</label><mixed-citation publication-type="book" xlink:type="simple"><collab>World Health Organization</collab>. <source>Regional Consultation on Health of the Urban Poor Mumbai</source>, <publisher-loc>India</publisher-loc>: <publisher-name>World Health Organization Regional Office for South-East Asia</publisher-name>; <year>2011</year>. [cited 2020 Apr 29]. Available from: <ext-link ext-link-type="uri" xlink:href="https://apps.who.int/iris/bitstream/handle/10665/205757/B4682.pdf?sequence=1" xlink:type="simple">https://apps.who.int/iris/bitstream/handle/10665/205757/B4682.pdf?sequence=1</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref003"><label>3</label><mixed-citation publication-type="book" xlink:type="simple"><collab>UN-Habitat</collab>. <source>Slum Alamanac 2015/2016: Tracking Improvement in the Lives of Slum Dwellers Nairobi</source>, <publisher-loc>Kenya</publisher-loc>: <publisher-name>UN-Habitat</publisher-name> <year>2015</year>. [cited 2020 Apr 15]. Available from: <ext-link ext-link-type="uri" xlink:href="https://unhabitat.org/slum-almanac-2015-2016" xlink:type="simple">https://unhabitat.org/slum-almanac-2015-2016</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref004"><label>4</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Starfield</surname> <given-names>B</given-names></name>, <name name-style="western"><surname>Shi</surname> <given-names>L</given-names></name>, <name name-style="western"><surname>Macinko</surname> <given-names>J</given-names></name>. <article-title>Contribution of primary care to health systems and health</article-title>. <source>Milbank quarterly</source>. <year>2005</year>;<volume>83</volume>(<issue>3</issue>):<fpage>457</fpage>–<lpage>502</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1111/j.1468-0009.2005.00409.x" xlink:type="simple">10.1111/j.1468-0009.2005.00409.x</ext-link></comment> <object-id pub-id-type="pmid">16202000</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref005"><label>5</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Marmot</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Bell</surname> <given-names>R</given-names></name>. <article-title>Fair society, healthy lives</article-title>. <source>Public health</source>. <year>2012</year> <month>Sep</month> <day>1</day>;<volume>126</volume>:<fpage>S4</fpage>–<lpage>10</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1016/j.puhe.2012.05.014" xlink:type="simple">10.1016/j.puhe.2012.05.014</ext-link></comment> <object-id pub-id-type="pmid">22784581</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref006"><label>6</label><mixed-citation publication-type="other" xlink:type="simple">The World Bank. DataBank Washington DC, USA: The World Bank. 2020 [cited 2020 Apr 15]. Available from: <ext-link ext-link-type="uri" xlink:href="http://data.worldbank.org/" xlink:type="simple">http://data.worldbank.org/</ext-link>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref007"><label>7</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Abajobir</surname> <given-names>AA</given-names></name>, <name name-style="western"><surname>Abate</surname> <given-names>KH</given-names></name>, <name name-style="western"><surname>Abbafati</surname> <given-names>C</given-names></name>, <name name-style="western"><surname>Abbas</surname> <given-names>KM</given-names></name>, <name name-style="western"><surname>Abd-Allah</surname> <given-names>F</given-names></name>, <name name-style="western"><surname>Abdulle</surname> <given-names>A</given-names></name>, <etal>et al</etal>. <article-title>Measuring progress and projecting attainment on the basis of past trends of the health-related Sustainable Development Goals in 188 countries: an analysis from the Global Burden of Disease Study 2016</article-title>. <source>The Lancet</source>. <year>2017</year>;<volume>390</volume>(<issue>10100</issue>):<fpage>1423</fpage>–<lpage>59</lpage>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref008"><label>8</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Harris</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Haines</surname> <given-names>A</given-names></name>. <article-title>Brazil's Family Health Programme</article-title>. <source>BMJ</source>. <year>2010</year>;<volume>341</volume>(<issue>c4945</issue>):<fpage>c4945</fpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1136/bmj.c4945" xlink:type="simple">10.1136/bmj.c4945</ext-link></comment> <object-id pub-id-type="pmid">21115587</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref009"><label>9</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Macinko</surname> <given-names>J</given-names></name>, <name name-style="western"><surname>Harris</surname> <given-names>MJ</given-names></name>. <article-title>Brazil's Family Health Strategy—Delivering Community-Based Primary Care in a Universal Health System</article-title>. <source>New England Journal of Medicine</source>. <year>2015</year>;<volume>372</volume>(<issue>23</issue>):<fpage>2177</fpage>–<lpage>81</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1056/NEJMp1501140" xlink:type="simple">10.1056/NEJMp1501140</ext-link></comment> <object-id pub-id-type="pmid">26039598</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref010"><label>10</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Macinko</surname> <given-names>J</given-names></name>, <name name-style="western"><surname>Marinho de Souza Mde</surname> <given-names>F</given-names></name>, <name name-style="western"><surname>Guanais</surname> <given-names>FC</given-names></name>, <name name-style="western"><surname>da Silva Simoes</surname> <given-names>CC</given-names></name>. <article-title>Going to scale with community-based primary care: an analysis of the family health program and infant mortality in Brazil, 1999–2004</article-title>. <source>Social Science &amp; Medicine</source>. <year>2007</year>;<volume>65</volume>(<issue>10</issue>):<fpage>2070</fpage>–<lpage>80</lpage>. Epub 2007/08/11. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1016/j.socscimed.2007.06.028" xlink:type="simple">10.1016/j.socscimed.2007.06.028</ext-link></comment> <object-id pub-id-type="pmid">17689847</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref011"><label>11</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Bastos</surname> <given-names>ML</given-names></name>, <name name-style="western"><surname>Menzies</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Hone</surname> <given-names>T</given-names></name>, <name name-style="western"><surname>Dehghani</surname> <given-names>K</given-names></name>, <name name-style="western"><surname>Trajman</surname> <given-names>A</given-names></name>. <article-title>The impact of the Brazilian family health on selected primary care sensitive conditions: A systematic review</article-title>. <source>PLoS ONE</source>. <year>2017</year>;<volume>12</volume>(<issue>8</issue>):<fpage>e0182336</fpage>. Epub 2017/08/09. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1371/journal.pone.0182336" xlink:type="simple">10.1371/journal.pone.0182336</ext-link></comment> <object-id pub-id-type="pmid">28786997</object-id>; PubMed Central PMCID: PMC5546674.</mixed-citation></ref>
+<ref id="pmed.1003357.ref012"><label>12</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Rasella</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Harhay</surname> <given-names>MO</given-names></name>, <name name-style="western"><surname>Pamponet</surname> <given-names>ML</given-names></name>, <name name-style="western"><surname>Aquino</surname> <given-names>R</given-names></name>, <name name-style="western"><surname>Barreto</surname> <given-names>ML</given-names></name>. <article-title>Impact of primary health care on mortality from heart and cerebrovascular diseases in Brazil: a nationwide analysis of longitudinal data</article-title>. <source>BMJ</source>. <year>2014</year>;<volume>349</volume>:<fpage>g4014</fpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1136/bmj.g4014" xlink:type="simple">10.1136/bmj.g4014</ext-link></comment> <object-id pub-id-type="pmid">24994807</object-id>; PubMed Central PMCID: PMC4080829.</mixed-citation></ref>
+<ref id="pmed.1003357.ref013"><label>13</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Hone</surname> <given-names>T</given-names></name>, <name name-style="western"><surname>Rasella</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Barreto</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Atun</surname> <given-names>R</given-names></name>, <name name-style="western"><surname>Majeed</surname> <given-names>A</given-names></name>, <name name-style="western"><surname>Millett</surname> <given-names>C</given-names></name>. <article-title>Large Reductions In Amenable Mortality Associated With Brazil’s Primary Care Expansion And Strong Health Governance</article-title>. <source>Health Affairs</source>. <year>2017</year>;<volume>36</volume>(<issue>1</issue>):<fpage>149</fpage>–<lpage>58</lpage>. Epub 2017/01/11. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1377/hlthaff.2016.0966" xlink:type="simple">10.1377/hlthaff.2016.0966</ext-link></comment> <object-id pub-id-type="pmid">28069858</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref014"><label>14</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Hone</surname> <given-names>T</given-names></name>, <name name-style="western"><surname>Rasella</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Barreto</surname> <given-names>ML</given-names></name>, <name name-style="western"><surname>Majeed</surname> <given-names>A</given-names></name>, <name name-style="western"><surname>Millett</surname> <given-names>C</given-names></name>. <article-title>Association between expansion of primary healthcare and racial inequalities in mortality amenable to primary care in Brazil: A national longitudinal analysis</article-title>. <source>PLoS Med</source>. <year>2017</year>;<volume>14</volume>(<issue>5</issue>):<fpage>e1002306</fpage>. Epub 2017/05/31. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1371/journal.pmed.1002306" xlink:type="simple">10.1371/journal.pmed.1002306</ext-link></comment> <object-id pub-id-type="pmid">28557989</object-id>; PubMed Central PMCID: PMC5448733.</mixed-citation></ref>
+<ref id="pmed.1003357.ref015"><label>15</label><mixed-citation publication-type="book" xlink:type="simple"><name name-style="western"><surname>Araujo</surname> <given-names>E</given-names></name>, <name name-style="western"><surname>Cavalini</surname> <given-names>L</given-names></name>, <name name-style="western"><surname>Girardi</surname> <given-names>S</given-names></name>, <name name-style="western"><surname>Ireland</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Lindelow</surname> <given-names>M</given-names></name>. <source>Contracting for Primary Health Care in Brazil: The Cases of Bahia and Rio de Janeiro</source>. <publisher-loc>Washington DC, USA</publisher-loc>: <publisher-name>World Bank</publisher-name>, <year>2014</year>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref016"><label>16</label><mixed-citation publication-type="book" xlink:type="simple"><name name-style="western"><surname>Perlman</surname> <given-names>J</given-names></name>. <source>Favela: Four Decades of Living on the Edge in Rio de Janeiro</source>. <publisher-loc>New York, New York</publisher-loc>: <publisher-name>Oxford University Press</publisher-name>; <year>2010</year>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref017"><label>17</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Szwarcwald</surname> <given-names>CL</given-names></name>, <name name-style="western"><surname>Corrêa da Mota</surname> <given-names>J</given-names></name>, <name name-style="western"><surname>Damacena</surname> <given-names>GN</given-names></name>, <name name-style="western"><surname>Sardinha Pereira</surname> <given-names>TG</given-names></name>. <article-title>Health Inequalities in Rio de Janeiro, Brazil: Lower Healthy Life Expectancy in Socioeconomically Disadvantaged Areas</article-title>. <source>American Journal of Public Health</source>. <year>2011</year>;<volume>101</volume>(<issue>3</issue>):<fpage>517</fpage>–<lpage>23</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.2105/AJPH.2010.195453" xlink:type="simple">10.2105/AJPH.2010.195453</ext-link></comment> PMC3036699. <object-id pub-id-type="pmid">21233437</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref018"><label>18</label><mixed-citation publication-type="other" xlink:type="simple">Office for the Coordination of Humanitarian Affairs (OCHA) and United Nations Human Settlements Programme (UN-HABITAT). Rio: Fighting for the Favelas Nairobi, Kenya: Integrated Regional Information Networks (IRIN) and United Nations Human Settlements Programme (UN-HABITAT). 2007 [cited 2020 Apr 15] p. 57–63. Available from: <ext-link ext-link-type="uri" xlink:href="https://www.humanitarianlibrary.org/sites/default/files/2014/02/OCHAIRIN_TomorrowsCrisesToday.pdf" xlink:type="simple">https://www.humanitarianlibrary.org/sites/default/files/2014/02/OCHAIRIN_TomorrowsCrisesToday.pdf</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref019"><label>19</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Soranz</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Pinto</surname> <given-names>LF</given-names></name>, <name name-style="western"><surname>Penna</surname> <given-names>GO</given-names></name>. <article-title>Themes and Reform of Primary Health Care (RCAPS) in the city of Rio de Janeiro, Brazil</article-title>. <source>Cien Saude Colet</source>. <year>2016</year>;<volume>21</volume>(<issue>5</issue>):<fpage>1327</fpage>–<lpage>38</lpage>. Epub 2016/05/12. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1590/1413-81232015215.01022016" xlink:type="simple">10.1590/1413-81232015215.01022016</ext-link></comment> <object-id pub-id-type="pmid">27166884</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref020"><label>20</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Campos</surname> <given-names>CEA</given-names></name>, <name name-style="western"><surname>Cohn</surname> <given-names>A</given-names></name>, <name name-style="western"><surname>Brandão</surname> <given-names>AL</given-names></name>. <article-title>The historical trajectory of the city of Rio de Janeiro’s health system: 1916–2015. One hundred years of innovations and achievements</article-title>. <source>Ciencia &amp; saude coletiva</source>. <year>2016</year>;<volume>21</volume>(<issue>5</issue>):<fpage>1351</fpage>–<lpage>64</lpage>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref021"><label>21</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Arantes</surname> <given-names>LJ</given-names></name>, <name name-style="western"><surname>Shimizu</surname> <given-names>HE</given-names></name>, <name name-style="western"><surname>Merchán-Hamann</surname> <given-names>E</given-names></name>. <article-title>The benefits and challenges of the Family Health Strategy in Brazilian Primary Health care: a literature review</article-title>. <source>Ciencia &amp; saude coletiva</source>. <year>2016</year>;<volume>21</volume>(<issue>5</issue>):<fpage>1499</fpage>–<lpage>510</lpage>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref022"><label>22</label><mixed-citation publication-type="book" xlink:type="simple"><name name-style="western"><surname>Gragnolati</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Lindelow</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Couttolenc</surname> <given-names>B</given-names></name>. <source>Twenty years of health system reform in Brazil: an assessment of the Sistema Único de Saúde</source>: <publisher-name>World Bank Publications</publisher-name>; <year>2013</year>. [cited 2020 Apr 29. Available from: <ext-link ext-link-type="uri" xlink:href="http://documents1.worldbank.org/curated/en/909701468020377135/pdf/Twenty-years-of-health-system-reform-in-Brazil-an-assessment-of-the-sistema-unico-de-saude.pdf" xlink:type="simple">http://documents1.worldbank.org/curated/en/909701468020377135/pdf/Twenty-years-of-health-system-reform-in-Brazil-an-assessment-of-the-sistema-unico-de-saude.pdf</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref023"><label>23</label><mixed-citation publication-type="book" xlink:type="simple"><collab>World Health Organizaton</collab>. <source>The World Health Report 2008: Primary Health Care—now more than ever Geneva</source>, <publisher-loc>Switzerland</publisher-loc>: <publisher-name>World Health Organization</publisher-name>; <year>2008</year>. <fpage>1</fpage>–<lpage>148</lpage>]. [cited 2020 Apr 3]. Available from: <ext-link ext-link-type="uri" xlink:href="https://www.who.int/whr/2008/en/" xlink:type="simple">https://www.who.int/whr/2008/en/</ext-link>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref024"><label>24</label><mixed-citation publication-type="other" xlink:type="simple">Prefeitura da Cidade do Rio de Janeiro SMdS. Clínicas da Família Rio de Janeiro. 2020 [cited 2020 Aug 6]. Available from: <ext-link ext-link-type="uri" xlink:href="https://www.rio.rj.gov.br/web/sms/clinicas-da-familia" xlink:type="simple">https://www.rio.rj.gov.br/web/sms/clinicas-da-familia</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref025"><label>25</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Austin</surname> <given-names>PC</given-names></name>, <name name-style="western"><surname>Stuart</surname> <given-names>EA</given-names></name>. <article-title>Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies</article-title>. <source>Statistics in medicine</source>. <year>2015</year>;<volume>34</volume>(<issue>28</issue>):<fpage>3661</fpage>–<lpage>79</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1002/sim.6607" xlink:type="simple">10.1002/sim.6607</ext-link></comment> <object-id pub-id-type="pmid">26238958</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref026"><label>26</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Lévesque</surname> <given-names>LE</given-names></name>, <name name-style="western"><surname>Hanley</surname> <given-names>JA</given-names></name>, <name name-style="western"><surname>Kezouh</surname> <given-names>A</given-names></name>, <name name-style="western"><surname>Suissa</surname> <given-names>S</given-names></name>. <article-title>Problem of immortal time bias in cohort studies: example using statins for preventing progression of diabetes</article-title>. <source>BMJ</source>. <year>2010</year>;<volume>340</volume>:<fpage>b5087</fpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1136/bmj.b5087" xlink:type="simple">10.1136/bmj.b5087</ext-link></comment> <object-id pub-id-type="pmid">20228141</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref027"><label>27</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Rasella</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Aquino</surname> <given-names>R</given-names></name>, <name name-style="western"><surname>Santos</surname> <given-names>CAT</given-names></name>, <name name-style="western"><surname>Paes-Sousa</surname> <given-names>R</given-names></name>, <name name-style="western"><surname>Barreto</surname> <given-names>ML</given-names></name>. <article-title>Effect of a conditional cash transfer programme on childhood mortality: a nationwide analysis of Brazilian municipalities</article-title>. <source>The Lancet</source>. <year>2013</year>;<volume>382</volume>(<issue>9886</issue>):<fpage>57</fpage>–<lpage>64</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1016/S0140-6736%2813%2960715-1" xlink:type="simple">10.1016/S0140-6736(13)60715-1</ext-link></comment></mixed-citation></ref>
+<ref id="pmed.1003357.ref028"><label>28</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Austin</surname> <given-names>PC</given-names></name>. <article-title>Using the standardized difference to compare the prevalence of a binary variable between two groups in observational research</article-title>. <source>Communications in Statistics-Simulation and Computation</source>. <year>2009</year>;<volume>38</volume>(<issue>6</issue>):<fpage>1228</fpage>–<lpage>34</lpage>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref029"><label>29</label><mixed-citation publication-type="book" xlink:type="simple"><name name-style="western"><surname>Royston</surname> <given-names>P</given-names></name>, <name name-style="western"><surname>Lambert</surname> <given-names>PC</given-names></name>. <source>Flexible Parametric Survival Analysis Using Stata: Beyond the Cox Model</source>. <publisher-loc>College Station, Texas</publisher-loc>: <publisher-name>Stata Press</publisher-name>; <year>2011</year>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref030"><label>30</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Hurley</surname> <given-names>MA</given-names></name>. <article-title>A reference relative time-scale as an alternative to chronological age for cohorts with long follow-up</article-title>. <source>Emerging themes in epidemiology</source>. <year>2015</year>;<volume>12</volume>:<fpage>18</fpage>–. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1186/s12982-015-0043-6" xlink:type="simple">10.1186/s12982-015-0043-6</ext-link></comment> <object-id pub-id-type="pmid">26691876</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref031"><label>31</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Nolte</surname> <given-names>E</given-names></name>, <name name-style="western"><surname>McKee</surname> <given-names>CM</given-names></name>. <article-title>Measuring the health of nations: updating an earlier analysis</article-title>. <source>Health Aff</source>. <year>2008</year>;<volume>27</volume>(<issue>1</issue>):<fpage>58</fpage>–<lpage>71</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1377/hlthaff.27.1.58" xlink:type="simple">10.1377/hlthaff.27.1.58</ext-link></comment> <object-id pub-id-type="pmid">18180480</object-id>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref032"><label>32</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Kruk</surname> <given-names>ME</given-names></name>, <name name-style="western"><surname>Porignon</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Rockers</surname> <given-names>PC</given-names></name>, <name name-style="western"><surname>Van Lerberghe</surname> <given-names>W</given-names></name>. <article-title>The contribution of primary care to health and health systems in low- and middle-income countries: A critical review of major primary care initiatives</article-title>. <source>Social Science &amp; Medicine</source>. <year>2010</year>;<volume>70</volume>(<issue>6</issue>):<fpage>904</fpage>–<lpage>11</lpage>. <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1016/j.socscimed.2009.11.025" xlink:type="simple">http://dx.doi.org/10.1016/j.socscimed.2009.11.025</ext-link>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref033"><label>33</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Macinko</surname> <given-names>J</given-names></name>, <name name-style="western"><surname>Starfield</surname> <given-names>B</given-names></name>, <name name-style="western"><surname>Erinosho</surname> <given-names>T</given-names></name>. <article-title>The impact of primary healthcare on population health in low-and middle-income countries</article-title>. <source>The Journal of Ambulatory Care Management</source>. <year>2009</year>;<volume>32</volume>(<issue>2</issue>):<fpage>150</fpage>–<lpage>71</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1097/JAC.0b013e3181994221" xlink:type="simple">10.1097/JAC.0b013e3181994221</ext-link></comment> <object-id pub-id-type="pmid">19305227</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref034"><label>34</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Cabral</surname> <given-names>NL</given-names></name>, <name name-style="western"><surname>Franco</surname> <given-names>S</given-names></name>, <name name-style="western"><surname>Longo</surname> <given-names>A</given-names></name>, <name name-style="western"><surname>Moro</surname> <given-names>C</given-names></name>, <name name-style="western"><surname>Buss</surname> <given-names>TA</given-names></name>, <name name-style="western"><surname>Collares</surname> <given-names>D</given-names></name>, <etal>et al</etal>. <article-title>The Brazilian Family Health Program and Secondary Stroke and Myocardial Infarction Prevention: A 6-Year Cohort Study</article-title>. <source>American Journal of Public Health</source>. <year>2012</year>;<volume>102</volume>(<issue>12</issue>):<fpage>e90</fpage>–<lpage>e5</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.2105/AJPH.2012.301024" xlink:type="simple">10.2105/AJPH.2012.301024</ext-link></comment> PMC3519315. <object-id pub-id-type="pmid">23078478</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref035"><label>35</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Boccolini</surname> <given-names>CS</given-names></name>, <name name-style="western"><surname>de Souza Junior</surname> <given-names>PRB</given-names></name>. <article-title>Inequities in Healthcare utilization: results of the Brazilian National Health Survey, 2013</article-title>. <source>International Journal for Equity in Health</source>. <year>2016</year>;<volume>15</volume>(<issue>1</issue>):<fpage>150</fpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1186/s12939-016-0444-3" xlink:type="simple">10.1186/s12939-016-0444-3</ext-link></comment> <object-id pub-id-type="pmid">27852269</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref036"><label>36</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>de Azevedo Barros</surname> <given-names>MB</given-names></name>, <name name-style="western"><surname>Lima</surname> <given-names>MG</given-names></name>, <name name-style="western"><surname>Medina</surname> <given-names>LdPB</given-names></name>, <name name-style="western"><surname>Szwarcwald</surname> <given-names>CL</given-names></name>, <name name-style="western"><surname>Malta</surname> <given-names>DC</given-names></name>. <article-title>Social inequalities in health behaviors among Brazilian adults: National Health Survey, 2013</article-title>. <source>International Journal for Equity in Health</source>. <year>2016</year>;<volume>15</volume>(<issue>1</issue>):<fpage>148</fpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1186/s12939-016-0439-0" xlink:type="simple">10.1186/s12939-016-0439-0</ext-link></comment> <object-id pub-id-type="pmid">27852275</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref037"><label>37</label><mixed-citation publication-type="book" xlink:type="simple"><name name-style="western"><surname>Telles</surname> <given-names>EE</given-names></name>. <source>Race in Another America: The Significance of Skin Color in Brazil</source>. <publisher-loc>Princeton, New Jersey</publisher-loc>: <publisher-name>Princeton University Press</publisher-name>; <year>2004</year>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref038"><label>38</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Guanais</surname> <given-names>FC</given-names></name>. <article-title>The combined effects of the expansion of primary health care and conditional cash transfers on infant mortality in Brazil, 1998–2010</article-title>. <source>Am J Public Health</source>. <year>2013</year>;<volume>103</volume>(<issue>11</issue>):<fpage>2000</fpage>–<lpage>6</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.2105/AJPH.2013.301452" xlink:type="simple">10.2105/AJPH.2013.301452</ext-link></comment> <object-id pub-id-type="pmid">24028257</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref039"><label>39</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Lagarde</surname> <given-names>M</given-names></name>, <name name-style="western"><surname>Haines</surname> <given-names>A</given-names></name>, <name name-style="western"><surname>Palmer</surname> <given-names>N</given-names></name>. <article-title>The impact of conditional cash transfers on health outcomes and use of health services in low and middle income countries</article-title>. <source>Cochrane Database of Systematic Reviews</source>. <year>2009</year>;(<issue>4</issue>). <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1002/14651858.CD008137" xlink:type="simple">10.1002/14651858.CD008137</ext-link></comment> CD008137. <object-id pub-id-type="pmid">19821444</object-id></mixed-citation></ref>
+<ref id="pmed.1003357.ref040"><label>40</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Hone</surname> <given-names>T</given-names></name>, <name name-style="western"><surname>Macinko</surname> <given-names>J</given-names></name>, <name name-style="western"><surname>Millett</surname> <given-names>C</given-names></name>. <article-title>Revisiting Alma-Ata: what is the role of primary health care in achieving the Sustainable Development Goals?</article-title> <source>The Lancet</source>. <year>2018</year>;<volume>392</volume>(<issue>10156</issue>):<fpage>1461</fpage>–<lpage>72</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1016/S0140-6736%2818%2931829-4" xlink:type="simple">10.1016/S0140-6736(18)31829-4</ext-link></comment></mixed-citation></ref>
+<ref id="pmed.1003357.ref041"><label>41</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Aquino</surname> <given-names>R</given-names></name>, <name name-style="western"><surname>de Oliveira</surname> <given-names>NF</given-names></name>, <name name-style="western"><surname>Barreto</surname> <given-names>ML</given-names></name>. <article-title>Impact of the family health program on infant mortality in Brazilian municipalities</article-title>. <source>Am J Public Health</source>. <year>2009</year>;<volume>99</volume>(<issue>1</issue>):<fpage>87</fpage>–<lpage>93</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.2105/AJPH.2007.127480" xlink:type="simple">10.2105/AJPH.2007.127480</ext-link></comment> <object-id pub-id-type="pmid">19008516</object-id>; PubMed Central PMCID: PMC2636620.</mixed-citation></ref>
+<ref id="pmed.1003357.ref042"><label>42</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Mendonça</surname> <given-names>CS</given-names></name>, <name name-style="western"><surname>Machado</surname> <given-names>DF</given-names></name>, <name name-style="western"><surname>Almeida</surname> <given-names>MASd</given-names></name>, <name name-style="western"><surname>Castanheira</surname> <given-names>ERL</given-names></name>. <article-title>Violência na Atenção Primária em Saúde no Brasil: uma revisão integrativa da literatura</article-title>. <source>Ciência &amp; Saúde Coletiva</source>. <year>2020</year>;<volume>25</volume>:<fpage>2247</fpage>–<lpage>57</lpage>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref043"><label>43</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Oosterbaan</surname> <given-names>S</given-names></name>, <name name-style="western"><surname>van Wijk</surname> <given-names>J</given-names></name>. <article-title>Pacifying and integrating the favelas of Rio de Janeiro An evaluation of the impact of the UPP program on favela residents</article-title>. <source>International Journal of Comparative and Applied Criminal Justice</source>. <year>2015</year>;<volume>39</volume>(<issue>3</issue>):<fpage>179</fpage>–<lpage>98</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1080/01924036.2014.973052" xlink:type="simple">10.1080/01924036.2014.973052</ext-link></comment></mixed-citation></ref>
+<ref id="pmed.1003357.ref044"><label>44</label><mixed-citation publication-type="other" xlink:type="simple">Júnior IJL. Babies and Bandidos: Birth Outcomes in Pacified Favelas of Rio de Janeiro 2019. [cited 2020 June 03]. Available from: <ext-link ext-link-type="uri" xlink:href="https://www.ildolautharte.com/publication/upp/UPPs.pdf" xlink:type="simple">https://www.ildolautharte.com/publication/upp/UPPs.pdf</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref045"><label>45</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Vilani</surname> <given-names>RM</given-names></name>, <name name-style="western"><surname>Machado</surname> <given-names>CJS</given-names></name>. <article-title>The impact of sports mega-events on health and environmental rights in the city of Rio de Janeiro, Brazil</article-title>. <source>Cadernos de saude publica</source>. <year>2015</year>;<volume>31</volume>:<fpage>39</fpage>–<lpage>50</lpage>.</mixed-citation></ref>
+<ref id="pmed.1003357.ref046"><label>46</label><mixed-citation publication-type="other" xlink:type="simple">UN-Habitat. World Cities Report 2016: Urbanization and Development–Emerging Futures. 2016 [cited 2020 Jul 03]. Available from: <ext-link ext-link-type="uri" xlink:href="https://unhabitat.org/world-cities-report" xlink:type="simple">https://unhabitat.org/world-cities-report</ext-link></mixed-citation></ref>
+<ref id="pmed.1003357.ref047"><label>47</label><mixed-citation publication-type="journal" xlink:type="simple"><name name-style="western"><surname>Castiglione</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Lovasi</surname> <given-names>GS</given-names></name>, <name name-style="western"><surname>Carvalho</surname> <given-names>MS</given-names></name>. <article-title>Perceptions and Uses of Public and Private Health Care in a Brazilian Favela</article-title>. <source>Qualitative Health Research</source>. <year>2018</year>;<volume>28</volume>(<issue>1</issue>):<fpage>159</fpage>–<lpage>72</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="https://doi.org/10.1177/1049732317739611" xlink:type="simple">10.1177/1049732317739611</ext-link></comment> <object-id pub-id-type="pmid">29134851</object-id>.</mixed-citation></ref>
+</ref-list>
+</back>
+</article>

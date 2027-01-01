@@ -7,10 +7,8 @@ from bs4 import BeautifulSoup
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
-from paper_fetch.providers.atypon_browser_workflow import (
-    normalization as atypon_browser_workflow_normalization,
-)
 from tests.golden_criteria import golden_criteria_scenario_asset
+from tests.support.html_fragment import fragment_article
 
 
 class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
@@ -22,22 +20,19 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
                 "jgrd14507-fig-0002",
                 "/cms/asset/jgrd14507-fig-0002-m.png",
                 "Probability density function in the domain for Figure 1.",
-                "Figure 2.",
             ),
             (
                 "jgrd14507-fig-0004",
                 "/cms/asset/jgrd14507-fig-0004-m.png",
                 "Seasonal mean response compared with Figure 3d.",
-                "Figure 4.",
             ),
             (
                 "jgrd14507-fig-0005",
                 "/cms/asset/jgrd14507-fig-0005-m.png",
                 "Sensitivity test using the Figure 3 configuration.",
-                "Figure 5.",
             ),
         )
-        for dom_id, image_url, caption, expected in cases:
+        for dom_id, image_url, caption in cases:
             with self.subTest(dom_id=dom_id):
                 soup = BeautifulSoup(
                     f"""
@@ -53,12 +48,12 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
                     "html.parser",
                 )
 
+                article = fragment_article(soup.article)
+                (obj,) = article.object_registry.objects.values()
+                self.assertEqual(obj.reference_targets, (dom_id,))
+                self.assertIsNone(obj.label)
                 self.assertEqual(
-                    atypon_browser_workflow_normalization._caption_label(
-                        soup.figure,
-                        kind="Figure",
-                    ),
-                    expected,
+                    article.to_ai_markdown(asset_profile="all").count(caption), 1
                 )
 
     def test_wiley_caption_label_reads_figure_title_selector(self) -> None:
@@ -66,6 +61,7 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
             """
 <article>
   <figure>
+    <img src="figure2.png">
     <figcaption class="figure__caption">
       <div class="figure__caption__header">
         <strong class="figure__title">FIGURE 2</strong>
@@ -78,12 +74,11 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
             "html.parser",
         )
 
-        self.assertEqual(
-            atypon_browser_workflow_normalization._caption_label(
-                soup.figure,
-                kind="Figure",
-            ),
-            "Figure 2.",
+        article = fragment_article(soup.article)
+        (obj,) = article.object_registry.objects.values()
+        self.assertEqual(obj.label, "FIGURE 2")
+        self.assertIn(
+            "Domain for Figure 1.", article.to_ai_markdown(asset_profile="all")
         )
 
     def test_extract_atypon_browser_workflow_markdown_normalizes_title_subscript_line_breaks(
@@ -122,7 +117,19 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
         )
         self.assertNotIn("CO\n<sub>2</sub>", markdown)
 
-    def test_extract_atypon_browser_workflow_markdown_flattens_multilevel_table_headers(
+    def _assert_grid_cells_match_source(self, html, markdown):
+        source = BeautifulSoup(html, "lxml").table
+        rendered = BeautifulSoup(markdown, "lxml").table
+        for group in ("thead", "tbody"):
+            rows = source.select(f"{group} > tr")
+            actual = rendered.select(f"{group} > tr")
+            self.assertEqual(len(rows), len(actual))
+            for left, right in zip(rows, actual, strict=True):
+                self.assertEqual(
+                    left.find_all(recursive=False), right.find_all(recursive=False)
+                )
+
+    def test_extract_atypon_browser_workflow_markdown_keeps_multilevel_table_headers(
         self,
     ) -> None:
         html = """
@@ -187,16 +194,10 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
             },
         )
 
-        self.assertIn("**Table 1.** Spatial lag regressions.", markdown)
-        self.assertIn("| Nondegraded forest / Variable |", markdown)
-        self.assertIn("Degradation in normal precipitation years / Estimate", markdown)
-        self.assertIn("Degradation in extreme drought years / P value", markdown)
-        self.assertRegex(
-            markdown,
-            r"\|\s*Spatial coefficient\s*\|\s*0\.90\s*\|\s*0\.000\s*\|\s*Spatial coefficient\s*\|\s*0\.824\s*\|\s*0\.000\s*\|\s*Spatial coefficient\s*\|\s*0\.773\s*\|\s*0\.000\s*\|",
-        )
+        self.assertIn("**Table 1.**\n\nSpatial lag regressions.", markdown)
+        self._assert_grid_cells_match_source(html, markdown)
 
-    def test_extract_atypon_browser_workflow_markdown_flattens_rowspan_table_body_cells(
+    def test_extract_atypon_browser_workflow_markdown_keeps_rowspan_table_body_cells(
         self,
     ) -> None:
         html = """
@@ -252,22 +253,12 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
         )
 
         self.assertIn(
-            "**Table 2.** CO<sub>2</sub> balance simulated in the scenarios.", markdown
-        )
-        self.assertRegex(
+            "**Table 2.**\n\nCO<sub>2</sub> balance simulated in the scenarios.",
             markdown,
-            r"\|\s*Metric\s*\|\s*Period\s*\|\s*Sustainable scenario\s*\|\s*Fragmentation scenario\s*\|",
         )
-        self.assertRegex(
-            markdown,
-            r"\|\s*CO<sub>2</sub>\s*\(Gt CO<sub>2</sub>\)\s*\|\s*1960–2019\s*\|\s*37\.23\s*\|\s*36\.99\s*\|",
-        )
-        self.assertRegex(
-            markdown,
-            r"\|\s*CO<sub>2</sub>\s*\(Gt CO<sub>2</sub>\)\s*\|\s*2020–2050\s*\|\s*1\.31\s*\|\s*24\.07\s*\|",
-        )
+        self._assert_grid_cells_match_source(html, markdown)
 
-    def test_extract_atypon_browser_workflow_markdown_falls_back_complex_table_to_bullets(
+    def test_extract_atypon_browser_workflow_markdown_keeps_unverified_table_in_physical_order(
         self,
     ) -> None:
         html = golden_criteria_scenario_asset(
@@ -284,6 +275,14 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
             },
         )
 
-        self.assertIn("**Table 1.** Complex grouped values.", markdown)
-        self.assertIn("- Group: Group A; Values: Alpha / Beta", markdown)
+        self.assertIn("**TABLE 1.** Complex grouped values.", markdown)
+        grid = BeautifulSoup(markdown, "lxml").table
+        self.assertEqual(grid["data-grid-status"], "unresolved")
+        self.assertEqual(
+            grid.select_one("thead th:nth-child(2)")["data-source-colspan"], "2"
+        )
+        self.assertEqual([c.text for c in grid.select("thead th")], ["Group", "Values"])
+        self.assertEqual(
+            [c.text for c in grid.select("tbody td")], ["Group A", "Alpha / Beta"]
+        )
         self.assertNotIn("| Group | Values |", markdown)

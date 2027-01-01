@@ -8,40 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18951
+token_estimate: 18566
 ---
 
 # The timing of unprecedented hydrological drought under climate change
-
-**Yusuke Satoh** · [ORCID: orcid.org/0000-0001-6419-7330](https://orcid.org/0000-0001-6419-7330)
-
-**Kei Yoshimura** · [ORCID: orcid.org/0000-0002-5761-1561](https://orcid.org/0000-0002-5761-1561)
-
-**Yadu Pokhrel** · [ORCID: orcid.org/0000-0002-1367-216X](https://orcid.org/0000-0002-1367-216X)
-
-**Hyungjun Kim** · [ORCID: orcid.org/0000-0003-1083-8416](https://orcid.org/0000-0003-1083-8416)
-
-**Hideo Shiogama** · [ORCID: orcid.org/0000-0001-5476-2148](https://orcid.org/0000-0001-5476-2148)
-
-**Tokuta Yokohata** · [ORCID: orcid.org/0000-0001-7346-7988](https://orcid.org/0000-0001-7346-7988)
-
-**Naota Hanasaki** · [ORCID: orcid.org/0000-0002-5092-7563](https://orcid.org/0000-0002-5092-7563)
-
-**Yoshihide Wada** · [ORCID: orcid.org/0000-0003-4770-2539](https://orcid.org/0000-0003-4770-2539)
-
-**Peter Burek** · [ORCID: orcid.org/0000-0001-6390-8487](https://orcid.org/0000-0001-6390-8487)
-
-**Edward Byers** · [ORCID: orcid.org/0000-0003-0349-5742](https://orcid.org/0000-0003-0349-5742)
-
-**Hannes Müller Schmied** · [ORCID: orcid.org/0000-0001-5330-9923](https://orcid.org/0000-0001-5330-9923)
-
-**Dieter Gerten** · [ORCID: orcid.org/0000-0002-6214-6991](https://orcid.org/0000-0002-6214-6991)
-
-**Sebastian Ostberg** · [ORCID: orcid.org/0000-0002-2368-7015](https://orcid.org/0000-0002-2368-7015)
-
-**Simon Newland Gosling** · [ORCID: orcid.org/0000-0001-5973-6862](https://orcid.org/0000-0001-5973-6862)
-
-**Taikan Oki** · [ORCID: orcid.org/0000-0003-4067-4678](https://orcid.org/0000-0003-4067-4678)
 
 ## Abstract
 
@@ -69,9 +39,9 @@ Hydrological drought is defined as the condition when the daily river discharge 
 
 Regarding the low-flow season, the FDD is projected to increase significantly in 25% (28%) of the global land areas under RCP2.6 (RCP8.5) by the mid-21<sup>st</sup> century (2036–2065) compared to the values observed in the historical period (1971–2005) (statistically significant; two-sided Kolmogorov–Smirnov (KS) test; *p* = 0.05 and with &gt;60% agreement among ensemble members) (Fig. [1a](https://www.nature.com/articles/s41467-022-30729-2#Fig1)). In particular, 6% (9%) of the land areas are expected to experience a pronounced increase in FDD by the mid-21<sup>st</sup> century under RCP2.6 (RCP8.5), with the increased FDDs more than twofold. Under RCP2.6, the fraction of the land area in which pronounced FDD increases are expected is slightly higher (+1%) in the late-21<sup>st</sup> century (2070–2099) than in the mid-21<sup>st</sup> century, whereas the fraction projected under RCP8.5 is expected to increase significantly by the late-21<sup>st</sup> century (+10%) (Supplementary Fig. [4](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)).
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig1_HTML.png)
+**Fig. 1:** **Projected spatiotemporal changes in the frequency of drought days (FDD) under climate change (during the low-flow season).**
 
-**Figure 1.** **Projected spatiotemporal changes in the frequency of drought days (FDD) under climate change (during the low-flow season).**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig1_HTML.png)
 
 **a** The maps show the ensemble median values of the climatological percent changes derived for the FDDs in the mid-21<sup>st</sup> century (2036–2065) under RCP2.6 and RCP8.5 compared to the historical period (1971–2005). The results obtained for the low-flow season are presented. The colors indicate the direction and magnitude of the change \[%\]. Grids with nonsignificant changes between two periods (derived according to a two-sided Kolmogorov–Smirnov test (confidence level 0.05)) are marked with gray, and grids in which agreement in the sign of change among ensemble members is lower than 60% are also shown in gray (Supplementary Fig. [8](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). Additionally, Greenland is masked out in gray. **b** The plots present time series of the regional average FDDs derived during the low-flow season \[%\] from 1865 to 2099 under RCP2.6 and RCP8.5 in the nine selected regions. These regions show robust median TFE<sub>5</sub> values under either or both RCP2.6 or/and RCP8.5 (Fig. [2a](https://www.nature.com/articles/s41467-022-30729-2#Fig2)). The lines present the ensemble median time series, and the shading shows the uncertainty in terms of the interquartile range across ensemble members. The region names and numbers are listed in Supplementary Fig. [3](https://www.nature.com/articles/s41467-022-30729-2#MOESM1). The time series estimated for the rest of the regions are presented in Supplementary Fig. [5](https://www.nature.com/articles/s41467-022-30729-2#MOESM1).
 
@@ -85,15 +55,15 @@ Considering the irreducible uncertainty resulting from internal variabilities<su
 
 Regarding the case in which consecutive drought conditions occur equal to or for longer than five years (TFE<sub>5</sub>) in terms of the low-flow season, TFE<sub>5</sub> was detected in 11 and 18 out of 59 regions, including the hotspot regions listed above, under RCP2.6 and RCP8.5, respectively (Fig. [2a](https://www.nature.com/articles/s41467-022-30729-2#Fig2)). Similar to previous ToE studies, Fig. [2a](https://www.nature.com/articles/s41467-022-30729-2#Fig2) presents the ensemble median values as representative TFE values. Note that the figure selectively shows regions in which the TFE<sub>5</sub> occurrence by 2100 is robust in terms of the median value (see Methods). Furthermore, 4 and 13 regions exhibited high TFE<sub>5</sub> probabilities (&gt;66%) during the 21st century under RCP2.6 and RCP8.5, respectively, although the cumulative distribution functions (CDFs) showed an unignorable range of uncertainty in the time of emergence (Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2) and Supplementary Fig. [11](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). These results indicate that the regions are likely to experience unprecedented regional drought conditions by the time under each considered scenario.
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig2_HTML.png)
+**Fig. 2:** **Timing of the first emergence (TFE) of consecutive unprecedented regional drought conditions (during the low-flow season).**
 
-**Figure 2.** **Timing of the first emergence (TFE) of consecutive unprecedented regional drought conditions (during the low-flow season).**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig2_HTML.png)
 
 **a** Timing of the first onset of consecutive exceedance for equal to or more than five years compared to the historical maximum value (TFE<sub>5</sub>) under RCP2.6 and RCP8.5 in the 59 regions. The ensemble median results derived from the resampled time series are presented. Only regions in which the ensemble median TFE<sub>5</sub> obtained during the 21st century is statistically robust at the $\pm$5% level by the bootstrap test are shown in color (see Methods). Otherwise, regions are shown in gray. The hatched areas indicate robust TFE<sub>5</sub> signals; in these regions, more than 95% of the bootstrap ensemble members showed TFE<sub>5</sub> during the 21st century. **b** The cumulative distribution functions (CDFs) of TFE<sub>5</sub> occurrences under the two considered RCPs as a function of time, i.e., the likelihood of TFE<sub>5</sub> occurrence over time, in three regions with particularly robust TFE<sub>5</sub> signals concerning RCP8.5. The CDFs shown as solid lines are estimated from the entire resampled results. Considering the internal variabilities and original ensemble member spreads, the shading represents the uncertainty in the cumulative probability of TFE<sub>5</sub> estimated from resampled ensemble member subsets (see Methods). The cumulative probabilities of TFE<sub>5</sub> occurrence by 2050 and by the end of the 21st century are given in Supplementary Table [1](https://www.nature.com/articles/s41467-022-30729-2#MOESM1). The same CDF plots for all regions with the median TFE<sub>5</sub> shown in color in **a** are presented in Supplementary Fig. [11](https://www.nature.com/articles/s41467-022-30729-2#MOESM1). The regional definitions were derived following the HydroBASINS level-2 product<sup>[44](https://www.nature.com/articles/s41467-022-30729-2#ref-CR44)</sup> (Supplementary Fig. [3](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)).
 
 In particular, three regions show early TFE<sub>5</sub> under RCP8.5; the median TFE<sub>5</sub> values of Southwestern South America (SWS), Mediterranean Europe (MED), and Northern Africa (NAF) were approximately 2020, 2035, and 2040, respectively; moreover, TFE<sub>5</sub> was detected in 98%, 93%, and 67% of the large samples in these three regions, respectively, by 2050 (Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2) and Supplementary Table [1](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). The sizes of the uncertainty ranges in cumulative probability at 2050 were below 2%, 5%, and 10% in SWS, MED, and NAF, respectively. Importantly, their TFE<sub>5</sub> occurrences during the 21st century were particularly robust compared to those of other regions. In SWS, MED, and NAF, TFE<sub>5</sub> occurred by 2045, 2050, and 2080 in more than 95% of the resampled results, respectively (with uncertainty ranges of 2041–2046, 2049–2054, and 2075–2084, respectively) (Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2)). These results indicate that the regional drought conditions in these regions are expected to shift to the higher-frequency side by the indicated time in response to global warming in addition to internal variabilities; additionally, with a high likelihood, these regions are very likely to experience unprecedented regional drought conditions under RCP8.5. All 20 original ensemble members, namely, the GCM and GWM combinations, consistently predict early TFE<sub>5</sub> in the three regions, although TFE<sub>5</sub> spreads were found among the original members in terms of other regions, especially due to the GCMs (Supplementary Fig. [12](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). On the other hand, the results obtained for RCP2.6 exhibit only one region in which more than 95% of the resampled results indicated TFE<sub>5</sub> by 2100 (SWS), while MED also showed a relatively high likelihood of TFE<sub>5</sub> occurrence compared to the other regions (Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2) and Supplementary Fig. [11](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). Hence, the first emergence of unprecedented regional conditions by 2100 is particularly robust in SWS, followed by that in MED, regardless of the considered scenario.
 
-The scenario differences shown in the CDFs demonstrate the importance of adopting emission pathways to prevent or delay these unprecedented conditions (Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2) and Supplementary Fig. [11](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). Although the differences between the two scenarios are rather small in terms of the regions reflecting earlier median TFE<sub>5</sub> values (<2050, such as SWS), the discrepancies between scenarios are not very small (&gt;20–30 years, e.g., in NAF), the uncertainty ranges do not overlap, or the median TFE<sub>5</sub> values are detected only under RCP8.5 during the middle or late stage of the 21st century (e.g., in West and Central Europe). These scenario differences are more evident when comparing the cumulative probabilities of TFE<sub>5</sub> at the end of the 21st century. Exceptionally, the probability derived under RCP2.6 is higher than that derived under RCP8.5 in a few regions, such as Southern Central South America. In general, the TFE<sub>5</sub> CDFs show that under RCP2.6, the growth rate of the likelihood of TFE<sub>5</sub> is originally low to modest; otherwise, the rate begins to decline before or in approximately 2050. Consequently, the cumulative probability grows at a slower rate in the second half of the 21st century. In contrast, the cumulative probability of TFE<sub>5</sub> under RCP8.5 was found to increase steadily over time unless it reached saturation. These differences in TFE<sub>5</sub> between the two considered scenarios are consistent with the trends presented in Fig. [1](https://www.nature.com/articles/s41467-022-30729-2#Fig1) and Supplementary Fig. [4](https://www.nature.com/articles/s41467-022-30729-2#MOESM1). Emission pathways are, therefore, considered to critically influence drought conditions in these regions.
+The scenario differences shown in the CDFs demonstrate the importance of adopting emission pathways to prevent or delay these unprecedented conditions (Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2) and Supplementary Fig. [11](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). Although the differences between the two scenarios are rather small in terms of the regions reflecting earlier median TFE<sub>5</sub> values (&lt;2050, such as SWS), the discrepancies between scenarios are not very small (&gt;20–30 years, e.g., in NAF), the uncertainty ranges do not overlap, or the median TFE<sub>5</sub> values are detected only under RCP8.5 during the middle or late stage of the 21st century (e.g., in West and Central Europe). These scenario differences are more evident when comparing the cumulative probabilities of TFE<sub>5</sub> at the end of the 21st century. Exceptionally, the probability derived under RCP2.6 is higher than that derived under RCP8.5 in a few regions, such as Southern Central South America. In general, the TFE<sub>5</sub> CDFs show that under RCP2.6, the growth rate of the likelihood of TFE<sub>5</sub> is originally low to modest; otherwise, the rate begins to decline before or in approximately 2050. Consequently, the cumulative probability grows at a slower rate in the second half of the 21st century. In contrast, the cumulative probability of TFE<sub>5</sub> under RCP8.5 was found to increase steadily over time unless it reached saturation. These differences in TFE<sub>5</sub> between the two considered scenarios are consistent with the trends presented in Fig. [1](https://www.nature.com/articles/s41467-022-30729-2#Fig1) and Supplementary Fig. [4](https://www.nature.com/articles/s41467-022-30729-2#MOESM1). Emission pathways are, therefore, considered to critically influence drought conditions in these regions.
 
 Despite the variabilities in the regional average FDDs at several-year scales, the impact of continued warming under RCP8.5 could lead to the occurrence of TFEs consecutively longer than five years in specific regions (Supplementary Figs. [13](https://www.nature.com/articles/s41467-022-30729-2#MOESM1) and [14](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). With regard to the median TFE, for instance, TFE<sub>10</sub> for the low-flow season was detected in 13 regions under RCP8.5. Crucially, seven regions (SWS, MED, NAF, Southwestern and Southern North America, Madagascar, and Western and Central Europe) show median TFEs for consecutive exceedance until the end of the 21st century (&gt;20–70 years) under RCP8.5. The longer an assumed consecutive exceedance is, the later the median TFE, i.e., the time at which the cumulative probability of TFE occurrence exceeds 0.5, is. Because the threshold of the TFE detection used in this analysis represents an extreme condition that occurred only once during the historical 145-year period, these TFEs reflecting longer consecutive exceedance durations indicate that the regions need to prepare for a new hydrological drought regime by the indicated time. In contrast, TFE<sub>10</sub> under RCP2.6 is exhibited only in SWS and MED, where a large regional average FDD is projected by the middle of the 21st century. Note that the regional average FDDs of other regions could exceed their maximum historical values even under RCP2.6, though the consecutive duration is shorter than the criterion defined.
 
@@ -101,9 +71,9 @@ Moreover, TFE<sub>5</sub> in the high-flow season and at the annual scale was al
 
 Overall, the results demonstrate that the choice of emission pathways leads to different TFE<sub>5</sub> likelihoods. More regions show robust TFE<sub>5</sub> values under RCP8.5 than under RCP2.6. The CDFs exhibit a higher likelihood under RCP8.5 in the long term (Supplementary Fig. [11](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). The difference between scenarios is more apparent in the second half of the 21st century in regions where drought is projected to intensify, although there are a few exceptions. Furthermore, the difference between the two climate scenarios is statistically significant, with a lower ensemble median derived under RCP2.6 than under RCP8.5 regarding the total number of years under unprecedented regional drought conditions during the 21st century, at 18 out of 59 regions with TFE<sub>5</sub> under either or both scenarios. These results also underscore the long-term benefits of the lower emission scenario (Fig. [3](https://www.nature.com/articles/s41467-022-30729-2#Fig3); see Methods).
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig3_HTML.png)
+**Fig. 3:** **Total numbers of years in which unprecedented conditions are expected from 2010 to 2099.**
 
-**Figure 3.** **Total numbers of years in which unprecedented conditions are expected from 2010 to 2099.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig3_HTML.png)
 
 The error bar shows the 5–95% confidence interval in terms of the ensemble medians (see Methods). The asterisks next to region names indicate that the difference between the two scenarios is statistically significant with regard to the median derived for that region.
 
@@ -111,13 +81,13 @@ Nonetheless, it should be stressed that achieving a low-emission pathway cannot 
 
 The TFE analysis results lead to the following question: to what extent can the potential of the emergence of unprecedented drought conditions be reduced if the climate mitigation target of 1.5 °C or well below 2 °C is achieved? TFEs can be interpreted from the perspective of the global mean temperature rise (∆GMT) because while the four GCMs have different climate sensitivities, a correspondence exists between time and the temperature projections; this is called the global temperature of emergence<sup>[12](https://www.nature.com/articles/s41467-022-30729-2#ref-CR12),[17](https://www.nature.com/articles/s41467-022-30729-2#ref-CR17)</sup> (see Methods). Concerning the transient condition expected under RCP8.5, Fig. [4](https://www.nature.com/articles/s41467-022-30729-2#Fig4) presents ∆GMT values corresponding to the median TFE<sub>5</sub> values and CDFs as a function of ∆GMT for the three regions in which robust TFE<sub>5</sub> values were found during the 21st century. The CDFs estimated for other regions are presented in Supplementary Fig. [17](https://www.nature.com/articles/s41467-022-30729-2#MOESM1).
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig4_HTML.png)
+**Fig. 4:** **Global mean temperature rise corresponding to regional TFE5 values derived under RCP8.5.**
 
-**Figure 4.** **Global mean temperature rise corresponding to regional TFE5 values derived under RCP8.5.**
+![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-022-30729-2/MediaObjects/41467_2022_30729_Fig4_HTML.png)
 
 **a** The global mean temperature rise (∆GMTs \[°C\]) above the preindustrial level (1850–1900) corresponds to each regional median TFE5 presented in Fig. [2a](https://www.nature.com/articles/s41467-022-30729-2#Fig2). The ∆GMT values are derived from each GCM containing the resampled ensemble members that constitute the overall median TFE5. **b** Cumulative probability functions of TFE5 as a function of ∆GMT, corresponding to those presented in Fig. [2b](https://www.nature.com/articles/s41467-022-30729-2#Fig2). Note that the maximum ∆GMT derived under RCP8.5 is approximately 6.0 °C.
 
-We find that several regions are likely to experience unprecedented regional drought conditions even if the ∆GMT value remains at a relatively low level. The median TFE<sub>5</sub> values in SWS and MED correspond to ∆GMT values below and equal to the 2 °C level, and those in NAF and Madagascar occur at ∆GMT values between 2 and 2.5 °C (Fig. [4a](https://www.nature.com/articles/s41467-022-30729-2#Fig4)). However, the results also show that ensuring lower ∆GMTs are essential for reducing the likelihood of TFE<sub>5</sub>, suggesting that pursuing the Paris Agreement target should be critical. In all regions where median TFE<sub>5</sub> values were detected only under RCP8.5, the ∆GMT values at the median TFE<sub>5</sub> are higher than 3 °C. Moreover, the CDFs can more quantitatively demonstrate the extent to which the likelihood differs among the ∆GMTs (Fig. [4b](https://www.nature.com/articles/s41467-022-30729-2#Fig4) and Supplementary Fig. [17](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). For instance, regarding SWS, MED, and NAF, more than 95% of the large ensemble members detected TFE<sub>5</sub> when the ∆GMT values reached approximately 2.9 °C, 3.3 °C, and 4.2 °C, respectively (the sizes of the uncertainty ranges were 0.4 °C, 0.3 °C, and 0.5 °C, respectively). On the other hand, the TFE<sub>5</sub> likelihoods at the 2 °C ∆GMT level were lower, at 76%, 52%, and 36% in SWS, MED, and NAF, respectively (with uncertainty range sizes of 10%, 10%, and 11%, respectively); these values were further reduced to 49%, 15%, and 19% at the 1.5 °C level (with uncertainty range sizes of 10%, 7%, and 9%). As a result, achieving the Paris Agreement target is considered to be effective for almost all regions to reduce the TFE<sub>5</sub> likelihoods to the level of unlikely (<33%).
+We find that several regions are likely to experience unprecedented regional drought conditions even if the ∆GMT value remains at a relatively low level. The median TFE<sub>5</sub> values in SWS and MED correspond to ∆GMT values below and equal to the 2 °C level, and those in NAF and Madagascar occur at ∆GMT values between 2 and 2.5 °C (Fig. [4a](https://www.nature.com/articles/s41467-022-30729-2#Fig4)). However, the results also show that ensuring lower ∆GMTs are essential for reducing the likelihood of TFE<sub>5</sub>, suggesting that pursuing the Paris Agreement target should be critical. In all regions where median TFE<sub>5</sub> values were detected only under RCP8.5, the ∆GMT values at the median TFE<sub>5</sub> are higher than 3 °C. Moreover, the CDFs can more quantitatively demonstrate the extent to which the likelihood differs among the ∆GMTs (Fig. [4b](https://www.nature.com/articles/s41467-022-30729-2#Fig4) and Supplementary Fig. [17](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). For instance, regarding SWS, MED, and NAF, more than 95% of the large ensemble members detected TFE<sub>5</sub> when the ∆GMT values reached approximately 2.9 °C, 3.3 °C, and 4.2 °C, respectively (the sizes of the uncertainty ranges were 0.4 °C, 0.3 °C, and 0.5 °C, respectively). On the other hand, the TFE<sub>5</sub> likelihoods at the 2 °C ∆GMT level were lower, at 76%, 52%, and 36% in SWS, MED, and NAF, respectively (with uncertainty range sizes of 10%, 10%, and 11%, respectively); these values were further reduced to 49%, 15%, and 19% at the 1.5 °C level (with uncertainty range sizes of 10%, 7%, and 9%). As a result, achieving the Paris Agreement target is considered to be effective for almost all regions to reduce the TFE<sub>5</sub> likelihoods to the level of unlikely (&lt;33%).
 
 ## Discussion
 
@@ -139,9 +109,9 @@ Century-long multimodel offline hydrological simulations conducted in the Inter-
 
 ### Drought definition and detection algorithm
 
-The daily moving window threshold method was applied to detect and quantify drought conditions<sup>[30](https://www.nature.com/articles/s41467-022-30729-2#ref-CR30),[78](https://www.nature.com/articles/s41467-022-30729-2#ref-CR78),[79](https://www.nature.com/articles/s41467-022-30729-2#ref-CR79)</sup>. A drought day was defined as a day in which the daily discharge was lower than or equal to a threshold for the day. The daily varying threshold was given as the *X*-percentile historical daily discharge (Q<sub><em>X</em></sub>). This threshold was set at each grid cell for each day. To obtain Q<sub><em>X</em></sub> for a given day and grid cell, window sampling with a size of 31 days centered on the target day was applied using the data collected over the 145-year historical reference period (1861–2005), resulting in an *X*-percentile daily discharge estimated from 4495 samples (31 days × 145 years). Hence, this sampling method enables the consideration of the yearly variabilities and monthly characteristics of low-flow conditions during the historical 145 years centered on a given day of the year. Furthermore, because we considered day-to-day variabilities in addition to year-to-year variabilities when defining the Q<sub><em>X</em></sub> value, this approach enabled stricter drought detection compared to those applied in preceding studies<sup>[80](https://www.nature.com/articles/s41467-022-30729-2#ref-CR80),[81](https://www.nature.com/articles/s41467-022-30729-2#ref-CR81)</sup> that referred only to year-to-year variabilities on each day of the year and subsequently smoothed the time series of Q values (Supplementary Fig. [20](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). We used a consistent Q<sub><em>X</em></sub> for the future period (the nontransient threshold<sup>[7](https://www.nature.com/articles/s41467-022-30729-2#ref-CR7)</sup>) to estimate the overall long-term changes in comparison to the historical period.
+The daily moving window threshold method was applied to detect and quantify drought conditions<sup>[30](https://www.nature.com/articles/s41467-022-30729-2#ref-CR30),[78](https://www.nature.com/articles/s41467-022-30729-2#ref-CR78),[79](https://www.nature.com/articles/s41467-022-30729-2#ref-CR79)</sup>. A drought day was defined as a day in which the daily discharge was lower than or equal to a threshold for the day. The daily varying threshold was given as the *X*-percentile historical daily discharge (Q<sub>*X*</sub>). This threshold was set at each grid cell for each day. To obtain Q<sub>*X*</sub> for a given day and grid cell, window sampling with a size of 31 days centered on the target day was applied using the data collected over the 145-year historical reference period (1861–2005), resulting in an *X*-percentile daily discharge estimated from 4495 samples (31 days × 145 years). Hence, this sampling method enables the consideration of the yearly variabilities and monthly characteristics of low-flow conditions during the historical 145 years centered on a given day of the year. Furthermore, because we considered day-to-day variabilities in addition to year-to-year variabilities when defining the Q<sub>*X*</sub> value, this approach enabled stricter drought detection compared to those applied in preceding studies<sup>[80](https://www.nature.com/articles/s41467-022-30729-2#ref-CR80),[81](https://www.nature.com/articles/s41467-022-30729-2#ref-CR81)</sup> that referred only to year-to-year variabilities on each day of the year and subsequently smoothed the time series of Q values (Supplementary Fig. [20](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). We used a consistent Q<sub>*X*</sub> for the future period (the nontransient threshold<sup>[7](https://www.nature.com/articles/s41467-022-30729-2#ref-CR7)</sup>) to estimate the overall long-term changes in comparison to the historical period.
 
-Two other essential parameters were considered for detecting drought days, ${\tau }_{x}$ and ${{Len}}_{x}$ \[days\]; these parameters were the thresholds for short periods of nondrought days and drought days, respectively. The term ${\tau }_{x}$ denotes a shorter interruption than that of *x*-days between consecutive drought days in a drought period. Such short periods of nondrought days between lengthy periods of drought days were considered drought days in the drought period due to the consideration of the pooling effect<sup>[79](https://www.nature.com/articles/s41467-022-30729-2#ref-CR79)</sup>. ${{Len}}_{x}$ is the duration of a negligible drought period shorter than *x*-days, and such short periods of sequential drought days were not counted as drought days when estimating drought periods. In particular, the latter process enabled the analysis to focus on long (thus implying severe) drought events. This study focused on the results of the following set of parameters: Q<sub><em>80</em></sub>, ${\tau }_{4}$, and ${{Len}}_{30}$. Considering that we analyzed multiple models at the global scale in this study, overall, these values were set in the ranges of each parameter used in preceding studies<sup>[79](https://www.nature.com/articles/s41467-022-30729-2#ref-CR79),[82](https://www.nature.com/articles/s41467-022-30729-2#ref-CR82),[83](https://www.nature.com/articles/s41467-022-30729-2#ref-CR83),[84](https://www.nature.com/articles/s41467-022-30729-2#ref-CR84),[85](https://www.nature.com/articles/s41467-022-30729-2#ref-CR85),[86](https://www.nature.com/articles/s41467-022-30729-2#ref-CR86),[87](https://www.nature.com/articles/s41467-022-30729-2#ref-CR87),[88](https://www.nature.com/articles/s41467-022-30729-2#ref-CR88),[89](https://www.nature.com/articles/s41467-022-30729-2#ref-CR89)</sup>. Then, drought days were calculated as the occurrence frequency in a given season or in a year, i.e., the frequency of drought days (FDD; % of the season or the year). The low- and high-flow seasons considered the three months during which the average river discharge during the historical period was the lowest and highest in one year, respectively; these seasons were set for each grid cell and ensemble member (Supplementary Fig. [2](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). Consequently, the FDDs calculated for each grid cell over the 239 years of study (1861–2099) were assessed in this study.
+Two other essential parameters were considered for detecting drought days, ${\tau }_{x}$ and ${{Len}}_{x}$ \[days\]; these parameters were the thresholds for short periods of nondrought days and drought days, respectively. The term ${\tau }_{x}$ denotes a shorter interruption than that of *x*-days between consecutive drought days in a drought period. Such short periods of nondrought days between lengthy periods of drought days were considered drought days in the drought period due to the consideration of the pooling effect<sup>[79](https://www.nature.com/articles/s41467-022-30729-2#ref-CR79)</sup>. ${{Len}}_{x}$ is the duration of a negligible drought period shorter than *x*-days, and such short periods of sequential drought days were not counted as drought days when estimating drought periods. In particular, the latter process enabled the analysis to focus on long (thus implying severe) drought events. This study focused on the results of the following set of parameters: Q<sub>*80*</sub>, ${\tau }_{4}$, and ${{Len}}_{30}$. Considering that we analyzed multiple models at the global scale in this study, overall, these values were set in the ranges of each parameter used in preceding studies<sup>[79](https://www.nature.com/articles/s41467-022-30729-2#ref-CR79),[82](https://www.nature.com/articles/s41467-022-30729-2#ref-CR82),[83](https://www.nature.com/articles/s41467-022-30729-2#ref-CR83),[84](https://www.nature.com/articles/s41467-022-30729-2#ref-CR84),[85](https://www.nature.com/articles/s41467-022-30729-2#ref-CR85),[86](https://www.nature.com/articles/s41467-022-30729-2#ref-CR86),[87](https://www.nature.com/articles/s41467-022-30729-2#ref-CR87),[88](https://www.nature.com/articles/s41467-022-30729-2#ref-CR88),[89](https://www.nature.com/articles/s41467-022-30729-2#ref-CR89)</sup>. Then, drought days were calculated as the occurrence frequency in a given season or in a year, i.e., the frequency of drought days (FDD; % of the season or the year). The low- and high-flow seasons considered the three months during which the average river discharge during the historical period was the lowest and highest in one year, respectively; these seasons were set for each grid cell and ensemble member (Supplementary Fig. [2](https://www.nature.com/articles/s41467-022-30729-2#MOESM1)). Consequently, the FDDs calculated for each grid cell over the 239 years of study (1861–2099) were assessed in this study.
 
 ### Regional drought characteristics
 
@@ -253,81 +223,81 @@ The authors declare no competing interests.
 
 ## References (94 total, showing 94)
 
-1. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020). https://doi.org/10.1038/s41561-020-0594-1
+1. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020). [DOI](https://doi.org/10.1038/s41561-020-0594-1)
 
 2. Takeshima, A. et al. Global aridity changes due to differences in surface energy and water balance between 1.5 °C and 2 °C warming. *Environ. Res. Lett*. (2020). [https://doi.org/10.1088/1758-5090/0/0/000000](https://doi.org/10.1088/1758-5090/0/0/000000)
 
-3. Madakumbura, G. D. et al. Event-to-event intensification of the hydrologic cycle from 1.5 °C to a 2 °C warmer world. *Sci. Rep.* **9**, 1–7 (2019). https://doi.org/10.1038/s41598-019-39936-2
+3. Madakumbura, G. D. et al. Event-to-event intensification of the hydrologic cycle from 1.5 °C to a 2 °C warmer world. *Sci. Rep.* **9**, 1–7 (2019). [DOI](https://doi.org/10.1038/s41598-019-39936-2)
 
-4. Hari, V., Rakovec, O., Markonis, Y., Hanel, M. & Kumar, R. Increased future occurrences of the exceptional 2018–2019 Central European drought under global warming. *Sci. Rep.* **10**, 1–10 (2020). https://doi.org/10.1038/s41598-020-68872-9
+4. Hari, V., Rakovec, O., Markonis, Y., Hanel, M. & Kumar, R. Increased future occurrences of the exceptional 2018–2019 Central European drought under global warming. *Sci. Rep.* **10**, 1–10 (2020). [DOI](https://doi.org/10.1038/s41598-020-68872-9)
 
-5. Vicente-Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2020). https://doi.org/10.1002/joc.6350
+5. Vicente-Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2020). [DOI](https://doi.org/10.1002/joc.6350)
 
-6. Touma, D., Ashfaq, M., Nayak, M. A., Kao, S. & Diffenbaugh, N. S. A multi-model and multi-index evaluation of drought characteristics in the 21st century. *J. Hydrol.* **526**, 196–207 (2015). https://doi.org/10.1016/j.jhydrol.2014.12.011
+6. Touma, D., Ashfaq, M., Nayak, M. A., Kao, S. & Diffenbaugh, N. S. A multi-model and multi-index evaluation of drought characteristics in the 21st century. *J. Hydrol.* **526**, 196–207 (2015). [DOI](https://doi.org/10.1016/j.jhydrol.2014.12.011)
 
-7. Wanders, N., Wada, Y. & Van Lanen, H. A. J. Global hydrological droughts in the 21st century under a changing hydrological regime. *Earth Syst. Dyn.* **6**, 1–15 (2015). https://doi.org/10.5194/esd-6-1-2015
+7. Wanders, N., Wada, Y. & Van Lanen, H. A. J. Global hydrological droughts in the 21st century under a changing hydrological regime. *Earth Syst. Dyn.* **6**, 1–15 (2015). [DOI](https://doi.org/10.5194/esd-6-1-2015)
 
-8. Milly, P. C. D. et al. Stationarity is dead: whither water management. *Science (80-.)* **319**, 573–574 (2008). https://doi.org/10.1126/science.1151915
+8. Milly, P. C. D. et al. Stationarity is dead: whither water management. *Science (80-.)* **319**, 573–574 (2008). [DOI](https://doi.org/10.1126/science.1151915)
 
-9. Mora, C. et al. The projected timing of climate departure from recent variability. *Nature* **502**, 183–187 (2013). https://doi.org/10.1038/nature12540
+9. Mora, C. et al. The projected timing of climate departure from recent variability. *Nature* **502**, 183–187 (2013). [DOI](https://doi.org/10.1038/nature12540)
 
-10. Dirmeyer, P. A. et al. Projections of the shifting envelope of Water cycle variability. *Clim. Change* **136**, 587–600 (2016).
+10. Dirmeyer, P. A. et al. Projections of the shifting envelope of Water cycle variability. *Clim. Change* **136**, 587–600 (2016). [DOI](https://doi.org/10.1007/s10584-016-1634-0)
 
-11. Leng, G. et al. Emergence of new hydrologic regimes of surface water resources in the conterminous United States under future warming. *Environ. Res. Lett.* **11**, 1–13 (2016). https://doi.org/10.1088/1748-9326/11/11/114003
+11. Leng, G. et al. Emergence of new hydrologic regimes of surface water resources in the conterminous United States under future warming. *Environ. Res. Lett.* **11**, 1–13 (2016). [DOI](https://doi.org/10.1088/1748-9326/11/11/114003)
 
-12. Abatzoglou, J. T., Williams, A. P. & Barbero, R. Global emergence of anthropogenic climate change in fire weather indices. *Geophys. Res. Lett.* **46**, 326–336 (2019). https://doi.org/10.1029/2018gl080959
+12. Abatzoglou, J. T., Williams, A. P. & Barbero, R. Global emergence of anthropogenic climate change in fire weather indices. *Geophys. Res. Lett.* **46**, 326–336 (2019). [DOI](https://doi.org/10.1029/2018gl080959)
 
-13. Trisos, C. H., Merow, C. & Pigot, A. L. The projected timing of abrupt ecological disruption from climate change. *Nature* **580**, 496–501 (2020). https://doi.org/10.1038/s41586-020-2189-9
+13. Trisos, C. H., Merow, C. & Pigot, A. L. The projected timing of abrupt ecological disruption from climate change. *Nature* **580**, 496–501 (2020). [DOI](https://doi.org/10.1038/s41586-020-2189-9)
 
-14. Giorgi, F. & Bi, X. Time of emergence (TOE) of GHG-forced precipitation change hot-spots. *Geophys. Res. Lett.* **36**, 1–6 (2009). https://doi.org/10.1029/2009gl037593
+14. Giorgi, F. & Bi, X. Time of emergence (TOE) of GHG-forced precipitation change hot-spots. *Geophys. Res. Lett.* **36**, 1–6 (2009). [DOI](https://doi.org/10.1029/2009gl037593)
 
-15. Diffenbaugh, N. S. & Scherer, M. Observational and model evidence of global emergence of permanent, unprecedented heat in the 20th and 21st centuries. *Clim. Change* **107**, 615–624 (2011).
+15. Diffenbaugh, N. S. & Scherer, M. Observational and model evidence of global emergence of permanent, unprecedented heat in the 20th and 21st centuries. *Clim. Change* **107**, 615–624 (2011). [DOI](https://doi.org/10.1007/s10584-011-0112-y)
 
 16. Mahlstein, I., Knutti, R., Solomon, S. & Portmann, R. W. Early onset of significant local warming in low latitude countries. *Environ. Res. Lett*. **6**, (2011).
 
 17. Hawkins, E. & Sutton, R. Time of emergence of climate signals. *Geophys. Res. Lett*. **39**, (2012).
 
-18. Mahlstein, I., Hegerl, G. & Solomon, S. Emerging local warming signals in observational data. *Geophys. Res. Lett.* **39**, 1–5 (2012). https://doi.org/10.1029/2012gl053952
+18. Mahlstein, I., Hegerl, G. & Solomon, S. Emerging local warming signals in observational data. *Geophys. Res. Lett.* **39**, 1–5 (2012). [DOI](https://doi.org/10.1029/2012gl053952)
 
-19. Hawkins, E., Smith, R. S., Gregory, J. M. & Stainforth, D. A. Irreducible uncertainty in near-term climate projections. *Clim. Dyn.* **46**, 3807–3819 (2016).
+19. Hawkins, E., Smith, R. S., Gregory, J. M. & Stainforth, D. A. Irreducible uncertainty in near-term climate projections. *Clim. Dyn.* **46**, 3807–3819 (2016). [DOI](https://doi.org/10.1007/s00382-015-2806-8)
 
-20. Lehner, F., Deser, C. & Terray, L. Toward a new estimate of ‘time of emergence’ of anthropogenic warming: Insights from dynamical adjustment and a large initial-condition model ensemble. *J. Clim.* **30**, 7739–7756 (2017). https://doi.org/10.1175/jcli-d-16-0792.1
+20. Lehner, F., Deser, C. & Terray, L. Toward a new estimate of ‘time of emergence’ of anthropogenic warming: Insights from dynamical adjustment and a large initial-condition model ensemble. *J. Clim.* **30**, 7739–7756 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0792.1)
 
 21. Pohl, E., Grenier, C., Vrac, M. & Kageyama, M. Emerging climate signals in the Lena River catchment: a non-parametric statistical approach. *Hydrol Earth Syst Sci* 2817–2839 (2020).
 
-22. Maraun, D. When will trends in European mean and heavy daily precipitation emerge? *Environ. Res. Lett.* **8**, 014004 (2013). https://doi.org/10.1088/1748-9326/8/1/014004
+22. Maraun, D. When will trends in European mean and heavy daily precipitation emerge? *Environ. Res. Lett.* **8**, 014004 (2013). [DOI](https://doi.org/10.1088/1748-9326/8/1/014004)
 
-23. Scherer, M. & Diffenbaugh, N. S. Transient twenty-first century changes in daily-scale temperature extremes in the United States. *Clim. Dyn.* **42**, 1383–1404 (2014).
+23. Scherer, M. & Diffenbaugh, N. S. Transient twenty-first century changes in daily-scale temperature extremes in the United States. *Clim. Dyn.* **42**, 1383–1404 (2014). [DOI](https://doi.org/10.1007/s00382-013-1829-2)
 
-24. King, A. D. et al. The timing of anthropogenic emergence in simulated climate extremes. *Environ. Res. Lett.* **10**, 94015 (2015). https://doi.org/10.1088/1748-9326/10/9/094015
+24. King, A. D. et al. The timing of anthropogenic emergence in simulated climate extremes. *Environ. Res. Lett.* **10**, 94015 (2015). [DOI](https://doi.org/10.1088/1748-9326/10/9/094015)
 
-25. Harrington, L. J. et al. Poorest countries experience earlier anthropogenic emergence of daily temperature extremes. *Environ. Res. Lett.* **11**, 1–8 (2016). https://doi.org/10.1088/1748-9326/11/5/055007
+25. Harrington, L. J. et al. Poorest countries experience earlier anthropogenic emergence of daily temperature extremes. *Environ. Res. Lett.* **11**, 1–8 (2016). [DOI](https://doi.org/10.1088/1748-9326/11/5/055007)
 
-26. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earth’s Futur* **8**, 20 (2020). https://doi.org/10.1029/2019ef001461
+26. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earth’s Futur* **8**, 20 (2020). [DOI](https://doi.org/10.1029/2019ef001461)
 
 27. Zhou, S. et al. Land–atmosphere feedbacks exacerbate concurrent soil drought and atmospheric aridity. *Proc. Natl Acad. Sci. USA* **38**, 201904955 (2019).
 
-28. Wan, W. et al. A holistic view of water management impacts on future droughts: a global multimodel analysis. *J. Geophys. Res. Atmos.* **123**, 5947–5972 (2018). https://doi.org/10.1029/2017jd027825
+28. Wan, W. et al. A holistic view of water management impacts on future droughts: a global multimodel analysis. *J. Geophys. Res. Atmos.* **123**, 5947–5972 (2018). [DOI](https://doi.org/10.1029/2017jd027825)
 
-29. Wanders, N. & Wada, Y. Human and climate impacts on the 21st century hydrological drought. *J. Hydrol.* **526**, 208–220 (2015). https://doi.org/10.1016/j.jhydrol.2014.10.047
+29. Wanders, N. & Wada, Y. Human and climate impacts on the 21st century hydrological drought. *J. Hydrol.* **526**, 208–220 (2015). [DOI](https://doi.org/10.1016/j.jhydrol.2014.10.047)
 
-30. Prudhomme, C. et al. Hydrological droughts in the 21st century, hotspots and uncertainties from a global multimodel ensemble experiment. *Proc. Natl Acad. Sci. USA* **111**, 3262–3267 (2014). https://doi.org/10.1073/pnas.1222473110
+30. Prudhomme, C. et al. Hydrological droughts in the 21st century, hotspots and uncertainties from a global multimodel ensemble experiment. *Proc. Natl Acad. Sci. USA* **111**, 3262–3267 (2014). [DOI](https://doi.org/10.1073/pnas.1222473110)
 
-31. Samaniego, L. et al. Anthropogenic warming exacerbates European soil moisture droughts. *Nat. Clim. Chang.* **8**, 421–426 (2018). https://doi.org/10.1038/s41558-018-0138-5
+31. Samaniego, L. et al. Anthropogenic warming exacerbates European soil moisture droughts. *Nat. Clim. Chang.* **8**, 421–426 (2018). [DOI](https://doi.org/10.1038/s41558-018-0138-5)
 
-32. Lehner, F. et al. Projected drought risk in 1.5 °C and 2 °C warmer climates. *Geophys. Res. Lett.* **44**, 7419–7428 (2017). https://doi.org/10.1002/2017gl074117
+32. Lehner, F. et al. Projected drought risk in 1.5 °C and 2 °C warmer climates. *Geophys. Res. Lett.* **44**, 7419–7428 (2017). [DOI](https://doi.org/10.1002/2017gl074117)
 
-33. Liu, W. et al. Global drought and severe drought-Affected populations in 1.5 and 2 °C warmer worlds. *Earth Syst. Dyn.* **9**, 267–283 (2018). https://doi.org/10.5194/esd-9-267-2018
+33. Liu, W. et al. Global drought and severe drought-Affected populations in 1.5 and 2 °C warmer worlds. *Earth Syst. Dyn.* **9**, 267–283 (2018). [DOI](https://doi.org/10.5194/esd-9-267-2018)
 
-34. Naumann, G. et al. Global changes in drought conditions under different levels of warming. *Geophys. Res. Lett.* **45**, 3285–3296 (2018). https://doi.org/10.1002/2017gl076521
+34. Naumann, G. et al. Global changes in drought conditions under different levels of warming. *Geophys. Res. Lett.* **45**, 3285–3296 (2018). [DOI](https://doi.org/10.1002/2017gl076521)
 
-35. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short-and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013). https://doi.org/10.5194/hess-17-1765-2013
+35. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short-and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013). [DOI](https://doi.org/10.5194/hess-17-1765-2013)
 
 36. Zhang, L., Chen, Z. & Zhou, T. Human influence on the increasing drought risk over Southeast Asian monsoon region. *Geophys. Res. Lett*. **48**, (2021).
 
-37. Vidal, J. P., Hingray, B., Magand, C., Sauquet, E. & Ducharne, A. Hierarchy of climate and hydrological uncertainties in transient low-flow projections. *Hydrol. Earth Syst. Sci.* **20**, 3651–3672 (2016). https://doi.org/10.5194/hess-20-3651-2016
+37. Vidal, J. P., Hingray, B., Magand, C., Sauquet, E. & Ducharne, A. Hierarchy of climate and hydrological uncertainties in transient low-flow projections. *Hydrol. Earth Syst. Sci.* **20**, 3651–3672 (2016). [DOI](https://doi.org/10.5194/hess-20-3651-2016)
 
-38. Moss, R. H. et al. The next generation of scenarios for climate change research and assessment. *Nature* **463**, 747–756 (2010). https://doi.org/10.1038/nature08823
+38. Moss, R. H. et al. The next generation of scenarios for climate change research and assessment. *Nature* **463**, 747–756 (2010). [DOI](https://doi.org/10.1038/nature08823)
 
 39. United Nations Climate Change. Paris agreement. (2015).
 
@@ -335,108 +305,108 @@ The authors declare no competing interests.
 
 41. Wilks, D. S. *Statistical Methods in the Atmospheric Sciences*. (Academic Press, 1995).
 
-42. Van Loon, A. F. et al. Drought in the Anthropocene. *Nat. Geosci.* **9**, 89–91 (2016). https://doi.org/10.1038/ngeo2646
+42. Van Loon, A. F. et al. Drought in the Anthropocene. *Nat. Geosci.* **9**, 89–91 (2016). [DOI](https://doi.org/10.1038/ngeo2646)
 
-43. Fischer, E. M., Beyerle, U. & Knutti, R. Robust spatially aggregated projections of climate extremes. *Nat. Clim. Chang.* **3**, 1033–1038 (2013). https://doi.org/10.1038/nclimate2051
+43. Fischer, E. M., Beyerle, U. & Knutti, R. Robust spatially aggregated projections of climate extremes. *Nat. Clim. Chang.* **3**, 1033–1038 (2013). [DOI](https://doi.org/10.1038/nclimate2051)
 
-44. Lehner, B. & Grill, G. Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. *Hydrol. Process.* **27**, 2171–2186 (2013). https://doi.org/10.1002/hyp.9740
+44. Lehner, B. & Grill, G. Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. *Hydrol. Process.* **27**, 2171–2186 (2013). [DOI](https://doi.org/10.1002/hyp.9740)
 
-45. Giuntoli, I., Vidal, J. P., Prudhomme, C. & Hannah, D. M. Future hydrological extremes: the uncertainty from multiple global climate and global hydrological models. *Earth Syst. Dyn.* **6**, 267–285 (2015). https://doi.org/10.5194/esd-6-267-2015
+45. Giuntoli, I., Vidal, J. P., Prudhomme, C. & Hannah, D. M. Future hydrological extremes: the uncertainty from multiple global climate and global hydrological models. *Earth Syst. Dyn.* **6**, 267–285 (2015). [DOI](https://doi.org/10.5194/esd-6-267-2015)
 
-46. Hawkins, E. & Sutton, R. The potential to narrow uncertainty in regional climate predictions. *Bull. Am. Meteorol. Soc.* **90**, 1095–1107 (2009). https://doi.org/10.1175/2009bams2607.1
+46. Hawkins, E. & Sutton, R. The potential to narrow uncertainty in regional climate predictions. *Bull. Am. Meteorol. Soc.* **90**, 1095–1107 (2009). [DOI](https://doi.org/10.1175/2009bams2607.1)
 
-47. Maeda, E. E., Kim, H., Aragão, L. E. O. C., Famiglietti, J. S. & Oki, T. Disruption of hydroecological equilibrium in southwest Amazon mediated by drought. *Geophys. Res. Lett.* **42**, 7546–7553 (2015). https://doi.org/10.1002/2015gl065252
+47. Maeda, E. E., Kim, H., Aragão, L. E. O. C., Famiglietti, J. S. & Oki, T. Disruption of hydroecological equilibrium in southwest Amazon mediated by drought. *Geophys. Res. Lett.* **42**, 7546–7553 (2015). [DOI](https://doi.org/10.1002/2015gl065252)
 
 48. Hayden, E. C. California faces arid future. *Nature* **526**, 14–15 (2015).
 
-49. AghaKouchak, A., Feldman, D., Hoerling, M., Huxman, T. & Lund, J. Water and climate: recognize anthropogenic drought. *Nature* **524**, 409–411 (2015). https://doi.org/10.1038/524409a
+49. AghaKouchak, A., Feldman, D., Hoerling, M., Huxman, T. & Lund, J. Water and climate: recognize anthropogenic drought. *Nature* **524**, 409–411 (2015). [DOI](https://doi.org/10.1038/524409a)
 
-50. Goulden, M. L. & Bales, R. C. California forest die-off linked to multi-year deep soil drying in 2012–2015 drought. *Nat. Geosci.* **12**, 632–637 (2019). https://doi.org/10.1038/s41561-019-0388-5
+50. Goulden, M. L. & Bales, R. C. California forest die-off linked to multi-year deep soil drying in 2012–2015 drought. *Nat. Geosci.* **12**, 632–637 (2019). [DOI](https://doi.org/10.1038/s41561-019-0388-5)
 
-51. Tubbesing, C. L., Lara, J. D., Battles, J. J., Tittmann, P. W. & Kammen, D. M. Characterization of the woody biomass feedstock potential resulting from California’s drought. *Sci. Rep.* **10**, 1–14 (2020). https://doi.org/10.1038/s41598-020-57904-z
+51. Tubbesing, C. L., Lara, J. D., Battles, J. J., Tittmann, P. W. & Kammen, D. M. Characterization of the woody biomass feedstock potential resulting from California’s drought. *Sci. Rep.* **10**, 1–14 (2020). [DOI](https://doi.org/10.1038/s41598-020-57904-z)
 
-52. Deser, C., Phillips, A., Bourdette, V. & Teng, H. Uncertainty in climate change projections: the role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012).
+52. Deser, C., Phillips, A., Bourdette, V. & Teng, H. Uncertainty in climate change projections: the role of internal variability. *Clim. Dyn.* **38**, 527–546 (2012). [DOI](https://doi.org/10.1007/s00382-010-0977-x)
 
 53. Mankin, J. S. et al. Influence of internal variability on population exposure to hydroclimatic changes. *Environ. Res. Lett*. **12**, (2017).
 
-54. Rost, S. et al. Agricultural green and blue water consumption and its influence on the global water system. *Water Resour. Res.* **44**, 1–17 (2008). https://doi.org/10.1029/2007wr006331
+54. Rost, S. et al. Agricultural green and blue water consumption and its influence on the global water system. *Water Resour. Res.* **44**, 1–17 (2008). [DOI](https://doi.org/10.1029/2007wr006331)
 
 55. Pokhrel, Y. N. et al. Incorporation of groundwater pumping in a global LandSurface Model with the representation of human impacts. *Water Resour. Res.* **50**, 5216–5234 (2015).
 
-56. Yokohata, T. et al. MIROC-INTEG-LAND version 1: a global biogeochemical land surface model with human water management, crop growth, and land-use change. *Geosci. Model Dev.* **13**, 4713–4747 (2020). https://doi.org/10.5194/gmd-13-4713-2020
+56. Yokohata, T. et al. MIROC-INTEG-LAND version 1: a global biogeochemical land surface model with human water management, crop growth, and land-use change. *Geosci. Model Dev.* **13**, 4713–4747 (2020). [DOI](https://doi.org/10.5194/gmd-13-4713-2020)
 
-57. Davie, J. C. S. et al. Comparing projections of future changes in runoff from hydrological and biome models in ISI-MIP. *Earth Syst. Dyn.* **4**, 359–374 (2013). https://doi.org/10.5194/esd-4-359-2013
+57. Davie, J. C. S. et al. Comparing projections of future changes in runoff from hydrological and biome models in ISI-MIP. *Earth Syst. Dyn.* **4**, 359–374 (2013). [DOI](https://doi.org/10.5194/esd-4-359-2013)
 
 58. Lemordant, L., Gentine, P., Swann, A. S., Cook, B. I. & Scheff, J. Critical impact of vegetation physiology on the continental hydrologic cycle in response to increasing CO<sub>2</sub>. **115**, 4093–4098 (2018).
 
-59. Yang, Y., Roderick, M. L., Zhang, S., Mcvicar, T. R. & Donohue, R. J. Hydrologic implications of vegetation response to elevated CO 2 in climate projections. *Nat. Clim. Chang.* **9**, 44–49 (2019). https://doi.org/10.1038/s41558-018-0361-0
+59. Yang, Y., Roderick, M. L., Zhang, S., Mcvicar, T. R. & Donohue, R. J. Hydrologic implications of vegetation response to elevated CO 2 in climate projections. *Nat. Clim. Chang.* **9**, 44–49 (2019). [DOI](https://doi.org/10.1038/s41558-018-0361-0)
 
-60. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019). https://doi.org/10.1038/s41561-019-0480-x
+60. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019). [DOI](https://doi.org/10.1038/s41561-019-0480-x)
 
-61. Wada, Y. et al. Modeling global water use for the 21st century: The Water Futures and Solutions (WFaS) initiative and its approaches. *Geosci. Model Dev.* **9**, 175–222 (2016). https://doi.org/10.5194/gmd-9-175-2016
+61. Wada, Y. et al. Modeling global water use for the 21st century: The Water Futures and Solutions (WFaS) initiative and its approaches. *Geosci. Model Dev.* **9**, 175–222 (2016). [DOI](https://doi.org/10.5194/gmd-9-175-2016)
 
 62. Wada, Y., Van Beek, L. P. H., Wanders, N. & Bierkens, M. F. P. Human water consumption intensifies hydrological drought worldwide. *Environ. Res. Lett*. **8**, (2013).
 
-63. Frieler, K. et al. Assessing the impacts of 1.5ĝ€°C global warming-Simulation protocol of the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP2b). *Geosci. Model Dev.* **10**, 4321–4345 (2017). https://doi.org/10.5194/gmd-10-4321-2017
+63. Frieler, K. et al. Assessing the impacts of 1.5ĝ€°C global warming - Simulation protocol of the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP2b). *Geosci. Model Dev.* **10**, 4321–4345 (2017). [DOI](https://doi.org/10.5194/gmd-10-4321-2017)
 
-64. Burek, P. et al. Development of the Community Water Model (CWatM v1.04)-A high-resolution hydrological model for global and regional assessment of integrated water resources management. *Geosci. Model Dev.* **13**, 3267–3298 (2020). https://doi.org/10.5194/gmd-13-3267-2020
+64. Burek, P. et al. Development of the Community Water Model (CWatM v1.04) - A high-resolution hydrological model for global and regional assessment of integrated water resources management. *Geosci. Model Dev.* **13**, 3267–3298 (2020). [DOI](https://doi.org/10.5194/gmd-13-3267-2020)
 
-65. Hanasaki, N., Yoshikawa, S., Pokhrel, Y. & Kanae, S. A global hydrological simulation to specify the sources of water used by humans. *Hydrol. Earth Syst. Sci.* **22**, 789–817 (2018). https://doi.org/10.5194/hess-22-789-2018
+65. Hanasaki, N., Yoshikawa, S., Pokhrel, Y. & Kanae, S. A global hydrological simulation to specify the sources of water used by humans. *Hydrol. Earth Syst. Sci.* **22**, 789–817 (2018). [DOI](https://doi.org/10.5194/hess-22-789-2018)
 
-66. Müller Schmied, H. et al. Sensitivity of simulated global-scale freshwater fluxes and storages to input data, hydrological model structure, human water use and calibration. *Hydrol. Earth Syst. Sci.* **18**, 3511–3538 (2014). https://doi.org/10.5194/hess-18-3511-2014
+66. Müller Schmied, H. et al. Sensitivity of simulated global-scale freshwater fluxes and storages to input data, hydrological model structure, human water use and calibration. *Hydrol. Earth Syst. Sci.* **18**, 3511–3538 (2014). [DOI](https://doi.org/10.5194/hess-18-3511-2014)
 
-67. Müller Schmied, H. et al. Variations of global and continental water balance components as impacted by climate forcing uncertainty and human water use. *Hydrol. Earth Syst. Sci.* **20**, 2877–2898 (2016). https://doi.org/10.5194/hess-20-2877-2016
+67. Müller Schmied, H. et al. Variations of global and continental water balance components as impacted by climate forcing uncertainty and human water use. *Hydrol. Earth Syst. Sci.* **20**, 2877–2898 (2016). [DOI](https://doi.org/10.5194/hess-20-2877-2016)
 
-68. Lange, S. Trend-preserving bias adjustment and statistical downscaling with ISIMIP3BASD (v1.0). *Geosci. Model Dev.* **12**, 1–24 (2019). https://doi.org/10.5194/gmd-12-3055-2019
+68. Lange, S. Trend-preserving bias adjustment and statistical downscaling with ISIMIP3BASD (v1.0). *Geosci. Model Dev.* **12**, 1–24 (2019). [DOI](https://doi.org/10.5194/gmd-12-3055-2019)
 
-69. Jones, C. D. et al. Model Development The HadGEM2-ES implementation of CMIP5 centennial simulations. *Geosci. Model Dev.* **4**, 543–570 (2011). https://doi.org/10.5194/gmd-4-543-2011
+69. Jones, C. D. et al. Model Development The HadGEM2-ES implementation of CMIP5 centennial simulations. *Geosci. Model Dev.* **4**, 543–570 (2011). [DOI](https://doi.org/10.5194/gmd-4-543-2011)
 
-70. Dufresne, J. L. et al. Climate change projections using the IPSL-CM5 Earth System Model: from CMIP3 to CMIP5. *Clim. Dyn.* **40**, 2123–2165 (2013).
+70. Dufresne, J. L. et al. Climate change projections using the IPSL-CM5 Earth System Model: from CMIP3 to CMIP5. *Clim. Dyn.* **40**, 2123–2165 (2013). [DOI](https://doi.org/10.1007/s00382-012-1636-1)
 
-71. Dunne, J. P. et al. GFDL’ s ESM2 Global Coupled Climate–Carbon Earth System Models. Part I: physical formulation and baseline simulation characteristics. *J. Clim.* **25**, 6646–6665 (2012). https://doi.org/10.1175/jcli-d-11-00560.1
+71. Dunne, J. P. et al. GFDL’ s ESM2 Global Coupled Climate – Carbon Earth System Models. Part I: physical formulation and baseline simulation characteristics. *J. Clim.* **25**, 6646–6665 (2012). [DOI](https://doi.org/10.1175/jcli-d-11-00560.1)
 
-72. Watanabe, M. et al. Improved climate simulation by MIROC5: mean states, variability, and climate sensitivity. *J. Clim.* **23**, 6312–6335 (2010). https://doi.org/10.1175/2010jcli3679.1
+72. Watanabe, M. et al. Improved climate simulation by MIROC5: mean states, variability, and climate sensitivity. *J. Clim.* **23**, 6312–6335 (2010). [DOI](https://doi.org/10.1175/2010jcli3679.1)
 
-73. Chen, J., Brissette, F. P. & Caya, D. Remaining error sources in bias-corrected climate model outputs. *Clim. Change* **162**, 563–582 (2020).
+73. Chen, J., Brissette, F. P. & Caya, D. Remaining error sources in bias-corrected climate model outputs. *Clim. Change* **162**, 563–582 (2020). [DOI](https://doi.org/10.1007/s10584-020-02744-z)
 
-74. Döll, P. & Lehner, B. Validation of a new global 30-min drainage direction map. *J. Hydrol.* **258**, 214–231 (2002). https://doi.org/10.1016/s0022-1694(01)00565-0
+74. Döll, P. & Lehner, B. Validation of a new global 30-min drainage direction map. *J. Hydrol.* **258**, 214–231 (2002). [DOI](https://doi.org/10.1016/s0022-1694(01)00565-0)
 
 75. Zaherpour, J. et al. Worldwide evaluation of mean and extreme runoff from six global-scale hydrological models that account for human impacts. *Environ. Res. Lett*. **13**, (2018).
 
 76. Veldkamp, T. I. E. et al. Human impact parameterizations in global hydrological models improve estimates of monthly discharges and hydrological extremes: a multi-model validation study. *Environ. Res. Lett*. **13**, (2018).
 
-77. Zhao, F. et al. The critical role of the routing scheme in simulating peak river discharge in global hydrological models. *Environ. Res. Lett.* **12**, 075003 (2017). https://doi.org/10.1088/1748-9326/aa7250
+77. Zhao, F. et al. The critical role of the routing scheme in simulating peak river discharge in global hydrological models. *Environ. Res. Lett.* **12**, 075003 (2017). [DOI](https://doi.org/10.1088/1748-9326/aa7250)
 
-78. Hisdal, H., Stahl, K., Tallaksen, L. M. & Demuth, S. Have streamflow droughts in Europe become more severe or frequent? *Int. J. Climatol.* **333**, 317–333 (2001). https://doi.org/10.1002/joc.619
+78. Hisdal, H., Stahl, K., Tallaksen, L. M. & Demuth, S. Have streamflow droughts in Europe become more severe or frequent? *Int. J. Climatol.* **333**, 317–333 (2001). [DOI](https://doi.org/10.1002/joc.619)
 
 79. Fleig, A. K., Tallaksen, L. M., Hisdal, H. & Demuth, S. A global evaluation of streamflow drought characteristics. *Hydrol. Earth Syst. Sci. Discuss.* **2**, 2427–2464 (2006).
 
-80. Van Loon, A. F. Hydrological drought explained. *Wiley Interdiscip. Rev. Water* **2**, 359–392 (2015). https://doi.org/10.1002/wat2.1085
+80. Van Loon, A. F. Hydrological drought explained. *Wiley Interdiscip. Rev. Water* **2**, 359–392 (2015). [DOI](https://doi.org/10.1002/wat2.1085)
 
-81. Caillouet, L., Vidal, J. P., Sauquet, E., Devers, A. & Graff, B. Ensemble reconstruction of spatio-temporal extreme low-flow events in France since 1871. *Hydrol. Earth Syst. Sci.* **21**, 2923–2951 (2017). https://doi.org/10.5194/hess-21-2923-2017
+81. Caillouet, L., Vidal, J. P., Sauquet, E., Devers, A. & Graff, B. Ensemble reconstruction of spatio-temporal extreme low-flow events in France since 1871. *Hydrol. Earth Syst. Sci.* **21**, 2923–2951 (2017). [DOI](https://doi.org/10.5194/hess-21-2923-2017)
 
-82. Kaznowska, E. W. A. & Banasik, K. Stream flow droughts and probability of their occurrence in a small agricultural catchment. *Ann. Wars. Univ. Life Sci.–SGGW L. Reclam.* **43**, 57–69 (2011).
+82. Kaznowska, E. W. A. & Banasik, K. Stream flow droughts and probability of their occurrence in a small agricultural catchment. *Ann. Wars. Univ. Life Sci. – SGGW L. Reclam.* **43**, 57–69 (2011).
 
-83. Kim, D. W., Byun, H. R., Choi, K. S., Oh, S. & Bin. A spatiotemporal analysis of historical droughts in Korea. *J. Appl. Meteorol. Climatol.* **50**, 1895–1912 (2011). https://doi.org/10.1175/2011jamc2664.1
+83. Kim, D. W., Byun, H. R., Choi, K. S., Oh, S. & Bin. A spatiotemporal analysis of historical droughts in Korea. *J. Appl. Meteorol. Climatol.* **50**, 1895–1912 (2011). [DOI](https://doi.org/10.1175/2011jamc2664.1)
 
-84. Engeland, K., Hisdal, H. & Frigessi, A. Practical extreme value modelling of hydrological floods and droughts: a case study. *Extremes* **7**, 5–30 (2005).
+84. Engeland, K., Hisdal, H. & Frigessi, A. Practical extreme value modelling of hydrological floods and droughts: a case study. *Extremes* **7**, 5–30 (2005). [DOI](https://doi.org/10.1007/s10687-004-4727-5)
 
-85. Tallaksen, L. M., Madsen, H. & Clausen, B. On the definition and modelling of streamflow drought duration and deficit volume. *Hydrol. Sci. J.* **42**, 15–33 (1997). https://doi.org/10.1080/02626669709492003
+85. Tallaksen, L. M., Madsen, H. & Clausen, B. On the definition and modelling of streamflow drought duration and deficit volume. *Hydrol. Sci. J.* **42**, 15–33 (1997). [DOI](https://doi.org/10.1080/02626669709492003)
 
 86. Tate Emma L. & Freeman, S. N. Three modelling approaches for seasonal streamfolow droughts in southern Africa. *Hydrol. Sci. Sci. Hydrol*. **45**, (2000).
 
-87. Van Loon, A. F. & Van Lanen, H. A. J. A process-based typology of hydrological drought. *Hydrol. Earth Syst. Sci.* **16**, 1915–1946 (2012). https://doi.org/10.5194/hess-16-1915-2012
+87. Van Loon, A. F. & Van Lanen, H. A. J. A process-based typology of hydrological drought. *Hydrol. Earth Syst. Sci.* **16**, 1915–1946 (2012). [DOI](https://doi.org/10.5194/hess-16-1915-2012)
 
-88. Pandey, R. P., Mishra, S. K., Singh, R. & Ramasastri, K. S. Streamflow drought severity analysis of betwa river system (India). *Water Resour. Manag.* **22**, 1127–1141 (2008).
+88. Pandey, R. P., Mishra, S. K., Singh, R. & Ramasastri, K. S. Streamflow drought severity analysis of betwa river system (India). *Water Resour. Manag.* **22**, 1127–1141 (2008). [DOI](https://doi.org/10.1007/s11269-007-9216-6)
 
-89. Sarailidis, G., Lampros, V. & Loukas, A. Analysis of streamflow droughts using fixed and variable thresholds. *Hydrol. Process.* **33**, 414–431 (2019). https://doi.org/10.1002/hyp.13336
+89. Sarailidis, G., Lampros, V. & Loukas, A. Analysis of streamflow droughts using fixed and variable thresholds. *Hydrol. Process.* **33**, 414–431 (2019). [DOI](https://doi.org/10.1002/hyp.13336)
 
 90. Fischer, E. M. & Knutti, R. Detection of spatially aggregated changes in temperature and precipitation extremes. *Geomorphology* **41**, 547–554 (2014).
 
-91. Martins, E. S. P. R. et al. A multimethod attribution analysis of the prolonged northeast Brazil hydrometeorological drought (2012–16). *Bull. Am. Meteorol. Soc.* **99**, S65–S69 (2018). https://doi.org/10.1175/bams-d-17-0102.1
+91. Martins, E. S. P. R. et al. A multimethod attribution analysis of the prolonged northeast Brazil hydrometeorological drought (2012–16). *Bull. Am. Meteorol. Soc.* **99**, S65–S69 (2018). [DOI](https://doi.org/10.1175/bams-d-17-0102.1)
 
-92. Diffenbaugh, N. S., Swain, D. L. & Touma, D. Anthropogenic warming has increased drought risk in California. *Proc. Natl Acad. Sci. USA* **112**, 3931–3936 (2015). https://doi.org/10.1073/pnas.1422385112
+92. Diffenbaugh, N. S., Swain, D. L. & Touma, D. Anthropogenic warming has increased drought risk in California. *Proc. Natl Acad. Sci. USA* **112**, 3931–3936 (2015). [DOI](https://doi.org/10.1073/pnas.1422385112)
 
-93. Williams, A. P. et al. Contribution of anthropogenic warming to California drought during 2012–2014. *Geophys. Res. Lett.* **42**, 6819–6828 (2015). https://doi.org/10.1002/2015gl064924
+93. Williams, A. P. et al. Contribution of anthropogenic warming to California drought during 2012–2014. *Geophys. Res. Lett.* **42**, 6819–6828 (2015). [DOI](https://doi.org/10.1002/2015gl064924)
 
 94. Satoh, Y. The timing of consecutive emergence of unprecedented hydrological drought under climate change, yusuke61/tfe\_scripts: tfe\_scripts. (2022). [https://doi.org/10.5281/zenodo.6488507](https://doi.org/10.5281/zenodo.6488507)

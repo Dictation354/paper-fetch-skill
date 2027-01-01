@@ -5,13 +5,12 @@ import unittest
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers._science_html import finalize_extraction
+from paper_fetch.providers._science_html import reference_payload
+from paper_fetch.providers._wiley_html import prepare_source_images
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
-from paper_fetch.providers.atypon_browser_workflow import (
-    formulas as atypon_formulas,
-)
+from tests.support.html_fragment import render_fragment
 
 
 @pytest.mark.parametrize(
@@ -36,21 +35,44 @@ def test_numbered_bibliography_preserves_citations_and_skips_empty_content(attri
     </section>
     <div class="biblioentry"><div class="citation-content">Outside bibliography.</div></div>
     """
-    _, info = finalize_extraction(html, "https://www.science.org/", "", {})
-    assert info["references"] == [
+    info = reference_payload(BeautifulSoup(html, "lxml"), "https://www.science.org/")
+    first = info["references"][0]
+    assert first["canonical_doi"] == "10.1234/source"
+    assert first["rendered_target"] == "https://doi.org/10.1234/source"
+    assert first["segments"][0].content[0].source.role == "reference_label"
+    assert [
+        {k: r[k] for k in ("label", "raw", "doi", "year")} for r in info["references"]
+    ] == [
         {
             "label": "7",
-            "raw": "A. Author, A source title. *Journal* **2**, 3–9 (2024).",
+            "raw": "7. A. Author, A source title. *Journal* **2**, 3–9 (2024).",
             "doi": "10.1234/source",
             "year": "2024",
         },
         {
             "label": "9",
-            "raw": "A source without a DOI.",
+            "raw": "9. A source without a DOI.",
             "doi": None,
             "year": None,
         },
     ]
+
+
+@pytest.mark.parametrize("suffix", ["dataset", "different"])
+def test_science_doi_link_must_be_confirmed_by_its_own_citation(suffix):
+    raw = "ttps://doi.org/10.1234/dataset"
+    confirmed = f"https://doi.org/10.1234/{suffix}"
+    source = f"""<section id="bibliography" role="doc-bibliography">
+      <div class="biblioentry"><div class="label">1</div><div class="citations">
+        <div class="citation"><div class="citation-content">A. Author, Dataset (2022). <a href="{raw}">{raw}</a>.</div>
+        <div class="external-links"><div class="core-xlink-crossref"><a href="{confirmed}">Crossref</a></div></div></div>
+      </div></div></section>"""
+    info = reference_payload(BeautifulSoup(source, "lxml"), "https://www.science.org/")
+    (ref,) = info["references"]
+    assert ref["raw_identifier"] == confirmed
+    assert ref["rendered_target"] == confirmed
+    assert raw in ref["raw"]
+    assert (f"[{raw}](h{raw})" in ref["raw"]) == (suffix == "dataset")
 
 
 class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
@@ -74,21 +96,23 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         </section>
         """
 
-        _, info = finalize_extraction(html, "https://www.science.org/", "", {})
+        info = reference_payload(
+            BeautifulSoup(html, "lxml"), "https://www.science.org/"
+        )
         references = info["references"]
 
         self.assertEqual(
-            references,
+            [{k: r[k] for k in ("label", "raw", "doi", "year")} for r in references],
             [
                 {
                     "label": "1",
-                    "raw": "First numbered reference.",
+                    "raw": "1. First numbered reference.",
                     "doi": None,
                     "year": None,
                 },
                 {
                     "label": "2",
-                    "raw": "Second numbered reference.",
+                    "raw": "2. Second numbered reference.",
                     "doi": None,
                     "year": None,
                 },
@@ -204,10 +228,8 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         container = soup.select_one(".article-section__content")
         self.assertIsNotNone(container)
-        atypon_formulas._normalize_display_formula_blocks(container)
-        atypon_formulas._normalize_inline_math_nodes(container)
-
-        rendered = str(container)
+        prepare_source_images(container, "")
+        rendered = render_fragment(container)
         self.assertNotIn("[Formula unavailable]", rendered)
         self.assertIn("$\\beta$", rendered)
         self.assertIn("represents the linear effect of FVC on d(LST)/dt.", rendered)
@@ -229,11 +251,10 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         container = soup.p
         self.assertIsNotNone(container)
 
-        atypon_formulas._normalize_inline_formula_image_nodes(container)
-
-        rendered = str(container)
+        prepare_source_images(container, "")
+        rendered = render_fragment(container)
         self.assertIn("$x+y$", rendered)
-        self.assertNotIn('src="/assets/example-math-0001.png"', rendered)
+        self.assertNotIn("/assets/example-math-0001.png", rendered)
 
     def test_wiley_display_formula_can_fall_back_to_alt_image_span(self) -> None:
         soup = BeautifulSoup(
@@ -254,9 +275,8 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         container = soup.select_one(".article-section__content")
         self.assertIsNotNone(container)
-        atypon_formulas._normalize_display_formula_blocks(container)
-
-        rendered = str(container)
+        prepare_source_images(container, "")
+        rendered = render_fragment(container)
         self.assertNotIn("[Formula unavailable]", rendered)
         self.assertIn("![Formula](/cms/asset/example-math-0001.png)", rendered)
 
@@ -292,13 +312,12 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         from paper_fetch.providers._wiley_html import wiley_before_block_normalization
 
         wiley_before_block_normalization(container)
-        atypon_formulas._normalize_display_formula_blocks(container)
-
-        rendered = str(container)
-        self.assertIn("**Equation 1.**", rendered)
+        prepare_source_images(container, "")
+        rendered = render_fragment(container)
+        self.assertEqual(rendered.count("(1)"), 1)
         self.assertIn("![Formula](/cms/asset/example-math-0001.png)", rendered)
-        self.assertNotIn("<p>$$</p>", rendered)
-        self.assertNotIn("<p>(1)</p>", rendered)
+        self.assertNotIn("$$", rendered)
+        self.assertNotIn("$(1)$", rendered)
 
     def test_wiley_display_formula_prefers_structured_tex_over_image(self) -> None:
         soup = BeautifulSoup(
@@ -315,11 +334,9 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         container = soup.select_one(".article-section__content")
         self.assertIsNotNone(container)
-        atypon_formulas._normalize_display_formula_blocks(container)
-
-        rendered = str(container)
-        self.assertIn("<p>$$</p>", rendered)
-        self.assertIn("<p>x+y</p>", rendered)
+        prepare_source_images(container, "")
+        rendered = render_fragment(container)
+        self.assertIn("$$\nx+y\n$$", rendered)
         self.assertNotIn("![Formula]", rendered)
 
     def test_wiley_label_only_display_formula_is_unavailable_not_pseudo_math(
@@ -344,13 +361,12 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         from paper_fetch.providers._wiley_html import wiley_before_block_normalization
 
         wiley_before_block_normalization(container)
-        atypon_formulas._normalize_display_formula_blocks(container)
-
-        rendered = str(container)
-        self.assertIn("**Equation 1.**", rendered)
+        prepare_source_images(container, "")
+        rendered = render_fragment(container)
+        self.assertEqual(rendered.count("(1)"), 1)
         self.assertIn("[Formula unavailable]", rendered)
-        self.assertNotIn("<p>$$</p>", rendered)
-        self.assertNotIn("<p>(1)</p>", rendered)
+        self.assertNotIn("$$", rendered)
+        self.assertNotIn("$(1)$", rendered)
 
     def test_wiley_multilingual_abstract_keeps_parallel_abstract_sections(self) -> None:
         html = """
@@ -473,7 +489,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             ),
         )
         self.assertEqual(
-            [section["heading"] for section in info["abstract_sections"]],
+            [section.heading for section in info["abstract_sections"]],
             ["Abstract"],
         )
 
@@ -535,17 +551,15 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             markdown.index("## Main Text"),
             markdown.index("The first true body paragraph begins here"),
         )
+        structured, background, brief = info["abstract_sections"]
         self.assertEqual(
-            [section["heading"] for section in info["abstract_sections"]],
-            ["Abstract"],
+            [structured.heading, background.heading, brief.heading],
+            ["Structured Abstract", "BACKGROUND", "Abstract"],
         )
+        self.assertEqual(background.parent_id, structured.section_id)
         self.assertEqual(
-            [item["heading"] for item in info["section_hints"][:2]],
-            ["Losing the Amazon", "Structured Abstract"],
-        )
-        self.assertEqual(
-            [item["kind"] for item in info["section_hints"][:2]],
-            ["back_matter", "back_matter"],
+            [(s.heading, s.kind) for s in info["body_sections"] if s.heading][:2],
+            [("Losing the Amazon", "back_matter"), ("Main Text", "body")],
         )
 
     def test_browser_workflow_preserves_parallel_multilingual_abstract_sections(
@@ -586,18 +600,18 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         self.assertIn("This results paragraph is long enough", markdown)
         self.assertIn("Resumen en espanol que debe permanecer", markdown)
         self.assertEqual(
-            [item["heading"] for item in info["abstract_sections"]],
+            [item.heading for item in info["abstract_sections"]],
             ["Abstract", "Resumen"],
         )
         self.assertTrue(
-            all(item["kind"] == "abstract" for item in info["abstract_sections"])
+            all(item.kind == "abstract" for item in info["abstract_sections"])
         )
         self.assertEqual(
-            [item["heading"] for item in info["section_hints"]], ["Results"]
+            [(s.heading, s.kind) for s in info["body_sections"] if s.heading],
+            [("Results", "body")],
         )
-        self.assertEqual([item["kind"] for item in info["section_hints"]], ["body"])
 
-    def test_browser_workflow_returns_section_hints_for_structural_data_availability(
+    def test_browser_workflow_classifies_structural_data_availability(
         self,
     ) -> None:
         html = """
@@ -624,17 +638,17 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         _, info = extract_atypon_browser_workflow_markdown(
             html,
-            "https://www.science.org/doi/full/10.1126/test-browser-section-hints",
+            "https://www.science.org/doi/full/10.1126/test-browser-section",
             "science",
-            metadata={"doi": "10.1126/test-browser-section-hints"},
+            metadata={"doi": "10.1126/test-browser-section"},
         )
 
         self.assertEqual(
-            [(item["heading"], item["kind"]) for item in info["section_hints"]],
+            [(s.heading, s.kind) for s in info["body_sections"] if s.heading],
             [("Results", "body"), ("Availability Statement", "data_availability")],
         )
 
-    def test_browser_workflow_returns_section_hints_for_structural_code_availability(
+    def test_browser_workflow_classifies_structural_code_availability(
         self,
     ) -> None:
         html = """
@@ -661,14 +675,14 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         markdown, info = extract_atypon_browser_workflow_markdown(
             html,
-            "https://www.science.org/doi/full/10.1126/test-browser-code-section-hints",
+            "https://www.science.org/doi/full/10.1126/test-browser-code-section",
             "science",
-            metadata={"doi": "10.1126/test-browser-code-section-hints"},
+            metadata={"doi": "10.1126/test-browser-code-section"},
         )
 
         self.assertIn("## Availability Statement", markdown)
         self.assertEqual(
-            [(item["heading"], item["kind"]) for item in info["section_hints"]],
+            [(s.heading, s.kind) for s in info["body_sections"] if s.heading],
             [("Results", "body"), ("Availability Statement", "code_availability")],
         )
 
@@ -732,7 +746,10 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             metadata={"doi": "10.1126/test-citation-regression"},
         )
 
-        self.assertIn("[1](#core-collateral-R1) – [3](#core-collateral-R3)", markdown)
+        base = "https://www.science.org/doi/full/10.1126/test-citation-regression"
+        self.assertIn(
+            f"[1]({base}#core-collateral-R1) – [3]({base}#core-collateral-R3)", markdown
+        )
         self.assertIn("stations (9)", markdown)
         self.assertNotIn("(*1–3*)", markdown)
         self.assertNotIn("<sup>9</sup>", markdown)
@@ -766,8 +783,9 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             metadata={"doi": "10.1073/pnas.test-citation-regression"},
         )
 
+        base = "https://www.pnas.org/doi/full/10.1073/pnas.test-citation-regression"
         self.assertIn(
-            "[8](#core-collateral-r8), [10](#core-collateral-r10), [11](#core-collateral-r11)",
+            f"[8]({base}#core-collateral-r8), [10]({base}#core-collateral-r10), [11]({base}#core-collateral-r11)",
             markdown,
         )
 

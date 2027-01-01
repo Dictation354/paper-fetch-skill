@@ -5,22 +5,21 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, cast
 from urllib.parse import urlsplit
 
 from ...config import (
     build_publisher_user_agent,
     resolve_asset_download_concurrency,
 )
-from ...extraction.html import decode_html
-from ...extraction.html.signals import HtmlExtractionFailure
+from ...extraction.source_ledger import current_sources
 from ...failure import FailureDiagnostics
 from ...metadata.types import ProviderMetadata
 from ...models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ...models.schema import AssetProfile
 from ...provider_catalog import provider_domain_matches, provider_route, provider_routes
 from ...publisher_identity import normalize_doi
-from ...quality.access_boundary import propagate_paywall
+from ...quality.access_boundary import propagate_paywall, use_html_analysis_context
 from ...reason_codes import (
     ABSTRACT_ONLY,
     AWS_WAF_CHALLENGE,
@@ -63,7 +62,6 @@ from . import pdf_fallback as browser_pdf_fallback
 from .article import (
     _finalize_abstract_only_provider_article,
     browser_workflow_article_from_payload,
-    merge_provider_owned_authors,
 )
 from .asset_download import (
     BrowserAssetRecoveryContext,
@@ -174,25 +172,24 @@ class BrowserWorkflowClient(ProviderClient):
             return self.profile.catalog.display_name
         return provider_display_name(self.name)
 
-    asset_rescan: Literal["never", "sections", "html"] = "never"
-
-    reuse_asset_inventory = False
-    page_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
-
     def inventory_for_profile(
-        self, extraction: Any, profile: AssetProfile
-    ) -> list[dict[str, Any]] | None:
-        from ...extraction.html.assets import filter_assets_for_profile
+        self, content: ProviderContent, profile: AssetProfile
+    ) -> list[dict[str, Any]]:
+        from ...extraction.html.assets import (
+            filter_assets_for_profile,
+            split_body_and_supplementary_assets,
+        )
 
-        if (
-            self.reuse_asset_inventory
-            and isinstance(extraction, Mapping)
-            and "extracted_assets" in extraction
+        if content.source_inputs and (
+            registry := content.source_inputs.sources.registry
         ):
-            return filter_assets_for_profile(
-                extraction["extracted_assets"], asset_profile=profile
-            )
-        return None
+            rows = registry.asset_rows()
+        else:
+            rows = content.extracted_assets
+        if profile == "body":
+            body, _ = split_body_and_supplementary_assets(rows, asset_profile=profile)
+            return body
+        return filter_assets_for_profile(rows, asset_profile=profile)
 
     def _direct_http_asset_mode(self, seed: Mapping[str, Any]) -> bool:
         return False
@@ -276,15 +273,6 @@ class BrowserWorkflowClient(ProviderClient):
         self, html_text: str, source_url: str, *, doi: str
     ) -> list[str]:
         return extract_pdf_candidate_urls_from_html(html_text, source_url)
-
-    def extract_asset_html_scopes(
-        self, html_text: str, source_url: str
-    ) -> tuple[str, str]:
-        from .html_extraction import extract_browser_workflow_asset_html_scopes
-
-        return extract_browser_workflow_asset_html_scopes(
-            html_text, source_url, self.name
-        )
 
     def extract_markdown(
         self,
@@ -426,13 +414,14 @@ class BrowserWorkflowClient(ProviderClient):
         metadata: Mapping[str, Any],
         context: RuntimeContext,
     ) -> tuple[str, Mapping[str, Any]]:
-        return html_extraction._cached_browser_workflow_markdown(
-            self,
-            html_text,
-            source_url,
-            metadata=metadata,
-            context=context,
-        )
+        # Extraction registers subresources and formula responses in this run.
+        # Only the assembled payload can be reused (see ensure_html_markdown).
+        if (sources := current_sources.get()) is not None:
+            sources.remember_metadata(metadata)
+        with use_html_analysis_context(context):
+            return self.extract_markdown(
+                html_text, source_url, metadata=cast(ProviderMetadata, metadata)
+            )
 
     def maybe_recover_fetch_result_payload(
         self,
@@ -536,27 +525,17 @@ class BrowserWorkflowClient(ProviderClient):
         if not normalized_doi:
             return empty_asset_results()
         if assets is None:
-            assets = self.inventory_for_profile(
-                content.diagnostics.get("extraction"), asset_profile
-            )
-        html_text = (
-            decode_html(content.body, content_type=content.content_type)
-            if assets is None
-            else ""
+            content = self.ensure_html_markdown(
+                raw_payload, metadata, context=context
+            ).content
+            assets = self.inventory_for_profile(content, asset_profile)
+        plan = plan_browser_asset_download(
+            article_id=normalized_doi,
+            output_dir=Path(output_dir),
+            client=self,
+            asset_profile=asset_profile,
+            assets=assets,
         )
-        try:
-            plan = plan_browser_asset_download(
-                article_id=normalized_doi,
-                output_dir=Path(output_dir),
-                html_text=html_text,
-                source_url=content.source_url,
-                client=self,
-                context=context,
-                asset_profile=asset_profile,
-                assets=assets,
-            )
-        except HtmlExtractionFailure:
-            return empty_asset_results()
         if asset_profile == "all" and "attached_supplementary" in content.diagnostics:
             plan = replace(
                 plan,
@@ -609,9 +588,6 @@ class BrowserWorkflowClient(ProviderClient):
 
         return download_browser_backed_related_assets(plan, recovery, deps=self.deps)
 
-    def article_markdown(self, content: ProviderContent) -> str:
-        return str(content.markdown_text or "")
-
     def to_article_model(
         self,
         metadata: Mapping[str, Any],
@@ -624,10 +600,7 @@ class BrowserWorkflowClient(ProviderClient):
         context = self._runtime_context(context)
         return browser_workflow_article_from_payload(
             self,
-            cast(
-                ProviderMetadata,
-                merge_provider_owned_authors(metadata, raw_payload, self),
-            ),
+            cast(ProviderMetadata, metadata),
             raw_payload,
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,

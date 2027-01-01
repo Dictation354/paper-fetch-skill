@@ -2,10 +2,12 @@
 
 import html
 import json
+from unittest.mock import patch
 
 import pytest
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.source_ledger import html_document, mark_paths
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.models.schema import SemanticLosses
 from paper_fetch.providers import _tandf_dom
@@ -24,12 +26,20 @@ def _pair(content=CHTML, *, display=True, data=None):
 
 
 def _render(fragment):
-    soup = BeautifulSoup(f"<article>{fragment}</article>", "lxml")
-    _tandf_dom.prepare_source_images(soup.article, SOURCE)
-    losses = SemanticLosses()
-    _tandf_dom.tandf_before_block_normalization(soup.article)
-    tandf._render_source_formulas(soup.article, losses)
-    return soup.article.get_text(" ", strip=True), losses
+    raw = f'<article><div class="hlFld-Fulltext"><p>{fragment}</p></div></article>'
+    soup = BeautifulSoup(raw, "lxml")
+    mark_paths(soup)
+    # This small source only omits the article-length gate.
+    with (
+        html_document("tandf", raw, SOURCE),
+        patch.object(tandf, "require_source_html_fulltext"),
+    ):
+        _, payload = tandf.extract_source_markdown(
+            soup, SOURCE, title="", metadata={}, html_text=raw
+        )
+    return "\n\n".join(
+        section.text for section in payload["body_sections"]
+    ), SemanticLosses(**payload["semantic_losses"])
 
 
 @pytest.mark.parametrize("display", [False, True])
@@ -42,7 +52,7 @@ def test_real_mathml_or_tex_wins_over_paired_bitmap(content, display):
     assert "![Formula]" not in text and "//:0" not in text
     assert losses.formula_fallback_count == losses.formula_missing_count == 0
     if display:
-        assert "Equation 7." in text
+        assert "(7)" in text
 
 
 @pytest.mark.parametrize("display", [False, True])
@@ -122,13 +132,13 @@ def test_asset_hook_recovers_source_and_prepare_is_idempotent_and_scoped():
     original = str(soup.article)
     _tandf_dom.prepare_source_images(soup.article, "")
     assert str(soup.article) == original
-    _tandf_dom.tandf_asset_body_container(soup.article)
+    _tandf_dom.tandf_before_block_normalization(soup.article)
     assert [i["src"] for i in soup.select("img")] == [
         "https://www.tandfonline.com" + IMAGE,
         "//:0",
     ]
     raw = BeautifulSoup(f"<article>{_pair()}</article>", "lxml")
-    _tandf_dom.tandf_asset_body_container(raw.article)
+    _tandf_dom.tandf_before_block_normalization(raw.article)
     assert raw.select_one("img")["src"] == IMAGE
 
 
@@ -141,15 +151,12 @@ def test_standalone_placeholder_is_consumed_before_repeated_normalization(conten
         "lxml",
     )
     _tandf_dom.prepare_source_images(soup.article, SOURCE)
-    losses = SemanticLosses()
     _tandf_dom.tandf_before_block_normalization(soup.article)
-    tandf._render_source_formulas(soup.article, losses)
     before = str(soup.article)
-    missing_before = losses.formula_missing_count
+    first = _render(soup.article.decode_contents())
     _tandf_dom.tandf_before_block_normalization(soup.article)
-    tandf._render_source_formulas(soup.article, losses)
     assert str(soup.article) == before
-    assert losses.formula_missing_count == missing_before
+    assert _render(soup.article.decode_contents()) == first
 
 
 def test_equation_preview_only_removes_its_identical_paired_representation():

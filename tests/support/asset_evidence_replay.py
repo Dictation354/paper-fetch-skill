@@ -1,17 +1,14 @@
 """Offline reassembly using the bounded 2026-09-18 official asset captures."""
 
-from dataclasses import asdict, replace
+from dataclasses import replace
 
 from paper_fetch.artifacts import ArtifactStore
-from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
-from paper_fetch.models.schema import FetchEnvelope, Quality
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.providers.plos import (
     PlosClient,
     _plos_figure_candidates,
-    parse_plos_xml,
+    _plos_journal_path,
 )
-from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.golden_criteria import (
     golden_criteria_asset,
@@ -48,28 +45,18 @@ def captured_asset_transport(doi):
     return FixtureHtmlTransport(responses), records
 
 
-def finish_asset_replay(article, output_dir, *, discovered=None, downloaded=None):
+def finish_asset_replay(article, output_dir):
     markdown = article.to_ai_markdown(
         include_refs="all", max_tokens="full_text", asset_profile="body"
     )
     store = ArtifactStore.from_download_dir(output_dir)
-    if discovered is None:
-        store.audit_article_assets(article, asset_profile="body", archive_enabled=True)
-    else:
-        # The existing arXiv ArticleModel contains only downloaded assets. Audit
-        # all actual source candidates, so this task never shrinks its denominator.
-        article.quality.asset_summary = build_asset_quality_summary(
-            merge_extracted_and_downloaded_assets(discovered, downloaded),
-            asset_profile="body",
-            archive_enabled=True,
-            base_dir=output_dir,
-        )
+    store.audit_article_assets(article, asset_profile="body", archive_enabled=True)
     envelope = FetchEnvelope(
         doi=article.doi,
         source=article.source,
         article=article,
         markdown=markdown,
-        quality=Quality(has_fulltext=article.quality.has_fulltext),
+        quality=article.quality,
     )
     acceptance = evaluate_fetch_acceptance(
         envelope, asset_profile="body", require_local_body_assets=True
@@ -97,12 +84,10 @@ def replay_arxiv_captured_graphics(arxiv_id, output_dir):
     article = client.to_article_model(
         extracted.merged_metadata, payload, downloaded_assets=result["assets"]
     )
-    article, markdown, acceptance = finish_asset_replay(
-        article,
-        output_dir,
-        discovered=extracted.extracted_assets,
-        downloaded=result["assets"],
-    )
+    assert [a.object_id for a in article.assets] == [
+        row["object_id"] for row in extracted.extracted_assets
+    ]
+    article, markdown, acceptance = finish_asset_replay(article, output_dir)
     return (
         article,
         markdown,
@@ -144,14 +129,12 @@ def replay_completed_signed_paper(doi, output_dir):
         assert len(collected) == len(recorded)
         downloaded = download_captured_images(doi, collected, output_dir)
     else:
-        downloaded = download_captured_images(doi, candidates, output_dir)
+        images = [a for a in candidates if not a.get("no_binary_required")]
+        downloaded = download_captured_images(doi, images, output_dir)
     client, metadata, payload, old_candidates, _ = extract_signed_fixture_payload(
         row, REPO_ROOT / row["old_source"], empty, output_dir
     )
-    delivered = downloaded
-    if row["provider"] == "acs":
-        delivered = merge_extracted_and_downloaded_assets(candidates, downloaded)
-    article = client.to_article_model(metadata, payload, downloaded_assets=delivered)
+    article = client.to_article_model(metadata, payload, downloaded_assets=downloaded)
     article, markdown, acceptance = finish_asset_replay(article, output_dir)
     return article, markdown, acceptance, downloaded, row, old_candidates
 
@@ -166,51 +149,39 @@ def replay_plos_captured_inline_formulas(doi, output_dir):
             "source": str(golden_criteria_asset(doi, "original.xml")),
         }
     body = (REPO_ROOT / row["source"]).read_bytes()
-    extraction = parse_plos_xml(
-        body, source_url=row["source_url"], base_metadata={"doi": doi}
-    )
-    assert extraction is not None
     transport, records = captured_asset_transport(doi)
-    payload = RawFulltextPayload(
-        provider="plos",
-        content=ProviderContent(
-            route_kind="xml",
-            source_url=row["source_url"],
-            body=body,
-            content_type="text/xml",
-            markdown_text=extraction.markdown_text,
-            merged_metadata=extraction.metadata,
-            extracted_assets=extraction.assets,
-            diagnostics={
-                "extraction": {
-                    "abstract_sections": extraction.abstract_sections,
-                    "references": extraction.references,
-                    "semantic_losses": asdict(extraction.semantic_losses),
-                }
-            },
-        ),
+    client = PlosClient(transport, {})
+    metadata = {"doi": doi}
+    payload = client._extract_xml_payload(
+        doi,
+        metadata,
+        body,
+        row["source_url"],
+        "application/xml",
+        _plos_journal_path(doi),
+        "versioned_mapping",
     )
+    discovered = payload.content.extracted_assets
     wanted = {record["requested_url"] for record in records}
     selected = [
         asset
-        for asset in extraction.assets
+        for asset in discovered
         if wanted.intersection(
             _plos_figure_candidates(
                 transport, asset=asset, user_agent="offline captured replay"
             )
         )
     ]
-    client = PlosClient(transport, {})
     restricted = replace(
         payload, content=replace(payload.content, extracted_assets=selected)
     )
     result = client.download_related_assets(
-        doi, extraction.metadata, restricted, output_dir, asset_profile="body"
+        doi, metadata, restricted, output_dir, asset_profile="body"
     )
     assert not result["asset_failures"], result
     assert len(result["assets"]) == len(records)
     article = client.to_article_model(
-        extraction.metadata, payload, downloaded_assets=result["assets"]
+        metadata, payload, downloaded_assets=result["assets"]
     )
     article, markdown, acceptance = finish_asset_replay(article, output_dir)
-    return article, markdown, acceptance, result["assets"], records, extraction.assets
+    return article, markdown, acceptance, result["assets"], records, discovered

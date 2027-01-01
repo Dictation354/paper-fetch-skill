@@ -4,12 +4,33 @@ from __future__ import annotations
 
 import json
 import os
+from collections import defaultdict
+from hashlib import sha256
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
+from uuid import UUID
 
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+
+from .._scoped_fs import _scoped_file, read_scoped_file
 from ..archive_paths import archive_path, map_file_fields
-from ..manifest import ManifestOutputArtifact, ManifestRecord, parse_manifest_record
-from ._scoped_fs import read_scoped_file
+from ..manifest import (
+    ManifestArchiveFallback,
+    ManifestOutputArtifact,
+    ManifestRecord,
+    ManifestRequest,
+    ManifestResumeSource,
+    ManifestTraceEvent,
+    build_manifest_request_fingerprint,
+    parse_manifest_record,
+)
+from ..models.schema import AssetProfile
+from ..quality.media import verified_media
+from ..workflow.acceptance import (
+    IdentityAcceptanceFacet,
+    OverallAcceptanceStatus,
+    ProvenanceAcceptanceFacet,
+)
 
 RESULTS = ".paper-fetch-results"
 READING_FILES = {
@@ -32,17 +53,58 @@ def _is_reading_file(artifact: ManifestOutputArtifact) -> bool:
     )
 
 
+class _SnapshotAssets(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    profile: AssetProfile
+    require_local_body_assets: bool
+    require_full_size_body_assets: bool
+
+
+class _SnapshotReport(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    schema_version: Literal[3, 4]
+    target: Literal["paper"]
+    identity: IdentityAcceptanceFacet
+    asset: _SnapshotAssets
+    provenance: ProvenanceAcceptanceFacet
+    overall: OverallAcceptanceStatus
+
+
+class _SnapshotRecord(BaseModel):
+    """Only the source reader can import these fields. No derived delivery is valid."""
+
+    model_config = ConfigDict(frozen=True)
+
+    schema_version: Literal[5, 6]
+    run_id: UUID
+    record_id: UUID
+    index: int = Field(ge=1)
+    acquired_at: AwareDatetime
+    extraction_revision: int | None
+    request: ManifestRequest
+    request_fingerprint: str
+    trace: tuple[ManifestTraceEvent, ...]
+    delivery_binding: dict[str, Any]
+    output_artifacts: tuple[ManifestOutputArtifact, ...]
+    acceptance: _SnapshotReport
+    resumed_from: ManifestResumeSource | None = None
+    archive_fallback: ManifestArchiveFallback | None = None
+    reused_from_manifest: str | None = None
+
+
 def _source_record(payload, *, archive_root):
-    """Validate the v5 envelope only for the offline snapshot reader."""
-    if payload.get("schema_version") == 5:
-        acceptance = payload["acceptance"]
-        if acceptance.get("schema_version") != 3:
-            raise ValueError("Unsupported legacy source manifest")
-        return ManifestRecord.model_validate(
-            dict(
-                payload, schema_version=6, acceptance=dict(acceptance, schema_version=4)
-            )
-        )
+    if (
+        payload.get("schema_version"),
+        payload.get("acceptance", {}).get("schema_version"),
+    ) in {(5, 3), (6, 4)}:
+        record = _SnapshotRecord.model_validate(payload)
+        if record.request_fingerprint != build_manifest_request_fingerprint(
+            record.request
+        ):
+            raise ValueError("Snapshot request fingerprint mismatch")
+        return record
     return parse_manifest_record(payload, archive_root=archive_root)
 
 
@@ -98,13 +160,39 @@ def bound_record(
                 source.source_run_id
             ):
                 raise ValueError("Invalid fallback authority")
-        elif record.resumed_from is None and not record.reused_from_manifest:
+        elif record.resumed_from is None and not (
+            isinstance(record, _SnapshotRecord) and record.reused_from_manifest
+        ):
             raise ValueError("Reading artifacts belong to another record")
         origin = read_scoped_file(root, (owner / "manifest.json").as_posix())
         if origin is None:
             raise ValueError("Missing reading authority")
         previous = parse(json.loads(origin[1]), archive_root=root)
         proofs = set(previous.output_artifacts)
+        if not source_only:
+            now = record.fidelity_binding
+            old = previous.fidelity_binding
+            if (
+                (now is None) != (old is None)
+                or (
+                    now
+                    and old
+                    and (
+                        now.source_digest,
+                        now.route,
+                        now.provider,
+                        now.revision,
+                    )
+                    != (
+                        old.source_digest,
+                        old.route,
+                        old.provider,
+                        old.revision,
+                    )
+                )
+                or record.acceptance.fidelity != previous.acceptance.fidelity
+            ):
+                raise ValueError("Reading fidelity evidence does not match the owner")
         if (
             owner != owner_directory(previous)
             or previous.acceptance.identity.doi != record.acceptance.identity.doi
@@ -154,20 +242,63 @@ def bound_record(
     return record
 
 
+def _verify_diagnostics(
+    root: Path, record: ManifestRecord, artifact: ManifestOutputArtifact
+) -> None:
+    """Confirm retained source identity and executed checks, without re-extracting."""
+    from ..workflow.acceptance.fidelity import Checks, summarize_evidence
+
+    evidence = verified_json(root, record, artifact)["fidelity"]
+    binding = record.fidelity_binding
+    if binding is None:
+        raise ValueError("Missing fidelity binding")
+    source = evidence["source"]
+    fidelity = record.acceptance.fidelity
+    if not source:
+        if (
+            binding.source_digest
+            or "source_evidence_missing" not in fidelity.issue_codes
+        ):
+            raise ValueError("Missing source evidence")
+    elif any(
+        source.get(key, 0 if key == "revision" else "") != getattr(binding, key)
+        for key in ("source_digest", "provider", "route", "revision")
+    ):
+        raise ValueError("Source evidence differs from the retained report")
+    retained = summarize_evidence(
+        source,
+        scope=binding.scope,
+        delivery_checks=Checks.from_summary(evidence["delivery"]),
+        snapshot_status=fidelity.snapshot_status,
+    )
+    if retained != fidelity:
+        raise ValueError("Delivery evidence differs from the retained report")
+
+
 def verify_reading_contract(root: Path, record: ManifestRecord) -> None:
     files = {a.kind: a for a in record.output_artifacts if _is_reading_file(a)}
     target = record.acceptance.target
     if target == "supplementary":
         required = {"supplementary_index", "object_index"}
-    elif "reading_markdown" in files or (
-        record.acceptance.content.has_fulltext
-        and "markdown" in record.delivery_binding.get("modes", [])
+    elif (
+        record.fidelity_binding is not None
+        or "reading_markdown" in files
+        or (
+            record.acceptance.content.has_fulltext
+            and "markdown" in record.delivery_binding.get("modes", [])
+        )
     ):
         required = {"reading_markdown", "section_index", "object_index"}
     else:
         return
+    if target == "paper" and record.acceptance.asset.supplementary is not None:
+        required.add("supplementary_index")
     if not required <= files.keys():
         raise ValueError("Missing reading artifacts")
+    if record.fidelity_binding is not None:
+        if "diagnostic" not in files:
+            raise ValueError("Missing reading diagnostics")
+        _verify_diagnostics(root, record, files["diagnostic"])
     for kind in required:
         artifact = files[kind]
         if kind in {"reading_markdown", "supplementary_index"}:
@@ -191,9 +322,21 @@ def verify_reading_contract(root: Path, record: ManifestRecord) -> None:
         else:
             from ..models.objects import descriptors
 
+            binding = record.fidelity_binding
+            acquisition = record.acceptance.provenance.acquisition
             if (
                 data.get("inventory_scope") != target
                 or data.get("doi") != record.acceptance.identity.doi
+                or (
+                    binding
+                    and binding.provider
+                    and data.get("provider") != binding.provider
+                )
+                or (
+                    target == "paper"
+                    and acquisition
+                    and data.get("route_kind") != acquisition.representation
+                )
             ):
                 raise ValueError("Unexpected object inventory identity")
             list(descriptors(data))
@@ -229,6 +372,8 @@ def load_manifest(
             for a in record.output_artifacts
         ):
             raise ValueError("Standalone artifact verification failed")
+        if not source_only and record.error is None:
+            verify_reading_contract(root, record)
         return root, record
     relative = record.delivery_binding.get("manifest_path")
     recorded = record.delivery_binding.get("output_dir")
@@ -260,7 +405,9 @@ def reading_owner(
 ) -> ManifestRecord:
     """Resolve a verified reference to the record that wrote the reading files."""
     if not (
-        record.resumed_from or record.archive_fallback or record.reused_from_manifest
+        record.resumed_from
+        or record.archive_fallback
+        or (isinstance(record, _SnapshotRecord) and record.reused_from_manifest)
     ):
         return record
     body = next(
@@ -299,10 +446,56 @@ def verified_json(
     return map_file_fields(data)
 
 
+def rejected_bindings(root: Path, record: ManifestRecord, inventory: dict) -> set[str]:
+    """Keep a failed object-to-file binding out of all selective asset consumers."""
+    if not record.acceptance.fidelity.delivery_issue_codes:
+        return set()
+    objects = {obj["object_id"]: obj for obj in inventory["objects"]}
+    diagnostic = next(
+        (
+            a
+            for a in record.output_artifacts
+            if a.kind == "diagnostic" and _is_reading_file(a)
+        ),
+        None,
+    )
+    if diagnostic is None:
+        return set(objects)
+    issues = verified_json(root, record, diagnostic)["fidelity"]["delivery"]["issues"]
+    rejected = set()
+    for issue in issues:
+        if issue["stage"] != "delivery":
+            continue
+        oid, target = issue["source"], issue["target"]
+        if oid in {"source", "registry"} and target in {"objects.json", "media_files"}:
+            return set(objects)
+        if oid not in objects:
+            continue
+        obj = objects[oid]
+        if target in {"objects.json", "representations"}:
+            rejected.add(oid)
+        if target == "supplementary" and (obj.get("supplementary") or {}).get("path"):
+            rejected.add(oid)
+        for rep in obj["representations"]:
+            if rep["representation_id"] != target:
+                continue
+            # Missing downloads may be requested anew. A rejected source or an
+            # existing file assigned to the wrong representation cannot be used.
+            if issue["code"] != "media_evidence_missing" or rep.get("media_id"):
+                rejected.add(oid)
+    return rejected
+
+
 def asset_file_evidence(
     record: ManifestRecord, data: dict
 ) -> dict[str, tuple[int | None, str | None]]:
-    """Files require matching v6 local proofs and object-index media bindings."""
+    """Files require matching local proofs and object-index media bindings."""
+    media = [m for m in data["media_files"] if m["scope"] == "archive"]
+    if len({m["path"] for m in media}) != len(media) or any(
+        m["media_id"] != "media_" + sha256(m["path"].encode()).hexdigest()[:24]
+        for m in media
+    ):
+        raise ValueError("Inconsistent archive media identity")
     proofs = {
         a.path: (a.size, a.sha256)
         for a in record.output_artifacts
@@ -318,6 +511,76 @@ def asset_file_evidence(
             and m["verification_status"] == "verified"
             else None,
         )
-        for m in data["media_files"]
-        if m["scope"] == "archive"
+        for m in media
     }
+
+
+def asset_checks(
+    root: Path, record: ManifestRecord, *, inventory: dict | None = None
+) -> list[dict[str, Any]]:
+    """Compare archive bytes to the manifest and each selected media binding."""
+    if inventory is None:
+        index = next(
+            (a for a in record.output_artifacts if a.kind == "object_index"), None
+        )
+        if index is None:
+            return [{"status": "unverified"}]
+        inventory = verified_json(root, record, index)
+    evidence = asset_file_evidence(record, inventory)
+    by_path = {
+        m["path"]: m for m in inventory["media_files"] if m["scope"] == "archive"
+    }
+    rejected = rejected_bindings(root, record, inventory)
+    sources = defaultdict(list)
+    for obj in inventory["objects"]:
+        for rep in obj["representations"]:
+            if rep["acquisition_status"] == "available":
+                sources[rep["media_id"]].append(
+                    {
+                        "source_url": rep["evidence"].get("source_url"),
+                        **rep["source_locator"],
+                        "source_kind": rep.get("source_kind"),
+                        "kind": obj["kind"],
+                        "binding_status": "rejected"
+                        if obj["object_id"] in rejected
+                        else rep["binding_status"],
+                        "suspected_reasons": rep["suspected_reasons"],
+                    }
+                )
+    checks: list[dict[str, Any]] = []
+    for path_text, (size, digest) in evidence.items():
+        file = by_path[path_text]
+        bindings = sources.get(file["media_id"])
+        if _scoped_file(root, path_text) is None:
+            status = "missing"
+        elif (
+            not bindings
+            or not digest
+            or not size
+            or any(
+                source["kind"] != "pdf_extracted_image"
+                and (
+                    source["binding_status"] != "verified" or not file.get("real_mime")
+                )
+                for source in bindings
+            )
+        ):
+            status = "unverified"
+        else:
+            verified = all(
+                read_scoped_file(
+                    root,
+                    path_text,
+                    expected_size=size,
+                    expected_sha256=digest,
+                    verify_only=True,
+                )
+                if source["kind"] == "pdf_extracted_image"
+                else verified_media(root, {**source, **file}, article=inventory["doi"])
+                for source in bindings
+            )
+            status = "verified" if verified else "corrupt"
+        checks.append({"path": str(root / path_text), "status": status})
+    for mid in sources.keys() - {m["media_id"] for m in by_path.values()}:
+        checks.append({"media_id": mid, "status": "unverified"})
+    return checks

@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8980
+token_estimate: 9125
 ---
 
 # Social media usage to share information in communication journals: An analysis of social media activity and article citations
@@ -89,11 +89,9 @@ Impact Factor: The impact factor has been defined as an indicator of academic jo
 
 Q index: The journals’ rank in each specific category is separated into quartiles by the Journal Citation Report and SCImago Journal and Country Rank: Q1, Q2, Q3 and Q4. Q1 comprises the top 25% of journals in the list; Q2, Q3, and Q4 comprise 25% to 50%, 50% to 75%, and 75% to 100% of journals in the list, respectively ([https://www.mondragon.edu/en/web/biblioteka/publications-impact-indexes](https://www.mondragon.edu/en/web/biblioteka/publications-impact-indexes)).
 
-These Journals “Political Communication (Q1, IF: 4.339)”, “Journal of Advertising (Q1, IF: 6.302)”, “Journal of Communication (Q1, IF: 4.846)”, Big Data and Society (Q1, IF: 4.577), Applied Linguistics (Q1, IF: 4.286), Communication Methods and Measures (Q1, IF: 5.281), New Media and Society (Q1, IF: 4.577), Human Communication Research (Q1, IF: 3.540), Public Opinion Quarterly (Q1, IF: 2.494), and Digital Journalism (Q1, IF: 4.476) were included in this present study (Table 1).
+These Journals “Political Communication (Q1, IF: 4.339)”, “Journal of Advertising (Q1, IF: 6.302)”, “Journal of Communication (Q1, IF: 4.846)”, Big Data and Society (Q1, IF: 4.577), Applied Linguistics (Q1, IF: 4.286), Communication Methods and Measures (Q1, IF: 5.281), New Media and Society (Q1, IF: 4.577), Human Communication Research (Q1, IF: 3.540), Public Opinion Quarterly (Q1, IF: 2.494), and Digital Journalism (Q1, IF: 4.476) were included in this present study ([Table 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#pone.0263725.t001)).
 
-[Table 1](https://doi.org/10.1371/journal.pone.0263725.t001)
-
-The characteristics of journals.
+**[Table 1](https://doi.org/10.1371/journal.pone.0263725.t001)** The characteristics of journals.
 
 | Journals’ Name                         | 5-Years IF | IF (2019) | Q index | Issues (per year) |
 | -------------------------------------- | ---------- | --------- | ------- | ----------------- |
@@ -108,6 +106,8 @@ The characteristics of journals.
 | **Public Opinion Quarterly**           | 3.259      | 2.494     | Q1      | 5                 |
 | **Digital Journalism**                 | N/A        | 4.476     | Q1      | 10                |
 
+![Table 1](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0263725.t001)
+
 IF: impact factor; Q index: quartile index; N/A: not available
 
 ### Data collection
@@ -118,11 +118,9 @@ The findings of the articles (title, doi number, article type) were recorded. In
 
 ## Results
 
-Seven hundred and eleven articles were published in the top ten communication-based journals in 2018. After the exclusion criteria were applied, 572 articles were included for analysis. A total of 570 articles (99.7%) were cited at least once on GS, and 518 articles (90.6%) were cited at least once on WoS. The total cumulative number of citations for all the articles was 21,242 for GS and 5,874 for WoS. The number value of citations ranged from 0 to 868 on GS, and 0–235 on WoS. The median number of citations was 19 citations (interquartile range (IQR): 0–868 citations) for GS, and five citations (IQR: 0–235 citations) for WoS (Table 2).
+Seven hundred and eleven articles were published in the top ten communication-based journals in 2018. After the exclusion criteria were applied, 572 articles were included for analysis. A total of 570 articles (99.7%) were cited at least once on GS, and 518 articles (90.6%) were cited at least once on WoS. The total cumulative number of citations for all the articles was 21,242 for GS and 5,874 for WoS. The number value of citations ranged from 0 to 868 on GS, and 0–235 on WoS. The median number of citations was 19 citations (interquartile range (IQR): 0–868 citations) for GS, and five citations (IQR: 0–235 citations) for WoS ([Table 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#pone.0263725.t002)).
 
-[Table 2](https://doi.org/10.1371/journal.pone.0263725.t002)
-
-The number of citations, mentions of Twitter and other platforms on the articles journal basis.
+**[Table 2](https://doi.org/10.1371/journal.pone.0263725.t002)** The number of citations, mentions of Twitter and other platforms on the articles journal basis.
 
 | Journals’ name                         | Articles (n) (%) | Citations (GS)[<sup>≠</sup>](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#t002fn001) | Citations (WoS) [<sup>≠</sup>](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#t002fn001) | Mentions (Twitter) [<sup>≠</sup>](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#t002fn001) | Mentions (Other platforms) [<sup>≠</sup>](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#t002fn001) |
 | -------------------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -138,30 +136,37 @@ The number of citations, mentions of Twitter and other platforms on the articles
 | **Digital Journalism**                 | 74 (12.9)        | 14.5 (0–868)                                                                                                                                                          | 3 (0–62)                                                                                                                                                                | 7 (0–135)                                                                                                                                                                  | 27 (0–1019)                                                                                                                                                                        |
 | **Total**                              | 572 (100)        | 19 (0–868)                                                                                                                                                            | 2 (0–235)                                                                                                                                                               | 9 (0–502)                                                                                                                                                                  | 39.5 (0–1019)                                                                                                                                                                      |
 
+![Table 2](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0263725.t002)
+
 <sup>≠</sup> The values were presented as median (minimum-maximum).
 
 In all, 522 articles (91.3%) were posted at least once on Twitter or other platforms. The total number of mentions on all social media platforms was 50,624 items. Overall, the most-used social media platform was Twitter. The majority of articles (n: 500; 87.4%) were mentioned at least once on Twitter, and these articles had cumulatively tweets 13,438 tweet. The median value of Twitter posts was nine tweets (IQR: 0–502 tweet).
 
 The median citation value of articles on GS was 21 citations (IQR: 0–868) for the articles that had been tweeted at least one. However, it was nine (IQR: 0–72) citations for non-tweeted articles. Further, the median WoS citation number was five (IQR: 0–235) for tweeted articles and two (IQR: 0–19) for non-tweeted articles.
 
-The tweeted articles were cited more often than those with no tweets on both platforms (for GS: Mann-Whitney U: 10107, Z: -6.022, p< 0.001; for WoS: Mann-Whitney U: 10547, Z: -5.699, p< 0.001, respectively). This observation was also similar for the other platforms (for GS: Mann-Whitney U: 6493, Z: -5.875, p< 0.001; for WoS: Mann-Whitney U: 6735.5, Z: -5.671, p< 0.001, respectively) (Table 3).
+The tweeted articles were cited more often than those with no tweets on both platforms (for GS: Mann-Whitney U: 10107, Z: -6.022, p&lt; 0.001; for WoS: Mann-Whitney U: 10547, Z: -5.699, p&lt; 0.001, respectively). This observation was also similar for the other platforms (for GS: Mann-Whitney U: 6493, Z: -5.875, p&lt; 0.001; for WoS: Mann-Whitney U: 6735.5, Z: -5.671, p&lt; 0.001, respectively) ([Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#pone.0263725.t003)).
 
-[Table 3](https://doi.org/10.1371/journal.pone.0263725.t003)
+**[Table 3](https://doi.org/10.1371/journal.pone.0263725.t003)** The articles with exposure social media were related to the higher citation rates.
 
-The articles with exposure social media were related to the higher citation rates.
+<table>
+<thead>
+<tr><th></th><th></th><th>Median GS citations</th><th>Median WoS citations</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2"><strong>Twitter Mentions</strong></td><td>No</td><td>9</td><td>2</td></tr>
+<tr><td>Yes</td><td>21</td><td>5</td></tr>
+<tr><td><strong>P value</strong></td><td></td><td>&lt;0.001</td><td>&lt;0.001</td></tr>
+<tr><td rowspan="2"><strong>Other SoMe Platforms</strong></td><td>No</td><td>8</td><td>2</td></tr>
+<tr><td>Yes</td><td>20</td><td>5</td></tr>
+<tr><td><strong>P value</strong></td><td></td><td>&lt;0.001</td><td>&lt;0.001</td></tr>
+</tbody>
+</table>
 
-|                          |     | Median GS citations | Median WoS citations |
-| ------------------------ | --- | ------------------- | -------------------- |
-| **Twitter Mentions**     | No  | 9                   | 2                    |
-| **Twitter Mentions**     | Yes | 21                  | 5                    |
-| **P value**              |     | <0.001              | <0.001               |
-| **Other SoMe Platforms** | No  | 8                   | 2                    |
-| **Other SoMe Platforms** | Yes | 20                  | 5                    |
-| **P value**              |     | <0.001              | <0.001               |
+![Table 3](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0263725.t003)
 
 GS: Google Scholar; WoS: Web of Science; SoMe: Social Media.
 
-It was observed that a significant correlation between the number of Twitter posts and the number of citations in GS (r = 0.44, p<0.001) and in WoS (r = 0.50, P<0.001). Similarly, there was also a positive correlation between the number of mentions on all platforms and the number of citations in GS (r = 0.83, p<0.001) and WoS (r = 0.71, p<0.001) (Fig 1).
+It was observed that a significant correlation between the number of Twitter posts and the number of citations in GS (r = 0.44, p&lt;0.001) and in WoS (r = 0.50, P&lt;0.001). Similarly, there was also a positive correlation between the number of mentions on all platforms and the number of citations in GS (r = 0.83, p&lt;0.001) and WoS (r = 0.71, p&lt;0.001) ([Fig 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0263725/1/pone.0263725.xml#pone.0263725.g001)).
 
 **[Fig 1](https://doi.org/10.1371/journal.pone.0263725.g001)**
 
@@ -175,7 +180,7 @@ A. The relationship between metric value of articles and Google scholar citation
 
 Social networks in academia are rapidly improving, and significantly increasing use by the scientific community \[55\]. Many journals frequently use these tools for advertising and sharing information \[56\]. Social media platforms have brought another dimension to access the information. With developments in social sharing platforms, there has been a transition to the digital age of accessing information \[57\]. Thus, these platforms have presented new opportunities for researchers to extend their publications the scientific society \[36, 58\]. Similarly, this present study found that the articles exposed to social media were cited more than the articles not posted on social media. This study showed that the visibility of articles might be increased by sharing them on social media, which allows the real effects of the articles to emerge more rapidly.
 
-Generally, the use of all networks has a similar effect, but the most used platform for this purpose is Twitter. Twitter allows for the rapid sharing of information within seconds of posting a tweet. Thus, the dissemination rate of tweets increases exponentially \[59\]. As in other studies, it was found that more use of Twitter than other platforms in this study. Moreover, a positive correlation was observed between the altmetric score, Twitter posts, and citation rate of articles. The articles that were tweeted at least once were cited more than those with no posts on both platforms (for GS, p <0.001; and for WoS, p <0.001). The findings support the conclusion that Twitter activity may reflect the quality of articles or increase their citations. Thus, the measure of social platforms based on tweets should be used to complement the traditional metrics of article citations.
+Generally, the use of all networks has a similar effect, but the most used platform for this purpose is Twitter. Twitter allows for the rapid sharing of information within seconds of posting a tweet. Thus, the dissemination rate of tweets increases exponentially \[59\]. As in other studies, it was found that more use of Twitter than other platforms in this study. Moreover, a positive correlation was observed between the altmetric score, Twitter posts, and citation rate of articles. The articles that were tweeted at least once were cited more than those with no posts on both platforms (for GS, p &lt;0.001; and for WoS, p &lt;0.001). The findings support the conclusion that Twitter activity may reflect the quality of articles or increase their citations. Thus, the measure of social platforms based on tweets should be used to complement the traditional metrics of article citations.
 
 Especially the science of communication is the social sciences field most related to social networks. The traditional publishing continues in the communication sciences, but its adoption of social media-related studies is increasing daily \[10, 14\]. Therefore, sharing and disseminating the articles in communication journals may significantly increase their citation rates. This present study revealed this relationship and highlighted the impact of using social networks in the academic world. Thus, authors and journals should share all articles using social media tools to increase the impact of the article.
 

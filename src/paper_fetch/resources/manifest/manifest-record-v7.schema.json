@@ -1,0 +1,1622 @@
+{
+  "$defs": {
+    "AcquisitionProvenance": {
+      "description": "Exact final content-acquisition route.",
+      "properties": {
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "route": {
+          "title": "Route",
+          "type": "string"
+        },
+        "representation": {
+          "enum": [
+            "metadata",
+            "html",
+            "xml",
+            "pdf"
+          ],
+          "title": "Representation",
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "api",
+            "browser",
+            "http"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "fallback_used": {
+          "default": false,
+          "title": "Fallback Used",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provider",
+        "route",
+        "representation",
+        "transport"
+      ],
+      "title": "AcquisitionProvenance",
+      "type": "object"
+    },
+    "ArtifactVerificationStatus": {
+      "description": "File state observed while the immutable record was built.",
+      "enum": [
+        "verified",
+        "missing",
+        "unreadable"
+      ],
+      "title": "ArtifactVerificationStatus",
+      "type": "string"
+    },
+    "AssetAcceptanceFacet": {
+      "properties": {
+        "requested": {
+          "title": "Requested",
+          "type": "boolean"
+        },
+        "profile": {
+          "default": "unknown",
+          "enum": [
+            "none",
+            "body",
+            "all",
+            "unknown"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "observations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Observations",
+          "type": "array"
+        },
+        "object_counts": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "Object Counts",
+          "type": "object"
+        },
+        "media_obligations": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Media Obligations",
+          "type": "object"
+        },
+        "media_files": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Media Files",
+          "type": "integer"
+        },
+        "pdf_exports": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Pdf Exports",
+          "type": "object"
+        },
+        "audited": {
+          "default": false,
+          "title": "Audited",
+          "type": "boolean"
+        },
+        "discovery_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "complete",
+                "empty",
+                "peer_review_only",
+                "incomplete"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Discovery Status"
+        },
+        "supplementary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SupplementaryAcceptance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "discovered": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Discovered",
+          "type": "integer"
+        },
+        "attempted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempted",
+          "type": "integer"
+        },
+        "local": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Local",
+          "type": "integer"
+        },
+        "full_size": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Full Size",
+          "type": "integer"
+        },
+        "accepted_preview": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Accepted Preview",
+          "type": "integer"
+        },
+        "fallback_preview": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Fallback Preview",
+          "type": "integer"
+        },
+        "failed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "placeholder_suspected": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Placeholder Suspected",
+          "type": "integer"
+        },
+        "not_archived": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Not Archived",
+          "type": "integer"
+        },
+        "remote_link_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Remote Link Count",
+          "type": "integer"
+        },
+        "remote_only_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Remote Only Count",
+          "type": "integer"
+        },
+        "body_assets": {
+          "$ref": "#/$defs/BodyAssetCounts"
+        },
+        "require_local_body_assets": {
+          "default": false,
+          "title": "Require Local Body Assets",
+          "type": "boolean"
+        },
+        "require_full_size_body_assets": {
+          "default": false,
+          "title": "Require Full Size Body Assets",
+          "type": "boolean"
+        },
+        "local_body_assets_satisfied": {
+          "default": true,
+          "title": "Local Body Assets Satisfied",
+          "type": "boolean"
+        },
+        "full_size_body_assets_satisfied": {
+          "default": true,
+          "title": "Full Size Body Assets Satisfied",
+          "type": "boolean"
+        },
+        "failure_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Failure Codes",
+          "type": "array"
+        },
+        "issue_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/AssetAcceptanceStatus"
+        }
+      },
+      "required": [
+        "requested",
+        "status"
+      ],
+      "title": "AssetAcceptanceFacet",
+      "type": "object"
+    },
+    "AssetAcceptanceStatus": {
+      "enum": [
+        "complete",
+        "degraded",
+        "failed",
+        "unavailable",
+        "unknown",
+        "not_applicable",
+        "not_requested"
+      ],
+      "title": "AssetAcceptanceStatus",
+      "type": "string"
+    },
+    "BodyAssetCounts": {
+      "description": "Body file counts retained for CLI receipts and strict-asset acceptance.",
+      "properties": {
+        "discovered": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Discovered",
+          "type": "integer"
+        },
+        "attempted": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempted",
+          "type": "integer"
+        },
+        "local": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Local",
+          "type": "integer"
+        },
+        "full_size": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Full Size",
+          "type": "integer"
+        },
+        "preview": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Preview",
+          "type": "integer"
+        },
+        "failed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "not_archived": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Not Archived",
+          "type": "integer"
+        },
+        "remote_only_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Remote Only Count",
+          "type": "integer"
+        }
+      },
+      "title": "BodyAssetCounts",
+      "type": "object"
+    },
+    "ContentAcceptanceFacet": {
+      "properties": {
+        "requested": {
+          "default": true,
+          "title": "Requested",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/ContentAcceptanceStatus"
+        },
+        "has_fulltext": {
+          "title": "Has Fulltext",
+          "type": "boolean"
+        },
+        "has_abstract": {
+          "title": "Has Abstract",
+          "type": "boolean"
+        },
+        "token_estimate": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Token Estimate",
+          "type": "integer"
+        },
+        "semantic_losses": {
+          "$ref": "#/$defs/SemanticLosses"
+        },
+        "formula_summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FormulaSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "status",
+        "has_fulltext",
+        "has_abstract"
+      ],
+      "title": "ContentAcceptanceFacet",
+      "type": "object"
+    },
+    "ContentAcceptanceStatus": {
+      "enum": [
+        "fulltext",
+        "abstract_only",
+        "metadata_only",
+        "unavailable"
+      ],
+      "title": "ContentAcceptanceStatus",
+      "type": "string"
+    },
+    "EvidenceBinding": {
+      "properties": {
+        "article_id": {
+          "title": "Article Id",
+          "type": "string"
+        },
+        "source_digest": {
+          "title": "Source Digest",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "route": {
+          "title": "Route",
+          "type": "string"
+        },
+        "revision": {
+          "title": "Revision",
+          "type": "integer"
+        },
+        "request_digest": {
+          "title": "Request Digest",
+          "type": "string"
+        },
+        "artifact_digest": {
+          "title": "Artifact Digest",
+          "type": "string"
+        },
+        "report_digest": {
+          "title": "Report Digest",
+          "type": "string"
+        },
+        "scope": {
+          "default": "fulltext",
+          "enum": [
+            "fulltext",
+            "supplementary",
+            "not_applicable"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "article_id",
+        "source_digest",
+        "provider",
+        "route",
+        "revision",
+        "request_digest",
+        "artifact_digest",
+        "report_digest"
+      ],
+      "title": "EvidenceBinding",
+      "type": "object"
+    },
+    "FetchAcceptanceFacet": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/FetchAcceptanceStatus"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "FetchAcceptanceFacet",
+      "type": "object"
+    },
+    "FetchAcceptanceReport": {
+      "description": "Canonical acceptance report shared by all external adapters.",
+      "properties": {
+        "schema_version": {
+          "const": 5,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "fidelity": {
+          "$ref": "#/$defs/Fidelity"
+        },
+        "overall": {
+          "$ref": "#/$defs/OverallAcceptanceStatus"
+        },
+        "target": {
+          "default": "paper",
+          "enum": [
+            "paper",
+            "supplementary"
+          ],
+          "title": "Target",
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/IdentityAcceptanceFacet"
+        },
+        "fetch": {
+          "$ref": "#/$defs/FetchAcceptanceFacet"
+        },
+        "content": {
+          "$ref": "#/$defs/ContentAcceptanceFacet"
+        },
+        "asset": {
+          "$ref": "#/$defs/AssetAcceptanceFacet"
+        },
+        "output": {
+          "$ref": "#/$defs/OutputAcceptanceFacet"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProvenanceAcceptanceFacet"
+        }
+      },
+      "required": [
+        "schema_version",
+        "fidelity",
+        "overall",
+        "identity",
+        "fetch",
+        "content",
+        "asset",
+        "output",
+        "provenance"
+      ],
+      "title": "FetchAcceptanceReport",
+      "type": "object"
+    },
+    "FetchAcceptanceStatus": {
+      "enum": [
+        "ok",
+        "failed",
+        "action_required"
+      ],
+      "title": "FetchAcceptanceStatus",
+      "type": "string"
+    },
+    "Fidelity": {
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "enum": [
+            "fulltext",
+            "supplementary",
+            "not_applicable"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "degraded",
+            "not_applicable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_issue_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Issue Codes",
+          "type": "array"
+        },
+        "delivery_issue_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Delivery Issue Codes",
+          "type": "array"
+        },
+        "issue_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Issue Codes",
+          "type": "array"
+        },
+        "snapshot_status": {
+          "enum": [
+            "not_requested",
+            "replayable",
+            "partial",
+            "unavailable"
+          ],
+          "title": "Snapshot Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scope",
+        "status",
+        "source_issue_codes",
+        "delivery_issue_codes",
+        "issue_codes",
+        "snapshot_status"
+      ],
+      "title": "Fidelity",
+      "type": "object"
+    },
+    "FormulaSummary": {
+      "properties": {
+        "native_image": {
+          "minimum": 0,
+          "title": "Native Image",
+          "type": "integer"
+        },
+        "native_image_local": {
+          "minimum": 0,
+          "title": "Native Image Local",
+          "type": "integer"
+        },
+        "conversion_fallback": {
+          "minimum": 0,
+          "title": "Conversion Fallback",
+          "type": "integer"
+        },
+        "unknown_image": {
+          "minimum": 0,
+          "title": "Unknown Image",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "native_image",
+        "native_image_local",
+        "conversion_fallback",
+        "unknown_image"
+      ],
+      "title": "FormulaSummary",
+      "type": "object"
+    },
+    "IdentityAcceptanceFacet": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/IdentityAcceptanceStatus"
+        },
+        "doi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Doi"
+        },
+        "expected_doi": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Doi"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "candidate_count": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Candidate Count",
+          "type": "integer"
+        },
+        "canonical_landing_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Landing Url"
+        },
+        "canonical_landing_verified": {
+          "default": false,
+          "title": "Canonical Landing Verified",
+          "type": "boolean"
+        },
+        "canonical_landing_unique": {
+          "default": false,
+          "title": "Canonical Landing Unique",
+          "type": "boolean"
+        },
+        "codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "IdentityAcceptanceFacet",
+      "type": "object"
+    },
+    "IdentityAcceptanceStatus": {
+      "enum": [
+        "resolved",
+        "ambiguous",
+        "mismatch",
+        "unavailable"
+      ],
+      "title": "IdentityAcceptanceStatus",
+      "type": "string"
+    },
+    "JsonValue": {},
+    "ManifestArchiveFallback": {
+      "properties": {
+        "scope": {
+          "const": "archive",
+          "default": "archive",
+          "title": "Scope",
+          "type": "string"
+        },
+        "source_manifest_path": {
+          "title": "Source Manifest Path",
+          "type": "string"
+        },
+        "source_run_id": {
+          "format": "uuid",
+          "title": "Source Run Id",
+          "type": "string"
+        },
+        "source_record_id": {
+          "format": "uuid",
+          "title": "Source Record Id",
+          "type": "string"
+        },
+        "acquired_at": {
+          "format": "date-time",
+          "title": "Acquired At",
+          "type": "string"
+        },
+        "attempt_manifest_path": {
+          "title": "Attempt Manifest Path",
+          "type": "string"
+        },
+        "attempt_content_kind": {
+          "$ref": "#/$defs/ContentAcceptanceStatus"
+        },
+        "attempt_overall": {
+          "$ref": "#/$defs/OverallAcceptanceStatus"
+        },
+        "attempt_error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ManifestError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source_manifest_path",
+        "source_run_id",
+        "source_record_id",
+        "acquired_at",
+        "attempt_manifest_path",
+        "attempt_content_kind",
+        "attempt_overall",
+        "attempt_error"
+      ],
+      "title": "ManifestArchiveFallback",
+      "type": "object"
+    },
+    "ManifestError": {
+      "additionalProperties": true,
+      "description": "Structured failure with transport-specific additive facts preserved.",
+      "properties": {
+        "status": {
+          "minLength": 1,
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "ManifestError",
+      "type": "object"
+    },
+    "ManifestOutputArtifact": {
+      "description": "Immutable file facts observed at record completion.",
+      "properties": {
+        "path": {
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "failure_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Failure Code"
+        },
+        "size": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "mtime": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mtime"
+        },
+        "completed_at": {
+          "format": "date-time",
+          "title": "Completed At",
+          "type": "string"
+        },
+        "verification_status": {
+          "$ref": "#/$defs/ArtifactVerificationStatus"
+        },
+        "scope": {
+          "enum": [
+            "archive",
+            "external"
+          ],
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "completed_at",
+        "verification_status",
+        "scope"
+      ],
+      "title": "ManifestOutputArtifact",
+      "type": "object"
+    },
+    "ManifestRecordStatus": {
+      "description": "Lifecycle of one immutable attempt record.",
+      "enum": [
+        "completed",
+        "failed",
+        "aborted"
+      ],
+      "title": "ManifestRecordStatus",
+      "type": "string"
+    },
+    "ManifestReextractedFrom": {
+      "properties": {
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "record_id": {
+          "format": "uuid",
+          "title": "Record Id",
+          "type": "string"
+        },
+        "snapshot_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Snapshot Sha256",
+          "type": "string"
+        },
+        "extraction_revision": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Extraction Revision"
+        },
+        "overall": {
+          "$ref": "#/$defs/OverallAcceptanceStatus"
+        }
+      },
+      "required": [
+        "run_id",
+        "record_id",
+        "snapshot_sha256",
+        "extraction_revision",
+        "overall"
+      ],
+      "title": "ManifestReextractedFrom",
+      "type": "object"
+    },
+    "ManifestRequest": {
+      "description": "Original query plus JSON request semantics covered by the fingerprint.",
+      "properties": {
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "ManifestRequest",
+      "type": "object"
+    },
+    "ManifestResumeSource": {
+      "properties": {
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "record_id": {
+          "format": "uuid",
+          "title": "Record Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "record_id"
+      ],
+      "title": "ManifestResumeSource",
+      "type": "object"
+    },
+    "ManifestTraceEvent": {
+      "description": "Pydantic wire representation of the canonical TraceEvent.",
+      "properties": {
+        "stage": {
+          "minLength": 1,
+          "title": "Stage",
+          "type": "string"
+        },
+        "component": {
+          "minLength": 1,
+          "title": "Component",
+          "type": "string"
+        },
+        "outcome": {
+          "default": "info",
+          "minLength": 1,
+          "title": "Outcome",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "attempt_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempt Id"
+        },
+        "attempt": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempt"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Status"
+        },
+        "error_category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Category"
+        },
+        "retryable": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retryable"
+        },
+        "retry_after_seconds": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retry After Seconds"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "target_sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Sha256"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        }
+      },
+      "required": [
+        "stage",
+        "component"
+      ],
+      "title": "ManifestTraceEvent",
+      "type": "object"
+    },
+    "OutputAcceptanceFacet": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/OutputAcceptanceStatus"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "OutputAcceptanceFacet",
+      "type": "object"
+    },
+    "OutputAcceptanceStatus": {
+      "enum": [
+        "complete",
+        "partial",
+        "missing",
+        "not_requested"
+      ],
+      "title": "OutputAcceptanceStatus",
+      "type": "string"
+    },
+    "OverallAcceptanceStatus": {
+      "description": "Stable top-level acceptance outcomes.",
+      "enum": [
+        "complete",
+        "degraded",
+        "limited",
+        "failed",
+        "action_required"
+      ],
+      "title": "OverallAcceptanceStatus",
+      "type": "string"
+    },
+    "ProvenanceAcceptanceFacet": {
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ProvenanceAcceptanceStatus"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "acquisition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AcquisitionProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fallback_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Fallback Codes",
+          "type": "array"
+        },
+        "warning_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warning Codes",
+          "type": "array"
+        },
+        "failure_codes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Failure Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ProvenanceAcceptanceFacet",
+      "type": "object"
+    },
+    "ProvenanceAcceptanceStatus": {
+      "enum": [
+        "complete",
+        "partial",
+        "missing"
+      ],
+      "title": "ProvenanceAcceptanceStatus",
+      "type": "string"
+    },
+    "SemanticLosses": {
+      "properties": {
+        "table_fallback_count": {
+          "default": 0,
+          "title": "Table Fallback Count",
+          "type": "integer"
+        },
+        "table_layout_degraded_count": {
+          "default": 0,
+          "title": "Table Layout Degraded Count",
+          "type": "integer"
+        },
+        "table_semantic_loss_count": {
+          "default": 0,
+          "title": "Table Semantic Loss Count",
+          "type": "integer"
+        },
+        "formula_fallback_count": {
+          "default": 0,
+          "title": "Formula Fallback Count",
+          "type": "integer"
+        },
+        "formula_missing_count": {
+          "default": 0,
+          "title": "Formula Missing Count",
+          "type": "integer"
+        },
+        "formula_diagnostics": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Formula Diagnostics",
+          "type": "array"
+        }
+      },
+      "title": "SemanticLosses",
+      "type": "object"
+    },
+    "SupplementaryAcceptance": {
+      "properties": {
+        "operation": {
+          "enum": [
+            "index",
+            "download"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "discovery_status": {
+          "enum": [
+            "complete",
+            "empty",
+            "peer_review_only",
+            "incomplete"
+          ],
+          "title": "Discovery Status",
+          "type": "string"
+        },
+        "discovery_complete": {
+          "title": "Discovery Complete",
+          "type": "boolean"
+        },
+        "identity_verified": {
+          "title": "Identity Verified",
+          "type": "boolean"
+        },
+        "discovered": {
+          "minimum": 0,
+          "title": "Discovered",
+          "type": "integer"
+        },
+        "local": {
+          "minimum": 0,
+          "title": "Local",
+          "type": "integer"
+        },
+        "structured": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Structured",
+          "type": "integer"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "not_archived": {
+          "minimum": 0,
+          "title": "Not Archived",
+          "type": "integer"
+        },
+        "placeholder_suspected": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Placeholder Suspected",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "operation",
+        "discovery_status",
+        "discovery_complete",
+        "identity_verified",
+        "discovered",
+        "local",
+        "failed",
+        "not_archived"
+      ],
+      "title": "SupplementaryAcceptance",
+      "type": "object"
+    }
+  },
+  "description": "One versioned fetch result record.",
+  "properties": {
+    "schema_version": {
+      "const": 7,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "delivery_binding": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Delivery Binding",
+      "type": "object"
+    },
+    "extraction_revision": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Extraction Revision"
+    },
+    "acquired_at": {
+      "format": "date-time",
+      "title": "Acquired At",
+      "type": "string"
+    },
+    "tool_version": {
+      "minLength": 1,
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "run_id": {
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "record_id": {
+      "format": "uuid",
+      "title": "Record Id",
+      "type": "string"
+    },
+    "index": {
+      "minimum": 1,
+      "title": "Index",
+      "type": "integer"
+    },
+    "attempt": {
+      "minimum": 1,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "request": {
+      "$ref": "#/$defs/ManifestRequest"
+    },
+    "request_fingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Request Fingerprint",
+      "type": "string"
+    },
+    "record_status": {
+      "$ref": "#/$defs/ManifestRecordStatus"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "acceptance": {
+      "$ref": "#/$defs/FetchAcceptanceReport"
+    },
+    "fidelity_binding": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EvidenceBinding"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "trace": {
+      "items": {
+        "$ref": "#/$defs/ManifestTraceEvent"
+      },
+      "title": "Trace",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManifestError"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "output_artifacts": {
+      "items": {
+        "$ref": "#/$defs/ManifestOutputArtifact"
+      },
+      "title": "Output Artifacts",
+      "type": "array"
+    },
+    "resumed_from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManifestResumeSource"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "reextracted_from": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManifestReextractedFrom"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "archive_fallback": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ManifestArchiveFallback"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "schema_version",
+    "delivery_binding",
+    "extraction_revision",
+    "acquired_at",
+    "tool_version",
+    "run_id",
+    "record_id",
+    "index",
+    "attempt",
+    "request",
+    "request_fingerprint",
+    "record_status",
+    "started_at",
+    "completed_at",
+    "acceptance",
+    "fidelity_binding",
+    "trace",
+    "warnings",
+    "error",
+    "output_artifacts"
+  ],
+  "title": "ManifestRecord",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://paper-fetch.local/schema/manifest-record-v7.schema.json"
+}

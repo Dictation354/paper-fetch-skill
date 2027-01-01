@@ -1,7 +1,9 @@
 ---
 title: "Navigating chemical space: multi-level Bayesian optimization with hierarchical coarse-graining"
 authors: "Walter, Luis J., Bereau, Tristan"
+journal: "Chemical Science"
 doi: "10.1039/d5sc03855c"
+publication_dates: [{"kind": "unspecified", "value": "2025/09/10", "source": "citation_publication_date"}, {"kind": "unspecified", "value": "2025-07-30", "source": "publish_date"}]
 source: "rsc_html"
 acquisition:
   provider: "rsc"
@@ -12,26 +14,44 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14900
+token_estimate: 15077
 ---
 
 # Navigating chemical space: multi-level Bayesian optimization with hierarchical coarse-graining
 
 Luis J. Walter
 
-<sup><em>a</em></sup> Institute for Theoretical Physics, Heidelberg University, Philosophenweg 19, 69120 Heidelberg, Germany.
+<sup>*a*</sup> Institute for Theoretical Physics, Heidelberg University, Philosophenweg 19, 69120 Heidelberg, Germany.
 
 [0009-0000-0113-6215](https://orcid.org/0009-0000-0113-6215)
 
 Tristan Bereau
 
-<sup><em>a</em></sup> Institute for Theoretical Physics, Heidelberg University, Philosophenweg 19, 69120 Heidelberg, Germany.
+<sup>*a*</sup> Institute for Theoretical Physics, Heidelberg University, Philosophenweg 19, 69120 Heidelberg, Germany.
 
-<sup><em>b</em></sup> Interdisciplinary Center for Scientific Computing (IWR), Heidelberg University, Im Neuenheimer Feld 205, 69120 Heidelberg, Germany.
+<sup>*b*</sup> Interdisciplinary Center for Scientific Computing (IWR), Heidelberg University, Im Neuenheimer Feld 205, 69120 Heidelberg, Germany.
 
 **Correspondence** Email: [bereau@uni-heidelberg.de](mailto:bereau@uni-heidelberg.de).
 
 [0000-0001-9945-1271](https://orcid.org/0000-0001-9945-1271)
+
+Funding
+
+**Funding Group:**
+
+- **Award Group:**
+
+  - **Funder(s):**
+
+    Deutsche Forschungsgemeinschaft
+  - **Award Id(s):**
+
+    EXC 2181/1–390900948
+- **Award Group:**
+
+  - **Funder(s):**
+
+    Klaus Tschira Stiftung
 
 ## Abstract
 
@@ -39,7 +59,7 @@ Molecular discovery within the vast chemical space remains a significant challen
 
 ## Visual Abstract
 
-![Figure](body_assets/m_d5sc03855c-ga.png)
+![Visual Abstract](body_assets/m_d5sc03855c-ga.png)
 
 Multi-level Bayesian optimization with hierarchical coarse-grained models enables efficient navigation of chemical space for molecular discovery, exemplified by the design of small molecules that enhance phase separation in phospholipid bilayers.
 
@@ -67,11 +87,9 @@ As a demonstration of our method, we optimize a small molecule to promote phase 
 
 We begin by providing an overview of our computational screening methodology. First, we defined multiple CG models with varying resolutions, all using the same atom-to-bead mapping but differing in the assignment of transferable bead types. Higher-resolution models featured more bead types, capturing finer chemical details while still reducing the combinatorial complexity of CS compared to the atomistic level ([Fig. 1a](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig1)). This reduction allowed us to enumerate all possible CG molecules corresponding to a specific region of CS at each resolution. Due to the hierarchical model design, higher-resolution molecules could be systematically mapped to lower resolutions ([Fig. 1b](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig1)).
 
-**Fig. 1**
-
 ![Figure 1](body_assets/m_d5sc03855c-f1.png)
 
-Overview of our multi-resolution coarse-graining molecule optimization workflow. (a) Definition of multiple coarse-grained (CG) models at varying resolutions. These models share the same atom-to-bead mapping but differ in bead-type assignments, with higher resolutions featuring more bead types to capture finer chemical details. (b) Enumeration of chemical space (CS) at different resolution levels. Higher-resolution molecules can be hierarchically mapped to lower resolutions. (c) Multi-level Bayesian optimization integrating information from all CS resolutions. Molecules are iteratively suggested by an acquisition function and evaluated through molecular dynamics (MD) simulations. The optimization progressively shifts toward higher-resolution evaluations. Optimization at higher-resolution levels is guided by surrogate models at lower resolutions, improving efficiency and accelerating the search for optimal candidates.
+**Fig. 1** Overview of our multi-resolution coarse-graining molecule optimization workflow. (a) Definition of multiple coarse-grained (CG) models at varying resolutions. These models share the same atom-to-bead mapping but differ in bead-type assignments, with higher resolutions featuring more bead types to capture finer chemical details. (b) Enumeration of chemical space (CS) at different resolution levels. Higher-resolution molecules can be hierarchically mapped to lower resolutions. (c) Multi-level Bayesian optimization integrating information from all CS resolutions. Molecules are iteratively suggested by an acquisition function and evaluated through molecular dynamics (MD) simulations. The optimization progressively shifts toward higher-resolution evaluations. Optimization at higher-resolution levels is guided by surrogate models at lower resolutions, improving efficiency and accelerating the search for optimal candidates.
 
 For the next step of our molecule optimization, we embedded the CG structures into a continuous latent space using a graph neural network (GNN)-based autoencoder, with each resolution encoded separately. This encoding step provided a smooth representation of CS, ensuring a meaningful similarity measure necessary for the subsequent BO.
 
@@ -101,69 +119,81 @@ We trained separate RAEs for each CG resolution using the complete set of enumer
 
 Before introducing our multi-level BO approach, we first provide an overview of standard BO and our notation (see, *e.g.*, Frazier<sup>[12](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit12)</sup> for a more detailed introduction). We then describe how we extend this approach to combine multiple resolution levels into a single optimization process. BO aims to optimize a black-box function ![Formula](body_assets/m_d5sc03855c-t1.png) that is expensive to evaluate and has no analytical form or gradient information available. The objective is to find the global optimum ![Formula](body_assets/m_d5sc03855c-t2.png) or ![Formula](body_assets/m_d5sc03855c-t3.png) with as few function evaluations as possible. Typically, a Gaussian process (GP) is used as a probabilistic model for *f*(*x*), *i.e.*, ![Formula](body_assets/m_d5sc03855c-t4.png), defining a multivariate normal distribution with mean function *m*(*x*) and a covariance function *k*(*x*, *x*′). This covariance kernel quantifies correlations over ![Formula](body_assets/m_d5sc03855c-t5.png). Although various kernel functions exist, a common choice is the radial basis function (RBF) kernel, defined as
 
-![Formula](body_assets/m_d5sc03855c-t6.png) (1)
+![Formula](body_assets/m_d5sc03855c-t6.png)
 
-where *ξ* is the length scale parameter. Given training data ![Formula](body_assets/m_d5sc03855c-t7.png) with inputs *X* = \{*x*<sub>1</sub>,…, *x*<sub><em>n</em></sub>\} and observations *Y* = \{*y*<sub>1</sub>,…, *y*<sub><em>n</em></sub>\}, the posterior GP provides a predictive mean *μ*(*x*) and variance *σ*<sup>2</sup>(*x*) for any ![Formula](body_assets/m_d5sc03855c-t8.png). The mean and variance are given by
+(1)
 
-*μ*(*x*) = *m*(*x*) + *k*(*x*, *X*)*K*<sup>−1</sup>(*Y* − *m*(*X*)), (2)
+where *ξ* is the length scale parameter. Given training data ![Formula](body_assets/m_d5sc03855c-t7.png) with inputs *X* = \{*x*<sub>1</sub>,…, *x*<sub>*n*</sub>\} and observations *Y* = \{*y*<sub>1</sub>,…, *y*<sub>*n*</sub>\}, the posterior GP provides a predictive mean *μ*(*x*) and variance *σ*<sup>2</sup>(*x*) for any ![Formula](body_assets/m_d5sc03855c-t8.png). The mean and variance are given by
 
-*σ*<sup>2</sup>(*x*) = *k*(*x*, *x*) − *k*(*x*, *X*)*K*<sup>−1</sup>*k*(*X*, *x*), (3)
+*μ*(*x*) = *m*(*x*) + *k*(*x*, *X*)*K*<sup>−1</sup>(*Y* − *m*(*X*)),
+
+(2)
+
+*σ*<sup>2</sup>(*x*) = *k*(*x*, *x*) − *k*(*x*, *X*)*K*<sup>−1</sup>*k*(*X*, *x*),
+
+(3)
 
 where ![Formula](body_assets/m_d5sc03855c-t9.png) is the covariance matrix of *X* with an added noise term *σ*<sub>n</sub>.
 
 In BO, the GP model is iteratively updated with new evaluations of the target function. First, the function is evaluated at a set of initialization points. Subsequent evaluations are selected based on the predictive mean and variance of the GP, guided by an acquisition function that balances exploration and exploitation. A common choice for the acquisition function is the expected improvement (EI),<sup>[49](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit49)</sup> which for minimization is defined as
 
-![Formula](body_assets/m_d5sc03855c-t10.png) (4)
+![Formula](body_assets/m_d5sc03855c-t10.png)
 
-with *y*\* = min<sub><em>y</em>∈<em>Y</em></sub>*y*. The next evaluation point is determined by ![Formula](body_assets/m_d5sc03855c-t11.png). This process repeats until the evaluation budget is exhausted or a sufficiently good solution is found.
+(4)
+
+with *y*\* = min<sub>*y*∈*Y*</sub>*y*. The next evaluation point is determined by ![Formula](body_assets/m_d5sc03855c-t11.png). This process repeats until the evaluation budget is exhausted or a sufficiently good solution is found.
 
 ### 2.5 Multi-level Bayesian optimization
 
-For our multi-level BO approach, we considered *d* = 3 CG resolution levels of CS. At each level *l* ∈ \{1,…, *d*\}, we defined the mapping of chemical space ![Formula](body_assets/m_d5sc03855c-t12.png) to the target free-energy difference *y* as an unknown function *f*<sub><em>l</em></sub>(*x*). Our goal was to identify molecules at the highest resolution *d* that are near the optimum, *i.e.*, ![Formula](body_assets/m_d5sc03855c-t13.png), while leveraging information from the lower-resolution models (*l* < *d*). Similar to the work of Huang *et al.*, we assumed that each function *f*<sub><em>l</em></sub>(*x*) can be modeled as a correction to the lower resolution
+For our multi-level BO approach, we considered *d* = 3 CG resolution levels of CS. At each level *l* ∈ \{1,…, *d*\}, we defined the mapping of chemical space ![Formula](body_assets/m_d5sc03855c-t12.png) to the target free-energy difference *y* as an unknown function *f*<sub>*l*</sub>(*x*). Our goal was to identify molecules at the highest resolution *d* that are near the optimum, *i.e.*, ![Formula](body_assets/m_d5sc03855c-t13.png), while leveraging information from the lower-resolution models (*l* < *d*). Similar to the work of Huang *et al.*, we assumed that each function *f*<sub>*l*</sub>(*x*) can be modeled as a correction to the lower resolution
 
-*f*<sub><em>l</em></sub>(*x*) = *f*<sub><em>l</em>−1</sub>(*x*) + *δ*<sub><em>l</em></sub>(*x*), (5)
+*f*<sub>*l*</sub>(*x*) = *f*<sub>*l*−1</sub>(*x*) + *δ*<sub>*l*</sub>(*x*),
 
-where *δ*<sub><em>l</em></sub>(*x*) represents the correction term.<sup>[27](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit27)</sup> The hierarchical bead-type resolutions justified this delta learning approach. We modeled each *δ*<sub><em>l</em></sub>(*x*) as a GP, *i.e.*,
+(5)
 
-![Formula](body_assets/m_d5sc03855c-t14.png) (6)
+where *δ*<sub>*l*</sub>(*x*) represents the correction term.<sup>[27](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit27)</sup> The hierarchical bead-type resolutions justified this delta learning approach. We modeled each *δ*<sub>*l*</sub>(*x*) as a GP, *i.e.*,
 
-with a mean function equal to zero for all *x*. For all levels, we used an RBF kernel function (eqn (1)) with level-specific length scale parameters *ξ*<sub><em>l</em></sub>. By definition of the GP (see eqn (2) and (3)), this delta learning approach corresponds to a GP with a mean prior *m*(*x*) equal to the next-lower resolution function *f*<sub><em>l</em>−1</sub>(*x*). Thus, we can rewrite the GP for *f*<sub><em>l</em></sub>(*x*) as
+![Formula](body_assets/m_d5sc03855c-t14.png)
 
-![Formula](body_assets/m_d5sc03855c-t15.png) (7)
+(6)
+
+with a mean function equal to zero for all *x*. For all levels, we used an RBF kernel function ([eqn (1)](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#jumplink-eqn1)) with level-specific length scale parameters *ξ*<sub>*l*</sub>. By definition of the GP (see [eqn (2)](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#jumplink-eqn2) and [(3)](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#jumplink-eqn3)), this delta learning approach corresponds to a GP with a mean prior *m*(*x*) equal to the next-lower resolution function *f*<sub>*l*−1</sub>(*x*). Thus, we can rewrite the GP for *f*<sub>*l*</sub>(*x*) as
+
+![Formula](body_assets/m_d5sc03855c-t15.png)
+
+(7)
 
 At the lowest resolution *l* = 1, no lower-level prior was available. Instead of using a zero prior for *f*<sub>1</sub>(*x*), we applied a simple model *f*<sub>0</sub>(*x*) that approximates the free-energy difference of a molecule as the sum of the individual bead free energies.
 
-Until now, we assumed the latent spaces of the different resolutions to be compatible. However, since they were obtained from separate autoencoder trainings, we could not directly use a lower level function *f*<sub><em>l</em></sub>(*x*) as the prior for the GP on level *l*. Instead, a function ![Formula](body_assets/m_d5sc03855c-t16.png) was required that maps points in latent space ![Formula](body_assets/m_d5sc03855c-t17.png) to points in latent space ![Formula](body_assets/m_d5sc03855c-t18.png). We determined this mapping from one resolution to a lower one from the known relationships between molecules at different resolutions. Effectively, we had a many-to-one mapping from ![Formula](body_assets/m_d5sc03855c-t19.png) to ![Formula](body_assets/m_d5sc03855c-t20.png), which made the mapping ![Formula](body_assets/m_d5sc03855c-t21.png) an unambiguous function. Applying this mapping to eqn (7), we get
+Until now, we assumed the latent spaces of the different resolutions to be compatible. However, since they were obtained from separate autoencoder trainings, we could not directly use a lower level function *f*<sub>*l*</sub>(*x*) as the prior for the GP on level *l*. Instead, a function ![Formula](body_assets/m_d5sc03855c-t16.png) was required that maps points in latent space ![Formula](body_assets/m_d5sc03855c-t17.png) to points in latent space ![Formula](body_assets/m_d5sc03855c-t18.png). We determined this mapping from one resolution to a lower one from the known relationships between molecules at different resolutions. Effectively, we had a many-to-one mapping from ![Formula](body_assets/m_d5sc03855c-t19.png) to ![Formula](body_assets/m_d5sc03855c-t20.png), which made the mapping ![Formula](body_assets/m_d5sc03855c-t21.png) an unambiguous function. Applying this mapping to [eqn (7)](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#jumplink-eqn7), we get
 
-![Formula](body_assets/m_d5sc03855c-t22.png) (8)
+![Formula](body_assets/m_d5sc03855c-t22.png)
+
+(8)
 
 as the final probabilistic model for resolution *l*.
 
-The optimization procedure started at the lowest-resolution level *l* = 1, with initialization molecules selected through weighted *k*-medoid clustering of the encoded CS. The clustering weights were based on the prior of the lowest resolution and calculated as *w*<sub><em>i</em></sub> = exp(−*f*<sub>0</sub>(*x*<sub><em>i</em></sub>)).
+The optimization procedure started at the lowest-resolution level *l* = 1, with initialization molecules selected through weighted *k*-medoid clustering of the encoded CS. The clustering weights were based on the prior of the lowest resolution and calculated as *w*<sub>*i*</sub> = exp(−*f*<sub>0</sub>(*x*<sub>*i*</sub>)).
 
-The length scale parameters *ξ*<sub><em>l</em></sub> of the RBF kernels were optimized for each level using the GP marginal likelihood. The kernel noise term *σ*<sub>n</sub> from *K* in eqn (2) and (3) was fixed to the standard deviation of the calculated free-energy differences. This standard deviation was determined by multiple repeated evaluations of the same molecule (see Section S2.3 of the SI). The multi-level BO implementation used the GPyTorch library.<sup>[50](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit50)</sup>
+The length scale parameters *ξ*<sub>*l*</sub> of the RBF kernels were optimized for each level using the GP marginal likelihood. The kernel noise term *σ*<sub>n</sub> from *K* in [eqn (2)](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#jumplink-eqn2) and [(3)](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#jumplink-eqn3) was fixed to the standard deviation of the calculated free-energy differences. This standard deviation was determined by multiple repeated evaluations of the same molecule (see Section S2.3 of the SI). The multi-level BO implementation used the GPyTorch library.<sup>[50](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit50)</sup>
 
-Although BO is also possible with a batched evaluation of multiple points,<sup>[26](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit26)</sup> we only evaluated one point, *i.e.*, one molecule, at a time. Since each evaluation involved multiple MD simulations, we parallelized over these simulations. We used the EI as the acquisition function on each level. For higher levels *l* &gt; 1, the EI was computed and maximized only over CS regions with expected significant negative free-energy differences. These regions were defined as the neighborhoods of points with promising prior information from the lower level. Restricting the EI calculation to these neighborhoods focused the optimization on the most relevant CS regions and accelerated the EI maximization process. Details regarding the mapping of points between latent spaces and the calculation of neighborhoods are provided in Section S1.4 of the SI.
+Although BO is also possible with a batched evaluation of multiple points,<sup>[26](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit26)</sup> we only evaluated one point, *i.e.*, one molecule, at a time. Since each evaluation involved multiple MD simulations, we parallelized over these simulations. We used the EI as the acquisition function on each level. For higher levels *l* > 1, the EI was computed and maximized only over CS regions with expected significant negative free-energy differences. These regions were defined as the neighborhoods of points with promising prior information from the lower level. Restricting the EI calculation to these neighborhoods focused the optimization on the most relevant CS regions and accelerated the EI maximization process. Details regarding the mapping of points between latent spaces and the calculation of neighborhoods are provided in Section S1.4 of the SI.
 
 Our multi-level BO algorithm transitions to a higher resolution when the prediction error of the GP remains below a predefined threshold for multiple consecutive evaluations. This prediction error serves as a measure of the GP model's convergence. For our application, we empirically set the prediction error threshold to 0.12 kcal mol<sup>−1</sup> and required three consecutive evaluations below this threshold to trigger the switch. These hyperparameters control the trade-off between exploration at lower resolutions and faster exploitation of promising regions at higher resolutions. Lowering the threshold and increasing the number of required evaluations enhances exploration at lower resolutions, but increases the total number of molecule evaluations needed.
 
-In addition to increasing the resolution level, the algorithm can switch back to the previous lower resolution. Since we want to effectively leverage lower-resolution models, we are only interested in high-resolution evaluations in regions where a reliable prior is available. If the candidate with the maximal EI is too far away from regions with a reliable prior from lower levels, we switch back to the previous resolution level. Specifically, the criterion for switching to resolution level *l* – 1 is defined as ‖*x*\* – *x*′‖ &gt; 2<em>ξ</em><sub><em>l</em></sub>, ![Formula](body_assets/m_d5sc03855c-t23.png), where *X*<sub><em>l</em></sub> denotes the set of already evaluated points at level *l*.
+In addition to increasing the resolution level, the algorithm can switch back to the previous lower resolution. Since we want to effectively leverage lower-resolution models, we are only interested in high-resolution evaluations in regions where a reliable prior is available. If the candidate with the maximal EI is too far away from regions with a reliable prior from lower levels, we switch back to the previous resolution level. Specifically, the criterion for switching to resolution level *l* – 1 is defined as ‖*x*\* – *x*′‖ > 2<em>ξ</em><sub>*l*</sub>, ![Formula](body_assets/m_d5sc03855c-t23.png), where *X*<sub>*l*</sub> denotes the set of already evaluated points at level *l*.
 
 ### 2.6 Estimating the membrane demixing behavior
 
 For our application, we optimized small molecules to enhance phase separation in a ternary lipid bilayer consisting of 1,2-dipalmitoyl-*sn*-glycero-3-phosphocholine (DPPC), 1,2-dilinoleoyl-*sn*-glycero-3-phosphocholine (DLiPC), and cholesterol ([Fig. 2](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig2)). DPPC and DLiPC differ only in their acyl chains, with DPPC having two saturated 16-carbon chains and DLiPC having two doubly unsaturated 18-carbon chains. The phase separation can be quantified by the DPPC–DLiPC contact fraction.<sup>[32](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit32)</sup> However, directly observing the effect of a molecule on lipid mixing requires long simulations with large bilayer leaflets, which is impractical for high-throughput screening. Alternatively, potential of mean force (PMF) profiles along the axis perpendicular to the bilayer plane can be compared for pure DPPC, DLiPC, and ternary bilayers.<sup>[33](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit33)</sup> Since PMF calculations (*e.g.*, *via* umbrella sampling<sup>[51](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit51)</sup>) are still computationally expensive, we employed thermodynamic integration (TI)<sup>52,53</sup> calculations at a few key positions in the bilayers as a proxy. Centi *et al.*<sup>[33](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit33)</sup> showed that molecules that influence the demixing or mixing of a DPPC–DLiPC bilayer localize near the bilayer center because the two phospholipids differ only in their carbon tails. To determine a molecule's preferred localization, we performed TI computations at the center (*z* = 0 nm) of the ternary bilayer, at the interface (*z* = 1.5 nm) and in bulk water ([Fig. 3](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig3)), obtaining the free-energies Δ<em>G</em><sub>center</sub>, Δ<em>G</em><sub>interface</sub>, and Δ<em>G</em><sub>water</sub>, respectively. We initially used Δ<em>G</em><sub>center</sub> and Δ<em>G</em><sub>water</sub> to identify non-inserting molecules, allowing us to skip further free-energy evaluations for these cases. Centi *et al.*<sup>[33](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit33)</sup> showed that molecules that enhance the phospholipid demixing localize near the DLiPC phase. Therefore, we performed a fourth TI calculation at the center of a pure DLiPC bilayer, yielding Δ<em>G</em><sub>DLiPC</sub>. Unlike the direct observation of DPPC–DLiPC contacts, Δ<em>G</em>-based scoring was easily parallelized, thereby further reducing the wall time per evaluated molecule. The main optimization target was the free-energy difference, ΔΔ<em>G</em> = Δ<em>G</em><sub>center</sub> − Δ<em>G</em><sub>DLiPC</sub>, assuming the molecule localizes near the ternary bilayer center. To ensure robust optimization even when molecules localize at the interface or in the water, we combined ΔΔ<em>G</em> with a score *S* defined as a conditional weighted sum of Δ<em>G</em><sub>water</sub> − Δ<em>G</em><sub>interface</sub> and Δ<em>G</em><sub>interface</sub> − Δ<em>G</em><sub>center</sub>. In contrast to using a constant ΔΔ<em>G</em> for interface- or water-localizing molecules, this score provided a more nuanced direction for optimization, steering it toward relevant regions of CS. Negative ΔΔ<em>G</em> values indicated a preference for the DLiPC phase, corresponding to a demixing behavior. Overall, the molecule optimization corresponded to a minimization of min(ΔΔ<em>G</em>, 0) + *S*. Section S1.5 of the SI provides further information on the calculation of the score *S*.
 
-**Fig. 2**
-
 ![Figure 2](body_assets/m_d5sc03855c-f2.png)
 
-Influencing phase separation in a lipid bilayer by inserting small molecules. Shown is a top view of a CG ternary lipid bilayer composed of DPPC (blue), DLiPC (red), and cholesterol (yellow). (a) In the mixed state, the bilayer contains small, dispersed lipid patches. (b) Upon inserting specific small molecules, (c) the bilayer transitions to a demixed state with pronounced phase separation between the two phospholipids.
-
-**Fig. 3**
+**Fig. 2** Influencing phase separation in a lipid bilayer by inserting small molecules. Shown is a top view of a CG ternary lipid bilayer composed of DPPC (blue), DLiPC (red), and cholesterol (yellow). (a) In the mixed state, the bilayer contains small, dispersed lipid patches. (b) Upon inserting specific small molecules, (c) the bilayer transitions to a demixed state with pronounced phase separation between the two phospholipids.
 
 ![Figure 3](body_assets/m_d5sc03855c-f3.png)
 
-Estimating the demixing behavior of molecules *via* free-energy calculations at four bilayer depths (circles) as an alternative to potential of mean force (PMF) computations (solid lines). For the molecule optimization, we aim to minimize ΔΔ<em>G</em> = Δ<em>G</em><sub>center</sub> − Δ<em>G</em><sub>DLiPC</sub> under the conditions that Δ<em>G</em><sub>center</sub> < Δ<em>G</em><sub>interface</sub> and Δ<em>G</em><sub>center</sub> < Δ<em>G</em><sub>water</sub>. The background illustrates the hydrophobic tails (grey), the charged headgroups of DPPC (blue) and DLiPC (red), as well as cholesterol (yellow). The plotted PMFs correspond to a molecule with Δ<em>G</em><sub>center</sub> &gt; Δ<em>G</em><sub>interface</sub>, indicating that it localizes at the bilayer interface and therefore does not significantly influence lipid mixing.
+**Fig. 3** Estimating the demixing behavior of molecules *via* free-energy calculations at four bilayer depths (circles) as an alternative to potential of mean force (PMF) computations (solid lines). For the molecule optimization, we aim to minimize ΔΔ<em>G</em> = Δ<em>G</em><sub>center</sub> − Δ<em>G</em><sub>DLiPC</sub> under the conditions that Δ<em>G</em><sub>center</sub> < Δ<em>G</em><sub>interface</sub> and Δ<em>G</em><sub>center</sub> < Δ<em>G</em><sub>water</sub>. The background illustrates the hydrophobic tails (grey), the charged headgroups of DPPC (blue) and DLiPC (red), as well as cholesterol (yellow). The plotted PMFs correspond to a molecule with Δ<em>G</em><sub>center</sub> > Δ<em>G</em><sub>interface</sub>, indicating that it localizes at the bilayer interface and therefore does not significantly influence lipid mixing.
 
 ### 2.7 Molecular dynamics simulations
 
@@ -183,17 +213,13 @@ The optimization was conducted within RAE-learned latent embedding spaces, gener
 
 Our multi-level BO approach progressively narrows the search space through the three resolution levels. The optimization begins with a broad exploration of low-resolution CS, identifying coarse regions likely to contain molecules with favorable ΔΔ<em>G</em> values. Insights from this stage inform the medium-resolution search, allowing the algorithm to focus on more promising sub-regions. This process is further refined at the high-resolution level to pinpoint localized areas within CS that are most likely to yield effective candidates. By leveraging information from the preceding levels, the algorithm bypasses large areas of the CS landscape that are unlikely to yield relevant molecules. Therefore, the number of required evaluations and the overall computational cost are reduced. [Fig. 4](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig4) presents 2D projections of the encoded CS (black) together with the evaluated molecules. Because each resolution is encoded independently, the representations differ and prevent a direct transfer of points. However, molecules can be readily mapped across latent spaces by leveraging the known mapping between bead types. The figure illustrates the funnel-like optimization: as resolution increases, the search becomes more focused, eventually concentrating on localized sub-regions of chemical space. Many low-resolution candidates display unfavorable ΔΔ<em>G</em> values or negligible effects on phase separation (yellow). In contrast, searches at medium and high resolutions increasingly yield molecules with lower ΔΔ<em>G</em> values corresponding to a more substantial impact on lipid demixing (orange to red). [Fig. 5](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig5) further illustrates this trend, showing the distribution of evaluated ΔΔ<em>G</em> values across the three resolution levels, including the initialization points at resolution *l* = 1. Candidates from the low-resolution optimization already show lower ΔΔ<em>G</em> values relative to the initialization set. However, higher-resolution candidates generally exhibited even stronger phase-separation effects, with medium resolution peaking around −1 kcal mol<sup>−1</sup> and high resolution around −1.2 kcal mol<sup>−1</sup>. The differences between the low- and medium-resolution minima support our hypothesis about the varying smoothness of the free-energy landscape across resolutions.
 
-**Fig. 4**
-
 ![Figure 4](body_assets/m_d5sc03855c-f4.png)
 
-Encoded chemical spaces and evaluated points for the three levels of resolution. The full chemical spaces are shown as kernel-density estimations of latent space principal component analysis (PCA) projections (black). Evaluated molecules across the three resolutions are overlaid as colored points (yellow to red), where lower ΔΔ<em>G</em> values indicate stronger lipid bilayer demixing. Due to separate encodings at each resolution, latent space points are not directly transferable. (a) Optimization proceeds from broad, low-resolution exploration to (b) progressively focused searches in medium and (c) high resolutions.
-
-**Fig. 5**
+**Fig. 4** Encoded chemical spaces and evaluated points for the three levels of resolution. The full chemical spaces are shown as kernel-density estimations of latent space principal component analysis (PCA) projections (black). Evaluated molecules across the three resolutions are overlaid as colored points (yellow to red), where lower ΔΔ<em>G</em> values indicate stronger lipid bilayer demixing. Due to separate encodings at each resolution, latent space points are not directly transferable. (a) Optimization proceeds from broad, low-resolution exploration to (b) progressively focused searches in medium and (c) high resolutions.
 
 ![Figure 5](body_assets/m_d5sc03855c-f5.png)
 
-Distribution of ΔΔ<em>G</em> values for all evaluated candidates at different stages of the multi-level Bayesian optimization process. Violin plots show the distributions for the initialization set and candidates evaluated at low, medium, and high-resolution levels. As the optimization progresses to higher resolutions, the distribution of ΔΔ<em>G</em> values progressively shifts toward lower (more favorable) values. Horizontal bars indicate the median of each distribution.
+**Fig. 5** Distribution of ΔΔ<em>G</em> values for all evaluated candidates at different stages of the multi-level Bayesian optimization process. Violin plots show the distributions for the initialization set and candidates evaluated at low, medium, and high-resolution levels. As the optimization progresses to higher resolutions, the distribution of ΔΔ<em>G</em> values progressively shifts toward lower (more favorable) values. Horizontal bars indicate the median of each distribution.
 
 The computational cost per simulation is the same across all three resolutions. Consequently, the overall computational load at each level is primarily determined by the number of evaluated molecules. For non-inserting molecules, two of the four TI calculations can be omitted (see Section 2.6). As the lowest resolution filtered out most non-inserting molecules, its average computational load per evaluation was slightly lower than at higher resolutions.
 
@@ -203,51 +229,41 @@ We terminated the optimization after 73 high-resolution evaluations, as no furth
 
 Following the overall optimization process analysis, we now focus on the top candidate molecules with the lowest ΔΔ<em>G</em> values. As the Martini3 CG model (without bead labels)<sup>[24](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit24)</sup> corresponds to our high-resolution model, the optimized molecules do not provide atomistic details but reveal valuable insights into the chemical moieties driving the phospholipid phase separation. The top eight CG molecules, shown in [Fig. 6](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig6), all display ΔΔ<em>G</em> values below −1.3 kcal mol<sup>−1</sup>, with the best candidate at −1.4 kcal mol<sup>−1</sup> (top left of the figure). These results indicate a strong effect on the phase separation. A consistent feature across all eight CG molecules is the exclusive presence of hydrophobic C4, C5, and C6 beads in varying bead sizes. These Martini3 beads correspond to alkenes, aromatic rings, and thiol/sulfide groups, respectively.<sup>[24](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit24)</sup> This observation aligns with Barnoud *et al.*, who showed that aromatic groups promote demixing, while aliphatic groups (C1, C2, and C3 beads) favor phospholipid mixing.<sup>[32](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit32)</sup> The two distinct topologies shown in [Fig. 6](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig6) correspond to the two prominent point clusters in the 2D projection of [Fig. 4c](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig4). While each cluster contains molecules with a variety of topologies, the highest-scoring molecules within them are predominantly of the two topologies in [Fig. 6](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig6).
 
-**Fig. 6**
-
 ![Figure 6](body_assets/m_d5sc03855c-f6.png)
 
-CG structures of the best eight high-resolution molecule candidates identified in the optimization process. The molecules exhibit low free-energy values (ΔΔ<em>G</em>) below −1.3 kcal mol<sup>−1</sup>, indicating a strong influence on phospholipid bilayer phase separation. All molecules are exclusively composed of hydrophobic C4, C5, and C6 beads (in different sizes, indicated by prefixes S/T), corresponding to Martini3 types for alkenes, aromatic rings, and sulfide groups, respectively. Six of the eight molecules have an extended/chain-like topology.
+**Fig. 6** CG structures of the best eight high-resolution molecule candidates identified in the optimization process. The molecules exhibit low free-energy values (ΔΔ<em>G</em>) below −1.3 kcal mol<sup>−1</sup>, indicating a strong influence on phospholipid bilayer phase separation. All molecules are exclusively composed of hydrophobic C4, C5, and C6 beads (in different sizes, indicated by prefixes S/T), corresponding to Martini3 types for alkenes, aromatic rings, and sulfide groups, respectively. Six of the eight molecules have an extended/chain-like topology.
 
 The highest-performing molecules at both low and medium resolution (see Section S2.4 of the SI) exhibit more diverse topologies but share similar trends in bead-type composition. While the low-resolution results already provide preliminary chemical insights, more detailed information—such as the unfavorable contribution of C1, C2, and C3 beads—only becomes evident through the inclusion of higher-resolution models.
 
 Directly measuring bilayer phase separation requires significant simulation time and is therefore computationally expensive. Instead, we estimated demixing effects from free-energy differences. To validate this approach and confirm that the identified candidates indeed promote phase separation, we perform 1600 ns MD simulations (in reduced CG units) of the best candidate (top left in [Fig. 6](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig6)) in a ternary lipid bilayer system. Using this method to evaluate the demixing effect required one to two orders of magnitude more wall time than the free energy-based scoring used for the optimization. As a reference, we employ benzene, previously identified by Barnoud *et al.*<sup>[32](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit32)</sup> as a potent driver of lipid bilayer phase separation. Following their protocol, we use a solute/lipid mass ratio of 4.8% (see Section S2.5 of the SI for composition details). Phase separation was quantified by tracking DLiPC and DPPC contacts over the simulation trajectory. [Fig. 7](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig7) presents the evolution of these contacts throughout the simulation, with dashed lines indicating average values. Each trajectory's initial 400 ns were discarded to ensure equilibration. Additionally, a control simulation without any added solute was conducted. Compared to this bilayer without solutes, our best candidate substantially reduced DLiPC–DPPC contacts, indicating a pronounced effect on bilayer demixing. Our best candidate also outperforms benzene, producing a greater reduction in the number of contacts, suggesting a stronger influence on phospholipid phase separation.
 
-**Fig. 7**
-
 ![Figure 7](body_assets/m_d5sc03855c-f7.png)
 
-Time evolution of DPPC–DLiPC lipid contacts in ternary bilayers over 1200 ns CG MD simulations (excluding 400 ns for equilibration). Three conditions are compared: a bilayer without solutes (black), a bilayer containing benzene as a known demixing agent (olive green), and one with the top-performing optimized molecule from [Fig. 6](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig6) (cyan), each at a solute/lipid mass ratio of 4.8%. Dashed horizontal lines indicate mean contact numbers. The optimized molecule reduces DPPC–DLiPC contacts more than benzene, demonstrating a stronger phase-separation effect.
+**Fig. 7** Time evolution of DPPC–DLiPC lipid contacts in ternary bilayers over 1200 ns CG MD simulations (excluding 400 ns for equilibration). Three conditions are compared: a bilayer without solutes (black), a bilayer containing benzene as a known demixing agent (olive green), and one with the top-performing optimized molecule from [Fig. 6](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig6) (cyan), each at a solute/lipid mass ratio of 4.8%. Dashed horizontal lines indicate mean contact numbers. The optimized molecule reduces DPPC–DLiPC contacts more than benzene, demonstrating a stronger phase-separation effect.
 
 To identify relevant molecular features and design rules from the set of optimized molecules, we applied LASSO regression analogous to Mohr *et al.*<sup>[26](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit26)</sup> Derived rules could subsequently inform the design of atomistic structures. We analyzed single-bead and bead-pair features across all molecules with ΔΔ<em>G</em> < 0, yielding 85 features. Higher-order features were not included due to the size of the dataset. Feature extraction and LASSO regression details are provided in Mohr *et al.*<sup>[26](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#cit26)</sup> The top ten most relevant molecular features, along with their regression coefficients, bootstrapped uncertainties, and frequencies of occurrence, are shown in [Fig. 8](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig8). Consistent with our earlier analysis of the top eight molecules, the most influential features involve hydrophobic C4, C5, and C6 beads. Moreover, combinations of a regular-sized and tiny or small-sized bead (indicated by T or S) appear relevant. These derived features provide interpretable insights into the physical interaction mechanisms that drive bilayer phase separation. They can be used to design atomistic molecular structures that exhibit the same phase separation behavior.
 
-**Fig. 8**
-
 ![Figure 8](body_assets/m_d5sc03855c-f8.png)
 
-Top ten most influential molecular features contributing to lipid bilayer phase separation, identified *via* LASSO regression of the optimized CG molecules with ΔΔ<em>G</em> < 0. Features were limited to single beads and bead pairs. Each panel displays a feature's structure along with its corresponding regression coefficient, bootstrapped uncertainty, and frequency of occurrence within the dataset (number in parentheses). Features only involve hydrophobic C4, C5, and C6 beads and pairs of differing bead sizes.
+**Fig. 8** Top ten most influential molecular features contributing to lipid bilayer phase separation, identified *via* LASSO regression of the optimized CG molecules with ΔΔ<em>G</em> < 0. Features were limited to single beads and bead pairs. Each panel displays a feature's structure along with its corresponding regression coefficient, bootstrapped uncertainty, and frequency of occurrence within the dataset (number in parentheses). Features only involve hydrophobic C4, C5, and C6 beads and pairs of differing bead sizes.
 
 ### 3.3 Comparison with standard BO
 
 Is multi-level BO computationally advantageous compared to BO using only the high-resolution model? To address this, we performed standard BO with the same number of initial points and total evaluations as in the multi-level case. While BO is typically benchmarked by averaging the cumulative best result across multiple runs to reduce initialization bias, this is computationally infeasible for our bilayer demixing system. Instead, we compare the distributions of obtained ΔΔ<em>G</em> values and the cumulative best result within single runs. We provide a toy model comparison of results averaged over multiple runs in Section S2.7 of the SI. [Fig. 9](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig9) presents the progression of the best ΔΔ<em>G</em> values for both optimization approaches. The diagram excludes the 50 initialization points and accounts for the 15 additional evaluations required to construct the low-resolution prior for the multi-level approach. The multi-level BO consistently outperforms the standard BO, achieving superior cumulative best values (solid lines) across all resolution levels. Additionally, the distribution (based on the best 50 molecules) and scatter plots in orange and green highlight that multi-level BO not only finds a better overall candidate, but multiple candidates with significantly lower ΔΔ<em>G</em> values than the standard BO optimization. The peak of the multi-level BO distribution is shifted toward lower ΔΔ<em>G</em> values compared to the standard BO optimization.
 
-**Fig. 9**
-
 ![Figure 9](body_assets/m_d5sc03855c-f9.png)
 
-Progression of the ΔΔ<em>G</em> values during multi-level and standard BO runs. Multi-level BO uses evaluations at low (blue), medium (magenta), and high (green) resolutions, while the standard BO (orange) operates only at the high resolution. Solid lines show the current best value during the optimization. Initialization points are excluded. The multi-level case accounts for the 15 extra evaluations for the low-resolution prior. Kernel density estimates (right edge) reflect the distribution of best 50 high resolution candidates. Multi-level BO consistently achieves lower ΔΔ<em>G</em> values, as indicated by the shifted distribution.
+**Fig. 9** Progression of the ΔΔ<em>G</em> values during multi-level and standard BO runs. Multi-level BO uses evaluations at low (blue), medium (magenta), and high (green) resolutions, while the standard BO (orange) operates only at the high resolution. Solid lines show the current best value during the optimization. Initialization points are excluded. The multi-level case accounts for the 15 extra evaluations for the low-resolution prior. Kernel density estimates (right edge) reflect the distribution of best 50 high resolution candidates. Multi-level BO consistently achieves lower ΔΔ<em>G</em> values, as indicated by the shifted distribution.
 
 ### 3.4 Chemical neighborhood sizes across resolutions
 
-Our multi-level BO algorithm relies on the assumption that the free-energy landscape over the learned chemical representations is smoother at lower resolutions. To test this, we introduce the concept of chemical neighborhoods and analyze their sizes across different resolution levels. We define a chemical neighborhood as a region in chemical space containing similar molecules. Similarity implies that known properties about one molecule help predict properties of its neighbors. Here, neighborhood size is determined by the lengthscale *ξ*<sub><em>l</em></sub> of an RBF kernel fitted in a GP regression. This length scale quantifies correlations between points in the latent space and is thus an intrinsic measure of chemical neighborhood size. To obtain the *ξ*<sub><em>l</em></sub>, we fit independent GP models to the evaluated molecules at each resolution level, excluding lower-resolution priors to prevent bias. Neighborhood size is then calculated as the average number of neighbors within a distance *d*, where *d* = *αξ*<sub><em>l</em></sub> and *α* = 0.5 determines the required similarity for a chemical neighborhood.
+Our multi-level BO algorithm relies on the assumption that the free-energy landscape over the learned chemical representations is smoother at lower resolutions. To test this, we introduce the concept of chemical neighborhoods and analyze their sizes across different resolution levels. We define a chemical neighborhood as a region in chemical space containing similar molecules. Similarity implies that known properties about one molecule help predict properties of its neighbors. Here, neighborhood size is determined by the lengthscale *ξ*<sub>*l*</sub> of an RBF kernel fitted in a GP regression. This length scale quantifies correlations between points in the latent space and is thus an intrinsic measure of chemical neighborhood size. To obtain the *ξ*<sub>*l*</sub>, we fit independent GP models to the evaluated molecules at each resolution level, excluding lower-resolution priors to prevent bias. Neighborhood size is then calculated as the average number of neighbors within a distance *d*, where *d* = *αξ*<sub>*l*</sub> and *α* = 0.5 determines the required similarity for a chemical neighborhood.
 
 [Fig. 10](https://pubs.rsc.org/sc/article/16/35/16027/910635/Navigating-chemical-space-multi-level-Bayesian#fig10) shows relationships between the obtained neighborhood sizes, the total number of molecules in the chemical space, and neighborhoods from lower resolutions mapped to higher resolutions (exact numbers in Section S2.6 of the SI). Considering the logarithmic scale of the *y*-axis, we observe that neighborhood sizes span several orders of magnitude across the three resolutions. When mapped to medium or high resolution, low-resolution neighborhoods with about 249 molecules expand to about 18 600 and 378 000 molecules. Similarly, a medium-resolution neighborhood with about 23 molecules maps to a neighborhood of 468 molecules at high resolution. This exponential scaling suggests that prior information for many high-resolution molecules can be inferred from relatively few low-resolution evaluations. Section S2.8 of the SI further illustrates this by showing the coverage of the higher-resolution latent spaces by mapping evaluated molecules from the lower resolutions. These results support our assumption of a smoother free-energy landscape at lower resolutions.
 
-**Fig. 10**
-
 ![Figure 10](body_assets/m_d5sc03855c-f10.png)
 
-Chemical neighborhood sizes across different CG resolutions of CS. The chart shows the number of molecules within a chemical neighborhood at low (blue), medium (pink), and high (teal) resolution, derived by fitting the lengthscale of a GP RBF kernel to the evaluated molecule data. The total number of molecules is shown in gray. Lower-resolution neighborhoods are mapped to higher resolutions by considering average molecule densities. These different neighborhood sizes reflect the varying smoothness of the free-energy landscape across different CS resolutions.
+**Fig. 10** Chemical neighborhood sizes across different CG resolutions of CS. The chart shows the number of molecules within a chemical neighborhood at low (blue), medium (pink), and high (teal) resolution, derived by fitting the lengthscale of a GP RBF kernel to the evaluated molecule data. The total number of molecules is shown in gray. Lower-resolution neighborhoods are mapped to higher resolutions by considering average molecule densities. These different neighborhood sizes reflect the varying smoothness of the free-energy landscape across different CS resolutions.
 
 ## 4 Conclusions
 
@@ -285,138 +301,138 @@ The authors would like to thank Daniel Nagel and Luis Itzá Vázquez-Salazar for
 
 ## References (68 total, showing 68)
 
-1. P. Kirkpatrick and C. Ellis, *Nature*, 2004, 432, 823. https://doi.org/10.1038/432823a
+1. P. Kirkpatrick and C. Ellis, *Nature*, 2004, 432, 823. [DOI](https://doi.org/10.1038/432823a)
 
-2. J.-L. Reymond, *Acc. Chem. Res.*, 2015, 48, 722–730. https://doi.org/10.1021/ar500432k
+2. J.-L. Reymond, *Acc. Chem. Res.*, 2015, 48, 722–730. [DOI](https://doi.org/10.1021/ar500432k)
 
-3. P. G. Polishchuk, T. I. Madzhidov and A. Varnek, *J. Comput.-Aided Mol. Des.*, 2013, 27, 675–679. https://doi.org/10.1007/s10822-013-9672-4
+3. P. G. Polishchuk, T. I. Madzhidov and A. Varnek, *J. Comput.-Aided Mol. Des.*, 2013, 27, 675–679. [DOI](https://doi.org/10.1007/s10822-013-9672-4)
 
-4. K. Mishra, L. Ganju, M. Sairam, P. Banerjee and R. Sawhney, *Biomed. Pharmacother.*, 2008, 62, 94–98. https://doi.org/10.1016/j.biopha.2007.06.012
+4. K. Mishra, L. Ganju, M. Sairam, P. Banerjee and R. Sawhney, *Biomed. Pharmacother.*, 2008, 62, 94–98. [DOI](https://doi.org/10.1016/j.biopha.2007.06.012)
 
-5. R. Macarron, M. N. Banks, D. Bojanic, D. J. Burns, D. A. Cirovic, T. Garyantes, D. V. S. Green, R. P. Hertzberg, W. P. Janzen, J. W. Paslay, U. Schopfer and G. S. Sittampalam, *Nat. Rev. Drug Discovery*, 2011, 10, 188–195. https://doi.org/10.1038/nrd3368
+5. R. Macarron, M. N. Banks, D. Bojanic, D. J. Burns, D. A. Cirovic, T. Garyantes, D. V. S. Green, R. P. Hertzberg, W. P. Janzen, J. W. Paslay, U. Schopfer and G. S. Sittampalam, *Nat. Rev. Drug Discovery*, 2011, 10, 188–195. [DOI](https://doi.org/10.1038/nrd3368)
 
-6. D. C. Fara, T. I. Oprea, E. R. Prossnitz, C. G. Bologa, B. S. Edwards and L. A. Sklar, *Drug Discovery Today: Technol.*, 2006, 3, 377–385. https://doi.org/10.1016/j.ddtec.2006.11.003
+6. D. C. Fara, T. I. Oprea, E. R. Prossnitz, C. G. Bologa, B. S. Edwards and L. A. Sklar, *Drug Discovery Today: Technol.*, 2006, 3, 377–385. [DOI](https://doi.org/10.1016/j.ddtec.2006.11.003)
 
-7. M. Karplus and G. A. Petsko, *Nature*, 1990, 347, 631–639. https://doi.org/10.1038/347631a0
+7. M. Karplus and G. A. Petsko, *Nature*, 1990, 347, 631–639. [DOI](https://doi.org/10.1038/347631a0)
 
-8. T. Hansson, C. Oostenbrink and W. van Gunsteren, *Curr. Opin. Struct. Biol.*, 2002, 12, 190–196. https://doi.org/10.1016/s0959-440x(02)00308-1
+8. T. Hansson, C. Oostenbrink and W. van Gunsteren, *Curr. Opin. Struct. Biol.*, 2002, 12, 190–196. [DOI](https://doi.org/10.1016/s0959-440x(02)00308-1)
 
-9. T. Bereau, *Modell. Simul. Mater. Sci. Eng.*, 2021, 29, 023001. https://doi.org/10.1088/1361-651x/abd042
+9. T. Bereau, *Modell. Simul. Mater. Sci. Eng.*, 2021, 29, 023001. [DOI](https://doi.org/10.1088/1361-651x/abd042)
 
-10. N. Stanley and G. De Fabritiis, *In Silico Pharmacol.*, 2015, [https://doi.org/10.1186/s40203-015-0007-0](https://doi.org/10.1186/s40203-015-0007-0).
+10. N. Stanley and G. De Fabritiis, *In Silico Pharmacol.*, 2015, [ https://doi.org/10.1186/s40203-015-0007-0](https://doi.org/10.1186/s40203-015-0007-0).
 
-11. H. J. Kushner, *J. Basic Eng.*, 1964, 86, 97–106. https://doi.org/10.1115/1.3653121
+11. H. J. Kushner, *J. Basic Eng.*, 1964, 86, 97–106. [DOI](https://doi.org/10.1115/1.3653121)
 
-12. P. I. Frazier, *arXiv*, 2018, preprint, arXiv:1807.02811, [https://doi.org/10.48550/arXiv.1807.02811](https://doi.org/10.48550/arXiv.1807.02811).
+12. P. I. Frazier, *arXiv*, 2018, preprint, arXiv:1807.02811, [ https://doi.org/10.48550/arXiv.1807.02811](https://doi.org/10.48550/arXiv.1807.02811).
 
-13. G. Agarwal, H. A. Doan, L. A. Robertson, L. Zhang and R. S. Assary, *Chem. Mater.*, 2021, 33, 8133–8144. https://doi.org/10.1021/acs.chemmater.1c02040
+13. G. Agarwal, H. A. Doan, L. A. Robertson, L. Zhang and R. S. Assary, *Chem. Mater.*, 2021, 33, 8133–8144. [DOI](https://doi.org/10.1021/acs.chemmater.1c02040)
 
 14. J. Thompson, W. P. Walters, J. A. Feng, N. A. Pabon, H. Xu, M. Maser, B. B. Goldman, D. Moustakas, M. Schmidt and F. York, *Artif. Intell. Life Sci.*, 2022, 2, 100050.
 
 15. J. E. Crivelli-Decker, Z. Beckwith, G. Tom, L. Le, S. Khuttan, R. Salomon-Ferrer, J. Beall, R. Gómez-Bombarelli and A. Bortolato, *J. Chem. Theory Comput.*, 2024, 20(16), 7188–7198.
 
-16. T. N. Kipf and M. Welling, *arXiv*, 2016, preprint, arXiv:1611.07308, [https://doi.org/10.48550/arXiv.1611.07308](https://doi.org/10.48550/arXiv.1611.07308).
+16. T. N. Kipf and M. Welling, *arXiv*, 2016, preprint, arXiv:1611.07308, [ https://doi.org/10.48550/arXiv.1611.07308](https://doi.org/10.48550/arXiv.1611.07308).
 
-17. R. Gómez-Bombarelli, J. N. Wei, D. Duvenaud, J. M. Hernández-Lobato, B. Sánchez-Lengeling, D. Sheberla, J. Aguilera-Iparraguirre, T. D. Hirzel, R. P. Adams and A. Aspuru-Guzik, *ACS Cent. Sci.*, 2018, 4, 268–276. https://doi.org/10.1021/acscentsci.7b00572
+17. R. Gómez-Bombarelli, J. N. Wei, D. Duvenaud, J. M. Hernández-Lobato, B. Sánchez-Lengeling, D. Sheberla, J. Aguilera-Iparraguirre, T. D. Hirzel, R. P. Adams and A. Aspuru-Guzik, *ACS Cent. Sci.*, 2018, 4, 268–276. [DOI](https://doi.org/10.1021/acscentsci.7b00572)
 
-18. P. Reiser, M. Neubert, A. Eberhard, L. Torresi, C. Zhou, C. Shao, H. Metni, C. van Hoesel, H. Schopmans, T. Sommer and P. Friederich, *Commun. Mater.*, 2022, 3, 93. https://doi.org/10.1038/s43246-022-00315-6
+18. P. Reiser, M. Neubert, A. Eberhard, L. Torresi, C. Zhou, C. Shao, H. Metni, C. van Hoesel, H. Schopmans, T. Sommer and P. Friederich, *Commun. Mater.*, 2022, 3, 93. [DOI](https://doi.org/10.1038/s43246-022-00315-6)
 
-19. H. L. Morgan, *J. Chem. Doc.*, 1965, 5, 107–113. https://doi.org/10.1021/c160017a018
+19. H. L. Morgan, *J. Chem. Doc.*, 1965, 5, 107–113. [DOI](https://doi.org/10.1021/c160017a018)
 
-20. M. K. Warmuth, J. Liao, G. Rätsch, M. Mathieson, S. Putta and C. Lemmen, *J. Chem. Inf. Comput. Sci.*, 2003, 43, 667–673. https://doi.org/10.1021/ci025620t
+20. M. K. Warmuth, J. Liao, G. Rätsch, M. Mathieson, S. Putta and C. Lemmen, *J. Chem. Inf. Comput. Sci.*, 2003, 43, 667–673. [DOI](https://doi.org/10.1021/ci025620t)
 
-21. I. Muegge and P. Mukherjee, *Expert Opin. Drug Discovery*, 2015, 11, 137–148. https://doi.org/10.1517/17460441.2016.1117070
+21. I. Muegge and P. Mukherjee, *Expert Opin. Drug Discovery*, 2015, 11, 137–148. [DOI](https://doi.org/10.1517/17460441.2016.1117070)
 
-22. R. Gorantla, A. Kubincová, B. Suutari, B. P. Cossins and A. S. J. S. Mey, *J. Chem. Inf. Model.*, 2024, 64, 1955–1965. https://doi.org/10.1021/acs.jcim.4c00220
+22. R. Gorantla, A. Kubincová, B. Suutari, B. P. Cossins and A. S. J. S. Mey, *J. Chem. Inf. Model.*, 2024, 64, 1955–1965. [DOI](https://doi.org/10.1021/acs.jcim.4c00220)
 
-23. W. G. Noid, *J. Chem. Phys.*, 2013, 139, 090901. https://doi.org/10.1063/1.4818908
+23. W. G. Noid, *J. Chem. Phys.*, 2013, 139, 090901. [DOI](https://doi.org/10.1063/1.4818908)
 
-24. P. C. T. Souza, R. Alessandri, J. Barnoud, S. Thallmair, I. Faustino, F. Grünewald, I. Patmanidis, H. Abdizadeh, B. M. H. Bruininks, T. A. Wassenaar, P. C. Kroon, J. Melcr, V. Nieto, V. Corradi, H. M. Khan, J. Domański, M. Javanainen, H. Martinez-Seara, N. Reuter, R. B. Best, I. Vattulainen, L. Monticelli, X. Periole, D. P. Tieleman, A. H. de Vries and S. J. Marrink, *Nat. Methods*, 2021, 18, 382–388. https://doi.org/10.1038/s41592-021-01098-3
+24. P. C. T. Souza, R. Alessandri, J. Barnoud, S. Thallmair, I. Faustino, F. Grünewald, I. Patmanidis, H. Abdizadeh, B. M. H. Bruininks, T. A. Wassenaar, P. C. Kroon, J. Melcr, V. Nieto, V. Corradi, H. M. Khan, J. Domański, M. Javanainen, H. Martinez-Seara, N. Reuter, R. B. Best, I. Vattulainen, L. Monticelli, X. Periole, D. P. Tieleman, A. H. de Vries and S. J. Marrink, *Nat. Methods*, 2021, 18, 382–388. [DOI](https://doi.org/10.1038/s41592-021-01098-3)
 
-25. K. H. Kanekal and T. Bereau, *J. Chem. Phys.*, 2019, 151, 164106. https://doi.org/10.1063/1.5119101
+25. K. H. Kanekal and T. Bereau, *J. Chem. Phys.*, 2019, 151, 164106. [DOI](https://doi.org/10.1063/1.5119101)
 
-26. B. Mohr, K. Shmilovich, I. S. Kleinwächter, D. Schneider, A. L. Ferguson and T. Bereau, *Chem. Sci.*, 2022, 13, 4498–4511. https://doi.org/10.1039/d2sc00116k
+26. B. Mohr, K. Shmilovich, I. S. Kleinwächter, D. Schneider, A. L. Ferguson and T. Bereau, *Chem. Sci.*, 2022, 13, 4498–4511. [DOI](https://doi.org/10.1039/d2sc00116k)
 
-27. D. Huang, T. T. Allen, W. I. Notz and R. A. Miller, *Struct. Multidiscip. Optim.*, 2006, 32, 369–382. https://doi.org/10.1007/s00158-005-0587-0
+27. D. Huang, T. T. Allen, W. I. Notz and R. A. Miller, *Struct. Multidiscip. Optim.*, 2006, 32, 369–382. [DOI](https://doi.org/10.1007/s00158-005-0587-0)
 
-28. C. Fare, P. Fenner, M. Benatan, A. Varsi and E. O. Pyzer-Knapp, *npj Comput. Mater.*, 2022, 8, 257. https://doi.org/10.1038/s41524-022-00947-9
+28. C. Fare, P. Fenner, M. Benatan, A. Varsi and E. O. Pyzer-Knapp, *npj Comput. Mater.*, 2022, 8, 257. [DOI](https://doi.org/10.1038/s41524-022-00947-9)
 
 29. P. Mikkola, J. Martinelli, L. Filstroff and S. Kaski, *The 26th International Conference on Artificial Intelligence and Statistics*, Valencia, Spain, 2023, pp. 7425–7454.
 
-30. N. Gantzler, A. Deshwal, J. R. Doppa and C. M. Simon, *Digital Discovery*, 2023, 2, 1937–1956. https://doi.org/10.1039/d3dd00117b
+30. N. Gantzler, A. Deshwal, J. R. Doppa and C. M. Simon, *Digital Discovery*, 2023, 2, 1937–1956. [DOI](https://doi.org/10.1039/d3dd00117b)
 
-31. B. Sanchez-Lengeling and A. Aspuru-Guzik, *Science*, 2018, 361, 360–365. https://doi.org/10.1126/science.aat2663
+31. B. Sanchez-Lengeling and A. Aspuru-Guzik, *Science*, 2018, 361, 360–365. [DOI](https://doi.org/10.1126/science.aat2663)
 
-32. J. Barnoud, G. Rossi, S. J. Marrink and L. Monticelli, *PLoS Comput. Biol.*, 2014, 10, e1003873. https://doi.org/10.1371/journal.pcbi.1003873
+32. J. Barnoud, G. Rossi, S. J. Marrink and L. Monticelli, *PLoS Comput. Biol.*, 2014, 10, e1003873. [DOI](https://doi.org/10.1371/journal.pcbi.1003873)
 
-33. A. Centi, A. Dutta, S. H. Parekh and T. Bereau, *Biophys. J.*, 2020, 118, 1321–1332. https://doi.org/10.1016/j.bpj.2020.01.039
+33. A. Centi, A. Dutta, S. H. Parekh and T. Bereau, *Biophys. J.*, 2020, 118, 1321–1332. [DOI](https://doi.org/10.1016/j.bpj.2020.01.039)
 
-34. S. Izvekov and G. A. Voth, *J. Phys. Chem. B*, 2005, 109, 2469–2473. https://doi.org/10.1021/jp044629q
+34. S. Izvekov and G. A. Voth, *J. Phys. Chem. B*, 2005, 109, 2469–2473. [DOI](https://doi.org/10.1021/jp044629q)
 
-35. T. C. Moore, C. R. Iacovella and C. McCabe, *J. Chem. Phys.*, 2014, 140, 224104. https://doi.org/10.1063/1.4880555
+35. T. C. Moore, C. R. Iacovella and C. McCabe, *J. Chem. Phys.*, 2014, 140, 224104. [DOI](https://doi.org/10.1063/1.4880555)
 
-36. W. Pulawski, M. Jamroz, M. Kolinski, A. Kolinski and S. Kmiecik, *J. Chem. Inf. Model.*, 2016, 56, 2207–2215. https://doi.org/10.1021/acs.jcim.6b00350
+36. W. Pulawski, M. Jamroz, M. Kolinski, A. Kolinski and S. Kmiecik, *J. Chem. Inf. Model.*, 2016, 56, 2207–2215. [DOI](https://doi.org/10.1021/acs.jcim.6b00350)
 
-37. K. Zieba, M. Ślusarz, R. Ślusarz, A. Liwo, C. Czaplewski and A. K. Sieradzan, *J. Phys. Chem. B*, 2019, 123, 7829–7839. https://doi.org/10.1021/acs.jpcb.9b06700
+37. K. Zieba, M. Ślusarz, R. Ślusarz, A. Liwo, C. Czaplewski and A. K. Sieradzan, *J. Phys. Chem. B*, 2019, 123, 7829–7839. [DOI](https://doi.org/10.1021/acs.jpcb.9b06700)
 
-38. R. Alessandri, F. Grünewald and S. J. Marrink, *Adv. Mater.*, 2021, 33(24), 202008635. https://doi.org/10.1002/adma.v33.24
+38. R. Alessandri, F. Grünewald and S. J. Marrink, *Adv. Mater.*, 2021, 33(24), 202008635. [DOI](https://doi.org/10.1002/adma.v33.24)
 
-39. L. R. Kjølbye, G. P. Pereira, A. Bartocci, M. Pannuzzo, S. Albani, A. Marchetto, B. Jiménez-García, J. Martin, G. Rossetti, M. Cecchini, S. Wu, L. Monticelli and P. C. T. Souza, *QRB Discov.*, 2022, 3, e19. https://doi.org/10.1017/qrd.2022.16
+39. L. R. Kjølbye, G. P. Pereira, A. Bartocci, M. Pannuzzo, S. Albani, A. Marchetto, B. Jiménez-García, J. Martin, G. Rossetti, M. Cecchini, S. Wu, L. Monticelli and P. C. T. Souza, *QRB Discov.*, 2022, 3, e19. [DOI](https://doi.org/10.1017/qrd.2022.16)
 
-40. N. van Hilten, J. Methorst, N. Verwei and H. J. Risselada, *Sci. Adv.*, 2023, 9(11), [https://doi.org/10.1126/sciadv.ade8839](https://doi.org/10.1126/sciadv.ade8839).
+40. N. van Hilten, J. Methorst, N. Verwei and H. J. Risselada, *Sci. Adv.*, 2023, 9(11), [ https://doi.org/10.1126/sciadv.ade8839](https://doi.org/10.1126/sciadv.ade8839).
 
-41. J. Methorst, N. van Hilten, A. Hoti, K. S. Stroh and H. J. Risselada, *J. Chem. Theory Comput.*, 2024, 20, 1763–1776. https://doi.org/10.1021/acs.jctc.3c00874
+41. J. Methorst, N. van Hilten, A. Hoti, K. S. Stroh and H. J. Risselada, *J. Chem. Theory Comput.*, 2024, 20, 1763–1776. [DOI](https://doi.org/10.1021/acs.jctc.3c00874)
 
-42. S. Lütge, M. Krebs and H. J. Risselada, *J. Phys. Chem. B*, 2025, 129(9), 2482–2492. https://doi.org/10.1021/acs.jpcb.4c08200
+42. S. Lütge, M. Krebs and H. J. Risselada, *J. Phys. Chem. B*, 2025, 129(9), 2482–2492. [DOI](https://doi.org/10.1021/acs.jpcb.4c08200)
 
 43. P. Ghosh, M. S. M. Sajjadi, A. Vergari, M. Black and B. Scholkopf, *International Conference on Learning Representations*, 2020.
 
-44. D. P. Kingma and M. Welling, *arXiv*, 2013, preprint, arXiv:1312.6114, [https://doi.org/10.48550/arXiv.1312.6114](https://doi.org/10.48550/arXiv.1312.6114).
+44. D. P. Kingma and M. Welling, *arXiv*, 2013, preprint, arXiv:1312.6114, [ https://doi.org/10.48550/arXiv.1312.6114](https://doi.org/10.48550/arXiv.1312.6114).
 
-45. J. Gilmer, S. S. Schoenholz, P. F. Riley, O. Vinyals and G. E. Dahl, *arXiv*, 2017, preprint, arXiv:1704.01212, [https://doi.org/10.48550/arXiv.1704.01212](https://doi.org/10.48550/arXiv.1704.01212).
+45. J. Gilmer, S. S. Schoenholz, P. F. Riley, O. Vinyals and G. E. Dahl, *arXiv*, 2017, preprint, arXiv:1704.01212, [ https://doi.org/10.48550/arXiv.1704.01212](https://doi.org/10.48550/arXiv.1704.01212).
 
-46. W. L. Hamilton, R. Ying and J. Leskovec, *arXiv*, 2017, preprint, arXiv:1706.02216, [https://doi.org/10.48550/arXiv.1706.02216](https://doi.org/10.48550/arXiv.1706.02216).
+46. W. L. Hamilton, R. Ying and J. Leskovec, *arXiv*, 2017, preprint, arXiv:1706.02216, [ https://doi.org/10.48550/arXiv.1706.02216](https://doi.org/10.48550/arXiv.1706.02216).
 
 47. A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen, Z. Lin, N. Gimelshein, L. Antiga, A. Desmaison, A. Kopf, E. Yang, Z. DeVito, M. Raison, A. Tejani, S. Chilamkurthy, B. Steiner, L. Fang, J. Bai and S. Chintala, *Advances in Neural Information Processing Systems*, Vancouver, Canada, 2019.
 
 48. M. Fey and J. E. Lenssen, *ICLR Workshop on Representation Learning on Graphs and Manifolds*, New Orleans, USA, 2019.
 
-49. D. R. Jones, M. Schonlau and W. J. Welch, *J. Global Optim.*, 1998, 13, 455–492. https://doi.org/10.1023/a:1008306431147
+49. D. R. Jones, M. Schonlau and W. J. Welch, *J. Global Optim.*, 1998, 13, 455–492. [DOI](https://doi.org/10.1023/a:1008306431147)
 
 50. J. R. Gardner, G. Pleiss, D. Bindel, K. Q. Weinberger and A. G. Wilson, *Advances in Neural Information Processing Systems*, Montréal, Canada, 2018.
 
-51. G. Torrie and J. Valleau, *J. Comput. Phys.*, 1977, 23, 187–199. https://doi.org/10.1016/0021-9991(77)90121-8
+51. G. Torrie and J. Valleau, *J. Comput. Phys.*, 1977, 23, 187–199. [DOI](https://doi.org/10.1016/0021-9991(77)90121-8)
 
-52. *Free Energy Calculations: Theory and Applications in Chemistry and Biology*, ed. C. Chipot and A. Pohorille, Springer Berlin Heidelberg, 2007.
+52. *Free Energy Calculations: Theory and Applications in Chemistry and Biology* , ed. C. Chipot and A. Pohorille, Springer Berlin Heidelberg, 2007.
 
-53. A. S. Mey, B. K. Allen, H. E. Bruce Macdonald, J. D. Chodera, D. F. Hahn, M. Kuhn, J. Michel, D. L. Mobley, L. N. Naden, S. Prasad, A. Rizzi, J. Scheen, M. R. Shirts, G. Tresadern and H. Xu, *Living J. Comp. Mol. Sci.*, 2020, 2(1), 18378. https://doi.org/10.33011/livecoms
+53. A. S. Mey, B. K. Allen, H. E. Bruce Macdonald, J. D. Chodera, D. F. Hahn, M. Kuhn, J. Michel, D. L. Mobley, L. N. Naden, S. Prasad, A. Rizzi, J. Scheen, M. R. Shirts, G. Tresadern and H. Xu, *Living J. Comp. Mol. Sci.*, 2020, 2(1), 18378. [DOI](https://doi.org/10.33011/livecoms)
 
-54. R. Menichetti, K. H. Kanekal and T. Bereau, *ACS Cent. Sci.*, 2019, 5, 290–298. https://doi.org/10.1021/acscentsci.8b00718
+54. R. Menichetti, K. H. Kanekal and T. Bereau, *ACS Cent. Sci.*, 2019, 5, 290–298. [DOI](https://doi.org/10.1021/acscentsci.8b00718)
 
-55. C. Hoffmann, A. Centi, R. Menichetti and T. Bereau, *Sci. Data*, 2020, 7, 51. https://doi.org/10.1038/s41597-020-0391-0
+55. C. Hoffmann, A. Centi, R. Menichetti and T. Bereau, *Sci. Data*, 2020, 7, 51. [DOI](https://doi.org/10.1038/s41597-020-0391-0)
 
 56. M. J. Abraham, T. Murtola, R. Schulz, S. Páll, J. C. Smith, B. Hess and E. Lindahl, *SoftwareX*, 2015, 1–2, 19–25.
 
-57. S. Páll, A. Zhmurov, P. Bauer, M. Abraham, M. Lundborg, A. Gray, B. Hess and E. Lindahl, *J. Chem. Phys.*, 2020, 153, 134110. https://doi.org/10.1063/5.0018516
+57. S. Páll, A. Zhmurov, P. Bauer, M. Abraham, M. Lundborg, A. Gray, B. Hess and E. Lindahl, *J. Chem. Phys.*, 2020, 153, 134110. [DOI](https://doi.org/10.1063/5.0018516)
 
-58. L. Borges-Araújo, A. C. Borges-Araújo, T. N. Ozturk, D. P. Ramirez-Echemendia, B. Fábián, T. S. Carpenter, S. Thallmair, J. Barnoud, H. I. Ingólfsson, G. Hummer, D. P. Tieleman, S. J. Marrink, P. C. T. Souza and M. N. Melo, *J. Chem. Theory Comput.*, 2023, 19, 7387–7404. https://doi.org/10.1021/acs.jctc.3c00547
+58. L. Borges-Araújo, A. C. Borges-Araújo, T. N. Ozturk, D. P. Ramirez-Echemendia, B. Fábián, T. S. Carpenter, S. Thallmair, J. Barnoud, H. I. Ingólfsson, G. Hummer, D. P. Tieleman, S. J. Marrink, P. C. T. Souza and M. N. Melo, *J. Chem. Theory Comput.*, 2023, 19, 7387–7404. [DOI](https://doi.org/10.1021/acs.jctc.3c00547)
 
 59. T. N. Ozturk, M. König, T. S. Carpenter, K. B. Pedersen, T. A. Wassenaar, H. I. Ingólfsson and S. J. Marrink, in *Biophysical Approaches for the Study of Membrane Structure—Part B: Theory and Simulations*, ed. M. Deserno and T. Baumgart, Elsevier, 2024, ch. 7, pp. 237–285.
 
-60. M. Bernetti and G. Bussi, *J. Chem. Phys.*, 2020, 153, 114107. https://doi.org/10.1063/5.0020514
+60. M. Bernetti and G. Bussi, *J. Chem. Phys.*, 2020, 153, 114107. [DOI](https://doi.org/10.1063/5.0020514)
 
-61. M. R. Shirts and J. D. Chodera, *J. Chem. Phys.*, 2008, 129, 124105. https://doi.org/10.1063/1.2978177
+61. M. R. Shirts and J. D. Chodera, *J. Chem. Phys.*, 2008, 129, 124105. [DOI](https://doi.org/10.1063/1.2978177)
 
-62. Z. Wu, D. L. Dotson, I. Alibay, B. K. Allen, M. S. Barhaghi, J. Hénin, T. T. Joseph, I. M. Kenney, H. Lee, H. Li, V. Lim, S. Liu, D. Marson, P. T. Merz, A. Schlaich, D. Mobley, M. R. Shirts and O. Beckstein, *J. Open Source Softw.*, 2024, 9, 6934. https://doi.org/10.21105/joss
+62. Z. Wu, D. L. Dotson, I. Alibay, B. K. Allen, M. S. Barhaghi, J. Hénin, T. T. Joseph, I. M. Kenney, H. Lee, H. Li, V. Lim, S. Liu, D. Marson, P. T. Merz, A. Schlaich, D. Mobley, M. R. Shirts and O. Beckstein, *J. Open Source Softw.*, 2024, 9, 6934. [DOI](https://doi.org/10.21105/joss)
 
-63. T. A. Wassenaar, H. I. Ingólfsson, R. A. Böckmann, D. P. Tieleman and S. J. Marrink, *J. Chem. Theory Comput.*, 2015, 11, 2144–2155. https://doi.org/10.1021/acs.jctc.5b00209
+63. T. A. Wassenaar, H. I. Ingólfsson, R. A. Böckmann, D. P. Tieleman and S. J. Marrink, *J. Chem. Theory Comput.*, 2015, 11, 2144–2155. [DOI](https://doi.org/10.1021/acs.jctc.5b00209)
 
-64. G. Fiorin, M. L. Klein and J. Hénin, *Mol. Phys.*, 2013, 111, 3345–3362. https://doi.org/10.1080/00268976.2013.813594
+64. G. Fiorin, M. L. Klein and J. Hénin, *Mol. Phys.*, 2013, 111, 3345–3362. [DOI](https://doi.org/10.1080/00268976.2013.813594)
 
-65. A. May, R. Pool, E. van Dijk, J. Bijlard, S. Abeln, J. Heringa and K. A. Feenstra, *Bioinformatics*, 2013, 30, 326–334. https://doi.org/10.1093/bioinformatics/btt675
+65. A. May, R. Pool, E. van Dijk, J. Bijlard, S. Abeln, J. Heringa and K. A. Feenstra, *Bioinformatics*, 2013, 30, 326–334. [DOI](https://doi.org/10.1093/bioinformatics/btt675)
 
-66. R. Alessandri, S. Thallmair, C. G. Herrero, R. Mera-Adasme, S. J. Marrink and P. C. T. Souza, in *A Practical Introduction to Martini 3 and its Application to Protein-Ligand Binding Simulations*, AIP Publishing LLCMelville, New York, 2023, pp. 1–34. https://doi.org/10.1063/9780735425279
+66. R. Alessandri, S. Thallmair, C. G. Herrero, R. Mera-Adasme, S. J. Marrink and P. C. T. Souza, in *A Practical Introduction to Martini 3 and its Application to Protein-Ligand Binding Simulations*, AIP Publishing LLCMelville, New York, 2023, pp. 1–34. [DOI](https://doi.org/10.1063/9780735425279)
 
-67. M. D. Wilkinson, M. Dumontier, I. J. Aalbersberg, G. Appleton, M. Axton, A. Baak, N. Blomberg, J.-W. Boiten, L. B. da Silva Santos, P. E. Bourne, J. Bouwman, A. J. Brookes, T. Clark, M. Crosas, I. Dillo, O. Dumon, S. Edmunds, C. T. Evelo, R. Finkers, A. Gonzalez-Beltran, A. J. Gray, P. Groth, C. Goble, J. S. Grethe, J. Heringa, P. A. ’t Hoen, R. Hooft, T. Kuhn, R. Kok, J. Kok, S. J. Lusher, M. E. Martone, A. Mons, A. L. Packer, B. Persson, P. Rocca-Serra, M. Roos, R. van Schaik, S.-A. Sansone, E. Schultes, T. Sengstag, T. Slater, G. Strawn, M. A. Swertz, M. Thompson, J. van der Lei, E. van Mulligen, J. Velterop, A. Waagmeester, P. Wittenburg, K. Wolstencroft, J. Zhao and B. Mons, *Sci. Data*, 2016, 3, 160018. https://doi.org/10.1038/sdata.2016.18
+67. M. D. Wilkinson, M. Dumontier, I. J. Aalbersberg, G. Appleton, M. Axton, A. Baak, N. Blomberg, J.-W. Boiten, L. B. da Silva Santos, P. E. Bourne, J. Bouwman, A. J. Brookes, T. Clark, M. Crosas, I. Dillo, O. Dumon, S. Edmunds, C. T. Evelo, R. Finkers, A. Gonzalez-Beltran, A. J. Gray, P. Groth, C. Goble, J. S. Grethe, J. Heringa, P. A. ’t Hoen, R. Hooft, T. Kuhn, R. Kok, J. Kok, S. J. Lusher, M. E. Martone, A. Mons, A. L. Packer, B. Persson, P. Rocca-Serra, M. Roos, R. van Schaik, S.-A. Sansone, E. Schultes, T. Sengstag, T. Slater, G. Strawn, M. A. Swertz, M. Thompson, J. van der Lei, E. van Mulligen, J. Velterop, A. Waagmeester, P. Wittenburg, K. Wolstencroft, J. Zhao and B. Mons, *Sci. Data*, 2016, 3, 160018. [DOI](https://doi.org/10.1038/sdata.2016.18)
 
-68. T. Bereau, L. J. Walter and J. F. Rudzinski, *J. Chem. Inf. Model.*, 2024, 64, 9413–9423. https://doi.org/10.1021/acs.jcim.4c01754
+68. T. Bereau, L. J. Walter and J. F. Rudzinski, *J. Chem. Inf. Model.*, 2024, 64, 9413–9423. [DOI](https://doi.org/10.1021/acs.jcim.4c01754)

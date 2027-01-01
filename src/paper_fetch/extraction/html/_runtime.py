@@ -1,31 +1,20 @@
-"""Provider-neutral HTML cleanup and Markdown extraction helpers."""
+"""Text metrics for full-text availability."""
 
 from __future__ import annotations
 
-import codecs
-import functools
-import importlib
-import logging
 import re
 from collections.abc import Mapping
-from email.message import Message
 from typing import Any
-
-from bs4 import BeautifulSoup, Tag
 
 from ...extraction.html.cleanup_policy import (
     CleanupPolicy,
     count_words,
     looks_like_markdown_promo_line,
-    should_drop_html_element,
-    should_drop_markdown_line,
 )
 from ...extraction.html.front_matter import (
     ARTICLE_TYPE_FRONT_MATTER_PREFIXES,
     COMMON_FRONT_MATTER_LINE_PATTERNS,
 )
-from ...extraction.html.html_tags import HTML_DROP_TAGS as HTML_DROP_TAGS
-from ...extraction.html.parsing import choose_parser
 from ...extraction.html.section_scan import SectionScanState
 from ...extraction.html.semantics import (
     coerce_html_section_hints,
@@ -36,8 +25,6 @@ from ...extraction.html.semantics import (
 from ...extraction.html.signals import (
     standalone_access_notice,
 )
-from ...formula.validation import formula_document
-from ...markdown.math import protect_markdown_math, restore_markdown_math
 from ...models.markdown import normalize_markdown_text
 from ...publisher_identity import extract_doi as extract_doi_from_text
 from ...publisher_identity import normalize_doi
@@ -45,42 +32,9 @@ from ...utils import normalize_text
 from .provider_rules import (
     COMMON_FRONT_MATTER_FOOTER_PREFIXES,
     cleanup_policy_for_profile,
-    normalize_noise_profile,
     provider_html_rules,
 )
 
-
-@functools.lru_cache(maxsize=1)
-def _import_trafilatura() -> Any:
-    try:
-        return importlib.import_module("trafilatura")
-    except ImportError:  # pragma: no cover - exercised by degraded installs
-        return None
-
-
-_charset_normalizer_from_bytes: Any
-try:
-    from charset_normalizer import (
-        from_bytes as _imported_charset_normalizer_from_bytes,
-    )
-except ImportError:  # pragma: no cover - dependency is optional for degraded installs
-    _charset_normalizer_from_bytes = None
-else:
-    _charset_normalizer_from_bytes = _imported_charset_normalizer_from_bytes
-
-LOGGER = logging.getLogger(__name__)
-HTML_ROOT_SELECTORS = ("article", "main", '[role="main"]')
-HTML_META_CHARSET_PATTERN = re.compile(
-    rb"<meta\b[^>]*\bcharset\s*=\s*['\"]?\s*([A-Za-z0-9._:-]+)",
-    flags=re.IGNORECASE,
-)
-HTML_META_HTTP_EQUIV_CONTENT_TYPE_PATTERN = re.compile(
-    rb"<meta\b(?=[^>]*http-equiv\s*=\s*['\"]?content-type['\"]?)"
-    rb"(?=[^>]*content\s*=\s*['\"][^'\"]*charset\s*=\s*([A-Za-z0-9._:-]+))",
-    flags=re.IGNORECASE,
-)
-ORCID_HREF_PATTERN = re.compile(r"orcid\.org", re.IGNORECASE)
-RAW_TRAFILATURA_FALLBACK_CHAR_LIMIT = 1_000_000
 # Publication-watermark heuristic only: these English masthead nouns are used
 # after short/title-like guards and are not a general language or NER list.
 FRONT_MATTER_PUBLICATION_KEYWORDS = {
@@ -114,253 +68,6 @@ FRONT_MATTER_BYLINE_CONNECTORS = {
 }
 FRONT_MATTER_BYLINE_MAX_LENGTH = 96
 FRONT_MATTER_BYLINE_MAX_WORDS = 10
-_USE_MODULE_TRAFILATURA = object()
-
-
-def _normalized_encoding(value: str | bytes | None) -> str | None:
-    if isinstance(value, bytes):
-        raw = value.decode("ascii", errors="ignore")
-    else:
-        raw = str(value or "")
-    encoding = raw.strip().strip("\"'").lower()
-    if not encoding:
-        return None
-    try:
-        return codecs.lookup(encoding).name
-    except LookupError:
-        return None
-
-
-def _content_type_charset(content_type: str | None) -> str | None:
-    if not content_type:
-        return None
-    message = Message()
-    message["content-type"] = content_type
-    return _normalized_encoding(message.get_content_charset())
-
-
-def _html_meta_charset(body: bytes) -> str | None:
-    head = body[:8192]
-    for pattern in (
-        HTML_META_CHARSET_PATTERN,
-        HTML_META_HTTP_EQUIV_CONTENT_TYPE_PATTERN,
-    ):
-        match = pattern.search(head)
-        if match is None:
-            continue
-        encoding = _normalized_encoding(match.group(1))
-        if encoding:
-            return encoding
-    return None
-
-
-def _decode_with_encoding(body: bytes, encoding: str | None) -> str | None:
-    normalized = _normalized_encoding(encoding)
-    if not normalized:
-        return None
-    try:
-        return body.decode(normalized)
-    except UnicodeDecodeError:
-        return None
-
-
-def decode_html(body: bytes, *, content_type: str | None = None) -> str:
-    if body.startswith(codecs.BOM_UTF8):
-        decoded = _decode_with_encoding(body, "utf-8-sig")
-        if decoded is not None:
-            return decoded
-
-    decoded = _decode_with_encoding(body, "utf-8")
-    if decoded is not None:
-        return decoded
-
-    for encoding in (
-        _content_type_charset(content_type),
-        _html_meta_charset(body),
-    ):
-        decoded = _decode_with_encoding(body, encoding)
-        if decoded is not None:
-            return decoded
-
-    if _charset_normalizer_from_bytes is not None:
-        best = _charset_normalizer_from_bytes(body).best()
-        if best is not None:
-            decoded = str(best)
-            if decoded:
-                return decoded
-
-    return body.decode("utf-8", errors="replace")
-
-
-def select_html_content_root(root: Any):
-
-    best_candidate = None
-    best_words = 0
-    scored_candidates: set[int] = set()
-    for selector in HTML_ROOT_SELECTORS:
-        for candidate in root.select(selector):
-            candidate_id = id(candidate)
-            if candidate_id in scored_candidates:
-                continue
-            scored_candidates.add(candidate_id)
-            if best_candidate is not None and best_candidate in getattr(
-                candidate, "parents", []
-            ):
-                continue
-            words = _html_root_candidate_word_count(candidate)
-            if words > best_words:
-                best_candidate = candidate
-                best_words = words
-    return best_candidate
-
-
-def _html_root_candidate_word_count(candidate: Any) -> int:
-    words = 0
-    for text in getattr(candidate, "stripped_strings", ()):
-        words += count_words(normalize_text(text))
-    return words
-
-
-def prune_html_tree(
-    root: Any,
-    *,
-    noise_profile: str | None = None,
-    classify_elements: bool = True,
-) -> None:
-
-    rules = cleanup_policy_for_profile(noise_profile)
-    for tag in root(HTML_DROP_TAGS):
-        tag.decompose()
-    for selector in rules.dom_drop_selectors:
-        for element in root.select(selector):
-            element.decompose()
-    for selector in rules.extraction_cleanup_selectors:
-        for element in root.select(selector):
-            element.decompose()
-    if not classify_elements:
-        for element in root.select(
-            'aside, form, dialog, [hidden], [aria-hidden="true"]'
-        ):
-            element.decompose()
-        for element in root.find_all(href=ORCID_HREF_PATTERN):
-            element.decompose()
-        return
-    for element in list(root.find_all(True)):
-        if element.parent is not None and should_drop_html_element(
-            element, policy=rules
-        ):
-            element.decompose()
-
-
-def prepare_html_extraction_tree(
-    html_text: str, *, noise_profile: str | None = None
-) -> BeautifulSoup | Tag:
-    soup = BeautifulSoup(html_text, choose_parser())
-    root = select_html_content_root(soup)
-    classify_elements = True
-    if root is None:
-        root = soup.body or soup
-        classify_elements = False
-    prune_html_tree(
-        root,
-        noise_profile=noise_profile,
-        classify_elements=classify_elements,
-    )
-    return root
-
-
-@formula_document
-def extract_article_markdown(
-    html_text: str,
-    source_url: str,
-    *,
-    trafilatura_backend: Any = _USE_MODULE_TRAFILATURA,
-    noise_profile: str | None = None,
-) -> str:
-    active_noise_profile = normalize_noise_profile(noise_profile)
-    root = prepare_html_extraction_tree(html_text, noise_profile=active_noise_profile)
-    return extract_article_markdown_from_cleaned_html(
-        str(root),
-        source_url,
-        trafilatura_backend=trafilatura_backend,
-        noise_profile=active_noise_profile,
-        raw_html=html_text,
-    )
-
-
-@formula_document
-def extract_article_markdown_from_cleaned_html(
-    cleaned_html: str,
-    source_url: str,
-    *,
-    trafilatura_backend: Any = _USE_MODULE_TRAFILATURA,
-    noise_profile: str | None = None,
-    raw_html: str | None = None,
-) -> str:
-    active_trafilatura = (
-        _import_trafilatura()
-        if trafilatura_backend is _USE_MODULE_TRAFILATURA
-        else trafilatura_backend
-    )
-    if active_trafilatura is not None:
-        candidates: list[tuple[str, str]] = [("cleaned", cleaned_html)]
-        if raw_html and raw_html != cleaned_html:
-            candidates.append(("raw", raw_html))
-        for candidate_kind, candidate_html in candidates:
-            if not candidate_html:
-                continue
-            if (
-                candidate_kind == "raw"
-                and len(candidate_html) > RAW_TRAFILATURA_FALLBACK_CHAR_LIMIT
-            ):
-                LOGGER.debug(
-                    "Skipping raw trafilatura fallback for %s chars; limit is %s.",
-                    len(candidate_html),
-                    RAW_TRAFILATURA_FALLBACK_CHAR_LIMIT,
-                )
-                continue
-            extracted = active_trafilatura.extract(
-                candidate_html,
-                output_format="markdown",
-                include_links=True,
-                include_tables=True,
-                favor_precision=True,
-            )
-            if extracted:
-                cleaned = clean_markdown(extracted, noise_profile=noise_profile)
-                if cleaned:
-                    return cleaned
-
-    soup = BeautifulSoup(cleaned_html, choose_parser())
-    return render_retained_html_markdown(soup.body or soup, source_url)
-
-
-def render_retained_html_markdown(root: Tag, source_url: str) -> str:
-    from ..markdown_render.sections import render_source_sections
-
-    lines: list[str] = []
-    for section in render_source_sections(root, source_url=source_url):
-        if section.heading:
-            lines.append(f"{'#' * section.level} {section.heading}")
-        if section.text:
-            lines.append(section.text)
-    return normalize_markdown_text("\n\n".join(lines))
-
-
-def clean_markdown(markdown_text: str, *, noise_profile: str | None = None) -> str:
-    markdown_text, protected = protect_markdown_math(markdown_text)
-    cleanup_rules = cleanup_policy_for_profile(noise_profile)
-    cleaned_lines: list[str] = []
-    for raw_line in markdown_text.splitlines():
-        line = raw_line.rstrip()
-        if (
-            should_drop_markdown_line(line, policy=cleanup_rules)
-            and parse_markdown_heading(line) is None
-        ):
-            continue
-        cleaned_lines.append(line)
-    cleaned = "\n".join(cleaned_lines)
-    return normalize_markdown_text(restore_markdown_math(cleaned, protected))
 
 
 def _canonical_text(value: str) -> str:

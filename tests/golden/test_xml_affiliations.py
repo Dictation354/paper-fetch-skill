@@ -65,11 +65,9 @@ def test_affiliations_keep_addresses_and_only_source_linked_names(fixture):
                     )
                 )
             )
-        positions = {
-            "#" + aff["id"]
-            for aff in source.select("article > head author-group > affiliation")
-        }
-        sections = [s for s in article.sections if s.source_selector in positions]
+        sections = [
+            s for s in article.sections if "/affiliation[" in str(s.source_selector)
+        ]
     else:
         for aff in source.select("article-meta > aff, contrib-group > aff"):
             names = []
@@ -168,3 +166,48 @@ def test_author_identifiers_joint_contributions_and_alternate_titles(fixture):
     assert [p for p in paragraphs if p in {v for _, v in expected}] == [
         v for _, v in expected
     ]
+
+
+@pytest.mark.parametrize(
+    "fixture,counts",
+    [
+        (f, counts)
+        for f in iter_golden_corpus_fixtures()
+        for doi, counts in {
+            "10.1016/j.edumed.2018.09.002": [4, 4],
+            "10.1016/j.envres.2018.12.059": [5],
+        }.items()
+        if f.doi == doi and f.raw_path.suffix == ".xml"
+    ],
+    ids=lambda value: getattr(value, "doi", None),
+)
+def test_elsevier_abstract_retains_every_subsection_of_the_first_version(
+    fixture, counts
+):
+    source = source_soup(fixture)
+    versions = source.select("article > head > abstract")
+    assert [len(v.find_all("abstract-sec")) for v in versions] == counts
+    fields = [
+        [
+            " ".join(node.get_text().split())
+            for node in version.select(
+                "abstract-sec > section-title, abstract-sec > simple-para"
+            )
+        ]
+        for version in versions
+    ]
+    article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+    parser = MarkdownIt("commonmark", {"html": True})
+
+    def visible_blocks(markdown):
+        doc = BeautifulSoup(parser.render(markdown), "lxml")
+        return [" ".join(node.get_text().split()) for node in doc.select("h3, p")]
+
+    assert visible_blocks(article.metadata.abstract) == fields[0]
+    expected = [field for version in fields for field in version]
+    full = article.to_ai_markdown(
+        include_refs="none", asset_profile="none", max_tokens="full_text"
+    )
+    blocks = visible_blocks(full)
+    start = blocks.index(expected[0])
+    assert blocks[start : start + len(expected)] == expected

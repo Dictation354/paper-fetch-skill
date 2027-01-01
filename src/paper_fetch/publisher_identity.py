@@ -75,6 +75,31 @@ def _idutils_module():
         return None
 
 
+def doi_resolver_target(value: str) -> str:
+    """Correct resolver wrappers and trailing path spaces in publisher links."""
+    value = re.sub(
+        r"^(https?://(?:dx\.)?doi\.org/[^?#]*?)(?:%20)+(?=[?#]|$)",
+        r"\1",
+        value,
+        flags=re.I,
+    )
+    return re.sub(
+        r"^https?://(?:dx\.)?doi\.org/(?:https?://(?:dx\.)?doi\.org/|doi:)(?=10\.\d{4,9}/)",
+        "https://doi.org/",
+        value,
+        flags=re.I,
+    )
+
+
+def doi_field_path(value: str) -> str:
+    """A publisher DOI field ends at its element or resolver path boundary."""
+    value = html.unescape(value.strip())
+    if re.match(r"^https?://(?:dx\.)?doi\.org/", value, re.I):
+        value = urllib.parse.urlsplit(doi_resolver_target(value)).path.lstrip("/")
+    value = re.sub(r"^doi:\s*", "", value, flags=re.I)
+    return urllib.parse.unquote(value).strip()
+
+
 def _clean_doi_value(doi: str) -> str:
     value = (
         unicodedata.normalize("NFKC", doi)
@@ -82,11 +107,12 @@ def _clean_doi_value(doi: str) -> str:
         .lower()
         .translate(DOI_DASH_TRANSLATION)
     )
-    value = re.sub(r"^https?://(dx\.)?doi\.org/", "", value)
+    if re.match(r"^https?://(dx\.)?doi\.org/", value):
+        value = urllib.parse.urlsplit(doi_resolver_target(value)).path.lstrip("/")
     value = re.sub(r"^doi:\s*", "", value)
     value = urllib.parse.unquote(value)
     value = re.sub(r"\s+", "", value)
-    return value.rstrip(").,;")
+    return value
 
 
 def _idutils_normalized_doi(value: str) -> str:
@@ -121,17 +147,33 @@ def doi_matches_expected(expected: str, observed: str) -> bool:
     )
 
 
+def doi_in_text(value: str) -> str:
+    """Remove sentence punctuation and external closing delimiters only."""
+    stack: list[str] = []
+    pairs = {")": "(", "]": "[", "}": "{"}
+    outside = set()
+    for i, c in enumerate(value):
+        if c in pairs.values():
+            stack.append(c)
+        elif c in pairs:
+            if stack and stack[-1] == pairs[c]:
+                stack.pop()
+            else:
+                outside.add(i)
+    end = len(value)
+    while end and (value[end - 1] in ".,;" or end - 1 in outside):
+        end -= 1
+    return value[:end]
+
+
 def extract_doi(text: str | None) -> str | None:
     if not text:
         return None
     searchable_text = urllib.parse.unquote(html.unescape(text))
-    match = SICI_DOI_PATTERN.search(searchable_text)
-    if match:
-        return normalize_doi(match.group(0).rstrip(").,;"))
-    match = DOI_PATTERN.search(searchable_text)
-    if not match:
-        return None
-    return normalize_doi(match.group(0).rstrip(").,;"))
+    match = SICI_DOI_PATTERN.search(searchable_text) or DOI_PATTERN.search(
+        searchable_text
+    )
+    return normalize_doi(doi_in_text(match[0])) if match else None
 
 
 def _path_text_from_parsed_url(parsed: urllib.parse.ParseResult) -> str:
@@ -211,6 +253,10 @@ def extract_doi_from_url(url: str | None) -> str | None:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         return extract_doi(url)
+    if parsed.hostname in {"doi.org", "dx.doi.org"}:
+        path = _path_text_from_parsed_url(parsed).lstrip("/")
+        if DOI_PATTERN.fullmatch(path) or SICI_DOI_PATTERN.fullmatch(path):
+            return normalize_doi(path)
     if doi := nature_doi_from_article_url(url):
         return doi
     if is_rsc_journal_url(url):

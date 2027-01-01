@@ -19,7 +19,7 @@
 
 ### 2. 文件交付与本地查找
 
-`src/paper_fetch/delivery/` 提供紧凑验收、逐篇回执和索引、目录内文件校验、`lookup`、批次续跑与附件续传。每篇原子保存 schema-v6 manifest 后输出回执，批量最终汇总按输入顺序保存。
+`src/paper_fetch/delivery/` 提供紧凑验收、逐篇回执和索引、目录内文件校验、`lookup`、批次续跑与附件续传。每篇原子保存 schema-v7 manifest 后输出回执，批量最终汇总按输入顺序保存。
 
 `delivery.contracts` 定义单篇和批量共用的执行选项与输出计划。`delivery.output` 选择主文件、保护已有全文并按目标路径重写资产链接。`delivery.manifest_io` 构建请求参数、阅读快照、尝试记录和回执，`delivery.batch` 负责续跑记录及最终 JSONL。CLI 为文件交付同时获取 `article` 和 `markdown`。验收和请求指纹仍使用 `compute_output_modes()` 从用户输出计划推导的模式。
 
@@ -84,13 +84,13 @@
 | `markdown_render.sections` 转发的图像属性常量 | 从 `markdown_render.figures` 导入 `INLINE_FIGURE_SRC_ATTR` 和 `INLINE_FIGURE_ALT_ATTR`。 |
 | `ProviderContent.fetcher`、`html_failure_reason`、`html_failure_message` | 从路线 diagnostics、trace 与 warnings 读取获取方式及失败信息。浏览器引导结果继续携带回退原因和消息。 |
 | HTML 渲染的 `retained`、`section_content_selectors` 和 `skip_first_heading` | 在 provider 内选好 DOM 后调用 `render_source_sections` 或 `render_container_markdown`。 |
-| `article_from_structure(body_lines=...)` | 传入源序 `body_sections: Sequence[Section]`。此入口不再接收 `allow_downgrade_from_diagnostics`。 |
+| `article_from_structure` | HTML/XML 统一由 `article_from_markdown(body_sections=..., abstract_sections=...)` 接收来源顺序的章节片段、对象注册表及元数据。组装时直接使用片段，保留原始归属。 |
 | `BrowserAssetPolicy.load_image`、`AssetRetryPolicy.name` | 站点在 `image_payload` 中指定取图顺序。重试策略只配置匹配与重试规则。 |
 | `ProviderRouteSpec.order` | 直接按优先级排列 `ProviderSpec.routes`，catalog 仍输出从零开始的序号。 |
 | `request_headers_provider` | 请求头通过 `headers` 传入。HTTP 请求与流式下载共享参数合并逻辑，显式值优先于 policy 和默认值，限流与瞬时错误各有独立重试预算。 |
-| `_provider_fetch_result`、Science 的 `scoped_asset_extractor` 包装 | 分别调用客户端的 `fetch_result` 和 Atypon 的 `extract_scoped_html_assets`。 |
-| `BrowserPagePolicy.refine_selected_container`、`BrowserPagePolicy.extract_asset_html_scopes` | 通过客户端的 `extract_asset_html_scopes` 绑定选区与实时容器修正回调。 |
-| `providers._html_asset_engine`、`HtmlAssetExtractionPolicy` | 向 `extraction.html.assets.extract_scoped_html_assets` 直接传入提取函数。资产去重使用 `extraction.html.assets.identity.merge_assets_by_identity`。 |
+| `_provider_fetch_result`、Science 的 `scoped_asset_extractor` 包装 | 客户端用 `fetch_result`。Science 在专属正文入口声明图表及附件，按来源顺序导出获取清单。 |
+| `BrowserPagePolicy.refine_selected_container`、`BrowserPagePolicy.extract_asset_html_scopes` | 由本家的正文提取函数确认区域，必要时用 `prepare_article_links` 绑定来源页内别名。 |
+| `providers._html_asset_engine`、`HtmlAssetExtractionPolicy` | 在论文范围内通过 `ObjectRegistry` 声明对象与表示。不同对象可关联同一文件。 |
 | `BrowserWorkflowPolicy`、`ProviderBrowserProfile.policy` | 资源阻断和附件索引等待时间直接配置在 `ProviderBrowserProfile`。图页发现、预览回退和原图预解析使用 `BrowserAssetPolicy`。候选续试由站点的 `BrowserPagePolicy.finish_http_review` 决定。 |
 | `BrowserWorkflowBootstrapResult.warnings`、HTML 获取函数参数 | 引导结果不再传递空警告列表。回退警告由实际执行的路线生成。HTML 获取统一使用 `client.deps.fetch_html_with_browser`。 |
 | 浏览器文件和图片获取器工厂 | 在 `BrowserWorkflowDeps` 中通过 `file_fetcher_factory` 和 `image_fetcher_factory` 注入。默认值直接使用 `fetchers` 中对应的 `_SharedBrowserFileDocumentFetcher` 和 `_SharedBrowserImageDocumentFetcher` 类。 |
@@ -110,7 +110,7 @@
 | `should_download_related_assets_for_result`、`finalize_fetch_result_article` | 下载判定只接收已组装的临时文章。最终处理接收文章、`raw_payload` 和 `finalize_warnings`。 |
 | workflow 同时接收 `clients` 和 `context` | 用 `RuntimeContext(clients=clients)` 注入客户端，向工作流传 `context`。调用方负责关闭传入的上下文。 |
 | `workflow.metadata.merge_primary_secondary_metadata` | 从 `metadata.types` 导入同名函数。`MetadataMergeRule` 删除 `fill_empty` 和 `take_first_non_empty`，默认取首个非空值。覆盖、列表去重和显式空白仍按规则处理。 |
-| `HtmlMarkdownRenderer(**options).render(html, url)` | 调用 `extraction.html.render_html_markdown(html, url, **options)`。纯 Markdown 的 token、转义与间距函数从 `markdown.inline_tokens` 导入。 |
+| HTML 整页转 Markdown 的旧入口 | 在发布方适配器中选取原件区域。用 `extraction.markdown_render.sections.render_source_sections` 读取已选 HTML 节点，将章节、来源和对象交给文章模型。纯 Markdown 的 token、转义与间距函数从 `markdown.inline_tokens` 导入。 |
 | `filter_inline_body_figure_assets`、`filter_inline_body_table_assets` | 使用 `models.render.filter_inline_body_assets(assets, sections=sections)`，可将图和表一起传入。文章构造器的 `events` 合并到 `trace`，原事件在前。 |
 | `ImageDocumentFetcher`、`FileDocumentFetcher` | 使用 `extraction.html.assets.DocumentFetcher`。下载图片和附件时，分别将对应实例传给 `AssetDownloadOptions(document_fetcher=...)`，替代 `image_document_fetcher` 和 `file_document_fetcher`。 |
 | `AssetDownloadAttempt.reservation`、`AssetDownloadResolution.reservation` | 有响应时使用 `response.payload.reservation`。转换前的原图有独立的 `response.original_payload.reservation`。 |
@@ -120,7 +120,7 @@
 
 静态诊断通过 `resolve_runtime_env()` 解析一次配置。客户端和本地探测共用解析结果，配置报告只公开各项的来源、存在状态和默认值使用情况。相同路径只加载一次，按最高优先级归属。
 
-资产重试分类使用内置网络错误规则，`merge_assets_by_identity()` 使用来源锚点或默认身份键。HTTP 测试从 `http.cache`、`http.transport` 访问实现，缓存限制仍通过 `HttpTransport` 构造参数设置。PDF 依赖统一以 `pymupdf` 导入。
+资产重试分类沿用内置网络错误规则。对象身份由所属论文和来源锚定，获取结果只更新对应表示。HTTP 测试从 `http.cache`、`http.transport` 访问实现，缓存限制仍通过 `HttpTransport` 构造参数设置。PDF 依赖统一以 `pymupdf` 导入。
 
 ### 5. Workflow 编排层
 
@@ -180,7 +180,7 @@
 
 因此 transport/adapter 的 `status`、正文事实 `has_fulltext` 和任务级 `overall` 是三个不同维度，任何调用方都不得互相替代解释。metadata-only 可以同时是 `record_status=completed`、`fetch.status=ok`、`has_fulltext=false`、`overall=limited`。
 
-验收 schema 当前为 v4（每份报告序列化 `schema_version=4`）。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。严格验收使用 `asset.body_assets` 的 `all_local` 和 `all_full_size`。显式零计数表示没有正文文件义务。旧摘要缺少该字段时，读取时沿用聚合计数，序列化后保留这一结果。`delivery.acceptance_payloads.compact_acceptance_payload()` 将报告投影为 CLI 回执 v2。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。v5 reader 忽略未知 additive field，缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
+验收 schema 当前为 v5（每份报告序列化 `schema_version=5`）。`evaluate_fetch_acceptance()` 汇总来源、对象、实际交付和请求满足情况。`fidelity` 的来源与交付问题分别来自提取过程和冻结文件的核对。模板深度验证与逐字段原文比对只在离线测试执行。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。严格验收使用 `asset.body_assets` 的 `all_local` 和 `all_full_size`。显式零计数表示没有正文文件义务。旧摘要缺少该字段时，读取时沿用聚合计数，序列化后保留这一结果。`delivery.acceptance_payloads.compact_acceptance_payload()` 将报告投影为 CLI 回执 v3。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
 
 `FetchEnvelope.trace` 是一次 fetch 的唯一完整 trace owner。provider/waterfall 先在局部列表累积事件，正文 workflow 将最终文章的 trace 直接交给 envelope，补充材料独立汇总其请求 trace；`Quality` 仅保存质量事实，独立 ArticleModel 保留完整结构化 trace。acceptance、manifest 与 CLI 都只投影 envelope 顶层 trace，两个不同 attempt 的同 code 会保留为两条真实事件。
 
@@ -188,34 +188,34 @@
 
 `paper_fetch.manifest` 是单篇 CLI、CLI batch 共用的 manifest record owner。adapter 向 `build_manifest_record()` 提交原 query、JSON-safe 请求参数、`FetchEnvelope` 或结构化 error、输出文件声明和 run/index/attempt，并可传入符合复用条件的预验收报告。builder 始终处理冲突状态、trace 和文件快照。builder 读取文件事实，不写输出文件。
 
-manifest record schema 当前为 v6（`schema_version=6`）。每条记录以 `record_status` 表示 `completed/failed/aborted`，以 `error.status` 表示失败分类，以 `output_artifacts` 记录最终文件；请求语义从 `record.request` 读取，身份、DOI、来源、acquisition、原因码、语义损失与资产计数统一从 `record.acceptance` 读取，顶层不再重复镜像（CLI stdout 的 `paper-fetch/receipt` 紧凑回执顶层仍保留 `doi`、`identity`、`query`、`acceptance`、`body_path`、`section_index_path` 等便捷投影）。
+manifest record schema 当前为 v7（`schema_version=7`）。每条记录以 `record_status` 表示 `completed/failed/aborted`，以 `error.status` 表示失败分类，以 `output_artifacts` 记录最终文件；请求语义从 `record.request` 读取，身份、DOI、来源、acquisition、原因码、语义损失与资产计数统一从 `record.acceptance` 读取，顶层不再重复镜像（CLI stdout 的 `paper-fetch/receipt` 紧凑回执顶层仍保留 `doi`、`identity`、`query`、`acceptance`、`body_path`、`section_index_path` 等便捷投影）。
 
 关键不变量如下：
 
 - `index` 与 `attempt` 都从 1 开始；`run_id`、`record_id`、带时区的开始/结束时间、clock 与 UUID factory 均可注入；默认 clock 与 artifact mtime 使用 UTC。
 - `request_fingerprint` 是 `record.request`（原 query 和 JSON-safe `parameters`）的 canonical JSON SHA-256；对象键顺序不会改变 fingerprint，数组顺序会保留。格式、物理位置与另存选项放在 `delivery_binding`，附件操作和是否保存来源快照属于逻辑请求。
-- 身份、DOI、来源、acquisition、原因码、语义损失与资产摘要仅由内嵌的 `FetchAcceptanceReport`（v4）唯一持有，不会重新按 warning/message 文本分类。原 warning 文本只为兼容和人工诊断原样保留在 `warnings`。
+- 身份、DOI、来源、acquisition、原因码、语义损失与资产摘要仅由内嵌的 `FetchAcceptanceReport`（v5）唯一持有，不会重新按 warning/message 文本分类。原 warning 文本只为兼容和人工诊断原样保留在 `warnings`。
 - `trace` 直接由各 producer 的 `TraceEvent` 组成。内部调用将 provider、路由、重试、计时和目标作为 `trace_event()` 的关键字参数传入，移除 `TraceContext` 后持久化字段不变；message 只是说明文字，不参与 fallback/warning/failure 分类。
 - 每个 `output_artifacts[*]` 记录 path、scope、kind、size、SHA-256、mtime、record completion time 和 `verified/missing/unreadable` 快照状态。stat 与 hash reader 可注入，builder 只读文件，不落盘。
 - artifact facts 只表示 record 完成时观察到的状态，不证明文件现在仍存在或内容未变。
 
-常规入口只接受 v6 清单。旧来源快照仅供离线重提取，详见[迁移说明](../migration-v10.md)。
+常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 53。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
 
-打包资源 `paper_fetch.resources.manifest/manifest-record-v6.schema.json` 是对外稳定的 Draft 2020-12 schema；测试要求它与 `generated_manifest_record_json_schema()` 同步并能验证真实 round-trip payload。v5 reader 忽略 additive unknown fields；删除字段、改变必填性/含义或收窄既有值域属于不兼容变更，必须提升 manifest schema version，保留 v3/v4 资源，不能覆盖旧资源或猜测迁移。缺少版本、fingerprint 或违反派生字段一致性的 record 必须拒绝。
+打包资源 `paper_fetch.resources.manifest/manifest-record-v7.schema.json` 是对外稳定的 Draft 2020-12 schema；测试要求它与 `generated_manifest_record_json_schema()` 同步并能验证真实 round-trip payload。删除字段、改变必填性或含义、收窄既有值域时要提升 manifest schema 版本，并保留已发布的 v3–v6 资源。缺少版本、fingerprint 或违反派生字段一致性的 record 必须拒绝。
 
 #### 归档读取与来源回放
 
-`delivery.archive_reader` 按 run、index 和引用链校验归属。归档内路径是相对输出根目录的 POSIX 路径。外部导出只供审计。`delivery._scoped_fs` 在支持的平台逐级使用目录描述符与 `O_NOFOLLOW`，在同一文件描述符上核对大小、SHA-256 和文件状态。旧记录先验证原指纹和文件字节，再在内存中映射已知前缀。`acquired_at` 和可空的 `extraction_revision` 分别记录获取时间和提取器版本。
+`delivery.archive_reader` 按 run、index 和引用链校验归属。归档内路径是相对输出根目录的 POSIX 路径。外部导出只供审计。`_scoped_fs` 在支持的平台逐级使用目录描述符与 `O_NOFOLLOW`，在同一文件描述符上核对大小、SHA-256 和文件状态。旧记录先验证原指纹和文件字节，再在内存中映射已知前缀。`acquired_at` 和可空的 `extraction_revision` 分别记录获取时间和提取器版本。
 
 `workflow.fulltext` 在 provider 执行前保存元数据白名单。provider 保留主响应及提取所需的命名输入，最终选中的全文才会提交 `SourceSnapshotBundle`。`delivery.source_snapshot` 逐个绑定文件哈希和本地资产证据。`reextract` 只读这些来源，禁用网络、浏览器和外部打开器，经 `providers._replay` 进入现用提取、组装、验收及渲染流程。新 run 以 `reextracted_from` 记录来源与原等级，所有新文件保存在自己的逐篇目录。
 
-`Section` 保存来源容器、角色、真实标题等级及显式父子与续段关系。`RenderMap` 在预算裁剪后跟踪可见块，链接改写同步移动游标。`sections.json` v3 和 `objects.json` v1 使用最终交付文件的 UTF-8 字节范围。
+`Section` 保存来源容器、角色、真实标题等级及显式父子与续段关系。`RenderMap` 在预算裁剪后跟踪可见块，链接改写同步移动游标。`sections.json` v3 和 `objects.json` v2 使用最终交付文件的 UTF-8 字节范围。对象每次出现的位置由 `occurrences` 中的 `artifact` 区分正文与附件索引。
 
 `evaluate_request_satisfaction` 区分正文交付与随文材料验收。严格图片要求未满足会降级全文，随文验收单独决定其交付是否完成。`evaluate_reuse_eligibility` 用当前要求重算资产条件和等级，随后校验所需的文件。`--resume-run` 仍要求原 run、序号和请求指纹匹配。
 
 #### 批量最终结果
 
-CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 schema-v6 record，并按输入 `index` 排列。写入复用 `ArtifactStore` 的同目录临时文件、flush/fsync、commit fence 与原子替换；默认拒绝覆盖，显式 `overwrite` 才允许替换。每篇完成后另有独立 manifest，取消时已完成文件可独立读取。
+CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 schema-v7 record，并按输入 `index` 排列。写入复用 `ArtifactStore` 的同目录临时文件、flush/fsync、commit fence 与原子替换；默认拒绝覆盖，显式 `overwrite` 才允许替换。每篇完成后另有独立 manifest，取消时已完成文件可独立读取。
 
 ### 6. Extraction 层
 
@@ -225,8 +225,8 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 - 为 resolve 层提供纯 extraction 依赖边界
 - 通过 `paper_fetch.extraction.html.landing.fetch_landing_html()` 统一 DOI/URL landing HTML fetch、decode、metadata extraction、final URL、status/header
 - 通过 `paper_fetch.extraction.image_payloads` 统一图片 MIME 与尺寸识别
-- HTML bytes 统一经 `paper_fetch.extraction.html._runtime.decode_html()` 解码：先处理 UTF-8 BOM / UTF-8，再读取 HTTP `Content-Type` charset、HTML meta charset，随后使用 `charset-normalizer` 检测，最后才 UTF-8 replacement fallback。provider、Springer/IEEE、browser workflow 和资产 HTML page 路径传递可用的 response content-type。
-- 通用 HTML cleanup 先选择 `article` / `main` / `[role="main"]` 中文本量最大的内容根；无内容根时只执行 tag/selector/ORCID 级 cheap cleanup，不跑逐节点正文噪声分类。trafilatura 先尝试 cleaned HTML，raw HTML fallback 默认超过 `1_000_000` 字符时跳过并写 debug 日志，再继续 cleaned fallback parser。
+- `paper_fetch.extraction.html.parsing.decode_html()` 先处理 UTF-8 BOM 和 UTF-8，再读取 HTTP `Content-Type` 和 HTML meta 声明的字符集，随后使用 `charset-normalizer` 检测，最后才按 UTF-8 替换无法解码的字符。采集和资产下载入口都要保留可用的响应字符集。
+- 适配器依据原件确定论文区域和控件的归属。已确认的正文随结构化章节传递。浏览器与直接抓取的 HTML 入口使用同一组装契约，访问评估的文本过滤只参与可用性判定。
 - arXiv official HTML 系列集中使用 `paper_fetch.providers._arxiv_parsing.ARXIV_HTML_PARSER`，当前取 `choose_parser()`。必须重解析字符串片段的 AMS MathML script 例外保留在 provider DOM helper 内，并在代码旁注明原因。
 
 <a id="extraction-stage-module-map"></a>
@@ -238,18 +238,18 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | 阶段 token | Canonical module / owner | 规则范围 |
 | --- | --- | --- |
 | `metadata` | `paper_fetch.extraction.html._metadata`、provider metadata adapters、`paper_fetch.metadata.crossref` | 标题、作者、摘要、provider-owned 信号和 redirect stub lookup metadata。 |
-| `provider-html-or-xml-extraction` | `paper_fetch.extraction.html.renderer`、provider HTML/XML adapters | 站点适配器传入原始 HTML 或已选区的片段及对应配置，XML 由各站点适配器解析。 |
-| `html-cleanup` | `paper_fetch.extraction.html.cleanup_policy.CleanupPolicy`、`_runtime`、`inline`、provider cleanup policy | 站点 chrome、UI 噪声、caption fallback 和正文清洗。 |
+| `provider-html-or-xml-extraction` | 发布方 HTML/XML 适配器、`extraction.source_ledger`、`extraction.rich_text` | 记录原件及资源关系，按发布方结构读取章节和对象。 |
+| `html-cleanup` | 发布方选区与控件处理、`extraction.source_ledger.editable_html` | 在标有原件位置的工作树上处理已识别的页面控件与镜像。 |
 | `availability-quality` | `paper_fetch.extraction.html.availability_policy.AvailabilityPolicy`、`paper_fetch.quality.html_availability`、`html_signals` | fulltext / abstract-only 判定、availability container cleanup、正文充分性度量。 |
-| `section-classification` | `paper_fetch.extraction.section_hints`、`paper_fetch.extraction.html.semantics` | section kind、frontmatter、back matter、availability 与 section hints。 |
+| `section-classification` | `extraction.markdown_render.sections`、发布方 HTML/XML 适配器 | 依据来源区域确定章节角色、从属关系和先后顺序。 |
 | `article-assembly` | `models.builders`、`models.schema` | 中间结构合并成 `ArticleModel`。 |
-| `asset-discovery` | `paper_fetch.extraction.html.assets`、`extraction.html.figure_links`、`provider_rules`、provider asset policies | figure、table、formula、supplementary 资产候选识别。 |
+| `asset-discovery` | 各家提取器、`extraction.source_objects`、`extraction.attachment_ledger`、`models.objects` | 按原始控件、对象和所属关系生成图表、公式及附件清单。 |
 | `asset-download` | `paper_fetch.extraction.html.assets.{download,state,streaming,recovery,conversion,requester}`、`providers.browser_workflow.fetchers`、provider asset clients | 两阶段 HTTP/browser 资产调度、每主机恢复断路器、流式读取、格式转换、cookie-aware opener 和 provider-owned 下载链路。 |
 | `asset-validation` | `paper_fetch.extraction.image_payloads`、`extraction.html.assets`、`models.schema.Quality` | 真实图片校验、尺寸阈值、preview acceptance 和失败诊断。 |
-| `asset-link-rewrite` | `paper_fetch.extraction.html.figure_links`、`extraction.html.object_links`、`workflow.rendering.rewrite_markdown_asset_links`、model asset link rewrite helpers | 远程 / 绝对资产链接改写为本地 Markdown 链接；按原 DOM 核验来源页对象链接。 |
-| `table-rendering` | `paper_fetch.extraction.table_grid`、`paper_fetch.extraction.xml_tables`、`paper_fetch.extraction.markdown_render.table_format`、HTML/provider adapters | provider-neutral cell/row IR、HTML/JATS/CALS 网格规范化、pipe-table/列表投影、降级和语义损失标记。 |
+| `asset-link-rewrite` | `paper_fetch.models.objects`、`extraction.html.object_links`、`workflow.rendering.rewrite_markdown_asset_links`、model asset link rewrite helpers | 远程 / 绝对资产链接改写为本地 Markdown 链接；按原 DOM 核验来源页对象链接。 |
+| `table-rendering` | `extraction.table_grid`、`extraction.xml_tables`、`extraction.table_parts`、`extraction.markdown_render.table_format` | 读取 HTML、JATS 与 CALS 物理单元格和跨度，交付管道表、语义 HTML 表或带位置的保真降级内容。 |
 | `formula-rendering` | `paper_fetch.extraction.markdown_render.formulas`、`paper_fetch.extraction.html.formula_rules`、`provider_rules`、`extraction.xml_formulas`、`extraction.mathml`、`markdown.math`、`paper_fetch.formula.convert` | MathML / LaTeX / 公式图片 fallback 渲染。 |
-| `markdown-normalization` | `paper_fetch.models.markdown`、provider postprocess、`extraction.html._runtime` / `renderer` | Markdown 块边界、空白、行内语义和去重。 |
+| `markdown-normalization` | `models.segments`、`models.markdown`、`markdown.inline_tokens` | Markdown 块边界、空白、行内语义与转义。 |
 | `references-rendering` | `providers._html_references`、`_article_markdown_elsevier_document`、`paper_fetch.markdown.citations` | 参考文献抽取与渲染。 |
 | `final-rendering` | `paper_fetch.models.render`、`ArticleModel.to_ai_markdown`、`workflow.rendering.build_fetch_envelope`、`delivery.receipts` | 最终 Markdown / CLI payload 输出。 |
 | `artifact-storage` | `paper_fetch.artifacts.ArtifactStore`、`paper_fetch.delivery` | 保存 provider payload、HTML、下载资产和逐篇交付文件。 |
@@ -258,8 +258,8 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 
 - `resolve.query` 和 `metadata.crossref` 通过 `providers.base.map_request_failure` 转换请求异常。解析 RSC 文章页时，`resolve.query` 按需导入 `providers.rsc.resolve_article_page`。通用 HTML 解析与 Markdown 渲染由提取层负责。
 - 共享章节遍历将子节点渲染回调传给 figure 渲染器。XML 遍历位于 `extraction.xml_nodes`，行内 token 和纯文本渲染位于 `markdown.inline_tokens`。共享渲染器不得反向导入 Provider 实现。
-- `paper_fetch.extraction.html.renderer` 通过 `extract_article_markdown` 处理原始 HTML。传入 `cleaned_html=True` 时直接渲染已选区的 DOM。两条路径共用对象链接解析和 Markdown 规范化。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `extraction.markdown_render.sections` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
-- 已确认的文章 DOM 通过 provider 的结构化入口按源序生成章节。浏览器路线沿用 `ProviderContent.body_sections` 或同一 extraction payload 的 `body_sections`。JATS 直接从 front、body、back 生成同一模型。摘要块用 `order` 表达在全篇中的位置，`language` 传递到序列化模型。相同的 `source_selector` 可出现在嵌套子节前后的父节续段。正文证据单独传入充分性检查。分组书目的可选 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
+- 已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在原件中确定区域和角色。正文充分性只评估选定的主文。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。
+- HTML 的 `ProviderContent.body_sections` 为空序列表示已检查且无非摘要章节。值为 `None` 时，`ProviderClient.ensure_html_markdown` 须调用所属发布方入口从原件读取结构。旧预览、提取诊断均不能充当正文。缺少适配器时保留原件和失败说明。JATS 直接从 front、body、back 生成同一模型。摘要块用 `source_order` 表达在全篇中的位置，`language` 传递到序列化模型。嵌套子节前后的父节续段可共用 `source_selector`。分组书目的 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
 - provider-neutral 的 access signals、section semantics、language filtering 固定在 `extraction.html.signals` / `semantics` / `language`；landing fetch helper 是 provider-neutral。
 - table 展开、formula 默认 token/selector、inline TeX 渲染、citation cleanup / numeric payload 等通用能力位于各自 canonical owner；publisher-specific class/selector/pattern 必须通过 `ProviderHtmlRules` 与调用方 `noise_profile` 注入，不进入通用默认规则。
 - availability verdict 位于 quality 层，reason code 的 canonical owner 是 `paper_fetch.reason_codes`；生产代码和调用方统一依赖该模块。`models.schema.ContentKind` 保持显式 Literal 作为 public wire contract。
@@ -341,7 +341,7 @@ merge。事实源是 `paper_fetch.metadata.types.PRIMARY_SECONDARY_METADATA_MERG
 
 Springer 的原始获取和结果组装共用请求身份、落地页、HTML 资产和 PDF 回退处理。结果组装复用通过质量检查的 HTML 文章，在路线身份校验成功后同步完整 trace。最终身份校验仍在资产下载前执行。资产下载有结果、记录失败或内容被替换时重新组装文章。
 
-Elsevier 官方 XML 的身份识别、正文组装、参考文献 DOI 补全和图片发现复用请求内的只读 XML 根节点。可用性检查与组装的标题一致时复用评估结果。成功路线通过 `PreparedFetchResultPayload.provisional_article` 传递文章，并同步最终警告和 trace。新增 DOI 匹配、资产变化或保留部分来源章节时重新组装。单次 XML 组装中共享公式定位符、对象索引和对象索引，表格单独建索引。`providers._payloads.article_from_provider_payload` 供 PLOS、Frontiers、Copernicus 的 XML 和 PDF 回退路径合并元数据、初始化 trace 和警告，并组装章节、引用和资产。显式可用性诊断参与质量判定，PDF 转换器的 Markdown 原样传递。章节列表为空时保留来源的空结构，只有缺失章节时才从 Markdown 解析。浏览器文章的资产重扫受 `asset_rescan` 和当前资产范围共同约束，定向对象索引仍可在 `profile=none` 时独立建立。
+Elsevier 官方 XML 的身份识别、正文组装、书目和图表关联复用请求内的 XML 来源与定位。可用性检查与组装的标题一致时复用评估结果。成功路线通过 `PreparedFetchResultPayload.provisional_article` 传递文章，并同步最终警告和 trace。若补得资产地址或下载结果使输入发生变化，沿用现有组装路径更新同一批对象。`providers._payloads.article_from_provider_payload` 供 PLOS、Frontiers、Copernicus 等路线合并元数据、初始化 trace 和警告，并组装章节、引用和资产。HTML/XML 正文以来源章节的语义片段为准，空列表保留来源的空结构。未请求下载时仍能按对象 ID 建立索引。PDF 转换器的 Markdown 原样传递。
 
 PDF 获取层负责遍历候选、检查访问与身份、限制大小并管理超时。Springer 的候选和 Range 传输位于 `_springer_pdf`，IEEE 的包装页与 iframe 导航位于 `_ieee_pdf`。两者均沿用统一的 PDF 字节验收和转换入口。
 
@@ -432,7 +432,7 @@ CLI live 预检入口复用 `paper_fetch.browser_preflight.run_browser_provider_
 - [`../deployment.md`](../deployment.md)
 - [`probe-semantics.md`](probe-semantics.md)
 
-CLI 全文回执 schema v3 与 manifest schema v6 独立版本化。完整 trace 在本地诊断与 manifest 中，正文从回执给出的文件路径读取。
+CLI 全文回执 schema v3 与 manifest schema v7 独立版本化。完整 trace 在本地诊断与 manifest 中，正文从回执给出的文件路径读取。
 
 公开日期直接使用 publication_dates，不保留 published 别名。日期和文献关系跨 provider、元数据合并、模型编解码、候选、文件命名及渲染传递；未知日期不推测，不自动跟抓关联 DOI。
 

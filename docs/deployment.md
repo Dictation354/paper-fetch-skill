@@ -95,9 +95,8 @@ PDF 的 `pdf/full` extras 协调使用 `PyMuPDF>=2,<3` 与 `pymupdf4llm>=2,<3`�
 开发环境将这两个包及 `pymupdf-layout` 锁定为 2.3，继续维护 2.x。
 转换调用、上游输出透传及资产落盘语义保持不变。
 
-HTML 提取依赖 trafilatura `>=2.4,<3`，开发锁定 2.4.0。
-2.4.0 保留 `$...$` 行内公式及表格锚点。普通方括号在 Markdown 源文中可转义，
-表格引用的可见文本按 CommonMark 渲染结果验收。
+HTML 提取使用项目内的发布方适配器和共享结构化阅读器。部署验证覆盖字符集解码、原始公式及表格锚点。
+普通方括号在 Markdown 源文中可转义，表格引用的可见文本与链接目标按 CommonMark 渲染结果验收。
 
 原生 macOS 门禁验证受管 Chromium 的启动、页面响应、持久 profile 重开和清理。浏览器生命周期用例使用一个 pytest worker，每个用例按需启动多个 Chromium 进程。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的引擎首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
 

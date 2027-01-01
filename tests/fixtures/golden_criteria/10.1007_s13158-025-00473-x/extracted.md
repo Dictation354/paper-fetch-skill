@@ -3,17 +3,15 @@ title: "Stagnated Development of Home Language Vocabulary in Japanese–Chinese 
 authors: "Hsin I. Lin, Mikimasa Omori"
 journal: "International Journal of Early Childhood"
 doi: "10.1007/s13158-025-00473-x"
-publication_dates: [{"kind": "unspecified", "value": "2026/04", "source": "citation_publication_date"}, {"kind": "online", "value": "2026/01/19", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2026-01-19", "source": "dc.date"}, {"kind": "unspecified", "value": "2026-01-19", "source": "prism.publicationdate"}]
+publication_dates: [{"kind": "unspecified", "value": "2026/04", "source": "citation_publication_date"}, {"kind": "online", "value": "2026/01/19", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2026-01-19", "source": "dc.date"}, {"kind": "unspecified", "value": "2026-01-19", "source": "prism.publicationdate"}, {"kind": "cover", "value": "2026/04/01", "source": "citation_cover_date"}]
 source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13665
+token_estimate: 13655
 ---
 
 # Stagnated Development of Home Language Vocabulary in Japanese–Chinese Bilingual Children at Risk for Autism Spectrum Disorder
-
-**Mikimasa Omori** · [ORCID: orcid.org/0009-0000-2068-0320](https://orcid.org/0009-0000-2068-0320)
 
 ## Abstract
 
@@ -55,7 +53,7 @@ We administered the M-CHAT and PARS-TR in Japanese with Chinese translation and 
 
 ### Participants
 
-We conducted a G power analysis to determine the required sample size. According to the analysis results, we needed a minimum of 14 participants to identify a partial *partial η*<sup><em>2</em></sup> of 0.20 or higher when using a three-way mixed factorial analysis of variance (ANOVA) at *p* = 0.05 and a power of 98%. Therefore, 100 Japanese–Chinese bilingual children aged 1–6 years (mean age = 37.18 months) residing in Japan were recruited for the study. All the recruits had been bilingual for over 24 months. The sample comprised 56 children from Japanese–Chinese families (mean age = 36.91 months) and 44 from Chinese-Chinese families (mean age = 35.57 months). All of them were enrolled in mainstream classes of public or private nursery schools or kindergartens in Japan and used Japanese as the environmental language.
+We conducted a G power analysis to determine the required sample size. According to the analysis results, we needed a minimum of 14 participants to identify a partial *partial η*<sup>*2*</sup> of 0.20 or higher when using a three-way mixed factorial analysis of variance (ANOVA) at *p* = 0.05 and a power of 98%. Therefore, 100 Japanese–Chinese bilingual children aged 1–6 years (mean age = 37.18 months) residing in Japan were recruited for the study. All the recruits had been bilingual for over 24 months. The sample comprised 56 children from Japanese–Chinese families (mean age = 36.91 months) and 44 from Chinese-Chinese families (mean age = 35.57 months). All of them were enrolled in mainstream classes of public or private nursery schools or kindergartens in Japan and used Japanese as the environmental language.
 
 In the case of Japanese–Chinese families, 74.14% primarily used Japanese at home and Chinese as their second language. Regarding children from Chinese-Chinese families, 69.05% primarily used Chinese at home and Japanese as their second language. Moreover, 96% of mothers stated that they spoke Chinese as their home language and 40% of fathers spoke Chinese. The remaining parents primarily spoke Japanese at home.
 
@@ -91,24 +89,30 @@ We conducted mixed factorial analyses of variance (ANOVAs) on the developmental 
 
 ### Developmental Issues
 
-**Table 1.** Parent-reported questionnaire results for all participants
+**Table 1** Parent-reported questionnaire results for all participants
 
-| Participants / Age group | Bilingual TD children / Younger | Bilingual TD children / Intermediate | Bilingual TD children / Older | Bilingual Children with ASD-at-risk / Younger | Bilingual Children with ASD-at-risk / Intermediate | Bilingual Children with ASD-at-risk / Older |
-| ------------------------ | ------------------------------- | ------------------------------------ | ----------------------------- | --------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
-| PARS peak                | 0.30<br>(0.18)                  | 2.05<sup>a</sup><br>(0.22)           | 2.86 <sup>a</sup><br>(0.21)   | 6.67<sup>b</sup><br>(6.67)                    | 7.25<sup>a, b</sup><br>(2.31)                      | 22.55<sup>a, b</sup><br>(4.38)              |
-| PARS present             | 0.22<br>(0.16)                  | 0.90<sup>a</sup><br>(0.19)           | 0.57<sup>a</sup><br>(0.18)    | 6.33<sup>a, b</sup><br>(6.33)                 | 5.33<sup>a, b</sup><br>(1.96)                      | 13.56<sup>a, b</sup><br>(2.85)              |
-| M-CHAT                   | 2.04<br>(0.52)                  | 0.80<br>(0.59)                       | 0.62<br>(0.51)                | 3.33<br>(2.85)                                | 1.58<br>(0.53)                                     | 3.78<br>(0.53)                              |
-| Taipei-II                | 0.07<br>(0.05)                  | 0.25<sup>a</sup><br>(0.06)           | 0.19<sup>a</sup><br>(0.06)    | 1.00 <sup>b</sup><br>(1.00)                   | 3.08<sup>a, b</sup><br>(0.53)                      | 3.89<sup>a, b</sup><br>(0.68)               |
+<table>
+<thead>
+<tr><th><p>Participants</p></th><th colspan="3"><p>Bilingual TD children</p></th><th colspan="3"><p>Bilingual Children with ASD-at-risk</p></th></tr>
+<tr><th><p>Age group</p></th><th><p>Younger</p></th><th><p>Intermediate</p></th><th><p>Older</p></th><th><p>Younger</p></th><th><p>Intermediate</p></th><th><p>Older</p></th></tr>
+</thead>
+<tbody>
+<tr><td><p>PARS peak</p></td><td><p>0.30</p><p>(0.18)</p></td><td><p>2.05<sup>a</sup></p><p>(0.22)</p></td><td><p>2.86 <sup>a</sup></p><p>(0.21)</p></td><td><p>6.67<sup>b</sup></p><p>(6.67)</p></td><td><p>7.25<sup>a, b</sup></p><p>(2.31)</p></td><td><p>22.55<sup>a, b</sup></p><p>(4.38)</p></td></tr>
+<tr><td><p>PARS present</p></td><td><p>0.22</p><p>(0.16)</p></td><td><p>0.90<sup>a</sup></p><p>(0.19)</p></td><td><p>0.57<sup>a</sup></p><p>(0.18)</p></td><td><p>6.33<sup>a, b</sup></p><p>(6.33)</p></td><td><p>5.33<sup>a, b</sup></p><p>(1.96)</p></td><td><p>13.56<sup>a, b</sup></p><p>(2.85)</p></td></tr>
+<tr><td><p>M-CHAT</p></td><td><p>2.04</p><p>(0.52)</p></td><td><p>0.80</p><p>(0.59)</p></td><td><p>0.62</p><p>(0.51)</p></td><td><p>3.33</p><p>(2.85)</p></td><td><p>1.58</p><p>(0.53)</p></td><td><p>3.78</p><p>(0.53)</p></td></tr>
+<tr><td><p>Taipei-II</p></td><td><p>0.07</p><p>(0.05)</p></td><td><p>0.25<sup>a</sup></p><p>(0.06)</p></td><td><p>0.19<sup>a</sup></p><p>(0.06)</p></td><td><p>1.00 <sup>b</sup></p><p>(1.00)</p></td><td><p>3.08<sup>a, b</sup></p><p>(0.53)</p></td><td><p>3.89<sup>a, b</sup></p><p>(0.68)</p></td></tr>
+</tbody>
+</table>
 
-a = simple main effect of age factors across group factors, b = simple main effect of group factors across age factors
+1. a = simple main effect of age factors across group factors, b = simple main effect of group factors across age factors
 
 Table [1](https://link.springer.com/article/10.1007/s13158-025-00473-x#Tab1) presents the results from the parent-report questionnaires completed for all participants. The bilingual TD children had their PARS peak and present scores from 0.33(SE = 0.18) and 0.22 (SE = 0.16) to 2.05 (SE = 0.22) and 0.90 (SE = 0.19) and then to 2.86 (SE = 0.21) and 0.57(SE = 0.18), respectively, in younger, intermediate and older groups. Moreover, younger, intermediate, and older ASD-at-risk children scored their PARS scores from 6.67(SE = 6.67) and 6.33 (SE = 6.33) to 7.25 (SE = 2.31) and 5.33 (SE = 1.96) and then to 22.55 (SE = 4.35) and 13.56(SE = 2.85). In M-CHAT scores, TD children scored 2.04 (SE = 0.52), 0.80 (SE = 0.59), and 0.62 (SE = 0.51) in younger, intermediate and older groups, whereas ASD-at-risk children scored 3.33 (SE = 2.85), 1.58 (SE = 0.53), and 3.78 (SE = 0.91), respectively. For Taipei-II, TD children scored 0.07 (SE = 0.05), 0.25 (SE = 0.06), and 0.19 (SE = 0.06) across each age group, whereas ASD-at-risk children scored 1.00 (SE = 1.00), 3.08 (SE = 0.53), and 3.88 (SE = 0.68), respectively. Detailed statistical analysis of developmental issues was presented in the Appendix.
 
 ### Vocabulary Development
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1007%2Fs13158-025-00473-x/MediaObjects/13158_2025_473_Fig1_HTML.png)
+**Fig. 1**
 
-**Figure 1.**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1007%2Fs13158-025-00473-x/MediaObjects/13158_2025_473_Fig1_HTML.png)
 
 Comprehensive and productive vocabulary development for all participants
 
@@ -128,16 +132,22 @@ These results suggest that older bilingual TD children developed productive voca
 
 ### Binary Logistic Regression Analyses for Indicating ASD-at-Risk
 
-**Table 2.** Binary logistic regression for the probability of indicating ASD-at-risk
+**Table 2** Binary logistic regression for the probability of indicating ASD-at-risk
 
-| Variables                             | β     | SE                         | Wald  | *p*     | OR     | 95% CI for Exp / Lower | 95% CI for Exp / Upper |
-| ------------------------------------- | ----- | -------------------------- | ----- | ------- | ------ | ---------------------- | ---------------------- |
-| Chronological age                     | 0.06  | 0.04                       | 2.23  | 0.135   | 1.06   | 0.98                   | 1.14                   |
-| Taipei-II cutoff                      | 5.30  | 1.07                       | 24.71 | 0.000\* | 199.53 | 24.73                  | 1610.05                |
-| Chinese productive<br>vocabulary size | -0.01 | 0.01                       | 3.88  | 0.049\* | 0.99   | 0.98                   | 1.00                   |
-| Intercept                             | -3.61 | 0.25<sup>a</sup><br>(0.06) | 7.91  | 0.005   | 0.03   |                        |                        |
+<table>
+<thead>
+<tr><th rowspan="2"><p>Variables</p></th><th rowspan="2"><p>β</p></th><th rowspan="2"><p>SE</p></th><th rowspan="2"><p>Wald</p></th><th rowspan="2"><p><em>p</em></p></th><th rowspan="2"><p>OR</p></th><th colspan="3"><p>95% CI for Exp</p></th></tr>
+<tr><th><p>Lower</p></th><th colspan="2"><p>Upper</p></th></tr>
+</thead>
+<tbody>
+<tr><td><p>Chronological age</p></td><td><p>0.06</p></td><td><p>0.04</p></td><td><p>2.23</p></td><td><p>0.135</p></td><td><p>1.06</p></td><td colspan="2"><p>0.98</p></td><td><p>1.14</p></td></tr>
+<tr><td><p>Taipei-II cutoff</p></td><td><p>5.30</p></td><td><p>1.07</p></td><td><p>24.71</p></td><td><p>0.000*</p></td><td><p>199.53</p></td><td colspan="2"><p>24.73</p></td><td><p>1610.05</p></td></tr>
+<tr><td><p>Chinese productive</p><p>vocabulary size</p></td><td><p>-0.01</p></td><td><p>0.01</p></td><td><p>3.88</p></td><td><p>0.049*</p></td><td><p>0.99</p></td><td colspan="2"><p>0.98</p></td><td><p>1.00</p></td></tr>
+<tr><td><p>Intercept</p></td><td><p>-3.61</p></td><td><p>0.25<sup>a</sup></p><p>(0.06)</p></td><td><p>7.91</p></td><td><p>0.005</p></td><td><p>0.03</p></td><td colspan="2"></td><td></td></tr>
+</tbody>
+</table>
 
-Correctly classified: 93.5%, *R*<sup><em>2</em></sup> Nagelkerke = 0.75
+1. Correctly classified: 93.5%, *R*<sup>*2*</sup> Nagelkerke = 0.75
 
 We conducted a binary logistic regression analysis using the likelihood ratio method to identify variables that significantly predicted ASD risk. Table [2](https://link.springer.com/article/10.1007/s13158-025-00473-x#Tab2) presents the results of the model, which demonstrated a statistically significant fit, *p* < 0.001. The Hosmer and Lemeshow goodness-of-fit test indicated an adequate model fit, *p* = 0.553, and the model correctly classified 93.5% of cases. The Nagelkerke *R²* value was 0.75, suggesting a strong explanatory capacity.
 
@@ -268,7 +278,7 @@ This manuscript is part of the first author’s master’s thesis, which was ori
 
 - Sun, X., Zhang, K., Marks, R. A., Nickerson, N., Eggleston, R. L., Yu, C. L., & Kovelman, I. (2022). What’s in a word? Cross-linguistic influences on Spanish–English and Chinese–English bilingual children’s word reading development. *Child Development*, *93*(1), 84–100. [https://doi.org/10.1111/cdev.13666](https://doi.org/10.1111/cdev.13666)
 
-- Suzuki, Y., Moriyama, M., Gomi, M., & Mochida, E. (2018). Hattatsu Shougaiwo Yuusuru Gaikokujin Shouniheno Hokenshiniyoru soukihakken・shiento Sono konnan–Oyano Kokusekiniyoru Hikaku \[The early detections, support activities and the associated difficulties faced by public health nurses in treating foreign children with developmental disorders in japan: The comparison of parents’ nationalities\]. *Japanese Journal of Public Health Nursing*, *7*, 72–79. [https://doi.org/10.15078/jjphn.7.2\_72](https://doi.org/10.15078/jjphn.7.2_72)
+- Suzuki, Y., Moriyama, M., Gomi, M., & Mochida, E. (2018). Hattatsu Shougaiwo Yuusuru Gaikokujin Shouniheno Hokenshiniyoru soukihakken・shiento Sono konnan – Oyano Kokusekiniyoru Hikaku \[The early detections, support activities and the associated difficulties faced by public health nurses in treating foreign children with developmental disorders in japan: The comparison of parents’ nationalities\]. *Japanese Journal of Public Health Nursing*, *7*, 72–79. [https://doi.org/10.15078/jjphn.7.2\_72](https://doi.org/10.15078/jjphn.7.2_72)
 
 - Verbeek, L., Kleemans, T., Vissers, C. T., Segers, E., & Verhoeven, L. (2024). Individual variation in bilingual vocabulary in preschoolers with developmental Language disorder. *Research in Developmental Disabilities*, *147*, 104695. [https://doi.org/10.1016/j.ridd.2024.104695](https://doi.org/10.1016/j.ridd.2024.104695)
 

@@ -3,12 +3,18 @@ title: "Learning agents in Black–Scholes financial markets"
 authors: "Vaidya, Tushar, Murguia, Carlos, Piliouras, Georgios"
 journal: "Royal Society Open Science"
 doi: "10.1098/rsos.201188"
-publication_dates: [{"kind": "unspecified", "value": "2020/10/01", "source": "citation_publication_date"}]
+publication_dates: [{"kind": "unspecified", "value": "2020/10/01", "source": "citation_publication_date"}, {"kind": "unspecified", "value": "2020-10-21", "source": "publish_date"}]
 source: "royalsocietypublishing_html"
+acquisition:
+  provider: "royalsocietypublishing"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15787
+token_estimate: 16397
 ---
 
 # Learning agents in Black–Scholes financial markets
@@ -65,11 +71,13 @@ Most trading is done electronically. To be dominant, firms now invest huge sums 
 
 Derivative contracts are actively traded across the world’s financial markets with a total estimate value in the trillions of dollars. To get an intuitive understanding of the setting and the issues at hand, let us consider the prototypical example of European options.
 
-A European option is the right to buy or sell an underlying asset at some point in the future at a fixed price, also known as the strike. A call option gives the right to buy an asset and a put option gives the right to sell an asset at the agreed price. On the opposite side of the buyer is the seller who has relinquished his control of exercise. Buyers of puts and calls can exercise the right to buy or sell. Sellers of options have to fulfil obligations when exercised against. The payoff of a buyer of a call option with stock price *S*<sub><em>T</em></sub> at expiry time *T* and exercise price *K* is max\{*S*<sub><em>T</em></sub> − *K*, 0\}, whereas for a put option is max\{*K* − *S*<sub><em>T</em></sub>, 0\}.
+A European option is the right to buy or sell an underlying asset at some point in the future at a fixed price, also known as the strike. A call option gives the right to buy an asset and a put option gives the right to sell an asset at the agreed price. On the opposite side of the buyer is the seller who has relinquished his control of exercise. Buyers of puts and calls can exercise the right to buy or sell. Sellers of options have to fulfil obligations when exercised against. The payoff of a buyer of a call option with stock price *S*<sub>*T*</sub> at expiry time *T* and exercise price *K* is max\{*S*<sub>*T*</sub> − *K*, 0\}, whereas for a put option is max\{*K* − *S*<sub>*T*</sub>, 0\}.
 
 To get a price, we input the current stock price *S*<sub>0</sub> (e.g. \$101), the exercise price *K* (e.g. \$90), the expiry *T* (e.g. three months from today) and the volatility *σ* in the Black–Scholes (BS) formula \[14–16\]:
 
-Equation: $\text{price} = \text{BS}(S_{0},K,T,\sigma).$
+$$
+\text{price} = \text{BS}(S_{0},K,T,\sigma).
+$$
 
 Volatility, which captures the beliefs about how turbulent the stock price will be, is left up to the market. This parameter is so important that in practice the market trades European calls and puts by quoting volatilities.<sup><sup>[1](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#FN1)</sup></sup>
 
@@ -77,7 +85,7 @@ Options can be struck at different strike prices on the same asset (e.g. *K* = \
 
 ![Figure 1](acquisition/asset-evidence-2026-09-18/57a8daeba5355863a5.png)
 
-**Figure 1.** (*a*) A typical implied volatility smile for varying strikes *K* divided by fixed spot price. Moneyness is *K*/*S*<sub>0</sub>. ATM denotes At-The-Money where *K* equals *S*<sub>0</sub>. (*b*) Consensus occurs as all traders’ opinions of the implied volatility converge, round by round, to a distinct value for varying strikes.
+**Figure 1** (*a*) A typical implied volatility smile for varying strikes *K* divided by fixed spot price. Moneyness is *K*/*S*<sub>0</sub>. ATM denotes At-The-Money where *K* equals *S*<sub>0</sub>. (*b*) Consensus occurs as all traders’ opinions of the implied volatility converge, round by round, to a distinct value for varying strikes.
 
 How does the market decide what the quoted volatility should be (e.g. for a stock index three months from now)? This is a critical but not well-understood question. This is exactly what we aim to study by introducing models of learning agents who update their beliefs about the volatility. Agent-based models on volatility–smile interaction and formation have not been thoroughly addressed in finance or Econophysics. They remain a challenge \[[18](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c18)\]. Previous attempts have been made, but the focus has never been on the mathematical or specific nature of interaction \[[19](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c19),[20](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c20)\]. Furthermore, our work takes into account the physicality of how trading occurs. An alternative perspective is offered in \[[21](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c21),[22](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c22)\], again though the nature of interaction is missing. Nevertheless, these early attempts offer a good indication that at least the problem has garnered significant interest in different disciplines.
 
@@ -121,27 +129,35 @@ We have three types of players: agents/traders, brokers and leaders. Brokers giv
 
 A first approach towards opinion dynamics is to assume each agent takes a weighted average of other agents’ opinions and updates his own estimate of the volatility parameter for the next period. At time *t*, the opinion $x_{t}^{i} \in \mathbb{R}$ of the *i*-th agent is given by
 
-Equation 3.1: $x_{t}^{i} = \sum\limits_{\ {}j = 1}^{n}a_{ij}x_{t - 1}^{j},\hspace{1em}t \in \mathbb{N},$
+$$
+x_{t}^{i} = \sum\limits_{\ {}j = 1}^{n}a_{ij}x_{t - 1}^{j},\hspace{1em}t \in \mathbb{N},
+$$
 
-where $x_{t - 1}^{j} \in \mathbb{R}$ is the opinion of agent *j* at time (*t* − 1) and *a*<sub><em>ij</em></sub> ≥ 0 denotes the opinion weights for the *n* players with $\sum_{\ {}j = 1}^{n}a_{ij} = 1$ and *a*<sub><em>ii</em></sub> &gt; 0 for all 1 ≤ *i* ≤ *n*. Define $X_{t}:={(x_{t}^{1},\ldots,x_{t}^{n})}^{\mathrm{⊤}}$, then the opinion dynamics of the *n* agents can be written in matrix form as follows:
+3.1
 
-Equation 3.2: $X_{t} = AX_{t - 1},$
+where $x_{t - 1}^{j} \in \mathbb{R}$ is the opinion of agent *j* at time (*t* − 1) and *a*<sub>*ij*</sub> ≥ 0 denotes the opinion weights for the *n* players with $\sum_{\ {}j = 1}^{n}a_{ij} = 1$ and *a*<sub>*ii*</sub> > 0 for all 1 ≤ *i* ≤ *n*. Define $X_{t}:={(x_{t}^{1},\ldots,x_{t}^{n})}^{\mathrm{⊤}}$, then the opinion dynamics of the *n* agents can be written in matrix form as follows:
+
+$$
+X_{t} = AX_{t - 1},
+$$
+
+3.2
 
 where $A:=a_{ij} \in \mathbb{R}^{n \times n}$ is a *row-stochastic matrix*.
 
 #### Definition 3.2 (consensus).
 
-The *n* agents (3.2) are said to reach consensus if for any fixed initial condition $X_{1} \in \mathbb{R}^{n}$, $|x_{t}^{i} - x_{t}^{j}|\rightarrow 0$ as *t* → ∞ for all *i*, *j* ∈ \{1, … *n*\}.
+The *n* agents ([3.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m3x2)) are said to reach consensus if for any fixed initial condition $X_{1} \in \mathbb{R}^{n}$, $|x_{t}^{i} - x_{t}^{j}|\rightarrow 0$ as *t* → ∞ for all *i*, *j* ∈ \{1, … *n*\}.
 
 #### Definition 3.3 (consensus to a point).
 
-The *n* agents (*3.2*) are said to reach consensus to a point if for any initial condition $X_{1} \in \mathbb{R}^{n}$, lim <sub><em>t</em>→∞</sub>*X*<sub><em>t</em></sub> = <em>c</em><strong>1</strong><sub><em>n</em></sub>, where **1**<sub><em>n</em></sub> denotes the *n* × 1 vector composed of only ones and $c \in \mathbb{R}$. The constant *c* is often referred to as the consensus value.
+The *n* agents ([*3.2*](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m3x2)) are said to reach consensus to a point if for any initial condition $X_{1} \in \mathbb{R}^{n}$, lim <sub>*t*→∞</sub>*X*<sub>*t*</sub> = <em>c</em>**1**<sub>*n*</sub>, where **1**<sub>*n*</sub> denotes the *n* × 1 vector composed of only ones and $c \in \mathbb{R}$. The constant *c* is often referred to as the consensus value.
 
-For the opinion dynamics (3.2), we introduce the following result by \[[64](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c64)\] (see also \[[69](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c69)\] for definitions).
+For the opinion dynamics ([3.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m3x2)), we introduce the following result by \[[64](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c64)\] (see also \[[69](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c69)\] for definitions).
 
 #### Proposition 3.4.
 
-*Consider the opinion dynamics in equation* (3.2). *If A is aperiodic and irreducible, then for any initial condition*$X_{1} \in \mathbb{R}^{n}$*consensus to a point is reached. The consensus value c depends on both the matrix A and the initial condition X*<sub>1</sub>.
+*Consider the opinion dynamics in equation* ([3.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m3x2)). *If A is aperiodic and irreducible, then for any initial condition*$X_{1} \in \mathbb{R}^{n}$*consensus to a point is reached. The consensus value c depends on both the matrix A and the initial condition X*<sub>1</sub>.
 
 #### Remark 3.5.
 
@@ -153,29 +169,43 @@ In this section, we assume that the agents are able to learn how far off they ar
 
 ### 4.1 Consensus with feedback
 
-We model this feedback by introducing an extra driving term into the opinion dynamics (3.1). An early model developed by Mizuno *et al.* \[[70](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c70)\] shares some similarities to ours. Traders use feedback from past behaviour. Our model is a discrete autoregressive process but the focus is on learning in high-frequency time \[[71](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c71)\]. Furthermore, our model formalizes this in a more social and dynamical set-up. In particular, we feed back the difference between the agents’ opinion and the true volatility *σ*(*K*, *T*) scaled by a *learning coefficient ε*<sub><em>i</em></sub> ∈ (0, 1). We assume that *σ*(*K*, *T*) is invariant, i.e. for some fixed $\overline{\sigma} \in(0,1)$, $\sigma(K,T) = \overline{\sigma}$ for some fixed strike *K* and maturity *M*. Then the new model is written as follows:
+We model this feedback by introducing an extra driving term into the opinion dynamics ([3.1](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m3x1)). An early model developed by Mizuno *et al.* \[[70](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c70)\] shares some similarities to ours. Traders use feedback from past behaviour. Our model is a discrete autoregressive process but the focus is on learning in high-frequency time \[[71](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c71)\]. Furthermore, our model formalizes this in a more social and dynamical set-up. In particular, we feed back the difference between the agents’ opinion and the true volatility *σ*(*K*, *T*) scaled by a *learning coefficient ε*<sub>*i*</sub> ∈ (0, 1). We assume that *σ*(*K*, *T*) is invariant, i.e. for some fixed $\overline{\sigma} \in(0,1)$, $\sigma(K,T) = \overline{\sigma}$ for some fixed strike *K* and maturity *M*. Then the new model is written as follows:
 
-Equation 4.1: $x_{t}^{i} = \sum\limits_{\ {}j = 1}^{n}a_{ij}x_{t - 1}^{j} + \epsilon_{i}(\overline{\sigma} - x_{t - 1}^{i}),$
+$$
+x_{t}^{i} = \sum\limits_{\ {}j = 1}^{n}a_{ij}x_{t - 1}^{j} + \epsilon_{i}(\overline{\sigma} - x_{t - 1}^{i}),
+$$
+
+4.1
 
 or in matrix form
 
-Equation 4.2: $X_{t} = AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}),$
+$$
+X_{t} = AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}),
+$$
+
+4.2
 
 where $\mathcal{E}:=\text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$. Then we have the following result.
 
 #### Theorem 4.1.
 
-*Consider the agent dynamics in* (4.2) *and assume that ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>), *i* = \{1, … , *n*\}. *Then consensus to*$\overline{\sigma}$*is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
+*Consider the agent dynamics in* ([4.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x2)) *and assume that ε*<sub>*i*</sub> ∈ (0, *a*<sub>*ii*</sub>), *i* = \{1, … , *n*\}. *Then consensus to*$\overline{\sigma}$*is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
 
 #### Proof.
 
-It is easy to verify that the solution *X*<sub><em>t</em></sub> of the difference equation (4.2) is given by
+It is easy to verify that the solution *X*<sub>*t*</sub> of the difference equation ([4.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x2)) is given by
 
-Equation 4.3: $X_{t + 1} = {(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0}^{t - 1}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n},\ {}t > 1.$
+$$
+X_{t + 1} = {(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0}^{t - 1}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n},\ {}t > 1.
+$$
 
-By the Gershgorin circle theorem, the spectral radius $\rho(A - \mathcal{E}) < 1$ for all *i*, *ε*<sub><em>i</em></sub> < *a*<sub><em>ii</em></sub>. It follows that $\sum_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n} = {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}$, where *I*<sub><em>n</em></sub> denotes the identity matrix of dimension *n*, and $\underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t} = \mathbf{0}$, see \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. As the matrix *A* is row stochastic, (*I* − *A*)**1**<sub><em>n</em></sub> = **0**<sub><em>n</em></sub>, where **0**<sub><em>n</em></sub> denotes the *n* × 1 vector composed of only zeros. Hence, we can write $\mathcal{E}\mathbf{1}_{n} = (I_{n} - A)\mathbf{1}_{n} + \mathcal{E}\mathbf{1}_{n}$, and consequently $\mathbf{1}_{n} = {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}$. It follows that
+4.3
 
-Equation: $\begin{aligned} {\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t + 1}} & {= \underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= \mathbf{0}_{n} + {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}\overline{\sigma} = \mathbf{1}_{n}\overline{\sigma},} \end{aligned}$
+By the Gershgorin circle theorem, the spectral radius $\rho(A - \mathcal{E}) < 1$ for all *i*, *ε*<sub>*i*</sub> < *a*<sub>*ii*</sub>. It follows that $\sum_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n} = {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}$, where *I*<sub>*n*</sub> denotes the identity matrix of dimension *n*, and $\underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t} = \mathbf{0}$, see \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. As the matrix *A* is row stochastic, (*I* − *A*)**1**<sub>*n*</sub> = **0**<sub>*n*</sub>, where **0**<sub>*n*</sub> denotes the *n* × 1 vector composed of only zeros. Hence, we can write $\mathcal{E}\mathbf{1}_{n} = (I_{n} - A)\mathbf{1}_{n} + \mathcal{E}\mathbf{1}_{n}$, and consequently $\mathbf{1}_{n} = {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}$. It follows that
+
+$$
+\begin{aligned} {\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t + 1}} & {= \underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= \mathbf{0}_{n} + {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}\overline{\sigma} = \mathbf{1}_{n}\overline{\sigma},} \end{aligned}
+$$
 
 and the assertion follows. ▪
 
@@ -185,29 +215,39 @@ and the assertion follows. ▪
 
 #### Proof.
 
-Define the error sequence $E_{t - 1}:=(X_{t - 1} - \overline{\sigma}\mathbf{1}_{n}) \in \mathbb{R}$<sup><em>n</em></sup>. Then, from (4.2), the following is satisfied:
+Define the error sequence $E_{t - 1}:=(X_{t - 1} - \overline{\sigma}\mathbf{1}_{n}) \in \mathbb{R}$<sup>*n*</sup>. Then, from ([4.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x2)), the following is satisfied:
 
-Equation: $\begin{aligned} E_{t} & {= X_{t} - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= A(E_{t - 1} + \overline{\sigma}\mathbf{1}_{n}) + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - (E_{t - 1} + \overline{\sigma}\mathbf{1}_{n})) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1} + \overline{\sigma}(A - I_{n})\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1}.} \end{aligned}$
+$$
+\begin{aligned} E_{t} & {= X_{t} - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= A(E_{t - 1} + \overline{\sigma}\mathbf{1}_{n}) + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - (E_{t - 1} + \overline{\sigma}\mathbf{1}_{n})) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1} + \overline{\sigma}(A - I_{n})\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1}.} \end{aligned}
+$$
 
-The last equality in the above expression follows from the fact that (*A* − *I*<sub><em>n</em></sub>)**1**<sub><em>n</em></sub> = 0, because *A* is a stochastic matrix. The solution *E*<sub><em>t</em></sub> of the above difference equation is given by $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, where $E_{1} = X_{1} - \overline{\sigma}\mathbf{1}_{n}$ denotes the initial error. Let $\parallel E_{t} \parallel_{\mathrm{∞}} = \underset{i}{\max }(\parallel e_{t}^{i} \parallel)$, *i* ∈ \{1, … , *n*\}, where $E_{t} = {(e_{t}^{1},\ldots,e_{t}^{n})}^{\mathrm{T}}$. Note that exponential convergence of $\parallel E_{t} \parallel_{\mathrm{∞}}$ implies exponential convergence of *E*<sub><em>t</em></sub> itself. With the solution $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, the following can be written:
+The last equality in the above expression follows from the fact that (*A* − *I*<sub>*n*</sub>)**1**<sub>*n*</sub> = 0, because *A* is a stochastic matrix. The solution *E*<sub>*t*</sub> of the above difference equation is given by $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, where $E_{1} = X_{1} - \overline{\sigma}\mathbf{1}_{n}$ denotes the initial error. Let $\parallel E_{t} \parallel_{\mathrm{∞}} = \underset{i}{\max }(\parallel e_{t}^{i} \parallel)$, *i* ∈ \{1, … , *n*\}, where $E_{t} = {(e_{t}^{1},\ldots,e_{t}^{n})}^{\mathrm{T}}$. Note that exponential convergence of $\parallel E_{t} \parallel_{\mathrm{∞}}$ implies exponential convergence of *E*<sub>*t*</sub> itself. With the solution $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, the following can be written:
 
-Equation: $\begin{aligned} {\parallel E_{t} \parallel_{\mathrm{∞}}} & {= \parallel {(A - \mathcal{E})}^{t - 1}E_{1} \parallel_{\mathrm{∞}}} \\ \ {} & {\leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}},} \end{aligned}$
+$$
+\begin{aligned} {\parallel E_{t} \parallel_{\mathrm{∞}}} & {= \parallel {(A - \mathcal{E})}^{t - 1}E_{1} \parallel_{\mathrm{∞}}} \\ \ {} & {\leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}},} \end{aligned}
+$$
 
-where $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ denotes the matrix norm of $(A - \mathcal{E})$ induced by the vector infinity norm \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. The inequality $\parallel E_{t} \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}}$ implies exponential convergence if $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} < 1$. Because *A* = *a*<sub><em>ij</em></sub> and $\mathcal{E} = \text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$, we can compute $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ as $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$, *i* ∈ \{1, … , *n*\}. The matrix *A* is stochastic, which implies *a*<sub><em>ij</em></sub> ≥ 0 and $\sum_{i = 1}^{n} \parallel a_{ij} \parallel = 1$. Therefore, under the conditions of theorem 4.1 (i.e. *ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>)), $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel) < 1$ and hence exponential convergence of the consensus error *E*<sub><em>t</em></sub> can be deduced with rate given by $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$. ▪
+where $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ denotes the matrix norm of $(A - \mathcal{E})$ induced by the vector infinity norm \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. The inequality $\parallel E_{t} \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}}$ implies exponential convergence if $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} < 1$. Because *A* = *a*<sub>*ij*</sub> and $\mathcal{E} = \text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$, we can compute $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ as $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$, *i* ∈ \{1, … , *n*\}. The matrix *A* is stochastic, which implies *a*<sub>*ij*</sub> ≥ 0 and $\sum_{i = 1}^{n} \parallel a_{ij} \parallel = 1$. Therefore, under the conditions of theorem 4.1 (i.e. *ε*<sub>*i*</sub> ∈ (0, *a*<sub>*ii*</sub>)), $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel) < 1$ and hence exponential convergence of the consensus error *E*<sub>*t*</sub> can be deduced with rate given by $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$. ▪
 
 ### 4.2 Random case
 
-Under suitable random conditions for the trust matrix *A* and $\mathcal{E}$, we can still have consensus. In this case, the learning rates and weights are independently and identically distributed from each iteration. However, we need a condition to ensure convergence, namely that on average the learning rates are less than the self-belief condition. Since this is only in expectation, a probabilistic statement, there is some leeway on the learning rates being strictly less than self-belief *a*<sub><em>ii</em></sub> at time *t*.
+Under suitable random conditions for the trust matrix *A* and $\mathcal{E}$, we can still have consensus. In this case, the learning rates and weights are independently and identically distributed from each iteration. However, we need a condition to ensure convergence, namely that on average the learning rates are less than the self-belief condition. Since this is only in expectation, a probabilistic statement, there is some leeway on the learning rates being strictly less than self-belief *a*<sub>*ii*</sub> at time *t*.
 
 #### Theorem 4.3.
 
 *Consider the updating rule*
 
-Equation 4.4: $X_{t} = A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}),$
+$$
+X_{t} = A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}),
+$$
 
-*where A*<sub><em>t</em></sub>*and*$\mathcal{E}_{t}$*are independent and identically distributed (iid). Furthermore, suppose*
+4.4
 
-Equation: $- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack < 0\ {}\text{and\textbackslash{}~} \parallel X_{0} - \overline{\sigma} \parallel < \mathrm{∞},$
+*where A*<sub>*t*</sub>*and*$\mathcal{E}_{t}$*are independent and identically distributed (iid). Furthermore, suppose*
+
+$$
+- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack < 0\ {}\text{and\textbackslash{}~} \parallel X_{0} - \overline{\sigma} \parallel < \mathrm{∞},
+$$
 
 *then consensus to*$\overline{\sigma}$*is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
 
@@ -215,55 +255,75 @@ Equation: $- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}
 
 We rewrite the above iteration, subtracting $\overline{\sigma}$ from both sides and dropping the one vector notation as the context is clear
 
-Equation: $\begin{aligned} {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma} - X_{t - 1}) - \overline{\sigma},} \\ {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} - A_{t}\overline{\sigma} + \mathcal{E}_{t}\overline{\sigma} - \mathcal{E}_{t}X_{t - 1},} \\ {X_{t} - \overline{\sigma}} & {= (A_{t} - \mathcal{E}_{t})(X_{t - 1} - \overline{\sigma}),} \\ Y_{t} & {= (A_{t} - \mathcal{E}_{t})Y_{t - 1}} \\ {\mathrm{and}\hspace{2em}\hspace{2em}Y_{t}} & {= B_{t}Y_{t - 1},} \end{aligned}$
+$$
+\begin{aligned} {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma} - X_{t - 1}) - \overline{\sigma},} \\ {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} - A_{t}\overline{\sigma} + \mathcal{E}_{t}\overline{\sigma} - \mathcal{E}_{t}X_{t - 1},} \\ {X_{t} - \overline{\sigma}} & {= (A_{t} - \mathcal{E}_{t})(X_{t - 1} - \overline{\sigma}),} \\ Y_{t} & {= (A_{t} - \mathcal{E}_{t})Y_{t - 1}} \\ {\mathrm{and}\hspace{2em}\hspace{2em}Y_{t}} & {= B_{t}Y_{t - 1},} \end{aligned}
+$$
 
-where $Y_{t} = X_{t} - \overline{\sigma}$ and $B_{t} = A_{t} - \mathcal{E}_{t}$. We want to show *Y*<sub><em>t</em></sub> → 0. To this end, iterating the above recursion gives us
+where $Y_{t} = X_{t} - \overline{\sigma}$ and $B_{t} = A_{t} - \mathcal{E}_{t}$. We want to show *Y*<sub>*t*</sub> → 0. To this end, iterating the above recursion gives us
 
-Equation: $Y_{t} = \underset{\mathrm{iid}\ {}\mathrm{matrices}}{\underbrace{B_{t}B_{t - 1}\cdots B_{1}}}Y_{0}.$
+$$
+Y_{t} = \underset{\mathrm{iid}\ {}\mathrm{matrices}}{\underbrace{B_{t}B_{t - 1}\cdots B_{1}}}Y_{0}.
+$$
 
 Taking norms on the above equation results in the following inequalities, understanding that we mean the $\parallel \cdot \parallel_{\mathrm{∞}}$ norm:
 
-Equation: $\begin{aligned} {\parallel Y_{t} \parallel} & {= \parallel B_{t}B_{t - 1}\cdots B_{1}Y_{0} \parallel ,} \\ {\parallel Y_{t} \parallel} & {\leq \parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel ,} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log (\parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel),} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log  \parallel B_{t} \parallel + \log  \parallel B_{t - 1} \parallel + \cdots + \log  \parallel B_{1} \parallel + \log  \parallel Y_{0} \parallel} \\ {\mathrm{and}\hspace{2em}\hspace{2em} \parallel Y_{t} \parallel} & {\leq \exp ^{t\ {}\frac{\sum_{k = 1}^{t}\log  \parallel B_{k} \parallel}{t}} \parallel Y_{0} \parallel .} \end{aligned}$
+$$
+\begin{aligned} {\parallel Y_{t} \parallel} & {= \parallel B_{t}B_{t - 1}\cdots B_{1}Y_{0} \parallel ,} \\ {\parallel Y_{t} \parallel} & {\leq \parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel ,} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log (\parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel),} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log  \parallel B_{t} \parallel + \log  \parallel B_{t - 1} \parallel + \cdots + \log  \parallel B_{1} \parallel + \log  \parallel Y_{0} \parallel} \\ {\mathrm{and}\hspace{2em}\hspace{2em} \parallel Y_{t} \parallel} & {\leq \exp ^{t\ {}\frac{\sum_{k = 1}^{t}\log  \parallel B_{k} \parallel}{t}} \parallel Y_{0} \parallel .} \end{aligned}
+$$
 
 The first inequality follows by sub-multiplicative property of matrix norms. Moreover, by the law of large numbers $\frac{1}{t}\sum_{k = 1}^{t}\log  \parallel B_{k} \parallel_{\mathrm{∞}}\longrightarrow\mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack$, which is negative by assumption. So the exponent ensures that, as the initial opinion $\parallel Y_{0} \parallel_{\mathrm{∞}} < \mathrm{∞}$ is finite,
 
-Equation: $\underset{t\rightarrow\mathrm{∞}}{\lim } \parallel Y_{t} \parallel_{\mathrm{∞}} = 0.$
+$$
+\underset{t\rightarrow\mathrm{∞}}{\lim } \parallel Y_{t} \parallel_{\mathrm{∞}} = 0.
+$$
 
 Consequently, $Y_{t}\longrightarrow 0$ and every agent reaches consensus. ▪
 
-Note we do not require the stronger condition that $\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}} < 0,$ for all *t*. Unlike the deterministic case, the random case allows considerable flexibility. Neither self-belief *a*<sub><em>ii</em></sub> &gt; 0 nor positive learning *ε*<sub><em>i</em></sub> is required for all times. However, there must be some interaction and learning for beliefs to converge. As matrix products do not commute, if we were to follow the full expansion of the recursion in any of the dynamics, the result would be long, unwieldy matrix products. Random matrix products and dynamics are an active area of research not only in mathematics but also in physics and control theory \[73–78\]. While the random case is certainly interesting, in this article our focus is on the first steps of modelling interaction and learning dynamics.
+Note we do not require the stronger condition that $\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}} < 0,$ for all *t*. Unlike the deterministic case, the random case allows considerable flexibility. Neither self-belief *a*<sub>*ii*</sub> > 0 nor positive learning *ε*<sub>*i*</sub> is required for all times. However, there must be some interaction and learning for beliefs to converge. As matrix products do not commute, if we were to follow the full expansion of the recursion in any of the dynamics, the result would be long, unwieldy matrix products. Random matrix products and dynamics are an active area of research not only in mathematics but also in physics and control theory \[73–78\]. While the random case is certainly interesting, in this article our focus is on the first steps of modelling interaction and learning dynamics.
 
 ### 4.3 Consensus with an unknown leader
 
-One criticism of model (4.2) is that feedback, even if it is not perfect, has to be learned. In practice, there might not be a helpful mechanism that provides feedback. An alternative is to have an unknown leader embedded in the set of traders. The agents are unsure who the leader is but by taking averages of other traders, they all arrive at the opinion of the leader. In Markov chain theory, such behaviour is called an absorbing state. The leader guides the system to the true value. We assume that the *identity* of the leader is unknown to all agents.
+One criticism of model ([4.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x2)) is that feedback, even if it is not perfect, has to be learned. In practice, there might not be a helpful mechanism that provides feedback. An alternative is to have an unknown leader embedded in the set of traders. The agents are unsure who the leader is but by taking averages of other traders, they all arrive at the opinion of the leader. In Markov chain theory, such behaviour is called an absorbing state. The leader guides the system to the true value. We assume that the *identity* of the leader is unknown to all agents.
 
 Without loss of generality, we assume that the first agent (with corresponding opinion $x_{t}^{1}$) is the leader; it follows that $x_{1}^{1} = \overline{\sigma}$, *a*<sub>1<em>i</em></sub> = 0, *i* ∈ \{2, … , *n*\}, and *a*<sub>11</sub> = 1. Then in this configuration, the opinion dynamics is given by
 
-Equation 4.5: $X_{t} = AX_{t - 1},\hspace{1em}A = \begin{pmatrix} 1 & 0 & \ldots & 0 \\ a_{21} & a_{22} & \ldots & a_{2n} \\ \vdots & \vdots & \ldots & \vdots \\ a_{n1} & a_{n2} & \ldots & a_{nn} \end{pmatrix}\operatorname{=:}\begin{pmatrix} 1 & \mathbf{0} \\ \ast & \overset{\sim }{A} \end{pmatrix},$
+$$
+X_{t} = AX_{t - 1},\hspace{1em}A = \begin{pmatrix} 1 & 0 & \ldots & 0 \\ a_{21} & a_{22} & \ldots & a_{2n} \\ \vdots & \vdots & \ldots & \vdots \\ a_{n1} & a_{n2} & \ldots & a_{nn} \end{pmatrix}\operatorname{=:}\begin{pmatrix} 1 & \mathbf{0} \\ \ast & \overset{\sim }{A} \end{pmatrix},
+$$
 
-with *a*<sub><em>ij</em></sub> ≥ 0, $\sum_{\ {}j = 1}^{n}a_{ij} = 1$, *a*<sub><em>ii</em></sub> &gt; 0 for all 1 ≤ *i* ≤ *n*, and for at least one *i* ≥ 2, $\sum_{\ {}j = 2}^{n}a_{ij} < 1$.
+4.5
+
+with *a*<sub>*ij*</sub> ≥ 0, $\sum_{\ {}j = 1}^{n}a_{ij} = 1$, *a*<sub>*ii*</sub> > 0 for all 1 ≤ *i* ≤ *n*, and for at least one *i* ≥ 2, $\sum_{\ {}j = 2}^{n}a_{ij} < 1$.
 
 #### Theorem 4.4.
 
-*Consider the opinion dynamics in* (*4.5*) *and assume that the matrix*$\overset{\sim }{A}$*is substochastic and irreducible. It holds that*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$, *i.e. consensus to*$\overline{\sigma}$*is reached*.
+*Consider the opinion dynamics in* ([*4.5*](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x5)) *and assume that the matrix*$\overset{\sim }{A}$*is substochastic and irreducible. It holds that*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$, *i.e. consensus to*$\overline{\sigma}$*is reached*.
 
 #### Proof.
 
 Define the invertible matrix $M \in \mathbb{R}^{n \times n}$
 
-Equation: $M:=\begin{pmatrix} 1 & \ {} & \mathbf{0} \\ \mathbf{1}_{n - 1} & \ {} & {- I_{n - 1}} \end{pmatrix}.$
+$$
+M:=\begin{pmatrix} 1 & \ {} & \mathbf{0} \\ \mathbf{1}_{n - 1} & \ {} & {- I_{n - 1}} \end{pmatrix}.
+$$
 
 Introduce the set of coordinates ${\overset{\sim }{X}}_{t - 1}:=MX_{t - 1}$. Note that ${\overset{\sim }{x}}_{t - 1}^{1} = x_{t - 1}^{1}$, ${\overset{\sim }{x}}_{t - 1}^{2} = x_{t - 1}^{1} - x_{t - 1}^{2},\ldots,{\overset{\sim }{x}}_{t - 1}^{n} = x_{t - 1}^{1} - x_{t - 1}^{n}$. Hence, if the error vector $e_{t - 1}:={({\overset{\sim }{x}}_{t - 1}^{2},\ldots,{\overset{\sim }{x}}_{t - 1}^{n})}^{\mathrm{⊤}} = \mathbf{0}_{n - 1}$, then consensus to $x_{t}^{1} = \overline{\sigma}$ is reached. Note that
 
-Equation: $MAM^{- 1} = \begin{pmatrix} 1 & \ {} & \ast \\ \mathbf{0} & \ {} & \overset{\sim }{A} \end{pmatrix},$
+$$
+MAM^{- 1} = \begin{pmatrix} 1 & \ {} & \ast \\ \mathbf{0} & \ {} & \overset{\sim }{A} \end{pmatrix},
+$$
 
-where **0** denotes the zero vector of appropriate dimensions and $\overset{\sim }{A}$ as defined in (4.5). By construction, ${\overset{\sim }{X}}_{t - 1}:=MX_{t - 1}\rightarrow{\overset{\sim }{X}}_{t} = MX_{t} = MAX_{t - 1} = MAM^{- 1}{\overset{\sim }{X}}_{t - 1}$; hence, the consensus error *e*<sub><em>t</em></sub> satisfies the following difference equation
+where **0** denotes the zero vector of appropriate dimensions and $\overset{\sim }{A}$ as defined in ([4.5](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x5)). By construction, ${\overset{\sim }{X}}_{t - 1}:=MX_{t - 1}\rightarrow{\overset{\sim }{X}}_{t} = MX_{t} = MAX_{t - 1} = MAM^{- 1}{\overset{\sim }{X}}_{t - 1}$; hence, the consensus error *e*<sub>*t*</sub> satisfies the following difference equation
 
-Equation 4.6: ${\overset{\sim }{X}}_{t} = MAM^{- 1}{\overset{\sim }{X}}_{t - 1} = \begin{pmatrix} 1 & \ {} & \ast \\ \mathbf{0} & \ {} & \overset{\sim }{A} \end{pmatrix}{\overset{\sim }{X}}_{t - 1}e_{t} = \overset{\sim }{A}e_{t - 1},$
+$$
+{\overset{\sim }{X}}_{t} = MAM^{- 1}{\overset{\sim }{X}}_{t - 1} = \begin{pmatrix} 1 & \ {} & \ast \\ \mathbf{0} & \ {} & \overset{\sim }{A} \end{pmatrix}{\overset{\sim }{X}}_{t - 1}e_{t} = \overset{\sim }{A}e_{t - 1},
+$$
 
-and the solution of *e*<sub><em>t</em></sub> is then given by $e_{t} = {\overset{\sim }{A}}^{t}e_{1}$.
+4.6
 
-Because for at least one *i*, $\sum_{\ {}j = 2}^{n}a_{ij} < 1$ and $\overset{\sim }{A}$ is substochastic and irreducible, the spectral radius $\rho(\overset{\sim }{A}) < 1$, see lemma 6.28 in \[[69](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c69)\]; it follows that $\underset{t\rightarrow\mathrm{∞}}{\lim }{\overset{\sim }{A}}^{t} = \mathbf{0}$. Therefore, lim <sub><em>t</em>→∞</sub>*e*<sub><em>t</em></sub> = **0** and the assertion follows. ▪
+and the solution of *e*<sub>*t*</sub> is then given by $e_{t} = {\overset{\sim }{A}}^{t}e_{1}$.
+
+Because for at least one *i*, $\sum_{\ {}j = 2}^{n}a_{ij} < 1$ and $\overset{\sim }{A}$ is substochastic and irreducible, the spectral radius $\rho(\overset{\sim }{A}) < 1$, see lemma 6.28 in \[[69](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c69)\]; it follows that $\underset{t\rightarrow\mathrm{∞}}{\lim }{\overset{\sim }{A}}^{t} = \mathbf{0}$. Therefore, lim <sub>*t*→∞</sub>*e*<sub>*t*</sub> = **0** and the assertion follows. ▪
 
 #### Corollary 4.5.
 
@@ -271,7 +331,7 @@ Because for at least one *i*, $\sum_{\ {}j = 2}^{n}a_{ij} < 1$ and $\overset{\si
 
 #### Proof.
 
-See lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\] on how to construct such a $\parallel \cdot \parallel_{\ast}$. Now consider the consensus error *e*<sub><em>t</em></sub> defined in the proof of theorem 4.4, which evolves according to the difference equation (4.6). It follows that $e_{t} = {\overset{\sim }{A}}^{t - 1}e_{1}$, where *e*<sub>1</sub> denotes the initial consensus error. Under the assumptions of theorem 4.4, $\rho(\overset{\sim }{A}) < 1$. By lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\], $\rho(\overset{\sim }{A}) < 1$ implies that there exists some matrix norm, say $\parallel \cdot \parallel_{\ast}$, such that $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$. We restate the error with norms and obtain $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$. Because all norms are equivalent in finite dimensional vector spaces (see ch. 5 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]), $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}\Rightarrow$ $\parallel e_{t} \parallel_{\mathrm{∞}} \leq C \parallel \overset{\sim }{A} \parallel_{\ast}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$ for some positive constant $C \in \mathbb{R}_{> 0}$. As $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$, the norm of the consensus error $\parallel e_{t} \parallel_{\mathrm{∞}}$ converges to zero exponentially with rate $\parallel \overset{\sim }{A} \parallel_{\ast}$. ▪
+See lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\] on how to construct such a $\parallel \cdot \parallel_{\ast}$. Now consider the consensus error *e*<sub>*t*</sub> defined in the proof of theorem 4.4, which evolves according to the difference equation ([4.6](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x6)). It follows that $e_{t} = {\overset{\sim }{A}}^{t - 1}e_{1}$, where *e*<sub>1</sub> denotes the initial consensus error. Under the assumptions of theorem 4.4, $\rho(\overset{\sim }{A}) < 1$. By lemma 5.6.10 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\], $\rho(\overset{\sim }{A}) < 1$ implies that there exists some matrix norm, say $\parallel \cdot \parallel_{\ast}$, such that $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$. We restate the error with norms and obtain $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$. Because all norms are equivalent in finite dimensional vector spaces (see ch. 5 in \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]), $\parallel e_{t} \parallel_{\mathrm{∞}} \leq \parallel \overset{\sim }{A} \parallel_{\mathrm{∞}}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}\Rightarrow$ $\parallel e_{t} \parallel_{\mathrm{∞}} \leq C \parallel \overset{\sim }{A} \parallel_{\ast}^{t - 1} \parallel e_{1} \parallel_{\mathrm{∞}}$ for some positive constant $C \in \mathbb{R}_{> 0}$. As $\parallel \overset{\sim }{A} \parallel_{\ast} < 1$, the norm of the consensus error $\parallel e_{t} \parallel_{\mathrm{∞}}$ converges to zero exponentially with rate $\parallel \overset{\sim }{A} \parallel_{\ast}$. ▪
 
 ## 5 Consensus (vectored agent dynamics)
 
@@ -281,29 +341,43 @@ In this section, we suppose that agents have beliefs over a range of strikes. Th
 
 Again, we assume that each agent takes a weighted average of other agents’ opinions and updates his volatility estimate *vector* for the next period. At time *t*, the opinion $x_{t}^{i} \in \mathbb{R}^{k}$ of the *i*-th agent is given by
 
-Equation 5.1: $x_{t}^{i} = \sum\limits_{\ {}j = 1}^{n}a_{ij}x_{t - 1}^{j} + \epsilon_{i}(\overline{\sigma} - x_{t - 1}^{i}),\ {}t \in \mathbb{N},$
+$$
+x_{t}^{i} = \sum\limits_{\ {}j = 1}^{n}a_{ij}x_{t - 1}^{j} + \epsilon_{i}(\overline{\sigma} - x_{t - 1}^{i}),\ {}t \in \mathbb{N},
+$$
 
-where *ε*<sub><em>i</em></sub> ∈ (0, 1) denotes the *learning coefficient* of agent *i*, $x_{t - 1}^{j} \in \mathbb{R}^{k}$ is the opinion of agent *j* at time (*t* − 1), and *a*<sub><em>ij</em></sub> ≥ 0 denotes the opinion weights for the *n* agents with $\sum\limits_{\ {}j = 1}^{n}a_{ij} = 1$ and *a*<sub><em>ii</em></sub> &gt; 0 for all 1 ≤ *i* ≤ *n*. In this case, the stacked vector of opinions is $X_{t}:={(x_{t}^{1},\ldots,x_{t}^{n})}^{\mathrm{⊤}}$, $X_{t} \in \mathbb{R}^{kn}$. The opinion dynamics of the *n* agents can then be written in matrix form as follows:
+5.1
 
-Equation 5.2: $X_{t} = (A \otimes I_{k})X_{t - 1} + (\mathcal{E} \otimes I_{k})(\mathbf{1}_{n} \otimes \overline{\sigma} - X_{t - 1}),$
+where *ε*<sub>*i*</sub> ∈ (0, 1) denotes the *learning coefficient* of agent *i*, $x_{t - 1}^{j} \in \mathbb{R}^{k}$ is the opinion of agent *j* at time (*t* − 1), and *a*<sub>*ij*</sub> ≥ 0 denotes the opinion weights for the *n* agents with $\sum\limits_{\ {}j = 1}^{n}a_{ij} = 1$ and *a*<sub>*ii*</sub> > 0 for all 1 ≤ *i* ≤ *n*. In this case, the stacked vector of opinions is $X_{t}:={(x_{t}^{1},\ldots,x_{t}^{n})}^{\mathrm{⊤}}$, $X_{t} \in \mathbb{R}^{kn}$. The opinion dynamics of the *n* agents can then be written in matrix form as follows:
+
+$$
+X_{t} = (A \otimes I_{k})X_{t - 1} + (\mathcal{E} \otimes I_{k})(\mathbf{1}_{n} \otimes \overline{\sigma} - X_{t - 1}),
+$$
+
+5.2
 
 where $A = a_{ij} \in \mathbb{R}^{n \times n}$ is a *row-stochastic matrix*, $\mathcal{E} = \text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$, and ⊗ denotes a Kronecker product. We have the following result.
 
 #### Theorem 5.1.
 
-*Consider the opinion dynamics in* (5.2) *and assume that ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>), *i* = \{1, … , *n*\}. *Then consensus to*$\mathbf{1}_{n} \otimes \overline{\sigma}$ (*with*$\overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$) *is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
+*Consider the opinion dynamics in* ([5.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m5x2)) *and assume that ε*<sub>*i*</sub> ∈ (0, *a*<sub>*ii*</sub>), *i* = \{1, … , *n*\}. *Then consensus to*$\mathbf{1}_{n} \otimes \overline{\sigma}$ (*with*$\overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$) *is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
 
 #### Proof.
 
-Define the error sequence $e_{t - 1}:=X_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma})$. Note that *e*<sub><em>t</em>−1</sub> = **0** implies that consensus to $(\mathbf{1}_{n} \otimes \overline{\sigma})$ is reached. Given the opinion dynamics in (5.2), the evolution of the error *e*<sub><em>t</em>−1</sub> satisfies the following difference equation:
+Define the error sequence $e_{t - 1}:=X_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma})$. Note that *e*<sub>*t*−1</sub> = **0** implies that consensus to $(\mathbf{1}_{n} \otimes \overline{\sigma})$ is reached. Given the opinion dynamics in ([5.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m5x2)), the evolution of the error *e*<sub>*t*−1</sub> satisfies the following difference equation:
 
-Equation: $\begin{aligned} e_{t} & {= ((A - \mathcal{E}) \otimes I_{k})X_{t - 1} + ((\mathcal{E} \otimes I_{k}) - I_{kn})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) + (A \otimes I_{k})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} + ((A - I_{n})\mathbf{1}_{n} \otimes \overline{\sigma}).} \end{aligned}$
+$$
+\begin{aligned} e_{t} & {= ((A - \mathcal{E}) \otimes I_{k})X_{t - 1} + ((\mathcal{E} \otimes I_{k}) - I_{kn})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) + (A \otimes I_{k})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} + ((A - I_{n})\mathbf{1}_{n} \otimes \overline{\sigma}).} \end{aligned}
+$$
 
-It is easy to verify that, because *A* is stochastic, (*A* − *I*<sub><em>n</em></sub>)**1**<sub><em>n</em></sub> = **0**<sub><em>n</em></sub>. Then the error dynamics simplifies to
+It is easy to verify that, because *A* is stochastic, (*A* − *I*<sub>*n*</sub>)**1**<sub>*n*</sub> = **0**<sub>*n*</sub>. Then the error dynamics simplifies to
 
-Equation 5.3: $e_{t} = ((A - \mathcal{E}) \otimes I_{k})e_{t - 1},$
+$$
+e_{t} = ((A - \mathcal{E}) \otimes I_{k})e_{t - 1},
+$$
 
-and consequently, the solution *e*<sub><em>t</em></sub> of (5.3) is given by $e_{t} = {((A - \mathcal{E}) \otimes I_{k})}^{t}e_{1}$. By properties of the Kronecker product and Gershgorin’s circle theorem, the spectral radius $\rho(A - \mathcal{E}) < 1$ for *ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>). It follows that $\underset{t\rightarrow\mathrm{∞}}{\lim }{((A - \mathcal{E}) \otimes I_{k})}^{t} = \mathbf{0}$, see \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. Therefore, lim <sub><em>t</em>→∞</sub>*e*<sub><em>t</em></sub> = **0**<sub><em>kn</em></sub> and the assertion follows. ▪
+5.3
+
+and consequently, the solution *e*<sub>*t*</sub> of ([5.3](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m5x3)) is given by $e_{t} = {((A - \mathcal{E}) \otimes I_{k})}^{t}e_{1}$. By properties of the Kronecker product and Gershgorin’s circle theorem, the spectral radius $\rho(A - \mathcal{E}) < 1$ for *ε*<sub>*i*</sub> ∈ (0, *a*<sub>*ii*</sub>). It follows that $\underset{t\rightarrow\mathrm{∞}}{\lim }{((A - \mathcal{E}) \otimes I_{k})}^{t} = \mathbf{0}$, see \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. Therefore, lim <sub>*t*→∞</sub>*e*<sub>*t*</sub> = **0**<sub>*kn*</sub> and the assertion follows. ▪
 
 #### Corollary 5.2.
 
@@ -315,13 +389,17 @@ The proof of the above result is very similar to previous corollaries and is omi
 
 As in the scalar case, there is a leader driving all the other agents through the opinion matrix *A*. Again, without loss of generality, we assume that the first agent (with corresponding opinion $x_{t}^{1} \in \mathbb{R}^{k}$) is the leader, $x_{1}^{1} = \overline{\sigma} = {\lbrack\sigma_{1},\ldots,\sigma_{k}\rbrack}^{\mathrm{⊤}} \in \mathbb{R}^{k}$, *a*<sub>1<em>i</em></sub> = 0, *i* ∈ \{2, … , *n*\}, and *a*<sub>11</sub> = 1. Then in this configuration, the opinion dynamics is given by
 
-Equation 5.4: $X_{t} = (A \otimes I_{k})X_{t - 1},\hspace{1em}A = \begin{pmatrix} 1 & 0 & \ldots & 0 \\ a_{21} & a_{22} & \ldots & a_{2n} \\ \vdots & \vdots & \ldots & \vdots \\ a_{n1} & a_{n2} & \ldots & a_{nn} \end{pmatrix}\operatorname{=:}\begin{pmatrix} 1 & \mathbf{0} \\ \ast & \overset{\sim }{A} \end{pmatrix},$
+$$
+X_{t} = (A \otimes I_{k})X_{t - 1},\hspace{1em}A = \begin{pmatrix} 1 & 0 & \ldots & 0 \\ a_{21} & a_{22} & \ldots & a_{2n} \\ \vdots & \vdots & \ldots & \vdots \\ a_{n1} & a_{n2} & \ldots & a_{nn} \end{pmatrix}\operatorname{=:}\begin{pmatrix} 1 & \mathbf{0} \\ \ast & \overset{\sim }{A} \end{pmatrix},
+$$
 
-with *a*<sub><em>ij</em></sub> ≥ 0, $\sum\limits_{\ {}j = 1}^{n}a_{ij} = 1$, *a*<sub><em>ii</em></sub> &gt; 0 for all 1 ≤ *i* ≤ *n*, and for at least one *i* ≥ 2, $\sum\limits_{\ {}j = 2}^{n}a_{ij} < 1$.
+5.4
+
+with *a*<sub>*ij*</sub> ≥ 0, $\sum\limits_{\ {}j = 1}^{n}a_{ij} = 1$, *a*<sub>*ii*</sub> > 0 for all 1 ≤ *i* ≤ *n*, and for at least one *i* ≥ 2, $\sum\limits_{\ {}j = 2}^{n}a_{ij} < 1$.
 
 #### Theorem 5.3.
 
-*Consider the opinion dynamics in* (5.4) *and assume that the matrix*$\overset{\sim }{A}$*is substochastic and irreducible. Then consensus to*$\mathbf{1}_{n} \otimes \overline{\sigma}$*is reached, i.e*. $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
+*Consider the opinion dynamics in* ([5.4](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m5x4)) *and assume that the matrix*$\overset{\sim }{A}$*is substochastic and irreducible. Then consensus to*$\mathbf{1}_{n} \otimes \overline{\sigma}$*is reached, i.e*. $\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \mathbf{1}_{n} \otimes \overline{\sigma}$.
 
 The proof of theorem 5.3 follows the same line of reasoning as the proof of theorem 4.4 and it is omitted here.
 
@@ -331,25 +409,29 @@ The proof of theorem 5.3 follows the same line of reasoning as the proof of theo
 
 ## 6 Numerical simulations
 
-Consider the opinion dynamics with feedback (4.2) with 10 agents (*n* = 10), $\overline{\sigma} = 0.375$ and initial condition
+Consider the opinion dynamics with feedback ([4.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x2)) with 10 agents (*n* = 10), $\overline{\sigma} = 0.375$ and initial condition
 
-Equation: $X_{1} = {(0.3,0.35,0.37,0.4,0.45,0.5,0.55,0.57,0.6,0.65)}^{\mathrm{⊤}}.$
+$$
+X_{1} = {(0.3,0.35,0.37,0.4,0.45,0.5,0.55,0.57,0.6,0.65)}^{\mathrm{⊤}}.
+$$
 
 In both exchange-based and OTC markets, it is easy to ascertain who the main market-makers are for options on single stock or commodity \[[79](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c79),[80](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c80)\]. Option market-makers are usually investment banks and big trading houses. In this sense, the number of players is not large and thus the models developed always have a finite number of agents, *N* = 10.
 
-[Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2) depicts the obtained simulation results for different values of the learning parameters *ε*<sub><em>i</em></sub>, *i* = 1, … , 10. Specifically, [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*a* shows results without learning, i.e, *ε*<sub><em>i</em></sub> = 0 (here there is no consensus to $\overline{\sigma}$), [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*b* depicts the results for *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub>. As stated in theorem 4.1, consensus to $\overline{\sigma}$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*c* shows results for *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub>+ 0.94 *b*<sub><em>i</em></sub> with *b*<sub>4</sub> = 1 and *b*<sub><em>i</em></sub> = 0 otherwise, *i* = 1, … , 10. Note that, in this case, the value of *ε*<sub>4</sub> violates the condition of theorem 4.1 (i.e. $\epsilon_{4} \notin(0,a_{44})$) and, as expected, consensus is not reached. Next, consider the opinion dynamics with a leader (4.5) with *n* = 10 and initial condition
+[Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2) depicts the obtained simulation results for different values of the learning parameters *ε*<sub>*i*</sub>, *i* = 1, … , 10. Specifically, [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*a* shows results without learning, i.e, *ε*<sub>*i*</sub> = 0 (here there is no consensus to $\overline{\sigma}$), [figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*b* depicts the results for *ε*<sub>*i*</sub> = 0.9<em>a</em><sub>*ii*</sub>. As stated in theorem 4.1, consensus to $\overline{\sigma}$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*c* shows results for *ε*<sub>*i*</sub> = 0.9<em>a</em><sub>*ii*</sub> + 0.94 *b*<sub>*i*</sub> with *b*<sub>4</sub> = 1 and *b*<sub>*i*</sub> = 0 otherwise, *i* = 1, … , 10. Note that, in this case, the value of *ε*<sub>4</sub> violates the condition of theorem 4.1 (i.e. $\epsilon_{4} \notin(0,a_{44})$) and, as expected, consensus is not reached. Next, consider the opinion dynamics with a leader ([4.5](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x5)) with *n* = 10 and initial condition
 
-Equation: $X_{1} = {(\overline{\sigma},0.35,0.37,0.4,0.45,0.5,0.55,0.57,0.6,0.65)}^{\mathrm{⊤}}.$
+$$
+X_{1} = {(\overline{\sigma},0.35,0.37,0.4,0.45,0.5,0.55,0.57,0.6,0.65)}^{\mathrm{⊤}}.
+$$
 
-For the leader case, the opinion weights matrix is constructed by replacing the first row of *A* by (1, 0, … , 0). The corresponding matrix $\overset{\sim }{A}$ (defined in 4.5) is substochastic and irreducible, and $\sum\limits_{i = 2}^{i = 10}a_{ij} < 1$, *j* = 1, … , 10. Hence, all the conditions of theorem 4.4 are satisfied and consensus to $\overline{\sigma} = 0.375$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*d* shows the corresponding simulation results. Finally, [figure 3](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F3) shows the evolution of the vectored opinion dynamics (5.2) with *n* = 10 and *k* = 3 (i.e. 10 three-dimensional agents), matrix *A* as in the case with feedback, (vectored) volatility $\overline{\sigma} = {(0.67,0.22,0.88)}^{\mathrm{⊤}}$, learning parameters *ε*<sub><em>i</em></sub> = 0.9<em>a</em><sub><em>ii</em></sub> for *a*<sub><em>ii</em></sub> as in *A*, and initial condition **1**<sub><em>k</em></sub> ⊗ *X*<sub>1</sub> with *X*<sub>1</sub> as in the first experiment above.
+For the leader case, the opinion weights matrix is constructed by replacing the first row of *A* by (1, 0, … , 0). The corresponding matrix $\overset{\sim }{A}$ (defined in [4.5](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x5)) is substochastic and irreducible, and $\sum\limits_{i = 2}^{i = 10}a_{ij} < 1$, *j* = 1, … , 10. Hence, all the conditions of theorem 4.4 are satisfied and consensus to $\overline{\sigma} = 0.375$ is reached. [Figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F2)*d* shows the corresponding simulation results. Finally, [figure 3](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#RSOS201188F3) shows the evolution of the vectored opinion dynamics ([5.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m5x2)) with *n* = 10 and *k* = 3 (i.e. 10 three-dimensional agents), matrix *A* as in the case with feedback, (vectored) volatility $\overline{\sigma} = {(0.67,0.22,0.88)}^{\mathrm{⊤}}$, learning parameters *ε*<sub>*i*</sub> = 0.9<em>a</em><sub>*ii*</sub> for *a*<sub>*ii*</sub> as in *A*, and initial condition **1**<sub>*k*</sub> ⊗ *X*<sub>1</sub> with *X*<sub>1</sub> as in the first experiment above.
 
 ![Figure 2](acquisition/asset-evidence-2026-09-18/e010daa062ace519b4.png)
 
-**Figure 2.** Evolution of the agents’ dynamics (4.2): (*a*) without learning, (*b*) with learning and *ε*<sub><em>i</em></sub> satisfying the conditions of theorem 4.1, (*c*) with learning and *ε*<sub><em>i</em></sub>*not* satisfying the conditions of theorem 4.1, and (*d*) evolution of the agents’ dynamics with a leader (4.5).
+**Figure 2** Evolution of the agents’ dynamics ([4.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x2)): (*a*) without learning, (*b*) with learning and *ε*<sub>*i*</sub> satisfying the conditions of theorem 4.1, (*c*) with learning and *ε*<sub>*i*</sub>*not* satisfying the conditions of theorem 4.1, and (*d*) evolution of the agents’ dynamics with a leader ([4.5](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m4x5)).
 
 ![Figure 3](acquisition/asset-evidence-2026-09-18/1d449fb4a550c8f050.png)
 
-**Figure 3.** Evolution of the multi-dimensional agents’ dynamics with learning (5.2).
+**Figure 3** Evolution of the multi-dimensional agents’ dynamics with learning ([5.2](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#jumplink-rsos201188m5x2)).
 
 ## 7 Arbitrage bounds
 
@@ -357,12 +439,14 @@ We have taken the true volatility parameter as exogenous to our models. Our only
 
 We parametrize the volatility function (assuming expiry $T\text{~and~}S_{0}$ are fixed) and denote the option price as
 
-Equation: $\overset{¯}{\mathrm{BS}}(K,\sigma(K)) \triangleq \mathrm{BS}(S_{0},K,T,\sigma(K)).$
+$$
+\overset{¯}{\mathrm{BS}}(K,\sigma(K)) \triangleq \mathrm{BS}(S_{0},K,T,\sigma(K)).
+$$
 
 Our attention is on varying *K*, to ensure no static arbitrage. We assume that the *σ*(*K*) translates into unique call option dollar prices. This follows from the strictly positive first derivative of the option price formula with respect to *σ*. We require two conditions:
 
-- **Condition 1: (Call Spread)** For 0 < *K*<sub>1</sub> ≤ *K*<sub>2</sub>, we have $\overset{¯}{\mathrm{BS}}(K_{1},\sigma(K_{1})) \geq \overset{¯}{\mathrm{BS}}(K_{2},\sigma(K_{2})).$
-- **Condition 2: (Butterfly Spread)** For 0 < *K*<sub>1</sub> < *K*<sub>2</sub> < *K*<sub>3</sub>, $\overset{¯}{\mathrm{BS}}(K_{1},\sigma(K_{1})) + (({K_{2} - K1})/({K_{3} - K_{2}})) \times \overset{¯}{\mathrm{BS}}(K_{3},\sigma(K_{3})) \geq({K_{3} - K1})/({K_{3} - K_{2}}) \times \overset{¯}{\mathrm{BS}}(K_{2},\sigma(K_{2})).$
+- — **Condition 1: (Call Spread)** For 0 < *K*<sub>1</sub> ≤ *K*<sub>2</sub>, we have $\overset{¯}{\mathrm{BS}}(K_{1},\sigma(K_{1})) \geq \overset{¯}{\mathrm{BS}}(K_{2},\sigma(K_{2})).$
+- — **Condition 2: (Butterfly Spread)** For 0 < *K*<sub>1</sub> < *K*<sub>2</sub> < *K*<sub>3</sub>, $\overset{¯}{\mathrm{BS}}(K_{1},\sigma(K_{1})) + (({K_{2} - K1})/({K_{3} - K_{2}})) \times \overset{¯}{\mathrm{BS}}(K_{3},\sigma(K_{3})) \geq({K_{3} - K1})/({K_{3} - K_{2}}) \times \overset{¯}{\mathrm{BS}}(K_{2},\sigma(K_{2})).$
 
 Assa *et al.* \[[84](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c84)\] examine the case of checking static arbitrage conditions, using machine learning techniques; moreover, their notion of quotes being arbitrage-free is extended to exclude calendar spread arbitrage across different maturities. We highlight the conditions needed for a single slice of the volatility surface as *T* is fixed in our environment. How arbitrage-free curve volatility conditions are developed is not an easy task: see the extended accounts in \[[32](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c32),84–88\].
 
@@ -440,7 +524,7 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 14. Chriss N. 1996 Black Scholes and beyond: option pricing models. New York, NY: McGraw-Hill.
 
-15. Otto M. 2001 Finite arbitrage times and the volatility smile?. Physica A, 299, 299-304. ([doi:10.1016/S0378-4371(01)00309-0](http://dx.doi.org/10.1016/S0378-4371%2801%2900309-0))
+15. Otto M. 2001 Finite arbitrage times and the volatility smile?. Physica A, 299, 299-304. ([doi:10.1016/S0378-4371(01)00309-0](http://dx.doi.org/10.1016/S0378-4371(01)00309-0))
 
 16. Kakushadze Z. 2017 Volatility smile as relativistic effect. Physica A, 475, 59-76. ([doi:10.1016/j.physa.2017.02.012](http://dx.doi.org/10.1016/j.physa.2017.02.012))
 
@@ -462,7 +546,7 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 25. Sinha S, Chatterjee A, Chakraborti A, Chakrabarti BK. 2010 Econophysics: an introduction. Hoboken, NJ: John Wiley & Sons.
 
-26. Stanley HE, et al. 1996 Anomalous fluctuations in the dynamics of complex systems: from DNA and physiology to econophysics. Physica-Section A, 224, 302-321. ([doi:10.1016/0378-4371(95)00409-2](http://dx.doi.org/10.1016/0378-4371%2895%2900409-2))
+26. Stanley HE, et al. 1996 Anomalous fluctuations in the dynamics of complex systems: from DNA and physiology to econophysics. Physica-Section A, 224, 302-321. ([doi:10.1016/0378-4371(95)00409-2](http://dx.doi.org/10.1016/0378-4371(95)00409-2))
 
 27. Schinckus C. 2018 Ising model, Econophysics and analogies. Physica A, 508, 95-103. ([doi:10.1016/j.physa.2018.05.063](http://dx.doi.org/10.1016/j.physa.2018.05.063))
 
@@ -536,7 +620,7 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 62. Fudenberg D, Levine DK. 1998 The theory of learning in games, vol. 2. Cambridge, MA: MIT Press.
 
-63. Kalai E, Lehrer E. 1994 Weak and strong merging of opinions. J. Math. Econ., 23, 73-86. ([doi:10.1016/0304-4068(94)90037-X](http://dx.doi.org/10.1016/0304-4068%2894%2990037-X))
+63. Kalai E, Lehrer E. 1994 Weak and strong merging of opinions. J. Math. Econ., 23, 73-86. ([doi:10.1016/0304-4068(94)90037-X](http://dx.doi.org/10.1016/0304-4068(94)90037-X))
 
 64. DeGroot MH. 1974 Reaching a consensus. J. Am. Stat. Assoc., 69, 118-121. ([doi:10.1080/01621459.1974.10480137](http://dx.doi.org/10.1080/01621459.1974.10480137))
 
@@ -552,9 +636,9 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 70. Mizuno T, Nakano T, Takayasu M, Takayasu H. 2004 Traders’ strategy with price feedbacks in financial market. Physica A, 344, 330-334. ([doi:10.1016/j.physa.2004.06.145](http://dx.doi.org/10.1016/j.physa.2004.06.145))
 
-71. Mizuno T, Kurihara S, Takayasu M, Takayasu H. 2003 Analysis of high-resolution foreign exchange data of USD-JPY for 13 years. Physica A, 324, 296-302. ([doi:10.1016/S0378-4371(02)01881-2](http://dx.doi.org/10.1016/S0378-4371%2802%2901881-2))
+71. Mizuno T, Kurihara S, Takayasu M, Takayasu H. 2003 Analysis of high-resolution foreign exchange data of USD-JPY for 13 years. Physica A, 324, 296-302. ([doi:10.1016/S0378-4371(02)01881-2](http://dx.doi.org/10.1016/S0378-4371(02)01881-2))
 
-72. Horn RA, Johnson CR. 2012 Matrix analysis, (2nd edn) . New York, NY: Cambridge University Press. https://doi.org/10.1017/cbo9781139020411
+72. Horn RA, Johnson CR. 2012 Matrix analysis, (2nd edn) . New York, NY: Cambridge University Press. [DOI](https://doi.org/10.1017/cbo9781139020411)
 
 73. Diaconis P, Freedman D. 1999 Iterated random functions. SIAM Rev., 41, 45-76. ([doi:10.1137/S0036144598338446](http://dx.doi.org/10.1137/S0036144598338446))
 
@@ -568,7 +652,7 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 78. Askarzadeh Z, Fu R, Halder A, Chen Y, Georgiou TT. 2019 Stability theory of stochastic models in opinion dynamics. IEEE Trans. Autom. Control, 65, 522-533. ([doi:10.1109/TAC.2019.2912490](http://dx.doi.org/10.1109/TAC.2019.2912490))
 
-79. Guéant O. 2016 The financial mathematics of market liquidity: from optimal execution to market making, vol. 33. Boca Raton, FL: CRC Press. https://doi.org/10.1201/b21350
+79. Guéant O. 2016 The financial mathematics of market liquidity: from optimal execution to market making, vol. 33. Boca Raton, FL: CRC Press. [DOI](https://doi.org/10.1201/b21350)
 
 80. Bouchaud JP, Bonart J, Donier J, Gould M. 2018 Trades, quotes and prices: financial markets under the microscope. Cambridge, UK: Cambridge University Press.
 
@@ -620,7 +704,7 @@ Using the BS formula with a particular implied volatility, traders obtain a doll
 
 104. Davis MH, Hobson DG. 2007 The range of traded option prices. Math. Finance, 17, 1-14. ([doi:10.1111/j.1467-9965.2007.00291.x](http://dx.doi.org/10.1111/j.1467-9965.2007.00291.x))
 
-105. Shafer G, Vovk V. 2019 Game-theoretic foundations for probability and finance, vol. 455. Hoboken, NJ: John Wiley & Sons. https://doi.org/10.1002/series1345
+105. Shafer G, Vovk V. 2019 Game-theoretic foundations for probability and finance, vol. 455. Hoboken, NJ: John Wiley & Sons. [DOI](https://doi.org/10.1002/series1345)
 
 106. Jarrow RA. 2018 Continuous-time asset pricing theory. New York, NY: Springer.
 

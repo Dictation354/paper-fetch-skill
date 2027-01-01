@@ -4,10 +4,13 @@ from threading import Barrier, Lock
 from urllib.parse import urlsplit
 
 from paper_fetch.extraction.html.assets import requester
+from paper_fetch.extraction.source_ledger import Resource
 from paper_fetch.http import HttpTransport
 from paper_fetch.providers import html_springer_nature
+from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.runtime import RuntimeContext
+from paper_fetch.source_snapshot import SourceInputs
 from tests.support.local_http import local_responses as local_responses
 
 
@@ -65,15 +68,25 @@ def test_table_pages_overlap_and_duplicate_links_reuse_the_response(
       </section>
     </div></div></article>
     """
+    url = site + article
+    inputs = SourceInputs(primary=html.encode())
+    inputs.sources.add(Resource("primary", "html", inputs.primary, url))
     try:
-        with RuntimeContext(transport=transport, env={}) as context:
-            output, warnings, _ = SpringerClient(
+        with (
+            RuntimeContext(transport=transport, env={}) as context,
+            inputs.sources.extract("springer", "10.1007/example", "direct_html"),
+        ):
+            prepared, warnings, _ = SpringerClient(
                 transport, {}
-            )._prepare_html_with_inline_tables(html, site + article, context=context)
+            )._prepare_html_with_inline_tables(
+                html, url, context=context, inputs=inputs
+            )
+            output = extract_html_payload(html, url, prepared=prepared)["markdown_text"]
     finally:
         transport.close()
 
     assert sorted(started) == ["1", "2"]
+    assert len(inputs.resources) == 2
     assert len(warnings) == 1 and "Table 4." in warnings[0]
     assert (
         output.index("Note 1")

@@ -5,8 +5,8 @@ from __future__ import annotations
 import urllib.parse
 import uuid
 from collections.abc import Mapping
-from dataclasses import replace
-from pathlib import Path
+from dataclasses import asdict, replace
+from types import SimpleNamespace
 from typing import Any, cast
 
 from ..config import build_user_agent
@@ -20,11 +20,12 @@ from ..http import (
 )
 from ..models.builders import (
     article_from_markdown,
-    article_from_structure,
+    build_metadata,
     metadata_only_article,
 )
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.schema import AssetProfile
+from ..models.sections import first_abstract_text
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import (
     propagate_paywall,
@@ -44,21 +45,20 @@ from ..reason_codes import (
 from ..runtime import RuntimeContext
 from ..tracing import fulltext_event
 from ..utils import (
-    dedupe_authors,
     normalize_text,
-    sanitize_filename,
 )
 from . import _elsevier_api, _elsevier_assets, _elsevier_html
-from ._article_markdown_elsevier_document import build_article_structure
-from ._definitions import PROVIDER_DEFINITIONS
-from ._elsevier_assets import (
-    extract_elsevier_asset_references,
+from ._article_markdown_elsevier_document import (
+    build_article_structure,
+    completed_references,
 )
-from ._elsevier_navigation import finalize_markdown as _finalize_elsevier_markdown
+from ._definitions import PROVIDER_DEFINITIONS
+from ._elsevier_navigation import PREFIX
 from ._elsevier_xml import (
     elsevier_pii_candidates_from_metadata,
     elsevier_xml_root_from_payload,
 )
+from ._payloads import article_from_provider_payload
 from ._pdf_common import (
     PdfFetchFailure,
     pdf_asset_profile_from_context,
@@ -67,7 +67,6 @@ from ._registry import (
     BrowserAssetPolicy,
     BrowserPagePolicy,
     ProviderBundle,
-    ProviderRenderPolicy,
 )
 from ._waterfall import (
     ProviderWaterfallState,
@@ -76,7 +75,6 @@ from ._waterfall import (
 )
 from .base import (
     PreparedFetchResultPayload,
-    ProviderContent,
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
@@ -100,7 +98,6 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 ELSEVIER_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_elsevier_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
     supplementary_index_wait_seconds=8.0,
 )
@@ -522,13 +519,6 @@ class ElsevierClient(BrowserWorkflowClient):
             doi, metadata, prepared, **kwargs
         )
 
-    def article_markdown(self, content: ProviderContent) -> str:
-        # Older archives kept the body separate from nested abstract headings.
-        extraction = content.diagnostics.get("extraction")
-        if isinstance(extraction, Mapping) and extraction.get("body_markdown"):
-            return str(extraction["body_markdown"])
-        return super().article_markdown(content)
-
     def to_article_model(
         self,
         metadata: Mapping[str, Any],
@@ -540,20 +530,18 @@ class ElsevierClient(BrowserWorkflowClient):
     ):
         context = self._runtime_context(context)
         if "html" in raw_payload.content.content_type.lower():
-            from ._elsevier_html import extract_title
-
-            html = raw_payload.content.body.decode("utf-8", errors="replace")
-            title = extract_title(html)
+            content = self.ensure_html_markdown(
+                raw_payload, metadata, context=context
+            ).content
+            extraction = content.diagnostics.get("extraction") or {}
+            title = extraction.get("title")
             updates = {"title": title} if title else {}
-            observed = normalize_doi(
-                (raw_payload.content.diagnostics.get("extraction") or {}).get(
-                    "page_doi"
-                )
-            )
-            page_url = raw_payload.content.source_url
-            if not observed:
+            observed = normalize_doi(extraction.get("page_doi"))
+            page_url = content.source_url
+            if "page_doi" not in extraction:
                 from ..extraction.html._metadata import parse_html_metadata
 
+                html = content.body.decode("utf-8", errors="replace")
                 observed = normalize_doi(parse_html_metadata(html, page_url).get("doi"))
             if (
                 observed
@@ -596,12 +584,76 @@ class ElsevierClient(BrowserWorkflowClient):
                 context=context,
             )
         article, _ = self._build_official_article(
-            metadata, raw_payload, context=context, downloaded_assets=downloaded_assets
+            metadata,
+            raw_payload,
+            context=context,
+            downloaded_assets=downloaded_assets,
+            asset_failures=asset_failures,
         )
         return article
 
+    def _ensure_xml_structure(self, article_metadata, raw_payload, context):
+        content = raw_payload.content
+        if content.body_sections is None:
+            root = elsevier_xml_root_from_payload(
+                content.body, context=context, source_url=content.source_url
+            )
+            if root is not None:
+                extracted = build_article_structure(
+                    metadata=article_metadata,
+                    xml_body=content.body,
+                    source_url=content.source_url,
+                    xml_root=root,
+                )
+                assert extracted is not None
+                if content.source_inputs:
+                    extracted.inputs.merge_children(content.source_inputs)
+                observed = build_metadata(extracted.metadata)
+                observed.abstract = (
+                    first_abstract_text(
+                        abstract_text=observed.abstract,
+                        sections=extracted.abstract_sections,
+                    )
+                    or None
+                )
+                structured = SimpleNamespace(
+                    sections=extracted.body_sections, metadata=observed
+                )
+                availability = (
+                    _elsevier_api.assess_structured_article_fulltext_availability(
+                        structured, title=observed.title
+                    )
+                )
+                content = replace(
+                    content,
+                    source_inputs=extracted.inputs,
+                    merged_metadata=extracted.metadata,
+                    body_sections=extracted.body_sections,
+                    extracted_assets=extracted.assets,
+                    diagnostics={
+                        **content.diagnostics,
+                        "availability_diagnostics": availability.to_dict(),
+                        "extraction": {
+                            "abstract_sections": extracted.abstract_sections,
+                            "references": extracted.references,
+                            "references_count": len(extracted.references),
+                            "assets_count": len(extracted.assets),
+                            "conversion_notes": extracted.conversion_notes,
+                            "semantic_losses": asdict(extracted.semantic_losses),
+                        },
+                    },
+                )
+                raw_payload.content = content
+        return content
+
     def _build_official_article(
-        self, metadata, raw_payload, *, context, downloaded_assets=None
+        self,
+        metadata,
+        raw_payload,
+        *,
+        context,
+        downloaded_assets=None,
+        asset_failures=None,
     ):
         content = raw_payload.content
         route = normalize_text(content.route_kind).lower()
@@ -639,100 +691,38 @@ class ElsevierClient(BrowserWorkflowClient):
                 trace=trace,
             ), None
 
-        if is_xml_content_type(raw_payload.content.content_type):
-            xml_root = elsevier_xml_root_from_payload(
-                raw_payload.content.body,
-                context=context,
-                source_url=raw_payload.content.source_url,
-            )
-            pseudo_assets = (
-                downloaded_assets
-                if downloaded_assets
-                else extract_elsevier_asset_references(
-                    raw_payload.content.body,
-                    context=context,
-                    source_url=raw_payload.content.source_url,
-                    xml_root=xml_root,
+        if is_xml_content_type(content.content_type):
+            content = self._ensure_xml_structure(article_metadata, raw_payload, context)
+            if content.body_sections is not None:
+                diagnostics = content.diagnostics
+                extraction = diagnostics["extraction"]
+                matches = diagnostics.get("reference_doi_completion", {}).get(
+                    "matches", ()
                 )
-            )
-            xml_path = Path(
-                f"{sanitize_filename(doi or str(metadata.get('title') or 'article'))}.xml"
-            )
-            structure = build_article_structure(
-                metadata=metadata,
-                xml_body=raw_payload.content.body,
-                xml_path=xml_path,
-                assets=[dict(item) for item in pseudo_assets],
-                xml_root=xml_root,
-            )
-            if structure is not None:
-                completion = content.diagnostics.get("reference_doi_completion", {})
-                for match in completion.get("matches", []):
-                    index = match["index"]
-                    if 0 <= index < len(structure.references):
-                        reference = structure.references[index]
-                        if not reference.doi:
-                            reference.doi = match["doi"]
-                            from ._elsevier_xml_rules import (
-                                complete_elsevier_reference_doi,
-                            )
-
-                            reference.raw = complete_elsevier_reference_doi(
-                                reference.raw, match["doi"]
-                            )
-                xml_article_metadata = dict(article_metadata)
-                xml_article_metadata["title"] = structure.title
-                xml_article_metadata["keywords"] = list(
-                    dict.fromkeys(
-                        [
-                            *(article_metadata.get("keywords") or []),
-                            *structure.keywords,
-                        ]
-                    )
-                )
-                if structure.authors:
-                    existing_authors = [
-                        normalize_text(str(item))
-                        for item in (article_metadata.get("authors") or [])
-                        if normalize_text(str(item))
-                    ]
-                    xml_article_metadata["authors"] = dedupe_authors(
-                        [*structure.authors, *existing_authors]
-                    )
-                article, availability = article_from_structure(
-                    source="elsevier_xml",
-                    metadata=xml_article_metadata,
-                    doi=doi or None,
-                    abstract_lines=structure.abstract_lines,
-                    abstract_sections=structure.abstract_sections,
-                    body_sections=structure.body_sections,
-                    quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
-                    if content.diagnostics.get("retained_source_sections")
-                    else [],
-                    figure_entries=structure.figure_entries,
-                    table_entries=structure.table_entries,
-                    supplement_entries=structure.supplement_entries,
-                    conversion_notes=structure.conversion_notes,
-                    references=structure.references,
-                    semantic_losses=structure.semantic_losses,
-                    warnings=warnings,
-                    trace=trace,
-                    inline_figure_keys=sorted(structure.used_figure_keys),
-                    inline_table_keys=sorted(structure.used_table_keys),
-                )
-                from ..models.builders import _asset_from_entry
-
-                for item in pseudo_assets:
-                    if item.get("kind") == "formula":
-                        article.assets.append(
-                            _asset_from_entry(
-                                item,
-                                kind="formula",
-                                heading_fallback="Formula",
-                                render_state="inline",
-                            )
+                if matches or diagnostics.get("retained_source_sections"):
+                    extraction = dict(extraction)
+                    if matches:
+                        extraction["references"] = completed_references(
+                            extraction["references"], matches
                         )
-                return article, availability
+                    if diagnostics.get("retained_source_sections"):
+                        extraction["quality_flags"] = [
+                            QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+                        ]
+                    raw_payload.content = replace(
+                        content, diagnostics={**diagnostics, "extraction": extraction}
+                    )
+                article = article_from_provider_payload(
+                    article_metadata,
+                    raw_payload,
+                    source="elsevier_xml",
+                    provider_label="Elsevier",
+                    empty_warning="Official XML contained no article sections.",
+                    asset_profile=context.download_profile if context else None,
+                    downloaded_assets=downloaded_assets,
+                    asset_failures=asset_failures,
+                )
+                return article, diagnostics.get("availability_diagnostics")
         if raw_payload.content.content_type.startswith("text/"):
             try:
                 text = raw_payload.content.body.decode("utf-8", errors="replace")
@@ -767,6 +757,9 @@ class _ElsevierPagePolicy(BrowserPagePolicy):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_elsevier_html.attachment_role,
+    xml_attachments=_elsevier_assets.xml_attachments,
+    xml_cross_ref_prefix="#" + PREFIX,
     browser_pdf_mode="seeded_browser",
     browser_asset_policy=BrowserAssetPolicy(
         preview_fallback=False,
@@ -780,10 +773,10 @@ PROVIDER_BUNDLE = ProviderBundle(
         snapshot="main",
         document_hosts=("sciencedirect.com", "www.sciencedirect.com"),
     ),
-    render_policy=ProviderRenderPolicy(finalize_markdown=_finalize_elsevier_markdown),
     client_factory=ElsevierClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope="#article .content-meta-title-authors > .content-meta > .content-meta-license",
         name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
             overrides=ELSEVIER_AVAILABILITY_OVERRIDES,

@@ -321,13 +321,13 @@
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.uclim.2019.100528/acquisition/sciencedirect-browser-2026-11-03T070304Z/extracted.md",
-      "size": 55032,
-      "sha256": "8dd9860c9b970187313c0b2ef05029a5cf16a2ae50fd121fcd15a1844ee19103"
+      "size": 56464,
+      "sha256": "2023ed4448048517f475613ce39a1d5600d9e21fae6c8defe9b8f29be771e4bb"
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.uclim.2019.100528/acquisition/sciencedirect-browser-2026-11-03T070304Z/article.md",
-      "size": 54955,
-      "sha256": "08398e796e105bcf604a433ec9b6fe2cd0ccd04be2c0ed29d62f7ad2680ca068"
+      "size": 57149,
+      "sha256": "ef1e60b89020f94a54904e7abc9cdd75e393486c56699217698c0bd84f2e1430"
     }
   ]
 }

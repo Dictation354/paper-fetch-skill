@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1371/journal.pone.0166895",
+      "provider": "plos",
+      "route": "xml",
+      "requested_url": "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0166895&type=manuscript",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "captured_at_utc": "2026-12-31T04:28:08.975320+00:00",
+      "capture_time_basis": "UTC when PlosClient returned the XML response.",
+      "body_file": "acquisition/original.xml",
+      "size": 84497,
+      "sha256": "625abc60348833c805bd9a647cb2e954c9b213e7ea84f5859c46a804745df1ee",
+      "source_sha256": "625abc60348833c805bd9a647cb2e954c9b213e7ea84f5859c46a804745df1ee",
+      "capture_kind": "http_response_entity",
+      "transport": "PlosClient xml",
+      "access_conditions": "Public PLOS XML under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Only the public request URL is retained. Redirect addresses are omitted.",
+      "security_redactions": []
+    }
+  ]
+}

@@ -13,7 +13,6 @@ from bs4 import BeautifulSoup, Tag
 from ..common_patterns import (
     EXTENDED_DATA_LABEL,
     EXTENDED_DATA_TABLE_PREFIX_PATTERN,
-    FIGURE_LABEL_CORE_PATTERN,
     LABEL_NUMBER_PATTERN,
     TABLE_LABEL_PREFIX_PATTERN,
 )
@@ -30,28 +29,23 @@ from ..extraction.html.semantics import (
     SUPPLEMENTARY_BACK_MATTER_HEADINGS,
     normalize_section_title,
 )
-from ..extraction.html.ui_tokens import (
-    SPRINGER_FULL_SIZE_IMAGE_LABEL,
-    SPRINGER_NATURE_SOURCE_DATA_LABEL,
-)
-from ..extraction.markdown_render.sections import render_container_markdown
+from ..extraction.html.ui_tokens import FIGURE_FULL_SIZE_IMAGE_LABEL
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..publisher_identity import normalize_doi
 from ..utils import dedupe_authors, dedupe_normalized, normalize_text
 from ._springer_authors import normalize_display_authors
 from .html_springer_nature import (
-    _normalize_springer_nature_inline_mathjax,
     clean_springer_nature_text_fragment,
     is_springer_nature_url,
     is_springerlink_url,
 )
 
 
-def access_check_html(html_text: str) -> str:
+def access_check_html(html_text: str, original: BeautifulSoup | None = None) -> str:
     """An explicit institution grant supersedes Nature's residual preview notice."""
     if "institution-access-preview" not in html_text:
         return html_text
-    soup = BeautifulSoup(html_text, choose_parser())
+    soup = original or BeautifulSoup(html_text, choose_parser())
     granted = any(
         normalize_text(node.get_text(" ", strip=True)).startswith(
             "You have full access to this article via "
@@ -60,6 +54,8 @@ def access_check_html(html_text: str) -> str:
     )
     if not granted:
         return html_text
+    if soup is original:
+        soup = deepcopy(soup)
     for node in soup.select('[data-test="institution-access-preview"]'):
         node.decompose()
     return str(soup)
@@ -67,16 +63,6 @@ def access_check_html(html_text: str) -> str:
 
 SPRINGER_MEDIA_SIZE_SEGMENT_PATTERN = re.compile(r"^(?:lw|w|m|h)\d+(?:h\d+)?$")
 SPRINGER_FIGURE_TITLE_SELECTOR = ".c-article-section__figure-caption, :scope > b:first-child, :scope > strong:first-child"
-SPRINGER_FIGURE_DESCRIPTION_SELECTORS = (".c-article-section__figure-description",)
-# Springer figure headings are extracted from captions, alt text, and page URLs;
-# keep the caption regex provider-scoped while deriving its core label syntax.
-SPRINGER_FIGURE_LABEL_PATTERN = re.compile(
-    rf"\b{FIGURE_LABEL_CORE_PATTERN}\b",
-    flags=re.IGNORECASE,
-)
-SPRINGER_FIGURE_PAGE_NUMBER_PATTERN = re.compile(
-    r"/figures/(\d+[A-Za-z]?)\b", flags=re.IGNORECASE
-)
 SPRINGER_TABLE_LABEL_PATTERN = re.compile(
     rf"\b(?:{EXTENDED_DATA_TABLE_PREFIX_PATTERN}|{TABLE_LABEL_PREFIX_PATTERN})"
     rf"\s*\.?\s*(?P<number>{LABEL_NUMBER_PATTERN})\b",
@@ -144,14 +130,6 @@ SPRINGER_EXTENDED_DATA_SECTION_TITLES = frozenset(
 SPRINGER_SUPPLEMENTARY_SECTION_TITLES = (
     SUPPLEMENTARY_BACK_MATTER_HEADINGS | SPRINGER_EXTENDED_DATA_SECTION_TITLES
 )
-SPRINGER_PEER_REVIEW_TOKENS = (
-    "peer review",
-    "peer reviewer report",
-    "peer reviewer reports",
-    "transparent peer review",
-)
-
-
 _SPRINGER_BASE_FIRST_SCALAR_KEYS = frozenset(
     {
         "title",
@@ -175,10 +153,12 @@ _SPRINGER_HTML_METADATA_MERGE_RULE = MetadataMergeRule(
 )
 
 
-def parse_html_metadata(html_text: str, source_url: str):
-    metadata = parse_generic_html_metadata(html_text, source_url)
+def parse_html_metadata(
+    html_text: str, source_url: str, original: BeautifulSoup | None = None
+):
+    metadata = parse_generic_html_metadata(html_text, source_url, original=original)
     if is_springerlink_url(source_url):
-        soup = BeautifulSoup(html_text, choose_parser())
+        soup = original or BeautifulSoup(html_text, choose_parser())
         links = soup.select(
             "article#main #article-info-content .c-article-subject-list "
             "> li.c-article-subject-list__subject a[data-track-action='view keyword']"
@@ -233,7 +213,7 @@ def strip_figure_controls(node: Tag) -> None:
         ".c-article-section__figure-link a[data-track-action='view figure'], a[data-track-action='view figure'][data-test=article-link]"
     ):
         label = link.get_text(" ", strip=True).casefold()
-        if label == SPRINGER_FULL_SIZE_IMAGE_LABEL and not link.select_one("img, math"):
+        if label == FIGURE_FULL_SIZE_IMAGE_LABEL and not link.select_one("img, math"):
             link.decompose()
     for link in node.select(
         ".c-article-section__figure-description > p > a[data-track-action='supplementary material anchor'][href]:only-child"
@@ -245,21 +225,6 @@ def strip_figure_controls(node: Tag) -> None:
             and not link.select_one("img, math")
         ):
             link.decompose()
-
-
-def _clean_springer_asset_caption(node: Tag, source_url: str) -> str:
-    caption = deepcopy(node)
-    if caption.name == "figcaption" and (
-        title := caption.select_one(SPRINGER_FIGURE_TITLE_SELECTOR)
-    ):
-        title.decompose()
-    strip_figure_controls(caption)
-    _normalize_springer_nature_inline_mathjax(caption)
-    for link in caption.select("a[href]"):
-        link["href"] = urllib.parse.urljoin(source_url, link["href"])
-    lines: list[str] = []
-    render_container_markdown(caption, lines, level=2)
-    return "\n".join(lines).strip()
 
 
 def _springer_section_title_key(node: Any) -> str:
@@ -313,7 +278,7 @@ def _springer_collect_asset_sections(
             for existing in [*supplementary_sections, *source_data_sections]
         ):
             continue
-        if title_key == SPRINGER_NATURE_SOURCE_DATA_LABEL:
+        if title_key == "source data":
             source_data_sections.append(node)
             continue
         if title_key in SPRINGER_SUPPLEMENTARY_SECTION_TITLES:
@@ -329,25 +294,16 @@ def _springer_figure_contexts(node):
         yield wrapper
 
 
-def _springer_figure_caption(node, image, soup, source_url):
-    if image and (described_by := image.get("aria-describedby")):
-        descriptions = [
-            _clean_springer_asset_caption(description, source_url)
-            for target in str(described_by).split()
-            if (description := soup.find(id=target))
-        ]
-        if caption := "\n\n".join(filter(None, descriptions)):
-            return caption
-    for context in _springer_figure_contexts(node):
-        for selector in SPRINGER_FIGURE_DESCRIPTION_SELECTORS:
-            descriptions = [
-                _clean_springer_asset_caption(description, source_url)
-                for description in context.select(selector)
-                if (owner := description.find_parent("figure")) is None or owner is node
-            ]
-            if caption := "\n\n".join(filter(None, descriptions)):
-                return caption
-    return ""
+def _springer_figure_targets(node: Tag, image: Tag | None) -> list[str]:
+    caption = node.find("figcaption", recursive=False)
+    label = caption.select_one(SPRINGER_FIGURE_TITLE_SELECTOR) if caption else None
+    return list(
+        dict.fromkeys(
+            str(target["id"])
+            for target in (image, *_springer_figure_contexts(node), caption, label)
+            if target and target.get("id")
+        )
+    )
 
 
 def _springer_figure_page_url(
@@ -375,38 +331,9 @@ def _springer_figure_page_url(
                     str(anchor.get("title") or ""),
                 )
             ).lower()
-            if SPRINGER_FULL_SIZE_IMAGE_LABEL in hint or "/figures/" in href:
+            if FIGURE_FULL_SIZE_IMAGE_LABEL in hint or "/figures/" in href:
                 return urllib.parse.urljoin(source_url, href)
     return ""
-
-
-def _springer_figure_heading(
-    figure_page_url: str,
-    *,
-    caption: str,
-    alt_text: str,
-) -> str:
-    for candidate in (caption, alt_text):
-        qualified = re.match(
-            r"\b(Extended Data|Supplementary) (?:Fig(?:ure)?\.?)\s*(\d+[a-z]?)\b",
-            candidate,
-            re.I,
-        )
-        if qualified:
-            return f"{qualified[1].title()} Figure {qualified[2]}"
-        match = SPRINGER_FIGURE_LABEL_PATTERN.match(normalize_text(candidate))
-        if match:
-            return f"Figure {match.group(1)}"
-    page_match = SPRINGER_FIGURE_PAGE_NUMBER_PATTERN.search(
-        normalize_text(figure_page_url)
-    )
-    if page_match:
-        return f"Figure {page_match.group(1)}"
-    for candidate in (caption, alt_text):
-        match = SPRINGER_FIGURE_LABEL_PATTERN.search(normalize_text(candidate))
-        if match:
-            return f"Figure {match.group(1)}"
-    return caption[:80] or alt_text or "Figure"
 
 
 def promote_springer_media_url_to_full_size(url: str | None) -> str | None:

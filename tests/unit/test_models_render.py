@@ -9,7 +9,6 @@ from paper_fetch.markdown.images import render_markdown_image, short_image_alt
 from paper_fetch.models import quality, render, tokens
 from paper_fetch.models.builders import (
     article_from_markdown,
-    article_from_structure,
     metadata_only_article,
 )
 from paper_fetch.models.codec import article_from_payload
@@ -28,7 +27,6 @@ from paper_fetch.models.schema import (
     Reference,
     RenderOptions,
     Section,
-    SectionHint,
     TokenEstimateBreakdown,
 )
 from paper_fetch.models.tokens import estimate_tokens
@@ -53,11 +51,11 @@ class ModelsRenderTests(unittest.TestCase):
             for i in (1, 2)
         ]
         source = "![Formula](https://p.test/file?id=2) then ![Formula](https://p.test/file?id=1)"
-        result = rewrite_markdown_asset_links(source, assets, mark_inline=True)
+        result = rewrite_markdown_asset_links(source, assets)
         self.assertEqual(
             result, "![Formula](assets/2.png) then ![Formula](assets/1.png)"
         )
-        self.assertEqual([asset.render_state for asset in assets], ["inline", "inline"])
+        self.assertEqual([asset.render_state for asset in assets], [None, None])
 
     def test_reference_doi_in_full_and_budgeted_rendering(self):
         article = sample_article()
@@ -292,14 +290,27 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertNotIn("[Supplementary Data](downloads/supplement.csv)", markdown)
 
     def test_builders_estimate_each_body_section_once(self):
+        from paper_fetch.models.segments import Paragraph, SourceRef, Text
+
+        measured = []
+        prose = Section.prose
+
+        def record(section):
+            value = prose.fget(section)
+            measured.append(value)
+            return value
+
+        def breakdown(**kwargs):
+            with mock.patch.object(Section, "prose", property(record)):
+                return tokens.build_token_estimate_breakdown(**kwargs)
+
+        source = SourceRef("primary", "/article/body/p", "paragraph")
+        paragraph = Paragraph(source, (Text(source, "Structured body."),))
         with (
-            mock.patch.object(
-                tokens, "strip_markdown_images", wraps=tokens.strip_markdown_images
-            ) as strip,
             mock.patch.object(
                 quality,
                 "build_token_estimate_breakdown",
-                wraps=tokens.build_token_estimate_breakdown,
+                side_effect=breakdown,
             ) as estimate,
             mock.patch.object(
                 quality,
@@ -310,16 +321,11 @@ class ModelsRenderTests(unittest.TestCase):
             metadata_only_article(
                 source="crossref_meta", metadata={"abstract": "Summary"}
             )
-            article_from_structure(
+            article_from_markdown(
                 source="elsevier_xml",
                 metadata={},
                 doi=None,
-                abstract_lines=[],
-                body_sections=[Section("", 2, "body", "Structured body.")],
-                figure_entries=[],
-                table_entries=[],
-                supplement_entries=[],
-                conversion_notes=[],
+                body_sections=[Section("", 2, "body", segments=(paragraph,))],
             )
             article_from_markdown(
                 source="springer_html",
@@ -329,10 +335,7 @@ class ModelsRenderTests(unittest.TestCase):
             )
         self.assertEqual(estimate.call_count, 3)
         self.assertEqual(metrics.call_count, 3)
-        self.assertEqual(
-            strip.call_args_list,
-            [mock.call("Structured body."), mock.call("Markdown body.")],
-        )
+        self.assertEqual(measured, ["Structured body.", "Markdown body."])
 
     def test_render_without_assets_skips_asset_scans_and_preserves_source_order(self):
         article = ArticleModel(
@@ -1093,19 +1096,36 @@ class ModelsRenderTests(unittest.TestCase):
         )
         self.assertNotIn("Development![Figure", rendered_sections)
 
-    def test_mdpi_flat_markdown_marks_only_body_images_without_local_paths(
+    def test_mdpi_marks_only_the_declared_body_image_without_local_paths(
         self,
     ) -> None:
+        from paper_fetch.models.objects import ObjectRegistry
+        from paper_fetch.models.segments import ObjectEmbed
+
         url = "https://www.mdpi.com/images/figure-4.png"
+        registry = ObjectRegistry(
+            "10.3390/example", "mdpi", "https://www.mdpi.com/article", "html", True
+        )
+        rows = [
+            dict(kind="figure", url=url, anchor_key="#" + region, section=region)
+            for region in ("body", "appendix", "supplementary")
+        ]
+        registry.declare(rows)
+        body = next(iter(registry.objects.values()))
+        section = Section(
+            "Results",
+            2,
+            "body",
+            segments=(ObjectEmbed(body.origins[0].source, body.object_id, "figure"),),
+        )
         article = article_from_markdown(
             source="mdpi_html",
             metadata={"title": "Inline Figure"},
             doi="10.3390/example",
-            markdown_text=f"## Results\n\n![Figure 4]({url})",
-            assets=[
-                {"kind": "figure", "url": url, "section": section}
-                for section in ("body", "appendix", "supplementary")
-            ],
+            markdown_text="",
+            body_sections=[section],
+            registry=registry,
+            assets=rows,
         )
         self.assertEqual(
             [asset.render_state for asset in article.assets], ["inline", None, None]
@@ -1137,8 +1157,8 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertEqual(article.quality.confidence, "low")
         self.assertEqual(article.quality.extraction_revision, EXTRACTION_REVISION)
 
-    def test_article_from_structure_populates_token_breakdown(self) -> None:
-        article, _ = article_from_structure(
+    def test_structured_sections_populates_token_breakdown(self) -> None:
+        article = article_from_markdown(
             source="elsevier_xml",
             metadata={
                 "title": "Structured",
@@ -1146,12 +1166,7 @@ class ModelsRenderTests(unittest.TestCase):
                 "references": ["Reference 1"],
             },
             doi="10.1000/structured",
-            abstract_lines=[],
             body_sections=[Section("Results", 2, "body", "Result text lives here.")],
-            figure_entries=[],
-            table_entries=[],
-            supplement_entries=[],
-            conversion_notes=[],
         )
 
         self.assertEqual(
@@ -1237,17 +1252,19 @@ class ModelsRenderTests(unittest.TestCase):
                 "## Results\n\n"
                 "Body text lives here."
             ),
+            body_sections=[Section("Results", 2, "body", "Body text lives here.")],
             abstract_sections=[
-                {
-                    "heading": "Abstract",
-                    "text": (
-                        "Large interannual variations in the measured growth rate of atmospheric carbon dioxide "
-                        "(CO 2 ) originate primarily from fluctuations in carbon uptake by land ecosystems 1 , 2 ."
-                    ),
-                }
+                Section(
+                    "Abstract",
+                    2,
+                    "abstract",
+                    "Large interannual variations in the measured growth rate of atmospheric carbon dioxide "
+                    "(CO 2 ) originate primarily from fluctuations in carbon uptake by land ecosystems 1 , 2 .",
+                    source_selector="#abstract",
+                )
             ],
         )
-
+        self.assertIn("ecosystems 1 , 2 .", article.metadata.abstract)
         self.assertEqual(
             [
                 section.heading
@@ -1368,14 +1385,13 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertNotIn("## Headingless Article", rendered)
         self.assertNotIn("## Full Text", rendered)
 
-    def test_article_from_structure_keeps_headingless_body_flat_without_synthetic_heading(
+    def test_structured_sections_keeps_headingless_body_flat_without_synthetic_heading(
         self,
     ) -> None:
-        article, _ = article_from_structure(
+        article = article_from_markdown(
             source="elsevier_xml",
             metadata={"title": "Structured Headingless"},
             doi="10.1000/headingless-structure",
-            abstract_lines=[],
             body_sections=[
                 Section(
                     "",
@@ -1384,10 +1400,6 @@ class ModelsRenderTests(unittest.TestCase):
                     "This XML-derived article starts directly with body prose.\n\nA second paragraph keeps the structured body stable without requiring a fake heading.",
                 )
             ],
-            figure_entries=[],
-            table_entries=[],
-            supplement_entries=[],
-            conversion_notes=[],
         )
 
         self.assertEqual(len(article.sections), 1)
@@ -1645,21 +1657,32 @@ class ModelsRenderTests(unittest.TestCase):
                 "## Results\n\n"
                 "Body text lives here with enough prose to remain classified as main text."
             ),
+            body_sections=[
+                Section(
+                    "Results",
+                    2,
+                    "body",
+                    "Body text lives here with enough prose to remain classified as main text.",
+                )
+            ],
             abstract_sections=[
-                {
-                    "heading": "Abstract",
-                    "text": "English abstract text remains available as the primary abstract.",
-                    "language": "en",
-                    "kind": "abstract",
-                    "order": 0,
-                },
-                {
-                    "heading": "Resumo",
-                    "text": "Resumo em portugues permanece como uma segunda secao de resumo.",
-                    "language": "pt",
-                    "kind": "abstract",
-                    "order": 1,
-                },
+                Section(
+                    "Abstract",
+                    2,
+                    "abstract",
+                    "English abstract text remains available as the primary abstract.",
+                    language="en",
+                    source_selector="#english",
+                ),
+                Section(
+                    "Resumo",
+                    2,
+                    "abstract",
+                    "Resumo em portugues permanece como uma segunda secao de resumo.",
+                    language="pt",
+                    source_selector="#portuguese",
+                    source_order=1,
+                ),
             ],
         )
 
@@ -1679,77 +1702,34 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertIn("## Resumo", rendered)
         self.assertIn("## Results", rendered)
 
-    def test_article_from_markdown_uses_section_hints_for_nonliteral_data_availability(
-        self,
-    ) -> None:
-        article = article_from_markdown(
-            source="springer_html",
-            metadata={"title": "Markdown Article"},
-            doi="10.1000/section-hints",
-            markdown_text=(
-                "# Markdown Article\n\n"
-                "## Availability Statement\n\n"
-                "Data are archived in a public repository.\n\n"
-                "## Results\n\n"
-                "Body text lives here with enough prose to remain classified as main text."
-            ),
-            section_hints=[
-                {
-                    "heading": "Availability Statement",
-                    "level": 2,
-                    "kind": "data_availability",
-                    "order": 0,
-                },
-                {
-                    "heading": "Results",
-                    "level": 2,
-                    "kind": "body",
-                    "order": 1,
-                },
-            ],
-        )
-
-        self.assertEqual(
-            [section.kind for section in article.sections],
-            ["data_availability", "body"],
-        )
-        self.assertEqual(article.quality.content_kind, "fulltext")
-
-    def test_article_from_markdown_uses_section_hints_for_nonliteral_code_availability(
-        self,
-    ) -> None:
-        article = article_from_markdown(
-            source="springer_html",
-            metadata={"title": "Markdown Article"},
-            doi="10.1000/code-section-hints",
-            markdown_text=(
-                "# Markdown Article\n\n"
-                "## Availability Statement\n\n"
-                "Analysis code is archived in a public repository.\n\n"
-                "## Results\n\n"
-                "Body text lives here with enough prose to remain classified as main text."
-            ),
-            section_hints=[
-                {
-                    "heading": "Availability Statement",
-                    "level": 2,
-                    "kind": "code_availability",
-                    "order": 0,
-                },
-                {
-                    "heading": "Results",
-                    "level": 2,
-                    "kind": "body",
-                    "order": 1,
-                },
-            ],
-        )
-
-        self.assertEqual(
-            [section.kind for section in article.sections],
-            ["code_availability", "body"],
-        )
-        self.assertEqual(article.quality.content_kind, "fulltext")
+    def test_source_role_for_a_nonliteral_heading_belongs_only_to_its_own_section(self):
+        for kind in ("data_availability", "code_availability"):
+            with self.subTest(kind=kind):
+                statement = Section(
+                    "Availability Statement",
+                    2,
+                    kind,
+                    "Research materials are archived in a public repository.",
+                    source_selector="#statement",
+                )
+                body = Section(
+                    "Availability Statement",
+                    2,
+                    "body",
+                    "Experimental results are compared across cohorts.",
+                    source_selector="#results",
+                )
+                article = article_from_markdown(
+                    source="springer_html",
+                    metadata={},
+                    doi=None,
+                    body_sections=[statement, body],
+                )
+                self.assertEqual([s.kind for s in article.sections], [kind, "body"])
+                self.assertEqual(article.quality.content_kind, "fulltext")
+                self.assertEqual(article.quality.body_metrics.body_block_count, 1)
+                for section in (statement, body):
+                    self.assertIn(section.text, article.to_ai_markdown())
 
     def test_article_from_markdown_keeps_heading_fallback_without_section_hints(
         self,
@@ -1769,107 +1749,42 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertEqual(article.sections[0].heading, "Availability Statement")
         self.assertEqual(article.sections[0].kind, "body")
 
-    def test_article_from_markdown_does_not_duplicate_explicit_abstract_when_section_hints_are_present(
+    def test_structured_sections_preserve_independent_similar_and_identical_abstracts(
         self,
-    ) -> None:
-        article = article_from_markdown(
-            source="springer_html",
-            metadata={"title": "Markdown Article"},
-            doi="10.1000/section-hints-abstract",
-            markdown_text=(
-                "# Markdown Article\n\n"
-                "## Abstract\n\n"
-                "Explicit abstract block should not duplicate.\n\n"
-                "## Results\n\n"
-                "Body text lives here with enough prose to remain classified as main text."
-            ),
-            abstract_sections=[
-                {
-                    "heading": "Abstract",
-                    "text": "Explicit abstract block should not duplicate.",
-                    "kind": "abstract",
-                    "order": 0,
-                }
-            ],
-            section_hints=[
-                {
-                    "heading": "Results",
-                    "level": 2,
-                    "kind": "body",
-                    "order": 0,
-                }
-            ],
-        )
-
-        self.assertEqual(
-            [section.heading for section in article.sections], ["Abstract", "Results"]
-        )
-        self.assertEqual(
-            len(
-                [section for section in article.sections if section.kind == "abstract"]
-            ),
-            1,
-        )
-        self.assertEqual(
-            article.metadata.abstract, "Explicit abstract block should not duplicate."
-        )
-
-    def test_article_from_markdown_deduplicates_near_matching_explicit_abstract_sections(
-        self,
-    ) -> None:
-        base_abstract = (
-            "Identifying droughts and accurately evaluating drought impacts on vegetation growth are crucial to understanding "
-            "the terrestrial carbon balance across China. However, few studies have identified the critical drought thresholds "
-            "that impact China's vegetation growth, leading to large uncertainty in assessing the ecological consequences of "
-            "droughts. In this study, we utilize gridded surface soil moisture data and satellite-observed normalized difference "
-            "vegetation index (NDVI) to assess vegetation response to droughts in China during 2001-2018. Based on the nonlinear "
-            "relationship between changing drought stress and the coincident anomalies of NDVI during the growing season, we derive "
-            "the spatial patterns of satellite-based drought thresholds."
-        )
-        explicit_abstract = base_abstract + (
-            " Additional supporting context keeps the abstract long enough to trigger near-duplicate matching without changing the "
-            "heading or the overall meaning of the section." * 8
-        )
-        parsed_abstract = explicit_abstract.replace(" during 2001-2018.", " during.")
+    ):
+        wording = "A measured change in the mean response during 2001-2018."
+        second = wording.replace("2001-2018", "2001-2019")
         article = article_from_markdown(
             source="wiley_browser",
-            metadata={"title": "Markdown Article"},
-            doi="10.1000/near-duplicate-abstract",
-            markdown_text=(
-                "# Markdown Article\n\n"
-                "## Abstract\n\n"
-                f"{parsed_abstract}\n\n"
-                "## Results\n\n"
-                "Body text lives here with enough prose to remain classified as main text."
-            ),
+            metadata={"title": "Article", "abstract": wording},
+            doi=None,
+            markdown_text="## Abstract\n\nSuperseded preview.",
             abstract_sections=[
-                {
-                    "heading": "Abstract",
-                    "text": explicit_abstract,
-                    "kind": "abstract",
-                    "order": 0,
-                }
+                Section(
+                    "Abstract",
+                    2,
+                    "abstract",
+                    value,
+                    source_selector=selector,
+                    source_order=i,
+                )
+                for i, (value, selector) in enumerate(
+                    ((wording, "#first"), (wording, "#second"), (second, "#third"))
+                )
             ],
-            section_hints=[
-                {
-                    "heading": "Results",
-                    "level": 2,
-                    "kind": "body",
-                    "order": 0,
-                }
+            body_sections=[
+                Section("Results", 2, "body", wording, source_selector="#result")
             ],
         )
-
+        self.assertEqual(article.metadata.abstract, wording)
         self.assertEqual(
-            [section.heading for section in article.sections], ["Abstract", "Results"]
+            [s.source_selector for s in article.sections],
+            ["#first", "#second", "#third", "#result"],
         )
-        self.assertEqual(
-            len(
-                [section for section in article.sections if section.kind == "abstract"]
-            ),
-            1,
-        )
-        self.assertEqual(article.metadata.abstract, explicit_abstract)
+        rendered = article.to_ai_markdown(max_tokens="full_text")
+        self.assertEqual(rendered.count(wording), 3)
+        self.assertEqual(rendered.count(second), 1)
+        self.assertNotIn("Superseded preview", rendered)
 
     def test_metadata_abstract_strips_redundant_heading_prefix(self) -> None:
         article = metadata_only_article(
@@ -1940,38 +1855,26 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertIn("## Code Availability", rendered)
         self.assertIn("The analysis code is archived", rendered)
 
-    def test_article_from_markdown_coerces_dict_object_and_section_hint_in_declared_order(
-        self,
-    ) -> None:
+    def test_availability_hints_for_structure_metrics_follow_declared_order(self):
+        from paper_fetch.extraction.html._runtime import body_metrics
+        from paper_fetch.extraction.section_hints import coerce_section_hint_dicts
+
         markdown_text = golden_criteria_scenario_asset(
             "section_hints_availability", "article.md"
         ).read_text(encoding="utf-8")
-        hint_payloads = json.loads(
+        hints = json.loads(
             golden_criteria_scenario_asset(
                 "section_hints_availability", "section_hints.json"
-            ).read_text(encoding="utf-8")
+            ).read_bytes()
         )
-        article = article_from_markdown(
-            source="springer_html",
-            metadata={"title": "Markdown Article"},
-            doi="10.1000/mixed-section-hints",
-            markdown_text=markdown_text,
-            section_hints=[
-                SimpleNamespace(**hint_payloads[0]),
-                hint_payloads[1],
-                hint_payloads[2],
-                SectionHint(**hint_payloads[3]),
-            ],
-        )
-
+        hints[0] = SimpleNamespace(**hints[0])
         self.assertEqual(
-            [(section.heading, section.kind) for section in article.sections],
-            [
-                ("Results", "body"),
-                ("Data archive", "data_availability"),
-                ("Code archive", "code_availability"),
-            ],
+            [h["heading_key"] for h in coerce_section_hint_dicts(hints)],
+            ["results", "data archive", "code archive", "ignored"],
         )
+        prose = body_metrics(markdown_text, {}, section_hints=hints)["text"]
+        self.assertIn("Body text lives here", prose)
+        self.assertNotIn("archived in a public repository", prose)
 
 
 def test_front_matter_preserves_markdown_escape_round_trip():

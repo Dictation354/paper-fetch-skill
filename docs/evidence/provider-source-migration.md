@@ -116,7 +116,7 @@ ACS、Annual Reviews、Oxford Academic、Science、Wiley、IEEE、IOP 和 RSC �
 | Annual Reviews、AIP、T&F | 五篇 Annual Reviews 原件恢复 13 个标题的原始大小写。AIP 与 T&F 各用同篇变体，将书目类名赋给正文列表，核对关闭和开启参考文献时两段正文的次数、顺序与书目条数。 [标题](../../tests/golden/test_annualreviews_provider.py) · [书目边界](../../tests/golden/test_publisher_source_fidelity.py) |
 | Springer/Nature | 22 篇存档含有 1248 条正式书目，其中 16 篇的 70 条记录原有 72 个链接。逐条核对交付 Markdown 中的链接文字、地址、顺序和所属条目；其中 3 个链接的显示地址与目标不同。同篇变体另核对检索面板内的说明与链接。 [原始书目链接](../../tests/golden/test_nature_source_sections.py) · [SpringerLink 模板](../../tests/golden/test_springerlink_source_sections.py) |
 | arXiv、RSC | ActCam 历史存档的 9 处署名恢复机构与国家之间的边界，另核对同篇新版的显式标点。四份 RSC 存档标定书目数据库控件，同篇变体验证其间的研究链接。 [署名](../../tests/golden/test_arxiv_review_regressions.py) · [书目链接](../../tests/golden/test_rsc_provider.py) |
-| 通用 HTML | 从 SpringerLink 原件取出致谢中的 Open Access 说明与面包屑导航，分别回放选定片段和通用 DOM 回退。变体另核对含操作词的独立段、折叠旁注与同名属性。 [原始节点](../../tests/golden/test_html_shared_helpers.py) · [片段变体](../../tests/unit/test_html_renderer.py) |
+| 通用 HTML | 从 SpringerLink 原件核对致谢中的 Open Access 说明与面包屑导航，分别回放选定节点和正式整篇入口。变体另核对含操作词的独立段、折叠旁注与同名属性。 [原始节点](../../tests/golden/test_html_shared_helpers.py) · [片段变体](../../tests/unit/test_html_renderer.py) |
 
 完整 unit 通过 3363 项，integration 通过 445 项、按配置跳过 9 项。全量 golden 首次跑完时 4638 项通过，12 项按配置跳过。另两项旧断言分别要求表标签是纯文本、附件题注包含编号。依原始 XML 改为核对标签、链接及对应字段后，两项均通过。最终针对 JATS 及其出版社来源的 446 项回放全部通过，含 6692 个子断言。
 

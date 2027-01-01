@@ -17,8 +17,31 @@ from tests.support._paper_fetch_support import (
     fetch_paper_model,
     sample_article,
 )
-from tests.support._service_support import _typed_payload
 from tests.support.trace import trace_facts
+
+
+def _official_source(route="raw", reason=None):
+    from paper_fetch.extraction.source_ledger import Resource
+    from paper_fetch.source_snapshot import SourceInputs
+
+    url = "https://api.elsevier.com/content/article/doi/10.1016%2Ftest"
+    body = (
+        b"<full-text-retrieval-response><originalText/></full-text-retrieval-response>"
+    )
+    inputs = SourceInputs(primary=body)
+    inputs.sources.route = "xml_api"
+    inputs.sources.add(Resource("primary", "xml", body, url))
+    return RawFulltextPayload(
+        provider="elsevier",
+        content=ProviderContent(
+            route_kind=route,
+            source_url=url,
+            body=body,
+            content_type="text/xml",
+            reason=reason,
+            source_inputs=inputs,
+        ),
+    )
 
 
 class ServiceOfficialPipelineTests(unittest.TestCase):
@@ -47,15 +70,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                             "fulltext_links": [],
                             "references": [],
                         },
-                        raw_payload=RawFulltextPayload(
-                            provider="elsevier",
-                            content=ProviderContent(
-                                route_kind="raw",
-                                source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                content_type="text/xml",
-                                body=b"<xml/>",
-                            ),
-                        ),
+                        raw_payload=_official_source(),
                         article=official_article,
                     ),
                     "crossref": FixtureProvider(
@@ -111,15 +126,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                                 "fulltext_links": [],
                                 "references": [],
                             },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
+                            raw_payload=_official_source(),
                             article=official_article,
                         ),
                         "crossref": FixtureProvider(
@@ -197,15 +204,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                             "fulltext_links": [],
                             "references": [],
                         },
-                        raw_payload=RawFulltextPayload(
-                            provider="elsevier",
-                            content=ProviderContent(
-                                route_kind="raw",
-                                source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                content_type="text/xml",
-                                body=b"<xml/>",
-                            ),
-                        ),
+                        raw_payload=_official_source(),
                         article=official_article,
                     ),
                     "crossref": FixtureProvider(
@@ -252,15 +251,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
         class PiiAwareProvider(FixtureProvider):
             def __init__(self):
                 super().__init__(
-                    raw_payload=RawFulltextPayload(
-                        provider="elsevier",
-                        content=ProviderContent(
-                            route_kind="raw",
-                            source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                            content_type="text/xml",
-                            body=b"<xml/>",
-                        ),
-                    ),
+                    raw_payload=_official_source(),
                     article=sample_article(),
                 )
                 self.metadata_queries = []
@@ -330,12 +321,8 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                 "asset_failures": [],
             }
 
-        raw_payload = _typed_payload(
-            provider="elsevier",
-            source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-            content_type="text/xml",
-            body=b"<xml/>",
-            route_kind="official",
+        raw_payload = _official_source(
+            route="official",
             reason="Downloaded full text from the official Elsevier API.",
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
@@ -428,15 +415,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                                 "fulltext_links": [],
                                 "references": [],
                             },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
+                            raw_payload=_official_source(),
                             article=official_article,
                             related_asset_factory=write_related_assets,
                         ),
@@ -497,15 +476,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                                 "fulltext_links": [],
                                 "references": [],
                             },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
+                            raw_payload=_official_source(),
                             article=official_article,
                             related_asset_factory=write_related_assets,
                         ),
@@ -559,15 +530,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                                 "fulltext_links": [],
                                 "references": [],
                             },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
+                            raw_payload=_official_source(),
                             article=sample_article(),
                             related_asset_error=RequestFailure(
                                 503, "HTTP 503 for https://example.test/asset"
@@ -628,15 +591,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                                 "fulltext_links": [],
                                 "references": [],
                             },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
+                            raw_payload=_official_source(),
                             article=sample_article(),
                             related_asset_error=OSError("disk full"),
                         ),
@@ -696,15 +651,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                                     "fulltext_links": [],
                                     "references": [],
                                 },
-                                raw_payload=RawFulltextPayload(
-                                    provider="elsevier",
-                                    content=ProviderContent(
-                                        route_kind="raw",
-                                        source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                        content_type="text/xml",
-                                        body=b"<xml/>",
-                                    ),
-                                ),
+                                raw_payload=_official_source(),
                                 article=sample_article(),
                                 related_asset_error=AttributeError(
                                     "buggy asset pipeline"

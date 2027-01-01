@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from ..arxiv_id import (
     arxiv_id_from_query,
@@ -39,23 +39,24 @@ from ..reason_codes import NO_ACCESS, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import download_event, fulltext_event
 from ..utils import empty_asset_results, normalize_text
-from ._arxiv_ancillary import discover_arxiv_ancillary_assets
+from ._arxiv_ancillary import (
+    abstract_ancillary_files,
+    arxiv_attachment_role,
+    discover_arxiv_ancillary_assets,
+)
 from ._arxiv_asset_strategy import (
     ArxivHtmlAssetDownloadPlan,
     download_arxiv_html_figure_assets,
 )
 from ._arxiv_browser import ArxivBrowser
-from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html
-from ._arxiv_inline_images import (
-    inline_arxiv_source_assets_in_markdown,
-    reconcile_arxiv_body_assets,
-)
+from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html, arxiv_equation
 from ._arxiv_metadata import (
     _arxiv_id_from_metadata_or_doi,
     _first_header_value,
     _merge_arxiv_metadata_layers,
     _minimal_arxiv_metadata,
     arxiv_metadata_probe_short_circuit,
+    bind_byline_footnotes,
     metadata_from_abstract,
 )
 from ._definitions import PROVIDER_DEFINITIONS
@@ -174,7 +175,7 @@ class ArxivClient(ProviderClient):
                 "identity_mismatch",
                 "arXiv abstract page redirected to a different paper or version.",
             )
-        return metadata, abstract
+        return metadata, abstract, response["body"]
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
         arxiv_id = _arxiv_id_from_metadata_or_doi(query.get("doi"), query)
@@ -204,6 +205,7 @@ class ArxivClient(ProviderClient):
         derived_metadata: Mapping[str, Any],
         abstract_metadata: Mapping[str, Any] | None,
         metadata_warnings: Sequence[str],
+        abstract_page: tuple[BeautifulSoup, bytes] | None = None,
     ) -> RawFulltextPayload:
         warnings = [*list(payload.warnings), *list(metadata_warnings)]
         if not abstract_metadata:
@@ -234,15 +236,53 @@ class ArxivClient(ProviderClient):
         inputs = payload.content.source_inputs or SourceInputs(
             parameters={"arxiv_id": fixed_id}
         )
-        inputs.add_json("abstract.json", source_metadata(abstract_metadata))
+        url = canonical_arxiv_abs_url(fixed_id)
+        if abstract_page is not None and content.route_kind == "html":
+            # The source of the ordered authors and of the ancillary index
+            # is one versioned page. Keep its bytes and its original tree.
+            if "arxiv-abstract.html" not in inputs.resources:
+                root, body = abstract_page
+                inputs.add_resource("arxiv-abstract.html", body, url, "html", root=root)
+            primary = inputs.sources.roots.get("primary")
+            if isinstance(primary, Tag):
+                bind_byline_footnotes(primary, merged_metadata, abstract_metadata)
+            if "arxiv_ancillary" not in content.diagnostics:
+                # An article-only request sees the abstract's explicit files
+                # without requesting or declaring a complete ancillary index.
+                listed = abstract_ancillary_files(
+                    inputs.sources,
+                    str(abstract_metadata["arxiv_id"]),
+                    "subresources/arxiv-abstract.html",
+                )
+                if listed and inputs.sources.registry:
+                    inputs.sources.registry.declare([row for _, row in listed.values()])
+        else:
+            inputs.add_json(
+                "abstract.json", source_metadata(abstract_metadata), url=url
+            )
+        if abstract_metadata.get("authors"):
+            inputs.sources.resolver_metadata["authors"] = list(
+                abstract_metadata["authors"]
+            )
         payload.content = replace(
             payload.content, merged_metadata=merged_metadata, source_inputs=inputs
         )
         payload.warnings = warnings
         return payload
 
+    def fetch_image_source(self, doi, metadata, *, context):
+        derived = self._ensure_derived_metadata(doi, metadata)
+        browser = self.browser(
+            context, str(derived.get("arxiv_id") or ""), fulltext=True
+        )
+        return self._fetch_html_payload(derived, browser)
+
     def _fetch_html_payload(
-        self, abstract_metadata: Mapping[str, Any], browser
+        self,
+        abstract_metadata: Mapping[str, Any],
+        browser,
+        *,
+        catalogue: Mapping[str, Any] | None = None,
     ) -> RawFulltextPayload:
         arxiv_id = normalize_arxiv_id(str(abstract_metadata.get("arxiv_id") or ""))
         html_url = normalize_text(
@@ -270,15 +310,21 @@ class ArxivClient(ProviderClient):
                 NO_RESULT, "arXiv official HTML candidate did not return HTML."
             )
         return self._extract_html_payload(
-            abstract_metadata, body, final_url, content_type
+            abstract_metadata, body, final_url, content_type, catalogue=catalogue
         )
 
-    def _extract_html_payload(self, abstract_metadata, body, final_url, content_type):
+    def _extract_html_payload(
+        self, abstract_metadata, body, final_url, content_type, *, catalogue=None
+    ):
         from ..source_snapshot import SourceInputs
 
         html_text = body.decode("utf-8", errors="replace")
         extraction = _extract_arxiv_html_markdown(
-            html_text, final_url, metadata=abstract_metadata
+            html_text,
+            final_url,
+            metadata=abstract_metadata,
+            raw=body,
+            catalogue=catalogue,
         )
         return build_provider_payload(
             provider=self.name,
@@ -288,7 +334,8 @@ class ArxivClient(ProviderClient):
             content_type=content_type,
             body=body,
             source_inputs=SourceInputs(
-                parameters={"arxiv_id": abstract_metadata["arxiv_id"]}
+                parameters={"arxiv_id": abstract_metadata["arxiv_id"]},
+                sources=extraction.sources,
             ),
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
@@ -296,7 +343,6 @@ class ArxivClient(ProviderClient):
             diagnostics={
                 "availability_diagnostics": extraction.diagnostics,
                 "extraction": extraction.diagnostics.get("extraction"),
-                "body_image_urls": sorted(extraction.body_image_urls),
                 "semantic_losses": extraction.diagnostics.get("semantic_losses"),
             },
             reason="Downloaded full text from arXiv official HTML.",
@@ -401,9 +447,12 @@ class ArxivClient(ProviderClient):
         started = time.monotonic()
         metadata_warnings = []
         ancillary = None
+        ancillary_inputs = None
         want_ancillary = context.asset_profile == "all"
         try:
-            abstract_metadata, abstract = self._read_abstract(browser, arxiv_id)
+            abstract_metadata, abstract, abstract_bytes = self._read_abstract(
+                browser, arxiv_id
+            )
         except ProviderFailure as exc:
             propagate_paywall(exc)
             if exc.code in {
@@ -437,19 +486,32 @@ class ArxivClient(ProviderClient):
                 arxiv_id, doi=doi, metadata=derived_metadata
             )
             if want_ancillary:
+                from ..source_snapshot import SourceInputs
+
+                ancillary_inputs = SourceInputs()
+                ancillary_inputs.add_resource(
+                    "arxiv-abstract.html",
+                    abstract_bytes,
+                    canonical_arxiv_abs_url(arxiv_id),
+                    "html",
+                    root=abstract,
+                )
                 _, ancillary = discover_arxiv_ancillary_assets(
                     browser,
                     arxiv_id,
                     user_agent=self.user_agent,
                     context=context,
                     abstract=abstract,
+                    inputs=ancillary_inputs,
                 )
 
         partial: RawFulltextPayload | None = None
 
         def run_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
             nonlocal partial
-            result = self._fetch_html_payload(derived_metadata, browser)
+            result = self._fetch_html_payload(
+                derived_metadata, browser, catalogue=abstract_metadata
+            )
             verdict = result.content.diagnostics["availability_diagnostics"]
             if not verdict["accepted"]:
                 if (
@@ -523,6 +585,11 @@ class ArxivClient(ProviderClient):
             initial_warnings=[],
         )
         if ancillary is not None:
+            inputs = payload.content.source_inputs
+            if ancillary_inputs and inputs:
+                inputs.merge_children(ancillary_inputs)
+                if inputs.sources.registry is not None:
+                    inputs.sources.registry.declare(ancillary["assets"])
             payload.content = replace(
                 payload.content,
                 diagnostics={
@@ -551,6 +618,7 @@ class ArxivClient(ProviderClient):
             derived_metadata=derived_metadata,
             abstract_metadata=abstract_metadata,
             metadata_warnings=metadata_warnings,
+            abstract_page=(abstract, abstract_bytes) if abstract_metadata else None,
         )
 
     def download_ancillary_files(self, arxiv_id, assets, output_dir, *, context):
@@ -570,10 +638,8 @@ class ArxivClient(ProviderClient):
                 asset_download_concurrency=1,
             ),
         )
-        paths = {item["url"]: item["source_path"] for item in assets}
         for item in result["assets"]:
             item.update(
-                source_path=paths[item["download_url"]],
                 browser_backend=browser.config.backend,
                 final_fetcher=browser.config.backend,
             )
@@ -611,7 +677,6 @@ class ArxivClient(ProviderClient):
         if not re.search(r"v\d+$", arxiv_id):
             arxiv_id = arxiv_id_from_url(content.source_url) or arxiv_id
         article_id = arxiv_id or normalize_text(doi) or content.source_url
-        article_html = content.body.decode("utf-8", errors="replace")
         browser = self.browser(context, arxiv_id)
         result = (
             download_arxiv_html_figure_assets(
@@ -619,7 +684,6 @@ class ArxivClient(ProviderClient):
                 ArxivHtmlAssetDownloadPlan(
                     arxiv_id=arxiv_id,
                     article_id=article_id,
-                    article_html=article_html,
                     source_url=normalize_text(content.source_url),
                     extracted_assets=content.extracted_assets,
                     output_dir=output_dir,
@@ -655,7 +719,6 @@ class ArxivClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
         context: RuntimeContext | None = None,
     ):
-        del context
         content = raw_payload.content
         merged_metadata = content.merged_metadata
         article_metadata = dict(
@@ -669,49 +732,6 @@ class ArxivClient(ProviderClient):
         source: SourceKind = "arxiv_pdf" if route == PDF_FALLBACK else "arxiv_html"
         markdown_text = str(content.markdown_text or "")
         body_sections = content.body_sections
-        if route != PDF_FALLBACK:
-            extracted = content.diagnostics.get("extraction") or {}
-            recovered = [
-                a
-                for a in downloaded_assets or ()
-                if a.get("source_kind") == "arxiv_source"
-            ]
-            if (
-                body_sections is not None
-                and recovered
-                and extracted.get("missing_figure_sources")
-            ):
-                # Unresolved HTML image elements have no Markdown destination.
-                # Rejoin downloaded source members using the image/figure DOM ID.
-                refreshed = _extract_arxiv_html_markdown(
-                    content.body.decode("utf-8", errors="replace"),
-                    content.source_url,
-                    metadata=article_metadata,
-                    recovered_images=recovered,
-                )
-                markdown_text, body_sections = (
-                    refreshed.markdown_text,
-                    refreshed.body_sections,
-                )
-            elif body_sections is None:
-                markdown_text = inline_arxiv_source_assets_in_markdown(
-                    markdown_text, downloaded_assets
-                )
-            body_urls = content.diagnostics.get("body_image_urls")
-            downloaded_assets = list(
-                reconcile_arxiv_body_assets(
-                    markdown_text,
-                    content.extracted_assets,
-                    downloaded_assets or [],
-                    article_html=content.body.decode("utf-8", errors="replace")
-                    if body_urls is None
-                    else "",
-                    source_url=content.source_url,
-                    body_image_urls=set(body_urls)
-                    if isinstance(body_urls, list)
-                    else None,
-                )
-            )
         default_route = PDF_FALLBACK if route == PDF_FALLBACK else "html"
         trace = list(
             raw_payload.trace or [fulltext_event(self.name, "ok", route=default_route)]
@@ -750,43 +770,33 @@ class ArxivClient(ProviderClient):
             if isinstance(content.diagnostics.get("extraction"), Mapping)
             else {}
         )
-        section_hints = (
-            list(extraction_payload.get("section_hints") or [])
-            if isinstance(extraction_payload, Mapping)
-            else []
+        registry = (
+            content.source_inputs.sources.registry
+            if content.source_inputs and route != PDF_FALLBACK
+            else None
         )
-        article = article_from_markdown(
+        assets = [*content.extracted_assets, *(downloaded_assets or ())]
+        return article_from_markdown(
             source=source,
             metadata=article_metadata,
             doi=doi or None,
             markdown_text=markdown_text,
             body_sections=body_sections,
+            registry=registry,
+            asset_profile=context.download_profile if context else None,
+            asset_failures=asset_failures,
             abstract_sections=(extraction_payload or {}).get("abstract_sections"),
             quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
             if availability_diagnostics
             and availability_diagnostics.get("accepted") is False
             else None,
-            section_hints=section_hints,
-            assets=[
-                dict(item)
-                for item in (
-                    [
-                        *list(content.extracted_assets),
-                        *list(downloaded_assets or []),
-                    ]
-                    if route == PDF_FALLBACK
-                    else list(downloaded_assets or [])
-                )
-            ],
+            assets=assets,
             warnings=warnings,
             trace=trace,
             availability_diagnostics=availability_diagnostics,
             semantic_losses=semantic_losses,
             allow_downgrade_from_diagnostics=True,
         )
-        if asset_failures:
-            article.quality.asset_failures = [dict(item) for item in asset_failures]
-        return article
 
     def describe_artifacts(
         self,
@@ -824,6 +834,8 @@ __all__ = [
 
 PROVIDER_BUNDLE = ProviderBundle(
     client_factory=ArxivClient,
+    attachment_role=arxiv_attachment_role,
+    html_equation=arxiv_equation,
     metadata_probe_short_circuit=arxiv_metadata_probe_short_circuit,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(

@@ -8,8 +8,8 @@ from unittest import mock
 
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.http import RequestFailure
+from paper_fetch.models.objects import ObjectRegistry
 from paper_fetch.providers import (
-    _ieee_asset_identity,
     _ieee_asset_recovery,
 )
 from paper_fetch.providers.browser_runtime import html_page
@@ -35,12 +35,19 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         url = "https://ieeexplore.ieee.org/ielx8/1/2/3/supp1.pdf"
         other = "https://ieeexplore.ieee.org/ielx8/1/2/4/supp1.pdf"
         extracted = [
-            {"kind": "supplementary", "url": url, "source_href": url},
-            {"kind": "supplementary", "url": other},
-        ]
-        downloaded = [
             {
                 "kind": "supplementary",
+                "url": url,
+                "source_href": url,
+                "anchor_key": "#s1",
+            },
+            {"kind": "supplementary", "url": other, "anchor_key": "#s2"},
+        ]
+        registry = ObjectRegistry("10.1109/example", "ieee", url, "html", True)
+        registry.declare(extracted)
+        downloaded = [
+            {
+                **registry.asset_rows()[0],
                 "download_url": url,
                 "source_url": url + "?arnumber=3",
                 "original_url": url + "?arnumber=3",
@@ -49,9 +56,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 "recovery_attempts": [{"stage": "page_click"}],
             }
         ]
-        result = _ieee_asset_identity.reconcile_ieee_downloaded_assets(
-            extracted, downloaded
-        )
+        result = registry.for_article([], downloaded, [], "all").asset_rows()
         self.assertEqual(len(result), 2)
         self.assertEqual(result[0]["path"], "/tmp/supp1.pdf")
         self.assertEqual(result[0]["source_href"], url)
@@ -75,17 +80,16 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 "heading": "Fig. 1",
                 "caption": "Original logical caption.",
                 "anchor_key": "fig1",
-                "url": small,
-            },
-            {
-                "kind": "figure",
-                "heading": "Figure 1",
                 "url": large,
+                "preview_url": small,
+                "full_size_url": large,
             },
         ]
+        registry = ObjectRegistry("10.1109/example", "ieee", large, "html", True)
+        registry.declare(extracted)
         downloaded = [
             {
-                "kind": "figure",
+                **registry.asset_rows()[0],
                 "heading": "Fig. 1",
                 "source_url": small,
                 "original_url": large,
@@ -118,27 +122,31 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             }
         ]
 
-        reconciled = _ieee_asset_identity.reconcile_ieee_downloaded_assets(
-            extracted,
-            downloaded,
-        )
+        reconciled = registry.for_article([], downloaded, [], "body").asset_rows()
 
         self.assertEqual(len(reconciled), 1)
         figure = reconciled[0]
         self.assertEqual(figure["caption"], "Original logical caption.")
         self.assertEqual(figure["anchor_key"], "fig1")
         self.assertEqual(figure["path"], "/tmp/gu1-3509573-small.gif")
-        self.assertEqual(figure["original_url"], large)
+        self.assertEqual(figure["original_url"], large.split("?")[0])
+        self.assertEqual(downloaded[0]["original_url"], large)
         self.assertTrue(figure["preview_accepted"])
         self.assertEqual(figure["browser_backend"], "scrapling")
         self.assertEqual(figure["final_fetcher"], "scrapling")
         self.assertEqual(figure["recovery_attempts"][0]["status"], 403)
         self.assertEqual(figure["asset_route"]["route"], "browser")
         self.assertEqual(figure["asset_timing"]["candidate_resolution_ms"], 1.25)
-        self.assertEqual(
-            _ieee_asset_identity.ieee_asset_identity_key({"url": small}),
-            _ieee_asset_identity.ieee_asset_identity_key({"url": large}),
-        )
+        self.assertEqual(figure["object_id"], downloaded[0]["object_id"])
+        tiers = {
+            rep.download_tier: rep.representation_id
+            for rep in registry.objects[figure["object_id"]].representations
+            if rep.role == "image"
+        }
+        self.assertEqual(set(tiers), {"preview", "full_size"})
+        self.assertEqual(downloaded[0]["representation_id"], tiers["full_size"])
+        self.assertEqual(figure["representation_id"], tiers["preview"])
+        self.assertEqual(figure["download_url"], small.split("?")[0])
 
     def test_ieee_article_seed_waits_for_matching_article_dom(self) -> None:
         class Page:
@@ -304,6 +312,8 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             "kind": "figure",
             "heading": "Figure 1",
             "url": preview_url,
+            "object_id": "obj_1",
+            "representation_id": "rep_1",
             "preview_url": preview_url,
             "full_size_url": large_url,
             "section": "body",

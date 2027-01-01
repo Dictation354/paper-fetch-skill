@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from unittest import mock
 
-from paper_fetch.providers import (
-    _ieee_html,
-)
+from bs4 import BeautifulSoup
 
 
 class _FakeIeeeBrowserResponse:
@@ -39,7 +37,9 @@ class _FakeIeeeBrowserLocator:
         self._page = page
 
     def count(self) -> int:
-        return int(_ieee_html._find_ieee_article(self._page.html_text) is not None)
+        return int(
+            BeautifulSoup(self._page.html_text, "lxml").find(id="article") is not None
+        )
 
 
 class _FakeIeeeBrowserPage:

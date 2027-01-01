@@ -200,6 +200,16 @@ class RuntimeContext:
             )
 
     @property
+    def download_profile(self) -> str | None:
+        """Requested binary scope. An index-only request still discovers every control."""
+        mode = (
+            self.artifact_store.artifact_mode
+            if self.artifact_store
+            else self.artifact_mode
+        )
+        return "none" if mode == "none" else self.asset_profile
+
+    @property
     def retain_source_snapshot(self) -> bool:
         return self.save_source_snapshot or self.artifact_mode == "all"
 

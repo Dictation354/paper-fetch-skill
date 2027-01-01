@@ -1,12 +1,14 @@
 ---
 title: "An evaluation of the response of vegetation greenness, moisture, fluorescence, and temperature-based remote sensing indicators to drought stress"
 authors: "Hao Sun, Zhenheng Xu, Hao Liu"
+journal: "Journal of Hydrology"
 doi: "10.1016/j.jhydrol.2023.130125"
+publication_dates: [{"kind": "unspecified", "value": "2023-10-31", "source": "elsevier:prism:coverDate"}]
 source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16164
+token_estimate: 15527
 ---
 
 # An evaluation of the response of vegetation greenness, moisture, fluorescence, and temperature-based remote sensing indicators to drought stress
@@ -19,21 +21,17 @@ Hao Sun: [ORCID 0000-0002-6315-4838](https://orcid.org/0000-0002-6315-4838)
 
 ## Affiliations
 
-College of Geoscience and Surveying Engineering, China University of Mining and Technology-Beijing, Beijing 100083, China
+<a id="elsevier-af005"></a>College of Geoscience and Surveying Engineering, China University of Mining and Technology-Beijing, Beijing 100083, China
 
 ## Correspondence
 
-Hao Sun ⁎ Corresponding author.
+<a id="elsevier-cor1"></a>Hao Sun ⁎ Corresponding author.
 
 ## Abstract
-
-<a id="elsevier-as010"></a>
 
 Drought seriously threatens the food and ecological security of many countries in the world. Currently, various remote sensing indicators of vegetation status have been utilized in drought monitoring and warning. This study classified them into four types according to the biophysical characteristics of vegetation, i.e., temperature, moisture, fluorescence, and greenness-based indicators. However, their responses to drought stress are still less clear at present, which is not conducive to remote sensing of drought. Hence, a comprehensive evaluation of their responses to drought was conducted in this study. MODIS spectral reflectance and land surface temperature products were used to obtain temperature, moisture, and greenness-based indicators, while five solar-induced chlorophyll fluorescence datasets were used to obtain fluorescence-based indicators. Soil moisture anomaly, Standardized Precipitation Index, and Standardized Precipitation Evapotranspiration Index calculated by reanalysis and in-situ meteorological data were employed to indicate drought stress. The Chinese mainland was selected as the study area and the study period covers the year from 2000 to 2020 with months from May to September, the vegetation growing period. Evaluation results demonstrated that: 1) The responses of all indicators to drought stress were the most sensitive in arid areas, the second in transitional areas, and the last in humid areas; Monitoring or evaluation of drought with remote sensing vegetation indicators was more suitable for arid and transitional areas. 2) Among all indicators, the temperature-based indicator was found to be the most sensitive, the moisture-based indicator was in the second, the fluorescence-based and greenness-based indicators were in the third where the former presented a little more sensitive than the latter. 3) Vegetation temperature and moisture-based indicators should be integrated in the comprehensive indexes of drought rather than only integrate vegetation greenness-based indicators. Soil background effect in the remotely sensed vegetation indicators can be reduced with the feature space model.
 
 ## 1 Introduction
-
-<a id="elsevier-s0005"></a>
 
 Water is a necessity for people's livelihoods and economic productivity. When the water supply drops below the minimum required, a drought occurs. Drought generally manifests itself in a natural, frequent, and temporary form. However, its consequences are often catastrophic. According to WMO (World Meteorological Organization) Atlas of Mortality and Economic Losses from Weather, Climate and Water Extremes (1970–2019), droughts rank first in the top 10 disasters that led to the largest human losses with 650 000 deaths during the period. What’s more, droughts are expected to increase in frequency and intensity in many areas as global warming, such as in Europe ([Spinoni et al., 2018](#elsevier-b0120)), China ([Yu et al., 2014](#elsevier-b0190)), western United States ([Zhang et al., 2021a](#elsevier-b0195)), eastern Africa ([Williams and Funk, 2011](#elsevier-b0175)), etc. To prevent and mitigate the adverse effects of drought, various techniques were developed to monitor and predict drought. Among them, remote sensing acts as a very promising technology (AghaKouchak et al., 2015; Su et al., 2017), since its unique advantages such as large-scale continuous observation in space, time-ordered interval observation, multi-spectral observation, etc.
 
@@ -53,52 +51,55 @@ In summary, when vegetation suffers drought stress, its features of greenness, w
 
 ## 2 Study area and materials
 
-<a id="elsevier-s0010"></a>
-
 ### 2.1 Study area
 
-<a id="elsevier-s0015"></a>
+[Fig. 1](#elsevier-f0005)  illustrates the spatial distribution of the study area and the available meteorological stations located in the study area. The background in [Fig. 1](#elsevier-f0005) was filled with land cover types obtained from the Moderate Resolution Imaging Spectroradiometer (MODIS) product MCD12Q1 in 2020. In addition to the Chinese mainland as the main study area, three small areas were also selected for specific comparative analysis for [Section 5.3](#elsevier-s0090). They are Abaga Banner in Inner Mongolia Autonomous Region ([Fig. 1](#elsevier-f0005)-a), Nong’an County in Jilin Province ([Fig. 1](#elsevier-f0005)-b), and Anyang and Hebi City in Henan Province ([Fig. 1](#elsevier-f0005)-c). 98% of the land in Abaga Banner is covered by grassland. Nong’an County is an agricultural county where agricultural land accounts for 80.41% of the total area. Anyang City and Hebi City are also mainly covered by cropland with a proportion of around 91.2%.
 
-[Fig. 1](#elsevier-f0005) illustrates the spatial distribution of the study area and the available meteorological stations located in the study area. The background in [Fig. 1](#elsevier-f0005) was filled with land cover types obtained from the Moderate Resolution Imaging Spectroradiometer (MODIS) product MCD12Q1 in 2020. In addition to the Chinese mainland as the main study area, three small areas were also selected for specific comparative analysis for [Section 5.3](#elsevier-s0090). They are Abaga Banner in Inner Mongolia Autonomous Region ([Fig. 1](#elsevier-f0005)-a), Nong’an County in Jilin Province ([Fig. 1](#elsevier-f0005)-b), and Anyang and Hebi City in Henan Province ([Fig. 1](#elsevier-f0005)-c). 98% of the land in Abaga Banner is covered by grassland. Nong’an County is an agricultural county where agricultural land accounts for 80.41% of the total area. Anyang City and Hebi City are also mainly covered by cropland with a proportion of around 91.2%.
+<a id="elsevier-f0005"></a>
 
 ![Figure 1](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr1_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0005"></a> Spatial distribution of the study area and meteorological stations with the background of land cover types mapped from the MCD12Q1 in 2020. The geographic coordinate system adopts GCS\_WGS\_1984. The polygon of climate zones was divided by the Aridity Index. The subfigures (a), (b), and (c) are three relatively small regions in Abaga Banner, Jilin, and Henan, respectively, for [Section 5.3](#elsevier-s0090).
+**Fig. 1**
+
+Spatial distribution of the study area and meteorological stations with the background of land cover types mapped from the MCD12Q1 in 2020. The geographic coordinate system adopts GCS\_WGS\_1984. The polygon of climate zones was divided by the Aridity Index. The subfigures (a), (b), and (c) are three relatively small regions in Abaga Banner, Jilin, and Henan, respectively, for [Section 5.3](#elsevier-s0090).
 
 ### 2.2 Remote sensing data
-
-<a id="elsevier-s0020"></a>
 
 The MODIS surface reflectance products (MOD09A1) and surface temperature products (MOD11A2) were employed in this study to calculate greenness, moisture, and temperature-based remote sensing indicators. MOD09A1 product has a spatial resolution of 500 m and a temporal resolution of 8-day. There are 7 bands of surface reflectance, which are the red band (620–670 nm), the near-infrared band (841–875 nm), the blue band (453–479 nm), the green band (545–565 nm), SWIR 1 band (1230–1250 nm), SWIR 2 band (1628–1652 nm) and SWIR 3 band (2105–2155 nm). The MOD11A2 provides an average 8-day per-pixel Land Surface Temperature and Emissivity (LST&E) with a spatial resolution of 1 km (km). The period of collected data was from 2000 to 2020 and the study month was from May to September which is the vegetation growing season.
 
 To calculate the fluorescence-based indicator, five global 0.05-degree products of solar-induced chlorophyll fluorescence (SIF) were used in this study, which includes GOSIF ([Li and Xiao, 2019](#elsevier-b0075)), LT\_SIFc ([Wang et al., 2022](#elsevier-b0160)), SIF\_LUE\_JJ & SIF\_LUE\_PK ([Duveiller et al., 2020](#elsevier-b0040)), and SIF005 ([Wen et al., 2020](#elsevier-b0165)). The temporal resolution, spatial resolution, and period of these dataset are listed in [Table 1](#elsevier-t0005) . GOSIF is a SIF product created by discrete OCO-2 SIF observations, MODIS data, and meteorological reanalysis data with the Cubist regression tree model. LT\_SIFc is a temporally corrected satellite SIF product that combined SIF data from the Global Ozone Monitoring Experiment (GOME), SCanning Imaging Absorption spectroMeter for Atmospheric CHartographY (SCIAMACHY) and GOME-2. SIF\_LUE\_JJ & SIF\_LUE\_PK are spatially downscaled products from GOME-2 SIF observations. SIF005 is a downscaled and harmonized SIF product based on the SCIAMACHY and GOME-2 observations. All of these SIF datasets have been validated with ground-based gross primary production (GPP) observations, airborne SIF observations, or satellite SIF observations. For example, it is reported that the SIF estimates from GOSIF were highly correlated with GPP measured at 91 FLUXNET sites (R<sup>2</sup> = 0.73, p less than 0.001). The SIF from LT\_SIFc was reported that it has well consistency with TROPOMI SIF with R<sup>2</sup> of 0.76 and RMSE of 0.11 mWm<sup>−2</sup> nm<sup>−1</sup> sr<sup>−1</sup>. Since GOSIF has consistent time coverage with the MOD09A1 and the MOD11A2, it was selected for the comparisons with greenness, moisture, and temperature-based remote sensing indicators from 2000 to 2020. The five SIF products have consistent time coverage from 2007 to 2018. Thus, the five SIF products would be compared to each other from 2007 to 2018.
 
-Table 1
+<a id="elsevier-t0005"></a>
 
-<a id="elsevier-t0005"></a> Data sources used in this study and their spatiotemporal resolutions. ESA CCI: European Space Agency Climate Change Initiative, CRA/LAND: China Global Land Reanalysis data, SMC dataset: Soil Moisture in China dataset (2002–2018).
+**Table 1**
 
-| Data                | Products         | Parameters                   | Temporal Coverage | Spatial Resolution | Temporal Resolution |
-| ------------------- | ---------------- | ---------------------------- | ----------------- | ------------------ | ------------------- |
-| Remote sensing data | MOD09A1          | Surface reflectance          | 2000 to 2020      | 500 *m*            | 8-day               |
-| Remote sensing data | MOD11A2          | LST                          | 2000 to 2020      | 1000 *m*           | 8-day               |
-| Remote sensing data | GOSIF            | SIF                          | 2000 to 2020      | 0.05°              | 8-day               |
-| Remote sensing data | LT\_SIFc         | SIF                          | 1995 to 2018      | 0.05°              | 1-month             |
-| Remote sensing data | SIF\_LUE\_JJ     | SIF                          | 2007 to 2018      | 0.05°              | 8-day               |
-| Remote sensing data | SIF\_LUE\_PK     | SIF                          | 2007 to 2018      | 0.05°              | 8-day               |
-| Remote sensing data | SIF005           | SIF                          | 2002 to 2018      | 0.05°              | 1-month             |
-| Remote sensing data | ESA CCI          | Soil moisture                | 2000 to 2020      | 0.25°              | 1-day               |
-| Reanalysis data     | CRA/LAND         | Soil moisture                | 2000 to 2020      | 0.25°              | 1-month             |
-| Reanalysis data     | CRA/LAND         | Precipitation                | 1991 to 2020      | 0.25               | 1-month             |
-| Reanalysis data     | CRA/LAND         | Potential Evapotranspiration | 1991 to 2020      | 0.25               | 1-month             |
-| Reanalysis data     | SMC dataset      | Soil moisture                | 2012 to 2018      | 0.05°              | 1-month             |
-| In-situ data        | Meteorology Data | Precipitation                | 2000 to 2020      | /                  | /                   |
-| In-situ data        | Meteorology Data | Temperature                  | 2000 to 2020      | /                  | /                   |
+Data sources used in this study and their spatiotemporal resolutions. ESA CCI: European Space Agency Climate Change Initiative, CRA/LAND: China Global Land Reanalysis data, SMC dataset: Soil Moisture in China dataset (2002–2018).
+
+<table>
+<thead>
+<tr><th>Data</th><th>Products</th><th>Parameters</th><th>Temporal Coverage</th><th>Spatial Resolution</th><th>Temporal<br>Resolution</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="8">Remote sensing data</td><td>MOD09A1</td><td>Surface reflectance</td><td>2000 to 2020</td><td>500 <em>m</em></td><td>8-day</td></tr>
+<tr><td>MOD11A2</td><td>LST</td><td>2000 to 2020</td><td>1000 <em>m</em></td><td>8-day</td></tr>
+<tr><td>GOSIF</td><td>SIF</td><td>2000 to 2020</td><td>0.05°</td><td>8-day</td></tr>
+<tr><td>LT_SIFc</td><td>SIF</td><td>1995 to 2018</td><td>0.05°</td><td>1-month</td></tr>
+<tr><td>SIF_LUE_JJ</td><td>SIF</td><td>2007 to 2018</td><td>0.05°</td><td>8-day</td></tr>
+<tr><td>SIF_LUE_PK</td><td>SIF</td><td>2007 to 2018</td><td>0.05°</td><td>8-day</td></tr>
+<tr><td>SIF005</td><td>SIF</td><td>2002 to 2018</td><td>0.05°</td><td>1-month</td></tr>
+<tr><td>ESA CCI</td><td>Soil moisture</td><td>2000 to 2020</td><td>0.25°</td><td>1-day</td></tr>
+<tr><td rowspan="4">Reanalysis data</td><td rowspan="3">CRA/LAND</td><td>Soil moisture</td><td>2000 to 2020</td><td>0.25°</td><td>1-month</td></tr>
+<tr><td>Precipitation</td><td>1991 to 2020</td><td>0.25</td><td>1-month</td></tr>
+<tr><td>Potential Evapotranspiration</td><td>1991 to 2020</td><td>0.25</td><td>1-month</td></tr>
+<tr><td>SMC dataset</td><td>Soil moisture</td><td>2012 to 2018</td><td>0.05°</td><td>1-month</td></tr>
+<tr><td rowspan="2">In-situ data</td><td rowspan="2">Meteorology Data</td><td>Precipitation</td><td>2000 to 2020</td><td>/</td><td>/</td></tr>
+<tr><td>Temperature</td><td>2000 to 2020</td><td>/</td><td>/</td></tr>
+</tbody>
+</table>
 
 In addition, the European Space Agency (ESA) Climate Change Initiative (CCI) Remote Sensing Soil Moisture Dataset was also used in this study to calculate soil moisture anomaly as an indicator of drought stress. This dataset contains a long-term series of active, passive, and combined datasets. Passive datasets from 2000 to 2022 with a resolution of 0.25° were used in this study. For ease of calculation, we integrated daily soil moisture into monthly soil moisture using averaging method.
 
 ### 2.3 Reanalysis data
-
-<a id="elsevier-s0025"></a>
 
 A reanalysis dataset called China Global Land Reanalysis (CRA/LAND) was used for obtaining Soil moisture, Precipitation, and Potential evapotranspiration to measure drought stress. The download address is the National Meteorological Science Data Center ([https://data.cma.cn/CRA](https://data.cma.cn/CRA)), the downloaded period is from 2000 to 2020, with a temporal resolution of 1 month and a spatial resolution of 0.25°.
 
@@ -106,41 +107,42 @@ Additionally, a fine spatial resolution soil moisture dataset i.e., SMC dataset:
 
 ### 2.4 In-situ data
 
-<a id="elsevier-s0030"></a>
-
 As shown in [Fig. 1](#elsevier-f0005), there are around 300 meteorological stations in the study area. Long-term meteorological data including precipitation and air temperature at these stations were collected in this study from the NCDC (National Climatic Data Center). The downloading address is ftp://[ftp.ncdc.noaa.gov/pub/data/noaa/isd-lite/](http://ftp.ncdc.noaa.gov/pub/data/noaa/isd-lite/). [Table 1](#elsevier-t0005) presents the data sources used in this study and their specific spatial and temporal resolutions.
 
 ## 3 Methods
 
-<a id="elsevier-s0035"></a>
-
 ### 3.1 Remote sensing anomaly indicators
-
-<a id="elsevier-s0040"></a>
 
 MOD09A1, MOD11A2, and GOSIF products are 8-day composite data. During the data processing, the monthly data was obtained by averaging the data within a month. Moreover, the data with the higher spatial resolution was aggregated into a coarser spatial resolution to keep the spatial resolution consistent. Besides, MODIS land cover type data was used to remove water, urban, snow and ice, desert, and other non-vegetated areas. Moreover, the areas with a vegetation index NDVI of less than 0.3 were also removed because of that we focus on the response of vegetation conditions to drought stress. Additionally, cloud contamination of remote sensing data was circumvented by filtering remote sensing data with their quality assurance (QA) information i.e., surface reflectance state flags in MOD09A1 and quality control layers in MOD11A2. In this study, the surface reflectance data with a cloud state of ‘clear’ in MOD09A1 were retained. Likewise, the land surface temperature data with QA flags of ‘LST produced, good quality, not necessary to examine more detailed QA’ were retained. The surface reflectance and temperature data with other QA flags were excluded in the following evaluations.
 
-In this study, NDVI and EVI were selected to indicate vegetation greenness, which was calculated from the MOD09A1. NDIIB6, WET, and VSDI were selected to indicate vegetation moisture, which was also calculated from the MOD09A1. LST over vegetation areas was selected to indicate vegetation temperature, which was obtained from the MOD11A2. SIF was selected to indicate vegetation fluorescence, which was obtained from the five products GOSIF, LT\_SIFc, SIF\_LUE\_JJ, SIF\_LUE\_PK, and SIF005. [Table 2](#elsevier-t0010) lists the specific equations for calculating the above vegetation greenness and moisture indicators, while LST and SIF were obtained from remote sensing products. Among them, the temperature indicator increases with the aggravation of drought stress, while the rest indicators decrease with the aggravation of drought stress. For convenience, the indicator of LST was labeled as a Negative correlation (N), and the other indicators were labeled as a Positive correlation (P) as compared with wetness.
+In this study, NDVI and EVI were selected to indicate vegetation greenness, which was calculated from the MOD09A1. NDIIB6, WET, and VSDI were selected to indicate vegetation moisture, which was also calculated from the MOD09A1. LST over vegetation areas was selected to indicate vegetation temperature, which was obtained from the MOD11A2. SIF was selected to indicate vegetation fluorescence, which was obtained from the five products GOSIF, LT\_SIFc, SIF\_LUE\_JJ, SIF\_LUE\_PK, and SIF005. [Table 2](#elsevier-t0010)  lists the specific equations for calculating the above vegetation greenness and moisture indicators, while LST and SIF were obtained from remote sensing products. Among them, the temperature indicator increases with the aggravation of drought stress, while the rest indicators decrease with the aggravation of drought stress. For convenience, the indicator of LST was labeled as a Negative correlation (N), and the other indicators were labeled as a Positive correlation (P) as compared with wetness.
 
-Table 2
+<a id="elsevier-t0010"></a>
 
-<a id="elsevier-t0010"></a> Typical remote sensing indicators of vegetation greenness, moisture, fluorescence, and temperature were used in this study, where P represents a positive correlation and N represents a negative correlation. NDVI: Normalized Difference Vegetation Index, EVI: Enhanced Vegetation Index, NDIIB6: Normalized Difference Infrared Index using Band 6, WET: Tasseled Cap Wetness, VSDI: Visible and Shortwave infrared Drought Index, SIF: sunlight-induced chlorophyll fluorescence, LST: Land Surface Temperature.
+**Table 2**
 
-| **Types**    | **Indicators** | **Correlations** | **Equations**                                                                                                                                                                                                                                                                               |
-| ------------ | -------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Greenness    | NDVI           | P                | $\text{NDVI} = \frac{\left({R_{\text{NIR}} - R_{\text{Red}}} \right)}{\left({R_{\text{NIR}} + R_{\text{Red}}} \right)}$                                                                                                                                                                     |
-| Greenness    | EVI            | P                | $\text{EVI} = \frac{2.5 \times \left({R_{\text{NIR}} - R_{\text{Red}}} \right)}{\left({R_{\text{NIR}} + 6 \times R_{\text{Red}} - 7.5 \times R_{\text{Blue}} + 1} \right)}$                                                                                                                 |
-| Moisture     | NDIIB6         | P                | $\text{NDIIB6} = \frac{\left({R_{\mathit{NIR}} - R_{SWIR2}} \right)}{\left({R_{\mathit{NIR}} + R_{SWIR2}} \right)}$                                                                                                                                                                         |
-| Moisture     | WET            | P                | $\begin{matrix} {\text{WET} = 0.1147 \times R_{\text{Red}} + 0.2489 \times R_{\text{NIR}}} \\ {+ 0.2408 \times R_{\text{Blue}} + 0.3132 \times R_{\text{Green}}} \\ {- 0.3122 \times R_{\text{SWIR1}} - 0.6416 \times R_{\text{SWIR2}}} \\ {- 0.5087 \times R_{\text{SWIR3}}} \end{matrix}$ |
-| Moisture     | VSDI           | P                | $\text{VSDI} = 1 - \left({\left({R_{\text{SWIR2}} - R_{\text{Blue}}} \right) + \left({R_{\text{Red}} - R_{\text{Blue}}} \right)} \right)$                                                                                                                                                   |
-| Fluorescence | SIF            | P                | GOSIF, LT\_SIFc, SIF\_LUE\_JJ, SIF\_LUE\_PK, and SIF005 Products                                                                                                                                                                                                                            |
-| Temperature  | LST            | N                | MOD11A2 Products                                                                                                                                                                                                                                                                            |
+Typical remote sensing indicators of vegetation greenness, moisture, fluorescence, and temperature were used in this study, where P represents a positive correlation and N represents a negative correlation. NDVI: Normalized Difference Vegetation Index, EVI: Enhanced Vegetation Index, NDIIB6: Normalized Difference Infrared Index using Band 6, WET: Tasseled Cap Wetness, VSDI: Visible and Shortwave infrared Drought Index, SIF: sunlight-induced chlorophyll fluorescence, LST: Land Surface Temperature.
+
+<table>
+<thead>
+<tr><th><strong>Types</strong></th><th><strong>Indicators</strong></th><th><strong>Correlations</strong></th><th><strong>Equations</strong></th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">Greenness</td><td>NDVI</td><td>P</td><td>$\text{NDVI} = \frac{\left({R_{\text{NIR}} - R_{\text{Red}}} \right)}{\left({R_{\text{NIR}} + R_{\text{Red}}} \right)}$</td></tr>
+<tr><td>EVI</td><td>P</td><td>$\text{EVI} = \frac{2.5 \times \left({R_{\text{NIR}} - R_{\text{Red}}} \right)}{\left({R_{\text{NIR}} + 6 \times R_{\text{Red}} - 7.5 \times R_{\text{Blue}} + 1} \right)}$</td></tr>
+<tr><td rowspan="3">Moisture</td><td>NDIIB6</td><td>P</td><td>$\text{NDIIB6} = \frac{\left({R_{\mathit{NIR}} - R_{SWIR2}} \right)}{\left({R_{\mathit{NIR}} + R_{SWIR2}} \right)}$</td></tr>
+<tr><td>WET</td><td>P</td><td>$\begin{matrix} {\text{WET} = 0.1147 \times R_{\text{Red}} + 0.2489 \times R_{\text{NIR}}} \\ {+ 0.2408 \times R_{\text{Blue}} + 0.3132 \times R_{\text{Green}}} \\ {- 0.3122 \times R_{\text{SWIR1}} - 0.6416 \times R_{\text{SWIR2}}} \\ {- 0.5087 \times R_{\text{SWIR3}}} \end{matrix}$</td></tr>
+<tr><td>VSDI</td><td>P</td><td>$\text{VSDI} = 1 - \left({\left({R_{\text{SWIR2}} - R_{\text{Blue}}} \right) + \left({R_{\text{Red}} - R_{\text{Blue}}} \right)} \right)$</td></tr>
+<tr><td>Fluorescence</td><td>SIF</td><td>P</td><td>GOSIF, LT_SIFc, SIF_LUE_JJ, SIF_LUE_PK, and SIF005 Products</td></tr>
+<tr><td>Temperature</td><td>LST</td><td>N</td><td>MOD11A2 Products</td></tr>
+</tbody>
+</table>
 
 Based on the long-term remote sensing indicators, we can calculate their anomaly indicator in terms of time with the following equation:
 
 <a id="elsevier-e0005"></a>
 
-(1)
+**(1)**
 
 $$
 Z_{i,j} = \frac{x_{i,j} - \mu_{i}}{\delta_{i}}
@@ -150,13 +152,9 @@ where $Z_{i,j}$ represents the anomaly indicator in month $i$ and year $j$; $x_{
 
 ### 3.2 Drought stress indicators
 
-<a id="elsevier-s0045"></a>
-
 Three typical drought indicators are employed here for measuring the drought stress: the Standardized Precipitation Index (SPI), the Standardized Precipitation Evapotranspiration Index (SPEI), and the soil moisture anomaly. SPI and SPEI can be calculated on different time scales, which is crucial for monitoring droughts with different available water resources. This work mainly studies vegetation responses to drought stress, therefore 3-month SPI and SPEI were calculated. As to the soil moisture anomaly, the Z-score standardization was used again like the equation [(1)](#elsevier-e0005).
 
 ### 3.3 Evaluation methods
-
-<a id="elsevier-s0050"></a>
 
 Temporal correlation analysis between remote sensing anomaly indicators and drought stress indicators was carried out to evaluate the response of vegetation to drought stress. Specifically, the temporal correlation analysis was conducted at a given pixel using time series data pairs in each month or several months during multiple years. For example, the temporal correlation analysis can be conducted in five months from May to September, the vegetation growing season of the study area, from 2000 to 2020. For this case, the maximum number of data pairs is 5 × 21 = 105. If the temporal correlation analysis was conducted in each month from 2000 to 2020, the maximum number of data pairs is 21. Due to the contamination of the cloud, there may be months when available data pairs are not available. In this study, a minimum of 12 data pairs was adopted to conduct the temporal correlation analysis to ensure that the degree of freedom is greater than 10. The main evaluation metrics of the temporal correlation analysis include Pearson’s correlation coefficient, Spearman rank correlation coefficient, and significance level analysis. Pearson’s correlation coefficient focuses on the linear relationship between variables, and the Spearman rank correlation coefficient focuses on the monotonicity of two sequences. The significance level was measured with the p-value. Normally, the smaller the p-value, the more significant the temporal correlation analysis result. The greater the Pearson or Spearman correlation coefficient, the more sensitive response of remote sensing vegetation indicators to drought stress and *vice versa*.
 
@@ -164,7 +162,7 @@ To do statistics on the results of temporal correlation analysis, the Chinese Ma
 
 <a id="elsevier-e0010"></a>
 
-(2)
+**(2)**
 
 $$
 \mathit{AI} = \frac{\sum\limits_{i = 1}^{30}{(\frac{\text{P}_{i}}{\text{PET}_{i}})}}{30}
@@ -174,91 +172,113 @@ As shown in [Fig. 1](#elsevier-f0005), the areas with AI less than 0.05 are usua
 
 ## 4 Results
 
-<a id="elsevier-s0055"></a>
-
 ### 4.1 Comparisons with soil moisture anomaly
 
-<a id="elsevier-s0060"></a>
+[Fig. 2](#elsevier-f0010)  presents the results of the temporal correlation analysis between soil moisture anomaly and various vegetation indicators’ anomalies. The correlation analysis was conducted in the vegetation growing period i.e., five months from May to September during 2000–2020. The CRA/LAND soil moisture dataset was employed in this temporal correlation analysis. Results indicate that 1) significant correlations with a p-value less than 0.05 were found for arid and transitional areas, whereas weak significant correlations with a p-value greater than 0.05 and less than 0.3 were found for humid areas. The hyper-arid areas were excluded from the correlation analysis since there is very limited vegetation coverage over these areas. 2) Over arid and transitional areas, there are strong positive correlations between SIF, NDVI, EVI, NDIIB6, WET, and VSDI anomalies and soil moisture anomaly, and there are strong negative correlations between LST anomaly and soil moisture anomaly. The results demonstrated that the drought stress would significantly reduce the vegetation’s greenness, moisture, and fluorescence, while significantly increasing the vegetation temperature. All of the greenness, moisture, fluorescence, and temperature are essential indicators for remote sensing of vegetation drought. Certainly, we can see that there are certain differences among the responses of various remote sensing indicators to drought stress.
 
-[Fig. 2](#elsevier-f0010) presents the results of the temporal correlation analysis between soil moisture anomaly and various vegetation indicators’ anomalies. The correlation analysis was conducted in the vegetation growing period i.e., five months from May to September during 2000–2020. The CRA/LAND soil moisture dataset was employed in this temporal correlation analysis. Results indicate that 1) significant correlations with a p-value less than 0.05 were found for arid and transitional areas, whereas weak significant correlations with a p-value greater than 0.05 and less than 0.3 were found for humid areas. The hyper-arid areas were excluded from the correlation analysis since there is very limited vegetation coverage over these areas. 2) Over arid and transitional areas, there are strong positive correlations between SIF, NDVI, EVI, NDIIB6, WET, and VSDI anomalies and soil moisture anomaly, and there are strong negative correlations between LST anomaly and soil moisture anomaly. The results demonstrated that the drought stress would significantly reduce the vegetation’s greenness, moisture, and fluorescence, while significantly increasing the vegetation temperature. All of the greenness, moisture, fluorescence, and temperature are essential indicators for remote sensing of vegetation drought. Certainly, we can see that there are certain differences among the responses of various remote sensing indicators to drought stress.
+<a id="elsevier-f0010"></a>
 
 ![Figure 2](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr2_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0010"></a> Spatial distribution of the Pearson and Spearman correlation coefficients and their p-values for temporal correlation analysis between remote sensing indicator anomaly and CRA/LAND soil moisture anomaly from May to September 2000 to 2020.
+**Fig. 2**
 
-To see the differences among the responses of various remote sensing indicators to drought stress, [Fig. 3](#elsevier-f0015) presents box statistics of Spearman correlation coefficients on different climate-type areas using data pairs from May to September 2000–2020. Both the CRA/LAND soil moisture dataset and the ESA CCI soil moisture dataset were used in the statistics of [Fig. 3](#elsevier-f0015). Moreover, although water, urban, snow and ice, desert, and other non-vegetated areas were excluded in the investigation by MODIS land cover type data, we are hesitant about farmland because sometimes there is vegetation and sometimes there is no vegetation on farmland. Therefore, the farmland was excluded in [Fig. 3](#elsevier-f0015) (a) and (c), while it was included in [Fig. 3](#elsevier-f0015) (b) and (d).
+Spatial distribution of the Pearson and Spearman correlation coefficients and their p-values for temporal correlation analysis between remote sensing indicator anomaly and CRA/LAND soil moisture anomaly from May to September 2000 to 2020.
+
+To see the differences among the responses of various remote sensing indicators to drought stress, [Fig. 3](#elsevier-f0015)  presents box statistics of Spearman correlation coefficients on different climate-type areas using data pairs from May to September 2000–2020. Both the CRA/LAND soil moisture dataset and the ESA CCI soil moisture dataset were used in the statistics of [Fig. 3](#elsevier-f0015). Moreover, although water, urban, snow and ice, desert, and other non-vegetated areas were excluded in the investigation by MODIS land cover type data, we are hesitant about farmland because sometimes there is vegetation and sometimes there is no vegetation on farmland. Therefore, the farmland was excluded in [Fig. 3](#elsevier-f0015) (a) and (c), while it was included in [Fig. 3](#elsevier-f0015) (b) and (d).
+
+<a id="elsevier-f0015"></a>
 
 ![Figure 3](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr3_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0015"></a> Box plots of the Spearman correlation coefficients (Spearman-r) between remote sensing indicator anomalies and soil moisture anomaly, where (a) and (b) are the statistics with CRA/LAND soil moisture data, (c) and (d) are the statistics with CCI soil moisture data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+**Fig. 3**
+
+Box plots of the Spearman correlation coefficients (Spearman-r) between remote sensing indicator anomalies and soil moisture anomaly, where (a) and (b) are the statistics with CRA/LAND soil moisture data, (c) and (d) are the statistics with CCI soil moisture data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
 
 The results in [Fig. 3](#elsevier-f0015) demonstrate that the evaluation results with the two soil moisture datasets (CRA/LAND and ESA CCI) are very similar. Moreover, the evaluation results with farmland areas are similar to the results without farmland areas. Overall, the correlation coefficients were found to be higher in arid areas, followed by that in transitional areas, and the relatively lowest in humid areas. As to the specific remote sensing indicators, a significant rule can be found for all areas that the temperature-based indicator presented the most sensitive responses. The moisture-based indicators presented the second sensitive response, particularly compared with ESA CCI soil moisture anomaly. Fluorescence-based and greenness-based indicators presented the last sensitive responses.
 
-To explore the influence of different SIF products, all five SIF products were used to conduct the temporal correlation analysis in the Chinese mainland. [Fig. 4](#elsevier-f0020) presents the box statistics of Spearman correlation coefficients on different climate-type areas using data pairs from May to September 2007–2018. Likewise, both the CRA/LAND soil moisture dataset and the ESA CCI soil moisture dataset were used in the statistics. As compared with SIF\_LUE\_JJ, SIF\_LUE\_PK, SIF005, and LT\_SIFc, the GOSIF did not show relatively poor performance. Instead, the GOSIF presented a higher correlation coefficient than the other SIF products as compared with soil moisture anomaly, such as the box plots in [Fig. 4](#elsevier-f0020) (a) and (b). In [Fig. 4](#elsevier-f0020) (c) and (d), there are some times that GOSIF presented a relatively poorer correlation than the other SIF products but not significant. In summary, the GOSIF can be used as a representative of the SIF products in evaluating the response of vegetation fluorescence-based remote sensing indicators to drought stress.
+To explore the influence of different SIF products, all five SIF products were used to conduct the temporal correlation analysis in the Chinese mainland. [Fig. 4](#elsevier-f0020)  presents the box statistics of Spearman correlation coefficients on different climate-type areas using data pairs from May to September 2007–2018. Likewise, both the CRA/LAND soil moisture dataset and the ESA CCI soil moisture dataset were used in the statistics. As compared with SIF\_LUE\_JJ, SIF\_LUE\_PK, SIF005, and LT\_SIFc, the GOSIF did not show relatively poor performance. Instead, the GOSIF presented a higher correlation coefficient than the other SIF products as compared with soil moisture anomaly, such as the box plots in [Fig. 4](#elsevier-f0020) (a) and (b). In [Fig. 4](#elsevier-f0020) (c) and (d), there are some times that GOSIF presented a relatively poorer correlation than the other SIF products but not significant. In summary, the GOSIF can be used as a representative of the SIF products in evaluating the response of vegetation fluorescence-based remote sensing indicators to drought stress.
+
+<a id="elsevier-f0020"></a>
 
 ![Figure 4](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr4_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0020"></a> Box plots of the Spearman correlation coefficients (Spearman-r) between SIF anomaly from five SIF products and soil moisture anomaly, where (a) and (b) are the statistics with CRA/LAND soil moisture data, (c) and (d) are the statistics with CCI soil moisture data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+**Fig. 4**
 
-[Fig. 5](#elsevier-f0025) presents the mean Spearman correlation coefficients on different climate-type areas using data pairs for each month during 2000–2020. The farmland is included in [Fig. 5](#elsevier-f0025). Results also illustrated that arid areas have the relatively highest sensitivity followed by the transitional areas and the humid areas are the last. Moreover, it quantitatively demonstrated that the temperature-based indicator has the highest sensitivity among the various remote sensing indexes whether in arid, transitional, or humid areas. It also demonstrated that the moisture-based indicators have a higher sensitivity than the fluorescence-based and greenness-based indicators whether in arid, transitional, or humid areas. As to the fluorescence-based and greenness-based indicators, the former presented a comparatively sensitive response to the letter in arid, transitional, or humid areas. For example, the mean correlation coefficients of temperature-based LST, moisture-based VSDI, fluorescence-based GOSIF, and greenness-based EVI are around 0.6, 0.50, 0.43, and 0.41, respectively, in arid areas. That mean correlation coefficients are around 0.50, 0.32, 0.18, and 0.21, respectively, in the transitional area.
+Box plots of the Spearman correlation coefficients (Spearman-r) between SIF anomaly from five SIF products and soil moisture anomaly, where (a) and (b) are the statistics with CRA/LAND soil moisture data, (c) and (d) are the statistics with CCI soil moisture data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+
+[Fig. 5](#elsevier-f0025)  presents the mean Spearman correlation coefficients on different climate-type areas using data pairs for each month during 2000–2020. The farmland is included in [Fig. 5](#elsevier-f0025). Results also illustrated that arid areas have the relatively highest sensitivity followed by the transitional areas and the humid areas are the last. Moreover, it quantitatively demonstrated that the temperature-based indicator has the highest sensitivity among the various remote sensing indexes whether in arid, transitional, or humid areas. It also demonstrated that the moisture-based indicators have a higher sensitivity than the fluorescence-based and greenness-based indicators whether in arid, transitional, or humid areas. As to the fluorescence-based and greenness-based indicators, the former presented a comparatively sensitive response to the letter in arid, transitional, or humid areas. For example, the mean correlation coefficients of temperature-based LST, moisture-based VSDI, fluorescence-based GOSIF, and greenness-based EVI are around 0.6, 0.50, 0.43, and 0.41, respectively, in arid areas. That mean correlation coefficients are around 0.50, 0.32, 0.18, and 0.21, respectively, in the transitional area.
+
+<a id="elsevier-f0025"></a>
 
 ![Figure 5](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr5_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0025"></a> Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with CRA/LAND soil moisture anomaly on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate.
+**Fig. 5**
+
+Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with CRA/LAND soil moisture anomaly on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate.
 
 ### 4.2 Comparisons with SPEI3
 
-<a id="elsevier-s0065"></a>
+In addition to soil moisture anomaly, the SPEI was utilized to represent the drought stress. The precipitation and air temperature data from CRA/LAND and in-situ meteorological stations were used. [Fig. 6](#elsevier-f0030)  presents the box statistics of Spearman correlation coefficients using data pairs from May to September 2000–2020. The evaluation results with farmland areas are like the results without farmland areas, which is consistent with the results in [Fig. 3](#elsevier-f0015). In addition, [Fig. 6](#elsevier-f0030) indicates that the vegetation response was found to be the most sensitive in arid areas, the second in transitional areas, and relatively the least sensitive in humid areas, which is like the comparisons with soil moisture anomaly. As to the various remote sensing indicators, we also found that the sensitivity sequence is: temperature-based indicator > moisture-based indicator > fluorescence-based indicator ≈ greenness-based indicator, in most cases, which is also similar to the comparisons with soil moisture anomaly.
 
-In addition to soil moisture anomaly, the SPEI was utilized to represent the drought stress. The precipitation and air temperature data from CRA/LAND and in-situ meteorological stations were used. [Fig. 6](#elsevier-f0030) presents the box statistics of Spearman correlation coefficients using data pairs from May to September 2000–2020. The evaluation results with farmland areas are like the results without farmland areas, which is consistent with the results in [Fig. 3](#elsevier-f0015). In addition, [Fig. 6](#elsevier-f0030) indicates that the vegetation response was found to be the most sensitive in arid areas, the second in transitional areas, and relatively the least sensitive in humid areas, which is like the comparisons with soil moisture anomaly. As to the various remote sensing indicators, we also found that the sensitivity sequence is: temperature-based indicator &gt; moisture-based indicator &gt; fluorescence-based indicator ≈ greenness-based indicator, in most cases, which is also similar to the comparisons with soil moisture anomaly.
+<a id="elsevier-f0030"></a>
 
 ![Figure 6](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr6_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0030"></a> Box plots for the correlation analysis between remote sensing indicator anomalies and SPEI3. (a) and (b) are the statistics based on CRA/LAND meteorological data. (c) and (d) are the statistics based on in-situ meteorological data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+**Fig. 6**
 
-[Fig. 7](#elsevier-f0035) presents the mean Spearman correlation coefficients on different climate-type areas using data pairs on each month from 2000 to 2020. The farmland is included in [Fig. 7](#elsevier-f0035). Note that only CRA/LAND meteorological data was used in this figure. [Fig. 7](#elsevier-f0035) illustrated that arid areas have the relatively highest sensitivity followed by the transitional areas and the humid areas. Moreover, it demonstrated that the temperature-based indicator has the highest sensitivity among the various remote sensing indexes in transitional and humid areas. The moisture-based indicators also have a higher sensitivity than the fluorescence-based and greenness-based indicators whether in arid, transitional, or humid areas. The fluorescence-based indicator presented a comparatively sensitive response to the greenness-based indicators. Certainly, in the comparisons with SPEI3, the temperature-based indicator did not manifest its advantage as significantly as that in comparisons with soil moisture anomaly. This is reasonable because soil moisture is a straighter influencer of vegetation water requirements.
+Box plots for the correlation analysis between remote sensing indicator anomalies and SPEI3. (a) and (b) are the statistics based on CRA/LAND meteorological data. (c) and (d) are the statistics based on in-situ meteorological data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+
+[Fig. 7](#elsevier-f0035)  presents the mean Spearman correlation coefficients on different climate-type areas using data pairs on each month from 2000 to 2020. The farmland is included in [Fig. 7](#elsevier-f0035). Note that only CRA/LAND meteorological data was used in this figure. [Fig. 7](#elsevier-f0035) illustrated that arid areas have the relatively highest sensitivity followed by the transitional areas and the humid areas. Moreover, it demonstrated that the temperature-based indicator has the highest sensitivity among the various remote sensing indexes in transitional and humid areas. The moisture-based indicators also have a higher sensitivity than the fluorescence-based and greenness-based indicators whether in arid, transitional, or humid areas. The fluorescence-based indicator presented a comparatively sensitive response to the greenness-based indicators. Certainly, in the comparisons with SPEI3, the temperature-based indicator did not manifest its advantage as significantly as that in comparisons with soil moisture anomaly. This is reasonable because soil moisture is a straighter influencer of vegetation water requirements.
+
+<a id="elsevier-f0035"></a>
 
 ![Figure 7](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr7_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0035"></a> Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with SPEI3 based on CRA/LAND meteorological data on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate regions.
+**Fig. 7**
+
+Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with SPEI3 based on CRA/LAND meteorological data on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate regions.
 
 ### 4.3 Comparisons with SPI3
 
-<a id="elsevier-s0070"></a>
+In addition to the comparisons with soil moisture anomaly and SPEI3, we also made a comparison with SPI3. Likewise, the precipitation data from CRA/LAND and in-situ meteorological stations were used. [Fig. 8](#elsevier-f0040)  presents the box statistics of Spearman correlation coefficients using data pairs from May to September 2000–2020, and [Fig. 9](#elsevier-f0045)  presents the mean Spearman correlation coefficients for each month. Likewise, the evaluation results with the meteorological data from CRA/LAND and in-situ meteorological stations are very similar. Moreover, the evaluation results with farmland areas are similar to the results without farmland areas, which is consistent with the results as compared with soil moisture anomaly and SPEI3.
 
-In addition to the comparisons with soil moisture anomaly and SPEI3, we also made a comparison with SPI3. Likewise, the precipitation data from CRA/LAND and in-situ meteorological stations were used. [Fig. 8](#elsevier-f0040) presents the box statistics of Spearman correlation coefficients using data pairs from May to September 2000–2020, and [Fig. 9](#elsevier-f0045) presents the mean Spearman correlation coefficients for each month. Likewise, the evaluation results with the meteorological data from CRA/LAND and in-situ meteorological stations are very similar. Moreover, the evaluation results with farmland areas are similar to the results without farmland areas, which is consistent with the results as compared with soil moisture anomaly and SPEI3.
+<a id="elsevier-f0040"></a>
 
 ![Figure 8](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr8_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0040"></a> Box plots for the correlation analysis between remote sensing indicator anomalies and SPI3. (a) and (b) are the statistics based on CRA/LAND meteorological data. (c) and (d) are the statistics based on in-situ meteorological data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+**Fig. 8**
+
+Box plots for the correlation analysis between remote sensing indicator anomalies and SPI3. (a) and (b) are the statistics based on CRA/LAND meteorological data. (c) and (d) are the statistics based on in-situ meteorological data. (a) and (c) do not contain farmland areas, while (b) and (d) contain farmland areas.
+
+<a id="elsevier-f0045"></a>
 
 ![Figure 9](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr9_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0045"></a> Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with SPI3 based on CRA/LAND meteorological data on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate regions.
+**Fig. 9**
+
+Heat map of the mean Spearman correlation coefficient of remote sensing indicator anomalies with SPI3 based on CRA/LAND meteorological data on each vegetation growing month (5, 6, 7, 8, 9) and their average (AVG) in the (a) arid, (b) transitional, and (c) humid climate regions.
 
 [Fig. 8](#elsevier-f0040) and [Fig. 9](#elsevier-f0045) both demonstrated that the vegetation responses to drought stress were the most sensitive in arid areas, the second in transitional areas, and the third in humid areas. As to the specific remote sensing indicators, the temperature-based indicator was the most sensitive whether in arid, transitional, or humid areas. The moisture-based indicators were found to be the second most sensitive. As to the fluorescence-based and greenness-based indicators, it was not significant to conclude which one is more sensitive. Therefore, we think they have comparative performances while the fluorescence-based indicator presented a little bit better than the greenness-based indicators by synthesizing the above studies.
 
 ## 5 Discussion
 
-<a id="elsevier-s0075"></a>
-
 ### 5.1 Implications of this study
-
-<a id="elsevier-s0080"></a>
 
 As we know, vegetation is the direct bearer of drought stress. When vegetation suffers drought stress, it would exhibit various response characteristics. These response characteristics cause changes in the remote sensing signal, which forms the bases for remote sensing of drought. Currently, temperature anomaly, greenness anomaly, moisture anomaly, and fluorescence anomaly are the four main response characteristics of vegetation used in remote sensing of drought. The sensitivity of vegetation greenness anomaly and moisture anomaly to drought stress has been studied in previous research ([Sun et al., 2017](#elsevier-b0145)). Some studies compared the vegetation greenness anomaly indexes with the vegetation fluorescence anomaly indexes ([Yoshida et al., 2015](#elsevier-b0185)). However, very few studies have carried out a comprehensive comparative analysis of the above four response characteristics to drought stress at the ecosystem scale. Such research gap was filled in this study as we evaluated the four response characteristics in the Chinese mainland.
 
 Our results suggest that the vegetation responses to drought stress were the most sensitive in arid areas, the second in transitional areas, and the last in humid areas. We believe that this finding is reasonable because the vegetation growing is water-limited in arid and transitional areas, while it is energy-limited in humid areas. In humid areas, the drought would decrease cloudiness and increase the availability of sunlight ([Saleska et al., 2007](#elsevier-b0115)). In addition, the vegetation can use deep roots and deep zone soil moisture to sustain water availability. Both aspects work together, resulting in the response of vegetation to drought stress in humid areas being less sensitive to that in arid and transitional areas. For example, [Doughty et al. (2019)](#elsevier-b0035) did not find an ideal quick decrease of the forest SIF under drought stress in the humid Amazon rainforest. On the contrary, they found a dry-season increase of the forest SIF. They also demonstrated that “the observed dry-season increases of forest SIF are not strongly affected by sun-sensor geometry” ([Doughty et al., 2019](#elsevier-b0035)). In other words, their conclusions are consistent with us that the response of vegetation to drought stress is relatively insensitive in humid areas as that in arid and transitional areas. This finding implies that the monitoring and evaluation of drought with remote sensing indicators of vegetation status may exist greater uncertainty in humid areas and they are more suitable for arid and transitional areas.
 
-As to the four response characteristics, we found that the temperature-based indicator was the most sensitive to drought stress, the moisture-based indicator was in the second, and the fluorescence-based and greenness-based indicators were in the third where the former presented a little more sensitivity than the latter. We also believe these findings are reasonable because they are consistent with the study of botany on phases of drought response in plants ([Choat et al., 2018](#elsevier-b0025)). [Fig. 10](#elsevier-f0050) presents a general form of vegetation response process with increasing drought stress reproduced from a botany study ([Choat et al., 2018](#elsevier-b0025)). This botany study indicated that the decreasing stomatal conductance ranks in the first position of the response of plants during drought. On short time scales, the decreasing of stomatal conductance i.e., the stomatal closure induces loss of canopy evaporative cooling through transpiration and thus brings the canopy temperature to rise abnormally. The stomatal closure would not induce the decrease of vegetation moisture, fluorescence, and greenness as fast as the increase of temperature, because the purpose of plants to close stomata is to maintain the normal growth of plants and there is a certain amount of water and chlorophyll storage in the plants. Resultantly, vegetation canopy temperature anomalies have been thought to have the ability to diagnose early symptoms of drought events (i.e., pre-symptomatic detection), or pre-visual detection of drought stresses before visible drought effects occur ([Neinavaz et al., 2021](#elsevier-b0100)).
+As to the four response characteristics, we found that the temperature-based indicator was the most sensitive to drought stress, the moisture-based indicator was in the second, and the fluorescence-based and greenness-based indicators were in the third where the former presented a little more sensitivity than the latter. We also believe these findings are reasonable because they are consistent with the study of botany on phases of drought response in plants ([Choat et al., 2018](#elsevier-b0025)). [Fig. 10](#elsevier-f0050)  presents a general form of vegetation response process with increasing drought stress reproduced from a botany study ([Choat et al., 2018](#elsevier-b0025)). This botany study indicated that the decreasing stomatal conductance ranks in the first position of the response of plants during drought. On short time scales, the decreasing of stomatal conductance i.e., the stomatal closure induces loss of canopy evaporative cooling through transpiration and thus brings the canopy temperature to rise abnormally. The stomatal closure would not induce the decrease of vegetation moisture, fluorescence, and greenness as fast as the increase of temperature, because the purpose of plants to close stomata is to maintain the normal growth of plants and there is a certain amount of water and chlorophyll storage in the plants. Resultantly, vegetation canopy temperature anomalies have been thought to have the ability to diagnose early symptoms of drought events (i.e., pre-symptomatic detection), or pre-visual detection of drought stresses before visible drought effects occur ([Neinavaz et al., 2021](#elsevier-b0100)).
+
+<a id="elsevier-f0050"></a>
 
 ![Figure 10](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr10_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0050"></a> A general form of vegetation response processes with increasing drought stress reproduced ([Choat et al., 2018](#elsevier-b0025)).
+**Fig. 10**
+
+A general form of vegetation response processes with increasing drought stress reproduced ([Choat et al., 2018](#elsevier-b0025)).
 
 ### 5.2 Prospects of research
-
-<a id="elsevier-s0085"></a>
 
 Although the temperature-based indicator was found the most sensitive to drought stress, it is well known that remotely sensed LST is affected by a variety of surface and atmospheric conditions. Therefore, the LST is suggested to be processed in the future with some normalization like the Crop Water Stress Indicator, CWSI ([Han et al., 2018](#elsevier-b0055)) to highlight the effects of drought stress on vegetation while circumventing the influences from soil background and other climate or meteorological factors. However, there are two main challenges in calculating CWSI from LST where the first is obtaining vegetation canopy temperature from the remotely sensed LST and the second is determining the canopy temperatures at non-transpiring and full-transpiring conditions. Our recent works on the feature space of LST and FVC (Fractional Vegetation Coverage) and the determination of the dry and wet edges of the LST/FVC space would play a significant role in calculating the CWSI from remotely sensed LST (Sun, 2016; Sun and Gao, 2023; Sun and Zhao, 2022).
 
@@ -274,9 +294,13 @@ At last, we demonstrated the outperformance of temperature-based and moisture-ba
 
 To remove the influence of soil background on moisture-based remote sensing indicators, we suggested employing the feature space model like the LST/FVC space ([Sun, 2016](#elsevier-b0130)). Taking VSDI as an example, we constructed a VSDI/NDVI space where the horizontal axis is NDVI and the vertical axis is VSDI shown as in [Fig. 11](#elsevier-f0055) . There are also one dry edge and one wet edge in the VSDI/NDVI space, where the former represents a very dry land surface and the letter represents a very wet land surface. The four endmember points are representatives of wet soil, dry soil, wet vegetation, and dry vegetation. The left region of the VSDI/NDVI space is dominated by a low vegetation coverage area, the right region is dominated by a high vegetation coverage area, and the middle region is dominated by a partial vegetation coverage area. Given a point in the VSDI/NDVI space, its vertical distance to the dry edge or wet edge can be employed to indicate surface moisture, which is our solution for removing the soil background effect in moisture-based indicators. The specific equation can be expressed as:
 
+<a id="elsevier-f0055"></a>
+
 ![Figure 11](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr11_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0055"></a> The VSDI and NDVI feature space (VSDI/NDVI space model).
+**Fig. 11**
+
+The VSDI and NDVI feature space (VSDI/NDVI space model).
 
 (3).
 
@@ -284,7 +308,7 @@ where MVSDI is the suggested solution of removing soil background effect in VSDI
 
 <a id="elsevier-e0015"></a>
 
-(4)
+**(4)**
 
 $$
 \left\{\begin{matrix} {\text{VSDI}_{\text{dry}} = a \times \text{NDVI} + b} \\ {\text{VSDI}_{\text{wet}} = a' \times \text{NDVI} + b'} \end{matrix} \right.
@@ -301,23 +325,29 @@ According to the equation (3), the most important problem is obtaining the wet a
 - For all $\text{VSDI}_{\text{dry},j}$ or $\text{VSDI}_{\text{wet},j}$ in each $\text{M}_{i}$, calculate their mean ($\mu$) and standard deviation ($\sigma$). Checking each $\text{VSDI}_{\text{dry},j}$ or $\text{VSDI}_{\text{wet},j}$ whether it is $\mu - \sigma \leq \text{VSDI}_{\text{dry},j}\hspace{0.277778em}or\hspace{0.277778em}\text{VSDI}_{\text{wet},j} \leq \mu + \sigma$. If the answer is no, exclude this $\text{VSDI}_{\text{dry},j}$ or $\text{VSDI}_{\text{wet},j}$ and recalculate the $\mu$ and $\sigma$. Rechecking the rest $\text{VSDI}_{\text{dry},j}$ or $\text{VSDI}_{\text{wet},j}$ until all of them are greater than $\mu - \sigma$ and less than $\mu + \sigma$. Finally, the mean $\text{VSDI}_{\text{dry},j}$ ($\text{M\_VSDI}_{\text{dry},i}$) and the mean $\text{VSDI}_{\text{wet},j}$ ($\text{M\_VSDI}_{\text{wet},i}$) were considered as the VSDI on the dry and wet edges for each $\text{M}_{i}$.
 - For all pairs of $\text{M\_NDVI}_{i}$ and $\text{M\_VSDI}_{\text{dry},i}$, linear regression was conducted to obtain the dry edge. Likewise, the wet edge was obtained using all pairs of $\text{M\_NDVI}_{i}$ and $\text{M\_VSDI}_{\text{wet},i}$ with linear regression as shown in the equation [(4)](#elsevier-e0015).
 
-Taking the three small study areas shown in [Fig. 1](#elsevier-f0005) as an example, [Fig. 12](#elsevier-f0060) presents the VSDI/NDVI feature space and its fitted dry and wet edges in those research areas, where [Fig. 12](#elsevier-f0060) (a) is the Abaga Banner in Inner Mongolia Autonomous Region, [Fig. 12](#elsevier-f0060) (b) is the Nong’an County in Jilin Province, and [Fig. 12](#elsevier-f0060) (c) is Anyang and Hebi City in Henan Province. It can be seen that the fitting result of the wet and dry edges is satisfying. The outliers can be effectively excluded in fitting the dry and wet edges. It is noteworthy that the VSDI/NDVI space was created with VSDI and NDVI during all study months and years in the study area. Therefore, the fitted dry and wet edges are applicative to all data in the study period and the calculated MVSDI is comparable during the study period.
+Taking the three small study areas shown in [Fig. 1](#elsevier-f0005) as an example, [Fig. 12](#elsevier-f0060)  presents the VSDI/NDVI feature space and its fitted dry and wet edges in those research areas, where [Fig. 12](#elsevier-f0060) (a) is the Abaga Banner in Inner Mongolia Autonomous Region, [Fig. 12](#elsevier-f0060) (b) is the Nong’an County in Jilin Province, and [Fig. 12](#elsevier-f0060) (c) is Anyang and Hebi City in Henan Province. It can be seen that the fitting result of the wet and dry edges is satisfying. The outliers can be effectively excluded in fitting the dry and wet edges. It is noteworthy that the VSDI/NDVI space was created with VSDI and NDVI during all study months and years in the study area. Therefore, the fitted dry and wet edges are applicative to all data in the study period and the calculated MVSDI is comparable during the study period.
+
+<a id="elsevier-f0060"></a>
 
 ![Figure 12](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr12_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0060"></a> The VSDI/NDVI feature space and its fitted dry and wet edges in the research areas of (a) Inner Mongolia, (b) Jilin, and (c) Henan.
+**Fig. 12**
 
-To evaluate the MVSDI and VSDI, we first calculated the Pearson correlation coefficient between them and soil moisture anomaly based on the SMC dataset on each month from 2000 to 2020. The calculation results can be labeled as R<sub>MVSDI</sub> and R<sub>VSDI</sub>, respectively. Subsequently, the relative change of the above two correlation coefficients can be obtained by the equation of Relative Change = (R<sub>MVSDI</sub> − R<sub>VSDI</sub>)/abs(R<sub>VSDI</sub>), where abs() means taking the absolute value. A greater Relative Change indicates a greater improvement of the MVSDI as compared with the VSDI. [Fig. 13](#elsevier-f0065) presents the statistics of the Relative Change for each month and the average value for all study months. The results illustrated that the MVSDI outperformed the VSDI statistically, which demonstrated the possibility of the proposed solution for removing the soil background effect in VSDI. For example, the first quartile and the third quartile of the average Relative Change varied between 0 and 1 for Anyang and Hebi in Henan and Abaga Banner in Inner Mongolia. In contrast, the values varied between 2 and 7 for Nong’an County in Jilin. Certainly, there are some uncertainties like the comparisons in August of [Fig. 13](#elsevier-f0065) (a) and (c). We think the uncertainties may come from the determination of the dry and wet edges of the VSDI/NDVI space especially over the high vegetation coverage area. The average NDVI in August is usually higher than in the other months in [Fig. 13](#elsevier-f0065). Further studies could pay attention to the determination of the dry and wet edges in theoretical or semi-theoretical calculation way rather than the pure auto-fitting method.
+The VSDI/NDVI feature space and its fitted dry and wet edges in the research areas of (a) Inner Mongolia, (b) Jilin, and (c) Henan.
+
+To evaluate the MVSDI and VSDI, we first calculated the Pearson correlation coefficient between them and soil moisture anomaly based on the SMC dataset on each month from 2000 to 2020. The calculation results can be labeled as R<sub>MVSDI</sub> and R<sub>VSDI</sub>, respectively. Subsequently, the relative change of the above two correlation coefficients can be obtained by the equation of Relative Change = (R<sub>MVSDI</sub> − R<sub>VSDI</sub>)/abs(R<sub>VSDI</sub>), where abs() means taking the absolute value. A greater Relative Change indicates a greater improvement of the MVSDI as compared with the VSDI. [Fig. 13](#elsevier-f0065)  presents the statistics of the Relative Change for each month and the average value for all study months. The results illustrated that the MVSDI outperformed the VSDI statistically, which demonstrated the possibility of the proposed solution for removing the soil background effect in VSDI. For example, the first quartile and the third quartile of the average Relative Change varied between 0 and 1 for Anyang and Hebi in Henan and Abaga Banner in Inner Mongolia. In contrast, the values varied between 2 and 7 for Nong’an County in Jilin. Certainly, there are some uncertainties like the comparisons in August of [Fig. 13](#elsevier-f0065) (a) and (c). We think the uncertainties may come from the determination of the dry and wet edges of the VSDI/NDVI space especially over the high vegetation coverage area. The average NDVI in August is usually higher than in the other months in [Fig. 13](#elsevier-f0065). Further studies could pay attention to the determination of the dry and wet edges in theoretical or semi-theoretical calculation way rather than the pure auto-fitting method.
+
+<a id="elsevier-f0065"></a>
 
 ![Figure 13](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-gr13_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0065"></a> Statistical analysis of the Relative Change from R<sub>VSDI</sub> to R<sub>MVSDI</sub> on each study month where R<sub>VSDI</sub> is the Pearson correlation coefficient between VSDI anomaly and SMC soil moisture anomaly and R<sub>MVSDI</sub> is the Pearson correlation coefficient between MVSDI anomaly and SMC soil moisture anomaly. The right axis NDVI is the average NDVI during multiple years. (a) is in Anyang and Hebi, Henan. (b) is in Nong’an County, Jilin. (c) is in Abaga Banner, Inner Mongolia.
+**Fig. 13**
+
+Statistical analysis of the Relative Change from R<sub>VSDI</sub> to R<sub>MVSDI</sub> on each study month where R<sub>VSDI</sub> is the Pearson correlation coefficient between VSDI anomaly and SMC soil moisture anomaly and R<sub>MVSDI</sub> is the Pearson correlation coefficient between MVSDI anomaly and SMC soil moisture anomaly. The right axis NDVI is the average NDVI during multiple years. (a) is in Anyang and Hebi, Henan. (b) is in Nong’an County, Jilin. (c) is in Abaga Banner, Inner Mongolia.
 
 Anyway, satellite remote sensing observes the vegetation status from space satellite platforms. Since the limited instantaneous field of view, the soil background inevitably interferes with the remote sensing of vegetation status. Therefore, the satellite remotely sensed temperature, moisture, greenness, and fluorescence signals are the mixture of signals from vegetation and its soil background. Using such mixed remote sensing signals to reflect vegetation status under drought is therefore existing some uncertainties. To monitor drought in a more timely and accurate manner, we suggested that the above remote sensing indicators should be further processed by eliminating the interference of the soil background. The Feature space model like LST/FVC space and VSDI/NDVI space is a possible solution but requires more research attention.
 
 ## 6 Conclusion
-
-<a id="elsevier-s0095"></a>
 
 An evaluation of the response of vegetation greenness, moisture, fluorescence, and temperature-based remote sensing indicators to drought stress was conducted in this study. The evaluation results can be concluded that:
 
@@ -328,8 +358,6 @@ An evaluation of the response of vegetation greenness, moisture, fluorescence, a
 3) We suggest that the above remote sensing indicators should be further processed by eliminating the interference of the soil background since the soil background effect would bring uncertainties in drought monitoring. The feature space model like LST/FVC space is a feasible way to conduct such processing. Moreover, we recommend integrating the temperature-based and moisture-based remote sensing indicators in the current widely used comprehensive indicators of drought to monitor drought timelier and more accurately, rather than only using fluorescence and greenness-based remote sensing indicators.
 
 ## CRediT authorship contribution statement
-
-<a id="elsevier-s0100"></a>
 
 **Hao Sun:** Conceptualization, Methodology, Formal analysis, Investigation, Writing – original draft, Writing – review & editing, Visualization, Supervision, Project administration, Funding acquisition. **Zhenheng Xu:** Software, Validation, Formal analysis, Writing – original draft, Writing – review & editing. **Hao Liu:** Software, Validation, Formal analysis, Writing – original draft, Writing – review & editing.
 
@@ -343,102 +371,100 @@ The author would like to thank any agency or organization that provided the remo
 
 ### Funding
 
-<a id="elsevier-s0105"></a>
-
 This work was supported by the Beijing Natural Science Foundation under Grant 6222045; the National Natural Science Foundation of China under Grant 41871338; and Fundamental Research Funds for the Central Universities.
 
 ### Consent to Participate
-
-<a id="elsevier-s0110"></a>
 
 Not applicable.
 
 ### Consent for Publication
 
-<a id="elsevier-s0115"></a>
-
 In accordance with the copyright transfer or open access rules.
+
+## Supplementary Materials
+
+[1-s2.0-S0022169423010673-am.pdf](https://api.elsevier.com/content/object/eid/1-s2.0-S0022169423010673-am.pdf?httpAccept=%2A%2F%2A)
 
 ## References (41 total, showing 41)
 
-1. <a id="elsevier-b0005"></a>A. AghaKouchak, A. Farahmand, F.S. Melton, J. Teixeira, M.C. Anderson, B.D. Wardlow, C.R. Hain. 2015. Remote sensing of drought: Progress, challenges and opportunities. Rev. Geophys., 53(2): 452-480. 10.1002/2014rg000456 [AghaKouchak et al., 2015]
+- AghaKouchak et al., 2015 <a id="elsevier-b0005"></a><a id="elsevier-h0005"></a>A. AghaKouchak, A. Farahmand, F.S. Melton, J. Teixeira, M.C. Anderson, B.D. Wardlow, C.R. Hain. 2015. Remote sensing of drought: Progress, challenges and opportunities. Rev. Geophys., 53(2): 452-480. 10.1002/2014rg000456 [DOI](https://doi.org/10.1002/2014rg000456)
 
-2. <a id="elsevier-b0010"></a>P.R. Bajgiran, Y. Shimizu, F. Hosoi, K. Omasa. 2009. MODIS vegetation and water indices for drought assessment in semi-arid ecosystems of Iran. Journal of Agricultural Meteorology, 65(4): 349-355. 10.2480/agrmet.65.4.4 [Bajgiran et al., 2009]
+- Bajgiran et al., 2009 <a id="elsevier-b0010"></a><a id="elsevier-h0010"></a>P.R. Bajgiran, Y. Shimizu, F. Hosoi, K. Omasa. 2009. MODIS vegetation and water indices for drought assessment in semi-arid ecosystems of Iran. Journal of Agricultural Meteorology, 65(4): 349-355. 10.2480/agrmet.65.4.4 [DOI](https://doi.org/10.2480/agrmet.65.4.4)
 
-3. <a id="elsevier-b0015"></a>J.F. Brown, B.D. Wardlow, T. Tadesse, M.J. Hayes, B.C. Reed. 2008. The Vegetation Drought Response Index (VegDRI): A New Integrated Approach for Monitoring Drought Stress in Vegetation. GIScience & Remote Sensing, 45(1): 16-46. 10.2747/1548-1603.45.1.16 [Brown et al., 2008]
+- Brown et al., 2008 <a id="elsevier-b0015"></a><a id="elsevier-h0015"></a>J.F. Brown, B.D. Wardlow, T. Tadesse, M.J. Hayes, B.C. Reed. 2008. The Vegetation Drought Response Index (VegDRI): A New Integrated Approach for Monitoring Drought Stress in Vegetation. GIScience & Remote Sensing, 45(1): 16-46. 10.2747/1548-1603.45.1.16 [DOI](https://doi.org/10.2747/1548-1603.45.1.16)
 
-4. <a id="elsevier-b0020"></a>G. Caccamo, L.A. Chisholm, R.A. Bradstock, M.L. Puotinen. 2011. Assessing the sensitivity of MODIS to monitor drought in high biomass ecosystems. Remote Sensing of Environment, 115(10): 2626-2639. 10.1016/j.rse.2011.05.018 [Caccamo et al., 2011]
+- Caccamo et al., 2011 <a id="elsevier-b0020"></a><a id="elsevier-h0020"></a>G. Caccamo, L.A. Chisholm, R.A. Bradstock, M.L. Puotinen. 2011. Assessing the sensitivity of MODIS to monitor drought in high biomass ecosystems. Remote Sensing of Environment, 115(10): 2626-2639. 10.1016/j.rse.2011.05.018 [DOI](https://doi.org/10.1016/j.rse.2011.05.018)
 
-5. <a id="elsevier-b0025"></a>B. Choat, T.J. Brodribb, C.R. Brodersen, R.A. Duursma, R. López, B.E. Medlyn. 2018. Triggers of tree mortality under drought. Nature, 558(7711): 531-539. 10.1038/s41586-018-0240-x [Choat et al., 2018]
+- Choat et al., 2018 <a id="elsevier-b0025"></a><a id="elsevier-h0025"></a>B. Choat, T.J. Brodribb, C.R. Brodersen, R.A. Duursma, R. López, B.E. Medlyn. 2018. Triggers of tree mortality under drought. Nature, 558(7711): 531-539. 10.1038/s41586-018-0240-x [DOI](https://doi.org/10.1038/s41586-018-0240-x)
 
-6. <a id="elsevier-b0030"></a>S.D. Crausbay, J. Betancourt, J. Bradford, J. Cartwright, W.C. Dennison, J. Dunham, C.A.F. Enquist, A.G. Frazier, K.R. Hall, J.S. Littell, C.H. Luce, R. Palmer, A.R. Ramirez, I. Rangwala, L. Thompson, B.M. Walsh, S. Carter. 2020. Unfamiliar Territory: Emerging Themes for Ecological Drought Research and Management. One Earth, 3(3): 337-353. 10.1016/j.oneear.2020.08.019 [Crausbay et al., 2020]
+- Crausbay et al., 2020 <a id="elsevier-b0030"></a><a id="elsevier-h0030"></a>S.D. Crausbay, J. Betancourt, J. Bradford, J. Cartwright, W.C. Dennison, J. Dunham, C.A.F. Enquist, A.G. Frazier, K.R. Hall, J.S. Littell, C.H. Luce, R. Palmer, A.R. Ramirez, I. Rangwala, L. Thompson, B.M. Walsh, S. Carter. 2020. Unfamiliar Territory: Emerging Themes for Ecological Drought Research and Management. One Earth, 3(3): 337-353. 10.1016/j.oneear.2020.08.019 [DOI](https://doi.org/10.1016/j.oneear.2020.08.019)
 
-7. <a id="elsevier-b0035"></a>R. Doughty, P. Köhler, C. Frankenberg, T.S. Magney, X. Xiao, Y. Qin, X. Wu, B. Moore. 2019. TROPOMI reveals dry-season increase of solar-induced chlorophyll fluorescence in the Amazon forest. Proceedings of the National Academy of Sciences, 116(44): 22393-22398. 10.1073/pnas.1908157116 [Doughty et al., 2019]
+- Doughty et al., 2019 <a id="elsevier-b0035"></a><a id="elsevier-h0035"></a>R. Doughty, P. Köhler, C. Frankenberg, T.S. Magney, X. Xiao, Y. Qin, X. Wu, B. Moore. 2019. TROPOMI reveals dry-season increase of solar-induced chlorophyll fluorescence in the Amazon forest. Proceedings of the National Academy of Sciences, 116(44): 22393-22398. 10.1073/pnas.1908157116 [DOI](https://doi.org/10.1073/pnas.1908157116)
 
-8. <a id="elsevier-b0040"></a>G. Duveiller, F. Filipponi, S. Walther, P. Köhler, C. Frankenberg, L. Guanter, A. Cescatti. 2020. A spatially downscaled sun-induced fluorescence global product for enhanced monitoring of vegetation productivity. Earth Syst. Sci. Data, 12(2): 1101-1116. 10.5194/essd-12-1101-2020 [Duveiller et al., 2020]
+- Duveiller et al., 2020 <a id="elsevier-b0040"></a><a id="elsevier-h0040"></a>G. Duveiller, F. Filipponi, S. Walther, P. Köhler, C. Frankenberg, L. Guanter, A. Cescatti. 2020. A spatially downscaled sun-induced fluorescence global product for enhanced monitoring of vegetation productivity. Earth Syst. Sci. Data, 12(2): 1101-1116. 10.5194/essd-12-1101-2020 [DOI](https://doi.org/10.5194/essd-12-1101-2020)
 
-9. <a id="elsevier-b0045"></a>G. Geng, R. Yang, L. Liu. 2022. Downscaled solar-induced chlorophyll fluorescence has great potential for monitoring the response of vegetation to drought in the Yellow River Basin, China: Insights from an extreme event. Ecological Indicators, 138: 108801. 10.1016/j.ecolind.2022.108801 [Geng et al., 2022]
+- Geng et al., 2022 <a id="elsevier-b0045"></a><a id="elsevier-h0045"></a>G. Geng, R. Yang, L. Liu. 2022. Downscaled solar-induced chlorophyll fluorescence has great potential for monitoring the response of vegetation to drought in the Yellow River Basin, China: Insights from an extreme event. Ecological Indicators, 138. 108801. 10.1016/j.ecolind.2022.108801 [DOI](https://doi.org/10.1016/j.ecolind.2022.108801)
 
-10. <a id="elsevier-b0050"></a>Y. Gu, J.F. Brown, J.P. Verdin, B. Wardlow. 2007. A five-year analysis of MODIS NDVI and NDWI for grassland drought assessment over the central Great Plains of the United States. Geophysical Research Letters, 34(L06407): 1-6. 10.1029/2006gl029127 [Gu et al., 2007]
+- Gu et al., 2007 <a id="elsevier-b0050"></a><a id="elsevier-h0050"></a>Y. Gu, J.F. Brown, J.P. Verdin, B. Wardlow. 2007. A five-year analysis of MODIS NDVI and NDWI for grassland drought assessment over the central Great Plains of the United States. Geophysical Research Letters, 34(L06407): 1-6. 10.1029/2006GL029127 [DOI](https://doi.org/10.1029/2006gl029127)
 
-11. <a id="elsevier-b0055"></a>M. Han, H. Zhang, K.C. DeJonge, L.H. Comas, S. Gleason. 2018. Comparison of three crop water stress index models with sap flow measurements in maize. Agricultural Water Management, 203: 366-375. 10.1016/j.agwat.2018.02.030 [Han et al., 2018]
+- Han et al., 2018 <a id="elsevier-b0055"></a><a id="elsevier-h0055"></a>M. Han, H. Zhang, K.C. DeJonge, L.H. Comas, S. Gleason. 2018. Comparison of three crop water stress index models with sap flow measurements in maize. Agricultural Water Management, 203: 366-375. 10.1016/j.agwat.2018.02.030 [DOI](https://doi.org/10.1016/j.agwat.2018.02.030)
 
-12. <a id="elsevier-b0060"></a>L. He, T. Magney, D. Dutta, Y.i. Yin, P. Köhler, K. Grossmann, J. Stutz, C. Dold, J. Hatfield, K. Guan, B. Peng, C. Frankenberg. 2020. From the Ground to Space: Using Solar-Induced Chlorophyll Fluorescence to Estimate Crop Productivity. Geophysical Research Letters, 47(7). 10.1029/2020gl087474 [He et al., 2020]
+- He et al., 2020 <a id="elsevier-b0060"></a><a id="elsevier-h0060"></a>L. He, T. Magney, D. Dutta, Y.i. Yin, P. Köhler, K. Grossmann, J. Stutz, C. Dold, J. Hatfield, K. Guan, B. Peng, C. Frankenberg. 2020. From the Ground to Space: Using Solar-Induced Chlorophyll Fluorescence to Estimate Crop Productivity. Geophysical Research Letters, 47(7). 10.1029/2020GL087474 [DOI](https://doi.org/10.1029/2020gl087474)
 
-13. <a id="elsevier-b0065"></a>F.N. Kogan. 1995. Application of vegetation index and brightness temperature for drought detection. Advances in Space Research, 15(11): 91-100. 10.1016/0273-1177(95)00079-t [Kogan, 1995]
+- Kogan, 1995 <a id="elsevier-b0065"></a><a id="elsevier-h0065"></a>F.N. Kogan. 1995. Application of vegetation index and brightness temperature for drought detection. Advances in Space Research, 15(11): 91-100. 10.1016/0273-1177(95)00079-T [DOI](https://doi.org/10.1016/0273-1177(95)00079-t)
 
-14. <a id="elsevier-b0070"></a>J.-E. Lee, C. Frankenberg, C. van der Tol, J.A. Berry, L. Guanter, C.K. Boyce, J.B. Fisher, E. Morrow, J.R. Worden, S. Asefi, G. Badgley, S. Saatchi. 2013. Forest productivity and water stress in Amazonia: observations from GOSAT chlorophyll fluorescence. Proceedings of the Royal Society B: Biological Sciences, 280(1761): 20130171. 10.1098/rspb.2013.0171 [Lee et al., 2013]
+- Lee et al., 2013 <a id="elsevier-b0070"></a><a id="elsevier-h0070"></a>J.-E. Lee, C. Frankenberg, C. van der Tol, J.A. Berry, L. Guanter, C.K. Boyce, J.B. Fisher, E. Morrow, J.R. Worden, S. Asefi, G. Badgley, S. Saatchi. 2013. Forest productivity and water stress in Amazonia: observations from GOSAT chlorophyll fluorescence. Proceedings of the Royal Society B: Biological Sciences, 280(1761): 20130171. 10.1098/rspb.2013.0171 [DOI](https://doi.org/10.1098/rspb.2013.0171)
 
-15. <a id="elsevier-b0075"></a>X. Li, J. Xiao. 2019. A Global, 0.05-Degree Product of Solar-Induced Chlorophyll Fluorescence Derived from OCO-2, MODIS, and Reanalysis Data. Remote. Sens., 11(5): 517. 10.3390/rs11050517 [Li and Xiao, 2019]
+- Li and Xiao, 2019 <a id="elsevier-b0075"></a><a id="elsevier-h0075"></a>X. Li, J. Xiao. 2019. A Global, 0.05-Degree Product of Solar-Induced Chlorophyll Fluorescence Derived from OCO-2, MODIS, and Reanalysis Data. Remote. Sens., 11(5): 517. 10.3390/rs11050517 [DOI](https://doi.org/10.3390/rs11050517)
 
-16. <a id="elsevier-b0080"></a>Y. Liu, C. Dang, H. Yue, C. Lyu, X. Dang. 2021. Enhanced drought detection and monitoring using sun-induced chlorophyll fluorescence over Hulun Buir Grassland, China. The Science of the total environment, 770: 145271. 10.1016/j.scitotenv.2021.145271 [Liu et al., 2021]
+- Liu et al., 2021 <a id="elsevier-b0080"></a><a id="elsevier-h0080"></a>Y. Liu, C. Dang, H. Yue, C. Lyu, X. Dang. 2021. Enhanced drought detection and monitoring using sun-induced chlorophyll fluorescence over Hulun Buir Grassland, China. The Science of the total environment, 770. 145271. 10.1016/j.scitotenv.2021.145271 [DOI](https://doi.org/10.1016/j.scitotenv.2021.145271)
 
-17. <a id="elsevier-b0085"></a>B. Marcos, J. Gonçalves, D. Alcaraz-Segura, M. Cunha, J.P. Honrado. 2019. Improving the detection of wildfire disturbances in space and time based on indicators extracted from MODIS data: a case study in northern Portugal. International Journal of Applied Earth Observation and Geoinformation, 78: 77-85. 10.1016/j.jag.2018.12.003 [Marcos et al., 2019]
+- Marcos et al., 2019 <a id="elsevier-b0085"></a><a id="elsevier-h0085"></a>B. Marcos, J. Gonçalves, D. Alcaraz-Segura, M. Cunha, J.P. Honrado. 2019. Improving the detection of wildfire disturbances in space and time based on indicators extracted from MODIS data: a case study in northern Portugal. International Journal of Applied Earth Observation and Geoinformation, 78: 77-85. 10.1016/j.jag.2018.12.003 [DOI](https://doi.org/10.1016/j.jag.2018.12.003)
 
-18. <a id="elsevier-b0090"></a>X. Meng, K. Mao, F. Meng, J. Shi, J. Zeng, X. Shen, Y. Cui, L. Jiang, Z. Guo. 2021. A fine-resolution soil moisture dataset for China in 2002–2018. Earth Syst. Sci. Data, 13(7): 3239-3261. 10.5194/essd-13-3239-2021 [Meng et al., 2021]
+- Meng et al., 2021 <a id="elsevier-b0090"></a><a id="elsevier-h0090"></a>X. Meng, K. Mao, F. Meng, J. Shi, J. Zeng, X. Shen, Y. Cui, L. Jiang, Z. Guo. 2021. A fine-resolution soil moisture dataset for China in 2002–2018. Earth Syst. Sci. Data, 13(7): 3239-3261. 10.5194/essd-13-3239-2021 [DOI](https://doi.org/10.5194/essd-13-3239-2021)
 
-19. <a id="elsevier-b0095"></a>Mohammadi, K., Jiang, Y., Wang, G., 2022. Flash drought early warning based on the trajectory of solar-induced chlorophyll fluorescence. Proceedings of the National Academy of Sciences of the United States of America, 119(32). 10.1073/pnas.2202767119. [Mohammadi et al., 2022]
+- Mohammadi et al., 2022 <a id="elsevier-b0095"></a>Mohammadi, K., Jiang, Y., Wang, G., 2022. Flash drought early warning based on the trajectory of solar-induced chlorophyll fluorescence. Proceedings of the National Academy of Sciences of the United States of America, 119(32). 10.1073/pnas.2202767119. [DOI](https://doi.org/10.1073/pnas.2202767119)
 
-20. <a id="elsevier-b0100"></a>E. Neinavaz, M. Schlerf, R. Darvishzadeh, M. Gerhards, A.K. Skidmore. 2021. Thermal infrared remote sensing of vegetation: Current status and perspectives. International Journal of Applied Earth Observation and Geoinformation, 102: 102415. 10.1016/j.jag.2021.102415 [Neinavaz et al., 2021]
+- Neinavaz et al., 2021 <a id="elsevier-b0100"></a><a id="elsevier-h0100"></a>E. Neinavaz, M. Schlerf, R. Darvishzadeh, M. Gerhards, A.K. Skidmore. 2021. Thermal infrared remote sensing of vegetation: Current status and perspectives. International Journal of Applied Earth Observation and Geoinformation, 102. 102415. 10.1016/j.jag.2021.102415 [DOI](https://doi.org/10.1016/j.jag.2021.102415)
 
-21. <a id="elsevier-b0105"></a>J. Peng, J.-P. Muller, S. Blessing, R. Giering, O. Danne, N. Gobron, S. Kharbouche, R. Ludwig, B. Müller, G. Leng, Q. You, Z. Duan, S. Dadson. 2019. Can We Use Satellite-Based FAPAR to Detect Drought?. Sensors (Basel, Switzerland), 19(17): 3662. 10.3390/s19173662 [Peng et al., 2019]
+- Peng et al., 2019 <a id="elsevier-b0105"></a><a id="elsevier-h0105"></a>J. Peng, J.-P. Muller, S. Blessing, R. Giering, O. Danne, N. Gobron, S. Kharbouche, R. Ludwig, B. Müller, G. Leng, Q. You, Z. Duan, S. Dadson. 2019. Can We Use Satellite-Based FAPAR to Detect Drought?. Sensors (Basel, Switzerland), 19(17): 3662. 10.3390/s19173662 [DOI](https://doi.org/10.3390/s19173662)
 
-22. <a id="elsevier-b0110"></a>A.J. Peters, et al. 2002. Drought Monitoring with NDVI-Based Standardized Vegetation Index. Photogrammetric Engineering and Remote Sensing, 68: 71-75 [Peters et al., 2002]
+- Peters et al., 2002 <a id="elsevier-b0110"></a><a id="elsevier-h0110"></a>A.J. Peters, et al. 2002. Drought Monitoring with NDVI-Based Standardized Vegetation Index. Photogrammetric Engineering and Remote Sensing, 68: 71-75
 
-23. <a id="elsevier-b0115"></a>Saleska, S.R., Didan, K., Huete, A.R., da Rocha, H.R., 2007. Amazon Forests Green-Up During 2005 Drought. 318(5850): 612-612. 10.1126/science.1146663. [Saleska et al., 2007]
+- Saleska et al., 2007 <a id="elsevier-b0115"></a>Saleska, S.R., Didan, K., Huete, A.R., da Rocha, H.R., 2007. Amazon Forests Green-Up During 2005 Drought. 318(5850): 612-612. 10.1126/science.1146663. [DOI](https://doi.org/10.1126/science.1146663)
 
-24. <a id="elsevier-b0120"></a>J. Spinoni, J.V. Vogt, G. Naumann, P. Barbosa, A. Dosio. 2018. Will drought events become more frequent and severe in Europe?: FUTURE DROUGHT EVENTS IN EUROPE. Int. J. Climatol, 38(4): 1718-1736. 10.1002/joc.5291 [Spinoni et al., 2018]
+- Spinoni et al., 2018 <a id="elsevier-b0120"></a><a id="elsevier-h0120"></a>J. Spinoni, J.V. Vogt, G. Naumann, P. Barbosa, A. Dosio. 2018. Will drought events become more frequent and severe in Europe?: FUTURE DROUGHT EVENTS IN EUROPE. Int. J. Climatol, 38(4): 1718-1736. 10.1002/joc.5291 [DOI](https://doi.org/10.1002/joc.5291)
 
-25. <a id="elsevier-b0125"></a>Su, Z., He, Y., Dong, X., Wang, L., 2017. Drought Monitoring and Assessment Using Remote Sensing. In: Lakshmi, V. (Ed.), Remote Sensing of Hydrological Extremes. Springer International Publishing, Cham, pp. 151-172. 10.1007/978-3-319-43744-68. [Su et al., 2017]
+- Su et al., 2017 <a id="elsevier-b0125"></a>Su, Z., He, Y., Dong, X., Wang, L., 2017. Drought Monitoring and Assessment Using Remote Sensing. In: Lakshmi, V. (Ed.), Remote Sensing of Hydrological Extremes. Springer International Publishing, Cham, pp. 151-172. 10.1007/978-3-319-43744-68. [DOI](https://doi.org/10.1007/978-3-319-43744-68)
 
-26. <a id="elsevier-b0130"></a>H. Sun. 2016. Two-Stage Trapezoid: A New Interpretation of the Land Surface Temperature and Fractional Vegetation Coverage Space. IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 9(1): 336-346. 10.1109/jstars.2015.2500605 [Sun, 2016]
+- Sun, 2016 <a id="elsevier-b0130"></a><a id="elsevier-h0130"></a>H. Sun. 2016. Two-Stage Trapezoid: A New Interpretation of the Land Surface Temperature and Fractional Vegetation Coverage Space. IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 9(1): 336-346. 10.1109/jstars.2015.2500605 [DOI](https://doi.org/10.1109/jstars.2015.2500605)
 
-27. <a id="elsevier-b0135"></a>H. Sun, J. Gao. 2023. A pixel-wise calculation of soil evaporative efficiency with thermal/optical remote sensing and meteorological reanalysis data for downscaling microwave soil moisture. Agricultural Water Management, 276: 108063. 10.1016/j.agwat.2022.108063 [Sun and Gao, 2023]
+- Sun and Gao, 2023 <a id="elsevier-b0135"></a><a id="elsevier-h0135"></a>H. Sun, J. Gao. 2023. A pixel-wise calculation of soil evaporative efficiency with thermal/optical remote sensing and meteorological reanalysis data for downscaling microwave soil moisture. Agricultural Water Management, 276. 108063. 10.1016/j.agwat.2022.108063 [DOI](https://doi.org/10.1016/j.agwat.2022.108063)
 
-28. <a id="elsevier-b0140"></a>H. Sun, X. Zhao, Y. Chen, A. Gong, J. Yang. 2013. A new agricultural drought monitoring index combining MODIS NDWI and day-night land surface temperatures: a case study in China. International Journal of Remote Sensing, 34(24): 8986-9001. 10.1080/01431161.2013.860659 [Sun et al., 2013]
+- Sun et al., 2013 <a id="elsevier-b0140"></a><a id="elsevier-h0140"></a>H. Sun, X. Zhao, Y. Chen, A. Gong, J. Yang. 2013. A new agricultural drought monitoring index combining MODIS NDWI and day-night land surface temperatures: a case study in China. International Journal of Remote Sensing, 34(24): 8986-9001. 10.1080/01431161.2013.860659 [DOI](https://doi.org/10.1080/01431161.2013.860659)
 
-29. <a id="elsevier-b0145"></a>H. Sun, W.H. Liu, Y.M. Wang, S.Y. Yuan. 2017. Evaluation of Typical Spectral Vegetation Indices for Drought Monitoring in Cropland of the North China Plain. IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 10(12): 5404-5411. 10.1109/jstars.2017.2734800 [Sun et al., 2017]
+- Sun et al., 2017 <a id="elsevier-b0145"></a><a id="elsevier-h0145"></a>H. Sun, W.H. Liu, Y.M. Wang, S.Y. Yuan. 2017. Evaluation of Typical Spectral Vegetation Indices for Drought Monitoring in Cropland of the North China Plain. IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 10(12): 5404-5411. 10.1109/jstars.2017.2734800 [DOI](https://doi.org/10.1109/jstars.2017.2734800)
 
-30. <a id="elsevier-b0150"></a>H. Sun, H. Liu, Y. Ma, Q. Xia. 2021. Optical Remote Sensing Indexes of Soil Moisture: Evaluation and Improvement Based on Aircraft Experiment Observations. Remote Sensing, 13(22). 10.3390/rs13224638 [Sun et al., 2021]
+- Sun et al., 2021 <a id="elsevier-b0150"></a><a id="elsevier-h0150"></a>H. Sun, H. Liu, Y. Ma, Q. Xia. 2021. Optical Remote Sensing Indexes of Soil Moisture: Evaluation and Improvement Based on Aircraft Experiment Observations. Remote Sensing, 13(22). 10.3390/rs13224638 [DOI](https://doi.org/10.3390/rs13224638)
 
-31. <a id="elsevier-b0155"></a>H. Sun, Z. Zhao. 2022. Effects of the new Priestly-Taylor equation on determining the boundary of LST/FVC space for soil moisture monitoring. Geocarto International, 37(26): 11534-11558. 10.1080/10106049.2022.2060313 [Sun and Zhao, 2022]
+- Sun and Zhao, 2022 <a id="elsevier-b0155"></a><a id="elsevier-h0155"></a>H. Sun, Z. Zhao. 2022. Effects of the new Priestly-Taylor equation on determining the boundary of LST/FVC space for soil moisture monitoring. Geocarto International, 37(26): 11534-11558. 10.1080/10106049.2022.2060313 [DOI](https://doi.org/10.1080/10106049.2022.2060313)
 
-32. <a id="elsevier-b0160"></a>S. Wang, Y. Zhang, W. Ju, M. Wu, L. Liu, W. He, J. Peñuelas. 2022. Temporally corrected long-term satellite solar-induced fluorescence leads to improved estimation of global trends in vegetation photosynthesis during 1995–2018. ISPRS Journal of Photogrammetry and Remote Sensing, 194: 222-234. 10.1016/j.isprsjprs.2022.10.018 [Wang et al., 2022]
+- Wang et al., 2022 <a id="elsevier-b0160"></a><a id="elsevier-h0160"></a>S. Wang, Y. Zhang, W. Ju, M. Wu, L. Liu, W. He, J. Peñuelas. 2022. Temporally corrected long-term satellite solar-induced fluorescence leads to improved estimation of global trends in vegetation photosynthesis during 1995–2018. ISPRS Journal of Photogrammetry and Remote Sensing, 194: 222-234. 10.1016/j.isprsjprs.2022.10.018 [DOI](https://doi.org/10.1016/j.isprsjprs.2022.10.018)
 
-33. <a id="elsevier-b0165"></a>J. Wen, P. Köhler, G. Duveiller, N.C. Parazoo, T.S. Magney, G. Hooker, L. Yu, C.Y. Chang, Y. Sun. 2020. A framework for harmonizing multiple satellite instruments to generate a long-term global high spatial-resolution solar-induced chlorophyll fluorescence (SIF). Remote Sensing of Environment, 239. 10.1016/j.rse.2020.111644 [Wen et al., 2020]
+- Wen et al., 2020 <a id="elsevier-b0165"></a><a id="elsevier-h0165"></a>J. Wen, P. Köhler, G. Duveiller, N.C. Parazoo, T.S. Magney, G. Hooker, L. Yu, C.Y. Chang, Y. Sun. 2020. A framework for harmonizing multiple satellite instruments to generate a long-term global high spatial-resolution solar-induced chlorophyll fluorescence (SIF). Remote Sensing of Environment, 239. 10.1016/j.rse.2020.111644 [DOI](https://doi.org/10.1016/j.rse.2020.111644)
 
-34. <a id="elsevier-b0170"></a>H. West, N. Quinn, M. Horswell. 2019. Remote sensing for drought monitoring & impact assessment: Progress, past challenges and future opportunities. Remote Sensing of Environment, 232: 111291. 10.1016/j.rse.2019.111291 [West et al., 2019]
+- West et al., 2019 <a id="elsevier-b0170"></a><a id="elsevier-h0170"></a>H. West, N. Quinn, M. Horswell. 2019. Remote sensing for drought monitoring & impact assessment: Progress, past challenges and future opportunities. Remote Sensing of Environment, 232. 111291. 10.1016/j.rse.2019.111291 [DOI](https://doi.org/10.1016/j.rse.2019.111291)
 
-35. <a id="elsevier-b0175"></a>A.P. Williams, C. Funk. 2011. A westward extension of the warm pool leads to a westward extension of the Walker circulation, drying eastern Africa. Climate Dynamics, 37(11): 2417-2435. 10.1007/s00382-010-0984-y [Williams and Funk, 2011]
+- Williams and Funk, 2011 <a id="elsevier-b0175"></a><a id="elsevier-h0175"></a>A.P. Williams, C. Funk. 2011. A westward extension of the warm pool leads to a westward extension of the Walker circulation, drying eastern Africa. Climate Dynamics, 37(11): 2417-2435. 10.1007/s00382-010-0984-y [DOI](https://doi.org/10.1007/s00382-010-0984-y)
 
-36. <a id="elsevier-b0180"></a>J. Wu, L. Zhou, M. Liu, J. Zhang, S. Leng, C. Diao. 2013. Establishing and assessing the Integrated Surface Drought Index (ISDI) for agricultural drought monitoring in mid-eastern China. International Journal of Applied Earth Observation and Geoinformation, 23: 397-410. 10.1016/j.jag.2012.11.003 [Wu et al., 2013]
+- Wu et al., 2013 <a id="elsevier-b0180"></a><a id="elsevier-h0180"></a>J. Wu, L. Zhou, M. Liu, J. Zhang, S. Leng, C. Diao. 2013. Establishing and assessing the Integrated Surface Drought Index (ISDI) for agricultural drought monitoring in mid-eastern China. International Journal of Applied Earth Observation and Geoinformation, 23: 397-410. 10.1016/j.jag.2012.11.003 [DOI](https://doi.org/10.1016/j.jag.2012.11.003)
 
-37. <a id="elsevier-b0185"></a>Y. Yoshida, J. Joiner, C. Tucker, J. Berry, J.-E. Lee, G. Walker, R. Reichle, R. Koster, A. Lyapustin, Y. Wang. 2015. The 2010 Russian drought impact on satellite measurements of solar-induced chlorophyll fluorescence: Insights from modeling and comparisons with parameters derived from satellite reflectances. Remote Sensing of Environment, 166: 163-177. 10.1016/j.rse.2015.06.008 [Yoshida et al., 2015]
+- Yoshida et al., 2015 <a id="elsevier-b0185"></a><a id="elsevier-h0185"></a>Y. Yoshida, J. Joiner, C. Tucker, J. Berry, J.-E. Lee, G. Walker, R. Reichle, R. Koster, A. Lyapustin, Y. Wang. 2015. The 2010 Russian drought impact on satellite measurements of solar-induced chlorophyll fluorescence: Insights from modeling and comparisons with parameters derived from satellite reflectances. Remote Sensing of Environment, 166: 163-177. 10.1016/j.rse.2015.06.008 [DOI](https://doi.org/10.1016/j.rse.2015.06.008)
 
-38. <a id="elsevier-b0190"></a>M. Yu, Q. Li, M.J. Hayes, M.D. Svoboda, R.R. Heim. 2014. Are droughts becoming more frequent or severe in China based on the Standardized Precipitation Evapotranspiration Index: 1951–2010?. International Journal of Climatology, 34(3): 545-558. 10.1002/joc.3701 [Yu et al., 2014]
+- Yu et al., 2014 <a id="elsevier-b0190"></a><a id="elsevier-h0190"></a>M. Yu, Q. Li, M.J. Hayes, M.D. Svoboda, R.R. Heim. 2014. Are droughts becoming more frequent or severe in China based on the Standardized Precipitation Evapotranspiration Index: 1951–2010?. International Journal of Climatology, 34(3): 545-558. 10.1002/joc.3701 [DOI](https://doi.org/10.1002/joc.3701)
 
-39. <a id="elsevier-b0195"></a>F. Zhang, J.A. Biederman, M.P. Dannenberg, D. Yan, S.C. Reed, W.K. Smith. 2021. Five Decades of Observed Daily Precipitation Reveal Longer and More Variable Drought Events Across Much of the Western United States. Geophysical Research Letters, 48(7). 10.1029/2020gl092293 [Zhang et al., 2021a]
+- Zhang et al., 2021a <a id="elsevier-b0195"></a><a id="elsevier-h0195"></a>F. Zhang, J.A. Biederman, M.P. Dannenberg, D. Yan, S.C. Reed, W.K. Smith. 2021. Five Decades of Observed Daily Precipitation Reveal Longer and More Variable Drought Events Across Much of the Western United States. Geophysical Research Letters, 48(7). 10.1029/2020GL092293 [DOI](https://doi.org/10.1029/2020gl092293)
 
-40. <a id="elsevier-b0200"></a>N. Zhang, Y. Hong, Q.-M. Qin, L. Liu. 2013. VSDI: a visible and shortwave infrared drought index for monitoring soil and vegetation moisture based on optical remote sensing. International Journal of Remote Sensing, 34: 4585-4609. 10.1080/01431161.2013.779046 [Zhang et al., 2013]
+- Zhang et al., 2013 <a id="elsevier-b0200"></a><a id="elsevier-h0200"></a>N. Zhang, Y. Hong, Q.-M. Qin, L. Liu. 2013. VSDI: a visible and shortwave infrared drought index for monitoring soil and vegetation moisture based on optical remote sensing. International Journal of Remote Sensing, 34: 4585-4609. 10.1080/01431161.2013.779046 [DOI](https://doi.org/10.1080/01431161.2013.779046)
 
-41. <a id="elsevier-b0205"></a>Z. Zhang, W. Xu, Z. Shi, Q. Qin. 2021. Establishment of a Comprehensive Drought Monitoring Index Based on Multisource Remote Sensing Data and Agricultural Drought Monitoring. IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 14: 2113-2126. 10.1109/jstars.2021.3052194 [Zhang et al., 2021b]
+- Zhang et al., 2021b <a id="elsevier-b0205"></a><a id="elsevier-h0205"></a>Z. Zhang, W. Xu, Z. Shi, Q. Qin. 2021. Establishment of a Comprehensive Drought Monitoring Index Based on Multisource Remote Sensing Data and Agricultural Drought Monitoring. IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing, 14: 2113-2126. 10.1109/JSTARS.2021.3052194 [DOI](https://doi.org/10.1109/jstars.2021.3052194)

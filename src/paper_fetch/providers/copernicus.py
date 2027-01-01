@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Mapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextvars import copy_context
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +17,7 @@ from bs4 import BeautifulSoup, Tag
 
 from ..asset_budget import AssetBudget, current_asset_budget
 from ..config import build_publisher_user_agent, resolve_asset_download_concurrency
+from ..extraction.attachment_ledger import AttachmentEntry, jats_attachments
 from ..extraction.html._metadata import merge_html_metadata
 from ..extraction.html.assets import (
     FIGURE_KIND,
@@ -82,6 +83,8 @@ from ._article_markdown_common import (
 )
 from ._article_markdown_copernicus import (
     CopernicusExtraction,
+    mixed_citation_label,
+    natbib_label,
     parse_copernicus_xml,
 )
 from ._definitions import PROVIDER_DEFINITIONS
@@ -199,6 +202,45 @@ def _candidate_urls(doi: str, *, templates: tuple[str, ...]) -> list[str]:
 def _first_candidate_url(doi: str, *, templates: tuple[str, ...]) -> str:
     candidates = _candidate_urls(doi, templates=templates)
     return candidates[0] if candidates else ""
+
+
+def _attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
+    """The article download list also carries the paper, XML and citation files."""
+    if not link.css.match(".widget ul.additional_info > li > a.triangle[href]"):
+        return None
+    page = urllib.parse.urlsplit(source_url)
+    target = urllib.parse.urlsplit(urllib.parse.urljoin(source_url, str(link["href"])))
+    directory, _, filename = target.path.rpartition("/")
+    if target.netloc != page.netloc or directory != page.path.rstrip("/"):
+        return None
+    match = re.fullmatch(r"(.+)-supplement\.(?:pdf|zip)", filename)
+    if match and page._replace(query="", fragment="").geturl() in _candidate_urls(
+        "10.5194/" + match[1], templates=provider_landing_path_templates("copernicus")
+    ):
+        return "attachment", "copernicus.supplement"
+    return None
+
+
+def _download_row(link: Tag) -> str:
+    row = link.find_parent("li")
+    assert row is not None
+    return normalize_text(row.get_text(" ", strip=True))
+
+
+def _attachment_alias(link: Tag, absolute: str, _rule: str) -> tuple[str, bool] | None:
+    box = link.find_parent(
+        id=["oldMobileDownloadBox", "downloadBoxOneColumn", "leftColumnExtras"]
+    )
+    if not box:
+        return None
+    key = absolute + "\n" + _download_row(link)
+    return key, box["id"] != "leftColumnExtras"
+
+
+def _material_fields(entry: AttachmentEntry, asset: dict[str, Any]) -> None:
+    assert isinstance(entry.control, Tag)
+    text = _download_row(entry.control)
+    asset["caption"] = text.removeprefix(asset["heading"]).strip()
 
 
 def _raw_meta_urls(metadata: Mapping[str, Any], key: str, base_url: str) -> list[str]:
@@ -482,6 +524,10 @@ class CopernicusClient(ProviderClient):
             )
         return extraction
 
+    def fetch_image_source(self, doi, metadata, *, context):
+        attempt = self._prepare_landing_attempt(doi, metadata)
+        return self._fetch_xml_payload(attempt, [])
+
     def _fetch_xml_payload(
         self, attempt: CopernicusLandingAttempt, partial: list[RawFulltextPayload]
     ) -> RawFulltextPayload:
@@ -499,8 +545,6 @@ class CopernicusClient(ProviderClient):
                     candidate, referer=attempt.response_url
                 )
                 inputs = SourceInputs(parameters={"landing_url": attempt.response_url})
-                if attempt.html_text:
-                    inputs.resources["landing.html"] = attempt.html_text.encode()
                 payload, rejection = self._extract_xml_payload(
                     attempt.normalized_doi,
                     attempt.merged_metadata,
@@ -509,6 +553,14 @@ class CopernicusClient(ProviderClient):
                     content_type,
                     inputs,
                 )
+                if attempt.html_text:
+                    assert payload.content.source_inputs is not None
+                    payload.content.source_inputs.add_resource(
+                        "landing.html",
+                        attempt.html_text.encode(),
+                        attempt.response_url,
+                        "html",
+                    )
                 payload.warnings.extend(attempt.warnings or [])
                 if rejection and partial:
                     raise rejection
@@ -557,6 +609,7 @@ class CopernicusClient(ProviderClient):
             xml_root = parse_xml(
                 body,
                 source="Copernicus XML payload",
+                retain_instructions=True,
                 allow_external_doctype=True,
             )
         except XmlParseFailure as exc:
@@ -592,7 +645,6 @@ class CopernicusClient(ProviderClient):
             source_url=response_url,
             content_type=content_type,
             body=body,
-            markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.metadata,
             diagnostics={
@@ -610,7 +662,9 @@ class CopernicusClient(ProviderClient):
                 else "Downloaded full text from Copernicus NLM/JATS XML."
             ),
             extracted_assets=extraction.assets,
-            source_inputs=inputs,
+            source_inputs=replace(inputs, sources=extraction.sources)
+            if inputs
+            else SourceInputs(sources=extraction.sources),
         )
         return payload, rejection
 
@@ -926,7 +980,6 @@ class CopernicusClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
         context: RuntimeContext | None = None,
     ):
-        del context
         route = normalize_text(raw_payload.content.route_kind).lower()
         return article_from_provider_payload(
             metadata,
@@ -938,6 +991,7 @@ class CopernicusClient(ProviderClient):
             else "Copernicus retrieval did not produce usable Markdown.",
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,
+            asset_profile=context.download_profile if context else None,
         )
 
     describe_artifacts = pdf_fallback_artifacts
@@ -966,7 +1020,26 @@ def _pdf_failure_details(failure: RequestFailure | PdfFetchFailure) -> dict[str,
     }
 
 
+def _publication_year(item: ET.Element, label: str) -> str | None:
+    """Use natbib's printed label or the final publication slot after a comma."""
+    if printed := natbib_label(label):
+        return printed[1][:4]
+    end = (item[-1].tail if len(item) else item.text) or ""
+    match = re.search(
+        r",\s+(?:(?:January|February|March|April|May|June|July|August|"
+        r"September|October|November|December)\s+)?(\d{4})[a-z]?\.{0,2}\s*$",
+        end,
+    )
+    return match[1] if match else None
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_attachment_role,
+    attachment_alias=_attachment_alias,
+    material_fields=_material_fields,
+    xml_attachments=jats_attachments,
+    jats_publication_year=_publication_year,
+    jats_mixed_citation_label=mixed_citation_label,
     pdf_failure_details=_pdf_failure_details,
     client_factory=CopernicusClient,
     catalog=_PROVIDER_DEFINITION.catalog,

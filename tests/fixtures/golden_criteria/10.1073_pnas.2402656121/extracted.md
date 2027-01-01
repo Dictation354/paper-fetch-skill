@@ -1,12 +1,20 @@
 ---
 title: "US Corn Belt enhances regional precipitation recycling"
 authors: "Zhe Zhang, Cenlin He, Fei Chen, Gonzalo Miguez-Macho, Changhai Liu, Roy Rasmussen"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2402656121"
+publication_dates: [{"kind": "unspecified", "value": "2025/01/07", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/12/30", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2024-12-30", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11886
+token_estimate: 11873
 ---
 
 # US Corn Belt enhances regional precipitation recycling
@@ -39,7 +47,7 @@ We quantify the impacts of the coupled groundwater–crop–irrigation processes
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2402656121/asset/a84272fc-180b-499a-8df5-c3798ae03920/assets/images/large/pnas.2402656121fig01.jpg)
 
-**Figure 1.** Coupled Groundwater–Crop–Irrigation processes significantly reduce warm and dry biases. (*A* and *B*) Three-year (2010–2012) May–June–July–August (MJJA) average temperature and precipitation biases, compared to the PRISM data, for the baseline simulation (NoGW), with groundwater only (GW), with both groundwater and crop dynamics (GW + Crop), and with coupled groundwater–crop–irrigation processes (GW + Crop + Irr). The dotted regions denote the statistically significant biases compared to the PRISM data (*t* test, *P* < 0.05). Results for each individual year, i.e., 2010 (wet), 2011 (normal), and 2012 (dry), are shown in [S<em>I Appendix</em>, Figs. S5 and S6](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials). (*C* and *D*) Regional average temperature and precipitation for MJJA. The error bar represents the one-standard-deviation range of the 20-y (2001–2020) climatology from PRISM, and the stars above bars indicate statistically significant difference compared to the NoGW simulation (*t* test, *P* < 0.05).
+**Fig. 1.** Coupled Groundwater–Crop–Irrigation processes significantly reduce warm and dry biases. (*A* and *B*) Three-year (2010–2012) May–June–July–August (MJJA) average temperature and precipitation biases, compared to the PRISM data, for the baseline simulation (NoGW), with groundwater only (GW), with both groundwater and crop dynamics (GW + Crop), and with coupled groundwater–crop–irrigation processes (GW + Crop + Irr). The dotted regions denote the statistically significant biases compared to the PRISM data (*t* test, *P* < 0.05). Results for each individual year, i.e., 2010 (wet), 2011 (normal), and 2012 (dry), are shown in [S<em>I Appendix</em>, Figs. S5 and S6](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials). (*C* and *D*) Regional average temperature and precipitation for MJJA. The error bar represents the one-standard-deviation range of the 20-y (2001–2020) climatology from PRISM, and the stars above bars indicate statistically significant difference compared to the NoGW simulation (*t* test, *P* < 0.05).
 
 The coupled groundwater–crop–irrigation processes have substantially mitigated the temperature and precipitation biases. Incorporating shallow groundwater notably reduces the warm biases to 2 to 3 °C and increases precipitation, which aligns with previous findings ([28](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r28)). This effect arises from the exchange between shallow groundwater and soil moisture, thereby contributing to increased ET, which reduces the 2-m temperature and increases atmospheric humidity. Moreover, incorporating dynamic crop growth results in a further reduction of warm biases to less than 1 °C across the majority of the Corn Belt, although a slight cold bias is introduced in southern Illinois and Ohio. This is accompanied by an increase in precipitation, which reduces the dry biases and improves the model performance. The impact of irrigation is particularly evident in regions with high irrigation levels, such as Nebraska ([*SI Appendix*, Figs. S1 and S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)). The combined influence of groundwater, crop growth, and irrigation can significantly alleviate the notorious warm and dry biases, exceeding their individual impacts when they were considered separately ([35](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r35), [40](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r40), [41](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r41)). This improvement in temperature and precipitation is similar in all three years, but more pronounced in 2012, which is a particularly dry year in recent decades, compared to 2010 (a wet year) and 2011 (a normal year) ([*SI Appendix*, Figs. S5 and S6](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)).
 
@@ -49,7 +57,7 @@ The origin of the increased precipitation is evident as shown in [Fig. 2](https:
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2402656121/asset/db8d0fb9-ee97-4e3b-b283-321c9f6b255c/assets/images/large/pnas.2402656121fig02.jpg)
 
-**Figure 2.** Precipitation recycling ratio markedly increases with the groundwater–crop–irrigation processes. (*A*): Spatial distribution of precipitation recycling ratio for four simulations for three year (2010–2012) average over the MJJA growing season. Dotted regions denote statistically significant changes from the baseline (NoGW) simulation (*t* test, *P* < 0.05), monthly mean recycling ratio across MJJA (four months) in three years (in total 12 samples) are used for the significant test. [*SI Appendix*, Fig. S7](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials) for results in each individual year. (*B*–*D*): Timeseries of the precipitation recycling ratio from different simulations divided by the baseline simulation, with the red line showing a value of 1.0 for NoGW. Daily timeseries are shaded in the background, while weekly timeseries are highlighted by bold lines and dots.
+**Fig. 2.** Precipitation recycling ratio markedly increases with the groundwater–crop–irrigation processes. (*A*): Spatial distribution of precipitation recycling ratio for four simulations for three year (2010–2012) average over the MJJA growing season. Dotted regions denote statistically significant changes from the baseline (NoGW) simulation (*t* test, *P* < 0.05), monthly mean recycling ratio across MJJA (four months) in three years (in total 12 samples) are used for the significant test. [*SI Appendix*, Fig. S7](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials) for results in each individual year. (*B*–*D*): Timeseries of the precipitation recycling ratio from different simulations divided by the baseline simulation, with the red line showing a value of 1.0 for NoGW. Daily timeseries are shaded in the background, while weekly timeseries are highlighted by bold lines and dots.
 
 Moreover, the timeseries of precipitation recycling ratio demonstrate distinct contributions from the coupled groundwater–crop–irrigation processes on an intraseasonal scale ([Fig. 2 *B*–*D*](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig02)). Incorporating groundwater (GW) consistently produces a higher recycling ratio (up to 1.5 times) throughout the growing season compared to the baseline (NoGW) simulation. Moreover, incorporating dynamic crop growth (GW + Crop) and irrigation (GW + Crop + Irr) results in a markedly stronger intraseasonal variability. Notably, in early May, the precipitation recycling ratio from the GW + Crop + Irr simulation is not significantly different from that from the NoGW simulation. At this time of the year, precipitation is strongly controlled by large-scale dynamics and baroclinic forcing ([44](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r44), [45](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r45)). The largest contribution to precipitation recycling occurs between late June and mid-August, with the precipitation recycling ratio from the GW + Crop + Irr simulation being 1.5 to 2.7 times larger than the baseline value. This enhanced contribution from local ET is partially attributed to the weakened summertime baroclinic forcing from a reduced meridional temperature gradient, which is unfavorable for the formation of large-scale precipitation. Therefore, late summer precipitation in this region relies heavily on local and regional convective instabilities and thermal gradients, both modulated by regional soil moisture and near-surface temperature ([38](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r38)). Additionally, this period (late June to mid-August) also represents the peak growing season for crops, including the rapid growth of leaf area for photosynthesis and transpiration and increased irrigation activities, which provide additional ET sources. The intraseasonal variation of the recycling ratio is stronger in 2012 (dry year) than 2010 (wet year) and 2011 (normal year), which exhibit similar patterns but to a lesser extent.
 
@@ -59,7 +67,7 @@ We further conducted a comprehensive water budget analysis, encompassing both te
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2402656121/asset/18e242ff-0e83-4228-b492-4dbe6e4f3b99/assets/images/large/pnas.2402656121fig03.jpg)
 
-**Figure 3.** Detailed water budget analysis for four simulations over the MJJA growing season (2010–2012 three year average): (*A*) the baseline without groundwater (NoGW), (*B*) with groundwater (GW), (*C*) with groundwater and crop (GW + Crop), and (*D*) coupled groundwater–crop–irrigation processes (GW + Crop + Irr). First row: total precipitation (PREC), precipitation recycled from tracer (PREC<sub>TR</sub>), and evapotranspiration (ET). Second row: four lines are for soil moisture changes at four soil layers at depth 0 to 0.1 m, 0.1 to 0.4 m, 0.4 to 1.0 m, and 1.0 to 2.0 m, red color filled contours show the total soil moisture decline in four layers ($m^{3}/m^{3}$). Third row: groundwater fluxes, negative fluxes represent soil moisture drains out of the soil layers and positive fluxes for groundwater supplies to soil moisture. Fourth row: Schematic diagrams of precipitation recycling, with arrows and numbers denoting the components and water budget from each process. [*SI Appendix*, Figs. S8–S10](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials) for the water budget analysis for three individual years.
+**Fig. 3.** Detailed water budget analysis for four simulations over the MJJA growing season (2010–2012 three year average): (*A*) the baseline without groundwater (NoGW), (*B*) with groundwater (GW), (*C*) with groundwater and crop (GW + Crop), and (*D*) coupled groundwater–crop–irrigation processes (GW + Crop + Irr). First row: total precipitation (PREC), precipitation recycled from tracer (PREC<sub>TR</sub>), and evapotranspiration (ET). Second row: four lines are for soil moisture changes at four soil layers at depth 0 to 0.1 m, 0.1 to 0.4 m, 0.4 to 1.0 m, and 1.0 to 2.0 m, red color filled contours show the total soil moisture decline in four layers ($m^{3}/m^{3}$). Third row: groundwater fluxes, negative fluxes represent soil moisture drains out of the soil layers and positive fluxes for groundwater supplies to soil moisture. Fourth row: Schematic diagrams of precipitation recycling, with arrows and numbers denoting the components and water budget from each process. [*SI Appendix*, Figs. S8–S10](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials) for the water budget analysis for three individual years.
 
 The simulation with shallow groundwater (GW, [Fig. 3<em>B</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)) reveals an increase in daily precipitation and ET, accompanied by a substantial increase in soil moisture across all layers. The groundwater recharge experiences a notably wet period with downward negative fluxes from May to June and supplies soil moisture with upward positive flux from July onward. Consequently, the precipitation recycling ratio increases to 16%. The GW + Crop simulation ([Fig. 3<em>C</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)) further enhances local ET, precipitation, and recycling ratio (17%). Crop growth primarily draws water from the soil, indicating more efficient water exchange from the soil to the atmosphere through transpiration during the peak growing season. This enhanced connectivity between soil moisture, crop transpiration, and precipitation recycling reduces the dependence on groundwater recharge from the bottom of the soil. For irrigation ([Fig. 3<em>D</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig03)), the additional water supply serves to amplify ET and precipitation, resulting in the highest recycling ratio (18%). In conclusion, incorporating the groundwater–crop–irrigation interactive processes with the WVT approach provides unique insights into the significant contribution of shallow groundwater and agricultural management to regional precipitation recycling. Our results indicate shallow groundwater and agricultural management in the US Corn Belt not only modifies the terrestrial water cycle but also extend the influence on the atmospheric water cycle.
 
@@ -69,7 +77,7 @@ The Gulf of Mexico Low-Level Jet (LLJ) has been identified as a primary mechanis
 
 ![Figure 4](https://www.pnas.org/cms/10.1073/pnas.2402656121/asset/0b76f0a7-25cc-4472-9e53-5fa2b6d10572/assets/images/large/pnas.2402656121fig04.jpg)
 
-**Figure 4.** Interannual variability of large-scale moisture advection from Gulf of Mexico. Integrated vapor transport (IVT) from the surface to 50 hPa for MJJA, (*A*) 2010, (*B*) 2011, and (*C*) 2012 (vector legend is shown on the upper right corner). (*D*) The scatter plot shows the nonlinear relationship between moisture advection flux (IVT, $\mathrm{kgm}^{- 1}\mathrm{s}^{- 1}$, x-axis) and precipitation recycling ratio ($\rho,\mathit{PREC}_{\mathit{TR}}/PREC$, y-axis) for the Corn Belt region.
+**Fig. 4.** Interannual variability of large-scale moisture advection from Gulf of Mexico. Integrated vapor transport (IVT) from the surface to 50 hPa for MJJA, (*A*) 2010, (*B*) 2011, and (*C*) 2012 (vector legend is shown on the upper right corner). (*D*) The scatter plot shows the nonlinear relationship between moisture advection flux (IVT, $\mathrm{kgm}^{- 1}\mathrm{s}^{- 1}$, x-axis) and precipitation recycling ratio ($\rho,\mathit{PREC}_{\mathit{TR}}/PREC$, y-axis) for the Corn Belt region.
 
 The [Fig. 4<em>D</em>](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#fig04) presents the relationship between IVT and the precipitation recycling ratio for all simulations across three years. The interactions between large-scale moisture transport and precipitation recycling reveal a nonlinear response, underscoring the substantial influence of complex land–atmosphere interactions. In 2010 (wet year), substantial moisture transport from the Gulf of Mexico results in high precipitation and concurrently suppresses local recycling. In contrast, in 2011 (normal year), when moisture transport is at a moderate level, local ET plays a more important role compared to the situation in 2010, leading to the highest recycling ratio among these three years. In 2012 (dry year), the large-scale moisture transport is notably weakened. As a result, the baseline simulation shows the lowest recycling ratio and underestimates precipitation during the summer drought.
 
@@ -117,15 +125,15 @@ The dynamic crop growth was recently integrated into the Noah-MP LSM for major c
 
 We select the Corn Belt region by obtaining the most frequent crop planting area from a recent crop planting record (2008–2018) for corn and soybean, from the USDA CropScape dataset ([68](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r68), [*SI Appendix*, Fig. S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)). We use this USDA crop data layer to select the most dominant crop type as either corn or soybean at 4-km model resolution with the following criteria:
 
-1. Total crop fraction &gt; 0.3
-2. If Corn fraction &gt; Soybean fraction, and Corn fraction &gt; 0.3: select Corn
-3. If Soybean fraction &gt; Corn fraction, and Soybean fraction &gt; 0.3: select Soybean
+- (1) Total crop fraction > 0.3
+- (2) If Corn fraction > Soybean fraction, and Corn fraction > 0.3: select Corn
+- (3) If Soybean fraction > Corn fraction, and Soybean fraction > 0.3: select Soybean
 
 ### Irrigation Scheme.
 
 The irrigation scheme in the Noah-MP LSM ([38](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r38)) includes three major irrigation methods, i.e., sprinkler, flood, and microirrigation. In the United States, the irrigated areas for these three methods are derived from a 250-m MODIS Irrigated Agriculture Dataset overlaid by the irrigation method distribution from USDA ([69](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r69); [*SI Appendix*, Fig. S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2402656121#supplementary-materials)). The irrigation timing and amount is determined by a soil moisture deficit (SMD) approach, which calculates the ratio between current available root zone soil moisture ($\theta_{\mathit{avail}}$) and a climatological soil moisture limit ($\theta_{\mathit{limit}}$). When this ratio is below the management allowable deficit threshold ($M_{\mathit{AD}}$), irrigation is triggered, and the amount is adjusted by the grid cell irrigation fraction ($f_{\mathit{irr}}$) and vegetation fraction ($f_{\mathit{veg}}$):
 
-**Equation 1.**
+**\[1\]**
 
 $$
 I_{W} = \left\{{\begin{matrix} {f_{\mathit{irr}} \times f_{\mathit{veg}} \times \left({\theta_{\mathit{lim}} - \theta_{\mathit{avail}}} \right);} & {if\hspace{0.4em}\hspace{0.4em}\left(\frac{\theta_{\mathit{avail}}}{\theta_{\mathit{lim}}} \right) \leq M_{\mathit{AD}}} \\ {0;} & {otherwise} \end{matrix}.} \right.
@@ -135,7 +143,7 @@ $$
 
 The integrated water vapor transport (IVT) in four months (May–June–July–August; MJJA) were calculated to represent the moisture advection. We integrated the moisture transport from surface up to the top of atmosphere at 50 hPa to represent the activities of Low-Level Jet (LLJ) ([49](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r49)):
 
-**Equation 2.**
+**\[2\]**
 
 $$
 IVT = \frac{1}{g}\left\lbrack {\left({\int\limits_{surface}^{top}qudp} \right)^{2} + \left({\int\limits_{surface}^{top}qvdp} \right)^{2}} \right\rbrack^{1/2},
@@ -147,7 +155,7 @@ where *q* is the specific humidity, *g* is gravity, *u* and *v* are the wind fie
 
 We have computed approximate values of precipitation recycling using the analytical model in ([15](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r15), [16](https://www.pnas.org/doi/full/10.1073/pnas.2402656121#r16)). This approach first defines a domain of length *L* along the air flow with moisture flux into the box as $F_{\mathit{in}}$ and out of $F_{\mathit{out}}$, and a total evaporation, *E*, and precipitation, *P*:
 
-**Equation 3.**
+**\[3\]**
 
 $$
 F_{\mathit{out}} = F_{\mathit{in}} + \left({E - P} \right)L.
@@ -155,7 +163,7 @@ $$
 
 And the average horizontal moisture flux through the box is:
 
-**Equation 4.**
+**\[4\]**
 
 $$
 F = 0.5\left({F_{\mathit{in}} + F_{\mathit{out}}} \right) = F_{\mathit{in}} + 0.5\left({E - P} \right)L.
@@ -165,7 +173,7 @@ The total precipitation, *P*, consists of both advective component, $P_{a}$, and
 
 With the well-mixed atmosphere assumption, the ratio of precipitation from advection versus local evaporation is equal to the ratio of average advected moisture flux to the evaporated moisture flux in the air. Thus:
 
-**Equation 5.**
+**\[5\]**
 
 $$
 \frac{P_{a}}{P_{m}} = \frac{Q_{a}}{Q_{m}} = \frac{F_{\mathit{in}} - 0.5P_{a}L}{0.5(E - P_{m})L}.
@@ -173,7 +181,7 @@ $$
 
 This is readily solved to have $\frac{P_{a}}{P_{m}} = 2F_{\mathit{in}}/EL$, thus the recycling ratio $\rho$ can be written as:
 
-**Equation 6.**
+**\[6\]**
 
 $$
 \rho = \frac{P_{m}}{P} = \frac{\mathit{EL}}{EL + 2F_{\mathit{in}}}.
@@ -248,77 +256,77 @@ Research Applications Laboratory, NSF National Center for Atmospheric Research, 
 
 ## References (70 total, showing 70)
 
-1. S. Cropper et al., Comparing deuterium excess to large-scale precipitation recycling models in the tropics. *npj Clim. Atmos. Sci.* **4**, 60 (2021). https://doi.org/10.1038/s41612-021-00217-3
+1. S. Cropper et al., Comparing deuterium excess to large-scale precipitation recycling models in the tropics. *npj Clim. Atmos. Sci.* **4**, 60 (2021). [DOI](https://doi.org/10.1038/s41612-021-00217-3)
 
-2. M. van Noordwijk, D. Ellison, Rainfall recycling needs to be considered in defining limits to the world’s green water resources. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 8102–8103 (2019).
+2. M. van Noordwijk, D. Ellison, Rainfall recycling needs to be considered in defining limits to the world’s green water resources. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 8102–8103 (2019). [DOI](https://doi.org/10.1073/pnas.1903554116)
 
-3. E. A. B. Eltahir, R. L. Bras, Precipitation recycling. *Rev. Geophys.* **34**, 367–378 (1996). https://doi.org/10.1029/96rg01927
+3. E. A. B. Eltahir, R. L. Bras, Precipitation recycling. *Rev. Geophys.* **34**, 367–378 (1996). [DOI](https://doi.org/10.1029/96rg01927)
 
-4. T. R. Green, H. Kipka, O. David, G. S. McMaster, Where is the USA Corn Belt, and how is it changing? *Sci. Total Environ.* **618**, 1613–1618 (2018). https://doi.org/10.1016/j.scitotenv.2017.09.325
+4. T. R. Green, H. Kipka, O. David, G. S. McMaster, Where is the USA Corn Belt, and how is it changing? *Sci. Total Environ.* **618**, 1613–1618 (2018). [DOI](https://doi.org/10.1016/j.scitotenv.2017.09.325)
 
-5. M. A. Yaeger, M. Sivapalan, G. F. McIsaac, X. Cai, Comparative analysis of hydrologic signatures in two agricultural watersheds in east-central Illinois: Legacies of the past to inform the future. *Hydrol. Earth Syst. Sci.* **17**, 4607–4623 (2013). https://doi.org/10.5194/hess-17-4607-2013
+5. M. A. Yaeger, M. Sivapalan, G. F. McIsaac, X. Cai, Comparative analysis of hydrologic signatures in two agricultural watersheds in east-central Illinois: Legacies of the past to inform the future. *Hydrol. Earth Syst. Sci.* **17**, 4607–4623 (2013). [DOI](https://doi.org/10.5194/hess-17-4607-2013)
 
-6. F. Samson, F. Knopf, Prairie conservation in North America. *Bioscience* **44**, 418–421 (1994). https://doi.org/10.2307/1312365
+6. F. Samson, F. Knopf, Prairie conservation in North America. *Bioscience* **44**, 418–421 (1994). [DOI](https://doi.org/10.2307/1312365)
 
-7. E. A. Thaler, I. J. Larsen, Q. Yu, The extent of soil loss across the US Corn Belt. *Proc. Natl. Acad. Sci. U.S.A.* **118**, e1922375118 (2021).
+7. E. A. Thaler, I. J. Larsen, Q. Yu, The extent of soil loss across the US Corn Belt. *Proc. Natl. Acad. Sci. U.S.A.* **118**, e1922375118 (2021). [DOI](https://doi.org/10.1073/pnas.1922375118)
 
-8. E. Arthur Bettis, Last glacial loess in the conterminous USA. *Quat. Sci. Rev.* **22**, 1907–1946 (2003). https://doi.org/10.1016/s0277-3791(03)00169-0
+8. E. Arthur Bettis, Last glacial loess in the conterminous USA. *Quat. Sci. Rev.* **22**, 1907–1946 (2003). [DOI](https://doi.org/10.1016/s0277-3791(03)00169-0)
 
 9. V. L. McGuire et al., Water in storage and approaches to ground-water management, Great Plains Aquifer, 2000, (U.S. Geological Survey Circular 1243, Reston, Va, 2003).
 
-10. S. R. Evett et al., Past, present, and future of irrigation on the U.S. Great Plains. *Trans. ASABE* **63**, 703–729 (2020). https://doi.org/10.13031/trans.13620
+10. S. R. Evett et al., Past, present, and future of irrigation on the U.S. Great Plains. *Trans. ASABE* **63**, 703–729 (2020). [DOI](https://doi.org/10.13031/trans.13620)
 
-11. N. Moore, S. Rojstaczer, Irrigation-induced rainfall and the Great Plains. *J. Appl. Meteorol.* **40**, 1297–1309 (2001). https://doi.org/10.1175/1520-0450(2001)040<1297:iiratg>2.0.co;2
+11. N. Moore, S. Rojstaczer, Irrigation-induced rainfall and the Great Plains. *J. Appl. Meteorol.* **40**, 1297–1309 (2001). [DOI](https://doi.org/10.1175/1520-0450(2001)040%3C1297:iiratg%3E2.0.co;2)
 
-12. R. E. Alter, H. C. Douglas, J. M. Winter, E. A. B. Eltahir, Twentieth century regional climate change during the summer in the Central United States attributed to agricultural intensification. *Geophys. Res. Lett.* **45**, 1586–1594 (2018). https://doi.org/10.1002/2017gl075604
+12. R. E. Alter, H. C. Douglas, J. M. Winter, E. A. B. Eltahir, Twentieth century regional climate change during the summer in the Central United States attributed to agricultural intensification. *Geophys. Res. Lett.* **45**, 1586–1594 (2018). [DOI](https://doi.org/10.1002/2017gl075604)
 
-13. A. F. DeAngelis et al., Evidence of enhanced precipitation due to irrigation over the Great Plains of the United States. *J. Geophys. Res*. **115**, D15115 (2010). https://doi.org/10.1029/2010jd013892
+13. A. F. DeAngelis et al., Evidence of enhanced precipitation due to irrigation over the Great Plains of the United States. *J. Geophys. Res*. **115**, D15115 (2010). [DOI](https://doi.org/10.1029/2010jd013892)
 
 14. M. I. Budyko, *Climate and Life* (Academic Press, Orlando, 1974), p. 508.
 
-15. K. L. Brubaker, D. Entekhabi, P. S. Eagleson, Estimation of continental precipitation recycling. *J. Clim.* **6**, 1077–1089 (1993). https://doi.org/10.1175/1520-0442(1993)006<1077:eocpr>2.0.co;2
+15. K. L. Brubaker, D. Entekhabi, P. S. Eagleson, Estimation of continental precipitation recycling. *J. Clim.* **6**, 1077–1089 (1993). [DOI](https://doi.org/10.1175/1520-0442(1993)006%3C1077:eocpr%3E2.0.co;2)
 
-16. K. E. Trenberth, Atmospheric moisture recycling: Role of advection and local evaporation. *J. Clim.* **12**, 1368–1381 (1999). https://doi.org/10.1175/1520-0442(1999)012<1368:amrroa>2.0.co;2
+16. K. E. Trenberth, Atmospheric moisture recycling: Role of advection and local evaporation. *J. Clim.* **12**, 1368–1381 (1999). [DOI](https://doi.org/10.1175/1520-0442(1999)012%3C1368:amrroa%3E2.0.co;2)
 
-17. G. I. Burde, A. Zangvil, The estimation of regional precipitation recycling. Part I: Review of recycling models. *J. Clim.* **14**, 2497–2508 (2001). https://doi.org/10.1175/1520-0442(2001)014<2497:teorpr>2.0.co;2
+17. G. I. Burde, A. Zangvil, The estimation of regional precipitation recycling. Part I: Review of recycling models. *J. Clim.* **14**, 2497–2508 (2001). [DOI](https://doi.org/10.1175/1520-0442(2001)014%3C2497:teorpr%3E2.0.co;2)
 
-18. F. Dominguez, P. Kumar, X.-Z. Liang, M. Ting, Impact of atmospheric moisture storage on precipitation recycling. *J. Clim.* **19**, 1513–1530 (2006). https://doi.org/10.1175/jcli3691.1
+18. F. Dominguez, P. Kumar, X.-Z. Liang, M. Ting, Impact of atmospheric moisture storage on precipitation recycling. *J. Clim.* **19**, 1513–1530 (2006). [DOI](https://doi.org/10.1175/jcli3691.1)
 
-19. F. Dominguez, H. Hu, J. A. Martinez, Two-layer dynamic recycling model (2L-DRM): Learning from moisture tracking models of different complexity. *J. Hydrometeorol.* **21**, 3–16 (2020). https://doi.org/10.1175/jhm-d-19-0101.1
+19. F. Dominguez, H. Hu, J. A. Martinez, Two-layer dynamic recycling model (2L-DRM): Learning from moisture tracking models of different complexity. *J. Hydrometeorol.* **21**, 3–16 (2020). [DOI](https://doi.org/10.1175/jhm-d-19-0101.1)
 
-20. G. I. Burde, C. Gandush, Y. Bayarjargal, Bulk recycling models with incomplete vertical mixing. Part II: Precipitation recycling in the Amazon Basin. *J. Clim.* **19**, 1473–1489 (2006). https://doi.org/10.1175/jcli3688.1
+20. G. I. Burde, C. Gandush, Y. Bayarjargal, Bulk recycling models with incomplete vertical mixing. Part II: Precipitation recycling in the Amazon Basin. *J. Clim.* **19**, 1473–1489 (2006). [DOI](https://doi.org/10.1175/jcli3688.1)
 
-21. M. G. Bosilovich, S. D. Schubert, Water vapor tracers as diagnostics of the regional hydrologic cycle. *J. Hydrometeorol.* **3**, 149–165 (2002). https://doi.org/10.1175/1525-7541(2002)003<0149:wvtado>2.0.co;2
+21. M. G. Bosilovich, S. D. Schubert, Water vapor tracers as diagnostics of the regional hydrologic cycle. *J. Hydrometeorol.* **3**, 149–165 (2002). [DOI](https://doi.org/10.1175/1525-7541(2002)003%3C0149:wvtado%3E2.0.co;2)
 
-22. R. Koster et al., Global sources of local precipitation as determined by the Nasa/Giss GCM. *Geophys. Res. Lett.* **13**, 121–124 (1986). https://doi.org/10.1029/gl013i002p00121
+22. R. Koster et al., Global sources of local precipitation as determined by the Nasa/Giss GCM. *Geophys. Res. Lett.* **13**, 121–124 (1986). [DOI](https://doi.org/10.1029/gl013i002p00121)
 
-23. D. Insua-Costa, G. Miguez-Macho, A new moisture tagging capability in the weather research and forecasting model: Formulation, validation and application to the 2014 great lake-effect snowstorm. *Earth Syst. Dyn.* **9**, 167–185 (2018). https://doi.org/10.5194/esd-9-167-2018
+23. D. Insua-Costa, G. Miguez-Macho, A new moisture tagging capability in the weather research and forecasting model: Formulation, validation and application to the 2014 great lake-effect snowstorm. *Earth Syst. Dyn.* **9**, 167–185 (2018). [DOI](https://doi.org/10.5194/esd-9-167-2018)
 
 24. F. Dominguez et al., Amazonian moisture recycling revisited using WRF with water vapor tracers. *J. Geophys. Res. Atmos*. **127**, e2021JD035259 (2022).
 
-25. A. M. Ukkola et al., Land surface models systematically overestimate the intensity, duration and magnitude of seasonal-scale evaporative droughts. *Environ. Res. Lett.* **11**, 104012 (2016). https://doi.org/10.1088/1748-9326/11/10/104012
+25. A. M. Ukkola et al., Land surface models systematically overestimate the intensity, duration and magnitude of seasonal-scale evaporative droughts. *Environ. Res. Lett.* **11**, 104012 (2016). [DOI](https://doi.org/10.1088/1748-9326/11/10/104012)
 
-26. C. Liu et al., Continental-scale convection-permitting modeling of the current and future climate of North America. *Clim. Dyn.* **49**, 71–95 (2017). https://doi.org/10.1007/s00382-016-3327-9
+26. C. Liu et al., Continental-scale convection-permitting modeling of the current and future climate of North America. *Clim. Dyn.* **49**, 71–95 (2017). [DOI](https://doi.org/10.1007/s00382-016-3327-9)
 
-27. Y. Lin et al., Causes of model dry and warm bias over central U.S. and impact on climate projections. *Nat. Commun.* **8**, 881 (2017). https://doi.org/10.1038/s41467-017-01040-2
+27. Y. Lin et al., Causes of model dry and warm bias over central U.S. and impact on climate projections. *Nat. Commun.* **8**, 881 (2017). [DOI](https://doi.org/10.1038/s41467-017-01040-2)
 
-28. P. A. Dirmeyer, R. D. Koster, Z. Guo, Do global models properly represent the feedback between land and atmosphere? *J. Hydrometeorol.* **7**, 1177–1198 (2006). https://doi.org/10.1175/jhm532.1
+28. P. A. Dirmeyer, R. D. Koster, Z. Guo, Do global models properly represent the feedback between land and atmosphere? *J. Hydrometeorol.* **7**, 1177–1198 (2006). [DOI](https://doi.org/10.1175/jhm532.1)
 
-29. S. Saha et al., The NCEP climate forecast system version 2. *J. Clim.* **27**, 2185–2208 (2014). https://doi.org/10.1175/jcli-d-12-00823.1
+29. S. Saha et al., The NCEP climate forecast system version 2. *J. Clim.* **27**, 2185–2208 (2014). [DOI](https://doi.org/10.1175/jcli-d-12-00823.1)
 
 30. W. C. Skamarock et al., A description of the Advanced Research WRF Model Version 3. *NCAR Tech. Note TN–475+STR* (2008), 1–165, [https://doi.org/10.5065/D68S4MVH](https://doi.org/10.5065/D68S4MVH).
 
-31. A. F. Prein et al., A review on regional convection-permitting climate modeling: Demonstrations, prospects, and challenges. *Rev. Geophys.* **53**, 323–361 (2015). https://doi.org/10.1002/2014rg000475
+31. A. F. Prein et al., A review on regional convection-permitting climate modeling: Demonstrations, prospects, and challenges. *Rev. Geophys.* **53**, 323–361 (2015). [DOI](https://doi.org/10.1002/2014rg000475)
 
-32. G.-Y. Niu et al., The community Noah land surface model with multiparameterization options (Noah-MP): 1. Model description and evaluation with local-scale measurements. *J. Geophys. Res.* **116**, D12109 (2011). https://doi.org/10.1029/2010jd015139
+32. G.-Y. Niu et al., The community Noah land surface model with multiparameterization options (Noah-MP): 1. Model description and evaluation with local-scale measurements. *J. Geophys. Res.* **116**, D12109 (2011). [DOI](https://doi.org/10.1029/2010jd015139)
 
-33. C. He et al., Modernizing the open-source community Noah with multi-parameterization options (Noah-MP) land surface model (version 5.0) with enhanced modularity, interoperability, and applicability. *Geosci. Model Dev.* **16**, 5131–5151 (2023). https://doi.org/10.5194/gmd-16-5131-2023
+33. C. He et al., Modernizing the open-source community Noah with multi-parameterization options (Noah-MP) land surface model (version 5.0) with enhanced modularity, interoperability, and applicability. *Geosci. Model Dev.* **16**, 5131–5151 (2023). [DOI](https://doi.org/10.5194/gmd-16-5131-2023)
 
-34. G. Miguez-Macho, Y. Fan, C. P. Weaver, R. Walko, A. Robock, Incorporating water table dynamics in climate modeling: 2. Formulation, validation, and soil moisture simulation. *J. Geophys. Res. Atmos.* **112**, 1–16 (2007). https://doi.org/10.1029/2006jd008112
+34. G. Miguez-Macho, Y. Fan, C. P. Weaver, R. Walko, A. Robock, Incorporating water table dynamics in climate modeling: 2. Formulation, validation, and soil moisture simulation. *J. Geophys. Res. Atmos.* **112**, 1–16 (2007). [DOI](https://doi.org/10.1029/2006jd008112)
 
 35. M. Barlage, F. Chen, R. Rasmussen, Z. Zhang, G. Miguez-Macho, The importance of scale-dependent groundwater processes in land-atmosphere interactions over the central United States. *Geophys. Res. Lett.* **48**, e2020GL092171 (2021), [https://doi.org/10.1029/2020GL092171](https://doi.org/10.1029/2020GL092171).
 
-36. X. Liu, F. Chen, M. Barlage, G. Zhou, D. Niyogi, Noah-MP-Crop: Introducing dynamic crop growth in the Noah-MP land surface model. *J. Geophys. Res. Atmos.* **121**, 13953–13972 (2016). https://doi.org/10.1002/2016jd025597
+36. X. Liu, F. Chen, M. Barlage, G. Zhou, D. Niyogi, Noah-MP-Crop: Introducing dynamic crop growth in the Noah-MP land surface model. *J. Geophys. Res. Atmos.* **121**, 13953–13972 (2016). [DOI](https://doi.org/10.1002/2016jd025597)
 
 37. Z. Zhang et al., Joint modeling of crop and irrigation in the Central United States using the Noah-MP land surface model. *J. Adv. Model. Earth Syst.* **12**, e2020MS002159 (2020), [https://doi.org/10.1029/2020MS002159](https://doi.org/10.1029/2020MS002159).
 
@@ -326,64 +334,64 @@ Research Applications Laboratory, NSF National Center for Atmospheric Research, 
 
 39. PRISM Climate Group, *PRISM Climate Data* (Oregon State University, 2014).
 
-40. T. F. Partridge, J. M. Winter, A. D. Kendall, D. W. Hyndman, Cross-scale evaluation of dynamic crop growth in WRF and Noah-MP-Crop. *Agric. For. Meteorol.* **296**, 108217 (2021). https://doi.org/10.1016/j.agrformet.2020.108217
+40. T. F. Partridge, J. M. Winter, A. D. Kendall, D. W. Hyndman, Cross-scale evaluation of dynamic crop growth in WRF and Noah-MP-Crop. *Agric. For. Meteorol.* **296**, 108217 (2021). [DOI](https://doi.org/10.1016/j.agrformet.2020.108217)
 
-41. Z. Yang et al., Irrigation impact on water and energy cycle during dry years over the United States using convection-permitting WRF and a dynamical recycling model. *J. Geophys. Res. Atmos.* **124**, 11220–11241 (2019). https://doi.org/10.1029/2019jd030524
+41. Z. Yang et al., Irrigation impact on water and energy cycle during dry years over the United States using convection-permitting WRF and a dynamical recycling model. *J. Geophys. Res. Atmos.* **124**, 11220–11241 (2019). [DOI](https://doi.org/10.1029/2019jd030524)
 
-42. F. Dominguez, P. Kumar, Precipitation recycling variability and ecoclimatological stability—A study using NARR data. Part I: Central U.S. Plains Ecoregion. *J. Clim.* **21**, 5165–5186 (2008). https://doi.org/10.1175/2008jcli1756.1
+42. F. Dominguez, P. Kumar, Precipitation recycling variability and ecoclimatological stability—A study using NARR data. Part I: Central U.S. Plains Ecoregion. *J. Clim.* **21**, 5165–5186 (2008). [DOI](https://doi.org/10.1175/2008jcli1756.1)
 
-43. T. Roy et al., Role of moisture transport and recycling in characterizing droughts: Perspectives from two recent U.S. droughts and the CFSv2 system. *J. Hydrometeorol.* **20**, 139–154 (2019). https://doi.org/10.1175/jhm-d-18-0159.1
+43. T. Roy et al., Role of moisture transport and recycling in characterizing droughts: Perspectives from two recent U.S. droughts and the CFSv2 system. *J. Hydrometeorol.* **20**, 139–154 (2019). [DOI](https://doi.org/10.1175/jhm-d-18-0159.1)
 
-44. A. F. Prein et al., Simulating North American mesoscale convective systems with a convection-permitting climate model. *Clim. Dyn.* **55**, 95–110 (2020). https://doi.org/10.1007/s00382-017-3993-2
+44. A. F. Prein et al., Simulating North American mesoscale convective systems with a convection-permitting climate model. *Clim. Dyn.* **55**, 95–110 (2020). [DOI](https://doi.org/10.1007/s00382-017-3993-2)
 
-45. Z. Feng et al., Spatiotemporal characteristics and large-scale environments of mesoscale convective systems east of the Rocky Mountains. *J. Clim.* **32**, 7303–7328 (2019). https://doi.org/10.1175/jcli-d-19-0137.1
+45. Z. Feng et al., Spatiotemporal characteristics and large-scale environments of mesoscale convective systems east of the Rocky Mountains. *J. Clim.* **32**, 7303–7328 (2019). [DOI](https://doi.org/10.1175/jcli-d-19-0137.1)
 
-46. M. G. Bosilovich, W. Sun, Numerical simulation of the 1993 Midwestern flood: Land–atmosphere interactions. *J. Clim.* **12**, 1490–1505 (1999). https://doi.org/10.1175/1520-0442(1999)012<1490:nsotmf>2.0.co;2
+46. M. G. Bosilovich, W. Sun, Numerical simulation of the 1993 Midwestern flood: Land–atmosphere interactions. *J. Clim.* **12**, 1490–1505 (1999). [DOI](https://doi.org/10.1175/1520-0442(1999)012%3C1490:nsotmf%3E2.0.co;2)
 
-47. K. L. Brubaker, P. A. Dirmeyer, A. Sudradjat, B. S. Levy, F. Bernal, A 36-yr climatological description of the evaporative sources of warm-season precipitation in the Mississippi River Basin. *J. Hydrometeorol.* **2**, 537–557 (2001). https://doi.org/10.1175/1525-7541(2001)002<0537:aycdot>2.0.co;2
+47. K. L. Brubaker, P. A. Dirmeyer, A. Sudradjat, B. S. Levy, F. Bernal, A 36-yr climatological description of the evaporative sources of warm-season precipitation in the Mississippi River Basin. *J. Hydrometeorol.* **2**, 537–557 (2001). [DOI](https://doi.org/10.1175/1525-7541(2001)002%3C0537:aycdot%3E2.0.co;2)
 
-48. P. A. Dirmeyer, J. L. Kinter, Floods over the U.S. Midwest: A regional water cycle perspective. *J. Hydrometeorol.* **11**, 1172–1181 (2010). https://doi.org/10.1175/2010jhm1196.1
+48. P. A. Dirmeyer, J. L. Kinter, Floods over the U.S. Midwest: A regional water cycle perspective. *J. Hydrometeorol.* **11**, 1172–1181 (2010). [DOI](https://doi.org/10.1175/2010jhm1196.1)
 
-49. L. Gimeno et al., Major mechanisms of atmospheric moisture transport and their role in extreme precipitation events. *Annu. Rev. Environ. Resour.* **41**, 117–141 (2016). https://doi.org/10.1146/annurev-environ-110615-085558
+49. L. Gimeno et al., Major mechanisms of atmospheric moisture transport and their role in extreme precipitation events. *Annu. Rev. Environ. Resour.* **41**, 117–141 (2016). [DOI](https://doi.org/10.1146/annurev-environ-110615-085558)
 
-50. K. C. Mo, Drought onset and recovery over the United States. *J. Geophys. Res.* **116**, D20106 (2011). https://doi.org/10.1029/2011jd016168
+50. K. C. Mo, Drought onset and recovery over the United States. *J. Geophys. Res.* **116**, D20106 (2011). [DOI](https://doi.org/10.1029/2011jd016168)
 
-51. J. Wu, P. A. Dirmeyer, Drought demise attribution over CONUS. *J. Geophys. Res. Atmos.* **125**, e2019JD031255 (2020). https://doi.org/10.1029/2019jd031255
+51. J. Wu, P. A. Dirmeyer, Drought demise attribution over CONUS. *J. Geophys. Res. Atmos.* **125**, e2019JD031255 (2020). [DOI](https://doi.org/10.1029/2019jd031255)
 
-52. D. L. Schumacher, J. Keune, P. Dirmeyer, D. G. Miralles, Drought self-propagation in drylands due to land–atmosphere feedbacks. *Nat. Geosci.* **15**, 262–268 (2022). https://doi.org/10.1038/s41561-022-00912-7
+52. D. L. Schumacher, J. Keune, P. Dirmeyer, D. G. Miralles, Drought self-propagation in drylands due to land–atmosphere feedbacks. *Nat. Geosci.* **15**, 262–268 (2022). [DOI](https://doi.org/10.1038/s41561-022-00912-7)
 
-53. W. C. Skamarock et al., A multiscale nonhydrostatic atmospheric model using centroidal Voronoi tesselations and C-Grid staggering. *Mon. Weather Rev.* **140**, 3090–3105 (2012). https://doi.org/10.1175/mwr-d-11-00215.1
+53. W. C. Skamarock et al., A multiscale nonhydrostatic atmospheric model using centroidal Voronoi tesselations and C-Grid staggering. *Mon. Weather Rev.* **140**, 3090–3105 (2012). [DOI](https://doi.org/10.1175/mwr-d-11-00215.1)
 
-54. S. Kim, F. Dominguez, Warm season extreme flood events in the Midwestern US—Sources of moisture and physical mechanisms. *J. Geophys. Res. Atmos.* **128**, e2022JD038208 (2023). https://doi.org/10.1029/2022jd038208
+54. S. Kim, F. Dominguez, Warm season extreme flood events in the Midwestern US—Sources of moisture and physical mechanisms. *J. Geophys. Res. Atmos.* **128**, e2022JD038208 (2023). [DOI](https://doi.org/10.1029/2022jd038208)
 
-55. R. S. Schumacher, R. H. Johnson, Characteristics of U.S. extreme rain events during 1999–2003. *Weather Forecast.* **21**, 69–85 (2006). https://doi.org/10.1175/waf900.1
+55. R. S. Schumacher, R. H. Johnson, Characteristics of U.S. extreme rain events during 1999–2003. *Weather Forecast.* **21**, 69–85 (2006). [DOI](https://doi.org/10.1175/waf900.1)
 
-56. J. F. Schyns, A. Y. Hoekstra, M. J. Booij, R. J. Hogeboom, M. M. Mekonnen, Limits to the world’s green water resources for food, feed, fiber, timber, and bioenergy. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 4893–4898 (2019).
+56. J. F. Schyns, A. Y. Hoekstra, M. J. Booij, R. J. Hogeboom, M. M. Mekonnen, Limits to the world’s green water resources for food, feed, fiber, timber, and bioenergy. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 4893–4898 (2019). [DOI](https://doi.org/10.1073/pnas.1817380116)
 
 57. I. F. Creed, M. van Noordwijk, *Forest and Water on a Changing Planet: Vulnerability, Adaptation and Governance Opportunities. A Global Assessment Report* (International Union of Forest Research Organizations, Vienna, 2018), **vol. 38**,
 
-58. A. J. Hoek van Dijke et al., Shifts in regional water availability due to global tree restoration. *Nat. Geosci.* **15**, 363–368 (2022). https://doi.org/10.1038/s41561-022-00935-0
+58. A. J. Hoek van Dijke et al., Shifts in regional water availability due to global tree restoration. *Nat. Geosci.* **15**, 363–368 (2022). [DOI](https://doi.org/10.1038/s41561-022-00935-0)
 
-59. M. van Noordwijk, D. Ellison, Rainfall recycling needs to be considered in defining limits to the world’s green water resources. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 8102–8103 (2019).
+59. M. van Noordwijk, D. Ellison, Rainfall recycling needs to be considered in defining limits to the world’s green water resources. *Proc. Natl. Acad. Sci. U.S.A.* **116**, 8102–8103 (2019). [DOI](https://doi.org/10.1073/pnas.1903554116)
 
-60. S.-Y. Hong, H.-L. Pan, Nonlocal boundary layer vertical diffusion in a medium-range forecast model. *Mon. Weather Rev.* **124**, 2322–2339 (1996). https://doi.org/10.1175/1520-0493(1996)124<2322:nblvdi>2.0.co;2
+60. S.-Y. Hong, H.-L. Pan, Nonlocal boundary layer vertical diffusion in a medium-range forecast model. *Mon. Weather Rev.* **124**, 2322–2339 (1996). [DOI](https://doi.org/10.1175/1520-0493(1996)124%3C2322:nblvdi%3E2.0.co;2)
 
 61. S.-Y. Hong, J.-O.J. Lim, The WRF single–moment 6–class microphysics scheme (WSM6). *J. Korean Meteor. Soc.* **42**, 129–151 (2006).
 
-62. E. J. Mlawer, S. J. Taubman, P. D. Brown, M. J. Iacono, S. A. Clough, Radiative transfer for inhomogeneous atmospheres: RRTM, a validated correlated-k model for the longwave. *J. Geophys. Res. Atmos.* **102**, 16663–16682 (1997). https://doi.org/10.1029/97jd00237
+62. E. J. Mlawer, S. J. Taubman, P. D. Brown, M. J. Iacono, S. A. Clough, Radiative transfer for inhomogeneous atmospheres: RRTM, a validated correlated-k model for the longwave. *J. Geophys. Res. Atmos.* **102**, 16663–16682 (1997). [DOI](https://doi.org/10.1029/97jd00237)
 
 63. European Centre for Medium-Range Weather Forecasts. ERA5 Reanalysis (0.25 Degree Latitude-Longitude Grid). (Research Data Archive at the National Center for Atmospheric Research, Computational and Information Systems Laboratory, 2019) [https://doi.org/10.5065/BH6N-5N20](https://doi.org/10.5065/BH6N-5N20). Accessed 30 Jun 2023.
 
-64. J. C. Schaake, V. I. Koren, Q. Duan, K. Mitchell, F. Chen, Simple water balance model for estimating runoff at different spatial and temporal scales. *J. Geophys. Res. Atmos.* **101**, 7461–7475 (1996). https://doi.org/10.1029/95jd02892
+64. J. C. Schaake, V. I. Koren, Q. Duan, K. Mitchell, F. Chen, Simple water balance model for estimating runoff at different spatial and temporal scales. *J. Geophys. Res. Atmos.* **101**, 7461–7475 (1996). [DOI](https://doi.org/10.1029/95jd02892)
 
-65. Y. Fan, G. Miguez-Macho, C. P. Weaver, R. Walko, A. Robock, Incorporating water table dynamics in climate modeling: 1. Water table observations and equilibrium water table simulations. *J. Geophys. Res. Atmos.* **112**, 1–17 (2007). https://doi.org/10.1029/2006jd008111
+65. Y. Fan, G. Miguez-Macho, C. P. Weaver, R. Walko, A. Robock, Incorporating water table dynamics in climate modeling: 1. Water table observations and equilibrium water table simulations. *J. Geophys. Res. Atmos.* **112**, 1–17 (2007). [DOI](https://doi.org/10.1029/2006jd008111)
 
-66. Z. Zhang et al., Developing spring wheat in the Noah-MP land surface model (v4.4) for growing season dynamics and responses to temperature stress. *Geosci. Model Dev.* **16**, 3809–3825 (2023). https://doi.org/10.5194/gmd-16-3809-2023
+66. Z. Zhang et al., Developing spring wheat in the Noah-MP land surface model (v4.4) for growing season dynamics and responses to temperature stress. *Geosci. Model Dev.* **16**, 3809–3825 (2023). [DOI](https://doi.org/10.5194/gmd-16-3809-2023)
 
 67. G. J. Collatz, M. Ribas-Carbo, J. A. Berry, Coupled photosynthesis-stomatal conductance model for leaves of C4 plants. *Aust. J. Plant Physiol.* **19**, 519–538 (1992).
 
 68. Han et al., CropScape CDL (2012), [https://doi.org/10.1016/j.compag.2012.03.005](https://doi.org/10.1016/j.compag.2012.03.005).
 
-69. M. S. Pervez, J. F. Brown, Mapping irrigated lands at 250-m scale by merging MODIS data and National Agricultural Statistics. *Remote Sens.* **2**, 2388–2412 (2010). https://doi.org/10.3390/rs2102388
+69. M. S. Pervez, J. F. Brown, Mapping irrigated lands at 250-m scale by merging MODIS data and National Agricultural Statistics. *Remote Sens.* **2**, 2388–2412 (2010). [DOI](https://doi.org/10.3390/rs2102388)
 
 70. Z. Zhang et al., Data for "US Corn Belt enhances regional precipitation recycling". Zenodo. [https://zenodo.org/records/10662649](https://zenodo.org/records/10662649). Deposited 29 July 2024.

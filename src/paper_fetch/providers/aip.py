@@ -2,21 +2,14 @@
 
 from __future__ import annotations
 
-from functools import partial
 from urllib.parse import parse_qsl, urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
-from ..extraction.html.provider_rules import (
-    ProviderAssetRules,
-    ProviderHtmlRules,
-)
+from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
-from . import _aip_html
+from . import _aip_html, _silverchair_attachments
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
-from .atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import ProviderBrowserProfile
 
@@ -45,32 +38,18 @@ AIP_SITE_RULE_OVERRIDES = {
         ".relatedContent",
     ],
 }
-AIP_SUPPLEMENTARY_TEXT_TOKENS = (
-    "supplementary material",
-    "supplemental material",
-    "supporting information",
-)
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 AIP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     prefer_trusted_landing=True,
-    fallback_author_extractor=_aip_html.extract_authors,
     supplementary_index_wait_seconds=90.0,
 )
 
 
 class AipClient(BrowserWorkflowClient):
-    extract_asset_html_scopes = staticmethod(
-        partial(
-            extract_browser_workflow_asset_html_scopes,
-            publisher=_PROVIDER_SPEC.name,
-            select_scopes=_aip_html.extract_asset_html_scopes,
-        )
-    )
     name = _PROVIDER_SPEC.name
-    supplementary_extractor = staticmethod(_aip_html.extract_supplementary_index)
     profile = AIP_BROWSER_PROFILE
 
 
@@ -95,7 +74,6 @@ class _AipAssetPolicy(BrowserAssetPolicy):
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_aip_html.extract_source_markdown,
-        scoped_asset_extractor=_aip_html.scoped_asset_extractor,
         body_selectors=(
             ".article-body .widget-ArticleFulltext",
             ".widget-ArticleFulltext",
@@ -114,12 +92,16 @@ PROVIDER_BUNDLE = ProviderBundle(
     ),
     browser_asset_policy=_AipAssetPolicy(click_supplements="during_body"),
     client_factory=AipClient,
+    attachment_role=_silverchair_attachments.attachment_role,
+    attachment_alias=_silverchair_attachments.attachment_alias,
+    material_fields=_aip_html.material_fields,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
-        name=_PROVIDER_DEFINITION.rules_name,
-        assets=ProviderAssetRules(
-            supplementary_text_tokens=AIP_SUPPLEMENTARY_TEXT_TOKENS,
+        license_scope=(
+            ".permissionstatement-section-wrapper .copyright, "
+            ".permissionstatement-section-wrapper > .license.license-creative-commons"
         ),
+        name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
             site_rule_overrides=AIP_SITE_RULE_OVERRIDES,
             overrides=AvailabilityOverrides(

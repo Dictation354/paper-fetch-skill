@@ -7,6 +7,7 @@ from markdown_it import MarkdownIt
 
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support.canonical_content import source_reference_text
+from tests.support.markdown_presentation import markdown_soup
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_html_publisher_content import _table_cell
 from tests.support.reviewed_publisher_content import _words
@@ -58,17 +59,21 @@ def test_real_frontiers_nlm23_structure_prose_references_and_tables():
         )
     # All body rows of all three tables, including the complete last table.
     assert len(soup.select("table-wrap")) == 3
-    for table in soup.select("table-wrap"):
-        for row in table.select("tbody tr"):
+    for table, actual in zip(
+        soup.select("table-wrap"), markdown_soup(rendered).select("table"), strict=True
+    ):
+        for row, output in zip(
+            table.select("tbody tr"), actual.select("tbody tr"), strict=True
+        ):
             cells = row.find_all(["td", "th"], recursive=False)
-            if any(c.find("math") for c in cells):
-                cells = [c for c in cells if not c.find("math")]
-            values = [_table_cell(c.get_text(" ", strip=True)) for c in cells]
-            assert any(
-                all(value in _table_cell(line) for value in values)
-                for line in rendered.splitlines()
-                if line.startswith("|")
-            )
+            saved = output.find_all(["td", "th"], recursive=False)
+            for source, target in zip(cells, saved, strict=True):
+                if source.find("math"):
+                    assert "$" in target.text
+                else:
+                    assert _table_cell(source.get_text(" ", strip=True)) == _table_cell(
+                        target.get_text(" ", strip=True)
+                    )
     # Independently transcribed from the actual MathML (not the mechanism XML).
     assert len(soup.select("disp-formula")) == 8
     equations = re.sub(
@@ -100,6 +105,7 @@ def test_frontiers_article_front_notes_and_attachment_owners_survive_model_round
         fixture = golden_corpus_fixture_for_doi(doi)
         xml = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
         article = article_from_payload(build_article_from_fixture(fixture).to_dict())
+        assert article is not None
         md = article.to_ai_markdown(
             include_refs="all", max_tokens="full_text", asset_profile="all"
         )
@@ -140,22 +146,23 @@ def test_frontiers_article_front_notes_and_attachment_owners_survive_model_round
             assert asset.source_href == (
                 attachment.get("xlink:href") or attachment["href"]
             )
-            line = f"[{asset.source_href}]({asset.original_url})"
             block = next(
                 s
                 for s in article.sections
                 if s.source_selector
                 == f"{section.source_selector}/supplementary-material[{index}]"
             )
-            assert line in block.text and block.kind == "supplementary"
-            assert md.count(line) == 1
+            assert block.kind == "supplementary"
+            (link,) = markdown_soup(block.text).select("a[href]")
+            assert link["href"] == asset.original_url and link.text == asset.source_href
+            assert md.count(block.text) == 1
             assert [
                 a.get_text(strip=True)
                 for a in rendered_links
                 if a["href"] == asset.original_url
                 and asset.source_href in a.get_text(strip=True)
             ] == [asset.source_href]
-            last = md.index(line, last) + len(line)
+            last = md.index(block.text, last) + len(block.text)
         if doi == DOI:
             html_path = (
                 fixture.raw_path.parent
@@ -176,3 +183,143 @@ def test_frontiers_article_front_notes_and_attachment_owners_survive_model_round
             assert visible_markdown(declaration.text) == note.p.get_text(
                 " ", strip=True
             )
+
+
+def test_frontiers_author_group_punctuation_appears_once_after_roundtrip():
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Paragraph, Text
+    from paper_fetch.xml_security import parse_xml
+    from tests.support.replay import replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    for doi, count in ((DOI, 10), ("10.3389/fmars.2023.1101972", 21)):
+        fixture = golden_corpus_fixture_for_doi(doi)
+        refs = parse_xml(
+            fixture.raw_path.read_bytes(), allow_external_doctype=True
+        ).findall(".//ref-list/ref")
+        content, original = replay_with_content(fixture)
+        article = article_from_payload(original.to_dict())
+        assert article is not None
+        assert not audit_source(content, article)["checks"]["issues"]
+        groups = []
+        for index, (ref, model) in enumerate(
+            zip(refs, article.references, strict=True)
+        ):
+            names = ref.find(".//person-group[etal]")
+            if names is None:
+                continue
+            assert names[-1].tag == "etal" and names.tail == ". ("
+            year = ref.find(".//year")
+            assert year is not None and year.text and year.tail
+            printed = year.text + year.tail.split(")", 1)[0]
+            assert model.raw.count(f"et al. ({printed})") == 1
+            groups.append(index)
+        assert len(groups) == count
+
+        # Keep the original XML and put the duplicate stop back into the model.
+        index = groups[0]
+        reference = article.references[index]
+        (block,) = reference.segments
+        assert isinstance(block, Paragraph)
+        reference.segments = (
+            replace(
+                block,
+                content=tuple(
+                    replace(item, value="et al.")
+                    if isinstance(item, Text)
+                    and item.source.role == "etal"
+                    and item.value == "et al"
+                    else item
+                    for item in block.content
+                ),
+            ),
+        )
+        issues = audit_source(content, article)["checks"]["issues"]
+        assert any(
+            i["gate"] == "G2"
+            and i["code"] == "inline_semantics_lost"
+            and i["target"] == f"references[{index}]"
+            for i in issues
+        )
+
+
+def test_frontiers_saved_landing_renditions_follow_the_xml_objects(tmp_path):
+    import json
+
+    from paper_fetch.cli.reextract import _rediscover_materials, offline_context
+    from paper_fetch.delivery.contracts import FetchExecutionOptions
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.support.acquired_publisher_inputs import _record
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture = golden_corpus_fixture_for_doi(DOI)
+    content, original = replay_with_content(fixture)
+    record, page = _record(
+        DOI, "acquisition/regression-2026-09-16/landing-response.bin"
+    )
+    assert record["final_url"] == fixture.landing_url
+    content.source_inputs.add_resource(
+        "landing.html", page, fixture.landing_url, "html"
+    )
+    assert not audit_source(content, original)["checks"]["issues"]
+
+    metadata = {"doi": DOI, "landing_page_url": fixture.landing_url}
+    bundle = SourceSnapshotBundle.capture("frontiers", DOI, metadata, content)
+    before = bundle.digest()
+    with offline_context(tmp_path, FetchExecutionOptions(asset_profile="all")) as ctx:
+        client = ctx.get_clients()["frontiers"]
+        payload = extract_source_payload(client, bundle, ctx)
+        index = _rediscover_materials(bundle, client, payload, "index")
+        model = client.to_article_model(metadata, payload, context=ctx)
+        restored = article_from_payload(json.loads(model.to_json()))
+        assert not ctx.transport.attempted
+    assert bundle.digest() == before
+    # This archived capture has six XML controls and no published API response.
+    assert "supplemental-data.json" not in bundle.resources
+    assert not index.discovery_complete and index.discovery_status == "incomplete"
+    controls = BeautifulSoup(bundle.primary, "xml").select("supplementary-material")
+    assert len(controls) == 6
+    assert [a["anchor_key"] for a in index.assets] == [n["id"] for n in controls]
+    assert [(f["reason"], f["source_href"]) for f in index.discovery_failures] == [
+        ("source_entry_missing", n["xlink:href"]) for n in controls
+    ]
+    assert restored is not None and restored.object_registry == original.object_registry
+    audit = audit_source(payload.content, restored)
+    assert "subresources/landing.html" in audit["resource_digests"]
+    assert not audit["checks"]["issues"]
+
+    files, checks = freeze_reading_artifacts(
+        restored, tmp_path / "read", "all", root=tmp_path, operation="index"
+    )
+    assert checks.publication.delivery_verified and not checks.issues
+    objects = json.loads(files["objects.json"])["objects"]
+    landing = BeautifulSoup(page, "html.parser")
+    figures = landing.select(".ArticleContent .ArticleFigure")
+    assert len(figures) == 5
+    for panel, obj in zip(
+        figures, [o for o in objects if o["kind"] == "figure"], strict=True
+    ):
+        url = panel.select_one("picture img")["src"]
+        assert obj["source_anchor"] == panel["id"]
+        assert "/files/Articles/569407/xml-images/" in url
+        assert obj["representations"][0]["source_locator"]["url"] == url
+        [mark] = [m for m in obj["occurrences"] if m["role"] == "inline_media"]
+        assert url.encode() in files["body.md"][mark["start_byte"] : mark["end_byte"]]
+
+    # The three empty HTML slots have MathML in the XML, at im7, im8 and im12.
+    formulas = {}
+    for obj in objects:
+        if obj["kind"] == "table":
+            [mark] = [m for m in obj["occurrences"] if m["role"] == "table_body"]
+            body = files["body.md"][mark["start_byte"] : mark["end_byte"]].decode()
+            formulas[obj["source_anchor"]] = body.split("$")[1::2]
+    assert formulas == {
+        "T1": [r"\frac{dA}{dt}_{\max }", r"\frac{dg}{dt}_{\max }"],
+        "T2": [],
+        "T3": [r"\frac{dA}{dt}_{\max }"],
+    }

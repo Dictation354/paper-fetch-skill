@@ -5,6 +5,7 @@ import json
 import re
 import time
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 from bs4 import BeautifulSoup
@@ -22,6 +23,22 @@ from tests.support.oxford_html import (
     build_oxford_html_payload,
 )
 from tests.support.verified_source_inputs import inspect_original
+
+
+def _assert_nwae442_inventory(article, soup, markdown):
+    figures = [asset for asset in article.assets if asset.kind == "figure"]
+    (supplement,) = [asset for asset in article.assets if asset.kind == "supplementary"]
+    assert len(figures) == len(soup.select(".fig-section")) == markdown.count("![") == 6
+    assert len(article.assets) == len(figures) + 1
+    (link,) = soup.select(".widget-ArticleDataSupplements .dataSuppLink a[href]")
+    original, public = urlsplit(link["href"]), urlsplit(supplement.original_url)
+    assert public._replace(query="") == original._replace(query="")
+    assert parse_qsl(public.query) == [
+        pair
+        for pair in parse_qsl(original.query)
+        if pair[0] not in {"Signature", "Key-Pair-Id"}
+    ]
+    assert not supplement.path
 
 
 def test_nwae442_source_and_final_markdown_contract():
@@ -55,10 +72,9 @@ def test_nwae442_source_and_final_markdown_contract():
         "<!--",
     ):
         assert noise not in markdown
-    captions = re.findall(r"(?m)^\*\*Figure (\d)\.\*\* (.+)$", markdown)
+    captions = re.findall(r"(?m)^\*\*Figure (\d)\.\*\*\n\n(.+)$", markdown)
     assert [number for number, _ in captions] == [str(i) for i in range(1, 7)]
-    assert len(soup.select(".fig-section")) == 6
-    assert len(article.assets) == markdown.count("![") == 6
+    _assert_nwae442_inventory(article, soup, markdown)
     assert not re.search(r"(?m)^- Figure \d", markdown)
     for _, caption in captions:
         assert markdown.count(caption) == 1
@@ -98,8 +114,9 @@ def test_nwae442_downloads_six_originals_once_inline(tmp_path, record_property):
     captures = json.loads((folder / "acquisition/provenance.json").read_text())[
         "records"
     ]
+    html = (folder / source["file"]).read_text()
     payload = build_oxford_html_payload(
-        (folder / source["file"]).read_text(),
+        html,
         source["source_url"],
         source["doi"],
         asset_profile="body",
@@ -135,9 +152,9 @@ def test_nwae442_downloads_six_originals_once_inline(tmp_path, record_property):
     markdown = article.to_ai_markdown(
         include_refs="all", asset_profile="body", max_tokens="full_text"
     )
-    assert len(article.assets) == markdown.count("![") == 6
+    _assert_nwae442_inventory(article, BeautifulSoup(html, "lxml"), markdown)
     assert "## Figures" not in markdown
-    captions = re.findall(r"(?m)^\*\*Figure (\d)\.\*\* (.+)$", markdown)
+    captions = re.findall(r"(?m)^\*\*Figure (\d)\.\*\*\n\n(.+)$", markdown)
     assert [number for number, _ in captions] == [str(n) for n in range(1, 7)]
     for _, caption in captions:
         assert markdown.count(caption) == 1
@@ -198,7 +215,7 @@ def test_existing_oxford_html_samples_preserve_identity_abstract_and_reference_o
     assert article.doi == doi
     assert extraction.abstract_sections
     assert all(
-        visible_markdown(block["text"]) in visible_markdown(markdown)
+        visible_markdown(block.text) in visible_markdown(markdown)
         for block in extraction.abstract_sections
     )
     nodes = soup.select(".ref-list .ref")
@@ -222,11 +239,13 @@ def test_existing_oxford_html_samples_preserve_identity_abstract_and_reference_o
 
 @pytest.mark.parametrize("suffix", ["btaa153", "btaa161", "btaa823"])
 def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
-    from urllib.parse import urljoin
+    from urllib.parse import urljoin, urlsplit
 
     from markdown_it import MarkdownIt
 
+    from paper_fetch.models.segments import Link, walk_content
     from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.silverchair import public_cdn_link
 
     fixture = golden_corpus_fixture_for_doi("10.1093/bioinformatics/" + suffix)
     html = fixture.raw_path.read_text()
@@ -239,10 +258,19 @@ def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
     for card, section in zip(cards, article.sections[: len(cards)], strict=True):
         assert section.kind == "front_matter"
         assert section.source_selector == "#" + card["id"]
-        assert section.text.splitlines()[0] == card.select_one(
+        assert section.text.splitlines()[0].strip() == card.select_one(
             ".info-card-name"
         ).get_text(strip=True)
-    abstract, introduction = article.sections[len(cards) : len(cards) + 2]
+    subtitles = source.select(".sec > .title")
+    abstract = article.sections[len(cards)]
+    start = len(cards) + 1
+    for section, subtitle in zip(
+        article.sections[start : start + len(subtitles)], subtitles, strict=True
+    ):
+        assert section.kind == "abstract" and section.heading == subtitle.get_text(
+            strip=True
+        )
+    introduction = article.sections[start + len(subtitles)]
     assert (abstract.kind, abstract.heading) == ("abstract", "Abstract")
     assert introduction.kind == "body" and introduction.heading.endswith("Introduction")
     markdown = article.to_ai_markdown(
@@ -266,9 +294,34 @@ def test_structured_abstract_owns_each_source_paragraph_and_link(suffix):
     assert [words(p) for p in rendered.select("p")] == [
         words(p) for p in source.select("p")
     ]
-    assert [a["href"] for a in rendered.select("a")] == [
+    source_urls = [
         urljoin(fixture.source_url, a["href"]) for a in source.select("p a[href]")
     ]
+    links = [
+        item
+        for section in article.sections
+        if section.kind == "abstract"
+        for item in walk_content(section.segments)
+        if isinstance(item, Link)
+    ]
+    # The two signatures belong to separate source controls for the same file.
+    # Verify each path and its own expiry through the appropriate public view.
+    assert [item.destination for item in links] == [
+        *source_urls[:-1],
+        public_cdn_link(source_urls[-1]),
+    ]
+    (control,) = page.select(".widget-ArticleDataSupplements .dataSuppLink a[href]")
+    signed_url = urljoin(fixture.source_url, control["href"])
+    assert (
+        article.object_registry.objects[links[-1].target_object_id].kind == "attachment"
+    )
+    assert [a["href"] for a in rendered.select("a")] == [
+        *source_urls[:-1],
+        public_cdn_link(signed_url),
+    ]
+    source_file, signed_file = urlsplit(source_urls[-1]), urlsplit(signed_url)
+    assert source_file._replace(query="") == signed_file._replace(query="")
+    assert "Signature=" not in markdown and "Key-Pair-Id=" not in markdown
     body = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(markdown.split("---", 2)[-1]),
         "lxml",
@@ -325,10 +378,10 @@ def test_saved_browser_dom_and_public_article_payload_agree_on_visible_objects(s
         assert len(table.select(":scope > .table-overflow > table")) == 1
         assert len(table.select(":scope > .table-modal > table")) == 1
         label = table.select_one(".table-wrap-title .label").get_text(strip=True)
-        (caption_line,) = [
-            line for line in rendered.splitlines() if line.startswith(f"**{label}**")
-        ]
-        normalized = scientific_text_key(caption_line)
+        marker = f"**{label}**\n\n"
+        assert rendered.count(marker) == 1
+        caption = rendered.split(marker, 1)[1].split("\n\n", 1)[0]
+        normalized = scientific_text_key(caption)
         pos = 0
         for run in source_caption_runs(table.select_one(".caption")):
             needle = scientific_text_key(run)

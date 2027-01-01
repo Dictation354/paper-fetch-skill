@@ -16,7 +16,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 `RawFulltextPayload.content` 必须是 `ProviderContent`，构造器负责检查。组装后返回的 `ProviderFetchResult.content` 允许为空。最终结果由统一 acceptance 判定。
 
-HTML 容器按 provider 已确认的来源范围渲染，保留独立图注、列表和章节边界。只需 Markdown 时调用 `source_section_markdown`。已有正文 Section 列表时可直接传给 `source_section_diagnostics`，需要完整字典时用 `source_section_payload`。XML 结构组装直接传 `body_sections`，保留各节的语言和来源选择器。
+HTML 容器按 provider 已确认的来源范围渲染，保留独立图注、列表和章节边界。按原始顺序将 `Section` 列表交给 `source_section_payload`，同时取得预览和分开的 `abstract_sections`、`body_sections`。若预览需要另带参考文献，可用 `source_section_diagnostics` 取得相同字段，再将完整章节及文献交给 `render_provider_preview`。XML 结构组装直接传 `body_sections`，保留各节的语言和来源选择器。
 
 站点专用行为在适配器模块的私有策略子类中覆写，实例仍由 `ProviderBundle` 注册。各执行阶段见[迁移表](migration-v9.md)。
 
@@ -39,22 +39,32 @@ route/source trace 必须来自真实 acquisition；失败应使用现有 `Provi
 
 正文请求的 `HttpRequestPolicy.body_access_provider` 默认为 `None`，由既有请求策略编译器为 HTML/XML/PDF route 赋值；手写正文策略需显式设置。它在 HTTP 失败重试前启用访问检查，不从 cooldown 字符串推断 provider，资产及 metadata 请求保持默认。付费墙选择器与信号放在 provider 的 `AvailabilityPolicy`，检测只产生证据；受限结果由现有 provider 结果层组装。正文检测输入不变时复用检查，组装后新增 diagnostics 仍必须验证。
 
-有 `body_sections` 的非 PDF 正文由 `rewrite_markdown_asset_blocks` 统一处理章节中的图片链接。没有来源章节时，builder 默认使用通用匹配，也可调用 `ProviderRenderPolicy.rewrite_asset_links(markdown_text, assets, doi)`。在这条路径上，PLOS 以论文 DOI 和对象 ID 绑定本地路径或官方远程 URL，MDPI 在通用链接改写后标记正文内已有的图片。该回调不进入公开序列化结果。
+HTML 和 XML 正文沿 `body_sections` 向组装器提供有来源的章节。使用 `ObjectRegistry` 关联对象、引用、媒体表示与下载结果。渲染时按对象身份选择已交付路径或原始目标，并保留索引中的实际字节区间。仅为确有源锚的文内导航生成 `anchor` 和 `document_link`。预算裁剪后没有目标的生成链接仅显示原文字，原页链接保留其地址。
 
-使用 Atypon 浏览器流程的 provider 在自己的 `PROVIDER_BUNDLE.browser_page_policy` 中声明 `extract_source_markdown`，也可在客户端实现 `extract_markdown`。客户端的 `extract_asset_html_scopes` 绑定共享选区函数，显式传入本站的 `select_scopes` 和可选的 `refine`。区域内资产提取仍由 `BrowserPagePolicy.scoped_asset_extractor` 负责。容器修正回调接收候选节点和实时评分函数 `score_key(node)`，后者按当前策略返回 `(completeness, score)`。页面准备使用 `prepare_browser_page`。只注册本站需要的回调。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
+使用 Atypon 浏览器流程时，在本家 `PROVIDER_BUNDLE.browser_page_policy` 声明 `extract_source_markdown`，也可由客户端实现 `extract_markdown`。前者在原件登记后处理工作副本，来源链接及别名由 `extraction.html.object_links` 在清理前按实际目标核验。页面准备使用 `prepare_browser_page`。入口职责见[提取架构](architecture/overview.md)。
 
 在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
 
 - `ProviderBrowserProfile` 中的 `blocked_resource_types` 和 `supplementary_index_wait_seconds` 分别指定资源阻断类型和附件索引等待时间。
-- 用 `provider_html_rules(name)` 的 `.formula`、`.assets`、`.front_matter` 读取站点规则。固定页脚前缀使用 `COMMON_FRONT_MATTER_FOOTER_PREFIXES`。
-- 浏览器工作流将 `extracted_authors` 列表视为已提取，空列表也生效。缺字段或值为 `None` 时才调用作者回退提取器。ACS 用 `reuse_asset_inventory` 复用资产清单，两者互相独立。Springer 独立流程仍允许从占位空列表回退。
+- 用 `provider_html_rules(name)` 的 `.formula`、`.front_matter`、`.cleanup` 和 `.availability` 读取站点规则。固定页脚前缀使用 `COMMON_FRONT_MATTER_FOOTER_PREFIXES`。仅在本家原件有明确论文许可声明时，设置 `ProviderHtmlRules.license_scope` 指定许可链接的容器。正文声明与页面元数据冲突且前者优先时，用 `prefer_stated_license` 保留选择理由和双方来源。
+- 按本家署名区域生成 `attribution`。Springer 的作者列表和 Atypon 的贡献者面板各自选定卡片与声明，再由 `linked_attribution` 按明确锚点和卡片归属绑定。浏览器文章组装优先使用其中的结构化作者，缺少作者时可将非空 `extracted_authors` 与原元数据去重合并。
+- 页面另有原生详情区时，可由本家的 `BrowserPagePolicy.include_article_details` 在共用引文元数据读入后补录字段。回调接收文章元数据和原始 DOM。Wiley 在这里补入详情面板中的日期和关键词，未展开的占位不产生字段。Cambridge 按 `citation_keywords` 字段拆分成组的关键词，单数 `citation_keyword` 按原条目保留。
+- 图例赋予颜色或下划线具体含义时，在工作副本上按所属图表或章节确认每一处标记。行内 `styled` 对象的 `u` 与 `double_underline` 分别表示单线和双线。仅有色的 `span` 与 `u` 存储六位十六进制 `color`，作用范围止于该对象的子项。共享组装和表格渲染使用同一套受限标签，不透传页面 CSS。旧对象无颜色字段时读回与显示不变。正文、题注、单元格和索引区间须在模型序列化往返后按原件核对。
 - `BrowserPagePolicy.body_selectors` 声明正文容器。可选的 `body_probe` 在同一轮 DOM 求值中运行。页面准备回调接收 `page`、`timeout_ms` 与可选的 `cancel_check`。HTTP 状态复核与正文验收后的处理分别使用 `review_status` 和 `finish_http_review`。
 - `BrowserAssetPolicy` 声明图片加载、预览标记和附件调度。附件回调按阶段匹配。IEEE 的 `accepts_control_alias` 只校验现有控件，AIP 的 `accepts_request_alias` 只校验点击后的请求。Science 和 PNAS 用 `download_filename` 同时验证 DOI 与文件名。浏览器操作留在页面所属线程。
-- 只需 HTML 和来源 URL 的附件提取器使用 `AssetExtractor` 签名，作为静态方法挂在 client 的 `supplementary_extractor` 上。需要额外页面、XML 身份或特定 DOM 输入的来源保留独立发现步骤。Elsevier 附件索引优先读取 `coredata`，也接受根直属 DOI。参考文献 DOI 不参与验证。缺少身份时沿用落地页回退，明确冲突时立即停止。
-- 需要整页提取资产时，客户端提供 `page_asset_extractor`。生成图片索引和下载资产都优先使用它，未配置时按区域提取。显式传入的下载清单优先，包括空清单。通用组装调用 `extraction.html.assets.extract_scoped_html_assets`，带 `source_order` 的图片和公式按来源顺序合并。附件选区传入空字符串表示无附件，省略时使用正文范围。文章组装的 `asset_rescan` 默认是 `never`。`sections` 仅在有来源章节结构时允许重扫，`html` 也覆盖缺少章节的 HTML。
+- 同一索引内的文件控件可能重复。仅当本家能同时提供稳定文件 ID 和去除敏感值后的公开目标时，使用 `ProviderBundle.attachment_identity` 指明同一文件，保留各自的原始位置。IOP 的临时签名仅用于本次请求，普通查询参数仍参与比对。
+- 在原始来源上登记材料入口。HTML 可由 `ProviderBundle.attachment_role` 识别入口，`attachment_alias` 关联有等价证据的引用与文件控件，`material_fields` 提供同一条目的说明。XML 使用 `xml_attachments`，JATS 站点显式复用通用标签。JSON 接口使用 `json_attachments`，由本家按响应结构登记原始位置。IEEE 的每条多媒体记录保留自己的 JSON 指针，缺地址时仍登记。需要额外页面、XML 身份或特定 DOM 输入的来源保留各自的发现步骤。Elsevier 附件索引优先从 `coredata` 读取身份，也接受根直属 DOI。参考文献 DOI 不参与验证。缺少身份时沿用落地页回退，明确冲突时立即停止。
+- 浏览器正文可在 `BrowserPagePolicy.prepare_article_links` 处理本家显式别名，并通过 `extract_source_markdown` 交给本家提取器。在确认的区域声明对象，`DocumentSources.ordered_asset_rows()` 从注册表按来源顺序投影供获取使用。请求和预算只影响取件与可见内容。组装保留同一 `ObjectRegistry` 的对象 ID，分别核验不同对象共用文件与同一对象的多种表示。
+- 排版表先由本家识别和归一化，数据表继续按物理行、单元与跨度读取。arXiv 的 LaTeXML 公式排版表在工作副本声明 `data-paper-fetch-layout="equation"`，由本家 `ProviderBundle.html_equation` 处理行组、空位与式号。共享读取器只组装已确认的片段，无需根据站点类名推断表格类型。
 - 直接 HTTP 获取 PDF 时用 `PdfRequestContext.for_http` 传递身份和运行时预算。浏览器路线的 `browser_pdf_mode` 默认是 `auto`。`browser` 跳过预热和引导页，`seeded_browser` 在没有 Cookie 时保留引导页。两种模式均禁用 HTTP 回退。站点特有的候选解析、导航、下载和失败字段由客户端或 bundle 回调实现。
 
 `ProviderClient.fetch_result()` 委托唯一组装函数，扩展现有 hooks 即可。在 `fetch_raw_fulltext()` 中组织具体路线。多路线通过 `run_provider_waterfall()` 按顺序执行 `WaterfallStep.run(state)`。需要逐路线校验身份时传入 client、DOI 与 metadata。HTML 正文可用性直接调用 `assess_html_fulltext_availability()`。下载中间状态使用 `AssetFetchResponse` / `AssetBinaryPayload`，只有公开资产和诊断扩展保持字典。
+
+## 独立核验
+
+先按 DOI 隔离未用于设计的真实原件。同篇的不同获取路线、版本和子文档在同一组。核查正式入口、组装、模型往返、最终文件与 UTF-8 区间，按原件取得预期。发现新问题后将该篇转作开发回归，独立核对另选新论文。原件不足时分别列明核实范围和缺口。
+
+生产将来源、处置、已知损失和文件核验交给 `evaluate_fetch_acceptance()`。测试侧的 `tests/support/verification/` 独立读取原件与成品。保留有证据的诊断，不能将测试中的模板覆盖分数作为交付条件。详见[内容保真架构](../CONTENT_FIDELITY_ARCHITECTURE.md)。
 
 ## 行为测试
 
@@ -69,6 +79,10 @@ PDF 测试仅覆盖获取、身份/完整性、来源、落盘与转换输出透
 验收目标；见 [PDF 转换边界](extraction-rules.md#rule-pdf-conversion-boundary)。
 
 ## 来源回放
+
+浏览器页面如需保留动态内容，由本家的 `BrowserPagePolicy.public_article_fields(root, source_url)` 从原始 DOM 选出与本文控件对应的公开字段，返回按 JSON 文件名分组的数据。只保留重放所需的片段及关联标识。内嵌 HTML 先按 HTML 脱敏，再由快照统一检查 JSON。主件继续移除脚本，不保存页面状态。绑定前核对本次生成的字段，归档与读回沿用现有成员摘要。
+
+在线和离线均在登记原始主件后调用 `register_article_inputs(inputs)` 核实子件与主件的关系。需要把已存片段还原到工作副本时，离线才调用 `replay_article_html(inputs, html)`，再交给同一提取器。旧快照缺少对应字段时只处理实际留存内容，明确缺失的部分保留诊断。
 
 将脱敏后的真实响应放入 `tests/fixtures/golden_criteria/<fixture-id>/`，并只在 `tests/fixtures/golden_criteria/manifest.json` 登记 fixture 身份、用途、输入和预期结果。默认不覆盖现有 fixture；检查响应中没有 token、cookie、签名 URL 或本地路径。
 

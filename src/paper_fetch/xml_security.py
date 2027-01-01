@@ -25,6 +25,25 @@ class XmlParseLimits:
     max_nodes: int
     max_depth: int
 
+    def check_size(self, size: int, source: str) -> None:
+        if size > self.max_bytes:
+            raise XmlParseFailure(
+                XML_SIZE_EXCEEDED,
+                f"{source} exceeded the {self.max_bytes}-byte XML limit.",
+            )
+
+    def check_shape(self, depth: int, nodes: int, source: str) -> None:
+        if depth > self.max_depth:
+            raise XmlParseFailure(
+                XML_DEPTH_EXCEEDED,
+                f"{source} exceeded the XML depth limit of {self.max_depth}.",
+            )
+        if nodes > self.max_nodes:
+            raise XmlParseFailure(
+                XML_NODE_LIMIT_EXCEEDED,
+                f"{source} exceeded the XML node limit of {self.max_nodes}.",
+            )
+
 
 EXTERNAL_XML_LIMITS = XmlParseLimits(
     max_bytes=64 * 1024 * 1024,
@@ -58,15 +77,12 @@ def parse_xml(
     limits: XmlParseLimits = EXTERNAL_XML_LIMITS,
     source: str = "XML payload",
     allow_external_doctype: bool = False,
+    retain_instructions: bool = False,
 ) -> ET.Element:
     """Parse XML with entity defenses and streaming node/depth budgets."""
 
     payload = _payload_bytes(value)
-    if len(payload) > limits.max_bytes:
-        raise XmlParseFailure(
-            XML_SIZE_EXCEEDED,
-            f"{source} exceeded the {limits.max_bytes}-byte XML limit.",
-        )
+    limits.check_size(len(payload), source)
     if allow_external_doctype:
         # JATS publishers commonly retain a standards-identifying external
         # DOCTYPE. ElementTree does not need it, so remove only declarations
@@ -82,8 +98,23 @@ def parse_xml(
     depth = 0
     nodes = 0
     try:
+        parser = None
+        if retain_instructions:
+            # ElementTree otherwise drops both the position and value of every PI.
+            def instruction(target: str, data: str | None) -> ET.Element:
+                return ET.Element(
+                    "{urn:paper-fetch:xml}instruction", target=target, data=data or ""
+                )
+
+            parser = DefusedElementTree.DefusedXMLParser(
+                target=ET.TreeBuilder(pi_factory=instruction, insert_pis=True),
+                forbid_dtd=True,
+                forbid_entities=True,
+                forbid_external=True,
+            )
         iterator = DefusedElementTree.iterparse(
             BytesIO(payload),
+            parser=parser,
             events=("start", "end"),
             forbid_dtd=True,
             forbid_entities=True,
@@ -93,16 +124,7 @@ def parse_xml(
             if event == "start":
                 depth += 1
                 nodes += 1
-                if depth > limits.max_depth:
-                    raise XmlParseFailure(
-                        XML_DEPTH_EXCEEDED,
-                        f"{source} exceeded the XML depth limit of {limits.max_depth}.",
-                    )
-                if nodes > limits.max_nodes:
-                    raise XmlParseFailure(
-                        XML_NODE_LIMIT_EXCEEDED,
-                        f"{source} exceeded the XML node limit of {limits.max_nodes}.",
-                    )
+                limits.check_shape(depth, nodes, source)
             else:
                 depth -= 1
         root = iterator.root

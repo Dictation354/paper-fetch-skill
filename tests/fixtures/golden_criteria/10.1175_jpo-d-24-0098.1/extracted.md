@@ -3,7 +3,7 @@ title: "Spectral Features of Internal Waves in the South China Sea"
 authors: "Hui Sun, Qingxuan Yang, Jianing Li, Wei Zhao, Jiwei Tian"
 journal: "Journal of Physical Oceanography"
 doi: "10.1175/jpo-d-24-0098.1"
-publication_dates: [{"kind": "unspecified", "value": "2025/06/11", "source": "citation_publication_date"}]
+publication_dates: [{"kind": "unspecified", "value": "2025/06/11", "source": "citation_publication_date"}, {"kind": "published", "value": "2025-06-11", "source": "article:published_time"}]
 source: "ams_pdf"
 has_fulltext: true
 content_kind: "fulltext"

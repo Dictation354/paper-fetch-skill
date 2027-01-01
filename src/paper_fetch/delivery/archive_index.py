@@ -9,11 +9,11 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
+from .._scoped_fs import read_scoped_file
 from ..artifacts import ArtifactStore
 from ..arxiv_id import arxiv_base_id, arxiv_id_from_doi, canonical_arxiv_doi
 from ..manifest import ManifestRecord
 from ..publisher_identity import doi_matches_expected, normalize_doi
-from ._scoped_fs import read_scoped_file
 from .archive_reader import RESULTS, bound_record
 
 RUN_INDEX = "run-index.json"

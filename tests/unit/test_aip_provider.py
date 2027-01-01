@@ -19,6 +19,7 @@ from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support.silverchair import html_inventory
 
 AIP_STRUCTURE_DOI = "10.1063/5.0129134"
 AIP_STRUCTURE_LANDING = (
@@ -164,21 +165,23 @@ def test_aip_provider_identity_matches_domain_publisher_and_doi() -> None:
     )
 
 
-def test_aip_browser_client_profile_and_author_fallback() -> None:
+def test_aip_browser_client_profile_and_article_authors() -> None:
     client = AipClient(transport=None, env={})
-    html = """
+    html = f"""
     <html><head>
       <meta name="citation_author" content="Ada Lovelace" />
       <meta name="citation_author" content="Grace Hopper" />
-    </head><body></body></html>
+    </head><body><article><div class="article-body"><div class="NLM_sec">
+      <h2>Results</h2><p>{"The measurements agreed across independent stations. " * 12}</p>
+    </div></div></article></body></html>
     """
 
     assert isinstance(client, BrowserWorkflowClient)
     assert client.profile.catalog.name == "aip"
     assert client._article_source_for_route(route_kind="html") == "aip_html"
     assert client.provider_label() == "AIP Publishing"
-    assert client.profile.fallback_author_extractor is not None
-    assert client.profile.fallback_author_extractor(html) == [
+    _, extracted = client.extract_markdown(html, AIP_STRUCTURE_LANDING, metadata={})
+    assert extracted["extracted_authors"] == [
         "Ada Lovelace",
         "Grace Hopper",
     ]
@@ -189,13 +192,14 @@ def test_aip_asset_extraction_prefers_largest_official_srcset_rendition() -> Non
     preview_url = "https://pubs.aip.org/cms/asset/preview.jpg"
     original_url = "https://pubs.aip.org/cms/asset/original.jpg"
 
-    assets = _aip_html.scoped_asset_extractor(
+    assets = html_inventory(
+        AipClient(None, {}),
         f"""
-        <figure id="fig1">
+        <div class="article-body"><figure id="fig1">
           <img src="{preview_url}"
                srcset="{preview_url} 500w, {original_url} 2200w">
           <figcaption>Figure 1. AIP rendition selection.</figcaption>
-        </figure>
+        </figure></div>
         """,
         AIP_STRUCTURE_LANDING,
         asset_profile="body",
@@ -210,12 +214,13 @@ def test_aip_asset_extraction_prefers_largest_official_srcset_rendition() -> Non
 def test_aip_asset_extraction_marks_preview_when_official_original_is_absent() -> None:
     preview_url = "https://pubs.aip.org/cms/asset/preview-only.jpg"
 
-    assets = _aip_html.scoped_asset_extractor(
+    assets = html_inventory(
+        AipClient(None, {}),
         f"""
-        <figure id="fig1">
+        <div class="article-body"><figure id="fig1">
           <img src="{preview_url}">
           <figcaption>Figure 1. Preview only.</figcaption>
-        </figure>
+        </figure></div>
         """,
         AIP_STRUCTURE_LANDING,
         asset_profile="body",
@@ -229,7 +234,6 @@ def test_aip_asset_extraction_marks_preview_when_official_original_is_absent() -
 def test_aip_profile_uses_source_sections_and_scoped_assets():
     profile = browser_page_policy("aip")
     assert profile.extract_source_markdown is _aip_html.extract_source_markdown
-    assert profile.scoped_asset_extractor is _aip_html.scoped_asset_extractor
 
 
 def test_article_controls_title_badges_and_reference_metadata_are_scoped():
@@ -251,10 +255,14 @@ def test_article_controls_title_badges_and_reference_metadata_are_scoped():
     assert "Topic X" not in md and payload["keywords"] == ["Topic X"]
     assert payload["title"] == "Evidence about Open Access"
     assert payload["extracted_authors"] == ["Ada Example"]
-    assert payload["references"] == [
+    (reference,) = payload["references"]
+    assert reference["segments"]
+    assert reference["canonical_doi"] == "10.1002/example"
+    assert reference["rendered_target"] == "https://doi.org/10.1002/example"
+    assert [{k: reference[k] for k in ("label", "raw", "doi", "year")}] == [
         {
             "label": "1.",
-            "raw": "Seitanidou M., Adv. Healthcare Mater., 2019, 8, 1900813",
+            "raw": "1. Seitanidou M., Adv. Healthcare Mater., 2019, 8, 1900813",
             "doi": "10.1002/example",
             "year": "2019",
         }
@@ -278,22 +286,10 @@ def test_sections_retain_scope_order_repeats_and_language_through_model():
     <h2 class="backreferences-title">References</h2><div class="ref-list"><div class="ref"><div class="ref-content"><span class="label">1.</span><div class="ref-body"><div class="mixed-citation"><div class="article-title"><a href="/study">Download Citation</a></div><div class="citation-links"><a href="/tools">Search references</a></div></div></div></div></div><p>A note beside the bibliography.</p></div>
     </div></div></div>"""
     client = AipClient(None, {})
-    markdown, extraction = client.extract_markdown(
-        body, AIP_STRUCTURE_LANDING, metadata={}
-    )
-    raw = RawFulltextPayload(
-        provider="aip",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=AIP_STRUCTURE_LANDING,
-            content_type="text/html",
-            body=body.encode(),
-            markdown_text=markdown,
-            diagnostics={
-                "extraction": extraction,
-                "availability_diagnostics": extraction["availability_diagnostics"],
-            },
-        ),
+    from tests.support.silverchair import build_html_payload
+
+    raw = build_html_payload(
+        client, body, AIP_STRUCTURE_LANDING, {"doi": AIP_STRUCTURE_DOI}
     )
     model = article_from_payload(
         client.to_article_model({"doi": AIP_STRUCTURE_DOI}, raw).to_dict()
@@ -371,13 +367,13 @@ def test_abstract_and_back_sections_do_not_count_towards_primary_text():
             metadata={},
         )
     _, partial = failure.value.partial_extraction
-    assert [s["kind"] for s in partial["body_sections"]] == ["supplementary"]
+    assert [s.kind for s in partial["body_sections"]] == ["supplementary"]
     _, ordinary = AipClient(None, {}).extract_markdown(
         notice("https://doi.org/10.1234/publication"),
         AIP_STRUCTURE_LANDING,
         metadata={},
     )
-    assert [s["kind"] for s in ordinary["body_sections"]] == ["body"]
+    assert [s.kind for s in ordinary["body_sections"]] == ["body"]
 
 
 def test_aip_article_source_tracks_pdf_fallback_payload() -> None:
@@ -442,7 +438,7 @@ def test_aip_download_related_assets_contract_marker(monkeypatch, tmp_path) -> N
 
 
 def test_aip_supplementary_controls_keep_source_identity_and_order() -> None:
-    from paper_fetch.providers.supplementary import _html_assets
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
 
     relative = "/adv/article-supplement/2820011/zip/first/"
     absolute = "https://pubs.aip.org/adv/article-supplement/2820011/zip/second.zip"
@@ -459,9 +455,23 @@ def test_aip_supplementary_controls_keep_source_identity_and_order() -> None:
     </figshare-widget></div></article>"""
     client = AipClient(None, {})
     markdown, fields = client.extract_markdown(html, AIP_STRUCTURE_LANDING, metadata={})
-    indexed, failures = _html_assets(client, html, AIP_STRUCTURE_LANDING, None)
+    indexed, failures = _html_assets(
+        _material_inputs(html, AIP_STRUCTURE_LANDING), client.name
+    )
     assert not failures
-    assert fields["extracted_assets"] == indexed
+    assets = fields["extracted_assets"]
+    assert len(assets) == len(indexed) == 2
+    for asset, original in zip(assets, indexed, strict=True):
+        for key in (
+            "kind",
+            "anchor_key",
+            "source_href",
+            "url",
+            "filename_hint",
+            "heading",
+        ):
+            assert asset[key] == original[key]
+        assert asset["object_id"] and asset["origins"]
     assert [a["anchor_key"] for a in indexed] == [
         f"#files > div:nth-of-type({i}) > a:nth-of-type(1)" for i in (1, 2)
     ]
@@ -471,13 +481,13 @@ def test_aip_supplementary_controls_keep_source_identity_and_order() -> None:
     assert f"[supplementary material](https://pubs.aip.org{relative})" in markdown
     assert "https://figshare.com/articles/1" in markdown
     assert "https://figshare.com/files/2" in markdown
-    assert not _aip_html.scoped_asset_extractor(
-        html, AIP_STRUCTURE_LANDING, asset_profile="body"
+    assert not html_inventory(
+        AipClient(None, {}), html, AIP_STRUCTURE_LANDING, asset_profile="body"
     )
 
 
 def test_aip_index_retains_standalone_files_on_abstract_pages() -> None:
-    from paper_fetch.providers.supplementary import _html_assets
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
 
     links = [
         "/adv/article-supplement/2820011/zip/data/",
@@ -487,26 +497,563 @@ def test_aip_index_retains_standalone_files_on_abstract_pages() -> None:
         f'<a href="{href}">Supplementary material</a>' for href in links
     )
     indexed, failures = _html_assets(
-        AipClient(None, {}), html, AIP_STRUCTURE_LANDING, None
+        _material_inputs(html, AIP_STRUCTURE_LANDING), "aip"
     )
     assert not failures
     assert [asset["source_href"] for asset in indexed] == links
 
 
 def test_aip_zip_attachment_filename_uses_endpoint_format() -> None:
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+
     url = "https://pubs.aip.org/aip/adv/article-supplement/2820011/zip/125205_1_epaps"
-    assets = _aip_html.scoped_asset_extractor(
+    inputs = _material_inputs(
         f'<a href="{url}">Supplementary material</a>',
         AIP_STRUCTURE_LANDING,
-        asset_profile="all",
     )
+    assets, failures = _html_assets(inputs, "aip")
+    assert not failures
     assert len(assets) == 1
     assert assets[0]["filename_hint"] == "125205_1_epaps.zip"
     assert assets[0]["url"] == url
 
-    other = _aip_html.scoped_asset_extractor(
+    other_inputs = _material_inputs(
         '<a href="https://example.org/article-supplement/1/zip/other">Supplement</a>',
         AIP_STRUCTURE_LANDING,
-        asset_profile="all",
     )
+    other, failures = _html_assets(other_inputs, "aip")
+    assert not failures
     assert "filename_hint" not in other[0]
+
+
+def test_aip_caption_sizes_only_match_with_equivalent_assistive_mathml():
+    """Constructed pairs isolate MathJax display sizing from semantic changes."""
+    from tests.support.silverchair import build_html_payload
+
+    def caption(size, symbol):
+        assistive = (
+            f"<mjx-assistive-mml><math><mi>{symbol}</mi></math></mjx-assistive-mml>"
+            if symbol
+            else ""
+        )
+        return f"""<p>Response at the probe
+          <mjx-container class="MathJax"><mjx-math aria-hidden="true">
+          <mjx-mrow {size}><mjx-mn></mjx-mn></mjx-mrow></mjx-math>{assistive}</mjx-container>.</p>"""
+
+    client = AipClient(None, {})
+    for first, second, style, count in (
+        ("x", "x", "font-size: 75%;", 1),
+        ("x", "y", "font-size: 75%;", 2),
+        ("x", "x", "font-size: 75%; color: blue", 2),
+        ("", "", "font-size: 75%;", 2),
+    ):
+        inline = caption('size="s"', first)
+        viewer = caption(f'style="{style}"', second)
+        html = f"""<article class="article-body"><h2>Results</h2>
+        <p>The recorded response was stable under each condition throughout the experiment.</p>
+        <div class="fig-section" data-id="f1"><figure><img src="/one.png">
+        <figcaption class="fig-caption">{inline}</figcaption></figure></div>
+        <div class="fig-modal" content-id="f1"><figure>
+        <figcaption class="fig-caption">{viewer}<p>Independent note.</p></figcaption>
+        </figure></div></article>"""
+        raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+        model = client.to_article_model({}, raw)
+        (figure,) = model.object_registry.objects.values()
+        assert len(figure.rich_caption) == count + 1
+        output = model.to_ai_markdown(asset_profile="body", max_tokens="full_text")
+        assert output.count("Response at the probe") == count
+        assert output.count("Independent note.") == 1
+        assert output.rindex("Response at the probe") < output.index(
+            "Independent note."
+        )
+        if first != second:
+            assert output.index("$x$") < output.index("$y$")
+
+
+def test_aip_unlinked_notice_requires_the_adjacent_article_file_panel():
+    """Constructed wrappers vary only the supporting section and file controls."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+
+    files = """<div class="widget-ArticleDataSupplements">
+      <h2 class="supplementary-data-section-title">Supplementary Material</h2>
+      <div class="dataSuppLink"><a data-doctype="dataSupplementDoc"
+        href="/adv/article-supplement/123/zip/report/">Supplementary materials</a></div>
+    </div>"""
+    for zone, expected in (
+        (files, "supplementary"),
+        (files.replace("dataSupplementDoc", "articleDoc"), "body"),
+        ("<div></div>" + files, "body"),
+        ("", "body"),
+    ):
+        html = f"""<article class="article-body"><div class="widget-ArticleFulltext">
+        <h2 class="section-title">Results</h2>
+        <p>The original observations were checked separately for every population in the study.</p>
+        <h2 class="section-title" data-section-title="SUPPLEMENTARY MATERIAL" id="s2">Supplementary Material</h2>
+        <div><div class="article-section-wrapper" data-section-parent-id="s2">
+        <p>Details of the numerical simulations.</p></div></div>
+        <h2 class="backacknowledgements-title">Acknowledgments</h2>
+        <p>Funding note.</p></div>{zone}</article>"""
+        client = AipClient(None, {})
+        raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+        model = article_from_payload(client.to_article_model({}, raw).to_dict())
+        (notice,) = (s for s in model.sections if s.source_selector == "#s2")
+        assert notice.kind == expected
+        assert notice.text == "Details of the numerical simulations."
+        assert (
+            next(s.kind for s in model.sections if "Funding note" in s.text)
+            == "back_matter"
+        )
+        for profile in ("body", "all"):
+            output = model.to_ai_markdown(asset_profile=profile, max_tokens="full_text")
+            assert output.count(notice.text) == int(
+                profile == "all" or expected == "body"
+            )
+
+
+def test_aip_license_is_owned_by_the_article_permission_statement():
+    """Constructed permissions distinguish a naked URL, icons and research links."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+
+    stated = "http://creativecommons.org/licenses/by/4.0"
+    data = "https://creativecommons.org/licenses/by-sa/4.0/"
+    icon = f"""<div class="license license-creative-commons">
+       <a href="{stated}">Creative Commons Attribution</a>
+       <div class="license-icon-wrap"><a href="{stated}"><img src="/cc.svg"></a></div></div>"""
+    printed = "https://creativecommons.org/licenses/by/4.0/"
+    notice = f"All article content is under a Creative Commons license ({printed})."
+    for statement, links, expected in (
+        (notice, "", [printed]),
+        (notice, icon, [stated]),
+        ("Exclusive publisher license.", "", []),
+    ):
+        html = f"""<article class="article-body"><h2>Results</h2>
+          <p>All survey records underwent a second review before the research team deposited the anonymized measurements under the <a href="{data}">data license</a>.</p>
+          <div class="permissionstatement-section-wrapper">
+            <div class="copyright copyright-statement">{statement}</div>{links}
+            <p>Analysis protocol.</p></div></article>"""
+        client = AipClient(None, {})
+        metadata = {"license_urls": ["https://example.org/terms"]}
+        raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, metadata)
+        model = article_from_payload(client.to_article_model(metadata, raw).to_dict())
+        assert model.metadata.license_urls == [*metadata["license_urls"], *expected]
+        output = model.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+        assert output.count(f"[data license]({data})") == 1
+        assert output.count("Analysis protocol.") == 1
+        assert statement not in output and "cc.svg" not in output
+
+
+def test_aip_empty_video_players_have_separate_origins_without_downloads(tmp_path):
+    """Constructed Cadmore pairs distinguish a modal copy and a different player."""
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.browser_workflow.asset_download import (
+        plan_browser_asset_download,
+    )
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
+    from tests.support.silverchair import build_html_payload
+
+    def player(key):
+        return f"""<figure><div class="video-wrap">
+        <div class="js-cadmore-embed-placeholder" data-cadmoreid="{key}">
+        <div class="cmpl_iframe_div"></div></div></div></figure>"""
+
+    def pair(anchor, other):
+        return f"""<div class="article-section-wrapper">
+        <div class="video video-section" data-id="{anchor}">{player(anchor)}</div>
+        <div class="video video-modal reveal-modal" content-id="{anchor}">
+         {player(other)}
+         <a class="close-reveal-modal"><i class="icon-general-close" aria-hidden="true"></i>
+         <span class="screenreader-text">Close video</span></a>
+         <p>Note on recording {anchor}.</p>
+        </div></div>"""
+
+    html = f"""<article class="article-body"><h2>Results</h2>
+    <p>Close video analysis allowed us to inspect fluctuations in the experimental response.</p>
+    {pair("v1", "v1")}{pair("v2", "unrelated")}
+    <p><a class="close-reveal-modal" href="/notes">Additional records</a></p></article>"""
+    client = AipClient(None, {})
+    raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+    model = article_from_payload(client.to_article_model({}, raw).to_dict())
+    first, second = model.object_registry.objects.values()
+    for anchor, obj in (("v1", first), ("v2", second)):
+        assert obj.kind == "video" and obj.source_anchor == anchor
+        assert obj.reference_targets == (anchor,)
+        assert obj.origins[0].source.role == "video_placeholder"
+        assert not obj.representations
+    assert [o.role for o in first.origins] == ["definition", "reference"]
+    assert [o.role for o in second.origins] == ["definition"]
+    issues = audit_source(raw.content, model)["checks"]["issues"]
+    assert [(x["code"], x["source"], x["target"]) for x in issues] == [
+        (
+            "representation_missing",
+            "primary" + o.origins[0].source.node_path,
+            o.object_id,
+        )
+        for o in (first, second)
+    ]
+    output = model.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    assert output.count("Close video") == 1 and "Close video analysis" in output
+    assert output.index("recording v1.") < output.index("recording v2.")
+    assert "[Additional records](https://pubs.aip.org/notes)" in output
+    for profile in ("body", "all"):
+        plan = plan_browser_asset_download(
+            article_id=AIP_STRUCTURE_DOI,
+            output_dir=tmp_path,
+            client=client,
+            asset_profile=profile,
+            assets=client.inventory_for_profile(raw.content, profile),
+        )
+        assert not plan.body_assets and not plan.supplementary_assets
+
+
+def test_aip_math_verification_checks_dotless_symbols_and_long_arrows():
+    """Constructed MathML and TeX pairs isolate symbol identity and count."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        "<math><mi>ı</mi><mo>⟼</mo><mi>ȷ</mi><mo>⟼</mo></math>", "lxml"
+    ).math
+    expected = tuple(_mathml(math))
+    assert expected == ("ı", "⟼", "ȷ", "⟼")
+    assert tuple(_latex_symbols(r"\imath \longmapsto \jmath \longmapsto")) == expected
+    assert tuple(_latex_symbols(r"i \longmapsto j \longmapsto")) != expected
+    assert tuple(_latex_symbols(r"\imath \longmapsto \jmath")) != expected
+
+
+def test_aip_math_verification_preserves_implication_and_limit_arguments():
+    """Constructed TeX alternatives must preserve the direction and limit base."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        '<math><mo>⟹</mo><munder><mo movablelimits="true">lim</mo>'
+        "<mrow><mi>α</mi><mo>→</mo><mi>∞</mi></mrow></munder></math>",
+        "lxml",
+    ).math
+    expected = tuple(_mathml(math))
+    assert expected == ("⟹", "l", "i", "m", "subscript", "α", "→", "∞")
+    latex = r"\Longrightarrow \underset{\alpha\rightarrow\mathrm{∞}}{\lim }"
+    assert tuple(_latex_symbols(latex)) == expected
+    for wrong in (
+        latex.replace("Long", "long"),
+        latex.replace("alpha", "beta"),
+        latex.replace("lim", "max"),
+    ):
+        assert tuple(_latex_symbols(wrong)) != expected
+
+
+def test_aip_table_compares_plain_roman_units_on_the_viewer_copy_only():
+    """Constructed modal headers vary unit, context, attributes and citation IDs."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+
+    for unit, targets, count in (
+        ("<roman>Å</roman>", "c2 c3", 1),
+        ("<roman>Å</roman>", "c3 c2", 2),
+        ("<roman>nm</roman>", "c2 c3", 2),
+        ('<roman lang="en">Å</roman>', "c2 c3", 2),
+        ("<em><roman>Å</roman></em>", "c2 c3", 2),
+        ("<roman><strong>Å</strong></roman>", "c2 c3", 2),
+    ):
+        html = f"""<article class="article-body"><h2>Results</h2>
+        <p>The measurements were taken independently and compared with the baseline model.</p>
+        <p>Values were read from the same source by both participants under controlled conditions.</p>
+        <div class="table-wrap"><div class="table-wrap-title" id="t1">
+        <span class="label">Table I</span><div class="caption"><p>Comparison.</p></div></div>
+        <div class="table-overflow"><table>
+        <thead><tr><th scope="col">Force (meV/Å)</th></tr></thead>
+        <tbody><tr><td>Measured <a data-modal-source-id="c2 c3"><sup>2,3</sup></a></td></tr></tbody>
+        </table></div><div class="table-modal"><table>
+        <thead><tr><th>Force (meV/{unit})</th></tr></thead>
+        <tbody><tr><td>Measured <xref ref-type="bibr" rid="{targets}"><sup>2,3</sup></xref></td></tr></tbody>
+        </table><div class="table-note"><p>Uncertainty is absolute.</p></div></div>
+        </div></article>"""
+        client = AipClient(None, {})
+        raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+        article = article_from_payload(client.to_article_model({}, raw).to_dict())
+        (table,) = article.object_registry.objects.values()
+        assert len(table.parts) == count
+        output = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+        assert output.count("Measured") == count
+        assert output.count("Uncertainty is absolute.") == 1
+        if "nm" in unit:
+            assert output.index("meV/Å") < output.index("meV/nm")
+
+
+def test_aip_grid_verification_preserves_multi_reference_target_order():
+    """Constructed cells differ only in the modal target sequence."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.observations import _grid_targets
+
+    field = BeautifulSoup(
+        '<td><a data-modal-source-id="c25 c34 c35">25,34,35</a></td>', "lxml"
+    ).td
+    expected = (("rid", "c25"), ("rid", "c34"), ("rid", "c35"))
+    assert _grid_targets(field) == expected
+    for ids in ("c25 c35 c34", "c25 c34 c34", "c25 c35"):
+        field.a["data-modal-source-id"] = ids
+        assert _grid_targets(field) != expected
+
+
+def test_aip_math_verification_preserves_monospace_identifiers():
+    """Constructed MathML distinguishes a literal underscore from a subscript."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        '<math><mi mathvariant="monospace">k</mi><mi mathvariant="monospace">_</mi>'
+        '<mi mathvariant="monospace">t</mi><mo>=</mo><mn>2</mn></math>',
+        "lxml",
+    ).math
+    expected = tuple(_mathml(math))
+    value = r"\mathtt{k}\mathtt{\_}\mathtt{t} = 2"
+    assert tuple(_latex_symbols(value)) == expected
+    assert tuple(_latex_symbols(r"k\_t=2")) != expected
+    assert tuple(_latex_symbols(r"\mathtt{k}_{\mathtt{t}}=2")) != expected
+
+
+def test_aip_appendix_boundary_uses_its_own_heading_and_parent_ids():
+    """Constructed siblings keep an ordinary h3 inside data availability."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+
+    html = """<article class="article-body"><h2>Results</h2>
+    <p>The simulation showed the same general trend as the measured values.</p>
+    <p>The two independent measurements remained in agreement over the observation period.</p>
+    <h2 class="dataavailabilitystatement-title" id="data">Data availability</h2>
+    <p>The data are available upon request.</p>
+    <h3 class="section-title" id="detail">Appendix access</h3>
+    <div class="article-section-wrapper" data-section-parent-id="detail"><p>Repository details.</p></div>
+    <h3 class="appendix-title jumplink-heading" id="app">Additional derivation</h3>
+    <div><div class="article-section-wrapper" data-section-parent-id="app"><p>First step.</p></div>
+    <div class="article-section-wrapper" data-section-parent-id="app"><p>Second step.</p></div></div>
+    <h2 class="backsection-title" id="end">Declarations</h2><p>Final note.</p></article>"""
+    client = AipClient(None, {})
+    payload = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+    model = article_from_payload(client.to_article_model({}, payload).to_dict())
+    _, data, detail, appendix, end = model.sections
+    assert data.kind == detail.kind == "data_availability"
+    assert detail.parent_id == data.section_id
+    assert appendix.kind == appendix.region == "appendix"
+    assert appendix.parent_id is None and appendix.source_heading_level == 3
+    assert appendix.source_selector == "#app"
+    assert [p.content[0].value for p in appendix.segments] == [
+        "First step.",
+        "Second step.",
+    ]
+    assert end.kind == "back_matter" and end.parent_id is None
+    output = model.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    assert output.index("Repository details.") < output.index("First step.")
+    assert (
+        output.index("First step.")
+        < output.index("Second step.")
+        < output.index("Final note.")
+    )
+
+
+def test_aip_math_verification_keeps_prime_counts_and_exponents():
+    """Constructed prime groups isolate presentation from order and powers."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        "<math><msup><mi>n</mi><mrow><mi>′</mi></mrow></msup><mo>+</mo>"
+        "<msup><mi>m</mi><mrow><mi>′</mi><mi>′</mi></mrow></msup></math>",
+        "lxml",
+    ).math
+    expected = tuple(_mathml(math))
+    single = r"^{\mathrm{′}}"
+    double = r"^{\mathrm{′}\mathrm{′}}"
+    assert tuple(_latex_symbols("n" + single + "+m" + double)) == expected
+    assert tuple(_latex_symbols("n" + double + "+m" + single)) != expected
+    assert tuple(_latex_symbols("n" + single + "+m" + single)) != expected
+    assert tuple(_latex_symbols("n" + single + "+m_" + double[1:])) != expected
+    assert tuple(_latex_symbols(r"n^{\mathrm{′}2}")) == ("n", "^", "′", "2")
+
+
+def test_aip_math_verification_preserves_bar_and_long_bidirectional_arrow():
+    """Constructed MathML checks combining macrons and perpendicular superscripts."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        '<math><mover accent="true"><mi>F</mi><mo>\u0304</mo></mover><mo>⟷</mo>'
+        "<msup><mi>S</mi><mrow><mo>⊥</mo></mrow></msup></math>",
+        "lxml",
+    ).math
+    expected = tuple(_mathml(math))
+    assert expected == ("¯", "F", "⟷", "S", "^", "⊥")
+    formula = r"\bar{F}\longleftrightarrow S^{\bot}"
+    assert tuple(_latex_symbols(formula)) == expected
+    for omitted in (r"\bar", "long", "^", r"\bot"):
+        assert tuple(_latex_symbols(formula.replace(omitted, ""))) != expected
+
+
+def test_aip_appendix_objects_follow_the_section_for_downloads(tmp_path):
+    """Constructed appendices put a figure and table under a nested heading."""
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.browser_workflow.asset_download import (
+        plan_browser_asset_download,
+    )
+    from tests.support.silverchair import build_html_payload
+
+    html = """<article class="article-body"><h2>Results</h2>
+    <p>The measurements and the theoretical results showed agreement over two years.</p>
+    <p>The data comprise two carefully calibrated sets of independent observations.</p>
+    <p>Several controls were added to measure the precision of each observation and replayed in two further independent experiments.</p>
+    <div class="fig-section" data-id="f1"><figure><img src="/main.png">
+    <figcaption><p>Main observations.</p></figcaption></figure></div>
+    <h2 class="dataavailabilitystatement-title" id="data">Data availability</h2>
+    <p>The data are available upon request.</p>
+    <h3 class="appendix-title" id="app1">Additional derivation</h3>
+    <div class="article-section-wrapper" data-section-parent-id="app1"><p>Original derivation.</p></div>
+    <h3 class="appendix-title" id="app2">Further measurements</h3>
+    <div></div>
+    <h4 id="child">Separated samples</h4>
+    <div class="article-section-wrapper" data-section-parent-id="child">
+    <div class="fig-section" data-id="f2"><figure><img src="/appendix.png">
+    <figcaption><p>Additional observations.</p></figcaption></figure></div>
+    <div class="table-wrap"><div class="table-wrap-title" id="t1">
+    <span class="label">Table I</span></div><div class="table-overflow">
+    <table><tr><td>Independent values</td></tr></table></div></div>
+    </div></article>"""
+    client = AipClient(None, {})
+    raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+    article = article_from_payload(client.to_article_model({}, raw).to_dict())
+    main, _, first, second, child = article.sections
+    assert first.source_scope_id != second.source_scope_id == child.source_scope_id
+    assert child.parent_id == second.section_id and second.parent_id is None
+    registry = article.object_registry
+    figure, additional, table = registry.objects.values()
+    assert figure.region == "body" and figure.section_id == main.section_id
+    for obj in (additional, table):
+        assert obj.region == "appendix" and obj.section_id == child.section_id
+        assert obj.origins[0].region == "appendix"
+    assert [row["section"] for row in registry.transfer_rows()] == [
+        "body",
+        "appendix",
+        "appendix",
+    ]
+    for profile, expected in (
+        ("none", []),
+        ("body", [figure]),
+        ("all", [figure, additional]),
+    ):
+        assets = client.inventory_for_profile(raw.content, profile)
+        assert [item["object_id"] for item in assets if item["kind"] == "figure"] == [
+            obj.object_id for obj in expected
+        ]
+        plan = plan_browser_asset_download(
+            client=client,
+            article_id=AIP_STRUCTURE_DOI,
+            output_dir=tmp_path,
+            asset_profile=profile,
+            assets=assets,
+        )
+        assert [item["object_id"] for item in plan.body_assets] == [
+            o.object_id for o in expected
+        ]
+        assert not plan.supplementary_assets
+        output = article.to_ai_markdown(asset_profile=profile, max_tokens="full_text")
+        assert output.count("Additional observations.") == 1
+        assert output.count("Independent values") == 1
+
+
+def test_aip_math_verification_distinguishes_star_and_quantifiers():
+    """Constructed operators keep the star, asterisk and quantifiers distinct."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    math = BeautifulSoup(
+        "<math><mo>∃</mo><mi>r</mi><mo>=</mo><msup><mi>R</mi><mo>⋆</mo></msup></math>",
+        "lxml",
+    ).math
+    expected = tuple(_mathml(math))
+    assert expected == ("∃", "r", "=", "R", "^", "⋆")
+    assert tuple(_latex_symbols(r"\exists r=R^{\star}")) == expected
+    assert tuple(_latex_symbols(r"\exists r=R^{\ast}")) != expected
+    assert tuple(_latex_symbols(r"\forall r=R^{\star}")) != expected
+
+
+def test_aip_reference_uses_printed_doi_only_for_an_empty_resolver_target():
+    """Constructed AIP citation links isolate an empty DOI target from valid URLs."""
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Link, walk_content
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.source_audit import audit_source
+
+    printed = "https://doi.org/10.5281/zenodo.12345"
+    existing = "https://doi.org/10.5281/zenodo.98765"
+    repository = "https://example.org/data"
+    resolver = "https://doi.org/"
+    for href, label, kind, expected in (
+        (resolver, printed, "link-doi", printed),
+        (existing, printed, "link-doi", existing),
+        (repository, printed, "link-doi", repository),
+        (resolver, printed, "link-uri", resolver),
+        (resolver, "DOI", "link-doi", resolver),
+        (resolver, "https://doi.org.example/10.5281/other", "link-doi", resolver),
+    ):
+        html = f"""<article class="article-body"><h2>Results</h2>
+        <p>The temperature measurements were repeated over a longer period to correct for fluctuations.</p>
+        <p>We recorded the results separately for each sample, retaining the complete record for analysis.</p>
+        <div class="ref-list"><div class="ref"><div class="ref-content">
+        <span class="label">1.</span><div class="ref-body"><div class="citation mixed-citation">
+        Researcher (2023). Dataset. <a class="link link-uri" href="{repository}">Code</a>
+        <a class="link {kind}" href="{href}">{label}</a></div></div></div></div></div></article>"""
+        client = AipClient(None, {})
+        raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+        model = article_from_payload(client.to_article_model({}, raw).to_dict())
+        (ref,) = model.references
+        assert [
+            x.destination for x in walk_content(ref.segments) if isinstance(x, Link)
+        ] == [repository, expected]
+        if expected in (printed, existing):
+            assert ref.raw_identifier == ref.rendered_target == expected
+            assert ref.doi == ref.canonical_doi == expected.removeprefix(resolver)
+            output = model.to_ai_markdown(
+                asset_profile="none", max_tokens="full_text", include_refs="all"
+            )
+            assert f"]({expected})" in output and f"]({repository})" in output
+            assert not audit_source(raw.content, model)["checks"]["issues"]
+
+
+def test_aip_author_statement_follows_explicit_legacy_heading_links():
+    """Constructed source aliases must match the original heading in source order."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.source_audit import audit_source
+
+    html = """<article class="article-body"><div class="widget-ArticleFulltext">
+    <h2>Results</h2><h3 id="sec1" data-legacyid="sA">Measurements</h3>
+    <p>The measurements cover several different experiments, with controls repeated in each case.</p>
+    <h4 id="sec2" data-legacyid="sB">Analysis</h4>
+    <p>The results were independently assessed using the calibration records for all original samples.</p>
+    <h2 id="author" class="backsection-title">Author contributions</h2>
+    <div class="article-section-wrapper" data-section-parent-id="author" id="notice"><p>
+    <strong>Analyses:</strong> A.B. <a class="js-jumplink" href="#sB">II</a>
+    and C.D. <a class="sectionLink xref-sec js-sec-jumplink" href="#sA">I</a>.</p></div></div></article>"""
+    client = AipClient(None, {})
+    raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+    model = article_from_payload(client.to_article_model({}, raw).to_dict())
+    (note,) = model.metadata.contributions
+    assert note.links == [
+        AIP_STRUCTURE_LANDING + "#sec2",
+        AIP_STRUCTURE_LANDING + "#sec1",
+    ]
+
+    def issues():
+        return [x["code"] for x in audit_source(raw.content, model)["checks"]["issues"]]
+
+    assert "attribution_mismatch" not in issues()
+    note.links.reverse()
+    assert "attribution_mismatch" in issues()

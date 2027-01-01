@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 from paper_fetch.models.codec import article_from_payload
 from tests.golden_corpus import build_article_from_fixture as replay_variant
 from tests.golden_corpus import golden_corpus_fixture_for_doi
-from tests.support.markdown_presentation import visible_markdown
+from tests.support.markdown_presentation import markdown_soup, visible_markdown
 from tests.support.replay import build_article_from_fixture
 
 
@@ -145,12 +145,12 @@ def test_jats_wrapped_paragraph_objects_match_original_delivery(doi, tag, tmp_pa
         marks = [group.index("**" + n.get_text(strip=True) + "**") for n in entries]
         assert marks == sorted(marks)
         formulas = source.select("disp-formula")
-        assert group.count("\n$$\n") == 2 * len(formulas) == 10
-        for label in source.select("disp-formula > label"):
-            assert group.count("\n" + label.get_text(strip=True) + "\n\n$$") == 1
+        assert len(re.findall(r"(?m)^  \$\$$", group)) == 2 * len(formulas) == 10
+        labels = [n.get_text(strip=True) for n in source.select("disp-formula > label")]
+        assert re.findall(r"(?m)^  \*\*(.+)\*\*\n\n  \$\$$", group) == labels
     else:
         label = source.select_one("disp-formula > label").get_text(strip=True)
-        assert "\n" + label + "\n\n$$" in _render(variant)
+        assert f"\n**{label}**\n\n$$" in _render(variant)
     for assets in ("body", "all"):
         assert _render(variant, assets=assets) == _render(original, assets=assets)
 
@@ -223,13 +223,14 @@ def test_arxiv_author_notes_pair_each_name_with_its_source_superscript():
     fixture, doc = _source("10.48550/arXiv.0905.2326v2")
     article = article_from_payload(build_article_from_fixture(fixture).to_dict())
     section = next(s for s in article.sections if s.heading == "Author notes")
+    visible = str(markdown_soup(section.text))
     cursor = 0
     for mark in doc.select(".ltx_authors .ltx_personname > sup"):
         name = _words(str(mark.previous_sibling))
         italic = mark.select_one(":scope > .ltx_font_italic")
         assert italic is not None and italic.get_text() == mark.get_text()
         field = name + "<sup><em>" + italic.get_text(strip=True) + "</em></sup>"
-        cursor = section.text.index(field, cursor) + len(field)
+        cursor = visible.index(field, cursor) + len(field)
     assert section.text in _render(article)
 
 
@@ -394,7 +395,9 @@ def test_front_funders_and_separate_back_funding(doi, selector):
     "doi",
     ["10.1021/acsomega.2c02828", "10.1021/acsomega.4c03987", "10.1021/jacs.6c10062"],
 )
-def test_group_citations_link_each_visible_source_label(doi):
+def test_group_citations_keep_all_popup_targets_and_visible_labels(doi):
+    from paper_fetch.models.segments import Link, inline_text, walk_content
+
     fixture, doc = _source(doi)
     article = article_from_payload(build_article_from_fixture(fixture).to_dict())
     groups = [
@@ -403,22 +406,36 @@ def test_group_citations_link_each_visible_source_label(doi):
         if len(a["ref-data-modal-source-id"].split()) > 1
     ]
     assert groups
-    for refs in ("none", "all"):
-        md = _render(article, refs)
-        for call in groups:
-            labels = {}
-            for identity in call["ref-data-modal-source-id"].split():
-                owner = doc.find(attrs={"data-content-id": identity})
-                label = (
-                    owner.select_one(".ref-content .label")
-                    .get_text(strip=True)
-                    .strip("().")
-                )
-                labels[label] = f"[{label}]({fixture.source_url}#{identity})"
-            expected = re.sub(
-                r"\d+", lambda m, labels=labels: labels[m[0]], call.get_text(strip=True)
+    actual = [
+        item
+        for section in article.sections
+        for item in walk_content(section.segments)
+        if isinstance(item, Link) and len(item.target_ids) > 1
+    ]
+    for call, link in zip(groups, actual, strict=True):
+        # The article opens a single popup. Its data-content-id values do not
+        # exist as page anchors, including the intermediate numbers in ranges.
+        ids = tuple(call["ref-data-modal-source-id"].split())
+        labels = []
+        for identity in ids:
+            owner = doc.find(attrs={"data-content-id": identity})
+            assert owner and doc.find(id=identity) is None
+            labels.append(
+                owner.select_one(".ref-content .label")
+                .get_text(strip=True)
+                .strip("().")
             )
-            assert expected in md
+        assert call["href"] == "javascript:;" and not link.destination
+        assert link.target_ids == ids
+        text = call.get_text(strip=True)
+        assert inline_text(link.children) == text
+        assert all(n in labels for n in re.findall(r"\d+", text))
+    for refs in ("none", "all"):
+        body = _render(article, refs).split("## References", 1)[0]
+        cursor = 0
+        for call in groups:
+            text = call.get_text(strip=True)
+            cursor = body.index(text, cursor) + len(text)
 
 
 def test_plos_four_table_notes_survive_reference_and_asset_options():
@@ -497,7 +514,22 @@ def test_annual_reviews_equal_contributor_marks_remain_attached():
     text = _compact(visible_markdown(_render(article)))
     assert text.count(expected) == 1
     note = doc.select_one(".author-footnote p")
-    assert _compact(note.get_text()) in text
+    assert text.count(_compact(note.get_text())) == 1
+    records = article.metadata.author_records
+    (contribution,) = article.metadata.contributions
+    assert doc.select_one(contribution.source_selector) is note
+    assert contribution.source_text == note.get_text(" ", strip=True)
+    selected = []
+    for item, author in zip(names.get_text().split(";"), records, strict=True):
+        assert item.strip().startswith(author.display_name)
+        if item.strip().endswith("*"):
+            selected.append(author.author_id)
+            assert author.equal_contribution is True
+            assert author.contribution_ids == [contribution.record_id]
+        else:
+            assert author.equal_contribution is None
+            assert not author.contribution_ids
+    assert contribution.author_ids == selected
 
 
 @pytest.mark.parametrize(
@@ -635,7 +667,10 @@ def test_royal_display_equation_keeps_adjacent_explanation(tmp_path):
     [section] = [s for s in article.sections if note.string in s.text]
     for text in [section.text, *(_render(article, assets=a) for a in ("body", "all"))]:
         assert text.count(note.string) == 1
-        assert text.index("Equation " + label) < text.index(note.string)
+        # The note was inserted after the formula and before its label.
+        prefix, suffix = text.split(note.string)
+        assert prefix.rstrip().endswith("$$")
+        assert suffix.lstrip().splitlines()[0] == label
 
 
 def test_science_mixed_entries_and_multiple_citations_follow_their_number(tmp_path):
@@ -725,20 +760,27 @@ def test_headerless_irregular_html_table_keeps_each_surviving_cell(tmp_path):
     table.thead.decompose()
     table.select("tbody tr")[-1].find_all("td")[-1].decompose()
     rows = [
-        "; ".join(c.get_text(" ", strip=True) for c in tr.find_all("td"))
+        [c.get_text(" ", strip=True) for c in tr.find_all("td", recursive=False)]
         for tr in table.select("tbody tr")
     ]
     assert len(rows) > 1
     article = _variant(fixture, doc, tmp_path)
-    expected = "\n".join("- " + row for row in rows)
-    assert sum(expected in s.text for s in article.sections) == 1
-    assert _render(article).count(expected) == 1
+    for text in ("\n".join(s.text for s in article.sections), _render(article)):
+        page = BeautifulSoup(text, "lxml")
+        (grid,) = page.select('table[data-grid-status="unresolved"]')
+        assert not grid.select("th")
+        assert [
+            [c.get_text(" ", strip=True) for c in tr.find_all("td", recursive=False)]
+            for tr in grid.select("tr")
+        ] == rows
 
 
 @pytest.mark.parametrize(
     "doi", ["10.1371/journal.pone.0263725", "10.1016/j.agrformet.2024.109975"]
 )
 def test_xml_tables_keep_header_cells_without_data_rows(doi, tmp_path):
+    from markdown_it import MarkdownIt
+
     fixture = golden_corpus_fixture_for_doi(doi)
     source = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
     table = source.select_one("table")
@@ -749,11 +791,13 @@ def test_xml_tables_keep_header_cells_without_data_rows(doi, tmp_path):
     article = _variant(fixture, source, tmp_path)
     [section] = [s for s in article.sections if all(t in s.text for t in expected)]
     for text in (section.text, _render(article)):
-        assert any(
-            all(t in line for t in expected)
-            for line in text.splitlines()
-            if line.lstrip().startswith("|")
-        )
+        page = BeautifulSoup(MarkdownIt().enable("table").render(text), "lxml")
+        (match,) = [
+            t
+            for t in page.select("table")
+            if [c.get_text(" ", strip=True) for c in t.select("thead th")] == expected
+        ]
+        assert not match.select("tbody td")
 
 
 @pytest.mark.parametrize("ragged", [False, True], ids=["grid", "irregular"])
@@ -774,16 +818,14 @@ def test_plos_first_data_row_can_equal_the_column_names(tmp_path, ragged):
     article = _variant(fixture, source, tmp_path)
     [section] = [s for s in article.sections if all(t in s.text for t in expected)]
     for text in (section.text, _render(article)):
-        if ragged:
-            row = "- " + "; ".join(f"{label}: {label}" for label in expected)
-            assert text.count(row) == 1
-        else:
-            rows = [
-                [cell.strip() for cell in line.strip().strip("|").split("|")]
-                for line in text.splitlines()
-                if line.lstrip().startswith("|")
-            ]
-            assert rows.count(expected) == 2
+        rendered = markdown_soup(text).table
+        assert [c.get_text(strip=True) for c in rendered.thead.select("th")] == expected
+        rows = [
+            [c.get_text(strip=True) for c in row.select("td")]
+            for row in rendered.tbody.select("tr")
+        ]
+        assert rows[0] == expected and rows.count(expected) == 1
+        assert len(rows[-1]) == len(expected) - int(ragged)
 
 
 def test_rsc_ungrouped_row_between_header_and_body_keeps_its_cells(tmp_path):
@@ -804,10 +846,15 @@ def test_rsc_ungrouped_row_between_header_and_body_keeps_its_cells(tmp_path):
         grids = [
             grid
             for grid in page.select("table")
-            if grid.select_one(":scope > thead + tr + tbody")
+            if grid.select_one(":scope > thead + tbody + tbody")
         ]
         assert len(grids) == 1
-        actual = grids[0].select(":scope > tr > td")
+        # A bare tr is a distinct body group. Keep its cells separate from the
+        # explicit tbody while emitting valid HTML table groups.
+        previous, following = grids[0].select(":scope > tbody")
+        assert len(previous.select(":scope > tr")) == 1
+        assert len(following.select(":scope > tr")) == len(rows) - 1
+        actual = previous.select(":scope > tr > td")
         assert [c.get_text(" ", strip=True) for c in actual] == expected
 
 
@@ -998,12 +1045,17 @@ def test_graphical_abstract_asset_and_inline_image_share_the_source_section(doi)
     owner = source.select_one(".graphical-abstract")
     label = owner.select_one(".graphical-abstract-label").get_text(strip=True)
     image = owner.select_one(".fig-graphic img, .fig-section img")
-    expected = urljoin(fixture.source_url, image.get("data-src") or image["src"])
+    from tests.support.silverchair import public_cdn_link
+
+    signed = urljoin(fixture.source_url, image.get("data-src") or image["src"])
+    expected = public_cdn_link(signed)
     article = article_from_payload(build_article_from_fixture(fixture).to_dict())
     (asset,) = [
         a for a in article.assets if a.kind == "figure" and a.section == "abstract"
     ]
     assert expected in {asset.url, asset.source_url, asset.source_href}
+    assert "Signature=" not in _render(article)
+    assert "Key-Pair-Id=" not in article.to_json()
     assert any(a.kind == "figure" and a.section == "body" for a in article.assets)
     (section,) = [
         s for s in article.sections if s.kind == "abstract" and s.heading == label
@@ -1070,14 +1122,11 @@ def test_acs_inventory_is_shared_across_article_download_and_image_index(
     from unittest.mock import Mock
 
     from paper_fetch.http import HttpTransport
-    from paper_fetch.providers import _acs_html, acs
-    from paper_fetch.providers.browser_runtime.types import BrowserFetchedHtml
+    from paper_fetch.providers import acs
     from paper_fetch.providers.browser_workflow import client as workflow
-    from paper_fetch.providers.browser_workflow.html_extraction import (
-        _browser_workflow_html_payload,
-    )
     from paper_fetch.runtime import RuntimeContext
     from paper_fetch.targeted_assets import discover_content_images
+    from tests.support.silverchair import build_html_payload
 
     fixture, doc = _source("10.1021/jacs.6c10062")
     url = fixture.source_url
@@ -1087,19 +1136,9 @@ def test_acs_inventory_is_shared_across_article_download_and_image_index(
     client = acs.AcsClient(HttpTransport(), {})
     metadata = {"doi": fixture.doi}
     html = fixture.raw_path.read_text()
-    scan = Mock(wraps=_acs_html.scoped_asset_extractor)
-    monkeypatch.setattr(_acs_html, "scoped_asset_extractor", scan)
-    monkeypatch.setattr(
-        client, "extract_asset_html_scopes", lambda *_: pytest.fail("rescanned ACS")
-    )
-    markdown, extraction = client.extract_markdown(html, url, metadata=metadata)
-    raw = _browser_workflow_html_payload(
-        client,
-        BrowserFetchedHtml(url, url, html, 200, {}, None, "", {}),
-        markdown_text=markdown,
-        extraction=extraction,
-        fetcher="browser",
-    )
+    scan = Mock(wraps=client.extract_markdown)
+    monkeypatch.setattr(client, "extract_markdown", scan)
+    raw = build_html_payload(client, html, url, metadata)
     monkeypatch.setattr(client, "_direct_http_asset_mode", lambda seed: True)
     monkeypatch.setattr(
         workflow,
@@ -1109,7 +1148,11 @@ def test_acs_inventory_is_shared_across_article_download_and_image_index(
     with RuntimeContext(env={}, asset_profile="all") as context:
         article = client.to_article_model(metadata, raw, context=context)
         article = article_from_payload(article.to_dict())
-        assert [a.source_href for a in article.assets if a.kind == "figure"] == expected
+        from tests.support.silverchair import public_cdn_link
+
+        assert [a.source_href for a in article.assets if a.kind == "figure"] == [
+            public_cdn_link(u) for u in expected
+        ]
         assert [a.section for a in article.assets if a.kind == "figure"] == [
             "abstract"
         ] + ["body"] * 5
@@ -1131,3 +1174,56 @@ def test_acs_inventory_is_shared_across_article_download_and_image_index(
                 [urljoin(url, link["href"])] if profile == "all" else []
             )
     scan.assert_called_once()
+
+
+def test_ieee_nested_list_displays_remain_at_their_paragraph_positions():
+    from paper_fetch.models.segments import ListBlock, MathInline, walk_content
+    from tests.support.replay import replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture, root = _source("10.1109/TDEI.2024.3373549")
+    entry = next(
+        li
+        for li in root.select("ol > li")
+        if li.select_one(":scope > ol .display-formula")
+    )
+    equations = entry.select("p > disp-formula.display-formula")
+    assert (
+        len(equations) == 7 and len(entry.select(":scope > ol .display-formula")) == 6
+    )
+    content, article = replay_with_content(fixture)
+    article = article_from_payload(article.to_dict())
+    assert not audit_source(content, article)["checks"]["issues"]
+    section, outer = next(
+        (sec, b)
+        for sec in article.sections
+        for b in sec.segments
+        if isinstance(b, ListBlock)
+        and any(isinstance(child, ListBlock) for child in b.items[0])
+    )
+    displays = [
+        item
+        for item in walk_content(outer.items[0])
+        if isinstance(item, MathInline) and item.display
+    ]
+    assert len(displays) == len(equations)
+    for original, actual in zip(equations, displays, strict=True):
+        assert actual.latex in original.get_text()
+    # Replace only a display inside the nested item, leaving the link and order alone.
+    inner = next(block for block in outer.items[0] if isinstance(block, ListBlock))
+    part = next(b for b in inner.items[0] if b.source.role == "formula")
+    damaged = replace(part, content=(replace(part.content[0], latex="y"),))
+    first = tuple(damaged if b is part else b for b in inner.items[0])
+    nested = replace(inner, items=(first, *inner.items[1:]))
+    parent = replace(
+        outer,
+        items=(
+            tuple(nested if b is inner else b for b in outer.items[0]),
+            *outer.items[1:],
+        ),
+    )
+    section.segments = tuple(parent if b is outer else b for b in section.segments)
+    assert any(
+        issue["gate"] == "G2" and part.source.node_path in issue["source"]
+        for issue in audit_source(content, article)["checks"]["issues"]
+    )

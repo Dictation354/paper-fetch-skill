@@ -76,7 +76,7 @@ class FormulaConversionTests(unittest.TestCase):
             ),
             formula_conversion.formula_runtime_env(runtime_env),
         ):
-            result = formula_conversion.convert_mathml_string(
+            result = formula_conversion.convert_mathml_element_to_latex(
                 raw_mathml,
                 display_mode=False,
                 backend="texmath",
@@ -178,7 +178,7 @@ class FormulaConversionTests(unittest.TestCase):
                 ) as fallback,
             ):
                 for backend in order * 2:
-                    result = formula_conversion.convert_mathml_string(
+                    result = formula_conversion.convert_mathml_element_to_latex(
                         raw,
                         display_mode=False,
                         backend=backend,
@@ -222,10 +222,10 @@ class FormulaConversionTests(unittest.TestCase):
 
             formula_conversion.convert_with_texmath = fake_texmath
 
-            first = formula_conversion.convert_mathml_string(
+            first = formula_conversion.convert_mathml_element_to_latex(
                 raw_mathml, display_mode=False, env={}, backend="texmath"
             )
-            second = formula_conversion.convert_mathml_string(
+            second = formula_conversion.convert_mathml_element_to_latex(
                 raw_mathml, display_mode=False, env={}, backend="texmath"
             )
         finally:
@@ -255,13 +255,13 @@ class FormulaConversionTests(unittest.TestCase):
             with mock.patch.object(
                 formula_conversion.subprocess, "run", side_effect=fake_run
             ):
-                first = formula_conversion.convert_mathml_string(
+                first = formula_conversion.convert_mathml_element_to_latex(
                     raw_mathml,
                     display_mode=False,
                     env={"TEXMATH_BIN": str(texmath_bin)},
                     backend="texmath",
                 )
-                second = formula_conversion.convert_mathml_string(
+                second = formula_conversion.convert_mathml_element_to_latex(
                     raw_mathml,
                     display_mode=False,
                     env={"TEXMATH_BIN": str(texmath_bin)},
@@ -402,7 +402,7 @@ class FormulaConversionTests(unittest.TestCase):
                 _ for _ in ()
             ).throw(PermissionError(5, "Access is denied"))
 
-            result = formula_conversion.convert_mathml_string(
+            result = formula_conversion.convert_mathml_element_to_latex(
                 raw_mathml,
                 display_mode=False,
                 env={"MATHML_TO_LATEX_WORKER": "0"},
@@ -491,7 +491,7 @@ class FormulaConversionTests(unittest.TestCase):
                 )
             )
 
-            result = formula_conversion.convert_mathml_string(
+            result = formula_conversion.convert_mathml_element_to_latex(
                 raw_mathml,
                 display_mode=False,
                 env={"MATHML_CONVERTER_BACKEND": "texmath"},

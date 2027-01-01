@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import re
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
-from ..extraction.html.parsing import choose_parser
 from ..provider_catalog import host_matches_domain
 from ._tandf_tables import (
     _TANDF_TABLE_BATCH_SIZE,
@@ -20,29 +18,21 @@ from ._tandf_tables import (
     _hydrate_tandf_csv_table_batch,
     _hydrate_tandf_embedded_tables_from_page,
     _tandf_table_deadline,
-    _tandf_viewer_payload,
+    viewer_fragment,
 )
 
 
-def _hydrate_tandf_figure_originals(selected: Tag, root: Tag) -> int:
+def _hydrate_tandf_figure_originals(
+    selected: Tag, entries: list[tuple[str, str]]
+) -> int:
     """Associate popup originals with body figures before scripts are removed."""
 
-    entries = _tandf_viewer_payload(root).get("figures")
-    if not isinstance(entries, list):
-        return 0
     originals: dict[str, set[str]] = {}
-    for entry in entries:
-        if not isinstance(entry, Mapping):
-            continue
-        figure_id = entry.get("id")
-        content = entry.get("content")
-        if (
-            not isinstance(figure_id, str)
-            or not re.fullmatch(r"[A-Za-z0-9_-]+", figure_id)
-            or not isinstance(content, str)
-        ):
-            continue
-        fragment = BeautifulSoup(content, choose_parser())
+    for figure_id, content in entries:
+        control = selected.find(
+            "a", attrs={"data-popup-event-type": "fig", "data-id": figure_id}
+        )
+        fragment = viewer_fragment("figure", figure_id, content, control)
         images = fragment.select("img[src]")
         if len(images) != 1:
             continue

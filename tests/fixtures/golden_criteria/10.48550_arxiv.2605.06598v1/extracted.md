@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14631
+token_estimate: 14614
 ---
 
 # Mathematical Modeling of Early Embryonic Cell Cycles of *Drosophila melanogaster*
@@ -75,7 +75,7 @@ The choice of this family of regulatory networks was motivated by the investigat
 
 **(b)** Regulatory processes impinging on $CDK1$ kinase activity.
 
-**Figure 1.** Timing and regulation of the early embryonic *D. melanogaster*.
+**Figure 1:** Timing and regulation of the early embryonic *D. melanogaster*.
 
 In this work, we develop a biochemically sound model of CDK activation in the form of a parametric system of ordinary differential equations and analyze it mathematically. One of the main questions in the analysis is the existence of a region of positive parameter values for which the system possesses limit cycles, i.e. shows oscillatory behavior. For systems in more than two dimensions, a direct proof of the existence of a limit cycle is known to be a challenging problem, in particular for a larger number of parameters. We therefore instead identify parameter values at which a Hopf bifurcation ([Marsden and McCracken, 2012](https://arxiv.org/html/2605.06598v1#bib.bib6)), ([Rionero, 2019](https://arxiv.org/html/2605.06598v1#bib.bib7)) occurs, as limit cycles in parametric systems typically stem from such a bifurcation. In experiments ([Deneke et al., 2016](https://arxiv.org/html/2605.06598v1#bib.bib9)), one observes that the length of the early embryonic cell cycles increases from cycle to cycle and our biological hypothesis is that this effect is controlled by the parameter representing the cyclin synthesis. We show that our model can reproduce such a behavior, if one assumes that the cyclin synthesis is slowly decreasing and thus provide mathematical support for the biological hypothesis.
 
@@ -188,7 +188,7 @@ As our reduced model ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) still depe
 
 We begin the mathematical analysis of the final reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) by searching for biologically relevant steady states.
 
-###### **Proposition 1**.
+###### <strong>Proposition 1</strong>**.**
 
 *For any parameter vector $\theta\in\mathbbm{R}^{9}$ and for any integer values of the Hill coefficients $n_{1},n_{2},n_{3}\in\mathbbm{N}$, the reduced system ([5](https://arxiv.org/html/2605.06598v1#S3.E5)) possesses at least one positive steady state $\left(\hat{z}_{2},\hat{z}_{3},\hat{z}_{4}\right)\in\mathbbm{R}_{+}^{3}$.*
 
@@ -224,14 +224,16 @@ A more delicate question is whether this steady state is unique. Furthermore, si
 
 The literature does not contain results on the direct measurement of the parameters in our model, but one can find some numerical estimates stemming from experimental data. We considered values published in ([Deneke et al., 2016](https://arxiv.org/html/2605.06598v1#bib.bib9)), ([Shindo and Amodeo, 2021b](https://arxiv.org/html/2605.06598v1#bib.bib12)) and ([Pomerening et al., 2005](https://arxiv.org/html/2605.06598v1#bib.bib20)) where the effects of different proteins – including CDC25, Wee1, and APC – on the CDK dynamics were studied. We did not use the exact values from these references, but used them as starting points for adapting them to our biological context. The finally used values were also chosen with the numerical simulations in mind which we will discuss later so that our values lead to results similar to the experimentally observed cell cycle regulation for early embryogenesis of *D. melanogaster*. In the cited literature, all Hill coefficients $n_{k}$ were set to $5$. For this value the polynomial in ([7](https://arxiv.org/html/2605.06598v1#S4.E7)) has degree $21$ and consequently all subsequent analysis becomes very involved. We therefore used instead $2$ as common value for all Hill coefficients $n_{k}$ leading to a degree $9$ polynomial. Our complete parameter set can be found in Table [1](https://arxiv.org/html/2605.06598v1#S4.T1).
 
-**Table 1.** Parameter values used for analysis and simulations.
+**Table 1:** Parameter values used for analysis and simulations.
 
-|                  |                      |                      |
-| ---------------- | -------------------- | -------------------- |
-| $c_{1}=0.002$    | $c_{5}=0.02$         | $c_{6}=0.25$         |
-| $c_{7}=0.25$     | $c_{9}=0.42857$      | $c_{10}=0.135857$    |
-| $\beta_{1}=1.75$ | $\beta_{2}=0.150217$ | $\beta_{3}=7.142857$ |
-| $n_{1}=2$        | $n_{2}=2$            | $n_{3}=2$            |
+<table>
+<tbody>
+<tr><td>$c_{1}=0.002$</td><td>$c_{5}=0.02$</td><td>$c_{6}=0.25$</td></tr>
+<tr><td>$c_{7}=0.25$</td><td>$c_{9}=0.42857$</td><td>$c_{10}=0.135857$</td></tr>
+<tr><td>$\beta_{1}=1.75$</td><td>$\beta_{2}=0.150217$</td><td>$\beta_{3}=7.142857$</td></tr>
+<tr><td>$n_{1}=2$</td><td>$n_{2}=2$</td><td>$n_{3}=2$</td></tr>
+</tbody>
+</table>
 
 We claim now that for the parameter values given in Table [1](https://arxiv.org/html/2605.06598v1#S4.T1), there exists only one real steady state and it is biologically relevant. Entering the chosen parameter values into ([7](https://arxiv.org/html/2605.06598v1#S4.E7)), one obtains the following polynomial equation of degree nine (for the printing the coefficients have been truncated to six digits):
 
@@ -257,7 +259,7 @@ Given that the last two coefficients of the polynomial ([8](https://arxiv.org/ht
 
 We computed the roots of the polynomial ([7](https://arxiv.org/html/2605.06598v1#S4.E7)) also for three other sets of parameter values. Compared to Table [1](https://arxiv.org/html/2605.06598v1#S4.T1), we always only changed either the value of $c_{1}$ or the value of $c_{7}$ (the choice of the values will become apparent below). In each case, the polynomial ([7](https://arxiv.org/html/2605.06598v1#S4.E7)) has only one real root and it always lies in the interval $(0,1)$. Table [2](https://arxiv.org/html/2605.06598v1#S4.T2) contains the corresponding locations of the steady state.
 
-**Table 2.** Steady states for different parameter values
+**Table 2:** Steady states for different parameter values
 
 | $c_{1}$ | $c_{7}$ | $\hat{z}_{2}$ | $\hat{z}_{3}$ | $\hat{z}_{4}$ |
 | ------- | ------- | ------------- | ------------- | ------------- |
@@ -266,7 +268,7 @@ We computed the roots of the polynomial ([7](https://arxiv.org/html/2605.06598v1
 | $0.002$ | $0.040$ | $0.014352$    | $0.11405$     | $0.6601$      |
 | $0.002$ | $0.500$ | $0.25766$     | $0.20983$     | $0.005989$    |
 
-###### *Remark 2*.
+###### <em>Remark 2</em>*.*
 
 Using advanced algorithms from real algebraic geometry ([Basu et al., 2006](https://arxiv.org/html/2605.06598v1#bib.bib2)) like cylindrical algebraic decompositions, one can in principle determine for fixed Hill coefficients a semi-algebraic description of the parameter region $\Theta\subseteq\mathbbm{R}^{9}$ in which the polynomial equation ([7](https://arxiv.org/html/2605.06598v1#S4.E7)) possesses exactly one real root in the interval $(0,1)$. However, given the rather large number of parameters and the potentially high degree of the polynomial, this appears unfeasible in practice.
 
@@ -294,7 +296,7 @@ $$
 
 For the same parameter values as in Table [2](https://arxiv.org/html/2605.06598v1#S4.T2), we obtained at the corresponding unique steady states the eigenvalues shown in Table [3](https://arxiv.org/html/2605.06598v1#S4.T3). We always found one real and two conjugate complex eigenvalues. While the real eigenvalue is always negative, the real part of the complex eigenvalues is positive for our basic parameter set given in Table [1](https://arxiv.org/html/2605.06598v1#S4.T1) and negative for all other studied parameter sets. Hence, in the first case the steady state is unstable and one can expect an expanding oscillation nearby, whereas in the second case the steady state is stable with a damped oscillation nearby. This observation indicates the appearence of bifurcations, if we change either $c_{1}$ or $c_{7}$ around our basic parameter set. We will now show that indeed in both cases Hopf bifurcations exist leading to stable limit cycles.
 
-**Table 3.** Eigenvalues of the Jacobian at the steady state for different parameter values
+**Table 3:** Eigenvalues of the Jacobian at the steady state for different parameter values
 
 | $c_{1}$ | $c_{7}$ | $\lambda_{1}$ | $\lambda_{2/3}$          |
 | ------- | ------- | ------------- | ------------------------ |
@@ -344,7 +346,7 @@ Above the $z_{2}$-pseudo-nullcline, CDK becomes inactive ($\dot{z}_{2}<0$) and b
 
 ![Figure 2](https://arxiv.org/html/2605.06598v1/Images/gc0oo7.png)
 
-**Figure 2.** Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for two different values of $c_{1}$: top row $c_{1}=0.002$, bottom row $c_{1}=0.04$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the first case a sustained and in the second case a strongly damped oscillation occurs.
+**Figure 2:** Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for two different values of $c_{1}$: top row $c_{1}=0.002$, bottom row $c_{1}=0.04$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the first case a sustained and in the second case a strongly damped oscillation occurs.
 
 In the left column of Figure [2](https://arxiv.org/html/2605.06598v1#S4.F2), one can see the pseudo-nullclines for the two considered values of $c_{1}$ with their intersection defining the steady state. While the dashed $z_{3}$-pseudo-nullcline is the same in both plots, the shape of the $z_{2}$-pseudo-nullcline changes drastically. For the smaller value, it has an S-shape with a local minimum at $(0.025,0.10518)$ and a local maximum at $(0.193,0.2214)$, whereas for the larger value it is a monotonically decreasing curve.
 
@@ -370,7 +372,7 @@ where again $h$ is given by the right equation in ([6](https://arxiv.org/html/26
 
 ![Figure 3](https://arxiv.org/html/2605.06598v1/Images/bc1.png)
 
-**Figure 3.** Bifurcation diagram for $c_{1}$. Green dots indicate the size of the limit cycle; the black line shows unstable steady states, the red line stable ones.
+**Figure 3:** Bifurcation diagram for $c_{1}$. Green dots indicate the size of the limit cycle; the black line shows unstable steady states, the red line stable ones.
 
 A bifurcation diagram in shown in Figure [3](https://arxiv.org/html/2605.06598v1#S4.F3). For lower $c_{1}$-values, a stable limit cycle (its size is indicated by green dots) around an unstable steady state (shown in black) exists. For higher $c_{1}$-values, we have a stable steady state (shown in red). Note that the situation changes completely for the border case $c_{1}=0$, as now $z_{2}=0$ becomes a multiple real root of the polynomial ([7](https://arxiv.org/html/2605.06598v1#S4.E7)). As this case is biologically irrelevant, we ignore it. The appearance of a Hopf bifurcation is not very surprising, as the eigenvalues shown above for two different $c_{1}$-values clearly indicate that between them a conjugate pair of complex eigenvalues crosses the imaginary axis. The left part of Figure [4](https://arxiv.org/html/2605.06598v1#S4.F4) shows for the lower value of $c_{1}$ a trajectory approaching the limit cycle. One can see that the approach concerns mainly the $z_{4}$-coordinate, i. e. the Wee1 concentration. Indeed, in the projection to the $z_{2}$-$z_{3}$-plane shown in the upper left part of Figure [2](https://arxiv.org/html/2605.06598v1#S4.F2), it looks like the trajectory would almost immediately reach the limit cycle, but in the 3D plot one can see that this is not really the case. Of course, this is mainly due to our choice of the initial value for the trajectory.
 
@@ -386,7 +388,7 @@ The right part of Figure [4](https://arxiv.org/html/2605.06598v1#S4.F4) shows th
 
 ![Figure 4](https://arxiv.org/html/2605.06598v1/Images/pc1w.png)
 
-**Figure 4.** Left: a trajectory approaching the limit cycle in 3D for the parameter values of Table [1](https://arxiv.org/html/2605.06598v1#S4.T1). Right: the period length $T$ of the limit cycle in dependence of the cyclin synthesis $c_{1}$.
+**Figure 4:** Left: a trajectory approaching the limit cycle in 3D for the parameter values of Table [1](https://arxiv.org/html/2605.06598v1#S4.T1). Right: the period length $T$ of the limit cycle in dependence of the cyclin synthesis $c_{1}$.
 
 ### 4.3 Bifurcation Analysis for the Parameter $c_{7}$
 
@@ -404,7 +406,7 @@ From a biological perspective, cyclin begins to degrade when APC ($z_{3}$) is ac
 
 ![Figure 5](https://arxiv.org/html/2605.06598v1/Images/fc0oo10.png)
 
-**Figure 5.** Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for three different values of $c_{7}$: top row $c_{7}=0.04$, middle row $c_{7}=0.25$, bottom row $c_{1}=0.5$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the middle row a sustained and in the two other rows a strongly damped oscillation occurs.
+**Figure 5:** Phase portraits projected to $z_{2}$-$z_{3}$ plane and CDK evolution for three different values of $c_{7}$: top row $c_{7}=0.04$, middle row $c_{7}=0.25$, bottom row $c_{1}=0.5$. The left column shows a typical trajectory together with the pseudo-nullclines (solid – $z_{2}$, dashed – $z_{3}$). In the right column a time plot of $z_{2}$ is depicted showing that in the middle row a sustained and in the two other rows a strongly damped oscillation occurs.
 
 The middle row corresponds to the values of Table [1](https://arxiv.org/html/2605.06598v1#S4.T1) and shows again the limit cycle we discussed already in the previous section. But one can see that for both smaller and larger values of $c_{7}$, the limit cycle disappears and is replaced by damped oscillations. Together with the above presented eigenvalues, this observation indicates that there is a “Hopf bubble”, i. e. two subsequent Hopf bifurcations – one creating a limit cycle and one destroying it. The bifurcation diagram in Figure [6](https://arxiv.org/html/2605.06598v1#S4.F6) confirms this expectation.
 
@@ -412,7 +414,7 @@ Again one can determine several critical values of $c_{7}$. At $c_{7}^{(m)}$ the
 
 ![Figure 6](https://arxiv.org/html/2605.06598v1/Images/bc7.png)
 
-**Figure 6.** Bifurcation diagram for $c_{7}$. Green dots indicate the size of the limit cycle; the black line shows unstable steady states, the red line stable ones.
+**Figure 6:** Bifurcation diagram for $c_{7}$. Green dots indicate the size of the limit cycle; the black line shows unstable steady states, the red line stable ones.
 
 ## 5 Comparison with Experimental Results
 
@@ -444,7 +446,7 @@ Here the factor $\tau$ describes that cyclin has first to be produced and then d
 
 **(d)** Enlarged bottom part of above plot.
 
-**Figure 7.** Top row: Time evolution of CDK concentration (i. e. $z_{2}$) for an exponentially decreasing cyclin synthesis $c_{1}$. Left: cycles 11 to 14; right: first 14 cycles. Bottom row: Left: experimental results for cell cycles 10 to 14 taken from [Deneke et al. (2016)](https://arxiv.org/html/2605.06598v1#bib.bib9). Right: Zoom into bottom part of ([7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2)).
+**Figure 7:** Top row: Time evolution of CDK concentration (i. e. $z_{2}$) for an exponentially decreasing cyclin synthesis $c_{1}$. Left: cycles 11 to 14; right: first 14 cycles. Bottom row: Left: experimental results for cell cycles 10 to 14 taken from [Deneke et al. (2016)](https://arxiv.org/html/2605.06598v1#bib.bib9). Right: Zoom into bottom part of ([7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2)).
 
 Figures [7(a)](https://arxiv.org/html/2605.06598v1#S5.F7.sf1) and [7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2) show the results of numerical simulations with such a variable cyclin synthesis. In a first simulation, we started from cycle $1$ using the parameter values $c_{1}^{(0)}=0.0001$ and $\gamma=0.048$ (Figure [7(b)](https://arxiv.org/html/2605.06598v1#S5.F7.sf2)). Here one can see that in the first 10 cycles, the period length grows only very moderately, whereas in the last four cycles a significant increase occurs. Figure [7(d)](https://arxiv.org/html/2605.06598v1#S5.F7.sf4) zooms into the bottom part of the plot and shows that from cycle 2 on, the troughs are getting deeper and deeper. This represents exactly the behavior observed in experiments ([Deneke et al., 2016](https://arxiv.org/html/2605.06598v1#bib.bib9)). In ([Edgar et al., 1994a](https://arxiv.org/html/2605.06598v1#bib.bib32)), a similar behavior was reported for CycB, but as CycB is activating CDK, this is equivalent to our finding. If one plots the projection of the trajectory to the $z_{2}$-$z_{3}$-plane, it seems, as if the 14 cycles are almost identical. But in a 3D plot (not shown here) one can see that over the 14 cycles the Wee1 level has significantly increased. We are not aware of any experimental evidence for such a behavior so that it is unclear whether this represents an artifact of our model or the chosen parameter values.
 
@@ -462,66 +464,66 @@ According to ([Novak and Tyson, 1993](https://arxiv.org/html/2605.06598v1#bib.bi
 
 ## References (32 total, showing 32)
 
-- Acquaviva and Pines (2006) C. Acquaviva and J. Pines The anaphase-promoting complex/cyclosome: APC/C. Journal of cell science 119 (12), pp. 2401–2404.
+- Acquaviva and Pines (2006) C. Acquaviva and J. Pines  The anaphase-promoting complex/cyclosome: APC/C.  Journal of cell science 119 (12), pp. 2401–2404.
 
-- Alon (2019) U. Alon An introduction to systems biology: design principles of biological circuits. 2nd edition, Chapman and Hall/CRC, Boca Raton, FL.
+- Alon (2019) U. Alon  An introduction to systems biology: design principles of biological circuits.  2nd edition, Chapman and Hall/CRC, Boca Raton, FL.
 
-- Angeli et al. (2004) D. Angeli, J.E. Ferrell, and E.D. Sontag Detection of multistability, bifurcations, and hysteresis in a large class of biological positive-feedback systems. Proc. Natl. Acad. Sci. USA 101, pp. 1822–1827.
+- Angeliet al.(2004) D. Angeli, J.E. Ferrell, and E.D. Sontag  Detection of multistability, bifurcations, and hysteresis in a large class of biological positive-feedback systems.  Proc. Natl. Acad. Sci. USA 101, pp. 1822–1827.
 
-- Basu et al. (2006) S. Basu, R. Pollack, and M.F. Roy Algorithms in real algebraic geometry. $2^{nd}$ edition, Springer-Verlag, Berlin.
+- Basuet al.(2006) S. Basu, R. Pollack, and M.F. Roy  Algorithms in real algebraic geometry.  $2^{nd}$ edition, Springer-Verlag, Berlin.
 
-- Bertram and Rubin (2017) R. Bertram and J.E. Rubin Multi-timescale systems and fast-slow analysis. Mathematical biosciences 287, pp. 105–121.
+- Bertram and Rubin (2017) R. Bertram and J.E. Rubin  Multi-timescale systems and fast-slow analysis.  Mathematical biosciences 287, pp. 105–121.
 
-- Blank et al. (2025) H. Blank, E. No, and M. Polymenis Cdk activation by phosphorylation: linking growth signals to cell cycle control. Biochemical Society Transactions 53 (02), pp. BST20253004.
+- Blanket al.(2025) H. Blank, E. No, and M. Polymenis  Cdk activation by phosphorylation: linking growth signals to cell cycle control.  Biochemical Society Transactions 53 (02), pp. BST20253004.
 
-- Causton et al. (2015) H. C. Causton, K. A. Feeney, C. A. Ziegler, and J. S. O’Neill Metabolic cycles in yeast share features conserved among circadian rhythms. Current Biology 25 (8), pp. 1056–1062.
+- Caustonet al.(2015) H. C. Causton, K. A. Feeney, C. A. Ziegler, and J. S. O’Neill  Metabolic cycles in yeast share features conserved among circadian rhythms.  Current Biology 25 (8), pp. 1056–1062.
 
-- Deneke et al. (2016) V.E. Deneke, A. Melbinger, M. Vergassola, and S. Di Talia Waves of Cdk1 activity in S phase synchronize the cell cycle in drosophila embryos. Developmental cell 38 (4), pp. 399–412.
+- Denekeet al.(2016) V.E. Deneke, A. Melbinger, M. Vergassola, and S. Di Talia  Waves of Cdk1 activity in S phase synchronize the cell cycle in drosophila embryos.  Developmental cell 38 (4), pp. 399–412.
 
-- Edgar et al. (1994a) B. A. Edgar, F. Sprenger, R. J. Duronio, P. Leopold, and P. H. O’Farrell Distinct molecular mechanism regulate cell cycle timing at successive stages of drosophila embryogenesis.. Genes & development 8 (4), pp. 440–452.
+- Edgaret al.(1994a) B. A. Edgar, F. Sprenger, R. J. Duronio, P. Leopold, and P. H. O’Farrell  Distinct molecular mechanism regulate cell cycle timing at successive stages of drosophila embryogenesis..  Genes & development 8 (4), pp. 440–452.
 
-- Edgar et al. (1994b) L. G. Edgar, N. Wolf, and W. B. Wood Early transcription in caenorhabditis elegans embryos. Development 120 (2), pp. 443–451.
+- Edgaret al.(1994b) L. G. Edgar, N. Wolf, and W. B. Wood  Early transcription in caenorhabditis elegans embryos.  Development 120 (2), pp. 443–451.
 
-- Farrell and O’Farrell (2014) J.A. Farrell and P.H. O’Farrell From egg to gastrula: how the cell cycle is remodeled during the drosophila mid-blastula transition. Annual review of genetics 48 (1), pp. 269–294.
+- Farrell and O’Farrell (2014) J.A. Farrell and P.H. O’Farrell  From egg to gastrula: how the cell cycle is remodeled during the drosophila mid-blastula transition.  Annual review of genetics 48 (1), pp. 269–294.
 
-- Foe and Alberts (1983) V. E. Foe and B. M. Alberts Studies of nuclear and cytoplasmic behaviour during the five mitotic cycles that precede gastrulation in drosophila embryogenesis. Journal of cell science 61 (1), pp. 31–70.
+- Foe and Alberts (1983) V. E. Foe and B. M. Alberts  Studies of nuclear and cytoplasmic behaviour during the five mitotic cycles that precede gastrulation in drosophila embryogenesis.  Journal of cell science 61 (1), pp. 31–70.
 
-- Hubert and Labahn (2013) E. Hubert and G. Labahn Scaling invariants and symmetry reduction of dynamical systems. Foundations of Computational Mathematics 13, pp. 479–516.
+- Hubert and Labahn (2013) E. Hubert and G. Labahn  Scaling invariants and symmetry reduction of dynamical systems.  Foundations of Computational Mathematics 13, pp. 479–516.
 
-- Kataria and Yamano (2019) M. Kataria and H. Yamano Interplay between phosphatases and the anaphase-promoting complex/cyclosome in mitosis. Cells 8 (8), pp. 814.
+- Kataria and Yamano (2019) M. Kataria and H. Yamano  Interplay between phosphatases and the anaphase-promoting complex/cyclosome in mitosis.  Cells 8 (8), pp. 814.
 
-- Kuehn (2015) C. Kuehn Multiple time scale dynamics. Applied Mathematical Sciences, Vol. 191, Springer, Cham, Switzerland.
+- Kuehn (2015) C. Kuehn  Multiple time scale dynamics.  Applied Mathematical Sciences, Vol. 191, Springer, Cham, Switzerland.
 
-- Lew and Kornbluth (1996) D. Lew and S. Kornbluth Regulatory roles of cyclin dependent kinase phosphorylation in cell cycle control. Current opinion in cell biology 8 (6), pp. 795–804.
+- Lew and Kornbluth (1996) D. Lew and S. Kornbluth  Regulatory roles of cyclin dependent kinase phosphorylation in cell cycle control.  Current opinion in cell biology 8 (6), pp. 795–804.
 
-- Lu et al. (2012) L. Lu, M. R. Domingo-Sananes, M. Huzarska, B. Novak, and K. Gould Multisite phosphoregulation of Cdc25 activity refines the mitotic entrance and exit switches. Proceedings of the National Academy of Sciences 109 (25), pp. 9899–9904.
+- Luet al.(2012) L. Lu, M. R. Domingo-Sananes, M. Huzarska, B. Novak, and K. Gould  Multisite phosphoregulation of Cdc25 activity refines the mitotic entrance and exit switches.  Proceedings of the National Academy of Sciences 109 (25), pp. 9899–9904.
 
-- Marrone et al. (2023) J.I. Marrone, J.A. Sepulchre, and A.C. Ventura Pseudo-nullclines enable the analysis and prediction of signaling model dynamics. Front. Cell Dev. Biol. 11, pp. 1209589.
+- Marroneet al.(2023) J.I. Marrone, J.A. Sepulchre, and A.C. Ventura  Pseudo-nullclines enable the analysis and prediction of signaling model dynamics.  Front. Cell Dev. Biol. 11, pp. 1209589.
 
-- Marsden and McCracken (2012) J. E. Marsden and M. McCracken The hopf bifurcation and its applications. Vol. 19, Springer Science & Business Media, New York.
+- Marsden and McCracken (2012) J. E. Marsden and M. McCracken  The hopf bifurcation and its applications.  Vol. 19, Springer Science & Business Media, New York.
 
-- Matthews et al. (2022) H. K. Matthews, C. Bertoli, and R. A. De Bruin Cell cycle control in cancer. Nature reviews Molecular cell biology 23 (1), pp. 74–88.
+- Matthewset al.(2022) H. K. Matthews, C. Bertoli, and R. A. De Bruin  Cell cycle control in cancer.  Nature reviews Molecular cell biology 23 (1), pp. 74–88.
 
-- McNamee (2007) J.M. McNamee Numerical methods for roots of polynomials. Vol. 2, Elsevier, Amsterdam.
+- McNamee (2007) J.M. McNamee  Numerical methods for roots of polynomials.  Vol. 2, Elsevier, Amsterdam.
 
-- Murray (1992) A.W. Murray Creative blocks: cell-cycle checkpoints and feedback controls. Nature 359 (6396), pp. 599–601.
+- Murray (1992) A.W. Murray  Creative blocks: cell-cycle checkpoints and feedback controls.  Nature 359 (6396), pp. 599–601.
 
-- Novak and Tyson (1993) B. Novak and J.J. Tyson Numerical analysis of a comprehensive model of m-phase control in xenopus oocyte extracts and intact embryos. Journal of cell science 106 (4), pp. 1153–1168.
+- Novak and Tyson (1993) B. Novak and J.J. Tyson  Numerical analysis of a comprehensive model of m-phase control in xenopus oocyte extracts and intact embryos.  Journal of cell science 106 (4), pp. 1153–1168.
 
-- Pluta et al. (2024) A. J. Pluta, C. Studniarek, S. Murphy, and C. Norbury Cyclin-dependent kinases: masters of the eukaryotic universe. Wiley Interdisciplinary Reviews: RNA 15 (1), pp. e1816.
+- Plutaet al.(2024) A. J. Pluta, C. Studniarek, S. Murphy, and C. Norbury  Cyclin-dependent kinases: masters of the eukaryotic universe.  Wiley Interdisciplinary Reviews: RNA 15 (1), pp. e1816.
 
-- Pomerening et al. (2005) J.R. Pomerening, S.Y. Kim, and J.E. Ferrell Systems-level dissection of the cell-cycle oscillator: bypassing positive feedback produces damped oscillations. Cell 122 (4), pp. 565–578.
+- Pomereninget al.(2005) J.R. Pomerening, S.Y. Kim, and J.E. Ferrell  Systems-level dissection of the cell-cycle oscillator: bypassing positive feedback produces damped oscillations.  Cell 122 (4), pp. 565–578.
 
-- Pomerening et al. (2003) J.R. Pomerening, E.D. Sontag, and J.E. Ferrell Jr. Building a cell cycle oscillator: hysteresis and bistability in the activation of cdc2. Nature cell biology 5 (4), pp. 346–351.
+- Pomereninget al.(2003) J.R. Pomerening, E.D. Sontag, and J.E. Ferrell Jr.  Building a cell cycle oscillator: hysteresis and bistability in the activation of cdc2.  Nature cell biology 5 (4), pp. 346–351.
 
-- Rionero (2019) S. Rionero Hopf bifurcations in dynamical systems. Ricerche di Matematica 68, pp. 811–840.
+- Rionero (2019) S. Rionero  Hopf bifurcations in dynamical systems.  Ricerche di Matematica 68, pp. 811–840.
 
-- Shindo and Amodeo (2021a) Y. Shindo and A.A. Amodeo Excess histone H3 is a competitive chk1 inhibitor that controls cell-cycle remodeling in the early drosophila embryo. Current Biology 31 (12), pp. 2633–2642.
+- Shindo and Amodeo (2021a) Y. Shindo and A.A. Amodeo  Excess histone H3 is a competitive chk1 inhibitor that controls cell-cycle remodeling in the early drosophila embryo.  Current Biology 31 (12), pp. 2633–2642.
 
-- Shindo and Amodeo (2021b) Y. Shindo and A.A. Amodeo Modeling the role for nuclear import dynamics in the early embryonic cell cycle. Biophysical journal 120 (19), pp. 4277–4286.
+- Shindo and Amodeo (2021b) Y. Shindo and A.A. Amodeo  Modeling the role for nuclear import dynamics in the early embryonic cell cycle.  Biophysical journal 120 (19), pp. 4277–4286.
 
-- Stumpff et al. (2004) J. Stumpff, T. Duncan, E. Homola, S. Campbell, and T. Su Drosophila wee1 kinase regulates cdk1 and mitotic entry during embryogenesis. Current Biology 14 (23), pp. 2143–2148.
+- Stumpffet al.(2004) J. Stumpff, T. Duncan, E. Homola, S. Campbell, and T. Su  Drosophila wee1 kinase regulates cdk1 and mitotic entry during embryogenesis.  Current Biology 14 (23), pp. 2143–2148.
 
-- Wilson et al. (1995) L. Wilson, P.T. Matsudaira, L.S.B. Goldstein, and E.A. Fyrberg Drosophila melanogaster: practical uses in cell and molecular biology. Academic Press, San Diego.
+- Wilsonet al.(1995) L. Wilson, P.T. Matsudaira, L.S.B. Goldstein, and E.A. Fyrberg  Drosophila melanogaster: practical uses in cell and molecular biology.   Academic Press, San Diego.
 
-- Yuan et al. (2016) K. Yuan, C.A. Seller, A.W. Shermoen, and P.H. O’Farrell Timing the Drosophila mid-blastula transition: a cell cycle-centered view. Trends in Genetics 32 (8), pp. 496–507.
+- Yuanet al.(2016) K. Yuan, C.A. Seller, A.W. Shermoen, and P.H. O’Farrell  Timing the Drosophila mid-blastula transition: a cell cycle-centered view.  Trends in Genetics 32 (8), pp. 496–507.

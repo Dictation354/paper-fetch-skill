@@ -27,7 +27,7 @@ Affiliation: Astrophysics, University of Oxford, Denys Wilkinson Building, Keble
 
 Harry Desmond:
 
-Email:
+Email: 
 
 Affiliation: Institute of Cosmology & Gravitation, University of Portsmouth, Dennis Sciama Building, Portsmouth, PO1 3FX, UK
 
@@ -87,7 +87,7 @@ Converting the pulsar differential timing acceleration to a Galactocentric accel
 
 ![Figure 1](acquisition/asset-evidence-2026-09-18/6f96cafc00734b8080.svg)
 
-**Figure 1.** (a) Galactocentric positions of the binary pulsar sample (circles). (b) Boost ratio $a_{\mathrm{LOS}}^{\mathrm{obs}}/{({{\mathbf{g}}_{\mathrm{bar}} \cdot \hat{\mathbf{ℓ}}})}$ versus $|{\mathbf{g}}_{\mathrm{bar}}|$. The red curve is the Simple RAR fit to galaxy rotation curves of [H. Desmond \[5\]](https://arxiv.org/html/2605.06659v1#bib.bib5) and the grey line is Newtonian. Points are coloured by the fraction of acceleration magnitude that is from the Solar acceleration. The cyan error bars show inverse-variance-weighted means in equally spaced bins in $\log_{10}g_{\rm bar}$ (only bins with two or more pulsars are shown). The black crosses show the Solar-only bin means (i.e. setting the measured differential acceleration to zero), offset horizontally for visual clarity. Triangles mark points clipped beyond the plotting range.
+**Figure 1:** (a) Galactocentric positions of the binary pulsar sample (circles). (b) Boost ratio $a_{\mathrm{LOS}}^{\mathrm{obs}}/{({{\mathbf{g}}_{\mathrm{bar}} \cdot \hat{\mathbf{ℓ}}})}$ versus $|{\mathbf{g}}_{\mathrm{bar}}|$. The red curve is the Simple RAR fit to galaxy rotation curves of [H. Desmond \[5\]](https://arxiv.org/html/2605.06659v1#bib.bib5) and the grey line is Newtonian. Points are coloured by the fraction of acceleration magnitude that is from the Solar acceleration. The cyan error bars show inverse-variance-weighted means in equally spaced bins in $\log_{10}g_{\rm bar}$ (only bins with two or more pulsars are shown). The black crosses show the Solar-only bin means (i.e. setting the measured differential acceleration to zero), offset horizontally for visual clarity. Triangles mark points clipped beyond the plotting range.
 
 For the binary sample, the projected RAR gives $\chi^{2}_{\rm LOS}/N=3.58$ (for $N=26$ binaries), compared with 10.86 for Newtonian baryonic gravity. Neither value gives a satisfactory absolute goodness of fit, but the projected RAR is substantially closer to the data. The plot in [fig. 1](https://arxiv.org/html/2605.06659v1#S3.F1) shows this in ratio form, but the scatter is large and the sampled range in $|{\mathbf{g}}_{\mathrm{bar}}|$ is only about 0.8 dex around $a_{0}$. These data therefore cannot distinguish non-radial RAR extensions or theory-specific Galactic acceleration fields. The Solar-only null (setting $a_{\rm LOS}^{\rm diff}=0$ while retaining each sightline’s Solar projection) gives $\chi^{2}_{\rm LOS}/N=3.75$, close to the real binary value. This shows that the result is determined in large part by the Solar acceleration rather than by the pulsar-specific differential accelerations. Using the Milky Way baryonic potential of [P. J. McMillan \[14\]](https://arxiv.org/html/2605.06659v1#bib.bib14) instead gives $\chi^{2}/N=3.94$ for the projected RAR, 10.74 for Newtonian baryons, and 4.16 for the Solar-only comparison, demonstrating qualitative insensitivity to this systematic.
 
@@ -95,42 +95,42 @@ In conclusion, pulsar timing offers a direct probe of acceleration-based scaling
 
 ## References (20 total, showing 20)
 
-- \[1\] Bennett, M., & Bovy, J. 2019,, MNRAS, 482, 1417, doi: [10.1093/mnras/sty2813](http://doi.org/10.1093/mnras/sty2813)
+- \[1\] Bennett, M., & Bovy, J. 2019, , MNRAS, 482, 1417, doi: [10.1093/mnras/sty2813](http://doi.org/10.1093/mnras/sty2813)
 
 - \[2\] Bland-Hawthorn, J., & Gerhard, O. 2016, The Galaxy in Context: Structural, Kinematic, and Integrated Properties, ARA&A, 54, 529, doi: [10.1146/annurev-astro-081915-023441](http://doi.org/10.1146/annurev-astro-081915-023441)
 
-- \[3\] Brouwer, M. M., Oman, K. A., Valentijn, E. A., et al. 2021,, A&A, 650, A113, doi: [10.1051/0004-6361/202040108](http://doi.org/10.1051/0004-6361/202040108)
+- \[3\] Brouwer, M. M., Oman, K. A., Valentijn, E. A., et al. 2021, , A&A, 650, A113, doi: [10.1051/0004-6361/202040108](http://doi.org/10.1051/0004-6361/202040108)
 
 - \[4\] Chakrabarti, S., Chang, P., Lam, M. T., Vigeland, S. J., & Quillen, A. C. 2021, A Measurement of the Galactic Plane Mass Density from Binary Pulsar Accelerations, ApJ, 907, L26, doi: [10.3847/2041-8213/abd635](http://doi.org/10.3847/2041-8213/abd635)
 
-- \[5\] Desmond, H. 2023a,, MNRAS, 526, 3342, doi: [10.1093/mnras/stad2762](http://doi.org/10.1093/mnras/stad2762)
+- \[5\] Desmond, H. 2023a, , MNRAS, 526, 3342, doi: [10.1093/mnras/stad2762](http://doi.org/10.1093/mnras/stad2762)
 
-- \[6\] Desmond, H. 2023b,, MNRAS, 521, 1817, doi: [10.1093/mnras/stad597](http://doi.org/10.1093/mnras/stad597)
+- \[6\] Desmond, H. 2023b, , MNRAS, 521, 1817, doi: [10.1093/mnras/stad597](http://doi.org/10.1093/mnras/stad597)
 
-- \[7\] Donlon, T., Chakrabarti, S., Vanderwaal, S., et al. 2025,, Phys. Rev. D, 111, 103036, doi: [10.1103/PhysRevD.111.103036](http://doi.org/10.1103/PhysRevD.111.103036)
+- \[7\] Donlon, T., Chakrabarti, S., Vanderwaal, S., et al. 2025, , Phys. Rev. D, 111, 103036, doi: [10.1103/PhysRevD.111.103036](http://doi.org/10.1103/PhysRevD.111.103036)
 
 - \[8\] Donlon, T. I., Chakrabarti, S., Widrow, L. M., et al. 2024, Galactic structure from binary pulsar accelerations: Beyond smooth models, Phys. Rev. D, 110, 023026, doi: [10.1103/PhysRevD.110.023026](http://doi.org/10.1103/PhysRevD.110.023026)
 
-- \[9\] Famaey, B., & McGaugh, S. S. 2012,, Living Reviews in Relativity, 15, 10, doi: [10.12942/lrr-2012-10](http://doi.org/10.12942/lrr-2012-10)
+- \[9\] Famaey, B., & McGaugh, S. S. 2012, , Living Reviews in Relativity, 15, 10, doi: [10.12942/lrr-2012-10](http://doi.org/10.12942/lrr-2012-10)
 
-- \[10\] Freundlich, J., Famaey, B., Oria, P.-A., et al. 2022,, A&A, 658, A26, doi: [10.1051/0004-6361/202142060](http://doi.org/10.1051/0004-6361/202142060)
+- \[10\] Freundlich, J., Famaey, B., Oria, P.-A., et al. 2022, , A&A, 658, A26, doi: [10.1051/0004-6361/202142060](http://doi.org/10.1051/0004-6361/202142060)
 
-- \[11\] Júlio, M. P., Read, J. I., Pawlowski, M. S., et al. 2025,, A&A, 704, A330, doi: [10.1051/0004-6361/202557106](http://doi.org/10.1051/0004-6361/202557106)
+- \[11\] Júlio, M. P., Read, J. I., Pawlowski, M. S., et al. 2025, , A&A, 704, A330, doi: [10.1051/0004-6361/202557106](http://doi.org/10.1051/0004-6361/202557106)
 
 - \[12\] Lelli, F., McGaugh, S. S., Schombert, J. M., & Pawlowski, M. S. 2017, One Law to Rule Them All: The Radial Acceleration Relation of Galaxies, ApJ, 836, 152, doi: [10.3847/1538-4357/836/2/152](http://doi.org/10.3847/1538-4357/836/2/152)
 
-- \[13\] McGaugh, S. S., Lelli, F., & Schombert, J. M. 2016,, Physical Review Letters, 117, 201101, doi: [10.1103/PhysRevLett.117.201101](http://doi.org/10.1103/PhysRevLett.117.201101)
+- \[13\] McGaugh, S. S., Lelli, F., & Schombert, J. M. 2016, , Physical Review Letters, 117, 201101, doi: [10.1103/PhysRevLett.117.201101](http://doi.org/10.1103/PhysRevLett.117.201101)
 
-- \[14\] McMillan, P. J. 2017,, MNRAS, 465, 76, doi: [10.1093/mnras/stw2759](http://doi.org/10.1093/mnras/stw2759)
+- \[14\] McMillan, P. J. 2017, , MNRAS, 465, 76, doi: [10.1093/mnras/stw2759](http://doi.org/10.1093/mnras/stw2759)
 
-- \[15\] Mistele, T., McGaugh, S., Lelli, F., Schombert, J., & Li, P. 2024,, Journal of Cosmology and Astroparticle Physics, 2024, 020, doi: [10.1088/1475-7516/2024/04/020](http://doi.org/10.1088/1475-7516/2024/04/020)
+- \[15\] Mistele, T., McGaugh, S., Lelli, F., Schombert, J., & Li, P. 2024, , Journal of Cosmology and Astroparticle Physics, 2024, 020, doi: [10.1088/1475-7516/2024/04/020](http://doi.org/10.1088/1475-7516/2024/04/020)
 
 - \[16\] Moran, A., Mingarelli, C. M. F., Van Tilburg, K., & Good, D. 2024, Pulsar-based map of galactic acceleration, Phys. Rev. D, 109, 123015, doi: [10.1103/PhysRevD.109.123015](http://doi.org/10.1103/PhysRevD.109.123015)
 
-- \[17\] Paranjape, A., & Sheth, R. K. 2021,, MNRAS, 507, 632, doi: [10.1093/mnras/stab2141](http://doi.org/10.1093/mnras/stab2141)
+- \[17\] Paranjape, A., & Sheth, R. K. 2021, , MNRAS, 507, 632, doi: [10.1093/mnras/stab2141](http://doi.org/10.1093/mnras/stab2141)
 
 - \[18\] Phillips, D. F., Ravi, A., Ebadi, R., & Walsworth, R. L. 2021, Milky Way Accelerometry via Millisecond Pulsar Timing, Phys. Rev. Lett., 126, 141103, doi: [10.1103/PhysRevLett.126.141103](http://doi.org/10.1103/PhysRevLett.126.141103)
 
-- \[19\] Stiskalek, R., & Desmond, H. 2023,, MNRAS, 525, 6130, doi: [10.1093/mnras/stad2675](http://doi.org/10.1093/mnras/stad2675)
+- \[19\] Stiskalek, R., & Desmond, H. 2023, , MNRAS, 525, 6130, doi: [10.1093/mnras/stad2675](http://doi.org/10.1093/mnras/stad2675)
 
 - \[20\] Vărăşteanu, A. A., Jarvis, M. J., Ponomareva, A. A., et al. 2025, MIGHTEE-HI: the radial acceleration relation with resolved stellar mass measurements, MNRAS, 541, 2366, doi: [10.1093/mnras/staf1079](http://doi.org/10.1093/mnras/staf1079)

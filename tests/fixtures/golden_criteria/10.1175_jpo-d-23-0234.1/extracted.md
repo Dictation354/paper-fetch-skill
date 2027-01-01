@@ -1,21 +1,35 @@
 ---
 title: "Optimal Transition Paths for AMOC Collapse and Recovery in a Stochastic Box Model"
 authors: "Jelle Soons, Tobias Grafke, Henk A. Dijkstra"
+journal: "Journal of Physical Oceanography"
 doi: "10.1175/jpo-d-23-0234.1"
+publication_dates: [{"kind": "unspecified", "value": "2024/12/17", "source": "citation_publication_date"}, {"kind": "published", "value": "2024-12-17", "source": "article:published_time"}]
 source: "ams_html"
+acquisition:
+  provider: "ams"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22796
+token_estimate: 22481
 ---
 
 # Optimal Transition Paths for AMOC Collapse and Recovery in a Stochastic Box Model
 
-**Jelle Soons** Institute for Marine and Atmospheric Research, Utrecht University, Utrecht, Netherlands
+**Jelle Soons**
 
-**Tobias Grafke** Mathematics Institute, University of Warwick, Coventry, United Kingdom
+Institute for Marine and Atmospheric Research, Utrecht University, Utrecht, Netherlands
 
-**Henk A. Dijkstra** Institute for Marine and Atmospheric Research, Utrecht University, Utrecht, Netherlands
+**Tobias Grafke**
+
+Mathematics Institute, University of Warwick, Coventry, United Kingdom
+
+**Henk A. Dijkstra**
+
+Institute for Marine and Atmospheric Research, Utrecht University, Utrecht, Netherlands
 
 ## Abstract
 
@@ -43,43 +57,43 @@ In [section 2](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-02
 
 ### a. Freidlin–Wentzell theory of large deviations
 
-Consider a dynamical system with state vector <strong>X</strong><em><sub>t</sub></em> in $\mathbb{R}^{d}$, forced by small random perturbations which are white in time and additive Gaussian. The noise amplitude scales with smallness parameter ϵ. The system can then be described by the stochastic differential equation (SDE):
+Consider a dynamical system with state vector <strong>X</strong>*<sub>t</sub>* in $\mathbb{R}^{d}$, forced by small random perturbations which are white in time and additive Gaussian. The noise amplitude scales with smallness parameter ϵ. The system can then be described by the stochastic differential equation (SDE):
 
-**Equation 1.**
+**(1)**
 
 $$
 d\mathbf{X}_{t} = \mathbf{f}{(\mathbf{X}_{t})}dt + \sqrt{\epsilon}\boldsymbol{σ}\hspace{0.25em}d\mathbf{W}_{t},\hspace{1em}t \geq 0,
 $$
 
-where $\left. \mathbf{f}:\mathbb{R}^{d}\rightarrow\mathbb{R}^{d} \right.$ is the deterministic drift, $\mathbf{a}$ = <strong><em>σσ</em></strong><sup>T</sup> is the noise covariance with $\boldsymbol{σ} \in \mathbb{R}^{d \times k}$, and <strong>W</strong><em><sub>t</sub></em> is a *k*-dimensional Wiener process. For simplicity, we take $\mathbf{a}$ to be independent of the system’s state (although this theory can be generalized to include multiplicative noise), but it is not assumed that $\mathbf{a}$ is invertible, i.e., the noise can be degenerate. Of interest are situations where the stochastic process [(1)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E1) realizes a certain event, say a transition within time *T* starting at **X**<sub>0</sub> = **x** and ending at **X**<sub><em>T</em></sub> = **y** for certain points in phase space $\mathbf{x},\mathbf{y} \in \mathbb{R}^{d}$ and time *T*. These events might be impossible in the deterministic setting (ϵ = 0) but can occur in the presence of noise (ϵ &gt; 0) although they become increasingly rare in the low-noise limit (ϵ → 0).
+where $\left. \mathbf{f}:\mathbb{R}^{d}\rightarrow\mathbb{R}^{d} \right.$ is the deterministic drift, $\mathbf{a}$ = <strong>*σσ*</strong><sup>T</sup> is the noise covariance with $\boldsymbol{σ} \in \mathbb{R}^{d \times k}$, and <strong>W</strong>*<sub>t</sub>* is a *k*-dimensional Wiener process. For simplicity, we take $\mathbf{a}$ to be independent of the system’s state (although this theory can be generalized to include multiplicative noise), but it is not assumed that $\mathbf{a}$ is invertible, i.e., the noise can be degenerate. Of interest are situations where the stochastic process [(1)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E1) realizes a certain event, say a transition within time *T* starting at **X**<sub>0</sub> = **x** and ending at **X**<sub>*T*</sub> = **y** for certain points in phase space $\mathbf{x},\mathbf{y} \in \mathbb{R}^{d}$ and time *T*. These events might be impossible in the deterministic setting (ϵ = 0) but can occur in the presence of noise (ϵ > 0) although they become increasingly rare in the low-noise limit (ϵ → 0).
 
 LDT provides the rate at which this probability decays to zero with *ϵ*. The probability of observing a sample path close to a function $\left. \boldsymbol{ϕ}:{\lbrack{0,T}\rbrack}\rightarrow\mathbb{R}^{d}\left. t\mapsto\boldsymbol{ϕ}{(t)} \right. \right.$ behaves as
 
-**Equation 2.**
+**(2)**
 
 $$
 \mathbb{P}\left\lbrack {\underset{t \in {\lbrack{0,T}\rbrack}}{\sup }\left\| {\mathbf{X}_{t} - \boldsymbol{ϕ}{(t)}} \right\| < \delta} \right\rbrack \asymp \exp {({{- S_{T}{\lbrack\boldsymbol{ϕ}\rbrack}}/\epsilon})},
 $$
 
-for sufficiently small *δ* &gt; 0, and where $\asymp$ denotes the log-asymptotic equivalence. The functional *S<sub>T</sub>*\[<strong><em>ϕ</em></strong>\] is the Freidlin–Wentzell action and is defined as
+for sufficiently small *δ* > 0, and where $\asymp$ denotes the log-asymptotic equivalence. The functional *S<sub>T</sub>*\[<strong>*ϕ*</strong>\] is the Freidlin–Wentzell action and is defined as
 
-**Equation 3.**
+**(3)**
 
 $$
 S_{T}{\lbrack\boldsymbol{ϕ}\rbrack} = \frac{1}{2}{\int_{0}^{T}\left\langle {\overset{˙}{\boldsymbol{ϕ}}{(t)} - \mathbf{f}{\lbrack{\boldsymbol{ϕ}{(t)}}\rbrack},\mathbf{a}^{- 1}{({\overset{˙}{\boldsymbol{ϕ}}{(t)} - \mathbf{f}{\lbrack{\boldsymbol{ϕ}{(t)}}\rbrack}})}} \right\rangle}dt,
 $$
 
-if the integral converges; otherwise, *S<sub>T</sub>*\[<strong><em>ϕ</em></strong>\] = ∞. Here, 〈⋅,⋅〉 is the standard Euclidean inner product which induces the norm ‖⋅‖ and $\mathbf{a}$<sup>−1</sup> is the inverse of the covariance matrix ([Freidlin and Wentzell 1998](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib15)). More technical constraints are that **f**(<strong><em>ϕ</em></strong>) needs to be Lipschitz continuous in <strong><em>ϕ</em></strong> and the path <strong><em>ϕ</em></strong>(*t*) needs to be absolutely continuous in time *t*. Moreover, if $\mathbf{a}$ is singular, then $\mathbf{a}$<sup>−1</sup> can be replaced by the Moore–Penrose inverse provided a positive-definite $\mathbf{a}$<sup>1/2</sup> exists and provided $\overset{˙}{\boldsymbol{ϕ}} - \mathbf{f}{(\boldsymbol{ϕ})}$ is in the image of $\mathbf{a}$ ([Puhalskii 2004](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib34)).
+if the integral converges; otherwise, *S<sub>T</sub>*\[<strong>*ϕ*</strong>\] = ∞. Here, 〈⋅,⋅〉 is the standard Euclidean inner product which induces the norm ‖⋅‖ and $\mathbf{a}$<sup>−1</sup> is the inverse of the covariance matrix ([Freidlin and Wentzell 1998](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib15)). More technical constraints are that **f**(<strong>*ϕ*</strong>) needs to be Lipschitz continuous in <strong>*ϕ*</strong> and the path <strong>*ϕ*</strong>(*t*) needs to be absolutely continuous in time *t*. Moreover, if $\mathbf{a}$ is singular, then $\mathbf{a}$<sup>−1</sup> can be replaced by the Moore–Penrose inverse provided a positive-definite $\mathbf{a}$<sup>1/2</sup> exists and provided $\overset{˙}{\boldsymbol{ϕ}} - \mathbf{f}{(\boldsymbol{ϕ})}$ is in the image of $\mathbf{a}$ ([Puhalskii 2004](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib34)).
 
 The important consequence of [(2)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E2) is that in the limit of ϵ → 0, the trajectory $\boldsymbol{ϕ}^{*}{(t)}$ with the smallest action becomes the least unlikely trajectory to realize the rare event, and all sample paths conditioned on the rare event ($\boldsymbol{ϕ}{(0)} = \mathbf{x},\boldsymbol{ϕ}{(T)} = \mathbf{y}$) will concentrate around $\boldsymbol{ϕ}^{*}$. More precisely,
 
-**Equation 4.**
+**(4)**
 
 $$
 \boldsymbol{ϕ}^{*}{(t)} = \underset{\{{\boldsymbol{ϕ}{(0)} = \mathbf{x},\boldsymbol{ϕ}{(T)} = \mathbf{y}}\}}{\text{arg\,min}}S_{T}{\lbrack\boldsymbol{ϕ}\rbrack}
 $$
 
-is the instanton (or maximum likelihood pathway), and for *δ* &gt; 0, sufficiently small
+is the instanton (or maximum likelihood pathway), and for *δ* > 0, sufficiently small
 
 $$
 \underset{\epsilon\rightarrow 0}{\lim }\mathbb{P}\left\lbrack {\underset{t \in {\lbrack{0,T}\rbrack}}{\sup }\left\| {\mathbf{X}_{t} - \boldsymbol{ϕ}^{*}{(t)}} \right\| < \left. \delta \right|\mathbf{X}_{0} = \mathbf{x},\mathbf{X}_{T} = \mathbf{y}} \right\rbrack = 1.
@@ -109,7 +123,7 @@ $$
 
 Hence, the Hamiltonian is
 
-**Equation 5.**
+**(5)**
 
 $$
 \mathcal{H}{({\boldsymbol{ϕ},\boldsymbol{θ}})} = \left\langle {\mathbf{f}{(\boldsymbol{ϕ})},\boldsymbol{θ}} \right\rangle + \frac{1}{2}\left\langle {\boldsymbol{θ},\mathbf{a}\boldsymbol{θ}} \right\rangle,
@@ -117,13 +131,13 @@ $$
 
 and so the Hamiltonian equations of motion, i.e., the instanton equations, are as follows:
 
-**Equation 6.**
+**(6)**
 
 $$
 {\{\begin{array}{l} {\overset{˙}{\boldsymbol{ϕ}} = \nabla_{\boldsymbol{θ}}\mathcal{H}{({\boldsymbol{ϕ},\boldsymbol{θ}})} = \mathbf{f}{(\boldsymbol{ϕ})} + \mathbf{a}\boldsymbol{θ}} \\ {\overset{˙}{\boldsymbol{θ}} = - \nabla_{\boldsymbol{ϕ}}\mathcal{H}{({\boldsymbol{ϕ},\boldsymbol{θ}})} = - {({\nabla\mathbf{f}{(\boldsymbol{ϕ})}})}^{\text{T}}\boldsymbol{θ}} \end{array}},
 $$
 
-with boundary conditions <strong><em>ϕ</em></strong>(0) = **x** and <strong><em>ϕ</em></strong>(*T*) = **y**. Solving these equations yields the instanton $\boldsymbol{ϕ}^{*}{(t)}$. Note that for this path, the Hamiltonian is conserved. An advantage of this approach is that the covariance matrix $\mathbf{a}$ does not need to be inverted. A disadvantage is that for one first-order equation, two boundary conditions are known, while for the conjugated equation, there are none. A naive solution would be to guess *θ*(0) such that <strong><em>ϕ</em></strong>(*T*) is close to **y**, i.e., a shooting method, which is unpractical in higher dimensions. So to solve [(6)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E6), we use the augmented Lagrangian method ([Hestenes 1969](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib20); [Schorlepp et al. 2022](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib39)); see [appendix A](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#app1) for details.
+with boundary conditions <strong>*ϕ*</strong>(0) = **x** and <strong>*ϕ*</strong>(*T*) = **y**. Solving these equations yields the instanton $\boldsymbol{ϕ}^{*}{(t)}$. Note that for this path, the Hamiltonian is conserved. An advantage of this approach is that the covariance matrix $\mathbf{a}$ does not need to be inverted. A disadvantage is that for one first-order equation, two boundary conditions are known, while for the conjugated equation, there are none. A naive solution would be to guess *θ*(0) such that <strong>*ϕ*</strong>(*T*) is close to **y**, i.e., a shooting method, which is unpractical in higher dimensions. So to solve [(6)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E6), we use the augmented Lagrangian method ([Hestenes 1969](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib20); [Schorlepp et al. 2022](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib39)); see [appendix A](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#app1) for details.
 
 ## 3. Model
 
@@ -131,7 +145,9 @@ The ocean model used was originally introduced by [Wood et al. (2019)](https://j
 
 ![Figure 1](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-f1.jpg)
 
-**Figure 1.** Sketch of the box model, from [Wood et al. (2019)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50).
+Fig. 1.
+
+Sketch of the box model, from [Wood et al. (2019)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50).
 
 ### a. Formulation
 
@@ -147,7 +163,7 @@ $$
 T_{N} = \mu q + T_{0},
 $$
 
-where *T*<sub>0</sub> is a fixed baseline temperature and *μ* &gt; 0 is the fixed heat transport coefficient. This represents the northward transport of heat by the overturning circulation. Combining the latter two equations yields
+where *T*<sub>0</sub> is a fixed baseline temperature and *μ* > 0 is the fixed heat transport coefficient. This represents the northward transport of heat by the overturning circulation. Combining the latter two equations yields
 
 $$
 \begin{array}{l} {q = \kappa{({\alpha{({T_{S} - T_{0}})} + \beta{({S_{N} - S_{S}})}})},} \\ {\hspace{1em}\text{where}\hspace{0.33em}\kappa = \frac{\lambda}{1 + \alpha\lambda\mu},} \end{array}
@@ -159,31 +175,31 @@ The other salinity transports are due to the wind-driven subtropical gyres, capt
 
 The stochastic extension of the [Wood et al. (2019)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50) model is given by the following equations:
 
-**Equation 7a.**
+**(7a)**
 
 $$
 V_{N}\frac{dS_{N}}{dt} = q{({\theta{(q)}{({S_{T} - S_{N}})} - \theta{({- q})}{({S_{B} - S_{N}})}})} + K_{N}{({S_{T} - S_{N}})} - F_{N}S_{0} + A_{N}S_{0}\tilde{\eta},
 $$
 
-**Equation 7b.**
+**(7b)**
 
 $$
 V_{T}\frac{dS_{T}}{dt} = q{({\theta{(q)}{({\gamma S_{S} + {({1 - \gamma})}S_{\text{IP}} - S_{T}})} - \theta{({- q})}{({S_{N} - S_{T}})}})} + K_{S}{({S_{S} - S_{T}})} - F_{T}S_{0} + A_{T}S_{0}\tilde{\eta},
 $$
 
-**Equation 7c.**
+**(7c)**
 
 $$
 V_{S}\frac{dS_{S}}{dt} = \gamma q{({\theta{(q)}{({S_{B} - S_{S}})} - \theta{({- q})}{({S_{T} - S_{S}})}})} + K_{{}_{\text{IP}}}{({S_{\text{IP}} - S_{S}})} + K_{S}{({S_{T} - S_{S}})} + \eta{({S_{B} - S_{S}})} - F_{S}S_{0} + A_{S}S_{0}\tilde{\eta},
 $$
 
-**Equation 7d.**
+**(7d)**
 
 $$
 V_{\text{IP}}\frac{dS_{\text{IP}}}{dt} = {({1 - \gamma})}q{({\theta{(q)}{({S_{B} - S_{\text{IP}}})} - \theta{({- q})}{({S_{T} - S_{\text{IP}}})}})} + K_{\text{IP}}{({S_{S} - S_{\text{IP}}})} - F_{\text{IP}}S_{0} + A_{\text{IP}}S_{0}\tilde{\eta},
 $$
 
-**Equation 7e.**
+**(7e)**
 
 $$
 V_{B}\frac{dS_{B}}{dt} = q{({\theta{(q)}{({S_{N} - S_{B}})} - \theta{({- q})}{({\gamma S_{S} + {({1 - \gamma})}S_{\text{IP}} - S_{B}})}})} + \eta{({S_{S} - S_{B}})},
@@ -193,7 +209,7 @@ where *S*<sub>0</sub> is a baseline salinity value and *θ*(*x*) is the Heavisid
 
 The total salinity *C* is
 
-**Equation 8.**
+**(8)**
 
 $$
 C = V_{N}S_{N} + V_{T}S_{T} + V_{S}S_{S} + V_{\text{IP}}S_{\text{IP}} + V_{B}S_{B},
@@ -229,25 +245,25 @@ $$
 
 and furthermore, time *t* is nondimensionalized as *t* = *t<sub>d</sub>τ*, with notation ${\overset{˙}{\phi}}_{i} = {{d\phi_{i}}/{d\tau}}$. The nondimensional model equations then become
 
-**Equation 9a.**
+**(9a)**
 
 $$
 {\overset{˙}{\phi}}_{1} = \frac{t_{d}}{V_{0}}\frac{1}{V_{1}}{({q{({\theta{(q)}{({\phi_{2} - \phi_{1}})} - \theta{({- q})}{({\phi_{5} - \phi_{1}})}})} + K_{N}{({\phi_{2} - \phi_{1}})} - F_{N}})} + \frac{t_{d}}{V_{0}}\frac{A_{N}}{V_{1}}\sqrt{\nu}\zeta,
 $$
 
-**Equation 9b.**
+**(9b)**
 
 $$
 {\overset{˙}{\phi}}_{2} = \frac{t_{d}}{V_{0}}\frac{1}{V_{2}}\left({q{({\theta{(q)}{({\gamma\phi_{3} + {({1 - \gamma})}\phi_{4} - \phi_{2}})} - \theta{({- q})}{({\phi_{1} - \phi_{2}})}})} + K_{S}{({\phi_{3} - \phi_{2}})} + K_{N}{({\phi_{1} - \phi_{2}})} - F_{T}} \right) + \frac{t_{d}}{V_{0}}\frac{A_{T}}{V_{2}}\sqrt{\nu}\zeta,
 $$
 
-**Equation 9c.**
+**(9c)**
 
 $$
 {\overset{˙}{\phi}}_{3} = \frac{t_{d}}{V_{0}}\frac{1}{V_{3}}{({\gamma q{({\theta{(q)}{({\phi_{5} - \phi_{3}})} - \theta{({- q})}{({\phi_{2} - \phi_{3}})}})} + K_{\text{IP}}{({\phi_{4} - \phi_{3}})} + K_{S}{({\phi_{2} - \phi_{3}})} + \eta{({\phi_{5} - \phi_{3}})} - F_{S}})} + \frac{t_{d}}{V_{0}}\frac{A_{S}}{V_{3}}\sqrt{\nu}\zeta,
 $$
 
-**Equation 9d.**
+**(9d)**
 
 $$
 {\overset{˙}{\phi}}_{4} = \frac{t_{d}}{V_{0}}\frac{1}{V_{4}}{({{({1 - \gamma})}q{({\theta{(q)}{({\phi_{5} - \phi_{4}})} - \theta{({- q})}{({\phi_{2} - \phi_{4}})}})} + K_{\text{IP}}{({\phi_{3} - \phi_{4}})} - F_{\text{IP}}})} + \frac{t_{d}}{V_{0}}\frac{A_{\text{IP}}}{V_{4}}\sqrt{\nu}\zeta,
@@ -255,7 +271,7 @@ $$
 
 where *ζ*(*t*) is a unit-variance white noise process and the (dimensional) AMOC strength is written as
 
-**Equation 10.**
+**(10)**
 
 $$
 q = \kappa{({\alpha{({T_{S} - T_{0}})} + \beta S_{0}{({\phi_{1} - \phi_{3}})}})},
@@ -271,13 +287,13 @@ From now on, *t* is again used, but now to denote the nondimensional time.
 
 The system of nondimensionalized equations is rewritten as an Itô stochastic differential equation ([Mikosch 1998](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib32)):
 
-**Equation 11.**
+**(11)**
 
 $$
 d\boldsymbol{ϕ}_{t} = \mathbf{f}{(\boldsymbol{ϕ}_{t})}dt + \sqrt{\epsilon}\boldsymbol{σ}\hspace{0.25em}d\mathbf{W}_{t},
 $$
 
-where <strong><em>ϕ</em></strong><em><sub>t</sub></em> = (*ϕ*<sub>1</sub>(*t*), *ϕ*<sub>2</sub>(*t*), *ϕ*<sub>3</sub>(*t*), *ϕ*<sub>4</sub>(*t*))<sup>T</sup> is the state vector, and the deterministic parts of the evolution equations are **f**(<strong><em>ϕ</em></strong>) = (*f*<sub>1</sub> (<strong><em>ϕ</em></strong>), *f*<sub>2</sub> (<strong><em>ϕ</em></strong>), *f*<sub>3</sub> (<strong><em>ϕ</em></strong>), *f*<sub>4</sub> (<strong><em>ϕ</em></strong>))<sup>T</sup>. Furthermore, the noise amplitude is given by $\sqrt{\epsilon} = {({t_{d}/V_{0}})}\sqrt{\nu}$, and
+where <strong><strong>*ϕ*</strong></strong>*<sub>t</sub>* = (*ϕ*<sub>1</sub>(*t*), *ϕ*<sub>2</sub>(*t*), *ϕ*<sub>3</sub>(*t*), *ϕ*<sub>4</sub>(*t*))<sup>T</sup> is the state vector, and the deterministic parts of the evolution equations are **f**(<strong>*ϕ*</strong>) = (*f*<sub>1</sub>(<strong>*ϕ*</strong>), *f*<sub>2</sub>(<strong>*ϕ*</strong>), *f*<sub>3</sub>(<strong>*ϕ*</strong>), *f*<sub>4</sub>(<strong>*ϕ*</strong>))<sup>T</sup>. Furthermore, the noise amplitude is given by $\sqrt{\epsilon} = {({t_{d}/V_{0}})}\sqrt{\nu}$, and
 
 $$
 \boldsymbol{σ} = {({{A_{N}/V_{1}},{A_{T}/V_{2}},{A_{S}/V_{3}},{A_{\text{IP}}/V_{4}}})}^{\text{T}}
@@ -285,11 +301,11 @@ $$
 
 acts on the one-dimensional Wiener process. The system has degenerate noise: one degree of stochastic freedom is acting on the process $\boldsymbol{ϕ}_{t} \in \mathbb{R}^{4}$.
 
-The parameter values (*V<sub>i</sub>*, *F<sub>i</sub>*, *K<sub>i</sub>*, *T<sub>S</sub>*, *T*<sub>0</sub>, *μ*, *λ*, *η*, and *γ*) are taken from the calibration to the FAMOUS\_B model ([Wood et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50)), see [Table B1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tblB1) in [appendix B](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#app2). The total salinity *C* is found using the salinity values from [Alkhayuon et al. (2019)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib1). For these values, the deterministic model has two stationary stable points, an ON and OFF state of the AMOC ($q \lessgtr 0$), and an unstable saddle state ([Alkhayuon et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib1)). In the ON state (*q* &gt; 0), downwelling occurs in the north, and the resulting flow flows southward along the bottom before it returns to the Atlantic thermocline via either the Southern Ocean or the Indo-Pacific thermocline. In the OFF state, these flows are reversed, and upwelling occurs in the northern Atlantic (*q* < 0). So states <strong><em>ϕ</em></strong><sub>ON</sub> and <strong><em>ϕ</em></strong><sub>OFF</sub> represent an active and collapsed AMOC, respectively. They are found numerically using a root finding function, the dogleg method ([Nocedal and Wright 1999](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib33)), to $\left. \mathbf{f}:\mathbb{R}^{4}\rightarrow\mathbb{R}^{4} \right.$.
+The parameter values (*V<sub>i</sub>*, *F<sub>i</sub>*, *K<sub>i</sub>*, *T<sub>S</sub>*, *T*<sub>0</sub>, *μ*, *λ*, *η*, and *γ*) are taken from the calibration to the FAMOUS\_B model ([Wood et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50)), see [Table B1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tblB1) in [appendix B](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#app2). The total salinity *C* is found using the salinity values from [Alkhayuon et al. (2019)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib1). For these values, the deterministic model has two stationary stable points, an ON and OFF state of the AMOC ($q \lessgtr 0$), and an unstable saddle state ([Alkhayuon et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib1)). In the ON state (*q* > 0), downwelling occurs in the north, and the resulting flow flows southward along the bottom before it returns to the Atlantic thermocline via either the Southern Ocean or the Indo-Pacific thermocline. In the OFF state, these flows are reversed, and upwelling occurs in the northern Atlantic (*q* < 0). So states <strong>*ϕ*</strong><sub>ON</sub> and <strong>*ϕ*</strong><sub>OFF</sub> represent an active and collapsed AMOC, respectively. They are found numerically using a root finding function, the dogleg method ([Nocedal and Wright 1999](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib33)), to $\left. \mathbf{f}:\mathbb{R}^{4}\rightarrow\mathbb{R}^{4} \right.$.
 
 ### c. Instanton equations
 
-Recall that we want to compute the instantons for an AMOC collapse (<strong><em>ϕ</em></strong><sub>ON</sub> → <strong><em>ϕ</em></strong><sub>OFF</sub>) and recovery (<strong><em>ϕ</em></strong><sub>OFF</sub> → <strong><em>ϕ</em></strong><sub>ON</sub>) in the model [(11)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E11). So, we need **f**(<strong><em>ϕ</em></strong>) to be Lipschitz continuous in <strong><em>ϕ</em></strong>. We did this by approximating the Heaviside function by *θ*(*x*) ≈ \[erf(*x*/*ϵ*<sub><em>θ</em></sub>) + 1\]/2, where erf is the error function, for small *ϵ*<sub><em>θ</em></sub> = 10<sup>−10</sup>. The error caused by this approximation is assumed to be negligible.
+Recall that we want to compute the instantons for an AMOC collapse (<strong>*ϕ*</strong><sub>ON</sub> → <strong>*ϕ*</strong><sub>OFF</sub>) and recovery (<strong>*ϕ*</strong><sub>OFF</sub> → <strong>*ϕ*</strong><sub>ON</sub>) in the model [(11)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E11). So, we need **f**(<strong>*ϕ*</strong>) to be Lipschitz continuous in <strong>*ϕ*</strong>. We did this by approximating the Heaviside function by *θ*(*x*) ≈ \[erf(*x*/*ϵ*<sub>*θ*</sub>) + 1\]/2, where erf is the error function, for small *ϵ*<sub>*θ*</sub> = 10<sup>−10</sup>. The error caused by this approximation is assumed to be negligible.
 
 Two assumptions were made of the freshwater noise: (i) the noise is white in time and (ii) this noise is small. To justify (ii), estimating the noise amplitude can be done in a similar way as [Castellana et al. (2019)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib6). The parameter *ϵ* is estimated by using the annual *P* − *E* (precipitation minus evaporation) time series in the Atlantic Ocean, assuming that this represents the interannual variability of freshwater perturbations relevant to the AMOC strength. Using the same time series, the ERA-Interim archive at ECMWF ([Dee et al. 2011](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib9)), it is found for its variance that $\sqrt{\nu} \sim 0.0175 \pm 0.0025\hspace{0.33em}\text{Sv}$ (1 Sv ≡ 10<sup>6</sup> m<sup>3</sup> s<sup>−1</sup>). Hence, *ϵ* ∼ 0.0055 ± 0.0008. This is in the regime of small noise, as for $\sqrt{\nu} \sim 0.07\hspace{0.33em}\text{Sv}$, typically no transition occurs even after 10<sup>6</sup> years, while a transition usually does not take longer than 35 years. Assumption (i) is harder to justify as the annual freshwater perturbation series might be autocorrelated, especially under climate change. However, the white noise assumption is still made to keep the model analysis relatively simple.
 
@@ -311,9 +327,9 @@ $$
 \mathcal{H}{({\boldsymbol{ϕ},\boldsymbol{θ}})} = \left\langle {\mathbf{f}{(\boldsymbol{ϕ})},\boldsymbol{θ}} \right\rangle + \frac{1}{2}{\boldsymbol{σ},\boldsymbol{θ}^{2}}.
 $$
 
-Therefore, the equations for the instanton from <strong><em>ϕ</em></strong><sub>start</sub> to <strong><em>ϕ</em></strong><sub>end</sub> within a time interval \[0, *T*\] are
+Therefore, the equations for the instanton from <strong>*ϕ*</strong><sub>start</sub> to <strong>*ϕ*</strong><sub>end</sub> within a time interval \[0, *T*\] are
 
-**Equation 12.**
+**(12)**
 
 $$
 \{\begin{array}{l} {\overset{˙}{\boldsymbol{ϕ}}{(t)} = \mathbf{f}{\lbrack{\boldsymbol{ϕ}{(t)}}\rbrack} + \boldsymbol{σ}\left\langle {\boldsymbol{σ},\boldsymbol{θ}{(t)}} \right\rangle} \\ {\overset{˙}{\boldsymbol{θ}}{(t)} = - {({\nabla\mathbf{f}{\lbrack{\boldsymbol{ϕ}{(t)}}\rbrack}})}^{\text{T}}\boldsymbol{θ}{(t)}} \\ {\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\text{with}\hspace{0.33em}\boldsymbol{ϕ}{(0)} = \boldsymbol{ϕ}_{\text{start}}\hspace{0.33em}\text{and}\hspace{0.33em}\boldsymbol{ϕ}{(T)} = \boldsymbol{ϕ}_{\text{end}}.} \end{array}
@@ -327,33 +343,35 @@ $$
 
 which reduces the previously mentioned relationships to
 
-**Equation 13a.**
+**(13a)**
 
 $$
 \mathcal{ℓ}{(\xi)} = \frac{1}{2}\xi^{2},
 $$
 
-**Equation 13b.**
+**(13b)**
 
 $$
 \mathcal{H}{({\boldsymbol{ϕ},\xi})} = \frac{\left\langle {\mathbf{f}{(\boldsymbol{ϕ})},\boldsymbol{σ}} \right\rangle}{\left\| \boldsymbol{σ} \right\|^{2}}\xi + \frac{1}{2}\xi^{2}.
 $$
 
-The Lagrangian shows trivially that the most likely path is the one that minimizes the absolute total applied freshwater noise, while the Hamiltonian implies that to any freshwater perturbation, the system <strong><em>ϕ</em></strong> responds with salinity changes in all boxes with proportionality factors *σ<sub>i</sub>*/‖<strong><em>σ</em></strong>‖<sup>2</sup>. We will obtain the path <strong><em>ϕ</em></strong> and accompanying forcing *ξ* that minimize this Lagrangian and do not vary the Hamiltonian—provided that this path is a transition.
+The Lagrangian shows trivially that the most likely path is the one that minimizes the absolute total applied freshwater noise, while the Hamiltonian implies that to any freshwater perturbation, the system <strong>*ϕ*</strong> responds with salinity changes in all boxes with proportionality factors *σ<sub>i</sub>*/‖<strong>*σ*</strong>‖<sup>2</sup>. We will obtain the path <strong>*ϕ*</strong> and accompanying forcing *ξ* that minimize this Lagrangian and do not vary the Hamiltonian—provided that this path is a transition.
 
 ## 4. Results: AMOC transitions
 
 ### a. Instantons
 
-The instanton for an AMOC collapse from <strong><em>ϕ</em></strong><sub>ON</sub> to <strong><em>ϕ</em></strong><sub>OFF</sub> and its reverse (the “anti-instanton”) are computed for the noise parameters (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>S</sub>*, *A*<sub>IP</sub>)<sup>T</sup> = (0.070, 0.752, −0.257, −0.565) which follow from the same calibration to the FAMOUS\_B model ([Wood et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50)). So, freshwater goes into boxes *N* and *T*, and as compensation, freshwater is extracted from boxes *S* and IP. This conserves the total salinity, and <strong><em>ϕ</em></strong><sub>ON</sub> and <strong><em>ϕ</em></strong><sub>OFF</sub> do not change during the hosing process. Equation [(12)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#UE17) is solved using the discussed augmented Lagrangian method, where explicit Euler is used for time integration with time step Δ<em>t</em> = 0.05. The instantons <strong><em>ϕ</em></strong>(*t*) are terminated once ‖<strong><em>ϕ</em></strong>(*T*) − <strong><em>ϕ</em></strong><sub>end</sub>‖ < 10<sup>−5</sup>. For different values of 30 < *T* < 100, the trajectory of the instanton is just translated in time without any significant change in behavior. Moreover, the average times of a realization to transit from the ON basin (defined by *q* &gt; 14 Sv) to the OFF basin (defined by *q* < −4.5 Sv) and vice versa level off for smaller noise levels (tested down to *ϵ* ∼ 0.035) at *T* = 17 and *T* = 32 for the collapse and recovery, respectively. Hence, *T* = 32 is sufficient to capture the relevant instanton behavior for both transition directions.
+The instanton for an AMOC collapse from <strong>*ϕ*</strong><sub>ON</sub> to <strong>*ϕ*</strong><sub>OFF</sub> and its reverse (the “anti-instanton”) are computed for the noise parameters (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>S</sub>*, *A*<sub>IP</sub>)<sup>T</sup> = (0.070, 0.752, −0.257, −0.565) which follow from the same calibration to the FAMOUS\_B model ([Wood et al. 2019](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib50)). So, freshwater goes into boxes *N* and *T*, and as compensation, freshwater is extracted from boxes *S* and IP. This conserves the total salinity, and <strong>*ϕ*</strong><sub>ON</sub> and <strong>*ϕ*</strong><sub>OFF</sub> do not change during the hosing process. Equation [(12)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#UE17) is solved using the discussed augmented Lagrangian method, where explicit Euler is used for time integration with time step Δ<em>t</em> = 0.05. The instantons <strong>*ϕ*</strong>(*t*) are terminated once ‖<strong>*ϕ*</strong>(*T*) − <strong>*ϕ*</strong><sub>end</sub>‖ < 10<sup>−5</sup>. For different values of 30 < *T* < 100, the trajectory of the instanton is just translated in time without any significant change in behavior. Moreover, the average times of a realization to transit from the ON basin (defined by *q* > 14 Sv) to the OFF basin (defined by *q* < −4.5 Sv) and vice versa level off for smaller noise levels (tested down to *ϵ* ∼ 0.035) at *T* = 17 and *T* = 32 for the collapse and recovery, respectively. Hence, *T* = 32 is sufficient to capture the relevant instanton behavior for both transition directions.
 
 In the limit of large *T*, the instantons are expected to cross from one basin to the other via the saddle present in the model. We do not consider these instantons to be representable of a typical transition since the realizations here tend to avoid the saddle, which is an issue discussed in [Börner et al. (2023)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib4).
 
-In addition to the instanton trajectory <strong><em>ϕ</em></strong>(*t*), the associated optimal freshwater noise forcing *ξ*(*t*) also follows from the optimization procedure [(12)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#UE17) and is analyzed below. In [Fig. 2](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig2), the resulting instantons are shown in several projected phase spaces (*ϕ<sub>i</sub>* and *ϕ<sub>j</sub>*) together with multiple realized transitions of the model. It shows that the instantons lie at the center of these transitions, as they should be according to theory, and this serves as their verification. We will analyze the mechanisms underlying the behavior of these instantons in the following subsections.
+In addition to the instanton trajectory <strong>*ϕ*</strong>(*t*), the associated optimal freshwater noise forcing *ξ*(*t*) also follows from the optimization procedure [(12)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#UE17) and is analyzed below. In [Fig. 2](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig2), the resulting instantons are shown in several projected phase spaces (*ϕ<sub>i</sub>* and *ϕ<sub>j</sub>*) together with multiple realized transitions of the model. It shows that the instantons lie at the center of these transitions, as they should be according to theory, and this serves as their verification. We will analyze the mechanisms underlying the behavior of these instantons in the following subsections.
 
 ![Figure 2](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-f2.jpg)
 
-**Figure 2.** Instantons from <strong><em>ϕ</em></strong><sub>ON</sub> to <strong><em>ϕ</em></strong><sub>OFF</sub> (blue) and vice versa (anti-instantons; green) in several salinity spaces (*ϕ<sub>i</sub>* and *ϕ<sub>j</sub>*), together with a histogram of multiple realizations of the model for noise level ϵ ∼ 0.035 ($\sqrt{\nu} \sim 0.11\hspace{0.33em}\text{Sv}$) (red), using a logarithmic scale.
+Fig. 2.
+
+Instantons from <strong>*ϕ*</strong><sub>ON</sub> to <strong>*ϕ*</strong><sub>OFF</sub> (blue) and vice versa (anti-instantons; green) in several salinity spaces (*ϕ<sub>i</sub>* and *ϕ<sub>j</sub>*), together with a histogram of multiple realizations of the model for noise level ϵ ∼ 0.035 ($\sqrt{\nu} \sim 0.11\hspace{0.33em}\text{Sv}$) (red), using a logarithmic scale.
 
 ### b. Dynamics of collapse and recovery
 
@@ -361,9 +379,11 @@ In [Fig. 3](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.
 
 ![Figure 3](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-f3.jpg)
 
-**Figure 3.** Instantons (left) from the ON state to the OFF state and (right) reverse shown as the (top) five salinities and (bottom) AMOC strength, with the optimal freshwater forcing as insets. The salinities *S<sub>N</sub>*, *S<sub>T</sub>*, *S<sub>S</sub>*, *S*<sub>IP</sub>, and *S<sub>B</sub>* are indicated by blue, yellow, green, red, and purple, respectively.
+Fig. 3.
 
-The dynamics of the AMOC collapse and recovery can be captured by a reduced model. We assume *ϕ*<sub>3</sub> (i.e., *S<sub>S</sub>*) is constant and that *A<sub>N</sub>* is negligible. The former assumption is justified as it can be deduced from [Fig. 3](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig3), while the latter is justified since the hosing transport into box *N* is several orders of magnitude smaller than the other transports. Now, for *q* &gt; 0, it holds that
+Instantons (left) from the ON state to the OFF state and (right) reverse shown as the (top) five salinities and (bottom) AMOC strength, with the optimal freshwater forcing as insets. The salinities *S<sub>N</sub>*, *S<sub>T</sub>*, *S<sub>S</sub>*, *S*<sub>IP</sub>, and *S<sub>B</sub>* are indicated by blue, yellow, green, red, and purple, respectively.
+
+The dynamics of the AMOC collapse and recovery can be captured by a reduced model. We assume *ϕ*<sub>3</sub> (i.e., *S<sub>S</sub>*) is constant and that *A<sub>N</sub>* is negligible. The former assumption is justified as it can be deduced from [Fig. 3](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig3), while the latter is justified since the hosing transport into box *N* is several orders of magnitude smaller than the other transports. Now, for *q* > 0, it holds that
 
 $$
 \begin{array}{l} {\overset{˙}{q} = \kappa\beta S_{0}{\overset{˙}{\phi}}_{1}} \\ {\ {}\ {} = \kappa\beta S_{0}\frac{t_{d}}{V_{0}V_{1}}{({{({K_{N} + q})}{({\phi_{2} - \phi_{1}})} - F_{N}})}} \end{array},
@@ -371,7 +391,7 @@ $$
 
 and then, substituting the relation *ϕ*<sub>1</sub>(*q*) derived directly from [(10)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E10) yields
 
-**Equation 14.**
+**(14)**
 
 $$
 \begin{array}{l} {{\overset{˙}{q}}_{\text{ON}}{({q,\phi_{2}})} = A_{\text{ON}}q^{2} + B_{\text{ON}}q + C_{\text{ON}}} \\ \text{with} \\ {A_{\text{ON}} = - \frac{t_{d}}{V_{0}V_{1}},} \\ {B_{\text{ON}} = \frac{t_{d}}{V_{0}V_{1}}{({\kappa\beta S_{0}{({\phi_{2} - \phi_{3}})} - K_{N} + \kappa\alpha{({T_{S} - T_{0}})}})},} \\ {C_{\text{ON}} = \frac{t_{d}}{V_{0}V_{1}}\kappa\beta S_{0}\left({K_{N}\left({\phi_{2} + \frac{\alpha{({T_{S} - T_{0}})}}{\beta S_{0}} - \phi_{3}} \right) - F_{N}} \right) \cdot} \end{array}
@@ -379,7 +399,7 @@ $$
 
 A similar derivation can be done for the AMOC dynamics as *q* < 0 which leads to
 
-**Equation 15.**
+**(15)**
 
 $$
 \begin{array}{l} {{\overset{˙}{q}}_{\text{OFF}}{({q,\phi_{2}})} = A_{\text{OFF}}q^{2} + B_{\text{OFF}}q + C_{\text{OFF}}} \\ \text{with} \\ {A_{\text{OFF}} = \frac{t_{d}}{V_{0}V_{1}}} \\ {B_{\text{OFF}} = \frac{t_{d}}{V_{0}V_{1}}{({\kappa\beta S_{0}{({\phi_{3} - \phi_{5}})} - K_{N} - \kappa\alpha{({T_{S} - T_{0}})}})}} \\ {C_{\text{OFF}} = \frac{t_{d}}{V_{0}V_{1}}\kappa\beta S_{0}\left({K_{N}\left({\phi_{2} + \frac{\alpha{({T_{S} - T_{0}})}}{\beta S_{0}} - \phi_{3}} \right) - F_{N}} \right) \cdot} \end{array}
@@ -389,13 +409,15 @@ The evolution of $\overset{˙}{q}{({q,\phi_{2}})}$ along the instantons is depic
 
 ![Figure 4](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-f4.jpg)
 
-**Figure 4.** Dynamics of the (a)–(d) AMOC collapse (e)–(h) AMOC recovery: $\overset{˙}{q}{({q,\phi_{2}})}$ (blue) in the $({\overset{˙}{q},q})$ plane with time *t* and salinity *ϕ*<sub>2</sub> values along each instanton added and current AMOC strength *q* indicated by the red dot. The arrows on the *q* axis indicate the sign of $\overset{˙}{q}$. (i) Complete $\overset{˙}{q}{({q,\phi_{2}})}$ curves for several *ϕ*<sub>2</sub> ∈ (1.01, 1.05).
+Fig. 4.
+
+Dynamics of the (a)–(d) AMOC collapse (e)–(h) AMOC recovery: $\overset{˙}{q}{({q,\phi_{2}})}$ (blue) in the $({\overset{˙}{q},q})$ plane with time *t* and salinity *ϕ*<sub>2</sub> values along each instanton added and current AMOC strength *q* indicated by the red dot. The arrows on the *q* axis indicate the sign of $\overset{˙}{q}$. (i) Complete $\overset{˙}{q}{({q,\phi_{2}})}$ curves for several *ϕ*<sub>2</sub> ∈ (1.01, 1.05).
 
 #### 1) Collapse
 
-Initially, the system is in equilibrium <strong><em>ϕ</em></strong><sub>ON</sub>, which is a stable root of ${\overset{˙}{q}}_{\text{ON}}{({q,\boldsymbol{ϕ}_{2}})} = 0$ ([Fig. 4a](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). This right root is stable since a small increase (decrease) in *q* would cause the *N* box to become saltier (fresher), which is mitigated by a decrease (an increase) in northern gyre transport that in turn freshens (salinifies) the northern box, which finally weakens (strengthens) the AMOC. This stable root will continue to exist as long as the discriminant of ${\overset{˙}{q}}_{\text{ON}}{({q,\phi_{2}})}$ stays positive, i.e., $D_{\text{ON}} = B_{\text{ON}}^{2} - 4A_{\text{ON}}C_{\text{ON}} > 0$. It can be derived that this condition is equivalent to
+Initially, the system is in equilibrium <strong>*ϕ*</strong><sub>ON</sub>, which is a stable root of ${\overset{˙}{q}}_{\text{ON}}{({q,\boldsymbol{ϕ}_{2}})} = 0$ ([Fig. 4a](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). This right root is stable since a small increase (decrease) in *q* would cause the *N* box to become saltier (fresher), which is mitigated by a decrease (an increase) in northern gyre transport that in turn freshens (salinifies) the northern box, which finally weakens (strengthens) the AMOC. This stable root will continue to exist as long as the discriminant of ${\overset{˙}{q}}_{\text{ON}}{({q,\phi_{2}})}$ stays positive, i.e., $D_{\text{ON}} = B_{\text{ON}}^{2} - 4A_{\text{ON}}C_{\text{ON}} > 0$. It can be derived that this condition is equivalent to
 
-**Equation 16.**
+**(16)**
 
 $$
 \begin{array}{l} {\phi_{2} - \phi_{3} > r{({T_{S} - T_{0}})} - k_{N} + 2\sqrt{f_{N}} \approx 0.0494} \\ {\text{or}\hspace{0.33em}\phi_{2} - \phi_{3} < r{({T_{S} - T_{0}})} - k_{N} - 2\sqrt{f_{N}} \approx - 0.0477} \\ {\text{where}\hspace{0.33em}k_{N} = \frac{K_{N}}{\kappa\beta S_{0}},\hspace{1em}r = \frac{\alpha}{\beta S_{0}},\hspace{1em}\text{and}\hspace{1em}f_{N} = \frac{F_{N}}{\kappa\beta S_{0}}} \end{array},
@@ -405,7 +427,7 @@ where only the first inequality is considered as *ϕ*<sub>2</sub> − *ϕ*<sub>3
 
 The AMOC collapse paradoxically starts off with an increase in its strength. Initially, the optimal hosing scheme salinifies the northern *N* and the thermocline *T* boxes, while the other salinities change marginally as their volumes are larger. The increase in *S<sub>N</sub>* causes an increase in *q*, peaking at roughly *t* ≈ 10.8 years with *q* ≈ 16.3 Sv. This short salinification pulse ends already at *t* ≈ 12 years, and *q* is back at its original level. However, the current state is a transient state (i.e., nonequilibrium), with box *T* slightly fresher ($\mathcal{O}{(10^{- 3})}$), while the others are marginally saltier ($\mathcal{O}{(10^{- 4})}$) compared to the equilibrium ON state. So, the salt is redistributed. The salinity difference *S<sub>N</sub>* − *S<sub>S</sub>*, which determines the AMOC strength, is still the same, while *S<sub>T</sub>* − *S<sub>N</sub>* has decreased. When applying freshwater to the northern boxes, the salinity difference *S<sub>N</sub>* − *S<sub>S</sub>* drops, and *S<sub>N</sub>* cannot as easily be restored via the gyre since *S<sub>T</sub>* − *S<sub>N</sub>* is lower. This also follows from [(16)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E16): as *ϕ*<sub>2</sub> − *ϕ*<sub>3</sub> decreases, the discriminant *D*<sub>ON</sub> will decrease; thus, the distance between the two roots in [Fig. 4a](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4) diminishes and the stability region for an ON state narrows. This destabilizing effect of the initial AMOC strengthening is quantified by computing the probabilities of a collapse within 100 years for trajectories starting in the standard ON state and in this destabilized state. These probabilities are estimated using Monte Carlo simulations for various (unrealistically high) noise levels $\sqrt{\nu} \in {\{{0.11,\hspace{0.33em}0.10,\hspace{0.33em}0.09,\hspace{0.33em}0.08}\}}\hspace{0.33em}\text{Sv}$. They are \{\{6.4 × 10<sup>−3</sup>, 6.5 × 10<sup>−3</sup>\}, \{1.9 × 10<sup>−3</sup>, 2.1 × 10<sup>−3</sup>\}, \{3 × 10<sup>−4</sup>, 4 × 10<sup>−4</sup>\}, \{2 × 10<sup>−5</sup>, 4 × 10<sup>−5</sup>\}\} for trajectories starting in the ON state and in the destabilized state, respectively. Hence, this probability is only slightly larger in the destabilized state than in the ON state for the various noise levels. However, the ratio of the respective probabilities increases for smaller noise, and hence, especially in the low-noise regime, this initial strengthening of the AMOC increases the collapse probability significantly.
 
-After this initial strengthening, a relatively large freshwater pulse is added to *T* during *t* ∈ (11, 15) years causing its salinity to drop. Now, fresher water is transported northward by the AMOC, and so, *S<sub>N</sub>* drops too. This in turn causes the AMOC strength to decrease, so less saline water is transported northward by it, which decreases *S<sub>N</sub>* even further: the salt-advection feedback. This freshening of *N* is partly offset by salt transport by the northern gyre. Note that this also follows from [(14)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E14): for increased *ϕ*<sub>2</sub>, the stable root disappears and ${\overset{˙}{q}}_{\text{ON}} < 0$ for all *q* &gt; 0 ([Fig. 4b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). Using [(16)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E16) and taking *ϕ*<sub>3</sub> ≈ *ϕ*<sub>ON,3</sub>, then no roots exist for *ϕ*<sub>2</sub> < 1.0146 (*S<sub>T</sub>* < 35.5). During this time, the salinities of *S* and IP increase due to the pulse of salinity and remain at this level with an increased Indo-Pacific gyre transport.
+After this initial strengthening, a relatively large freshwater pulse is added to *T* during *t* ∈ (11, 15) years causing its salinity to drop. Now, fresher water is transported northward by the AMOC, and so, *S<sub>N</sub>* drops too. This in turn causes the AMOC strength to decrease, so less saline water is transported northward by it, which decreases *S<sub>N</sub>* even further: the salt-advection feedback. This freshening of *N* is partly offset by salt transport by the northern gyre. Note that this also follows from [(14)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E14): for increased *ϕ*<sub>2</sub>, the stable root disappears and ${\overset{˙}{q}}_{\text{ON}} < 0$ for all *q* > 0 ([Fig. 4b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). Using [(16)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E16) and taking *ϕ*<sub>3</sub> ≈ *ϕ*<sub>ON,3</sub>, then no roots exist for *ϕ*<sub>2</sub> < 1.0146 (*S<sub>T</sub>* < 35.5). During this time, the salinities of *S* and IP increase due to the pulse of salinity and remain at this level with an increased Indo-Pacific gyre transport.
 
 The freshwater pulse peaks at *t* = 12 years and then decreases. The *T* box is not freshened anymore, and its salinity increases again due to the reduced advection of saline water to the north and of fresher water from the *S* and IP boxes. Apparently, a fresher Atlantic thermocline is no longer needed to destabilize the AMOC. Its salinity even overshoots before it converges to its new stable *ϕ*<sub>OFF,2</sub> state. As can be seen from [Fig. 4c](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4), a stable ON state exists again, but the current state of the AMOC is to the left of the unstable root and hence in an unstable regime. The AMOC is now too weak to sustain itself as it cannot transport enough salt northward and even a saltier thermocline cannot save it. At the maximum value of *ϕ*<sub>2</sub> < 1.025 (*S<sub>T</sub>* ≈ 35.9), the AMOC is still unstable ($\overset{˙}{q} < 0$) for *q* < 2.9 Sv.
 
@@ -417,7 +439,7 @@ As seen in [Fig. 4e](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D
 
 To restart the AMOC, the *N* box needs to be more saline, which can only be achieved via northern gyre transport from *T* and its increased salinity *S<sub>T</sub>*. That is why *ϕ*<sub>2</sub> only occurs multiplied by the gyre coefficient *K<sub>N</sub>* in [(15)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E15). From this equation, it can also be derived that there will always be a stable attracting root in the range *q* < 0 unless
 
-**Equation 17.**
+**(17)**
 
 $$
 \phi_{2} \geq \phi_{3} + \frac{f_{N}}{k_{N}} - r{({T_{S} - T_{0}})} \approx 1.045.
@@ -429,7 +451,7 @@ So, the salinities *S<sub>T</sub>* and *S<sub>N</sub>* (via the gyre transport) 
 
 The moment that the AMOC reverses, indeed at *S<sub>T</sub>* ≈ 36.58, there is no longer a attracting stable OFF state. Suddenly, a large salinity transport occurs from the *T* box to the *N* box. Hence, the salinity in the *T* box rapidly drops, while the opposite takes place in the northern box. With this strong increase in *S<sub>N</sub>*, the AMOC strength also rises fast and even overshoots above the level of the stable root ${\overset{˙}{q}}_{\text{ON}}{({q,\phi_{2}})} = 0$ ([Fig. 4h](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). During the increase of the AMOC, the salinities in IP and *S* adjust with a decreased Indo-Pacific gyre transport.
 
-From thereon, the AMOC converges to the stable ON state: the *N* box freshens and the *T* box salinifies via a reduced northern gyre transport; with that, the AMOC strength decreases to the stable ON equilibrium at *q* = 15 Sv ([Fig. 3d](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig3)). Note that due to high salinity *S<sub>T</sub>*, just after *q* &gt; 0 is attained, the basin of attraction of the stable root is huge, and so, the system can reach this equilibrium without any additional forcing ([Fig. 4i](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)).
+From thereon, the AMOC converges to the stable ON state: the *N* box freshens and the *T* box salinifies via a reduced northern gyre transport; with that, the AMOC strength decreases to the stable ON equilibrium at *q* = 15 Sv ([Fig. 3d](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig3)). Note that due to high salinity *S<sub>T</sub>*, just after *q* > 0 is attained, the basin of attraction of the stable root is huge, and so, the system can reach this equilibrium without any additional forcing ([Fig. 4i](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)).
 
 ### c. Sharp versus sustained forcing
 
@@ -449,13 +471,13 @@ which are additional outpour via gyres and varying outpour via advection. Now, *
 
 ### a. Effect of freshwater forcing locations
 
-Following the large deviation principle (LDP), the leading order term of the ratios of probabilities in the limit of small noise can be determined. Suppose one has paths <strong><em>ϕ</em></strong><em><sub>A</sub></em>(*t*) and <strong><em>ϕ</em></strong><em><sub>B</sub></em>(*t*) with Freidlin–Wentzell actions *S<sub>A</sub>* and *S<sub>B</sub>*, respectively, then their relative likelihood is
+Following the large deviation principle (LDP), the leading order term of the ratios of probabilities in the limit of small noise can be determined. Suppose one has paths <strong>*ϕ*</strong>*<sub>A</sub>*(*t*) and <strong>*ϕ*</strong>*<sub>B</sub>*(*t*) with Freidlin–Wentzell actions *S<sub>A</sub>* and *S<sub>B</sub>*, respectively, then their relative likelihood is
 
 $$
 \frac{\mathbb{P}{\lbrack\boldsymbol{ϕ}_{B}\rbrack}}{\mathbb{P}{\lbrack\boldsymbol{ϕ}_{A}\rbrack}} \asymp \exp {({{({S_{A} - S_{B}})}/\epsilon})},
 $$
 
-as long as <strong><em>ϕ</em></strong><em><sub>A</sub></em> and <strong><em>ϕ</em></strong><em><sub>B</sub></em> occur in systems like [(1)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E1) with the same dimensions *d* and *k* and the same smallness parameter *ϵ*; see the derivation in [appendix C](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#app3). Now, the relative likelihood for the collapse and recovery of the AMOC can be determined: $S{\lbrack\boldsymbol{ϕ}_{\text{ON}\rightarrow\text{OFF}}\rbrack} = {({1/2})}{\sum_{t}\xi_{\text{ON}\rightarrow\text{OFF}}^{2}}\mathrm{Δ}t = 0.008\hspace{0.25em}65$ and *S*\[<strong><em>ϕ</em></strong><sub>OFF→ON</sub>\] = 0.011 31 for the standard case of FAMOUS\_B calibrated parameters. Therefore, the collapse is exp\[0.002 66/ϵ\] times more likely than its recovery, which is a factor 1.645 ± 0.115 for our value of ϵ = 0.0055 ± 0.0008.
+as long as <strong>*ϕ*</strong>*<sub>A</sub>* and <strong>*ϕ*</strong>*<sub>B</sub>* occur in systems like [(1)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E1) with the same dimensions *d* and *k* and the same smallness parameter *ϵ*; see the derivation in [appendix C](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#app3). Now, the relative likelihood for the collapse and recovery of the AMOC can be determined: $S{\lbrack\boldsymbol{ϕ}_{\text{ON}\rightarrow\text{OFF}}\rbrack} = {({1/2})}{\sum_{t}\xi_{\text{ON}\rightarrow\text{OFF}}^{2}}\mathrm{Δ}t = 0.008\hspace{0.25em}65$ and *S*\[<strong>*ϕ*</strong><sub>OFF→ON</sub>\] = 0.011 31 for the standard case of FAMOUS\_B calibrated parameters. Therefore, the collapse is exp\[0.002 66/ϵ\] times more likely than its recovery, which is a factor 1.645 ± 0.115 for our value of ϵ = 0.0055 ± 0.0008.
 
 A similar analysis can be done for the AMOC collapse under various freshwater flux parameters as a way to quantify the effect of different forcing strategies. In [Smith and Gregory (2009)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#bib41), it is shown that the AMOC response is sensitive to the choice of hosing regions. By varying the fraction of freshwater forcing in different surface boxes, we can express this sensitivity in terms of relative likelihoods. Previously, we used the noise parameters from the FAMOUS\_B calibration, but now, we vary these and compute for each different set of (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>s</sub>*, *A*<sub>IP</sub>) the most likely noise-induced collapse and associated noise. These parameters are changed using
 
@@ -463,7 +485,7 @@ $$
 {({A_{N},A_{T},A_{S},A_{\text{IP}}})} = {({\gamma_{1},1 - \gamma_{1}, - \gamma_{2},\gamma_{2} - 1})},
 $$
 
-with varying 0 ≤ *γ*<sub>1</sub>, *γ*<sub>2</sub> ≤ 1. Next, the noise vector <strong><em>σ</em></strong> is computed as
+with varying 0 ≤ *γ*<sub>1</sub>, *γ*<sub>2</sub> ≤ 1. Next, the noise vector <strong>*σ*</strong> is computed as
 
 $$
 \sigma_{i} = f_{\text{norm}}\frac{A_{i}}{V_{i}},
@@ -475,7 +497,7 @@ $$
 f_{\text{norm}} = \left. {0.106\hspace{0.25em}318\hspace{0.25em}1} \middle/ \sqrt{{\sum\limits_{i}\left(\frac{A_{i}}{V_{i}} \right)}^{2}} \right.,
 $$
 
-such that the norm ‖<strong><em>σ</em></strong>‖ is 0.106 318 1 as is the case for the original parameters, and a fair comparison can be made. Following these computations, the earlier used (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>s</sub>*, *A*<sub>IP</sub>) = (0.070, 0.752, −0.257, −0.565) is achieved using (*γ*<sub>1</sub>, *γ*<sub>2</sub>) = (0.09, 0.31). The results are in [Table 1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tbl1), where the ratios of the probability of an AMOC collapse for various (*γ*<sub>1</sub>, *γ*<sub>2</sub>) values compared to the probability of an AMOC collapse under the standard parameters are listed.
+such that the norm ‖<strong>*σ*</strong>‖ is 0.106 318 1 as is the case for the original parameters, and a fair comparison can be made. Following these computations, the earlier used (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>s</sub>*, *A*<sub>IP</sub>) = (0.070, 0.752, −0.257, −0.565) is achieved using (*γ*<sub>1</sub>, *γ*<sub>2</sub>) = (0.09, 0.31). The results are in [Table 1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tbl1), where the ratios of the probability of an AMOC collapse for various (*γ*<sub>1</sub>, *γ*<sub>2</sub>) values compared to the probability of an AMOC collapse under the standard parameters are listed.
 
 **Table 1.**
 
@@ -489,7 +511,9 @@ To examine the physical reasons behind the changes in likelihood, the scenario w
 
 ![Figure 5](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-f5.jpg)
 
-**Figure 5.** The instantons for (left) varying *γ*<sub>1</sub> and (right) varying *γ*<sub>2</sub> with dimensional salinities: (a),(f) *S<sub>N</sub>*; (b),(g) *S<sub>T</sub>*; (c),(h) *S<sub>S</sub>*; and (d),(i) *S*<sub>IP</sub> and (e),(j) the associated optimal freshwater forcings.
+Fig. 5.
+
+The instantons for (left) varying *γ*<sub>1</sub> and (right) varying *γ*<sub>2</sub> with dimensional salinities: (a),(f) *S<sub>N</sub>*; (b),(g) *S<sub>T</sub>*; (c),(h) *S<sub>S</sub>*; and (d),(i) *S*<sub>IP</sub> and (e),(j) the associated optimal freshwater forcings.
 
 As *γ*<sub>1</sub> is higher than the optimal value *γ*<sub>1</sub> = 0.25, the initial salinification becomes larger, while the subsequent freshwater pulse is sharper and higher. As discussed before, the initial salinification puts the system into a transient state with a fresher *T* box, which destabilizes the AMOC; see also derivation [(14)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E14). As *γ*<sub>1</sub> increases, it becomes harder to directly freshen *T*, and so, the higher initial salinification with a temporary stronger AMOC is required. However, *S<sub>T</sub>* is still higher than usual, so the upcoming freshwater pulse also needs to be stronger. On the other hand, if *γ*<sub>1</sub> decreases from the optimal value, the only way to get the necessary freshwater into box *N* is via advection and gyre transport, which is ineffective as the freshwater input into *T* also leaks to the *S* and IP boxes. So, some freshwater input directly into *N* helps, especially since *V<sub>N</sub>* is relatively small, so its salinity is more easily changed. In conclusion, for *γ*<sub>1</sub>, there is an optimal compromise: *γ*<sub>1</sub> needs to be low enough to directly freshen the stabilizing saline thermocline yet high enough to add freshwater to the relatively small *N* box.
 
@@ -507,21 +531,23 @@ $$
 
 where
 
-**Equation 18.**
+**(18)**
 
 $$
 h{(t)} = {\{\begin{array}{ll} {- 0.012t} & {\text{for}\hspace{0.33em}t < 25} \\ {- 0.3 + 0.012{({t - 25})}} & {\text{for}\hspace{0.33em}t > 25,} \end{array}}
 $$
 
-where <strong><em>σ</em></strong> follows from the original hosing parameters from the FAMOUS\_B calibration. Note that with this simple hosing procedure, the amount of hosing sufficient for a transition is not minimized nor the stable OFF state was reached. Moreover, the graph in the original paper was produced with the FAMOUS\_A hosing parameters. In [Fig. 6a](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig6), the instanton is shown, directly followed by the “anti”-instanton, so it is the most likely transition path from ON to OFF and back. Both are computed for the original hosing fractions and are already discussed in [section 4](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#s4). The comparison of the two graphs in [Fig. 6](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig6) illuminates the different behaviors of noise-induced and bifurcation-induced tipping.
+where <strong>*σ*</strong> follows from the original hosing parameters from the FAMOUS\_B calibration. Note that with this simple hosing procedure, the amount of hosing sufficient for a transition is not minimized nor the stable OFF state was reached. Moreover, the graph in the original paper was produced with the FAMOUS\_A hosing parameters. In [Fig. 6a](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig6), the instanton is shown, directly followed by the “anti”-instanton, so it is the most likely transition path from ON to OFF and back. Both are computed for the original hosing fractions and are already discussed in [section 4](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#s4). The comparison of the two graphs in [Fig. 6](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig6) illuminates the different behaviors of noise-induced and bifurcation-induced tipping.
 
 ![Figure 6](https://journals.ametsoc.org/view/journals/phoc/54/12/full-JPO-D-23-0234.1-f6.jpg)
 
-**Figure 6.** (a) The instanton directly followed by the anti-instanton and (b) the deterministic model behavior under the prescribed freshwater forcing [(18)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E18) for dimensional salinities: *S<sub>N</sub>* (red), *S<sub>T</sub>* (blue), *S<sub>S</sub>* (cyan), *S*<sub>IP</sub> (brown), and *S<sub>B</sub>* (black).
+Fig. 6.
+
+(a) The instanton directly followed by the anti-instanton and (b) the deterministic model behavior under the prescribed freshwater forcing [(18)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E18) for dimensional salinities: *S<sub>N</sub>* (red), *S<sub>T</sub>* (blue), *S<sub>S</sub>* (cyan), *S*<sub>IP</sub> (brown), and *S<sub>B</sub>* (black).
 
 First, the salinity *S<sub>T</sub>* is in the deterministic hosing simulation much lower than for the instanton trajectory. In the former, freshwater is continuously put into the thermocline box causing its salinity to stay low. But along the instanton, one sees *S<sub>T</sub>* bouncing back since an AMOC collapse means that salt is no longer transported northward out of the thermocline. Second, the salinity *S<sub>N</sub>* drops less rapidly than in the instanton’s case. The main reason is that in the latter case, a sharp freshwater pulse is introduced to the *T* box, which rapidly freshens the northern box via the AMOC before it collapses, whereas in the former case, the freshwater is introduced gradually, so *S<sub>N</sub>* drops less rapidly. Third, smaller features are seen in the trajectories of *S*<sub>IP</sub> and *S<sub>S</sub>*. For these boxes, the salinities grow more slowly since freshwater is extracted more gently. It seems that due to the excess freshwater extraction in the hosing, the salinities of these two boxes and of the *B* box are artificially higher. Last, the recovery of the AMOC shows the same overshooting for both freshwater forcing strategies: in both cases, we need *S<sub>T</sub>* ≈ 36.58 since this is just salty enough to reactivate the AMOC. After this, all the salt is suddenly transported northward, causing a huge rise and drop in *S<sub>N</sub>* and *S<sub>T</sub>*, respectively. Small salinity differences after the recovery between the hosing strategies are because in the linear hosing case, freshwater is still being extracted from *T*, and so additional salt is transported northward causing a higher *S<sub>N</sub>*. That the bifurcation- and noise-induced tipping do not differ that much when the AMOC recovers could also be concluded from [Figs. 4e–g](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4), as the system stays close to the shifting stable root.
 
-Comparing the bifurcation points of the system with the computed optimal forcing also indicates the similarity between the most likely noise-induced and bifurcation-induced recovery. The AMOC has two stable states for *h* ∈ (−0.069, 0.025), i.e., (−0.066, 0.180) Sv of freshwater input into *N* and *T*. So, in the quasi-equilibrium approach done in [Fig. 6b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig6), the AMOC is in a monostable OFF and ON regimes for *t* ∈ (6, 44) years and *t* &gt; 52 years, respectively. The optimal forcing for the noise-induced AMOC collapse only crosses the bifurcation point briefly for 1.7 years \[*t* ∈ (12, 13.7) years, see [Fig. 2c](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig2)\], and this ends already 1.3 years before reaching the separatrix. A brief time interval where no stable ON state exists (see [Fig. 4b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)) is enough to put the AMOC in an unstable regime from where it collapses even though a stable ON state exists again (see [Fig. 4c](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). Contrarily, the optimal forcing for the recovery crosses the bifurcation threshold for *t* ∈ (15.9, 25) years continuing till the separatrix, see [Fig. 2d](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig2). So here, the separatrix is crossed when no stable OFF state exists, similar to a bifurcation-induced tipping. This can also be deduced from [Figs. 4e–g](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4): the crossing happens when eventually there is no stable root for *q* < 0, i.e., the OFF regime no longer sees any state with a decreasing *q* for the given salinity *ϕ*<sub>2</sub>. Hence, the most likely noise-induced collapse only crosses the bifurcation briefly and before reaching the separatrix, while the noise-induced collapse has a sustained forcing that crosses this bifurcation threshold through to the separatrix and behaves like a bifurcation-induced tipping.
+Comparing the bifurcation points of the system with the computed optimal forcing also indicates the similarity between the most likely noise-induced and bifurcation-induced recovery. The AMOC has two stable states for *h* ∈ (−0.069, 0.025), i.e., (−0.066, 0.180) Sv of freshwater input into *N* and *T*. So, in the quasi-equilibrium approach done in [Fig. 6b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig6), the AMOC is in a monostable OFF and ON regimes for *t* ∈ (6, 44) years and *t* > 52 years, respectively. The optimal forcing for the noise-induced AMOC collapse only crosses the bifurcation point briefly for 1.7 years \[*t* ∈ (12, 13.7) years, see [Fig. 2c](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig2)\], and this ends already 1.3 years before reaching the separatrix. A brief time interval where no stable ON state exists (see [Fig. 4b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)) is enough to put the AMOC in an unstable regime from where it collapses even though a stable ON state exists again (see [Fig. 4c](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4)). Contrarily, the optimal forcing for the recovery crosses the bifurcation threshold for *t* ∈ (15.9, 25) years continuing till the separatrix, see [Fig. 2d](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig2). So here, the separatrix is crossed when no stable OFF state exists, similar to a bifurcation-induced tipping. This can also be deduced from [Figs. 4e–g](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#fig4): the crossing happens when eventually there is no stable root for *q* < 0, i.e., the OFF regime no longer sees any state with a decreasing *q* for the given salinity *ϕ*<sub>2</sub>. Hence, the most likely noise-induced collapse only crosses the bifurcation briefly and before reaching the separatrix, while the noise-induced collapse has a sustained forcing that crosses this bifurcation threshold through to the separatrix and behaves like a bifurcation-induced tipping.
 
 ## 6. Summary and discussion
 
@@ -547,7 +573,7 @@ The results can be readily reproduced using the described method and the stated 
 
 ### Numerical Solution of the Instanton Equations
 
-We want to solve the Hamiltonian [(6)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E6) with boundary conditions <strong><em>ϕ</em></strong>(0) = **x** and <strong><em>ϕ</em></strong>(*T*) = **y**. Reformulating it as a minimization problem of the cost function yields
+We want to solve the Hamiltonian [(6)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E6) with boundary conditions <strong>*ϕ*</strong>(0) = **x** and <strong>*ϕ*</strong>(*T*) = **y**. Reformulating it as a minimization problem of the cost function yields
 
 $$
 \begin{array}{l} {J{\lbrack{\boldsymbol{ϕ}{(t)},\boldsymbol{θ}{(t)},\boldsymbol{μ}{(t)}}\rbrack} = \frac{1}{2}{\int_{0}^{T}{\left\langle {\boldsymbol{θ}{(t)},\mathbf{a}\boldsymbol{θ}{(t)}} \right\rangle dt}}} \\ {+ {\int_{0}^{T}{\left\langle {\boldsymbol{μ}{(t)},\overset{˙}{\boldsymbol{ϕ}}{(t)} - \mathbf{f}{\lbrack{\boldsymbol{ϕ}{(t)}}\rbrack} - \mathbf{a}\boldsymbol{θ}{(t)}} \right\rangle dt}}} \\ {\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em}\hspace{0.25em} + \left\langle {\beta,\boldsymbol{ϕ}{(T)} - \mathbf{y}} \right\rangle + \lambda\left\| {\boldsymbol{ϕ}{(T)} - \mathbf{y}} \right\|^{2},} \end{array}
@@ -565,37 +591,37 @@ $$
 \begin{array}{l} {\frac{\partial J}{\partial\lambda} = \left\| {\boldsymbol{ϕ}{(T)} - \mathbf{y}} \right\|^{2} = 0} \\ {\nabla_{\boldsymbol{β}}J = \boldsymbol{ϕ}{(T)} - \mathbf{y} = 0.} \end{array}
 $$
 
-Minimizing this cost function together with initial condition <strong><em>ϕ</em></strong>(0) = **x** solves the instanton equations. This pseudocode is used to find the minimum:
+Minimizing this cost function together with initial condition <strong>*ϕ*</strong>(0) = **x** solves the instanton equations. This pseudocode is used to find the minimum:
 
-**Given initials** <strong><em>ϕ</em></strong><sup>0</sup>(*t*), <strong><em>θ</em></strong><sup>0</sup>(*t*), <strong><em>μ</em></strong><sup>0</sup>(*t*)
+**Given initials** <strong>*ϕ*</strong><sup>0</sup>(*t*), <strong>*θ*</strong><sup>0</sup>(*t*), <strong>*μ*</strong><sup>0</sup>(*t*)
 
 **Repeat:**
 
-&emsp;&emsp;**Repeat until** ǁ<strong><em>θ</em></strong><em><sup>k</sup></em>(*t*) − <strong><em>μ</em></strong><em><sup>k</sup></em><sup>+1</sup>(*t*)ǁ<**tol:**
+  **Repeat until** ǁ<strong>*θ*</strong>*<sup>k</sup>*(*t*) − <strong>*μ*</strong>*<sup>k</sup>*<sup>+1</sup>(*t*)ǁ&lt;**tol:**
 
-&emsp;&emsp;&emsp;&emsp;**Integrate forward**
+    **Integrate forward**
 
-&emsp;&emsp;&emsp;&emsp;&emsp;&emsp; ${\overset{˙}{\boldsymbol{ϕ}}}^{k + 1}{(t)} = \mathbf{f}{\lbrack{\boldsymbol{ϕ}^{k}{(t)}}\rbrack} + \mathbf{a}\boldsymbol{θ}^{k}{(t)}$
+       ${\overset{˙}{\boldsymbol{ϕ}}}^{k + 1}{(t)} = \mathbf{f}{\lbrack{\boldsymbol{ϕ}^{k}{(t)}}\rbrack} + \mathbf{a}\boldsymbol{θ}^{k}{(t)}$
 
-&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;**with** <strong><em>ϕ</em></strong><em><sup>k</sup></em><sup>+1</sup>(0) = **x**
+      **with** <strong>*ϕ*</strong>*<sup>k</sup>*<sup>+1</sup>(0) = **x**
 
-&emsp;&emsp;&emsp;&emsp;**Integrate backward**
+    **Integrate backward**
 
-&emsp;&emsp;&emsp;&emsp;&emsp; ${\overset{˙}{\boldsymbol{μ}}}^{k + 1}{(t)} = - \nabla\mathbf{f}{\lbrack{\boldsymbol{ϕ}^{k + 1}{(t)}}\rbrack}^{\text{T}}\boldsymbol{μ}^{k}{(t)}$
+      ${\overset{˙}{\boldsymbol{μ}}}^{k + 1}{(t)} = - \nabla\mathbf{f}{\lbrack{\boldsymbol{ϕ}^{k + 1}{(t)}}\rbrack}^{\text{T}}\boldsymbol{μ}^{k}{(t)}$
 
-&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;**with** <strong><em>μ</em></strong><em><sup>k</sup></em><sup>+1</sup>(*T*) = −(2<em>λ</em>(<strong><em>ϕ</em></strong><em><sup>k</sup></em><sup>+1</sup>(*T*) − **y**) + <strong><em>β</em></strong>),
+      **with** <strong>*μ*</strong>*<sup>k</sup>*<sup>+1</sup>(*T*) = −(2<em>λ</em>(<strong>*ϕ*</strong>*<sup>k</sup>*<sup>+1</sup>(*T*) − **y**) + <strong>*β*</strong>),
 
-&emsp;&emsp;&emsp;&emsp;<strong><em>θ</em></strong><em><sup>k</sup></em><sup>+1</sup>(*t*) = <strong><em>θ</em></strong><em><sup>k</sup></em> − *α*(<strong><em>θ</em></strong><em><sup>k</sup></em>(*t*) − <strong><em>μ</em></strong><em><sup>k</sup></em><sup>+1</sup>(*t*))
+    <strong>*θ*</strong>*<sup>k</sup>*<sup>+1</sup>(*t*) = <strong>*θ*</strong>*<sup>k</sup>* − *α*(<strong>*θ*</strong>*<sup>k</sup>*(*t*) − <strong>*μ*</strong>*<sup>k</sup>*<sup>+1</sup>(*t*))
 
-&emsp;&emsp;&emsp;&emsp;&emsp;**with** *α* = max\{*α|J*\[<strong><em>ϕ</em></strong><em><sup>k</sup></em><sup>+1</sup>, <strong><em>θ</em></strong><em><sup>k</sup></em><sup>+1</sup>, <strong><em>μ</em></strong><em><sup>k</sup></em><sup>+1</sup>\]
+     **with** *α* = max\{*α|J*\[<strong>*ϕ*</strong>*<sup>k</sup>*<sup>+1</sup>, <strong>*θ*</strong>*<sup>k</sup>*<sup>+1</sup>, <strong>*μ*</strong>*<sup>k</sup>*<sup>+1</sup>\]
 
-&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;<*J*\[<strong><em>ϕ</em></strong><em><sup>k</sup></em><sup>+1</sup>, <strong><em>θ</em></strong><em><sup>k</sup></em>, <strong><em>μ</em></strong><em><sup>k</sup></em><sup>+1</sup>\]\}
+      &lt;*J*\[<strong>*ϕ*</strong>*<sup>k</sup>*<sup>+1</sup>, <strong>*θ*</strong>*<sup>k</sup>*, <strong>*μ*</strong>*<sup>k</sup>*<sup>+1</sup>\]\}
 
-&emsp;&emsp;<strong><em>β</em></strong> → <strong><em>β</em></strong> + *λ*(<strong><em>ϕ</em></strong><em><sup>k</sup></em><sup>+1</sup>(*T*) − **y**)
+  <strong>*β*</strong> → <strong>*β*</strong> + *λ*(<strong>*ϕ*</strong>*<sup>k</sup>*<sup>+1</sup>(*T*) − **y**)
 
-&emsp;&emsp;*λ* → *f<sub>λ</sub>λ*
+  *λ* → *f<sub>λ</sub>λ*
 
-where *f<sub>λ</sub>* &gt; 1 is a factor to update *λ*. The algorithm searches for the end condition <strong><em>θ</em></strong>(*T*) = −*β* such that <strong><em>ϕ</em></strong>(*T*) = **y**. The equation for the path <strong><em>ϕ</em></strong>(*t*) is integrated forward in time, while that for the conjugate momentum is integrated backward in time to ensure numerical stability. To speed up convergence, we added <strong><em>θ</em></strong> = 0 after *q* switches sign. This is justified as the model converges deterministically to the new stationary point after this switch following the analysis done in [section 4b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#s4b).
+where *f<sub>λ</sub>* > 1 is a factor to update *λ*. The algorithm searches for the end condition <strong>*θ*</strong>(*T*) = −*β* such that <strong>*ϕ*</strong>(*T*) = **y**. The equation for the path <strong>*ϕ*</strong>(*t*) is integrated forward in time, while that for the conjugate momentum is integrated backward in time to ensure numerical stability. To speed up convergence, we added <strong>*θ*</strong> = 0 after *q* switches sign. This is justified as the model converges deterministically to the new stationary point after this switch following the analysis done in [section 4b](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#s4b).
 
 ## APPENDIX B
 
@@ -619,13 +645,13 @@ $$
 \begin{array}{l} {d\mathbf{X}_{t}^{1} = \mathbf{f}_{1}{(\mathbf{X}_{t}^{1})}dt + \boldsymbol{σ}_{1}\sqrt{\epsilon}\hspace{0.25em}d\mathbf{W}_{t}^{1}} \\ {d\mathbf{X}_{t}^{2} = \mathbf{f}_{2}{(\mathbf{X}_{t}^{2})}dt + \boldsymbol{σ}_{2}\sqrt{\epsilon}\hspace{0.25em}d\mathbf{W}_{t}^{2}} \end{array},
 $$
 
-where $\mathbf{X}_{t}^{i} \in \mathbb{R}^{d}$ is the state vector, $\left. \mathbf{f}_{i}:\mathbb{R}^{d}\rightarrow\mathbb{R}^{d} \right.$ is the deterministic drift, $\mathbf{W}_{t}^{i}$ is a *k*-dimensional Wiener process, and $\boldsymbol{σ}_{i} \in \mathbb{R}^{d \times k}$ distributes the noise for *i* ∈ \{1, 2\}. We need ‖<strong><em>σ</em></strong><sub>1</sub>‖ = ‖<strong><em>σ</em></strong><sub>2</sub>‖ in order for the noise amplitudes to be the same in both systems. Again, we state [(2)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E2) for both systems:
+where $\mathbf{X}_{t}^{i} \in \mathbb{R}^{d}$ is the state vector, $\left. \mathbf{f}_{i}:\mathbb{R}^{d}\rightarrow\mathbb{R}^{d} \right.$ is the deterministic drift, $\mathbf{W}_{t}^{i}$ is a *k*-dimensional Wiener process, and $\boldsymbol{σ}_{i} \in \mathbb{R}^{d \times k}$ distributes the noise for *i* ∈ \{1, 2\}. We need ‖<strong>*σ*</strong><sub>1</sub>‖ = ‖<strong>*σ*</strong><sub>2</sub>‖ in order for the noise amplitudes to be the same in both systems. Again, we state [(2)](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#E2) for both systems:
 
 $$
 \epsilon\hspace{0.25em}\log \left({\mathbb{P}\left\lbrack {\underset{t \in {\lbrack{0,T}\rbrack}}{\sup }\left\| {\mathbf{X}_{t}^{i} - \boldsymbol{ϕ}^{i}{(t)}} \right\| < \delta} \right\rbrack} \right) = - S_{T}^{i}{\lbrack\boldsymbol{ϕ}^{i}\rbrack} + \mathcal{ℴ}{(\epsilon)},
 $$
 
-where $S_{T}^{i}$ is the Freidlin–Wentzell action for system *i* and $\left. \boldsymbol{ϕ}^{i}{(t)}:{\lbrack{0,T}\rbrack}\rightarrow\mathbb{R}^{d} \right.$ is a path in that system. The relative likelihood in the low-noise limit between path <strong><em>ϕ</em></strong><sup>1</sup>(*t*) in the first and <strong><em>ϕ</em></strong><sup>2</sup>(*t*) in the second system is now computed as
+where $S_{T}^{i}$ is the Freidlin–Wentzell action for system *i* and $\left. \boldsymbol{ϕ}^{i}{(t)}:{\lbrack{0,T}\rbrack}\rightarrow\mathbb{R}^{d} \right.$ is a path in that system. The relative likelihood in the low-noise limit between path <strong>*ϕ*</strong><sup>1</sup>(*t*) in the first and <strong>*ϕ*</strong><sup>2</sup>(*t*) in the second system is now computed as
 
 $$
 \begin{array}{l} {\epsilon\hspace{0.25em}\log \left(\frac{\mathbb{P}\left\lbrack {{\sup }_{t \in {\lbrack{0,T}\rbrack}}\left\| {\mathbf{X}_{t}^{1} - \boldsymbol{ϕ}^{1}{(t)}} \right\| < \delta} \right\rbrack}{\mathbb{P}\left\lbrack {{\sup }_{t \in {\lbrack{0,T}\rbrack}}\left\| {\mathbf{X}_{t}^{2} - \boldsymbol{ϕ}^{2}{(t)}} \right\| < \delta} \right\rbrack} \right)} \\ {\hspace{1em} = S_{T}^{2}{\lbrack\boldsymbol{ϕ}^{2}\rbrack} - S_{T}^{1}{\lbrack\boldsymbol{ϕ}^{1}\rbrack} + \mathcal{ℴ}{(\epsilon)},} \end{array}
@@ -639,102 +665,102 @@ $$
 
 ## References (50 total, showing 50)
 
-- Alkhayuon, H., P. Ashwin, L. C. Jackson, C. Quinn, and R. A. Wood, 2019: Basin bifurcations, oscillatory instability and rate-induced thresholds for Atlantic meridional overturning circulation in a global oceanic box model. <em>Proc. Roy. Soc.</em>, **475A**, 20190051, [https://doi.org/10.1098/rspa.2019.0051](https://doi.org/10.1098/rspa.2019.0051).
+- Alkhayuon, H., P. Ashwin, L. C. Jackson, C. Quinn, and R. A. Wood, 2019: Basin bifurcations, oscillatory instability and rate-induced thresholds for Atlantic meridional overturning circulation in a global oceanic box model. <em>*Proc. Roy. Soc.*</em>, **475A**, 20190051, [https://doi.org/10.1098/rspa.2019.0051](https://doi.org/10.1098/rspa.2019.0051).
 
-- Blyuss, K. B., and Y. N. Kyrychko, 2023: Sex, ducks, and rock “n” roll: Mathematical model of sexual response. <em>Chaos</em>, **33**, 043106, [https://doi.org/10.1063/5.0143190](https://doi.org/10.1063/5.0143190).
+- Blyuss, K. B., and Y. N. Kyrychko, 2023: Sex, ducks, and rock “n” roll: Mathematical model of sexual response. <em>*Chaos*</em>, **33**, 043106, [https://doi.org/10.1063/5.0143190](https://doi.org/10.1063/5.0143190).
 
-- Boers, N., 2021: Observation-based early-warning signals for a collapse of the Atlantic Meridional Overturning Circulation. <em>Nat. Climate Change</em>, **11**, 680–688, [https://doi.org/10.1038/s41558-021-01097-4](https://doi.org/10.1038/s41558-021-01097-4).
+- Boers, N., 2021: Observation-based early-warning signals for a collapse of the Atlantic Meridional Overturning Circulation. <em>*Nat. Climate Change*</em>, **11**, 680–688, [https://doi.org/10.1038/s41558-021-01097-4](https://doi.org/10.1038/s41558-021-01097-4).
 
 - Börner, R., R. Deeley, R. Römer, T. Grafke, V. Lucarini, and U. Feudel, 2023: Saddle avoidance of noise-induced transitions in multiscale systems. arXiv, 2311.10231v4, [https://doi.org/10.48550/arXiv.2311.10231](https://doi.org/10.48550/arXiv.2311.10231).
 
-- Caesar, L., S. Rahmstorf, A. Robinson, G. Feulner, and V. Saba, 2018: Observed fingerprint of a weakening Atlantic Ocean overturning circulation. <em>Nature</em>, **556**, 191–196, [https://doi.org/10.1038/s41586-018-0006-5](https://doi.org/10.1038/s41586-018-0006-5).
+- Caesar, L., S. Rahmstorf, A. Robinson, G. Feulner, and V. Saba, 2018: Observed fingerprint of a weakening Atlantic Ocean overturning circulation. <em>*Nature*</em>, **556**, 191–196, [https://doi.org/10.1038/s41586-018-0006-5](https://doi.org/10.1038/s41586-018-0006-5).
 
-- Castellana, D., S. Baars, F. W. Wubs, and H. A. Dijkstra, 2019: Transition probabilities of noise-induced transitions of the Atlantic Ocean circulation. <em>Sci. Rep.</em>, **9**, 20284, [https://doi.org/10.1038/s41598-019-56435-6](https://doi.org/10.1038/s41598-019-56435-6).
+- Castellana, D., S. Baars, F. W. Wubs, and H. A. Dijkstra, 2019: Transition probabilities of noise-induced transitions of the Atlantic Ocean circulation. <em>*Sci. Rep.*</em>, **9**, 20284, [https://doi.org/10.1038/s41598-019-56435-6](https://doi.org/10.1038/s41598-019-56435-6).
 
-- Cessi, P., 1994: A simple box model of stochastically forced thermohaline flow. <em>J. Phys. Oceanogr.</em>, **24**, 1911–1920, [https://doi.org/10.1175/1520-0485(1994)024<1911:ASBMOS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%281994%29024%3C1911:ASBMOS%3E2.0.CO;2).
+- Cessi, P., 1994: A simple box model of stochastically forced thermohaline flow. <em>*J. Phys. Oceanogr.*</em>, **24**, 1911–1920, [https://doi.org/10.1175/1520-0485(1994)024&lt;1911:ASBMOS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485(1994)024%3C1911:ASBMOS%3E2.0.CO;2).
 
-- Cimatoribus, A. A., S. S. Drijfhout, and H. A. Dijkstra, 2014: Meridional overturning circulation: Stability and ocean feedbacks in a box model. <em>Climate Dyn.</em>, **42**, 311–328, [https://doi.org/10.1007/s00382-012-1576-9](https://doi.org/10.1007/s00382-012-1576-9).
+- Cimatoribus, A. A., S. S. Drijfhout, and H. A. Dijkstra, 2014: Meridional overturning circulation: Stability and ocean feedbacks in a box model. <em>*Climate Dyn.*</em>, **42**, 311–328, [https://doi.org/10.1007/s00382-012-1576-9](https://doi.org/10.1007/s00382-012-1576-9).
 
-- Dee, D. P., and Coauthors, 2011: The era-interim reanalysis: Configuration and performance of the data assimilation system. <em>Quart. J. Roy. Meteor. Soc.</em>, **137**, 553–597, [https://doi.org/10.1002/qj.828](https://doi.org/10.1002/qj.828).
+- Dee, D. P., and Coauthors, 2011: The era-interim reanalysis: Configuration and performance of the data assimilation system. <em>*Quart. J. Roy. Meteor. Soc.*</em>, **137**, 553–597, [https://doi.org/10.1002/qj.828](https://doi.org/10.1002/qj.828).
 
-- de Vries, P., and S. L. Weber, 2005: The Atlantic freshwater budget as a diagnostic for the existence of a stable shut down of the meridional overturning circulation. <em>Geophys. Res. Lett.</em>, **32**, L09606, [https://doi.org/10.1029/2004GL021450](https://doi.org/10.1029/2004GL021450).
+- de Vries, P., and S. L. Weber, 2005: The Atlantic freshwater budget as a diagnostic for the existence of a stable shut down of the meridional overturning circulation. <em>*Geophys. Res. Lett.*</em>, **32**, L09606, [https://doi.org/10.1029/2004GL021450](https://doi.org/10.1029/2004GL021450).
 
-- Dijkstra, H. A., 2007: Characterization of the multiple equilibria regime in a global ocean model. <em>Tellus</em>, **59A**, 695–705, [https://doi.org/10.1111/j.1600-0870.2007.00267.x](https://doi.org/10.1111/j.1600-0870.2007.00267.x).
+- Dijkstra, H. A., 2007: Characterization of the multiple equilibria regime in a global ocean model. <em>*Tellus*</em>, **59A**, 695–705, [https://doi.org/10.1111/j.1600-0870.2007.00267.x](https://doi.org/10.1111/j.1600-0870.2007.00267.x).
 
-- Ditlevsen, P. D., and S. J. Johnsen, 2010: Tipping points: Early warning and wishful thinking. <em>Geophys. Res. Lett.</em>, **37**, L19703, [https://doi.org/10.1029/2010GL044486](https://doi.org/10.1029/2010GL044486).
+- Ditlevsen, P. D., and S. J. Johnsen, 2010: Tipping points: Early warning and wishful thinking. <em>*Geophys. Res. Lett.*</em>, **37**, L19703, [https://doi.org/10.1029/2010GL044486](https://doi.org/10.1029/2010GL044486).
 
-- Ditlevsen, P. D., and S. Ditlevsen, 2023: Warning of a forthcoming collapse of the Atlantic meridional overturning circulation. <em>Nat. Commun.</em>, **14**, 4254, [https://doi.org/10.1038/s41467-023-39810-w](https://doi.org/10.1038/s41467-023-39810-w).
+- Ditlevsen, P. D., and S. Ditlevsen, 2023: Warning of a forthcoming collapse of the Atlantic meridional overturning circulation. <em>*Nat. Commun.*</em>, **14**, 4254, [https://doi.org/10.1038/s41467-023-39810-w](https://doi.org/10.1038/s41467-023-39810-w).
 
-- Frajka-Williams, E., and Coauthors, 2019: Atlantic meridional overturning circulation: Observed transport and variability. <em>Front. Mar. Sci.</em>, **6**, 260, [https://doi.org/10.3389/fmars.2019.00260](https://doi.org/10.3389/fmars.2019.00260).
+- Frajka-Williams, E., and Coauthors, 2019: Atlantic meridional overturning circulation: Observed transport and variability. <em>*Front. Mar. Sci.*</em>, **6**, 260, [https://doi.org/10.3389/fmars.2019.00260](https://doi.org/10.3389/fmars.2019.00260).
 
 - Freidlin, M. I., and A. D. Wentzell, 1998: *Random Perturbations*. Springer, 430 pp.
 
-- Giorgini, L. T., S. H. Lim, W. Moon, and J. S. Wettlaufer, 2020: Precursors to rare events in stochastic resonance. <em>Europhys. Lett.</em>, **129**, 40003, [https://doi.org/10.1209/0295-5075/129/40003](https://doi.org/10.1209/0295-5075/129/40003).
+- Giorgini, L. T., S. H. Lim, W. Moon, and J. S. Wettlaufer, 2020: Precursors to rare events in stochastic resonance. <em>*Europhys. Lett.*</em>, **129**, 40003, [https://doi.org/10.1209/0295-5075/129/40003](https://doi.org/10.1209/0295-5075/129/40003).
 
-- Grafke, T., and E. Vanden-Eijnden, 2019: Numerical computation of rare events via large deviation theory. <em>Chaos</em>, **29**, 063118, [https://doi.org/10.1063/1.5084025](https://doi.org/10.1063/1.5084025).
+- Grafke, T., and E. Vanden-Eijnden, 2019: Numerical computation of rare events via large deviation theory. <em>*Chaos*</em>, **29**, 063118, [https://doi.org/10.1063/1.5084025](https://doi.org/10.1063/1.5084025).
 
-- Grafke, T., R. Grauer, and T. Schäfer, 2015: The instanton method and its numerical implementation in fluid mechanics. <em>J. Phys. A: Math. Theor.</em>, **48**, 333001, [https://doi.org/10.1088/1751-8113/48/33/333001](https://doi.org/10.1088/1751-8113/48/33/333001).
+- Grafke, T., R. Grauer, and T. Schäfer, 2015: The instanton method and its numerical implementation in fluid mechanics. <em>*J. Phys. A: Math. Theor.*</em>, **48**, 333001, [https://doi.org/10.1088/1751-8113/48/33/333001](https://doi.org/10.1088/1751-8113/48/33/333001).
 
-- Hawkins, E., R. S. Smith, L. C. Allison, J. M. Gregory, T. J. Woollings, H. Pohlmann, and B. De Cuevas, 2011: Bistability of the Atlantic overturning circulation in a global climate model and links to ocean freshwater transport. <em>Geophys. Res. Lett.</em>, **38**, L10605, [https://doi.org/10.1029/2011GL047208](https://doi.org/10.1029/2011GL047208).
+- Hawkins, E., R. S. Smith, L. C. Allison, J. M. Gregory, T. J. Woollings, H. Pohlmann, and B. De Cuevas, 2011: Bistability of the Atlantic overturning circulation in a global climate model and links to ocean freshwater transport. <em>*Geophys. Res. Lett.*</em>, **38**, L10605, [https://doi.org/10.1029/2011GL047208](https://doi.org/10.1029/2011GL047208).
 
-- Hestenes, M. R., 1969: Multiplier and gradient methods. <em>J. Optim. Theory Appl.</em>, **4**, 303–320, [https://doi.org/10.1007/BF00927673](https://doi.org/10.1007/BF00927673).
+- Hestenes, M. R., 1969: Multiplier and gradient methods. <em>*J. Optim. Theory Appl.*</em>, **4**, 303–320, [https://doi.org/10.1007/BF00927673](https://doi.org/10.1007/BF00927673).
 
-- Hofmann, M., and S. Rahmstorf, 2009: On the stability of the Atlantic meridional overturning circulation. <em>Proc. Natl. Acad. Sci. USA</em>, **106**, 20 584–20 589, [https://doi.org/10.1073/pnas.0909146106](https://doi.org/10.1073/pnas.0909146106).
+- Hofmann, M., and S. Rahmstorf, 2009: On the stability of the Atlantic meridional overturning circulation. <em>*Proc. Natl. Acad. Sci. USA*</em>, **106**, 20 584–20 589, [https://doi.org/10.1073/pnas.0909146106](https://doi.org/10.1073/pnas.0909146106).
 
-- Huisman, S. E., M. Den Toom, H. A. Dijkstra, and S. Drijfhout, 2010: An indicator of the multiple equilibria regime of the Atlantic meridional overturning circulation. <em>J. Phys. Oceanogr.</em>, **40**, 551–567, [https://doi.org/10.1175/2009JPO4215.1](https://doi.org/10.1175/2009JPO4215.1).
+- Huisman, S. E., M. Den Toom, H. A. Dijkstra, and S. Drijfhout, 2010: An indicator of the multiple equilibria regime of the Atlantic meridional overturning circulation. <em>*J. Phys. Oceanogr.*</em>, **40**, 551–567, [https://doi.org/10.1175/2009JPO4215.1](https://doi.org/10.1175/2009JPO4215.1).
 
-- Jackson, L. C., 2013: Shutdown and recovery of the AMOC in a coupled global climate model: The role of the advective feedback. <em>Geophys. Res. Lett.</em>, **40**, 1182–1188, [https://doi.org/10.1002/grl.50289](https://doi.org/10.1002/grl.50289).
+- Jackson, L. C., 2013: Shutdown and recovery of the AMOC in a coupled global climate model: The role of the advective feedback. <em>*Geophys. Res. Lett.*</em>, **40**, 1182–1188, [https://doi.org/10.1002/grl.50289](https://doi.org/10.1002/grl.50289).
 
-- Jackson, L. C., and R. A. Wood, 2018: Hysteresis and resilience of the AMOC in an eddy-permitting GCM. <em>Geophys. Res. Lett.</em>, **45**, 8547–8556, [https://doi.org/10.1029/2018GL078104](https://doi.org/10.1029/2018GL078104).
+- Jackson, L. C., and R. A. Wood, 2018: Hysteresis and resilience of the AMOC in an eddy-permitting GCM. <em>*Geophys. Res. Lett.*</em>, **45**, 8547–8556, [https://doi.org/10.1029/2018GL078104](https://doi.org/10.1029/2018GL078104).
 
-- Jackson, L. C., and Coauthors, 2023: Understanding AMOC stability: The North Atlantic Hosing Model Intercomparison Project. <em>Geosci. Model Dev.</em>, **16**, 1975–1995, [https://doi.org/10.5194/gmd-16-1975-2023](https://doi.org/10.5194/gmd-16-1975-2023).
+- Jackson, L. C., and Coauthors, 2023: Understanding AMOC stability: The North Atlantic Hosing Model Intercomparison Project. <em>*Geosci. Model Dev.*</em>, **16**, 1975–1995, [https://doi.org/10.5194/gmd-16-1975-2023](https://doi.org/10.5194/gmd-16-1975-2023).
 
 - Jacques-Dumas, V., R. M. van Westen, and H. A. Dijkstra, 2024: Estimation of AMOC transition probabilities using a machine learning based rare-event algorithm. arXiv, 2401.10800v3, [https://doi.org/10.48550/arXiv.2401.10800](https://doi.org/10.48550/arXiv.2401.10800).
 
-- Lenton, T. M., and Coauthors, 2007: Effects of atmospheric dynamics and ocean resolution on bi-stability of the thermohaline circulation examined using the Grid Enabled Integrated Earth system modelling (GENIE) framework. <em>Climate Dyn.</em>, **29**, 591–613, [https://doi.org/10.1007/s00382-007-0254-9](https://doi.org/10.1007/s00382-007-0254-9).
+- Lenton, T. M., and Coauthors, 2007: Effects of atmospheric dynamics and ocean resolution on bi-stability of the thermohaline circulation examined using the Grid Enabled Integrated Earth system modelling (GENIE) framework. <em>*Climate Dyn.*</em>, **29**, 591–613, [https://doi.org/10.1007/s00382-007-0254-9](https://doi.org/10.1007/s00382-007-0254-9).
 
-- Lenton, T. M., H. Held, E. Kriegler, J. W. Hall, W. Lucht, S. Rahmstorf, and H. J. Schellnhuber, 2008: Tipping elements in the Earth’s climate system. <em>Proc. Natl. Acad. Sci. USA</em>, **105**, 1786–1793, [https://doi.org/10.1073/pnas.0705414105](https://doi.org/10.1073/pnas.0705414105).
+- Lenton, T. M., H. Held, E. Kriegler, J. W. Hall, W. Lucht, S. Rahmstorf, and H. J. Schellnhuber, 2008: Tipping elements in the Earth’s climate system. <em>*Proc. Natl. Acad. Sci. USA*</em>, **105**, 1786–1793, [https://doi.org/10.1073/pnas.0705414105](https://doi.org/10.1073/pnas.0705414105).
 
-- Lucarini, V., and P. H. Stone, 2005: Thermohaline circulation stability: A box model study. Part I: Uncoupled model. <em>J. Climate</em>, **18**, 501–513, [https://doi.org/10.1175/JCLI-3278.1](https://doi.org/10.1175/JCLI-3278.1).
+- Lucarini, V., and P. H. Stone, 2005: Thermohaline circulation stability: A box model study. Part I: Uncoupled model. <em>*J. Climate*</em>, **18**, 501–513, [https://doi.org/10.1175/JCLI-3278.1](https://doi.org/10.1175/JCLI-3278.1).
 
-- Marotzke, J., 2000: Abrupt climate change and thermohaline circulation: Mechanisms and predictability. <em>Proc. Natl. Acad. Sci. USA</em>, **97**, 1347–1350, [https://doi.org/10.1073/pnas.97.4.1347](https://doi.org/10.1073/pnas.97.4.1347).
+- Marotzke, J., 2000: Abrupt climate change and thermohaline circulation: Mechanisms and predictability. <em>*Proc. Natl. Acad. Sci. USA*</em>, **97**, 1347–1350, [https://doi.org/10.1073/pnas.97.4.1347](https://doi.org/10.1073/pnas.97.4.1347).
 
-- Mecking, J. V., S. S. Drijfhout, L. C. Jackson, and M. B. Andrews, 2017: The effect of model bias on Atlantic freshwater transport and implications for AMOC bi-stability. <em>Tellus</em>, **69A**, 1299910, [https://doi.org/10.1080/16000870.2017.1299910](https://doi.org/10.1080/16000870.2017.1299910).
+- Mecking, J. V., S. S. Drijfhout, L. C. Jackson, and M. B. Andrews, 2017: The effect of model bias on Atlantic freshwater transport and implications for AMOC bi-stability. <em>*Tellus*</em>, **69A**, 1299910, [https://doi.org/10.1080/16000870.2017.1299910](https://doi.org/10.1080/16000870.2017.1299910).
 
 - Mikosch, T., 1998: *Elementary Stochastic Calculus with Finance in View*. World Scientific, 212 pp.
 
 - Nocedal, J., and S. J. Wright, 1999: *Numerical Optimization*. Springer, 636 pp.
 
-- Puhalskii, A., 2004: On some degenerate large deviation problems. <em>Electron. J. Probab.</em>, **9**, 862–886, [https://doi.org/10.1214/EJP.v9-232](https://doi.org/10.1214/EJP.v9-232).
+- Puhalskii, A., 2004: On some degenerate large deviation problems. <em>*Electron. J. Probab.*</em>, **9**, 862–886, [https://doi.org/10.1214/EJP.v9-232](https://doi.org/10.1214/EJP.v9-232).
 
-- Rahmstorf, S., 1996: On the freshwater forcing and transport of the Atlantic thermohaline circulation. <em>Climate Dyn.</em>, **12**, 799–811, [https://doi.org/10.1007/s003820050144](https://doi.org/10.1007/s003820050144).
+- Rahmstorf, S., 1996: On the freshwater forcing and transport of the Atlantic thermohaline circulation. <em>*Climate Dyn.*</em>, **12**, 799–811, [https://doi.org/10.1007/s003820050144](https://doi.org/10.1007/s003820050144).
 
-- Rahmstorf, S., and Coauthors, 2005: Thermohaline circulation hysteresis: A model intercomparison. <em>Geophys. Res. Lett.</em>, **32**, L23605, [https://doi.org/10.1029/2005GL023655](https://doi.org/10.1029/2005GL023655).
+- Rahmstorf, S., and Coauthors, 2005: Thermohaline circulation hysteresis: A model intercomparison. <em>*Geophys. Res. Lett.*</em>, **32**, L23605, [https://doi.org/10.1029/2005GL023655](https://doi.org/10.1029/2005GL023655).
 
-- Romanou, A., and Coauthors, 2023: Stochastic bifurcation of the North Atlantic circulation under a midrange future climate scenario with the NASA-GISS modelE. <em>J. Climate</em>, **36**, 6141–6161, [https://doi.org/10.1175/JCLI-D-22-0536.1](https://doi.org/10.1175/JCLI-D-22-0536.1).
+- Romanou, A., and Coauthors, 2023: Stochastic bifurcation of the North Atlantic circulation under a midrange future climate scenario with the NASA-GISS modelE. <em>*J. Climate*</em>, **36**, 6141–6161, [https://doi.org/10.1175/JCLI-D-22-0536.1](https://doi.org/10.1175/JCLI-D-22-0536.1).
 
-- Rooth, C., 1982: Hydrology and ocean circulation. <em>Prog. Oceanogr.</em>, **11**, 131–149, [https://doi.org/10.1016/0079-6611(82)90006-4](https://doi.org/10.1016/0079-6611%2882%2990006-4).
+- Rooth, C., 1982: Hydrology and ocean circulation. <em>*Prog. Oceanogr.*</em>, **11**, 131–149, [https://doi.org/10.1016/0079-6611(82)90006-4](https://doi.org/10.1016/0079-6611(82)90006-4).
 
-- Schorlepp, T., T. Grafke, S. May, and R. Grauer, 2022: Spontaneous symmetry breaking for extreme vorticity and strain in the three-dimensional Navier–Stokes equations. <em>Philos. Trans. Roy. Soc.</em>, **A380**, 20210051, [https://doi.org/10.1098/rsta.2021.0051](https://doi.org/10.1098/rsta.2021.0051).
+- Schorlepp, T., T. Grafke, S. May, and R. Grauer, 2022: Spontaneous symmetry breaking for extreme vorticity and strain in the three-dimensional Navier–Stokes equations. <em>*Philos. Trans. Roy. Soc.*</em>, **A380**, 20210051, [https://doi.org/10.1098/rsta.2021.0051](https://doi.org/10.1098/rsta.2021.0051).
 
-- Smith, R. S., 2012: The FAMOUS climate model (versions XFXWB and XFHCC): Description update to version XDBUA. <em>Geosci. Model Dev.</em>, **5**, 269–276, [https://doi.org/10.5194/gmd-5-269-2012](https://doi.org/10.5194/gmd-5-269-2012).
+- Smith, R. S., 2012: The FAMOUS climate model (versions XFXWB and XFHCC): Description update to version XDBUA. <em>*Geosci. Model Dev.*</em>, **5**, 269–276, [https://doi.org/10.5194/gmd-5-269-2012](https://doi.org/10.5194/gmd-5-269-2012).
 
-- Smith, R. S., and J. M. Gregory, 2009: A study of the sensitivity of ocean overturning circulation and climate to freshwater input in different regions of the North Atlantic. <em>Geophys. Res. Lett.</em>, **36**, L15701, [https://doi.org/10.1029/2009GL038607](https://doi.org/10.1029/2009GL038607).
+- Smith, R. S., and J. M. Gregory, 2009: A study of the sensitivity of ocean overturning circulation and climate to freshwater input in different regions of the North Atlantic. <em>*Geophys. Res. Lett.*</em>, **36**, L15701, [https://doi.org/10.1029/2009GL038607](https://doi.org/10.1029/2009GL038607).
 
-- Smith, R. S., J. M. Gregory, and A. Osprey, 2008: A description of the FAMOUS (version XDBUA) climate model and control run. <em>Geosci. Model Dev.</em>, **1**, 53–68, [https://doi.org/10.5194/gmd-1-53-2008](https://doi.org/10.5194/gmd-1-53-2008).
+- Smith, R. S., J. M. Gregory, and A. Osprey, 2008: A description of the FAMOUS (version XDBUA) climate model and control run. <em>*Geosci. Model Dev.*</em>, **1**, 53–68, [https://doi.org/10.5194/gmd-1-53-2008](https://doi.org/10.5194/gmd-1-53-2008).
 
-- Srokosz, M. A., N. P. Holliday, and H. L. Bryden, 2023: Atlantic overturning: New observations and challenges. <em>Philos. Trans. Roy. Soc.</em>, **A381**, 20220196, [https://doi.org/10.1098/rsta.2022.0196](https://doi.org/10.1098/rsta.2022.0196).
+- Srokosz, M. A., N. P. Holliday, and H. L. Bryden, 2023: Atlantic overturning: New observations and challenges. <em>*Philos. Trans. Roy. Soc.*</em>, **A381**, 20220196, [https://doi.org/10.1098/rsta.2022.0196](https://doi.org/10.1098/rsta.2022.0196).
 
-- Stommel, H., 1961: Thermohaline convection with two stable regimes of flow. <em>Tellus</em>, **13A**, 224–230, [https://doi.org/10.3402/tellusa.v13i2.9491](https://doi.org/10.3402/tellusa.v13i2.9491).
+- Stommel, H., 1961: Thermohaline convection with two stable regimes of flow. <em>*Tellus*</em>, **13A**, 224–230, [https://doi.org/10.3402/tellusa.v13i2.9491](https://doi.org/10.3402/tellusa.v13i2.9491).
 
 - Taylor, J. R., 2005: *Classical Mechanics*. Vol. 1. Springer, 808 pp.
 
-- Timmermann, A., and G. Lohmann, 2000: Noise-induced transitions in a simplified model of the thermohaline circulation. <em>J. Phys. Oceanogr.</em>, **30**, 1891–1900, [https://doi.org/10.1175/1520-0485(2000)030<1891:NITIAS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485%282000%29030%3C1891:NITIAS%3E2.0.CO;2).
+- Timmermann, A., and G. Lohmann, 2000: Noise-induced transitions in a simplified model of the thermohaline circulation. <em>*J. Phys. Oceanogr.*</em>, **30**, 1891–1900, [https://doi.org/10.1175/1520-0485(2000)030&lt;1891:NITIAS&gt;2.0.CO;2](https://doi.org/10.1175/1520-0485(2000)030%3C1891:NITIAS%3E2.0.CO;2).
 
-- van Westen, R. M., and H. A. Dijkstra, 2023: Asymmetry of AMOC hysteresis in a state-of-the-art global climate model. <em>Geophys. Res. Lett.</em>, **50**, e2023GL106088, [https://doi.org/10.1029/2023GL106088](https://doi.org/10.1029/2023GL106088).
+- van Westen, R. M., and H. A. Dijkstra, 2023: Asymmetry of AMOC hysteresis in a state-of-the-art global climate model. <em>*Geophys. Res. Lett.*</em>, **50**, e2023GL106088, [https://doi.org/10.1029/2023GL106088](https://doi.org/10.1029/2023GL106088).
 
-- Weijer, W., and Coauthors, 2019: Stability of the Atlantic Meridional Overturning Circulation: A review and synthesis. <em>J. Geophys. Res. Oceans</em>, **124**, 5336–5375, [https://doi.org/10.1029/2019JC015083](https://doi.org/10.1029/2019JC015083).
+- Weijer, W., and Coauthors, 2019: Stability of the Atlantic Meridional Overturning Circulation: A review and synthesis. <em>*J. Geophys. Res. Oceans*</em>, **124**, 5336–5375, [https://doi.org/10.1029/2019JC015083](https://doi.org/10.1029/2019JC015083).
 
-- Woillez, E., and F. Bouchet, 2020: Instantons for the destabilization of the inner solar system. <em>Phys. Rev. Lett.</em>, **125**, 021101, [https://doi.org/10.1103/PhysRevLett.125.021101](https://doi.org/10.1103/PhysRevLett.125.021101).
+- Woillez, E., and F. Bouchet, 2020: Instantons for the destabilization of the inner solar system. <em>*Phys. Rev. Lett.*</em>, **125**, 021101, [https://doi.org/10.1103/PhysRevLett.125.021101](https://doi.org/10.1103/PhysRevLett.125.021101).
 
-- Wood, R. A., J. M. Rodríguez, R. S. Smith, L. C. Jackson, and E. Hawkins, 2019: Observable, low-order dynamical controls on thresholds of the Atlantic meridional overturning circulation. <em>Climate Dyn.</em>, **53**, 6815–6834, [https://doi.org/10.1007/s00382-019-04956-1](https://doi.org/10.1007/s00382-019-04956-1).
+- Wood, R. A., J. M. Rodríguez, R. S. Smith, L. C. Jackson, and E. Hawkins, 2019: Observable, low-order dynamical controls on thresholds of the Atlantic meridional overturning circulation. <em>*Climate Dyn.*</em>, **53**, 6815–6834, [https://doi.org/10.1007/s00382-019-04956-1](https://doi.org/10.1007/s00382-019-04956-1).

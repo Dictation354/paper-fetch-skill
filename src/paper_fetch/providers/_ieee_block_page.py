@@ -10,12 +10,12 @@ from ..extraction.html.html_tags import HTML_DROP_TAGS
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import (
     COMMON_ACCESS_BLOCK_TOKENS,
-    IEEE_ACCESS_BLOCK_TEXT_TOKENS,
     availability_rules_for_provider,
 )
 from ..quality._access_dom import access_text_evidence, observed_article_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
+from ._ieee_html_rules import IEEE_ACCESS_BLOCK_TEXT_TOKENS
 
 IEEE_BLOCK_PAGE_SCANNER_VERSION = "article-access-controls-v5"
 

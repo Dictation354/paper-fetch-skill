@@ -7,7 +7,6 @@ from markdown_it import MarkdownIt
 
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.schema import FetchEnvelope, Quality
-from paper_fetch.providers._acs_html import scoped_asset_extractor
 from paper_fetch.providers._arxiv_metadata import _merge_arxiv_metadata_layers
 from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.acs import AcsClient
@@ -70,32 +69,47 @@ def test_springer_excluded_table_survives_prepare_and_final_render(
     )
     html += "</div></article>"
     url = "https://www.nature.com/articles/example"
+    from paper_fetch.extraction.source_ledger import Resource
+    from paper_fetch.source_snapshot import SourceInputs
+
     transport = FixtureHtmlTransport({})  # Any table download is unexpected.
-    with RuntimeContext(env={}, transport=transport) as context:
+    inputs = SourceInputs(primary=html.encode())
+    inputs.sources.add(Resource("primary", "html", html.encode(), url))
+    with (
+        RuntimeContext(env={}, transport=transport) as context,
+        inputs.sources.extract("springer", url, "direct_html") as registry,
+    ):
         client = SpringerClient(transport, {})
         prepared, warnings, assets = client._prepare_html_with_inline_tables(
             html,
             url,
             context=context,
             asset_profile=profile,
+            inputs=inputs,
         )
-    assert not warnings and not assets
-    extraction = extract_html_payload(prepared, url)
+        extraction = extract_html_payload(html, url, prepared=prepared, tables=assets)
+    assert not warnings
+    [entry] = assets
+    assert entry["viewer_status"] == "not_requested"
+    assert entry["figure_page_url"] == url + "/tables/1"
+    assert entry["section"] == "supplementary" and not entry.get("url")
     article = article_from_markdown(
         source="springer_html",
         doi=None,
         metadata={"title": "Study"},
         markdown_text=extraction["markdown_text"],
         body_sections=extraction.get("body_sections"),
-        section_hints=extraction["section_hints"],
+        registry=registry,
     )
     md = article.to_ai_markdown(asset_profile=profile, max_tokens="full_text")
     assert "Extended Data Table 1" not in md
     full = article.to_ai_markdown(asset_profile="all")
-    assert full.count("Extended Data Table 1 Observed water yield") == 1
+    assert full.count("**Extended Data Table 1** Observed water yield") == 1
     assert (
-        "[Extended Data Table 1 Observed water yield](https://www.nature.com/articles/example/tables/1)"
-        in full
+        full.count(
+            "[View source table](https://www.nature.com/articles/example/tables/1)"
+        )
+        == 1
     )
     assert (
         next(s for s in article.sections if s.heading == "Extended Data").kind
@@ -120,8 +134,7 @@ def test_html_multiline_metadata_title_is_one_final_heading(title):
             route_kind="html",
             content_type="text/html",
             source_url="https://pubs.acs.org/article",
-            body=b"",
-            markdown_text="## Results\n\nMeasured result.",
+            body=f'<div class="article-body"><h2>Results</h2><p>{"Measured result. " * 100}</p></div>'.encode(),
             merged_metadata=metadata,
         ),
     )
@@ -152,7 +165,17 @@ def test_acs_distinct_table_downloads_survive_merging_and_strict_acceptance(
         f'<div class="table-wrap"><div class="table-wrap-title"><span class="label">Table {i}.</span><div class="caption">Reaction {i}</div></div><div class="fig-graphic" id="gr{i}"><img src="https://acs.silverchair-cdn.com/article/m_{i}.png?Signature=old" alt="Graphic"/></div></div>'
         for i in (2, 3)
     )
-    assets = scoped_asset_extractor(markup, url, asset_profile="body")
+    from tests.support.silverchair import build_html_payload
+
+    metadata = {"doi": "10.1021/example", "title": "Study"}
+    client = AcsClient(FixtureHtmlTransport({}), {})
+    payload = build_html_payload(
+        client,
+        f'<div class="article-body"><h2>Results</h2><p>{"Measured result. " * 100}</p>{markup}</div>',
+        url,
+        metadata,
+    )
+    assets = client.inventory_for_profile(payload.content, "body")
     assert len(assets) == 2
     for i, asset in enumerate(assets):
         asset["path"] = str(tmp_path / f"{i}.png")
@@ -163,27 +186,9 @@ def test_acs_distinct_table_downloads_survive_merging_and_strict_acceptance(
     assert len(result["assets"]) == 2
     if missing_table:
         result["assets"][0].pop("path")
-    metadata = {"doi": "10.1021/example", "title": "Study"}
-    md = (
-        "## Results\n\n"
-        + "Measured result. " * 100
-        + "\n\n"
-        + "\n\n".join(f"![Graphic]({asset['preview_url']})" for asset in assets)
-    )
-    client = AcsClient(FixtureHtmlTransport({}), {})
     article = client.to_article_model(
         metadata,
-        RawFulltextPayload(
-            provider="acs",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=url,
-                content_type="text/html",
-                body=b"",
-                markdown_text=md,
-                merged_metadata=metadata,
-            ),
-        ),
+        payload,
         downloaded_assets=result["assets"],
     )
     rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")

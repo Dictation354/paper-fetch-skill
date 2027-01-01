@@ -35,7 +35,7 @@ between <img class="inline-equation" src="{formula}"> after.</div>
         caption = next(
             line
             for line in markdown.splitlines()
-            if line.startswith(f"**Figure {index}.**")
+            if line.startswith(f"**Figure {index}**")
         )
         assert caption.count(f"![Formula]({formula})") == 2
         assert (
@@ -46,8 +46,8 @@ between <img class="inline-equation" src="{formula}"> after.</div>
         for a in extraction["extracted_assets"]
         if a["kind"] == "figure"
     ] == [
-        ("#f1:image-1", "https://www.annualreviews.org/shared.gif"),
-        ("#f2:image-1", "https://www.annualreviews.org/shared.gif"),
+        ("#f1", "https://www.annualreviews.org/shared.gif"),
+        ("#f2", "https://www.annualreviews.org/shared.gif"),
     ]
     formulas = [a for a in extraction["extracted_assets"] if a["kind"] == "formula"]
     assert len({a["anchor_key"] for a in formulas}) == 5
@@ -99,11 +99,11 @@ def test_source_sections_retain_same_names_controls_and_bibliography_notes():
     markdown, extraction = annual.extract_markdown(html, source)
     assert "Find in database" not in markdown
     assert markdown.count("Go to section...") == 2
-    assert [x["language"] for x in extraction["abstract_sections"]] == ["es", "en"]
+    assert [x.language for x in extraction["abstract_sections"]] == ["es", "en"]
     assert [
-        (x["text"], x["source_selector"])
+        (x.text, x.source_selector)
         for x in extraction["body_sections"]
-        if repeated in x["text"]
+        if repeated in x.text
     ][0] == (repeated, "#study > h2:nth-of-type(1)")
     assert markdown.count(repeated) == 2
     assert (
@@ -137,7 +137,7 @@ def test_preview_with_full_bibliography_and_supplement_cannot_supply_body_eviden
         annual.extract_markdown(html, "https://www.annualreviews.org/article")
     markdown, payload = exc.value.partial_extraction
     assert payload["availability_diagnostics"]["accepted"] is False
-    assert payload["abstract_sections"][0]["text"] == "Study."
+    assert payload["abstract_sections"][0].text == "Study."
     assert payload["references"][0]["raw"] == "1. A published study."
     assert (
         "Detailed supplemental data." in markdown

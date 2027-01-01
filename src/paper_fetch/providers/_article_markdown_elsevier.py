@@ -1,964 +1,545 @@
-"""Elsevier XML-specific Markdown rendering helpers."""
+"""Read Elsevier sections and their native display, float and material anchors."""
 
 from __future__ import annotations
 
-import re
-import xml.etree.ElementTree as ET
-from collections.abc import Mapping, Sequence, Set
+from collections import Counter
 from dataclasses import replace
-from itertools import groupby, pairwise
-from pathlib import Path
 from typing import Any
+from xml.etree.ElementTree import Element, SubElement
 
-from ..extraction.markdown_render import MarkdownList, render_list
-from ..extraction.xml_formulas import FormulaRenderResult, render_display_formula_result
-from ..models.render import render_section
+from ..extraction.rich_text import (
+    AfterProse,
+    XmlBlock,
+    read_blocks,
+    read_container,
+    read_inline,
+    source_ref,
+)
+from ..extraction.source_ledger import DocumentSources, local_name
+from ..extraction.source_objects import _declare, object_blocks
+from ..extraction.xml_nodes import child_text, first_child, first_descendant
+from ..extraction.xml_tables import read_xml_table
+from ..models.objects import ObjectOrigin
 from ..models.schema import Section
-from ._article_markdown_common import (
-    add_figure_once,
-    child_text,
-    fallback_table_heading,
-    first_child,
-    first_descendant,
-    normalize_text,
-    parse_table_groups,
-    path_relative_to,
-    render_inline_text,
-    split_xml_inline_blocks,
-    structured_table_fields,
-    xml_local_name,
+from ..models.sections import bind_section_scopes
+from ..models.segments import (
+    Inline,
+    ObjectEmbed,
+    Paragraph,
+    Segment,
+    Text,
+    inline_text,
 )
-from ._article_markdown_elsevier_tables import (
-    add_elsevier_table_once,
-    extract_elsevier_table_footnotes,
-    paragraph_mentions_table,
-    resolve_elsevier_table_key,
-    resolve_elsevier_table_locator,
-    should_render_elsevier_entry,
-)
+from ._article_markdown_common import XLINK_HREF, iter_children, iter_descendants
+from ._elsevier_navigation import xml_anchor
 from ._elsevier_objects import (
+    build_elsevier_object_index,
     resolve_elsevier_formula_locator,
 )
 from ._elsevier_xml_rules import (
-    ELSEVIER_ELEMENT_HANDLERS,
+    ELSEVIER_DECLARATION_ELEMENTS,
     combine_elsevier_section_title,
     infer_elsevier_asset_group_key,
 )
 
-ELSEVIER_BLOCK_LOCAL_NAMES = {
-    "display",
-    "figure",
-    "table",
-    "e-component",
-    "formula",
-    "list",
-}
+_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
+_ARTICLE_CONTAINERS = {"body", "tail", "sections"}
 
 
-def resolve_elsevier_asset_link(
-    markdown_path: Path, asset: Mapping[str, Any] | None
-) -> str:
-    if asset and asset.get("path"):
-        return path_relative_to(markdown_path.parent, str(asset["path"]))
-    if asset and asset.get("source_url"):
-        return normalize_text(str(asset["source_url"]))
-    return ""
-
-
-def figure_reference_token(heading: str) -> str | None:
-    normalized = normalize_text(heading)
-    match = re.search(
-        r"(?:fig(?:ure)?\.?\s*)([a-z]?\d+)", normalized, flags=re.IGNORECASE
+def _locator(node: Element) -> str:
+    link = first_child(node, "link")
+    if link is None:
+        return ""
+    return link.get("locator") or infer_elsevier_asset_group_key(
+        link.get(XLINK_HREF) or link.get("href") or ""
     )
-    if match:
-        return match.group(1).lower()
-    return None
 
 
-def paragraph_mentions_figure(text: str, heading: str) -> bool:
-    token = figure_reference_token(heading)
-    if not token:
-        return False
-    pattern = re.compile(
-        rf"\bfig(?:ure)?\.?\s*{re.escape(token)}(?:[a-z](?!\w))?",
-        flags=re.IGNORECASE,
+def _figure(
+    node: Element, asset: dict[str, Any], url: str, region: str
+) -> tuple[Segment, ...]:
+    ref = source_ref(node, "figure")
+    label = child_text(node, "label")
+    link = first_child(node, "link")
+    dest = asset.get("source_url") or asset.get("url")
+    if not dest and link is not None:
+        href = link.get(XLINK_HREF) or link.get("href") or ""
+        if href.startswith(("http://", "https://")):
+            dest = href
+    origins = [ObjectOrigin(ref, region, None, "definition")]
+    if link is not None:
+        origins.append(ObjectOrigin(source_ref(link, "image"), region, None, "image"))
+    captions = tuple(
+        block
+        for child in iter_children(node, "caption")
+        for block in read_blocks(child, source_url=url)
     )
-    return bool(pattern.search(text))
-
-
-def add_elsevier_figure_once(
-    lines: list[str],
-    entry: Mapping[str, str] | None,
-    used_figure_keys: set[str],
-    *,
-    inside_appendix: bool,
-) -> None:
-    if not should_render_elsevier_entry(entry, inside_appendix=inside_appendix):
-        return
-    add_figure_once(lines, entry, used_figure_keys)
-
-
-def render_elsevier_paragraph_fragments(
-    element: ET.Element,
-) -> list[tuple[str, ET.Element]]:
-    blocks = {
-        child
-        for child in element.iter()
-        if isinstance(child.tag, str)
-        and xml_local_name(child.tag) in ELSEVIER_BLOCK_LOCAL_NAMES
-    }
-    if not blocks:
-        return [("text", element)]
-    return [
-        ("block" if piece in blocks else "text", piece)
-        for piece in split_xml_inline_blocks(element, blocks)
-    ]
-
-
-def extract_elsevier_figure_refs(element: ET.Element) -> list[str]:
-    refs: list[str] = []
-    seen: set[str] = set()
-    for node in element.iter():
-        if not isinstance(node.tag, str) or xml_local_name(node.tag) not in {
-            "cross-ref",
-            "float-anchor",
-        }:
-            continue
-        refid = normalize_text(node.get("refid"))
-        if refid and refid not in seen:
-            refs.append(refid)
-            seen.add(refid)
-    return refs
-
-
-def extract_elsevier_table_refs(element: ET.Element) -> list[str]:
-    refs: list[str] = []
-    seen: set[str] = set()
-    for node in element.iter():
-        if not isinstance(node.tag, str):
-            continue
-        local_name = xml_local_name(node.tag)
-        if local_name in {"cross-ref", "float-anchor"}:
-            refid = normalize_text(node.get("refid"))
-            if refid and refid not in seen:
-                refs.append(refid)
-                seen.add(refid)
-            continue
-        if local_name != "table":
-            continue
-        table_key = resolve_elsevier_table_key(node)
-        if table_key and table_key not in seen:
-            refs.append(table_key)
-            seen.add(table_key)
-    return refs
-
-
-def extract_elsevier_display_figure_refs(element: ET.Element) -> list[str]:
-    refs: list[str] = []
-    seen: set[str] = set()
-    for node in element.iter():
-        if not isinstance(node.tag, str) or xml_local_name(node.tag) != "figure":
-            continue
-        figure_id = normalize_text(node.get("id"))
-        if figure_id:
-            if figure_id not in seen:
-                refs.append(figure_id)
-                seen.add(figure_id)
-            continue
-        for child in list(node):
-            if not isinstance(child.tag, str) or xml_local_name(child.tag) != "link":
-                continue
-            locator = normalize_text(child.get("locator"))
-            if locator and locator not in seen:
-                refs.append(locator)
-                seen.add(locator)
-            break
-    return refs
-
-
-def _render_elsevier_formula_result(
-    element: ET.Element,
-    formula_image_lookup: Mapping[str, str] | None,
-) -> FormulaRenderResult:
-    locator = resolve_elsevier_formula_locator(element)
-    image_url = (formula_image_lookup or {}).get(locator, "") if locator else ""
-    result = render_display_formula_result(element, fallback_image_url=image_url)
-    if result.lines:
-        anchors = "".join(
-            node.get("data-elsevier-anchor", "") for node in element.iter()
+    targets = [child.get("id") for child in (node, link) if child is not None]
+    row: dict[str, Any] = dict(
+        asset,
+        kind="figure",
+        section=region,
+        heading=label or None,
+        rich_caption=captions,
+        caption_bound=bool(captions),
+        source_alt=child_text(node, "alt-text") or None,
+        anchor_key=node.get("id") or ref.node_path,
+        reference_targets=[key for key in targets if key],
+        origins=tuple(origins),
+        url=dest,
+        original_url=dest,
+        source_url=dest,
+        source_ref=asset.get("source_ref") or _locator(node),
+        asset_type=asset.get("asset_type") or "image",
+        binding_status="bound" if dest or _locator(node) else "unresolved",
+    )
+    # The image alt is abbreviated for Markdown. A native ce:label before
+    # ce:caption is an independent field in the source and remains visible.
+    blocks = object_blocks(row)
+    if label and captions and (marker := first_child(node, "label")) is not None:
+        title = ObjectEmbed(
+            source_ref(marker, "figure_title"), row["object_id"], "caption"
         )
-        if anchors:
-            result.lines = [anchors, "", *result.lines]
-    return result
+        return (*blocks[:-1], title, blocks[-1])
+    return blocks
 
 
-def render_elsevier_display_block(
-    element: ET.Element,
-    *,
-    heading_level: int,
-    formula_image_lookup: Mapping[str, str] | None = None,
-    formula_renders: list[FormulaRenderResult] | None = None,
-    **objects: Any,
-) -> list[str]:
-    blocks = {
+def _heading(node: Element, url: str) -> tuple[Inline, ...]:
+    title = first_child(node, "section-title")
+    if title is None:
+        title = first_child(node, "title")
+    items = read_inline(title, source_url=url) if title is not None else ()
+    label = first_child(node, "label")
+    if label is None:
+        return items
+    marker = child_text(node, "label")
+    text = inline_text(items)
+    if text and combine_elsevier_section_title(marker, text) == text:
+        return items
+    prefix = read_inline(label, source_url=url)
+    return (
+        (*prefix, Text(source_ref(label, "separator"), " "), *items)
+        if items
+        else prefix
+    )
+
+
+def _group_display_math(display: Element, sources: DocumentSources) -> None:
+    """Group bare MathML with its adjacent number, leaving prose in the display."""
+    for index in reversed(range(len(display))):
+        math = display[index]
+        if local_name(math) != "math":
+            continue
+        start = index
+        if (
+            index
+            and local_name(display[index - 1]) == "label"
+            and not (display[index - 1].tail or "").strip()
+        ):
+            start -= 1
+        formula = Element("formula")
+        formula.extend(display[start : index + 1])
+        formula.tail, math.tail = math.tail, None
+        sources.xml_paths[formula] = sources.xml_paths[math]
+        display[start : index + 1] = [formula]
+
+
+def read_elsevier_sections(
+    article: Element,
+    sources: DocumentSources,
+    assets: list[dict[str, Any]],
+    materials: list[dict[str, Any]],
+    front: dict[Element, list[Section]],
+    statements: dict[Element, str],
+) -> list[Section]:
+    """Walk publication regions once. Only publisher anchors move float definitions."""
+    registry = sources.registry
+    assert registry is not None
+    url = registry.source_url
+    figures = build_elsevier_object_index(assets)
+    files = build_elsevier_object_index(materials)
+    formula_assets: dict[str, dict[str, Any]] = {}
+    for formula in article.iter():
+        if local_name(formula) not in {"inline-formula", "formula"}:
+            continue
+        key = resolve_elsevier_formula_locator(formula)
+        if key in figures and first_descendant(formula, "inline-graphic") is None:
+            if href := figures[key].get("source_url"):
+                # The working tree alone receives the resolved native object URL.
+                SubElement(formula, "inline-graphic", href=href)
+                formula_assets[sources.xml_paths[formula]] = figures[key]
+
+    floats = [
         node
-        for node in element.iter()
-        if node is not element
-        and xml_local_name(node.tag)
-        in ELSEVIER_BLOCK_LOCAL_NAMES | {"math", "tex-math"}
+        for group in iter_descendants(article, "floats")
+        for node in group
+        if local_name(node) in {"table", "figure"}
+    ]
+    counts = Counter(node.get("id") for node in floats)
+    pending = {
+        n.get("id"): n for n in floats if n.get("id") and counts[n.get("id")] == 1
+    }
+    implicit = pending.keys() - {
+        key
+        for n in iter_descendants(article, "float-anchor")
+        for key in n.get("refid", "").split()
+    }
+    used: set[Element] = set()
+    sections: list[Section] = []
+
+    referenced_ids = {
+        key
+        for ref in iter_descendants(article, "cross-ref")
+        for key in ref.get("refid", "").split()
     }
 
-    anchor = element.get("data-elsevier-anchor")
-    lines = [anchor, ""] if anchor else []
-    for piece in split_xml_inline_blocks(element, blocks):
-        if piece in blocks and xml_local_name(piece.tag) in {"math", "tex-math"}:
-            result = _render_elsevier_formula_result(piece, formula_image_lookup)
-            if formula_renders is not None and result.lines:
-                formula_renders.append(result)
-            lines.extend(result.lines)
-        elif piece in blocks:
-            lines.extend(
-                _render_elsevier_block(
-                    piece,
-                    heading_level=heading_level,
-                    formula_image_lookup=formula_image_lookup,
-                    formula_renders=formula_renders,
-                    **objects,
-                )
+    def markers(node: Element) -> tuple[Paragraph, ...]:
+        if node.get("id") in referenced_ids:
+            link = xml_anchor(node)
+            return (Paragraph(link.source, (link,)),)
+        return ()
+
+    def note(node: Element) -> Section:
+        ref = source_ref(node, "note")
+        parts = list(
+            read_blocks(node, source_url=url, xml_blocks={"label": lambda n, out: None})
+        )
+        if parts and isinstance(parts[0], Paragraph):
+            prefix: list[Inline] = (
+                [xml_anchor(node)] if node.get("id") in referenced_ids else []
+            )
+            if label := child_text(node, "label"):
+                prefix.append(Text(ref, label + " "))
+            parts[0] = replace(parts[0], content=(*prefix, *parts[0].content))
+        return Section(
+            "Article notes",
+            2,
+            "back_matter",
+            segments=parts,
+            source_selector=ref.node_path,
+        )
+
+    def definition(
+        node: Element, region: str, anchor: Element | None = None
+    ) -> tuple[Segment, ...]:
+        asset = figures.get(_locator(node), {})
+        if local_name(node) == "table":
+            if not asset and (key := _locator(node)):
+                asset = {"source_ref": key, "asset_type": "table_asset"}
+            parts = read_xml_table(
+                node,
+                source_url=url,
+                region=region,
+                asset=asset,
+                note_anchors={
+                    note: xml_anchor(note)
+                    for note in iter_children(node, "table-footnote")
+                    if note.get("id") in referenced_ids
+                },
             )
         else:
-            text = render_inline_text(piece)
-            if text:
-                lines.extend([text, ""])
-    return lines
-
-
-def render_elsevier_source_sections(
-    parent, *, heading_level, source_selector, kind="body", **objects
-) -> list[Section]:
-    """Separate XML section boundaries before rendering their child blocks."""
-    sections: list[Section] = []
-    objects.setdefault("used_figure_keys", set())
-    objects.setdefault("used_table_keys", set())
-
-    # In the untyped XML layout the unnumbered code statement and CRediT
-    # form a peer pair following the numbered research sections.
-    code_statements = set()
-    for group in parent.iter() if parent is not None else ():
-        if xml_local_name(group.tag) != "sections":
-            continue
-        siblings = list(group)
-        for item, credit in pairwise(siblings):
-            if (
-                xml_local_name(item.tag) == xml_local_name(credit.tag) == "section"
-                and first_child(item, "label") is None
-                and child_text(item, "section-title").casefold() == "code availability"
-                and child_text(credit, "section-title").casefold()
-                == "credit authorship contribution statement"
-            ):
-                code_statements.add(item)
-
-    def walk(node, owner, level):
-        heading = owner.heading
-        anchor = node.get("data-elsevier-anchor")
-        lines = [anchor, ""] if anchor else []
-
-        def flush(*, entering=False):
-            nonlocal heading
-            text = "\n".join(lines).strip()
-            only_attachment = (not text or text == anchor) and first_descendant(
-                node, "e-component"
-            ) is not None
-            if (heading or text) and (entering or not only_attachment):
-                section_id = f"elsevier-{len(sections) + 1}"
-                sections.append(
-                    replace(
-                        owner,
-                        kind="back_matter" if owner.kind == "appendix" else owner.kind,
-                        heading=heading,
-                        section_id=section_id,
-                        text=text,
+            parts = _figure(node, asset, url, region)
+        if anchor is not None:
+            used.add(node)
+            for part in parts:
+                if isinstance(part, ObjectEmbed):
+                    obj = registry.objects[part.object_id]
+                    obj.origins += (
+                        ObjectOrigin(
+                            source_ref(anchor, "float_anchor"),
+                            region,
+                            None,
+                            "reference",
+                        ),
                     )
-                )
-                owner.continuation_of = owner.continuation_of or section_id
-            lines.clear()
-            heading = ""
+                    break
+        return (*markers(node), *parts)
 
-        def visit(child):
-            name = xml_local_name(child.tag)
-            handler = ELSEVIER_ELEMENT_HANDLERS.get(name)
-            if handler == "section" or name in {
+    def material(node: Element, blocks: list[Segment]) -> None:
+        row = files.get(_locator(node))
+        caption = tuple(
+            block
+            for child in iter_children(node, "caption")
+            for block in read_blocks(child, source_url=url)
+        )
+        alternate = child_text(node, "alt-text")
+        label = child_text(node, "label") or alternate
+        ref = source_ref(node, "attachment")
+        if row is None:
+            if label:
+                blocks.append(Paragraph(ref, (Text(ref, label),)))
+        else:
+            row.update(
+                heading=label or row.get("heading"),
+                source_alt=alternate or None,
+                reference_targets=[node.get("id")] if node.get("id") else [],
+                rich_caption=caption,
+                caption_bound=bool(caption),
+            )
+            obj = _declare(row)
+            blocks.append(
+                Paragraph(ref, (ObjectEmbed(ref, obj.object_id, "attachment"),))
+            )
+        blocks.extend(caption)
+
+    def walk(node: Element, owner: Section, depth: int) -> None:
+        run: list[Segment] = list(markers(node))
+
+        def flush() -> None:
+            nonlocal owner
+            if run or owner.heading:
+                uid = f"elsevier-{len(sections) + 1}"
+                sections.append(replace(owner, segments=tuple(run), section_id=uid))
+                owner = replace(
+                    owner,
+                    heading="",
+                    rich_heading=(),
+                    continuation_of=owner.continuation_of or uid,
+                    source_scope_id=owner.source_scope_id or uid,
+                )
+            run.clear()
+
+        def boundary(child: Element, blocks: list[Segment]) -> None:
+            name = local_name(child)
+            heading = (
+                ()
+                if name in {"bibliography", "further-reading"}
+                else _heading(child, url)
+            )
+            if name == "abstract-sec" and not heading:
+                read_container(child, blocks, source_url=url, xml_blocks=handlers)
+                return
+            flush()
+            # Prose before the first section belongs to the article container.
+            # Only a section can make later sections its children.
+            parent = owner.parent_id
+            if local_name(node) not in _ARTICLE_CONTAINERS:
+                parent = owner.continuation_of or parent
+            kind = {
+                "appendix": "appendix",
+                "appendices": "appendix",
+                "acknowledgment": "back_matter",
+                "conflict-of-interest": "back_matter",
+                "data-availability": "data_availability",
+                "bibliography": "back_matter",
+                "further-reading": "back_matter",
+            }.get(name, statements.get(child, owner.kind))
+            label = inline_text(heading, registry.resolve)
+            if (
+                local_name(node) == "acknowledgment"
+                and label.casefold() == "data availability"
+            ):
+                kind = "data_availability"
+            if (
+                name == "section"
+                and first_descendant(child, "e-component") is not None
+                and (
+                    kind == "appendix"
+                    or child_text(child, "section-title")
+                    .casefold()
+                    .startswith("supplement")
+                )
+            ):
+                kind = "supplementary"
+            walk(
+                child,
+                Section(
+                    label,
+                    depth,
+                    kind,
+                    source_selector=source_ref(child, "section").node_path,
+                    rich_heading=heading,
+                    parent_id=parent,
+                    language=child.get(_LANG, owner.language),
+                ),
+                depth + bool(heading),
+            )
+
+        def block(child: Element, blocks: list[Segment]) -> None:
+            name = local_name(child)
+            region = (
+                owner.kind
+                if owner.kind in {"abstract", "appendix", "supplementary"}
+                else "body"
+            )
+            if name in {"figure", "table"}:
+                blocks.extend(definition(child, region))
+            elif name == "label" and child not in node:
+                # Only the section's own label was consumed by _heading.
+                # A nested enunciation carries its own label before its prose.
+                blocks.extend(read_blocks(child, source_url=url))
+            elif name == "float-anchor":
+                for target in child.get("refid", "").split():
+                    if (floating := pending.pop(target, None)) is not None:
+                        blocks.extend(definition(floating, region, child))
+            elif name == "e-component":
+                material(child, blocks)
+            elif name in {"para", "simple-para", "display"}:
+                if name == "display":
+                    _group_display_math(child, sources)
+                blocks.extend(markers(child))
+                for expr in child:
+                    if local_name(expr) in {"formula", "inline-formula"}:
+                        blocks.extend(markers(expr))
+                read_container(child, blocks, source_url=url, xml_blocks=handlers)
+                # A few XML editions supply only a cross-reference, without
+                # an explicit float position. Keep the first such citation.
+                if implicit:
+                    for ref in child:
+                        if local_name(ref) not in {"cross-ref", "cross-refs"}:
+                            continue
+                        for target in ref.get("refid", "").split():
+                            if target in implicit:
+                                implicit.remove(target)
+                                blocks.extend(
+                                    definition(pending.pop(target), region, ref)
+                                )
+            elif name in {"footnote", "article-footnote"}:
+                flush()
+                sections.append(note(child))
+
+        handlers: dict[str, XmlBlock | AfterProse] = dict.fromkeys(
+            {
+                "section",
                 "appendix",
                 "appendices",
                 "bibliography",
                 "further-reading",
-            }:
-                title_node = first_child(child, "section-title")
-                if title_node is None:
-                    title_node = first_child(child, "title")
-                title = combine_elsevier_section_title(
-                    child_text(child, "label"), render_inline_text(title_node)
-                )
-                if name in {"bibliography", "further-reading"}:
-                    title = ""
-                kind = {
-                    "bibliography": "back_matter",
-                    "further-reading": "back_matter",
-                    "appendix": "appendix",
-                    "appendices": "appendix",
-                    "data-availability": "data_availability",
-                    "acknowledgment": "back_matter",
-                    "conflict-of-interest": "back_matter",
-                }.get(name, owner.kind)
-                if (
-                    name == "section"
-                    and xml_local_name(node.tag) == "acknowledgment"
-                    and title.casefold() == "data availability"
-                ):
-                    kind = "data_availability"
-                if child in code_statements:
-                    kind = "code_availability"
-                flush(entering=True)
-                walk(
-                    child,
-                    Section(
-                        title,
-                        level,
-                        kind,
-                        "",
-                        source_selector(child),
-                        parent_id=owner.continuation_of or owner.parent_id,
-                    ),
-                    level + bool(title),
-                )
-            elif handler == "container" or (
-                handler is None
-                and name
-                not in {
-                    "list",
-                    "floats",
+                "abstract-sec",
+            }
+            | ELSEVIER_DECLARATION_ELEMENTS,
+            boundary,
+        )
+        # Keep the citation and its tail together even for a float inside a list.
+        handlers["float-anchor"] = AfterProse(block)
+        handlers.update(
+            dict.fromkeys(
+                (
+                    "figure",
+                    "display",
+                    "table",
+                    "e-component",
+                    "para",
+                    "simple-para",
+                    "label",
+                    "section-title",
+                    "title",
                     "bib-reference",
                     "footnote",
                     "article-footnote",
-                    "title",
-                }
-            ):
-                if child.text and child.text.strip():
-                    lines.extend([child.text.strip(), ""])
-                for nested in child:
-                    visit(nested)
-                    if nested.tail and nested.tail.strip():
-                        lines.extend([nested.tail.strip(), ""])
-            else:
-                lines.extend(
-                    _render_elsevier_block(
-                        child,
-                        heading_level=level,
-                        inside_appendix=owner.kind == "appendix",
-                        **objects,
-                    )
-                )
-
-        if node.text and node.text.strip():
-            lines.extend([node.text.strip(), ""])
-        for child in node:
-            visit(child)
-            if child.tail and child.tail.strip():
-                lines.extend([child.tail.strip(), ""])
+                    "floats",
+                ),
+                block,
+            )
+        )
+        read_container(node, run, source_url=url, xml_blocks=handlers)
         flush()
 
-    if parent is not None:
-        walk(
-            parent,
-            Section("", heading_level, kind, "", source_selector(parent)),
-            heading_level,
-        )
-    return sections
-
-
-def render_elsevier_blocks(parent, *, heading_level, inside_appendix=False, **objects):
-    sections = render_elsevier_source_sections(
-        parent,
-        heading_level=heading_level,
-        source_selector=lambda node: node.get("id") or xml_local_name(node.tag),
-        kind="appendix" if inside_appendix else "body",
-        **objects,
-    )
-    return [
-        value
-        for section in sections
-        for value in (*render_section(section).splitlines(), "")
-    ]
-
-
-def _render_elsevier_block(
-    child: ET.Element,
-    *,
-    heading_level: int,
-    figure_lookup: Mapping[str, Mapping[str, str]] | None = None,
-    figure_entries: Sequence[Mapping[str, Any]] | None = None,
-    used_figure_keys: set[str],
-    table_lookup: Mapping[str, Mapping[str, Any]] | None = None,
-    used_table_keys: set[str],
-    formula_image_lookup: Mapping[str, str] | None = None,
-    formula_renders: list[FormulaRenderResult] | None = None,
-    inside_appendix: bool = False,
-) -> list[str]:
-    lines: list[str] = []
-    lookup = figure_lookup or {}
-    entries = figure_entries or []
-    used_keys = used_figure_keys
-    table_entries = table_lookup or {}
-    used_table_entries = used_table_keys
-
-    def render_list_block(node: ET.Element) -> list[str]:
-        items = set(node.iterfind(".//{*}list-item"))
-        pieces = split_xml_inline_blocks(node, items)
-        content = (
-            piece
-            for piece in pieces
-            if piece in items or len(piece) or (piece.text or "").strip()
-        )
-        objects: dict[str, Any] = dict(
-            figure_lookup=lookup,
-            figure_entries=entries,
-            used_figure_keys=used_keys,
-            table_lookup=table_entries,
-            used_table_keys=used_table_entries,
-            formula_image_lookup=formula_image_lookup,
-            formula_renders=formula_renders,
-            inside_appendix=inside_appendix,
-        )
-        result = []
-        for is_items, group in groupby(content, items.__contains__):
-            if not is_items:
-                for piece in group:
-                    # Preserve list-owned prose and displays around the items.
-                    piece.tag = "para"
-                    result.extend(
-                        _render_elsevier_block(
-                            piece, heading_level=heading_level, **objects
-                        )
-                    )
-                continue
-            source_items = list(group)
-            labels = [child_text(item, "label") for item in source_items]
-            ordered = all(re.fullmatch(r"\d+[.)]?", label) for label in labels)
-            rendered = []
-            for item, label in zip(source_items, labels, strict=True):
-                body = "\n".join(
-                    render_elsevier_blocks(item, heading_level=heading_level, **objects)
-                ).strip()
-                prefix = (
-                    label + " "
-                    if label and not ordered and label not in {"•", "–", "-", "▪"}
-                    else ""
-                )
-                rendered.append(prefix + body)
-            result.extend(
-                render_list(
-                    MarkdownList(items=rendered, ordered=ordered),
-                    markers=[label.rstrip(").") + "." for label in labels]
-                    if ordered
-                    else None,
-                )
-            )
-        return result
-
-    local_name = xml_local_name(child.tag)
-    handler = ELSEVIER_ELEMENT_HANDLERS.get(local_name)
-    if local_name == "list":
-        return render_list_block(child)
-
-    if handler == "paragraph":
-        for fragment_kind, fragment in render_elsevier_paragraph_fragments(child):
-            if fragment_kind == "text":
-                text = render_inline_text(fragment)
-                if text:
-                    lines.extend([text, ""])
-                for figure_ref in extract_elsevier_figure_refs(fragment):
-                    add_elsevier_figure_once(
-                        lines,
-                        lookup.get(figure_ref),
-                        used_keys,
-                        inside_appendix=inside_appendix,
-                    )
-                for table_ref in extract_elsevier_table_refs(fragment):
-                    add_elsevier_table_once(
-                        lines,
-                        table_entries.get(table_ref),
-                        used_table_entries,
-                        inside_appendix=inside_appendix,
-                    )
-                for entry in entries:
-                    if entry["key"] in used_keys:
-                        continue
-                    if not should_render_elsevier_entry(
-                        entry, inside_appendix=inside_appendix
-                    ):
-                        continue
-                    if text and paragraph_mentions_figure(text, entry["heading"]):
-                        add_figure_once(lines, entry, used_keys)
-                seen_table_keys: set[str] = set()
-                for entry in table_entries.values():
-                    entry_key = str(entry["key"])
-                    if entry_key in seen_table_keys:
-                        continue
-                    seen_table_keys.add(entry_key)
-                    if entry_key in used_table_entries:
-                        continue
-                    if not should_render_elsevier_entry(
-                        entry, inside_appendix=inside_appendix
-                    ):
-                        continue
-                    if text and paragraph_mentions_table(
-                        text, str(entry.get("heading") or "")
-                    ):
-                        add_elsevier_table_once(
-                            lines,
-                            entry,
-                            used_table_entries,
-                            inside_appendix=inside_appendix,
-                        )
-                continue
-
-            nested = fragment
-            nested_name = xml_local_name(nested.tag)
-            nested_handler = ELSEVIER_ELEMENT_HANDLERS.get(nested_name)
-            if nested_name == "list":
-                lines.extend(render_list_block(nested))
-            elif nested_handler == "display":
-                lines.extend(
-                    render_elsevier_display_block(
-                        nested,
-                        heading_level=heading_level,
-                        figure_lookup=lookup,
-                        used_figure_keys=used_keys,
-                        table_lookup=table_entries,
-                        used_table_keys=used_table_entries,
-                        formula_image_lookup=formula_image_lookup,
-                        formula_renders=formula_renders,
-                        inside_appendix=inside_appendix,
-                    )
-                )
-            elif nested_handler == "figure":
-                for figure_ref in extract_elsevier_display_figure_refs(nested):
-                    add_elsevier_figure_once(
-                        lines,
-                        lookup.get(figure_ref),
-                        used_keys,
-                        inside_appendix=inside_appendix,
-                    )
-            elif nested_handler == "table":
-                add_elsevier_table_once(
-                    lines,
-                    table_entries.get(resolve_elsevier_table_key(nested)),
-                    used_table_entries,
-                    inside_appendix=inside_appendix,
-                )
-            elif nested_handler == "formula":
-                result = _render_elsevier_formula_result(nested, formula_image_lookup)
-                if formula_renders is not None and result.lines:
-                    formula_renders.append(result)
-                lines.extend(result.lines)
-        return lines
-
-    if handler == "display":
-        lines.extend(
-            render_elsevier_display_block(
-                child,
-                heading_level=heading_level,
-                figure_lookup=lookup,
-                used_figure_keys=used_keys,
-                table_lookup=table_entries,
-                used_table_keys=used_table_entries,
-                formula_image_lookup=formula_image_lookup,
-                formula_renders=formula_renders,
-                inside_appendix=inside_appendix,
-            )
-        )
-        return lines
-
-    if handler == "figure":
-        for figure_ref in extract_elsevier_display_figure_refs(child):
-            add_elsevier_figure_once(
-                lines,
-                lookup.get(figure_ref),
-                used_keys,
-                inside_appendix=inside_appendix,
-            )
-        return lines
-
-    if handler == "table":
-        add_elsevier_table_once(
-            lines,
-            table_entries.get(resolve_elsevier_table_key(child)),
-            used_table_entries,
-            inside_appendix=inside_appendix,
-        )
-        return lines
-
-    if handler == "formula":
-        result = _render_elsevier_formula_result(child, formula_image_lookup)
-        if formula_renders is not None and result.lines:
-            formula_renders.append(result)
-        result_lines = list(result.lines)
-        lines.extend(result_lines)
-    return lines
-
-
-def build_elsevier_asset_lookup(
-    assets: list[dict[str, Any]],
-    *,
-    asset_types: Set[str],
-) -> dict[str, dict[str, Any]]:
-    lookup: dict[str, dict[str, Any]] = {}
-    for asset in assets:
-        asset_type = str(asset.get("asset_type") or "")
-        if asset_type not in asset_types:
-            continue
-        source_ref = normalize_text(str(asset.get("source_ref") or ""))
-        if source_ref:
-            lookup[source_ref] = asset
-        group_key = normalize_text(
-            infer_elsevier_asset_group_key(str(asset.get("source_ref") or ""))
-        )
-        if group_key:
-            lookup[group_key] = asset
-    return lookup
-
-
-def elsevier_formula_asset_lookup(
-    formula_locators: frozenset[str],
-    asset_lookup: dict[str, dict[str, Any]],
-    object_lookup: dict[str, dict[str, Any]],
-    markdown_path: Path,
-) -> dict[str, str]:
-    """Resolve formula locators to local assets or official remote objects."""
-
-    resolved: dict[str, str] = {}
-    for locator in formula_locators:
-        asset = asset_lookup.get(locator)
-        link = (
-            str(asset["path"])
-            if asset and asset.get("path") and asset.get("kind") == "formula"
-            else resolve_elsevier_asset_link(markdown_path, asset)
-        )
-        if not link:
-            official_object = object_lookup.get(locator)
-            link = normalize_text(str((official_object or {}).get("source_url") or ""))
-        if link:
-            resolved[locator] = link
-    return resolved
-
-
-def elsevier_table_registry(
-    root: ET.Element,
-    assets: list[dict[str, Any]],
-    markdown_path: Path,
-) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    table_assets = build_elsevier_asset_lookup(assets, asset_types={"table_asset"})
-
-    appendix_table_ids: set[str] = set()
-    appendix_table_locators: set[str] = set()
-    for container in root.iter():
-        if not isinstance(container.tag, str) or xml_local_name(container.tag) not in {
-            "appendices",
-            "appendix",
-        }:
-            continue
-        for table in container.iter():
-            if not isinstance(table.tag, str) or xml_local_name(table.tag) != "table":
-                continue
-            table_id = normalize_text(table.get("id"))
-            if table_id:
-                appendix_table_ids.add(table_id)
-            locator = resolve_elsevier_table_locator(table)
-            if locator:
-                appendix_table_locators.add(locator)
-
-    lookup: dict[str, dict[str, Any]] = {}
-    entries: list[dict[str, Any]] = []
-    for table in root.iter():
-        if not isinstance(table.tag, str) or xml_local_name(table.tag) != "table":
-            continue
-
-        table_id = normalize_text(table.get("id"))
-        locator = resolve_elsevier_table_locator(table)
-        table_key = resolve_elsevier_table_key(table)
-        label = child_text(table, "label") or fallback_table_heading(table_id)
-        caption = render_inline_text(first_child(table, "caption"))
-        footnotes = extract_elsevier_table_footnotes(table)
-        fields = structured_table_fields(parse_table_groups(table))
-        asset = table_assets.get(locator) or table_assets.get(table_id)
-        link = resolve_elsevier_asset_link(markdown_path, asset)
-
-        if fields:
-            entry: dict[str, Any] = {
-                "key": table_key or f"table:{len(entries) + 1}",
-                "kind": "structured",
-                **fields,
-                "heading": label,
-                "caption": caption,
-                "footnotes": footnotes,
-                "link": link,
-            }
-        elif link:
-            entry = {
-                "key": table_key or link,
-                "kind": "fallback",
-                "heading": label,
-                "caption": caption,
-                "footnotes": footnotes,
-                "link": link,
-                "fallback_message": "Table content could not be fully converted to Markdown; the original table image is retained below.",
-                "conversion_notes": [
-                    "Table content could not be fully converted to Markdown; the original table image is retained below."
-                ],
-                "_table_fallback_count": 1,
-                "_table_layout_degraded_count": 0,
-            }
-        else:
-            entry = {
-                "key": table_key or f"table:{len(entries) + 1}",
-                "kind": "fallback",
-                "heading": label,
-                "caption": caption,
-                "footnotes": footnotes,
-                "link": "",
-                "fallback_message": "Table content could not be fully converted to Markdown; no original table image was available.",
-                "conversion_notes": [
-                    "Table content could not be fully converted to Markdown; no original table image was available."
-                ],
-                "_table_fallback_count": 1,
-                "_table_layout_degraded_count": 0,
-            }
-
-        # Keep the download owner's timing and provenance through XML assembly.
-        if asset and link:
-            entry = {**asset, **entry}
-        entry["section"] = (
-            "appendix"
-            if table_id in appendix_table_ids or locator in appendix_table_locators
-            else "body"
-        )
-        entries.append(entry)
-
-        for key in {table_key, table_id, locator}:
-            if key:
-                lookup[key] = entry
-
-    return lookup, entries
-
-
-def elsevier_figure_registry(
-    root: ET.Element,
-    assets: list[dict[str, Any]],
-    markdown_path: Path,
-    *,
-    image_assets: dict[str, dict[str, Any]],
-    formula_locator_keys: frozenset[str],
-) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    lookup: dict[str, dict[str, Any]] = {}
-    entries: list[dict[str, Any]] = []
-    used_asset_links: set[str] = set()
-    appendix_figure_ids: set[str] = set()
-    appendix_figure_locators: set[str] = set()
-    abstract_figures = {
-        id(figure)
-        for abstract in root.iter()
-        if xml_local_name(abstract.tag) == "abstract"
-        for figure in abstract.iter()
-        if xml_local_name(figure.tag) == "figure"
-    }
-    for container in root.iter():
-        if not isinstance(container.tag, str) or xml_local_name(container.tag) not in {
-            "appendices",
-            "appendix",
-        }:
-            continue
-        for figure in container.iter():
+    def region(node: Element) -> None:
+        name = local_name(node)
+        if name == "head":
+            for child in node:
+                region(child)
+        elif name in {"footnote", "article-footnote"}:
+            sections.append(note(node))
+        elif node in front:
+            sections.extend(front[node])
+        elif name == "abstract":
+            language = node.get(_LANG, article.get(_LANG))
             if (
-                not isinstance(figure.tag, str)
-                or xml_local_name(figure.tag) != "figure"
+                len(node) == 1
+                and local_name(node[0]) == "abstract-sec"
+                and not (node.text or "").strip()
+                and not (node[0].tail or "").strip()
+                and first_child(node[0], "section-title") is not None
             ):
-                continue
-            figure_id = normalize_text(figure.get("id"))
-            if figure_id:
-                appendix_figure_ids.add(figure_id)
-            for node in list(figure):
-                if not isinstance(node.tag, str) or xml_local_name(node.tag) != "link":
-                    continue
-                locator = normalize_text(node.get("locator"))
-                if locator:
-                    appendix_figure_locators.add(locator)
-                break
-    for figure in root.iter():
-        if not isinstance(figure.tag, str) or xml_local_name(figure.tag) != "figure":
-            continue
-        label = child_text(figure, "label") or "Figure"
-        caption = render_inline_text(first_child(figure, "caption"))
-        if re.match(r"^Figura\s+\d", label, re.I) and not caption.startswith(label):
-            caption = f"**{label}.** {caption}"
-        figure_id = normalize_text(figure.get("id"))
-        locator = ""
-        for node in list(figure):
-            if isinstance(node.tag, str) and xml_local_name(node.tag) == "link":
-                locator = (node.get("locator") or "").strip()
-                if locator:
-                    break
-        asset = image_assets.get(locator) or image_assets.get(normalize_text(locator))
-        link = resolve_elsevier_asset_link(markdown_path, asset)
-        if not asset or not link:
-            continue
-        used_asset_links.add(link)
-        asset_path = str(asset.get("path") or "")
-        asset_type = str(asset.get("asset_type") or "")
-        entry_key = figure_id or locator
-        entry = {
-            **asset,
-            "key": entry_key,
-            "heading": label,
-            "caption": caption,
-            "link": link,
-            "section": (
-                "abstract"
-                if id(figure) in abstract_figures or asset_type == "graphical_abstract"
-                else "appendix"
-                if asset_type == "appendix_image"
-                or figure_id in appendix_figure_ids
-                or normalize_text(locator) in appendix_figure_locators
-                else "body"
-            ),
-        }
-        if asset_path:
-            entry["path"] = asset_path
-        source_url = normalize_text(str(asset.get("source_url") or ""))
-        if source_url:
-            entry["source_url"] = source_url
-            entry["original_url"] = source_url
-        entries.append(entry)
-        for key in {figure_id, normalize_text(locator)}:
-            if key:
-                lookup[key] = entry
+                node = node[0]
+                language = node.get(_LANG, language)
+            heading = _heading(node, url)
+            title = inline_text(heading) or {"es": "Resumen", "fr": "Résumé"}.get(
+                (language or "").split("-")[0], "Abstract"
+            )
+            walk(
+                node,
+                Section(
+                    title,
+                    2,
+                    "abstract",
+                    source_selector=source_ref(node, "abstract").node_path,
+                    rich_heading=heading,
+                    language=language,
+                ),
+                3,
+            )
+        elif name in _ARTICLE_CONTAINERS | ELSEVIER_DECLARATION_ELEMENTS:
+            kind = {
+                "tail": "back_matter",
+                "data-availability": "data_availability",
+                "conflict-of-interest": "back_matter",
+                "acknowledgment": "back_matter",
+            }.get(name, "body")
+            heading = (
+                _heading(node, url) if name in ELSEVIER_DECLARATION_ELEMENTS else ()
+            )
+            walk(
+                node,
+                Section(
+                    inline_text(heading),
+                    2,
+                    kind,
+                    rich_heading=heading,
+                    source_selector=source_ref(node, "section").node_path,
+                ),
+                2 + bool(heading),
+            )
 
-    for asset in assets:
-        if asset.get("asset_type") not in {"image", "appendix_image"} or not asset.get(
-            "path"
-        ):
+    for item in article:
+        region(item)
+    for floating in floats:
+        if floating in used:
             continue
-        asset_group_key = normalize_text(
-            infer_elsevier_asset_group_key(str(asset.get("source_ref") or ""))
+        sections.append(
+            Section(
+                "Additional Tables"
+                if local_name(floating) == "table"
+                else "Additional Figures",
+                2,
+                "back_matter",
+                source_selector=source_ref(floating, "float").node_path,
+                segments=definition(floating, "body"),
+            )
         )
-        if asset_group_key in formula_locator_keys:
-            continue
-        relative_path = path_relative_to(markdown_path.parent, str(asset["path"]))
-        if relative_path in used_asset_links:
-            continue
-        used_asset_links.add(relative_path)
-        entries.append(
-            {
-                **asset,
-                "key": str(asset["path"]),
-                "heading": Path(asset["path"]).name,
-                "caption": "",
-                "link": path_relative_to(markdown_path.parent, asset["path"]),
-                "path": str(asset["path"]),
-                "section": "appendix"
-                if asset.get("asset_type") == "appendix_image"
-                else "body",
-            }
-        )
-    return lookup, entries
-
-
-def elsevier_supplement_entries(
-    root: ET.Element,
-    assets: list[dict[str, Any]],
-    markdown_path: Path,
-    *,
-    object_lookup: dict[str, dict[str, Any]],
-) -> list[dict[str, Any]]:
-    appendix_components = {
-        id(node)
-        for appendix in root.iter()
-        if xml_local_name(appendix.tag) in {"appendix", "appendices"}
-        for node in appendix.iter()
-        if xml_local_name(node.tag) == "e-component"
-    }
-    supplementary_assets: dict[str, dict[str, Any]] = {}
-    for asset in assets:
-        if asset.get("asset_type") != "supplementary" or not asset.get("path"):
-            continue
-        source_ref = (asset.get("source_ref") or "").strip()
-        if source_ref:
-            supplementary_assets[source_ref] = asset
-            supplementary_assets[infer_elsevier_asset_group_key(source_ref)] = asset
-
-    entries: list[dict[str, Any]] = []
-    used_paths: set[str] = set()
-    for component in root.iter():
-        if (
-            not isinstance(component.tag, str)
-            or xml_local_name(component.tag) != "e-component"
-        ):
-            continue
-        label = child_text(component, "label")
-        caption = render_inline_text(first_child(component, "caption"))
-        locator = ""
-        for node in list(component):
-            if isinstance(node.tag, str) and xml_local_name(node.tag) == "link":
-                locator = (node.get("locator") or "").strip()
-                if locator:
-                    break
-        matched_asset = supplementary_assets.get(locator) or supplementary_assets.get(
-            normalize_text(locator)
-        )
-        if not matched_asset and id(component) in appendix_components:
-            remote = object_lookup.get(locator) or {}
-            url = remote.get("source_url")
-            if url and url not in used_paths:
-                used_paths.add(url)
-                entries.append(
-                    {
-                        **remote,
-                        "link": url,
-                        "heading": label
-                        or child_text(component, "alt-text")
-                        or locator,
-                        "caption": caption,
-                        "section": "supplementary",
-                    }
+    for record in materials:
+        if not record.get("object_id"):
+            obj = _declare(record)
+            ref = obj.origins[0].source
+            sections.append(
+                Section(
+                    "Supplementary Materials",
+                    2,
+                    "supplementary",
+                    source_selector=ref.node_path,
+                    segments=(ObjectEmbed(ref, obj.object_id, "attachment"),),
                 )
-        if not matched_asset or matched_asset["path"] in used_paths:
-            continue
-        used_paths.add(matched_asset["path"])
-        entries.append(
-            {
-                **matched_asset,
-                "heading": label or Path(matched_asset["path"]).name,
-                "caption": caption,
-                "link": path_relative_to(markdown_path.parent, matched_asset["path"]),
-                "path": str(matched_asset["path"]),
-                "section": "supplementary",
-            }
-        )
-
-    for asset in assets:
-        if (
-            asset.get("asset_type") != "supplementary"
-            or not asset.get("path")
-            or asset["path"] in used_paths
+            )
+    for obj in registry.objects.values():
+        if obj.kind == "formula" and (
+            media := formula_assets.get(obj.origins[0].source.node_path)
         ):
-            continue
-        entries.append(
-            {
-                **asset,
-                "heading": Path(asset["path"]).name,
-                "caption": "",
-                "link": path_relative_to(markdown_path.parent, asset["path"]),
-                "path": str(asset["path"]),
-                "section": "supplementary",
-            }
-        )
-    return entries
+            for rep in obj.representations:
+                if rep.role == "image":
+                    rep.source_locator.update(
+                        {
+                            k: media[k]
+                            for k in (
+                                "source_ref",
+                                "source_url",
+                                "content_type",
+                                "asset_type",
+                                "filename_hint",
+                            )
+                            if media.get(k)
+                        }
+                    )
+    bind_section_scopes(sections)
+    return sections

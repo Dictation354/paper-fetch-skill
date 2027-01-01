@@ -12,7 +12,6 @@ from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
-from functools import wraps
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -27,6 +26,15 @@ class TexValidation:
     valid: bool
     error: str | None = None
     available: bool = True
+    node_id: str = ""
+    source_tex: str = ""
+    backend: str | None = None
+
+
+TexResponses = dict[tuple[str, bool], list[TexValidation]]
+tex_responses: ContextVar[TexResponses | None] = ContextVar(
+    "tex_responses", default=None
+)
 
 
 @dataclass
@@ -47,7 +55,28 @@ class TexValidationSession:
         self.unavailable: str | None = None
         self.selections: dict[tuple, FormulaSelection] = {}
 
-    def validate(self, expression: str, display_mode: bool) -> TexValidation:
+    def validate(
+        self,
+        expression: str,
+        display_mode: bool,
+        *,
+        node_id: str = "",
+        source_tex: str = "",
+        backend: str | None = None,
+    ) -> TexValidation:
+        response = self._validate(expression, display_mode)
+        evidence = tex_responses.get()
+        if evidence is not None:
+            # Preserve the worker response before any backend selection or
+            # quality summary. Recompiling would replay document-local macros.
+            response.node_id = node_id
+            response.source_tex = source_tex
+            response.backend = backend
+            key = expression, display_mode
+            evidence.setdefault(key, []).append(response)
+        return response
+
+    def _validate(self, expression: str, display_mode: bool) -> TexValidation:
         if self.unavailable:
             return TexValidation(False, self.unavailable, available=False)
         try:
@@ -128,18 +157,6 @@ def formula_validation_session(*, new_document: bool = False):
     finally:
         session.close()
         _SESSION.reset(token)
-
-
-def formula_document(function=None, *, new_document: bool = False):
-    def decorate(function):
-        @wraps(function)
-        def wrapped(*args, **kwargs):
-            with formula_validation_session(new_document=new_document):
-                return function(*args, **kwargs)
-
-        return wrapped
-
-    return decorate(function) if function is not None else decorate
 
 
 def formula_diagnostics() -> list[dict[str, Any]]:
@@ -228,8 +245,18 @@ def select_formula_latex(
             False,
         )
         session.selections[key] = selected
+
+        def compile_candidate(value: str, backend: str | None = None) -> TexValidation:
+            return session.validate(
+                value,
+                display_mode,
+                node_id=selected.node_id,
+                source_tex=source_tex,
+                backend=backend,
+            )
+
         if source_tex:
-            validation = session.validate(source_tex, display_mode)
+            validation = compile_candidate(source_tex)
             if validation.valid:
                 selected.valid = True
                 return selected
@@ -247,7 +274,7 @@ def select_formula_latex(
                 prepared, display_mode=display_mode, backend=name
             )
             if result.status == "ok" and result.latex:
-                validation = session.validate(result.latex, display_mode)
+                validation = compile_candidate(result.latex, name)
                 if validation.valid:
                     selected.backend, selected.final_latex, selected.valid = (
                         name,
@@ -263,7 +290,7 @@ def select_formula_latex(
         if not selected.valid:
             expression = render_presentation_mathml(prepared)
             if expression:
-                validation = session.validate(expression, display_mode)
+                validation = compile_candidate(expression, "internal_mathml")
                 if validation.valid:
                     selected.backend, selected.final_latex, selected.valid = (
                         "internal_mathml",

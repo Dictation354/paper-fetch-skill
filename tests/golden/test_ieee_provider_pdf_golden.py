@@ -156,7 +156,8 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
                         self.assertEqual(figure["kind"], "figure")
                         self.assertEqual(figure["preview_url"], small)
                         self.assertEqual(
-                            figure["caption"], "Fig. 1. Layout of experimental device."
+                            figure["caption"],
+                            "**Fig. 1.**\nLayout of experimental device.",
                         )
                         localized = next(
                             a for a in article.assets if a.download_url == large

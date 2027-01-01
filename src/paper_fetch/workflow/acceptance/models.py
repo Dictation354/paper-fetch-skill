@@ -13,8 +13,9 @@ from ...models.schema import SemanticLosses, SupplementaryDiscoveryStatus
 from ...provider_catalog import (
     accepts_attached_supplementary,
 )
+from .fidelity import Fidelity
 
-FETCH_ACCEPTANCE_SCHEMA_VERSION = 4
+FETCH_ACCEPTANCE_SCHEMA_VERSION = 5
 
 
 class OverallAcceptanceStatus(StrEnum):
@@ -168,6 +169,7 @@ class SupplementaryAcceptance(_AcceptanceModel):
     identity_verified: bool
     discovered: int = Field(ge=0)
     local: int = Field(ge=0)
+    structured: int = Field(default=0, ge=0)
     failed: int = Field(ge=0)
     not_archived: int = Field(ge=0)
 
@@ -185,7 +187,7 @@ class SupplementaryAcceptance(_AcceptanceModel):
                     self.placeholder_suspected == 0
                     and self.failed == 0
                     and self.not_archived == 0
-                    and self.local == self.discovered
+                    and self.local + self.structured == self.discovered
                 )
             )
         )
@@ -269,7 +271,8 @@ class ProvenanceAcceptanceFacet(_AcceptanceModel):
 class FetchAcceptanceReport(_AcceptanceModel):
     """Canonical acceptance report shared by all external adapters."""
 
-    schema_version: Literal[4]
+    schema_version: Literal[5]
+    fidelity: Fidelity
     overall: OverallAcceptanceStatus
     target: Literal["paper", "supplementary"] = "paper"
     identity: IdentityAcceptanceFacet
@@ -284,6 +287,27 @@ class FetchAcceptanceReport(_AcceptanceModel):
 
     def to_json(self) -> str:
         return self.model_dump_json(indent=2)
+
+    @model_validator(mode="after")
+    def check_fidelity(self) -> FetchAcceptanceReport:
+        scope = self.fidelity.scope
+        if self.target == "supplementary":
+            if scope != "supplementary":
+                raise ValueError("Missing supplementary checks")
+        elif self.content.has_fulltext and self.provenance.acquisition:
+            structured = self.provenance.acquisition.representation in {"html", "xml"}
+            if scope != ("fulltext" if structured else "not_applicable"):
+                raise ValueError("Fidelity scope and source disagree")
+        elif scope == "supplementary" or (
+            not self.content.has_fulltext and scope == "fulltext"
+        ):
+            raise ValueError("Fidelity scope and content disagree")
+        if (
+            self.overall == OverallAcceptanceStatus.COMPLETE
+            and self.fidelity.status == "degraded"
+        ):
+            raise ValueError("Unverified content cannot be complete")
+        return self
 
     def supplementary_goal_satisfied(
         self, operation: Literal["index", "download"] | None = None
@@ -305,7 +329,7 @@ class FetchAcceptanceReport(_AcceptanceModel):
 def parse_fetch_acceptance_report(
     payload: Mapping[str, Any],
 ) -> FetchAcceptanceReport:
-    """Load the public v4 acceptance contract."""
+    """Load the public v5 acceptance contract."""
 
     return FetchAcceptanceReport.model_validate(dict(payload))
 

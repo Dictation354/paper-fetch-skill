@@ -1,0 +1,3353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.3 20210610//EN" "JATS-journalpublishing1-3-mathml3.dtd">
+<article article-type="research-article" dtd-version="1.3" xml:lang="EN" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:ali="http://www.niso.org/schemas/ali/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<front>
+<journal-meta>
+<journal-id journal-id-type="publisher-id">Front. Earth Sci.</journal-id>
+<journal-title-group>
+<journal-title>Frontiers in Earth Science</journal-title>
+<abbrev-journal-title abbrev-type="pubmed">Front. Earth Sci.</abbrev-journal-title>
+</journal-title-group>
+<issn pub-type="epub">2296-6463</issn>
+<publisher>
+<publisher-name>Frontiers Media S.A.</publisher-name>
+</publisher>
+</journal-meta>
+<article-meta>
+<article-id pub-id-type="publisher-id">1804039</article-id>
+<article-id pub-id-type="doi">10.3389/feart.2026.1804039</article-id>
+<article-version article-version-type="Version of Record" vocab="NISO-RP-8-2008"/>
+<article-categories>
+<subj-group subj-group-type="heading">
+<subject>Original Research</subject>
+</subj-group>
+</article-categories>
+<title-group>
+<article-title>Spatiotemporal variation of net primary productivity and its climate-landscape-human drivers in the Yellow River Basin of Inner Mongolia</article-title>
+<alt-title alt-title-type="left-running-head">Liu et al.</alt-title>
+<alt-title alt-title-type="right-running-head">
+<ext-link ext-link-type="uri" xlink:href="https://doi.org/10.3389/feart.2026.1804039">10.3389/feart.2026.1804039</ext-link>
+</alt-title>
+</title-group>
+<contrib-group>
+<contrib contrib-type="author" corresp="yes">
+<name>
+<surname>Liu</surname>
+<given-names>Zeren</given-names>
+</name>
+<xref ref-type="aff" rid="aff1">
+<sup>1</sup>
+</xref>
+<xref ref-type="corresp" rid="c001">&#x2a;</xref>
+<role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Writing &#x2013; original draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">Writing - original draft</role>
+</contrib>
+<contrib contrib-type="author" corresp="yes">
+<name>
+<surname>Yan</surname>
+<given-names>Xiaoyun</given-names>
+</name>
+<xref ref-type="aff" rid="aff1">
+<sup>1</sup>
+</xref>
+<xref ref-type="corresp" rid="c001">&#x2a;</xref>
+<uri xlink:href="https://loop.frontiersin.org/people/3377525"/>
+<role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Writing &#x2013; review &#x26; editing" vocab-term-identifier="https://credit.niso.org/contributor-roles/Writing - review &#x26; editing/">Writing - review and editing</role>
+</contrib>
+<contrib contrib-type="author">
+<name>
+<surname>Li</surname>
+<given-names>Qiwei</given-names>
+</name>
+<xref ref-type="aff" rid="aff2">
+<sup>2</sup>
+</xref>
+<role vocab="credit" vocab-identifier="https://credit.niso.org/" vocab-term="Writing &#x2013; original draft" vocab-term-identifier="https://credit.niso.org/contributor-roles/writing-original-draft/">Writing - original draft</role>
+</contrib>
+</contrib-group>
+<aff id="aff1">
+<label>1</label>
+<institution>College of Forestry, Inner Mongolia Agricultural University</institution>, <city>Hohhot, Inner Mongolia</city>, <country country="CN">China</country>
+</aff>
+<aff id="aff2">
+<label>2</label>
+<institution>Inner Mongolia Autonomous Region Water Resources and Hydropower Survey and Design Institute Co., Ltd.</institution>, <city>Hohhot</city>, <state>Inner Mongolia</state>, <country country="CN">China</country>
+</aff>
+<author-notes>
+<corresp id="c001">
+<label>&#x2a;</label>Correspondence: Xiaoyun Yan, <email xlink:href="mailto:liuzerenyouxiang@163.com">liuzerenyouxiang@163.com</email>; Zeren Liu, <email xlink:href="mailto:lxyyxy2018@imau.edu.cn">lxyyxy2018@imau.edu.cn</email>
+</corresp>
+</author-notes>
+<pub-date publication-format="electronic" date-type="pub" iso-8601-date="2026-08-26">
+<day>26</day>
+<month>08</month>
+<year>2026</year>
+</pub-date>
+<pub-date publication-format="electronic" date-type="collection">
+<year>2026</year>
+</pub-date>
+<volume>14</volume>
+<elocation-id>1804039</elocation-id>
+<history>
+<date date-type="received">
+<day>04</day>
+<month>02</month>
+<year>2026</year>
+</date>
+<date date-type="rev-recd">
+<day>27</day>
+<month>06</month>
+<year>2026</year>
+</date>
+<date date-type="accepted">
+<day>06</day>
+<month>07</month>
+<year>2026</year>
+</date>
+</history>
+<permissions>
+<copyright-statement>Copyright &#xa9; 2026 Liu, Yan and Li.</copyright-statement>
+<copyright-year>2026</copyright-year>
+<copyright-holder>Liu, Yan and Li</copyright-holder>
+<license>
+<ali:license_ref start_date="2026-08-26">https://creativecommons.org/licenses/by/4.0/</ali:license_ref>
+<license-p>This is an open-access article distributed under the terms of the <ext-link ext-link-type="uri" xlink:href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution License (CC BY)</ext-link>. The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal is cited, in accordance with accepted academic practice. No use, distribution or reproduction is permitted which does not comply with these terms.</license-p>
+</license>
+</permissions>
+<abstract>
+<p>The Yellow River Basin (YRB) in Inner Mongolia serves as an important ecological barrier and a major carbon sink within northern China, and is facing a considerable ecological vulnerability and substantial pressures due to climate change, urbanization, and agricultural development. This study takes a landscape architecture perspective to explore the spatio-temporal dynamics of net primary productivity (NPP) and the factors that drive these changes. The goal is to reduce ecological fragility, enhance carbon storage, and meet development needs. Using MODIS NPP and GPP products, we quantified NPP fluctuations and combined multi-scale spatial analysis, landscape pattern indices, and principal component analysis (PCA) to examine landscape evolution. We used correlation analysis, redundancy analysis, and a partial correlation&#x2013;partial derivative coupling model to evaluate the impacts of climatic variables, landscape fragmentation, and human activities on Net Primary Productivity (NPP). The results show that regional NPP has generally increased, spreading from east to southwest with clear differences across various landscape types. Grassland remained dominant, covering over 60% of the area, while construction land expanded, and sandy land decreased. Landscape patterns became less fragmented and more connected. Climate factors were the main positive drivers of NPP, while landscape fragmentation and human activities had mostly had negative effects. Furthermore, it was discovered that human activities contributed 80.05% of the total negative impact, specifically in the southern sandy lands and the Hetao Plain. Further, spatial analysis identified seven key driver zones with climate and landscape patterns contributing 56.09% to NPP growth. These findings highlight the value of landscape-based strategies for enhancing regional carbon sinks and offering both practical and theoretical guidance toward carbon neutrality.</p>
+</abstract>
+<kwd-group>
+<kwd>climate variability</kwd>
+<kwd>human activities</kwd>
+<kwd>landscape fragmentation</kwd>
+<kwd>landscape pattern indices</kwd>
+<kwd>MODIS products</kwd>
+<kwd>net primary productivity (NPP)</kwd>
+<kwd>spatial analysis</kwd>
+<kwd>Yellow River Basin</kwd>
+</kwd-group>
+<funding-group>
+<funding-statement>The author(s) declared that financial support was not received for this work and/or its publication.</funding-statement>
+</funding-group>
+<counts>
+<fig-count count="11"/>
+<table-count count="4"/>
+<equation-count count="7"/>
+<ref-count count="97"/>
+<page-count count="00"/>
+</counts>
+<custom-meta-group>
+<custom-meta>
+<meta-name>section-at-acceptance</meta-name>
+<meta-value>Quaternary Science, Geomorphology and Paleoenvironment</meta-value>
+</custom-meta>
+</custom-meta-group>
+</article-meta>
+</front>
+<body>
+<sec sec-type="intro" id="s1">
+<label>1</label>
+<title>Introduction</title>
+<p>Climate change, which is the result of the increased concentration of CO<sub>2</sub> in the atmosphere and global warming, poses a major threat to the terrestrial ecosystems. These stressors reduce the ability of the ecosystems to sequester carbon, thus increasing the risks of extreme weather events, loss of biodiversity and loss of ecosystem services. As a result, carbon neutrality has become a major goal of the whole world, and terrestrial carbon sinks will play an important role in capturing a significant percentage of human-caused CO2 emissions and stabilizing the climate (<xref ref-type="bibr" rid="B51">Reichstein et al., 2013</xref>; <xref ref-type="bibr" rid="B2">Ahlstrom et al., 2015</xref>; <xref ref-type="bibr" rid="B24">IPCC, 2022</xref>). Terrestrial ecosystems play a dominant role in the global carbon cycle, and vegetation net primary productivity (NPP) is a key indicator of their contribution. NPP is a measure of the amount of carbon that has been sequestered by the plants in their biomass; autotrophic respiration has been subtracted and thus it will give an indicator of how effective the carbon sinks are as well as the condition of the vegetation growth. Moreover, NPP statistics lend explanations to both natural and human impacts on ecosystems, responses to climatic changes and the ecological recovery and carbon-regulation programs, especially in regions vulnerable to the negative impacts.</p>
+<p>Recent global studies indicate that vegetation productivity dynamics in dryland ecosystems are strongly regulated by precipitation variability and disturbance regimes, with significant implications for carbon cycling under climate change conditions. For example, global analyses have shown that dryland net primary productivity exhibits heightened sensitivity to precipitation variability under disturbed conditions, amplifying ecosystem vulnerability under climate stress. Additionally, large-scale evidence suggests that vegetation productivity and fragmentation processes are undergoing simultaneous global shifts across biomes (<xref ref-type="bibr" rid="B58">Su and Fu, 2012</xref>; <xref ref-type="bibr" rid="B62">Turner et al., 1989</xref>). Recent global research has demonstrated that landscape fragmentation significantly alters ecosystem productivity by modifying habitat connectivity and ecological flows, which in turn influences net primary productivity dynamics. Satellite-based evidence indicates that changes in landscape configuration are closely associated with spatial heterogeneity in vegetation productivity across large ecological regions (<xref ref-type="bibr" rid="B73">Woodcock and Strahler, 1987</xref>; <xref ref-type="bibr" rid="B42">Ma et al., 2023</xref>).</p>
+<p>Although a tremendous amount of research has been done worldwide on the productivity of vegetation, the sensitivity of NPP in river basins in the semi-arid regions and in human-dominated river basins has not been well understood, especially when interacting with climatic stress. Here, subtle shifts in climate and hydrology, as well as changes in the structure of these landscapes, can cause amplified changes in ecosystem productivity, so that NPP is very sensitive to natural and human-caused perturbations. Understanding the factors that affect the NPP change of the Yellow River Basin in the Inner Mongolia region is therefore crucial in order to understand the stability of the ecosystem and drive ecological management in the region.</p>
+<p>A complete knowledge of the spatiotemporal dynamics of Net Primary Production (NPP) is of paramount significance in semi-arid areas, including the Yellow River Basin in Inner Mongolia, where the combination of water scarcity, pressure on land use, and climatic stressors significantly influence ecosystem productivity (<xref ref-type="bibr" rid="B8">Chen et al., 2023</xref>). There is a high level of spatial heterogeneity of the NPP in the area, and it is highly responsive to climatic conditions and anthropogenic processes. Therefore, a careful study of these trends, together with the force behind them, is essential in enhancing the resilience of the ecosystems, informing landscape planning projects on sustainability, and establishing the formulation of effective policies in the region (<xref ref-type="bibr" rid="B8">Chen et al., 2023</xref>; <xref ref-type="bibr" rid="B27">Jiang et al., 2022</xref>; <xref ref-type="bibr" rid="B75">Wu et al., 2025</xref>; <xref ref-type="bibr" rid="B3">Alexandrov and Matsunaga, 2008</xref>).</p>
+<p>Vegetation is the key to the regulation of the carbon sinks on land, and the productivity of vegetation is generally broken down into two parts, Gross Primary Production (GPP) and Net Primary Production (NPP). GPP is used to measure the overall amount of carbon that is captured by plants by photosynthesis whereby CO<sub>2</sub> in the atmosphere is converted to carbohydrates. This is an action that is mediated by photosynthetically active radiation (PAR) at 400&#x2013;700 nm wavelength range and is the fundamental photosynthetic ability of vegetation. When autotrophic respiration is subtracted, the carbon that remains and is stored in plant tissues represents net primary productivity (NPP). As compared to GPP, NPP indicates the true status of organic carbon stored in vegetation, which offers a viable measure in assessing plant growth, ecosystems operation, and capacity of terrestrial systems to serve as carbon sources or sinks (<xref ref-type="bibr" rid="B29">Jin-Hu et al., 2003</xref>; <xref ref-type="bibr" rid="B35">Li et al., 2024</xref>). In semi-arid regions such as Inner Mongolia, NPP is particularly sensitive to water availability, making precipitation and soil moisture the primary constraints on vegetation productivity (<xref ref-type="bibr" rid="B51">Reichstein et al., 2013</xref>; <xref ref-type="bibr" rid="B2">Ahlstrom et al., 2015</xref>; <xref ref-type="bibr" rid="B27">Jiang et al., 2022</xref>). Moreover, landscape fragmentation disrupts resource continuity and microclimatic stability, while intensive human activities such as cultivation, grazing, and urban expansion alter vegetation structure and further influence NPP (<xref ref-type="bibr" rid="B58">Su and Fu, 2012</xref>). These mechanisms make understanding NPP dynamics essential for evaluating ecological resilience in this highly human-impacted dryland basin (<xref ref-type="bibr" rid="B8">Chen et al., 2023</xref>; <xref ref-type="bibr" rid="B7">Chen et al., 2022</xref>).</p>
+<p>Spatial heterogeneity and the mosaic nature of vegetation types in the Yellow River Basin (YRB) of Inner Mongolia have an important influence on vegetation productivity. These landscapes are very different in their water availability, soil characteristics and susceptibility to disturbance. Resource flows, micro-climatic stability and vegetation resilience are also affected by landscape-pattern characteristics like fragmentation, connectivity and patch configuration. Meanwhile, climate variability and intensive human activities (such as cultivation, grazing, ecological restoration), are working in concert, not separately. The understanding of the combined impact of these multi-driver interactions on NPP is therefore important for understanding ecosystem functioning in this human-impacted, semi-arid basin.</p>
+<p>Although significant advances have been made in the understanding of vegetation productivity and carbon-sink dynamics in the Yellow River Basin, the research has mostly focused on the impact of climate variability or land-use change alone, and few studies have addressed the combined effects of landscape pattern configuration, climate factors and human activities on NPP at multiple spatial scales. Previous studies in northern China often examined NPP trends or climate drivers alone, while the geomorphologically heterogeneous and ecologically sensitive Inner Mongolia section of the basin has received insufficient integrated landscape-scale assessment. In particular, the combined impacts of landscape fragmentation, changes in spatial connectivity, and multi-factor interactions on ecosystem productivity remain poorly understood. This gap limits the ability to develop targeted land-management and carbon-sink enhancement strategies for arid and semi-arid river-basin systems.</p>
+<p>A number of studies have demonstrated that the issue of landscape fragmentation and expansion of human activities may be detrimental to vegetation productivity and lower carbon repositories within an ecosystem (<xref ref-type="bibr" rid="B58">Su and Fu, 2012</xref>; <xref ref-type="bibr" rid="B73">Woodcock and Strahler, 1987</xref>; <xref ref-type="bibr" rid="B7">Chen et al., 2022</xref>; <xref ref-type="bibr" rid="B66">Wang et al., 2022</xref>). Alteration of landscape patterns transforms the arrangement and operations within the ecosystem and are normally closely associated with socioeconomic stresses. The vegetation cover and storage of carbon deplete when natural ecosystems are turned into a farmland, city, or any other low-biomass land cover. This reduces net primary productivity (NPP), in turn, and decimates the capacity of the ecosystem to capture carbon. These changes have the potential to disturb the processes in the ecosystem, alter the soil conditions and decrease the total output (<xref ref-type="bibr" rid="B7">Chen et al., 2022</xref>; <xref ref-type="bibr" rid="B66">Wang et al., 2022</xref>; <xref ref-type="bibr" rid="B39">Lin et al., 2023</xref>).</p>
+<p>The Yellow River Basin in Inner Mongolia is under growing pressure as urban development, agricultural production, and ecological conservation compete for the same land and resources (<xref ref-type="bibr" rid="B74">Wu, 2020</xref>; <xref ref-type="bibr" rid="B64">Wang, 2019</xref>; <xref ref-type="bibr" rid="B11">Decheng, 2021</xref>; <xref ref-type="bibr" rid="B4">Liu et al., 2021</xref>). Known as the &#x201c;Mother River&#x201d; of China, the Yellow River holds significant ecological and hydrological importance (<xref ref-type="bibr" rid="B64">Wang, 2019</xref>). However, the rapid urbanization has also increased the stress on water resources and ecosystems in the basin. Urbanization, via land reclamation, pollution and over-extraction of water, has significantly affected the water quality and ecology of the Yellow River (<xref ref-type="bibr" rid="B17">Guoguang, 2019</xref>). Meanwhile, the pressure for agricultural development in the Hetao Plain is also very high (<xref ref-type="bibr" rid="B11">Decheng, 2021</xref>; <xref ref-type="bibr" rid="B4">Liu et al., 2021</xref>; <xref ref-type="bibr" rid="B17">Guoguang, 2019</xref>; <xref ref-type="bibr" rid="B44">Ministry of Water Resources and PRC, 2023</xref>). The Hetao Plain is a major agricultural base of China, highly dependent on the Yellow River irrigation and land reclamation. Intensive cultivation has led to soil erosion, groundwater depletion and environmental degradation, adding to the risks of environmental degradation in the basin (<xref ref-type="bibr" rid="B65">Wang et al., 2009</xref>; <xref ref-type="bibr" rid="B71">Wenli and Hou, 2008</xref>; <xref ref-type="bibr" rid="B13">Gao et al., 2013</xref>; <xref ref-type="bibr" rid="B60">Kang et al., 2014</xref>; <xref ref-type="bibr" rid="B41">Liu et al., 2025</xref>).</p>
+<p>Against the background of global warming, food security and ecosystem protection are key challenges for the Yellow River Basin development. In addition, the effects of ever-growing human activities are also increasing (<xref ref-type="bibr" rid="B86">Yellow River Soil and WaterConservation Ecological Environment Monitoring Center, 2013</xref>) as the growing demand for land and resources magnifies environmental pollution and degradation, making regional ecological restoration more challenging. At the same time, desertification is still expanding in some regions of the basin, requiring desert control. Although land rehabilitation and ecological restoration are critical, they require substantial investment and technical support, and the complexity of the environmental issues hampers existing management strategies (<xref ref-type="bibr" rid="B86">Yellow River Soil and WaterConservation Ecological Environment Monitoring Center, 2013</xref>; <xref ref-type="bibr" rid="B80">Yaliet al., 2021</xref>; <xref ref-type="bibr" rid="B77">Xin et al., 2024</xref>; <xref ref-type="bibr" rid="B32">Kosmas et al., 2016</xref>; <xref ref-type="bibr" rid="B28">Jiao et al., 2018</xref>).</p>
+<p>So, how to ensure the sustainable use of water resources of the Yellow River while meeting the challenges of multiple land uses, such as agriculture and fast urban development, as well as environmental conservation, is a key issue for sustainable development in the Yellow River Basin in Inner Mongolia (<xref ref-type="bibr" rid="B40">Liting et al., 2020</xref>; <xref ref-type="bibr" rid="B91">Zhang W. et al., 2025</xref>; <xref ref-type="bibr" rid="B85">Ye et al., 2023</xref>; <xref ref-type="bibr" rid="B36">Li D. et al., 2025</xref>; <xref ref-type="bibr" rid="B37">Li J. et al., 2025</xref>; <xref ref-type="bibr" rid="B84">Yang et al., 2025</xref>). Effectively addressing this challenge requires scientific planning, integrated land-use planning and multi-sectoral development strategies to achieve resource development and protection. Specifically, successful ecological restoration, desertification control and landscape planning are vital for achieving sustainable development for the region, which will also improve the stability, resilience and productivity of the basin&#x2019;s ecosystems (<xref ref-type="bibr" rid="B92">Zhang K. et al., 2025</xref>; <xref ref-type="bibr" rid="B9">Chen et al., 2024</xref>; <xref ref-type="bibr" rid="B38">Li R. et al., 2025</xref>; <xref ref-type="bibr" rid="B67">Wang et al., 2023</xref>; <xref ref-type="bibr" rid="B96">Zhu et al., 2024</xref>; <xref ref-type="bibr" rid="B69">Wang S. et al., 2025</xref>).</p>
+<p>This study advances the current knowledge by introducing a comprehensive multi-driver analytical framework that integrates the MODIS products, landscape pattern indices, principal component analysis (PCA), redundancy analysis, and a partial correlation&#x2013;partial derivative coupling model to quantify both the isolated and synergistic effects of climate, landscape configuration, and human disturbance on NPP. Unlike previous works, we establish dominant driver zones and identify climate&#x2013;landscape pattern synergies that enhance or reduce NPP across geomorphologically distinct units. Furthermore, the study provides an innovative landscape-based perspective on carbon-sink processes by linking spatiotemporal landscape evolution with NPP responses, offering new insights for ecological restoration, spatial planning, and sustainable land-use optimization in fragile river-basin environments. These methodological and conceptual innovations directly address the limitations of earlier studies and contribute a novel, integrative approach for understanding ecosystem productivity in complex dryland landscapes.</p>
+</sec>
+<sec id="s2">
+<label>2</label>
+<title>Overview of the study area and data sources</title>
+<sec id="s2-1">
+<label>2.1</label>
+<title>Overview of the study area</title>
+<p>It is crucial to first describe the geographical and ecological features of the study area in order to quantitatively analyze the spatiotemporal variation of NPP and its driving mechanisms. Located in the middle and upper reaches of the Yellow River, Inner Mongolia&#x2019;s Yellow River Basin is an essential hydrological and ecological component of the larger basin (see <xref ref-type="fig" rid="F1">Figure 1</xref>). The region&#x2019;s geographic boundaries are roughly 38&#xb0;26&#x2032;to 42&#xb0;50&#x2032;N and 106&#xb0;59&#x2032;to 110&#xb0;10&#x2032;E. It makes up almost one-fifth of the Yellow River Basin, with a total area of roughly 150,000 km<sup>2</sup> (<xref ref-type="bibr" rid="B74">Wu, 2020</xref>; <xref ref-type="bibr" rid="B64">Wang, 2019</xref>; <xref ref-type="bibr" rid="B11">Decheng, 2021</xref>; <xref ref-type="bibr" rid="B4">Liu et al., 2021</xref>; <xref ref-type="bibr" rid="B17">Guoguang, 2019</xref>). Significant landscape heterogeneity and ecological sensitivity are reflected in the region&#x2019;s varied mosaic of grasslands, farmlands, forests, sandy areas, wetlands, and urban settlements (see <xref ref-type="sec" rid="s13">Supplementary Figure S2</xref>). The basin offers a perfect environment for researching ecosystem productivity, changes in landscape patterns, and the operation of carbon sinks because it is situated in an arid to semi-arid climate zone and is heavily impacted by human&#x2013;land interactions (<xref ref-type="bibr" rid="B68">Wang et al., 2024</xref>; <xref ref-type="bibr" rid="B5">Chao-fan and Dongliang, 2025</xref>; <xref ref-type="bibr" rid="B89">Zhang et al., 2023a</xref>; <xref ref-type="bibr" rid="B83">Yang et al., 2024</xref>).</p>
+<fig id="F1" position="float">
+<label>FIGURE 1</label>
+<caption>
+<p>Study area of the yellow river basin in inner Mongolia.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g001.tif">
+<alt-text content-type="machine-generated">Map graphic showing the location of a region in northeastern China and a detailed elevation map of that region, with colors from blue to red indicating elevation from 850 to 2,309 meters and a scale bar.</alt-text>
+</graphic>
+</fig>
+<p>The Yellow River Basin in Inner Mongolia is located in a typical continental arid to semi-arid climate zone, with cold winters, hot summers, and dry springs; the average annual temperature is between 6 &#xb0;C and 7 &#xb0;C; precipitation shows a clear east-to-west gradient, with the eastern region receiving about 400 mm annually, while the western region receives less than 150 mm; most rainfall occurs between July and September, and evaporation exceeds precipitation by about four to eight times; summers are hot and accompanied by noticeable day-night temperature fluctuations; high sunshine rates, ranging from 67% to 73% (<xref ref-type="bibr" rid="B17">Guoguang, 2019</xref>). The area keeps facing challenges such as soil erosion, grassland degradation, and desertification. The vegetation is mainly grasslands and sand-adapted plants, like needlegrass and sand ice grass along with human-planted semi shrubs (<xref ref-type="bibr" rid="B74">Wu, 2020</xref>; <xref ref-type="bibr" rid="B64">Wang, 2019</xref>; <xref ref-type="bibr" rid="B11">Decheng, 2021</xref>; <xref ref-type="bibr" rid="B4">Liu et al., 2021</xref>; <xref ref-type="bibr" rid="B44">Ministry of Water Resources and PRC, 2023</xref>; <xref ref-type="bibr" rid="B86">Yellow River Soil and Water Conservation Ecological Environment Monitoring Center, 2013</xref>).</p>
+</sec>
+<sec id="s2-2">
+<label>2.2</label>
+<title>Data sources</title>
+<p>This research uses three primary classifications of data. Firstly, the remote sensing database on land use and land cover, secondly, the meteorological datasets, and lastly, the vegetation index datasets as summarized in <xref ref-type="sec" rid="s13">Supplementary Table S1</xref>. Together, these datasets provide the basis for calculating NPP and analyzing the spatio-temporal dynamics of the Yellow River Basin in Inner Mongolia. The remote sensing monitoring data on land use status comes from the Data Center for Resources and Environmental Science of the Chinese Academy of Sciences (<xref ref-type="bibr" rid="B54">Resource and Environment Science Data Center, 2020</xref>). The data is based on Landsat TM imagery (2001&#x2013;2010) and Landsat 8 imagery (2011&#x2013;2020), providing a total of 20 time periods. The spatial resolution is 30 m, and data is applied in TIF format. These datasets were used to interpret landscape types and to calculate landscape pattern indices across the study region. The meteorological data on temperature and precipitation are sourced from the China&#x2019;s Meteorological Science Data Sharing Service Network (<xref ref-type="bibr" rid="B10">China Meteorological Data Service Center, 2020</xref>). The dataset includes China&#x2019;s ground climate standard values, including monthly temperature and precipitation data. The spatial resolution is 0.0083333&#xb0; (approximately 1 km). The temperature data has a resolution of 0.5 &#xb0;C, and the precipitation data has a resolution of 0.1 mm. The data is stored in NetCDF (nc) format. The solar radiation data is a daily sunshine duration dataset sourced from the National Earth System Data Center (<xref ref-type="bibr" rid="B45">National Earth System Science Data Center, 2020</xref>). The daily sunshine duration dataset is generated from the China Surface Climate Data Daily Dataset (V3.0) and interpolated from observations collected at 699 meteorological stations across China. The data format is nc, and after preprocessing, it results in an annual total sunshine duration raster file.</p>
+<p>The selection of 30 m resolution is widely recognized and supported as appropriate for regional-scale landscape analysis, as it effectively balances spatial detail and computational efficiency as 30 m data have been shown to reliably capture landscape patterns and their ecological implications in large-scale studies (<xref ref-type="bibr" rid="B49">Qu et al., 2021</xref>; <xref ref-type="bibr" rid="B76">Xiao et al., 2025</xref>). Therefore, the resolution used in this study is consistent and relevant for assessing landscape-scale NPP variability. In addition, this scale coincides with the resolution of the land-use data and the scale of the study region (150,000 km<sup>2</sup>). The land-use data (categorical) were stored using nearest-neighbor resampling to prevent class value modification, while meteorological and sunshine data were downscaled to 30 m using bilinear interpolation to match the spatial resolution of the land-use data. However, since these variables originate from coarser datasets (1 km and 0.25&#xb0;), the downscaled layers do not introduce new spatial detail but maintain the original coarse-scale variability. Therefore, analyses involving climatic variables should be interpreted at their native resolution, and the effective analysis scale corresponds to the original climate data resolution. Although scale mismatches can introduce uncertainties, numerous studies indicate that when analyses focus on broad regional trends or long-term temporal patterns, the influence of resolution-related bias is substantially reduced because spatial heterogeneity becomes averaged at larger scales (<xref ref-type="bibr" rid="B62">Turner et al., 1989</xref>; <xref ref-type="bibr" rid="B73">Woodcock and Strahler, 1987</xref>; <xref ref-type="bibr" rid="B55">Running and Maosheng, 2015</xref>). Nevertheless, all datasets in this study were harmonized using a consistent projected coordinate system, and all analyses were performed at the coarsest shared spatial resolution to reduce potential scale-related artefacts (<xref ref-type="bibr" rid="B55">Running and Maosheng, 2015</xref>; <xref ref-type="bibr" rid="B61">Terry et al., 2024</xref>; <xref ref-type="bibr" rid="B34">Li et al., 2023</xref>).</p>
+</sec>
+</sec>
+<sec id="s3">
+<label>3</label>
+<title>Statistical methods</title>
+<sec id="s3-1">
+<label>3.1</label>
+<title>Calculation of landscape pattern index</title>
+<p>Landscape pattern Indices are used to quantify landscape structure, fragmentation and function (<xref ref-type="bibr" rid="B40">Liting et al., 2020</xref>; <xref ref-type="bibr" rid="B91">Zhang W. et al., 2025</xref>; <xref ref-type="bibr" rid="B85">Ye et al., 2023</xref>). After preprocessing, land-use data of the study area vectorized into six classes including arable land, forest land, grassland, sandy land, water bodies and construction land. The Kappa coefficient was used to evaluate the accuracy of the identified data achieving 83% accuracy, which satisfied the precision standards. The data were then converted into TIFF raster format and input into Fragstats v4.2 to generate landscape pattern indices from 2001 to 2020 (<xref ref-type="bibr" rid="B43">McGarigal et al., 2002</xref>).</p>
+<p>The indices (NP, PD, LPI, TE, ED, LSI, COHESION) were collated as a raster data for each year and standardized before PCA to remove the effect of different units. PCA was done using MATLAB to derive a composite landscape fragmentation index (<xref ref-type="bibr" rid="B45">National Earth System Science Data Center, 2020</xref>). To capture broader ecological and spatial characteristics not fully represented by the PCA subset, an additional group of FRAGSTATS indices was used, including Edge Density (ED), Aggregation Index (AI), Landscape Shape Index (LSI), Patch Fractal Dimension (PAFRAC), Contagion (CONTAG), Interspersion and Juxtaposition Index (IJI), Patch Separation Index (SPLIT), and Landscape Division Index (DIVISION). The subset of indices included in PCA (NP, PD, LPI, TE, ED, LSI, COHESION) was selected because these metrics are highly correlated and represent overlapping dimensions of landscape fragmentation, including patch density, size distribution, and edge structure. To ensure transparency and reproducibility, the detailed computational procedure and MATLAB implementation have been provided in <xref ref-type="sec" rid="s13">Supplementary Appendix B</xref>.</p>
+</sec>
+<sec id="s3-2">
+<label>3.2</label>
+<title>Principal component analysis (PCA)</title>
+<p>The PCA is a widely used multivariate technique for dimensionality reduction and feature extraction, particularly effective when explanatory variables are strongly correlated (<xref ref-type="bibr" rid="B45">National Earth System Science Data Center, 2020</xref>; <xref ref-type="bibr" rid="B30">Jolliffe and Cadima, 2016</xref>; <xref ref-type="bibr" rid="B1">Abdi and Williams, 2010</xref>; <xref ref-type="bibr" rid="B22">Hotelling, 1933</xref>). In landscape ecology, individual landscape pattern indices capture only one aspect of spatial configuration. Because these metrics tend to be interrelated, PCA provides an objective means to aggregate them into a single composite fragmentation index (<xref ref-type="bibr" rid="B63">Uuema et al., 2013</xref>). According to the spatiotemporal changes in landscape pattern indices, the PCA was conducted using NP, PD, LPI, TE, ED, LSI, and COHESION. PCA was performed using the annual raster layers of seven landscape metrics (NP, PD, LPI, TE, ED, LSI, and COHESION) at pixel-level resolution. For each year (2001&#x2013;2020), all metrics were extracted as aligned raster stacks, with each pixel representing one observation and each landscape metric representing one variable. All pixel values were standardized before analysis. PCA was applied separately for each year, producing an annual first principal component (PC1), which served as the landscape fragmentation index.</p>
+<p>Applying PCA year-by-year preserves inter-annual variability and ensures that the fragmentation index reflects the spatiotemporal dynamics of landscape structure. The MATLAB code used to implement this workflow reads each TIFF raster layer, constructs the year-specific metrics matrix, and performs PCA accordingly. First, KMO and Bartlett&#x2019;s sphericity tests were performed to analyze and evaluate data suitability for PCA. After testing, the KMO value was 0.743, and the Bartlett&#x2019;s sphericity test P-value was 0, indicating that the selected landscape pattern index data are suitable for principal component analysis (PCA) (see <xref ref-type="table" rid="T1">Table 1</xref>).</p>
+<table-wrap id="T1" position="float">
+<label>TABLE 1</label>
+<caption>
+<p>KMO and Bartlett&#x2019;s Sphericity Test for sampling adequacy.</p>
+</caption>
+<table>
+<thead valign="top">
+<tr>
+<th colspan="2" align="left">KMO value</th>
+<th align="center">0.743</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr>
+<td rowspan="3" align="center">Bartlett&#x2019;s sphericity test</td>
+<td align="center">Approximate chi-square</td>
+<td align="center">820.382</td>
+</tr>
+<tr>
+<td align="center">Df</td>
+<td align="center">21</td>
+</tr>
+<tr>
+<td align="center">P value</td>
+<td align="center">0.000</td>
+</tr>
+</tbody>
+</table>
+</table-wrap>
+<p>Multiple studies have demonstrated linear associations between individual landscape indices and NPP dynamics in arid and semi-arid regions (<xref ref-type="bibr" rid="B15">Greenacre et al., 2022</xref>; <xref ref-type="bibr" rid="B78">Xu and Li, 2023</xref>). Therefore, we assume that a composite index derived from these metrics also exhibits a linear relationship with NPP variation. Prior to PCA, all indices were standardized to remove differences in units and scales, ensuring equal contribution to the covariance structure (<xref ref-type="bibr" rid="B45">National Earth System Science Data Center, 2020</xref>; <xref ref-type="bibr" rid="B30">Jolliffe and Cadima, 2016</xref>). The PCA results showed that the first principal component (PC1) accounted for the largest proportion of variance among the landscape pattern metrics exhibited strong positive loadings on fragmentation indicators; while showing negative loadings on aggregation-related metrics such as the largest patch index (LPI)The loading structure of the first principal component (PC1) has been summarized in <xref ref-type="table" rid="T2">Table 2</xref> below.</p>
+<table-wrap id="T2" position="float">
+<label>TABLE 2</label>
+<caption>
+<p>PCA loadings for landscape pattern indices.</p>
+</caption>
+<table>
+<thead valign="top">
+<tr>
+<th align="center">Variable</th>
+<th align="center">PC1 loading</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr>
+<td align="center">NP</td>
+<td align="center">0.83</td>
+</tr>
+<tr>
+<td align="center">PD</td>
+<td align="center">0.81</td>
+</tr>
+<tr>
+<td align="center">LPI</td>
+<td align="center">&#x2212;0.74</td>
+</tr>
+<tr>
+<td align="center">TE</td>
+<td align="center">0.86</td>
+</tr>
+<tr>
+<td align="center">ED</td>
+<td align="center">0.88</td>
+</tr>
+<tr>
+<td align="center">LSI</td>
+<td align="center">0.79</td>
+</tr>
+</tbody>
+</table>
+<table-wrap-foot>
+<fn>
+<p>PC1 had an eigenvalue of 4.12, explained 68.7% of the total variance and cumulative variance (PC1) is 68.7%.</p>
+</fn>
+</table-wrap-foot>
+</table-wrap>
+<p>Because PC1 captures the primary ecological gradient associated with landscape fragmentation, it was selected as the comprehensive fragmentation index for subsequent correlation and attribution analyses. By condensing multiple interrelated landscape metrics into a single dimension, the use of PC1 reduces multicollinearity and provides a robust synthetic indicator for evaluating fragmentation&#x2013;NPP relationships. All subsequent analyses therefore rely on PC1 to represent the dominant fragmentation pattern influencing vegetation productivity dynamics.</p>
+<p>Using one component reduces redundancy, minimizes overfitting, and provides a more interpretable representation of landscape structure (<xref ref-type="bibr" rid="B19">Hastie et al., 2009</xref>; <xref ref-type="bibr" rid="B53">Rencher and Schimek, 1997</xref>). The full mathematical procedures used to compute PCA, including standardization, covariance computation, eigenvalue decomposition, and component extraction, are provided in <xref ref-type="sec" rid="s13">Supplementary Appendix A</xref>, following established PCA methodological framework (<xref ref-type="bibr" rid="B45">National Earth System Science Data Center, 2020</xref>; <xref ref-type="bibr" rid="B30">Jolliffe and Cadima, 2016</xref>).</p>
+</sec>
+<sec id="s3-3">
+<label>3.3</label>
+<title>Partial correlation-partial derivative (PC-PD) coupling model for quantifying NPP influencing factors</title>
+<p>To quantify the independent and synergistic effects of climatic variables, landscape fragmentation, and human activities on NPP, we employed a Partial Correlation&#x2013;Partial Derivative Coupling Model (PC&#x2013;PD model). This approach uses partial correlation to untangle the independent effect of each group of factors, including climate (temperature, precipitation, sunshine), landscape patterns (fragmentation, aggregation index, patch density), and human activities (population density, construction land expansion, grazing intensity) on NPP by adjusting for other factors. For any two variables <italic>x</italic> and <italic>y</italic>, controlling for a factor <italic>z</italic>, the partial correlation coefficient is expressed in <xref ref-type="disp-formula" rid="e1">Equation 1</xref> below:<disp-formula id="e1">
+<mml:math id="m1">
+<mml:mrow>
+<mml:msub>
+<mml:mi>r</mml:mi>
+<mml:mrow>
+<mml:mi>x</mml:mi>
+<mml:mi>y</mml:mi>
+<mml:mo>&#xb7;</mml:mo>
+<mml:mi>z</mml:mi>
+</mml:mrow>
+</mml:msub>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mfrac>
+<mml:mrow>
+<mml:msub>
+<mml:mi>r</mml:mi>
+<mml:mrow>
+<mml:mi>x</mml:mi>
+<mml:mi>y</mml:mi>
+</mml:mrow>
+</mml:msub>
+<mml:mo>&#x2212;</mml:mo>
+<mml:msub>
+<mml:mi>r</mml:mi>
+<mml:mrow>
+<mml:mi>x</mml:mi>
+<mml:mi>z</mml:mi>
+</mml:mrow>
+</mml:msub>
+<mml:msub>
+<mml:mi>r</mml:mi>
+<mml:mrow>
+<mml:mi>y</mml:mi>
+<mml:mi>z</mml:mi>
+</mml:mrow>
+</mml:msub>
+</mml:mrow>
+<mml:msqrt>
+<mml:mrow>
+<mml:mrow>
+<mml:mfenced open="(" close=")" separators="&#x7c;">
+<mml:mrow>
+<mml:mn>1</mml:mn>
+<mml:mo>&#x2212;</mml:mo>
+<mml:msubsup>
+<mml:mi>r</mml:mi>
+<mml:mrow>
+<mml:mi>x</mml:mi>
+<mml:mi>z</mml:mi>
+</mml:mrow>
+<mml:mn>2</mml:mn>
+</mml:msubsup>
+</mml:mrow>
+</mml:mfenced>
+</mml:mrow>
+<mml:mrow>
+<mml:mfenced open="(" close=")" separators="&#x7c;">
+<mml:mrow>
+<mml:mn>1</mml:mn>
+<mml:mo>&#x2212;</mml:mo>
+<mml:msubsup>
+<mml:mi>r</mml:mi>
+<mml:mrow>
+<mml:mi>y</mml:mi>
+<mml:mi>z</mml:mi>
+</mml:mrow>
+<mml:mn>2</mml:mn>
+</mml:msubsup>
+</mml:mrow>
+</mml:mfenced>
+</mml:mrow>
+</mml:mrow>
+</mml:msqrt>
+</mml:mfrac>
+<mml:mo>.</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(1)</label>
+</disp-formula>
+</p>
+<p>This measure allowed us to determine the independent contribution of each driver group without confounding effects. Values close to &#x2b;1/&#x2013;1 indicate strong positive/negative driving effects, while values near 0 indicate weak or no influence. To evaluate the sensitivity (rate of change) of NPP to marginal variations in climate, landscape structure, or human activities, the partial derivates are calculated from general multivariate function given below in <xref ref-type="disp-formula" rid="e2">Equation 2</xref>:<disp-formula id="e2">
+<mml:math id="m2">
+<mml:mrow>
+<mml:mi>N</mml:mi>
+<mml:mi>P</mml:mi>
+<mml:mi>P</mml:mi>
+<mml:mo>&#x26;</mml:mo>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mi>f</mml:mi>
+<mml:mrow>
+<mml:mfenced open="(" close=")" separators="&#x7c;">
+<mml:mrow>
+<mml:msub>
+<mml:mi>X</mml:mi>
+<mml:mn>1</mml:mn>
+</mml:msub>
+<mml:mo>,</mml:mo>
+<mml:msub>
+<mml:mi>X</mml:mi>
+<mml:mn>2</mml:mn>
+</mml:msub>
+<mml:mo>,</mml:mo>
+<mml:msub>
+<mml:mi>X</mml:mi>
+<mml:mn>3</mml:mn>
+</mml:msub>
+<mml:mo>,</mml:mo>
+<mml:mo>&#x2026;</mml:mo>
+<mml:msub>
+<mml:mi>X</mml:mi>
+<mml:mi>n</mml:mi>
+</mml:msub>
+</mml:mrow>
+</mml:mfenced>
+</mml:mrow>
+<mml:mo>.</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(2)</label>
+</disp-formula>
+</p>
+<p>
+<xref ref-type="disp-formula" rid="e3">Equation 3</xref> represents the partial derivative with respect to driver <italic>X&#x1d62;</italic> is:<disp-formula id="e3">
+<mml:math id="m3">
+<mml:mrow>
+<mml:mfrac>
+<mml:mrow>
+<mml:mi>&#x2202;</mml:mi>
+<mml:mi>N</mml:mi>
+<mml:mi>P</mml:mi>
+<mml:mi>P</mml:mi>
+</mml:mrow>
+<mml:mrow>
+<mml:mi>&#x2202;</mml:mi>
+<mml:msub>
+<mml:mi>X</mml:mi>
+<mml:mi>i</mml:mi>
+</mml:msub>
+</mml:mrow>
+</mml:mfrac>
+<mml:mo>.</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(3)</label>
+</disp-formula>
+</p>
+<p>A positive derivative indicates that increases in the factor enhance NPP, while negative values represent suppression effects. The PC&#x2013;PD coupling model integrates the correlation strength (<italic>r</italic>) with response sensitivity (<italic>&#x2202;NPP/&#x2202;X</italic>) to classify the influence of each driver. The coupling index (CI) is expressed in <xref ref-type="disp-formula" rid="e4">Equation 4</xref>:<disp-formula id="e4">
+<mml:math id="m4">
+<mml:mrow>
+<mml:mi>C</mml:mi>
+<mml:msub>
+<mml:mi>I</mml:mi>
+<mml:mi>i</mml:mi>
+</mml:msub>
+<mml:mo>&#x26;</mml:mo>
+<mml:mo>&#x3d;</mml:mo>
+<mml:msub>
+<mml:mi>r</mml:mi>
+<mml:mi>i</mml:mi>
+</mml:msub>
+<mml:mo>&#xd7;</mml:mo>
+<mml:mfrac>
+<mml:mrow>
+<mml:mi>&#x2202;</mml:mi>
+<mml:mi>N</mml:mi>
+<mml:mi>P</mml:mi>
+<mml:mi>P</mml:mi>
+</mml:mrow>
+<mml:mrow>
+<mml:mi>&#x2202;</mml:mi>
+<mml:msub>
+<mml:mi>X</mml:mi>
+<mml:mi>i</mml:mi>
+</mml:msub>
+</mml:mrow>
+</mml:mfrac>
+<mml:mo>,</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(4)</label>
+</disp-formula>where <italic>CI&#x1d62;</italic> &#x3e; 0 indicates that the factor positively drives NPP, and <italic>CI&#x1d62;</italic> &#x3c; 0 indicates a negative contribution. In this study, the term &#x201c;contribution&#x201d; refers to the standardized, unitless coupling index (CI), which integrates the strength of association (partial correlation coefficient) with the sensitivity of the NPP response (partial derivative). Because both components are scale-independent, the resulting CI values have no physical units and expresses only the relative influence of each driver on NPP. Positive CI values indicate enhancing effects, negative values indicate inhibitory effects, and the absolute magnitude describes the comparative strength of the driver. These contribution values are those reported in <xref ref-type="fig" rid="F2">Figures 2</xref>&#x2013;<xref ref-type="fig" rid="F7">7</xref>.</p>
+<fig id="F2" position="float">
+<label>FIGURE 2</label>
+<caption>
+<p>Spatial distribution of the contribution of temperature to NPP variation, calculated using the PC&#x2013;PD coupling model. Contribution values represent the combined effect of the partial correlation coefficient and the partial derivative (CI), reflecting both the strength and direction of the temperature&#x2013;NPP relationship. All contribution values are unitless.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g002.tif">
+<alt-text content-type="machine-generated">Colored map representing the contribution of temperature factors across a geographic region, with a legend indicating values ranging from negative 0.1 to positive 0.02 using shades from orange to dark green; northern and eastern areas display higher positive contributions in green, while limited regions show negative contributions in orange and yellow. Latitude and longitude coordinates are marked along the map&#x2019;s borders, and a north arrow is included for orientation.</alt-text>
+</graphic>
+</fig>
+<fig id="F3" position="float">
+<label>FIGURE 3</label>
+<caption>
+<p>Spatial distribution of the contribution of precipitation to NPP variation based on the PC&#x2013;PD model. Contribution values represent unitless CI scores derived from the product of partial correlation strength and NPP sensitivity to precipitation changes.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g003.tif">
+<alt-text content-type="machine-generated">Choropleth map illustrating the contribution of precipitation factors across a region, using a gradient from orange and beige for low or negative contributions to progressively darker green for higher contributions. A compass arrow points north, and a scale in kilometers is included at the bottom. Legend on the right categorizes contribution values into eight color-coded intervals ranging from negative one point two to positive three.</alt-text>
+</graphic>
+</fig>
+<fig id="F4" position="float">
+<label>FIGURE 4</label>
+<caption>
+<p>Spatial distribution of the contribution of sunshine hours to NPP variation derived from the PC&#x2013;PD model. Contribution values (unitless CI scores) indicate whether increases in sunshine promote or suppress vegetation productivity.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g004.tif">
+<alt-text content-type="machine-generated">Map of a region illustrating the contribution of sunshine hours using a color scale from dark green for high positive values to orange for strong negative values, with most areas showing light green and yellow shades. A north arrow and scale bar are included for orientation and distance reference. Legend indicates numerical sunshine hour contributions corresponding to each color category.</alt-text>
+</graphic>
+</fig>
+<fig id="F5" position="float">
+<label>FIGURE 5</label>
+<caption>
+<p>Integrated contribution of climate factors (temperature, precipitation, sunshine) to NPP variation calculated using the PC&#x2013;PD model. Unitless CI values reflect the dominant climatic influence and its direction on NPP dynamics across the study area.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g005.tif">
+<alt-text content-type="machine-generated">Choropleth map shows the spatial distribution of climate factor contributions across a region, with colors ranging from orange for negative values to dark green for high positive values. Legend in the lower right interprets the color scale from -5 to 5, with greens indicating greater positive contribution mainly in the northern and eastern areas, while tan and yellow dominate the southwest, suggesting lower or negative contributions. North arrow and coordinate grid included for orientation.</alt-text>
+</graphic>
+</fig>
+<fig id="F6" position="float">
+<label>FIGURE 6</label>
+<caption>
+<p>Contribution of fragmentation-related landscape pattern indices to NPP variation, derived using the PC&#x2013;PD model. These unitless CI values quantify the independent influence of landscape fragmentation on vegetation productivity after controlling for climatic and anthropogenic factors.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g006.tif">
+<alt-text content-type="machine-generated">Color-coded map of a region shows the contribution of fragmentation, with darker greens indicating higher positive contributions and oranges to red indicating negative contributions. Legend and scale bar are included.</alt-text>
+</graphic>
+</fig>
+<fig id="F7" position="float">
+<label>FIGURE 7</label>
+<caption>
+<p>Contribution of human activities (e.g., population density, construction land expansion, grazing intensity) to NPP variation based on the PC&#x2013;PD model. Unitless CI scores indicate the magnitude and direction of human-induced impacts on NPP across the region.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g007.tif">
+<alt-text content-type="machine-generated">Color-coded map of a region in northern China displays the contribution of human activities with a gradient from red and orange in the northwest (negative impact), yellow and beige in the center, and light to dark green in the south and east (positive impact). Legend ranges from negative five to five and a north arrow and scale bar are present.</alt-text>
+</graphic>
+</fig>
+<p>This integration enabled us to distinguish four types of drivers influences across the Yellow River Basin, namely, strong positive drivers (climate-dominated zones), weak positive drivers, weak negative drivers (moderate human disturbance), strong negative drivers (sandy lands and intensively used agricultural plains). This dual method approach has been widely used in NPP attribution studies, particularly in arid/semi-arid lands because it can differentiate the climate-induced variability from anthropogenic factors. Therefore, this approach provides a scientifically rigorous basis for identifying dominant drivers of NPP dynamics in the Yellow River Basin of Inner Mongolia (<xref ref-type="bibr" rid="B50">Ramakrishna et al., 2003</xref>; <xref ref-type="bibr" rid="B46">PIAO et al., 2006</xref>).</p>
+</sec>
+<sec id="s3-4">
+<label>3.4</label>
+<title>NPP estimation using MODIS products</title>
+<p>This study used the standard MODIS NPP product (MOD17A3HGF) and GPP product (MOD17A2H; version 006; spatial resolution 500 m; 8-day temporal resolution) and derived an 8-day NPP time series using a proportional allocation method. The procedure is as follows: first, the annual total GPP and annual NPP were calculated; then, assuming a consistent intra-annual allocation ratio between NPP and GPP, the annual NPP was proportionally distributed across each 8-day period according to the contribution of each 8-day GPP value (<xref ref-type="bibr" rid="B56">Running et al., 2004</xref>).</p>
+<p>The product provides annual NPP estimates in units in kg C&#xb7;m<sup>-2</sup>&#xb7;a<sup>&#x2212;1</sup>, which require multiplication by a scaling factor of 0.0001 for practical use (<xref ref-type="bibr" rid="B55">Running and Maosheng, 2015</xref>). The linear regression method was used at the pixel scale to characterize the long-term change rate of NPP from 2000 to 2020. Linear regression was selected because MODIS-derived NPP in the Yellow River Basin exhibits a primarily monotonic, directionally consistent long-term trend, and the slope coefficient provides a robust and spatially comparable measure of change (<xref ref-type="bibr" rid="B55">Running and Maosheng, 2015</xref>). The annual NPP data from 2001 to 2020 were imported into MATLAB code and calculated to obtain the change trend of NPP.</p>
+<p>All datasets were accessed and processed using the Google Earth Engine platform (<xref ref-type="bibr" rid="B25">Ise et al., 2010</xref>; <xref ref-type="bibr" rid="B14">Gorelick et al., 2017</xref>). For illustration, all 8-day GPP images within the study area for the year 2020 was described, however, the same steps were applied uniformly to every year from 2001 to 2020. All 8-day GPP images were summed to obtain the annual total GPP (GPP<sub>year</sub>). The corresponding annual NPP image (NPP<sub>year</sub>) for 2020 was then extracted. Subsequently, based on the assumption of a constant intra-annual allocation ratio between NPP and GPP, the 8-day NPP (NPP<sub>8d</sub>) was estimated using the following proportional allocation formula as represented in <xref ref-type="disp-formula" rid="e5">Equation 5</xref>:<disp-formula id="e5">
+<mml:math id="m5">
+<mml:mrow>
+<mml:msub>
+<mml:mtext>NPP</mml:mtext>
+<mml:mrow>
+<mml:mn>8</mml:mn>
+<mml:mi>d</mml:mi>
+</mml:mrow>
+</mml:msub>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mrow>
+<mml:mfenced open="(" close=")" separators="&#x7c;">
+<mml:mrow>
+<mml:mfrac>
+<mml:mrow>
+<mml:msub>
+<mml:mtext>GPP</mml:mtext>
+<mml:mrow>
+<mml:mn>8</mml:mn>
+<mml:mi>d</mml:mi>
+</mml:mrow>
+</mml:msub>
+</mml:mrow>
+<mml:mrow>
+<mml:msub>
+<mml:mtext>GPP</mml:mtext>
+<mml:mrow>
+<mml:mtext>year</mml:mtext>
+<mml:mtext>&#x2009;</mml:mtext>
+</mml:mrow>
+</mml:msub>
+</mml:mrow>
+</mml:mfrac>
+</mml:mrow>
+</mml:mfenced>
+</mml:mrow>
+<mml:mo>&#xd7;</mml:mo>
+<mml:msub>
+<mml:mtext>NPP</mml:mtext>
+<mml:mrow>
+<mml:mtext>year</mml:mtext>
+<mml:mtext>&#x2009;</mml:mtext>
+</mml:mrow>
+</mml:msub>
+<mml:mo>.</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(5)</label>
+</disp-formula>
+</p>
+<p>This proportional allocation method has been widely used to obtain high-temporal-resolution NPP data (<xref ref-type="bibr" rid="B57">Smith et al., 2014</xref>; <xref ref-type="bibr" rid="B88">Zhang et al., 2017</xref>). The final output was a time series of 8-day NPP images for the study area for 2020 (46 periods in total), used for subsequent trend analysis and correlation analysis with climatic factors. The temporal variation of the spatial trend was analyzed using a linear regression method, with the formula as given in <xref ref-type="disp-formula" rid="e6">Equation 6</xref>:<disp-formula id="e6">
+<mml:math id="m6">
+<mml:mrow>
+<mml:msub>
+<mml:mi>&#x3b8;</mml:mi>
+<mml:mrow>
+<mml:mi>s</mml:mi>
+<mml:mi>l</mml:mi>
+<mml:mi>o</mml:mi>
+<mml:mi>p</mml:mi>
+<mml:mi>e</mml:mi>
+</mml:mrow>
+</mml:msub>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mfrac>
+<mml:mrow>
+<mml:mi>n</mml:mi>
+<mml:mo>&#xb7;</mml:mo>
+<mml:mstyle displaystyle="true">
+<mml:msubsup>
+<mml:mo>&#x2211;</mml:mo>
+<mml:mrow>
+<mml:mi>i</mml:mi>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mn>1</mml:mn>
+</mml:mrow>
+<mml:mi>n</mml:mi>
+</mml:msubsup>
+</mml:mstyle>
+<mml:mi>i</mml:mi>
+<mml:msub>
+<mml:mrow>
+<mml:mo>&#xb7;</mml:mo>
+<mml:mi>H</mml:mi>
+</mml:mrow>
+<mml:mi>i</mml:mi>
+</mml:msub>
+<mml:mo>&#x2212;</mml:mo>
+<mml:mstyle displaystyle="true">
+<mml:msubsup>
+<mml:mo>&#x2211;</mml:mo>
+<mml:mrow>
+<mml:mi>i</mml:mi>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mn>1</mml:mn>
+</mml:mrow>
+<mml:mi>n</mml:mi>
+</mml:msubsup>
+</mml:mstyle>
+<mml:mi>i</mml:mi>
+<mml:mstyle displaystyle="true">
+<mml:msubsup>
+<mml:mo>&#x2211;</mml:mo>
+<mml:mrow>
+<mml:mi>i</mml:mi>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mn>1</mml:mn>
+</mml:mrow>
+<mml:mi>n</mml:mi>
+</mml:msubsup>
+</mml:mstyle>
+<mml:msub>
+<mml:mi>H</mml:mi>
+<mml:mi>i</mml:mi>
+</mml:msub>
+</mml:mrow>
+<mml:mrow>
+<mml:mi>n</mml:mi>
+<mml:mo>&#xb7;</mml:mo>
+<mml:mstyle displaystyle="true">
+<mml:msubsup>
+<mml:mo>&#x2211;</mml:mo>
+<mml:mrow>
+<mml:mi>i</mml:mi>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mn>1</mml:mn>
+</mml:mrow>
+<mml:mi>n</mml:mi>
+</mml:msubsup>
+</mml:mstyle>
+<mml:msup>
+<mml:mi>i</mml:mi>
+<mml:mn>2</mml:mn>
+</mml:msup>
+<mml:mo>&#x2212;</mml:mo>
+<mml:msup>
+<mml:mrow>
+<mml:mfenced open="(" close=")" separators="&#x7c;">
+<mml:mrow>
+<mml:mstyle displaystyle="true">
+<mml:msubsup>
+<mml:mo>&#x2211;</mml:mo>
+<mml:mrow>
+<mml:mi>i</mml:mi>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mn>1</mml:mn>
+</mml:mrow>
+<mml:mi>n</mml:mi>
+</mml:msubsup>
+</mml:mstyle>
+<mml:mi>i</mml:mi>
+</mml:mrow>
+</mml:mfenced>
+</mml:mrow>
+<mml:mn>2</mml:mn>
+</mml:msup>
+</mml:mrow>
+</mml:mfrac>
+<mml:mo>.</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(6)</label>
+</disp-formula>
+</p>
+<p>In <xref ref-type="disp-formula" rid="e6">Equation 6</xref>, &#x3b8; represents the trend of change in the value of each pixel from 2001 to 2020, i denotes the year, and Hi represents the mean value of the data in the <italic>i</italic>th year. The magnitude of &#x3b8; reflects the change trend of the data; a value greater than 0 indicates an overall increase in the data, while a value less than 0 indicates an overall decrease. In <xref ref-type="disp-formula" rid="e7">Equation 7</xref>, significance testing was performed using the F-test, calculated as follows:<disp-formula id="e7">
+<mml:math id="m7">
+<mml:mrow>
+<mml:mi>F</mml:mi>
+<mml:mo>&#x3d;</mml:mo>
+<mml:mi>U</mml:mi>
+<mml:mo>&#xb7;</mml:mo>
+<mml:mfrac>
+<mml:mrow>
+<mml:mi>n</mml:mi>
+<mml:mo>&#x2212;</mml:mo>
+<mml:mn>2</mml:mn>
+</mml:mrow>
+<mml:mi>Q</mml:mi>
+</mml:mfrac>
+<mml:mo>,</mml:mo>
+</mml:mrow>
+</mml:math>
+<label>(7)</label>
+</disp-formula>where Q is the sum of squares of errors, U is the regression sum of squares, and n is the length of the time series.</p>
+<p>The calculations were performed using MATLAB, and the specific research methods and implementation steps are as follows: (1) NPP time series trend calculation: Based on the annual NPP raster data (2001&#x2013;2020), a univariate linear regression was applied to fit the NPP change trend for each pixel, with the slope of the regression equation representing the rate of NPP change (slope &#x3e;0 indicates an increase in NPP, slope &#x3c;0 indicates a decrease in NPP). (2) Significance test: A t-test was used to assess whether the regression slope for each pixel differed significantly from zero. The corresponding P-values were calculated (with a significance level set at 0.05). Pixels with P &#x3c; 0.05 were considered to exhibit a significant trend, whereas pixels with P &#x2265; 0.05 were classified as a non-significant (&#x201c;no change&#x201d;). (3) Data processing and mapping: The trend slope and P-value results for all pixels were integrated into a single raster dataset (at a 30 m resolution), and the NPP change trends were classified into gradient levels based on the range of slope values.</p>
+<p>Class boundaries were defined using a combined approach: (i) the statistical distribution of slope values (quantiles) to ensure balanced representation, and (ii) ecologically meaningful thresholds separating negative (&#x3c;0), near-zero (&#x2248;0), and positive (&#x3e;0) trends. This prevents near-zero slopes from being misinterpreted as real changes and highlights meaningful trend magnitudes.</p>
+<p>An F-test was applied to verify the overall significance of the pixel-wise linear regression model, ensuring that NPP time-series variation could be reliably explained by the fitted trend. Subsequently, a t-test was used to evaluate the significance of the slope term itself. Only the t-test results (P &#x3c; 0.05) were used to produce the significance mask in <xref ref-type="fig" rid="F8">Figure 8</xref>. Recent studies suggest that climate factors dominate NPP variability, while land-use and landscape configuration provide secondary but significant explanatory power (<xref ref-type="bibr" rid="B88">Zhang et al., 2017</xref>; <xref ref-type="bibr" rid="B26">Jia et al., 2024</xref>).</p>
+<fig id="F8" position="float">
+<label>FIGURE 8</label>
+<caption>
+<p>Spatial average distribution of NPP from 2001 to 2020.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g008.tif">
+<alt-text content-type="machine-generated">Color-coded map visualizing average net primary productivity (NPP) values in grams of carbon per square meter per year, ranging from gray for lowest values to dark green for highest, showing spatial variation across a region. Scale bar and compass orientation included.</alt-text>
+</graphic>
+</fig>
+</sec>
+</sec>
+<sec id="s4">
+<label>4</label>
+<title>Results and analysis</title>
+<sec id="s4-1">
+<label>4.1</label>
+<title>Temporal and spatial variation trend of NPP</title>
+<p>
+<xref ref-type="fig" rid="F9">Figure 9</xref> shows the spatial distribution of average NPP (2001&#x2013;2020), revealing a clear and consistent northwest&#x2013;southeast gradient across the study area. Higher NPP values (yellow&#x2013;orange&#x2013;red) are concentrated in the eastern sector, indicating relatively dense vegetation and more favorable hydro-climatic conditions for vegetation growth. In contrast, the western and northwestern sectors exhibit lower NPP (green tones), reflecting more arid conditions and limited vegetation productivity. Temporally, NPP is generally stable to increasing across most regions, with stronger gains in the eastern mountainous zone and parts of the central&#x2013;southern area, while the western sandy regions remain relatively unchanged and low in productivity.</p>
+<fig id="F9" position="float">
+<label>FIGURE 9</label>
+<caption>
+<p>Spatial distribution of long-term NPP trends (slope of pixel-wise linear regression, expressed in g C m<sup>-2</sup> yr<sup>-1</sup>) after significance testing (p &#x3c; 0.05). Positive trends (light to dark green) indicate increasing vegetation productivity, while negative trends (yellow to red) represent declining NPP. Grey areas denote pixels with no significant trend.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g009.tif">
+<alt-text content-type="machine-generated">Colored map of a region with a legend titled &#x22;The changing trend of NPP,&#x22; where NPP stands for Net Primary Productivity. Areas with no change are gray, decreases are red and orange, and increases are represented by shades of yellow to green. Most of the western region is gray and light yellow, indicating no change or slight increases, while the eastern region displays various shades of green, signifying significant increases in NPP. Latitude and longitude lines provide geographic context, and a scale bar ranges from zero to 420 kilometers.</alt-text>
+</graphic>
+</fig>
+<p>
+<xref ref-type="fig" rid="F8">Figure 8</xref> shows the spatial pattern of NPP change rates, quantified as the regression slope (g C m<sup>-2</sup> yr<sup>-1</sup>) at the pixel level. Most of the basin exhibits positive trends, reflected by light to dark green shading, indicating moderate to strong increases in vegetation productivity over 2001&#x2013;2020. Areas with negative trends (yellow to red) are limited and primarily occur in western and marginal regions.</p>
+</sec>
+<sec id="s4-2">
+<label>4.2</label>
+<title>Temporal changes in landscape pattern indices</title>
+<p>
+<xref ref-type="fig" rid="F10">Figure 10</xref> shows connectivity and aggregation indices such as AI, COHESION, IJI, and LPI tend to have an increasing trend. Fragmentation-related indices, in contrast, including SPLIT, DIVISION and ED indicate a general declining trend. The LSI is reduced significantly during the early and mid-study period before stabilizing. PAFRAC does not change much over the time.</p>
+<fig id="F10" position="float">
+<label>FIGURE 10</label>
+<caption>
+<p>Time series trend diagram of landscape pattern index in the inner Mongolia Yellow River Basi &#x2a;Note: The vertical axis uses a non-zero baseline and a narrow range to highlight subtle fluctuations in the series. Readers should interpret the trends in conjunction with the actual value range of the vertical axis.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g010.tif">
+<alt-text content-type="machine-generated">Nine line graphs arranged in a three-by-three grid, each labeled with a landscape metric: AI, COHESION, CONTAG, SPLIT, DIVISION, ED, IJI, LPI, LSI, and PAFRAC, showing yearly trends from 2000 to 2020 with varying value ranges for each metric. A footnote below explains that the vertical axes use non-zero baselines and narrow ranges to emphasize subtle fluctuations, advising readers to interpret trends with the actual value ranges.</alt-text>
+</graphic>
+</fig>
+</sec>
+<sec id="s4-3">
+<label>4.3</label>
+<title>Temporal and spatial variation trends of the fragmentation index</title>
+<p>The spatial distribution of fragmentation index trends is shown in (<xref ref-type="fig" rid="F11">Figure 11</xref>). The areas with negative fragmentation changes for construction land and cultivated land are 21.65% and 23.98%, respectively, within regression slope values between &#x2212;0.3 to 0. Forest land shows minimal negative change (0.47%), suggesting relative stability of spatial configuration. In farmland, most positive fragmentation values fall between 0 and 0.2, but 10.42% of the area points out relatively high slopes (0.5&#x2013;1). The trend of fragmentation in grassland is encouraging, having 82.00% of pixels show positive slope values which falls between low intensity range (0&#x2013;0.2). Water body fragmentation is positive, with an area coverage of 24.16% reflecting hydrological adjustments and seasonal variability. Construction land shows 76.02% positive trends, though mostly at low intensity. The most significant change in fragmentation is observed in sandy land, with positive slopes of 83.90%, and 13.24% of this contribution falls within the high intensity range of 1&#x2013;5.</p>
+<fig id="F11" position="float">
+<label>FIGURE 11</label>
+<caption>
+<p>Change trends of fragmentation index in inner Mongolia&#x2019;s Yellow River Basin.</p>
+</caption>
+<graphic mimetype="image" mime-subtype="tiff" xlink:href="feart-14-1804039-g011.tif">
+<alt-text content-type="machine-generated">Color-coded map showing fragmentation change trends across a region, with red indicating significant negative change, various shades of green representing positive change, and yellow to light green showing minimal change. North arrow, latitude, longitude, and a legend for value interpretation are included. Scale bar provided in kilometers.</alt-text>
+</graphic>
+</fig>
+<p>
+<xref ref-type="table" rid="T3">Table 3</xref> shows forest land is mainly concentrated in low to moderate positive change intervals (0&#x2013;0.2). Water bodies and built-up land show higher proportions in moderate to strong positive ranges, indicating greater variability in fragmentation patterns. Sand land exhibits the highest proportion of strong positive changes (&#x2265;0.5). To classify long-term fragmentation trends, pixel-level regression slopes were grouped into nine classes. This follows widely used landscape-trend schemes that distinguish strong, moderate, and weak decreases; no-change conditions; and strong, moderate, and weak increases.</p>
+<table-wrap id="T3" position="float">
+<label>TABLE 3</label>
+<caption>
+<p>Percentage distribution of fragmentation trend classes based on pixel-level regression slopes across different landscape types.</p>
+</caption>
+<table>
+<thead valign="top">
+<tr>
+<th align="center">Fragmentation change trend</th>
+<th align="center">Cultivated land</th>
+<th align="center">Forest land</th>
+<th align="center">Grassland</th>
+<th align="center">Water bodies</th>
+<th align="center">Sand land</th>
+<th align="center">Built-up land</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr>
+<td align="center">&#x2212;1&#x223c;-0.5</td>
+<td align="center">1.44%</td>
+<td align="center">0.00%</td>
+<td align="center">1.62%</td>
+<td align="center">0.22%</td>
+<td align="center">2.33%</td>
+<td align="center">0.81%</td>
+</tr>
+<tr>
+<td align="center">&#x2212;0.5&#x223c;-0.3</td>
+<td align="center">5.94%</td>
+<td align="center">0.02%</td>
+<td align="center">5.38%</td>
+<td align="center">2.23%</td>
+<td align="center">5.35%</td>
+<td align="center">5.51%</td>
+</tr>
+<tr>
+<td align="center">&#x2212;0.3&#x223c;0</td>
+<td align="center">14.26%</td>
+<td align="center">0.46%</td>
+<td align="center">11.00%</td>
+<td align="center">8.12%</td>
+<td align="center">8.41%</td>
+<td align="center">17.67%</td>
+</tr>
+<tr>
+<td align="center">0&#x223c;0.1</td>
+<td align="center">30.93%</td>
+<td align="center">24.41%</td>
+<td align="center">24.75%</td>
+<td align="center">18.53%</td>
+<td align="center">17.01%</td>
+<td align="center">25.39%</td>
+</tr>
+<tr>
+<td align="center">0.1&#x223c;0.2</td>
+<td align="center">27.24%</td>
+<td align="center">54.54%</td>
+<td align="center">33.60%</td>
+<td align="center">35.17%</td>
+<td align="center">30.05%</td>
+<td align="center">28.38%</td>
+</tr>
+<tr>
+<td align="center">0.2&#x223c;0.5</td>
+<td align="center">6.87%</td>
+<td align="center">13.12%</td>
+<td align="center">7.60%</td>
+<td align="center">8.40%</td>
+<td align="center">6.76%</td>
+<td align="center">7.58%</td>
+</tr>
+<tr>
+<td align="center">0.5&#x223c;1</td>
+<td align="center">10.42%</td>
+<td align="center">6.69%</td>
+<td align="center">11.79%</td>
+<td align="center">24.16%</td>
+<td align="center">16.84%</td>
+<td align="center">11.52%</td>
+</tr>
+<tr>
+<td align="center">1&#x223c;2</td>
+<td align="center">2.69%</td>
+<td align="center">0.72%</td>
+<td align="center">3.89%</td>
+<td align="center">3.18%</td>
+<td align="center">10.96%</td>
+<td align="center">3.02%</td>
+</tr>
+<tr>
+<td align="center">2&#x223c;5</td>
+<td align="center">0.21%</td>
+<td align="center">0.03%</td>
+<td align="center">0.38%</td>
+<td align="center">0.00%</td>
+<td align="center">2.29%</td>
+<td align="center">0.14%</td>
+</tr>
+</tbody>
+</table>
+</table-wrap>
+</sec>
+<sec id="s4-4">
+<label>4.4</label>
+<title>Contribution analysis of NPP variability</title>
+<sec id="s4-4-1">
+<label>4.4.1</label>
+<title>Temperature contribution to NPP variation</title>
+<p>In the study area, the positive effect of the temperature factor on NPP accounted for 98.27% of pixels, while the negative effect accounted for only 1.73%. The positive contribution of the temperature factor to NPP was mainly located in the east and northwest of the study area, where the geographical location was basically foresting land and grassland in the east. Overall, the positive contribution of temperature to NPP in all landscape types accounted for more than 80%, among which sandy land and construction land showed the strongest positive correlation, while grassland showed the most significant negative response (see <xref ref-type="fig" rid="F2">Figure 2</xref>). Sandy land exhibits the strongest positive sensitivity to rising temperatures with 70.09% of pixels within the 0&#x2013;0.002 contribution range.</p>
+<p>Construction land shows a high rate of positive response (93.16%) with contribution distributed in a bimodal distribution: 41.91% in the 0%&#x2013;0.002% and 26.92% in 0.005&#x2013;0.01 range. Cropland ecosystem showed a largely positive temperature response (89.69%). Notably, 38.04% of pixels showed moderate contribution in 0.001&#x2013;0.005 range. However, the negative response in the range of (&#x2212;0.02 to &#x2212;0.002) was mainly from corn. Forest ecosystem showed 89.66% positive and 7.65% negative temperature responses (<xref ref-type="fig" rid="F2">Figure 2</xref>). Grassland ecosystem showed a positive correlation as a whole (83.04%), the proportion of negative response (16.80%) was the highest among all types. Aquatic ecosystems are characterized by a positive response of 87.14% and a negative response of 12.58%.</p>
+</sec>
+<sec id="s4-4-2">
+<label>4.4.2</label>
+<title>Precipitation contribution to NPP variation</title>
+<p>Precipitation shows a positive influence on NPP across the study area, with 99.80% of pixels positive contribution and only 0.20% showing negative effects (see <xref ref-type="fig" rid="F3">Figure 3</xref>). Sandy land has the strongest positive dependence, with 69.36% of responses concentrated in 0&#x2013;0.5 range, indicating the high sensitivity to water availability. The grassland environment has a high positive correlation, with 55.42% of the response falling within the 0.5&#x2013;1.5 range. The forest ecosystem has the most unique response characteristics with 45.63% in higher ranges 1.5&#x2013;2 range and 27.95% in the 2&#x2013;3 range. Construction land shows a positive response of 99.50% mainly associated with urban green spaces.</p>
+</sec>
+<sec id="s4-4-3">
+<label>4.4.3</label>
+<title>Sunshine contribution to NPP variation</title>
+<p>Sunshine exerts a generally positive but spatially heterogeneous influence on NPP with 83.86% of pixels showing positive contribution, while 16.14% negative effects as shown in <xref ref-type="fig" rid="F4">Figure 4</xref>. Negative responses are mainly concentrated in the northern Yinshan Mountains and high-altitude areas.</p>
+<p>In sandy areas, 93.9% of pixels show a positive response, within the low contribution range (0&#x2013;0.5). Construction land has the highest negative proportion (35.1%), although most positively correlated areas are concentrated in the high intensity ranges (0.5&#x2013;5) reflecting variability in urban vegetation conditions. In cropland, 81.3% of pixels show positive responses mainly with low contribution range, indicating moderate sensitivity to solar radiation. on the contrary, grasslands both have a positive (84.7%) and the highest negative responses. Aquatic bodies show 19.4% negative responses which is attributed to light saturation effects in shallow water environment.</p>
+<p>Overall, climate factors have an influence on NPP variability. Approximately 75.61% of the study area shows positive effect on NPP, particularly in agricultural, forest, and grassland areas. In contrast, 24.39% of the area exhibit negative responses mainly in water bodies and sandy regions, where the environmental constraints limit vegetation productivity. At the landscape level, positive climate contribution dominates in cropland (96.34%), forest land (97.91%), and grassland (92.62%), respectively, whereas water bodies and sandy locations show higher proportions of negative response. Construction land exhibits mixed responses with 77.53% positive and 22.47% negative contributions influenced by both vegetation presence and urban environmental conditions (see <xref ref-type="fig" rid="F5">Figure 5</xref>).</p>
+</sec>
+<sec id="s4-4-4">
+<label>4.4.4</label>
+<title>Contribution of landscape fragmentations to spatial and temporal variations in NPP</title>
+<p>The area where landscape fragmentation decreases NPP is highest in forest land (90.17%) followed by water bodies (85.06%), construction land (83.12%), sandy land (72.65%), farmland (68.43%), and grassland (66.38%). While the positive effect of fragmentation on NPP are limited ranging from 9.83% in forest land to 33.62% in grassland. Most fragmentation effects are of low intensity with negative contribution concentrated in &#x2212;0.2 to 0 range and positive contributions mainly within 0&#x2013;0.5 range. However, there is high positive area in sandy land where 5.27% of the area falls within the range of 1&#x2013;5. According to <xref ref-type="fig" rid="F6">Figure 6</xref>, such areas are mainly located in the southern part of the study region, specifically in the Mu Us Sandy Land.</p>
+</sec>
+<sec id="s4-4-5">
+<label>4.4.5</label>
+<title>Human activity contributions to spatiotemporal NPP variations</title>
+<p>Human activities predominantly have a negative influence on NPP accounting for 80.05% of the study area, while only 19.95% showing positive effects. Urbanization, industrialization, and agricultural development declined NPP. Positive impacts appear primarily on grasslands, farmlands, and water bodies. A notable cluster of positive contribution occurs in the southern part of the study area particularly located in the loess hills and gullies of the Loess Plateau and the boundary zone near the sandy and decertified areas as represented in <xref ref-type="fig" rid="F7">Figure 7</xref>.</p>
+</sec>
+</sec>
+<sec id="s4-5">
+<label>4.5</label>
+<title>Zoning analysis of driving factors of NPP change</title>
+<p>Based on the combined effects of climate (C) human activity (H), and landscape fragmentation (F) are divided into zones (<xref ref-type="sec" rid="s13">Supplementary Figure S1</xref>; <xref ref-type="table" rid="T4">Table 4</xref>). Grassland shows a net increase in NPP, with 4.37% of the area increasing and only 0.05% decreasing. However, some areas have experienced a decrease in NPP due to overgrazing and land degradation. The combined influence of fragmentation and human activities contribute 3.18% of increasing NPP and 0.86% decreasing NPP. Climate and human activities are responsible for 1.24% of the area where NPP grows, whereas just 0.01% of the region sees NPP decline. Climate-dominated NPP grew by 9.79%, whereas NPP fell by 0.04%. Overall, the region&#x2019;s NPP is increasing; yet, in places with high development activity, NPP is still decreasing. Grassland NPP increased over 67.95% of the area, while it decreased over 0.07%. NPP in the area dominated by human activities increased by 0.04%, but 10% decreased indicating strong negative impacts of overdevelopment, land expansion, and pollution.</p>
+<table-wrap id="T4" position="float">
+<label>TABLE 4</label>
+<caption>
+<p>Criteria for spatial partitioning of dominant factors driving NPP changes.</p>
+</caption>
+<table>
+<thead valign="top">
+<tr>
+<th align="center">Change trend type</th>
+<th align="center">Climate (C)</th>
+<th align="center">Human activity (H)</th>
+<th align="center">Fragmentation (F)</th>
+<th align="center">Driver interpretation</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Climate, fragmentation, and human activity jointly dominate NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Climate and fragmentation jointly dominate NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Fragmentation and human activity jointly dominate NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Climate and human activity jointly dominate NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Climate dominates NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Fragmentation dominates NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Human activity dominates NPP increase</td>
+</tr>
+<tr>
+<td align="center">NPP increase</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">None</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Climate, fragmentation, and human activity jointly dominate NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Climate and fragmentation jointly dominate NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Climate and human activity jointly dominate NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Fragmentation and human activity jointly dominate NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3c; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Climate dominates NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3c; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">Human activity jointly dominates NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3c; 0</td>
+<td align="center">Fragmentation dominates NPP decrease</td>
+</tr>
+<tr>
+<td align="center">NPP decrease</td>
+<td align="center">C &#x3e; 0</td>
+<td align="center">H &#x3e; 0</td>
+<td align="center">F &#x3e; 0</td>
+<td align="center">None</td>
+</tr>
+</tbody>
+</table>
+</table-wrap>
+<p>Landscape composition changed substantially, with grassland remaining dominant (&#x3e;60% of the area) and increasing from 95,506 km<sup>2</sup> to 98,250 km<sup>2</sup>; construction land expanding markedly from 1,366 km<sup>2</sup> to 7,845 km<sup>2</sup>; arable land showing an overall increase despite a temporary decline between 2004 and 2009; sandy land decreasing steadily at 118.26 km<sup>2</sup> per year; forest land increasing; and water bodies remaining relatively stable, and these compositional changes were closely related to variations in NPP.</p>
+<p>Landscape patterns also became less fragmented and more aggregated, as reflected by decreasing ED (14.69 &#x2192; 13.74), increasing AI (77.92 &#x2192; 79.34), increasing LPI (56.93 &#x2192; 60.84), continuous decreases in SPLIT, reductions in LSI (146.34 &#x2192; 137.08), and an increase in IJI (45.41 &#x2192; 53.78), indicating more regular morphology and more uniform spatial distribution. NPP showed positive correlations with AI, IJI, and LPI (p &#x3c; 0.01), indicating higher productivity in larger, better-connected patches, whereas negative correlations with SPLIT, DIVISION, ED, LSI, and PAFRAC reflected reduced productivity under increased fragmentation and morphological complexity, while COHESION and CONTAG displayed weak or non-significant relationships.</p>
+</sec>
+</sec>
+<sec sec-type="discussion" id="s5">
+<label>5</label>
+<title>Discussion</title>
+<p>NPP in the Yellow River Basin of Inner Mongolia showed an overall increasing trend from 2001 to 2020, with higher productivity in the southeast and lower values toward the northeast. Grasslands and forests remained the primary contributors to regional NPP, whereas sandy lands displayed relatively low and variable productivity. Significant spatial heterogeneity was observed among different landscape types and ecological zones. These spatial&#x2013;temporal patterns are generally consistent with previous findings for the region and provide a foundation for understanding the climatic, landscape, and anthropogenic factors driving NPP dynamics (<xref ref-type="bibr" rid="B12">Dong et al., 2008</xref>; <xref ref-type="bibr" rid="B59">Sun et al., 2018</xref>; <xref ref-type="bibr" rid="B20">He et al., 2025</xref>; <xref ref-type="bibr" rid="B93">Zhang B. et al., 2025</xref>; <xref ref-type="bibr" rid="B95">Zhou et al., 2025</xref>).</p>
+<p>Climate factors, particularly temperature and precipitation, emerged as the dominant drivers of NPP increase across the study area. The widespread positive response of NPP to climatic variables supports the understanding that water and heat availability are key limiting factors in arid and semi-arid ecosystems. Temperature exhibited a positive influence across 98.27% of the study area, while precipitation positively affected 99.80% of the region, highlighting the critical role of hydrothermal conditions in vegetation growth. Sunshine duration showed a more spatially variable influence, reflecting differences in vegetation characteristics and environmental conditions. Similar climate&#x2013;NPP relationships have been widely reported in dryland ecosystems, where increased water availability and favorable thermal conditions enhance photosynthesis, vegetation growth, and carbon sequestration (<xref ref-type="bibr" rid="B12">Dong et al., 2008</xref>; <xref ref-type="bibr" rid="B59">Sun et al., 2018</xref>; <xref ref-type="bibr" rid="B20">He et al., 2025</xref>; <xref ref-type="bibr" rid="B93">Zhang B. et al., 2025</xref>; <xref ref-type="bibr" rid="B95">Zhou et al., 2025</xref>).</p>
+<p>In cropland ecosystems, the response of NPP to temperature reflects the variability in plant physiological responses across vegetation types. Crop species such as wheat exhibit increased photosynthetic efficiency within an optimal temperature range of 15 &#xb0;C&#x2013;25 &#xb0;C (<xref ref-type="bibr" rid="B31">Khan et al., 2021</xref>). However, when temperatures exceed 35 &#xb0;C, photosynthetic enzyme activity decreases significantly. High temperatures also accelerate soil water evaporation and reduce stomatal conductivity by more than 40%, thereby limiting carbon assimilation and productivity (<xref ref-type="bibr" rid="B16">Guo et al., 2024</xref>).</p>
+<p>In forest ecosystems, climatic responses varied according to topographic and stand characteristics. Larch forests located on shady slopes showed a positive contribution (0.005&#x2013;0.01), likely due to favorable moisture conditions. In contrast, larch forests on sunny slopes exhibited negative responses because elevated temperatures intensified water stress. Tree age also influenced response intensity, with young and vigorously growing stands displaying stronger positive sensitivity to warming than mature forests (<xref ref-type="bibr" rid="B48">Hi et al., 2024</xref>). Overall, 66.62% of forest land exhibited increased NPP, whereas only 0.03% showed a decline. Of the total forest area, the largest gains were concentrated in 30.58%, corresponding to zones characterized by favorable climatic conditions and reduced landscape fragmentation. Favorable climatic conditions, together with forest protection and afforestation programs, further promoted NPP increases in forested areas.</p>
+<p>In grassland ecosystems, low-altitude grasslands exhibited strong positive responses to warming, which may be associated with the high-temperature adaptability of C4 herbaceous species such as Leymus chinensis (<xref ref-type="bibr" rid="B90">Zhang et al., 2023b</xref>). In contrast, high-altitude meadows (&#x3e;1800 m) generally showed negative responses because alpine vegetation typically has a lower optimum temperature range for photosynthesis (<xref ref-type="bibr" rid="B87">Zhai et al., 2023</xref>). Overall, 67.95% of grassland areas experienced NPP increases, whereas only 0.07% showed declines. Favorable climatic conditions and effective grassland management contributed substantially to enhanced productivity, while localized degradation and overgrazing constrained NPP growth in some regions (<xref ref-type="sec" rid="s13">Supplementary Figure S1</xref>).</p>
+<p>In aquatic ecosystems, NPP responses reflected the unique light&#x2013;temperature adaptation mechanisms of aquatic vegetation and phytoplankton communities. Negative responses were mainly observed in shallow water bodies (&#x3c;2 m depth), where elevated temperatures increased algal respiration and oxygen consumption. When water temperatures exceeded 25 &#xb0;C, phytoplankton respiration could surpass photosynthetic production, resulting in reduced net productivity (<xref ref-type="bibr" rid="B79">Xu et al., 2024</xref>).</p>
+<p>In sandy ecosystems, NPP growth accounted for 27.91% of the area in the driver-zoning analysis, whereas only 0.03% showed declines. Within sandy landscapes, 21.72% of the area exhibited increased NPP associated with favorable climatic conditions and sand management measures, while only 0.01% showed decreases under these conditions. Sandy vegetation demonstrates adaptive responses to water-limited environments, maintaining relatively stable productivity and high water-use efficiency under arid and high-temperature conditions (<xref ref-type="bibr" rid="B27">Jiang et al., 2022</xref>; <xref ref-type="bibr" rid="B32">Kosmas et al., 2016</xref>; <xref ref-type="bibr" rid="B28">Jiao et al., 2018</xref>; <xref ref-type="bibr" rid="B91">Zhang W. et al., 2025</xref>). Consequently, ecological restoration initiatives and sand-control measures, combined with relatively limited human disturbance, have contributed significantly to productivity improvements in sandy regions.</p>
+<p>Landscape fragmentation generally exhibited a negative relationship with NPP across most land-use types. Increased fragmentation disrupts habitat continuity, restricts ecological flows of water, nutrients, and energy, and weakens ecosystem resilience, thereby limiting biomass accumulation and vegetation productivity. This pattern was evident across forests, grasslands, cultivated land, and other landscape types. Nevertheless, localized positive effects were observed in certain sandy and transitional areas, where moderate fragmentation may facilitate vegetation establishment through edge effects, microhabitat diversification, and resource redistribution. Similar mixed effects of fragmentation have been reported in previous landscape ecology studies, often reflecting the influence of edge effects and spatial heterogeneity on ecosystem functioning (<xref ref-type="bibr" rid="B6">Chen et al., 2013</xref>; <xref ref-type="bibr" rid="B81">Yan, 2022</xref>; <xref ref-type="bibr" rid="B94">Zhou et al., 2021</xref>; <xref ref-type="bibr" rid="B82">Yang et al., 2023</xref>; <xref ref-type="bibr" rid="B23">Huds et al., 2022</xref>; <xref ref-type="bibr" rid="B47">Qi, 2023</xref>; <xref ref-type="bibr" rid="B97">Zhu et al., 2025</xref>; <xref ref-type="bibr" rid="B18">Han, 2020</xref>; <xref ref-type="bibr" rid="B70">Wang X. et al., 2025</xref>).</p>
+<p>Beyond their independent effects, climate and landscape structure interact to influence NPP dynamics. Areas characterized by reduced fragmentation and improved ecological connectivity generally exhibited more stable and enhanced NPP, suggesting that favorable landscape configurations can reinforce the positive effects of climate on vegetation productivity. Similar climate&#x2013;landscape interactions have been documented in previous studies (<xref ref-type="bibr" rid="B79">Xu et al., 2024</xref>; <xref ref-type="bibr" rid="B6">Chen et al., 2013</xref>). In the present study, climate, fragmentation, and human activities jointly dominated NPP increases in 17.59% of the study area, whereas only 0.11% experienced declines under the combined influence of these factors. This synergistic effect was particularly evident in regions such as the Mu Us Desert, where improved climatic conditions, reduced fragmentation, and ecological restoration measures collectively enhanced vegetation productivity (<xref ref-type="sec" rid="s13">Supplementary Figure S2</xref>). In contrast, the limited areas exhibiting declines were primarily concentrated in densely urbanized regions affected by land development and environmental degradation.</p>
+<p>Human activities exerted a predominantly negative influence on NPP, particularly in urbanized and intensively cultivated regions. Land conversion, urban expansion, and ecological disturbances reduced vegetation cover and disrupted ecosystem processes, resulting in localized productivity declines. In urban areas, increases in NPP were associated with greening initiatives, whereas declines were linked to land development and degradation. Human activities accounted for 80.05% of the negative influence on NPP, underscoring their dominant role in shaping ecosystem productivity in the Yellow River Basin of Inner Mongolia. Areas experiencing the strongest human-induced NPP declines largely corresponded to regions affected by intensive grazing, land reclamation, and agricultural expansion, which can reduce vegetation cover, compact soils, and limit water availability.</p>
+<p>Despite these negative impacts, ecological restoration measures such as afforestation, grassland management, urban greening, and sand-control programs contributed to NPP improvements in some regions. Large-scale ecological projects implemented during 2001&#x2013;2020, including the Grain for Green Program, the Three-North Shelter Forest Program, and grassland protection policies such as grazing prohibition and grassland enclosure, promoted vegetation recovery and enhanced ecosystem productivity throughout northern China and Inner Mongolia. Previous studies have demonstrated that these restoration measures improved vegetation growth and carbon sequestration, partially offsetting the negative impacts of land degradation and intensive human activities (<xref ref-type="bibr" rid="B8">Chen et al., 2023</xref>; <xref ref-type="bibr" rid="B75">Wu et al., 2025</xref>; <xref ref-type="bibr" rid="B7">Chen et al., 2022</xref>; <xref ref-type="bibr" rid="B41">Liu et al., 2025</xref>; <xref ref-type="bibr" rid="B68">Wang et al., 2024</xref>). Therefore, the observed NPP increases are likely the combined result of favorable climatic conditions and policy-driven ecological restoration efforts. These findings highlight the dual role of human activities as both a major source of ecological degradation and, when guided by appropriate management interventions, an important driver of ecosystem recovery.</p>
+<p>Overall, the findings indicate that NPP dynamics in the Yellow River Basin of Inner Mongolia are governed by the combined effects of climate variability, landscape configuration, and human activities. Climate factors constitute the dominant positive drivers of NPP growth, while human activities represent the primary source of negative impacts. Landscape fragmentation further modifies these relationships by influencing ecological connectivity and resource distribution. The degradation hotspots and restoration areas identified in this study illustrate the contrasting roles of human intervention in shaping ecosystem productivity. Similar patterns have been reported in dryland ecosystems worldwide, where vegetation productivity is jointly controlled by climate variability, landscape structure, and land-use practices (<xref ref-type="bibr" rid="B97">Zhu et al., 2025</xref>; <xref ref-type="bibr" rid="B18">Han, 2020</xref>; <xref ref-type="bibr" rid="B70">Wang X. et al., 2025</xref>).</p>
+<p>From a management perspective, the results emphasize the importance of integrating climate adaptation, ecological restoration, and landscape optimization into regional land-use planning. International experiences from dryland regions such as the Sahel, Central Asia, and the southwestern United States demonstrate that improving landscape connectivity, implementing controlled grazing, and strengthening ecological conservation measures can enhance ecosystem resilience and carbon sequestration (<xref ref-type="bibr" rid="B52">Reij et al., 2009</xref>; <xref ref-type="bibr" rid="B21">Herrmann et al., 2005</xref>; <xref ref-type="bibr" rid="B33">Li et al., 2020</xref>; <xref ref-type="bibr" rid="B72">Willard et al., 2025</xref>). The delineation of seven key driver zones characterized by strong climate&#x2013;landscape interactions provide a scientific basis for targeted ecological restoration, sustainable agriculture, and land-use management strategies in the Yellow River Basin. Furthermore, the integration of landscape metrics, principal component analysis, partial correlation analysis, and partial derivative models offers a transferable framework for investigating NPP dynamics and ecosystem productivity in other arid and semi-arid river basins worldwide.</p>
+</sec>
+<sec sec-type="conclusion" id="s6">
+<label>6</label>
+<title>Conclusion</title>
+<p>From a landscape ecology perspective, this study quantified the spatiotemporal dynamics of NPP and its major driving factors in the Yellow River Basin of Inner Mongolia from 2001 to 2020. NPP exhibited a fluctuating but overall increasing trend during the study period, with higher values concentrated in the southeastern region and the Hetao Plain, where forest land and grassland contributed the largest share to regional productivity, while sandy land maintained low but highly variable NPP.</p>
+<p>Climate factors played a major role in shaping NPP, with temperature showing a positive influence at 98.27% of locations, precipitation at 99.80% of locations, and sunshine having spatially variable effects, collectively enhancing NPP in grassland, arable land, and forest land. Landscape fragmentation generally exerted a negative impact on NPP, with forest land being the most sensitive, followed by water bodies and construction land, while grassland and arable land were less affected; however, a small proportion of sandy land (5.27%) showed increased NPP under moderate fragmentation. Human activities contributed predominantly negatively to NPP (80.05% negative vs. 19.95% positive), with construction land driving the strongest negative impacts, although positive contributions occurred in sandy and grassland areas undergoing ecological restoration.</p>
+<p>Finally, dominant driver combinations revealed that NPP increases were mainly associated with climate&#x2013;fragmentation interactions, whereas NPP declines were primarily driven by fragmentation and human activities. From a landscape ecology perspective, maintaining ecosystem connectivity and strengthening ecological restoration efforts are essential for sustaining regional carbon sequestration and ecosystem productivity under ongoing environmental change.</p>
+<sec id="s6-1">
+<label>6.1</label>
+<title>Limitations and future research</title>
+<p>Although this study offers valuable insights on the factors affecting NPP in the Inner Mongolia&#x2019;s Yellow River Basin, there are some limitations. First, the multi-source data sets in this study, land use (30 m), meteorological variables (1 km) and sunshine duration (1 km) had to be resampled to the same resolution, which may introduce systematic biases, although smoothed at the basin scale. Second, landscape pattern indices quantify spatial patterns but cannot fully capture ecosystem characteristics such as root, soil moisture, or nutrient dynamics. Third, the partial correlation-partial derivative model may over-simplify the linear responses of NPP to climate variables, while nonlinear responses or thresholds may occur in arid ecosystems. Lastly, lack of socio-economic and human disturbance data hampers further research into land management and policy effects.</p>
+<p>Future research should focus on integrating higher-resolution climate datasets, field-based NPP observations, and improved land degradation indicators to strengthen model validation. Incorporating machine learning or process-based ecosystem models may better capture nonlinear and interactive effects among climate, vegetation, and human activities. Additionally, coupling socio-economic data with spatial ecological analysis would enable more precise attribution of anthropogenic drivers. Comparative studies with other global arid river basins such as the Colorado River Basin, the Murray&#x2013;Darling Basin, and Central Asian inland rivers would enhance the international relevance of the findings and support the development of globally applicable strategies for landscape-based carbon sink enhancement.</p>
+</sec>
+</sec>
+</body>
+<back>
+<sec sec-type="data-availability" id="s7">
+<title>Data availability statement</title>
+<p>The original contributions presented in the study are included in the article/<xref ref-type="sec" rid="s13">Supplementary Material</xref>. Further inquiries can be directed to the corresponding authors.</p>
+</sec>
+<sec sec-type="author-contributions" id="s8">
+<title>Author contributions</title>
+<p>ZL: Writing &#x2013; original draft. XY: Writing &#x2013; review and editing. QL: Writing &#x2013; original draft.</p>
+</sec>
+<sec sec-type="COI-statement" id="s10">
+<title>Conflict of interest</title>
+<p>Author QL was employed by Inner Mongolia Autonomous Region Water Resources and Hydropower Survey and Design Institute Co., Ltd.</p>
+<p>The remaining author(s) declared that this work was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.</p>
+</sec>
+<sec sec-type="ai-statement" id="s11">
+<title>Generative AI statement</title>
+<p>The author(s) declared that generative AI was not used in the creation of this manuscript.</p>
+<p>Any alternative text (alt text) provided alongside figures in this article has been generated by Frontiers with the support of artificial intelligence and reasonable efforts have been made to ensure accuracy, including review by the authors wherever possible. If you identify any issues, please contact us.</p>
+</sec>
+<sec sec-type="disclaimer" id="s12">
+<title>Publisher&#x2019;s note</title>
+<p>All claims expressed in this article are solely those of the authors and do not necessarily represent those of their affiliated organizations, or those of the publisher, the editors and the reviewers. Any product that may be evaluated in this article, or claim that may be made by its manufacturer, is not guaranteed or endorsed by the publisher.</p>
+</sec>
+<sec sec-type="supplementary-material" id="s13">
+<title>Supplementary material</title>
+<p>The Supplementary Material for this article can be found online at: <ext-link ext-link-type="uri" xlink:href="https://www.frontiersin.org/articles/10.3389/feart.2026.1804039/full#supplementary-material">https://www.frontiersin.org/articles/10.3389/feart.2026.1804039/full&#x23;supplementary-material</ext-link>
+</p>
+<supplementary-material xlink:href="Supplementaryfile1.pdf" id="SM1" mimetype="application/pdf" xmlns:xlink="http://www.w3.org/1999/xlink"/>
+</sec>
+<ref-list>
+<title>References</title>
+<ref id="B1">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Abdi</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Williams</surname>
+<given-names>L. J.</given-names>
+</name>
+</person-group> (<year>2010</year>). <article-title>Principal component analysis</article-title>. <source>WIREs Comp. Stat.</source> <volume>2</volume>, <fpage>433</fpage>&#x2013;<lpage>459</lpage>. <pub-id pub-id-type="doi">10.1002/wics.101</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B2">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Ahlstrom</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Raupach</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Schurgers</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Smith</surname>
+<given-names>B. B. N.</given-names>
+</name>
+<name>
+<surname>Arneth</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Jung</surname>
+<given-names>M.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2015</year>). <article-title>The dominant role of semi-arid ecosystems in the trend and variability of the land CO2 sink</article-title>. <source>Science</source> <volume>348</volume> (<issue>6237</issue>), <fpage>895</fpage>&#x2013;<lpage>899</lpage>. <pub-id pub-id-type="doi">10.1126/science.aaa1668</pub-id>
+<pub-id pub-id-type="pmid">25999504</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B3">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Alexandrov</surname>
+<given-names>G. A.</given-names>
+</name>
+<name>
+<surname>Matsunaga</surname>
+<given-names>T.</given-names>
+</name>
+</person-group> (<year>2008</year>). <article-title>Normative productivity of the global vegetation</article-title>. <source>Carbon Balance Manage</source> <volume>3</volume>, <fpage>8</fpage>. <pub-id pub-id-type="doi">10.1186/1750-0680-3-8</pub-id>
+<pub-id pub-id-type="pmid">19108718</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B5">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Chao-fan</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Dongliang</surname>
+<given-names>Z.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Feng Mei-fang spatio-temporal evolution and driving mechanisms of landscape in the yellow river basin from 1985 to 2020</article-title>. <source>Front. Ecol. Evol.</source> <volume>13</volume>, <fpage>1611874</fpage>. <pub-id pub-id-type="doi">10.3389/fevo.2025.1611874</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B6">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Chen</surname>
+<given-names>A. L.</given-names>
+</name>
+<name>
+<surname>Sun</surname>
+<given-names>R. H.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>L. D.</given-names>
+</name>
+</person-group> (<year>2013</year>). <article-title>The regulation function of green space pattern on urban surface thermal environment</article-title>. <source>Acta Ecol. Sin.</source> <volume>33</volume>, <fpage>2372</fpage>&#x2013;<lpage>2380</lpage>.</mixed-citation>
+</ref>
+<ref id="B7">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Chen</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Xiong</surname>
+<given-names>N.</given-names>
+</name>
+<name>
+<surname>Sun</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Xu</surname>
+<given-names>J.</given-names>
+</name>
+</person-group> (<year>2022</year>). <article-title>Impacts of land use changes on net primary productivity in urban agglomerations under multi-scenarios simulation</article-title>. <source>Remote Sens.</source> <volume>14</volume>, <fpage>1755</fpage>. <pub-id pub-id-type="doi">10.3390/rs14071755</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B8">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Chen</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Guo</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Cao</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Y.</given-names>
+</name>
+</person-group> (<year>2023</year>). <article-title>Changes in net primary productivity and factor detection in china&#x2019;s yellow river basin from 2000 to 2019</article-title>. <source>Remote Sens.</source> <volume>15</volume>, <fpage>2798</fpage>. <pub-id pub-id-type="doi">10.3390/rs15112798</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B9">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Chen</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Gu</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Xiang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Luo</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Zeng</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Yuan</surname>
+<given-names>Y.</given-names>
+</name>
+</person-group> (<year>2024</year>). <article-title>Ecological restoration zoning of territorial space in China: an ecosystem health perspective</article-title>. <source>J. Environ. Manag.</source> <volume>364</volume>, <fpage>121371</fpage>. <pub-id pub-id-type="doi">10.1016/j.jenvman.2024.121371</pub-id>
+<pub-id pub-id-type="pmid">38879965</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B10">
+<mixed-citation publication-type="journal">
+<collab>China Meteorological Data Service Center</collab> (<year>2020</year>). <source>China surface climate data monthly dataset</source>. <publisher-name>China Meteorological Administration</publisher-name> <comment>Available online at: <ext-link ext-link-type="uri" xlink:href="https://data.cma.cn/">https://data.cma.cn/</ext-link>
+</comment> (Accessed December 10, 2025).</mixed-citation>
+</ref>
+<ref id="B11">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Decheng</surname>
+<given-names>Z.</given-names>
+</name>
+</person-group> (<year>2021</year>). <source>The Restoration and Reconstruction of Loess, Yellow River, and Yellow Sand</source>. <publisher-loc>Chongqing</publisher-loc>: <publisher-name>Chongqing University Press</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B12">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Dong</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Mei</surname>
+<given-names>Yu</given-names>
+</name>
+</person-group> (<year>2008</year>). <article-title>Simulation analysis of NPP dynamics and response to climate change in grassland communities along water gradient</article-title>. <source>Acta Bot.</source> <volume>32</volume>(<issue>3</issue>):<fpage>13</fpage>. <pub-id pub-id-type="doi">10.3773/j.issn.1005-264X.2008.03.002</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B13">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Gao</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Wan</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Guo</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Qin</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>B.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2013</year>). <article-title>Effects of topography and human activity on the net primary productivity (NPP) of alpine grassland in northern Tibet from 1981 to 2004</article-title>. <source>Int. J. Remote Sens.</source> <volume>34</volume> (<issue>6</issue>), <fpage>2057</fpage>&#x2013;<lpage>2069</lpage>. <pub-id pub-id-type="doi">10.1080/01431161.2012.734933</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B14">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Gorelick</surname>
+<given-names>N.</given-names>
+</name>
+<name>
+<surname>Hancher</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Dixon</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Ilyushchenko</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Thau</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Moore</surname>
+<given-names>R.</given-names>
+</name>
+</person-group> (<year>2017</year>). <article-title>Google Earth engine: planetary-Scale geospatial analysis for everyone</article-title>. <source>Remote Sens. Environ.</source> <volume>202</volume>, <fpage>18</fpage>&#x2013;<lpage>27</lpage>. <pub-id pub-id-type="doi">10.1016/j.rse.2017.06.031</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B15">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Greenacre</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Groenen</surname>
+<given-names>P. J. F.</given-names>
+</name>
+<name>
+<surname>Hastie</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>D&#x2019;Enza</surname>
+<given-names>A. I.</given-names>
+</name>
+<name>
+<surname>Markos</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Tuzhilina</surname>
+<given-names>E.</given-names>
+</name>
+</person-group> (<year>2022</year>). <article-title>Principal-component analysis</article-title>. <source>Nat. Rev. Methods Prim.</source> <volume>2</volume>, <fpage>100</fpage>. <pub-id pub-id-type="doi">10.1038/s43586-022-00184-w</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B16">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Guo</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Ren</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>I.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>B.</given-names>
+</name>
+<name>
+<surname>Ren</surname>
+<given-names>B.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2024</year>). <article-title>High temperature and drought combined stress inhibit the performance of photosystem II in summer corn and reduce grain yield</article-title>. <source>Chin. Agric. Sci.</source> <volume>57</volume> (<issue>21</issue>), <fpage>4205</fpage>&#x2013;<lpage>4220</lpage>. <pub-id pub-id-type="doi">10.3864/j.issn.0578-1752.2024.21.004</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B17">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Guoguang</surname>
+<given-names>Z.</given-names>
+</name>
+</person-group> (<year>2019</year>). <source>China Climate</source>. <publisher-loc>Beijing</publisher-loc>: <publisher-name>Meteorological Press</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B18">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Han</surname>
+<given-names>H.</given-names>
+</name>
+</person-group> (<year>2020</year>). <source>The Relationship Between Vegetation Phenology and Net Primary Productivity (NPP) on the Loess Plateau and Its Response to Climate Change</source>. <publisher-loc>Xi&#x2019;an</publisher-loc>: <publisher-name>Shaanxi Normal University</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B19">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Hastie</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Tibshirani</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Friedman</surname>
+<given-names>J.</given-names>
+</name>
+</person-group> (<year>2009</year>). <source>The Elements of Statistical Learning</source>.</mixed-citation>
+</ref>
+<ref id="B20">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>He</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Zhenzhen</surname>
+<given-names>Li</given-names>
+</name>
+<name>
+<surname>Tian</surname>
+<given-names>Xu J.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>CO<sub>2</sub>Combined effects of enemy grass on the growth and photosynthetic physiology of small algae</article-title>. <source>J. Jiangsu Ocean Univ. Nat. Sci. Ed.</source>, <volume>34</volume>(<issue>01</issue>):<fpage>8</fpage>&#x2013;<lpage>15</lpage>. <pub-id pub-id-type="doi">10.3969/j.issn.2096-8248.2025.01.002</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B21">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Herrmann</surname>
+<given-names>S. M.</given-names>
+</name>
+<name>
+<surname>Anyamba</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Tucker</surname>
+<given-names>C. J.</given-names>
+</name>
+</person-group> (<year>2005</year>). <article-title>Recent trends in vegetation dynamics in the African Sahel and their relationship to climate</article-title>. <source>Glob. Environ. Change</source> <volume>15</volume> (<issue>4</issue>), <fpage>394</fpage>&#x2013;<lpage>404</lpage>. <pub-id pub-id-type="doi">10.1016/j.gloenvcha.2005.08.004</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B48">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Hi</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Tong</surname>
+<given-names>X.-J.</given-names>
+</name>
+<name>
+<surname>Xu</surname>
+<given-names>L.-L.</given-names>
+</name>
+<name>
+<surname>Meng</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Yu</surname>
+<given-names>P.-Y.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>J.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2024</year>). <article-title>Response of radial growth of early and late wood of planted Pinus tabuliformis to climate variables</article-title>. <source>Chin. J. Plant Ecol.</source> <volume>48</volume> (<issue>08</issue>), <fpage>988</fpage>&#x2013;<lpage>1000</lpage>. <pub-id pub-id-type="doi">10.17521/cjpe.2023.0206</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B22">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Hotelling</surname>
+<given-names>H.</given-names>
+</name>
+</person-group> (<year>1933</year>). <article-title>Analysis of a complex of statistical variables into principal components</article-title>. <source>J. Educational Psychology</source> <volume>24</volume> (<issue>6</issue>), <fpage>417</fpage>&#x2013;<lpage>441</lpage>. <pub-id pub-id-type="doi">10.1037/h0071325</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B23">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Hudson</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Peters</surname>
+<given-names>D. P. C.</given-names>
+</name>
+<name>
+<surname>Blair</surname>
+<given-names>J. M.</given-names>
+</name>
+<name>
+<surname>Childers</surname>
+<given-names>D. L.</given-names>
+</name>
+<name>
+<surname>Doran</surname>
+<given-names>P. T.</given-names>
+</name>
+<name>
+<surname>Geil</surname>
+<given-names>K.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2022</year>). <article-title>Cross-site comparisons of dryland ecosystem response to climate change in the US long-term ecological research network</article-title>. <source>BioScience</source> <volume>72</volume> (<issue>9</issue>), <fpage>889</fpage>&#x2013;<lpage>907</lpage>. <pub-id pub-id-type="doi">10.1093/biosci/biab134</pub-id>
+<pub-id pub-id-type="pmid">36034512</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B24">
+<mixed-citation publication-type="book">
+<collab>IPCC</collab> (<year>2022</year>). <source>AR6 Working Group III: Mitigation of Climate Change</source>.</mixed-citation>
+</ref>
+<ref id="B25">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Ise</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Litton</surname>
+<given-names>C. M.</given-names>
+</name>
+<name>
+<surname>Giardina</surname>
+<given-names>C. P.</given-names>
+</name>
+<name>
+<surname>Ito</surname>
+<given-names>A.</given-names>
+</name>
+</person-group> (<year>2010</year>). <article-title>Comparison of modeling approaches for carbon partitioning: impact on estimates of global net primary production and equilibrium biomass of woody vegetation from MODIS GPP</article-title>. <source>J. Geophys. Res.</source> <volume>115</volume>, <fpage>G04025</fpage>. <pub-id pub-id-type="doi">10.1029/2010JG001326</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B26">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Jia</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Yu</surname>
+<given-names>K.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Cong</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>B.</given-names>
+</name>
+</person-group> (<year>2024</year>). <article-title>Spatiotemporal pattern of landscape ecological risk in the yangtze river basin and its influence on NPP</article-title>. <source>Front. For. Glob. Change</source> <volume>6</volume>, <fpage>1335116</fpage>. <pub-id pub-id-type="doi">10.3389/ffgc.2023.1335116</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B27">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Jiang</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Afzal</surname>
+<given-names>M. M.</given-names>
+</name>
+<name>
+<surname>Sun</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Luo</surname>
+<given-names>Y.</given-names>
+</name>
+</person-group> (<year>2022</year>). <article-title>Vegetation productivity and precipitation use efficiency across the yellow river basin: spatial patterns and controls</article-title>. <source>Remote Sens.</source> <volume>14</volume>, <fpage>5074</fpage>. <pub-id pub-id-type="doi">10.3390/rs14205074</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B28">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Jiao</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Zhu</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Z.</given-names>
+</name>
+</person-group> (<year>2018</year>). <article-title>Estimation of net primary productivity and its driving factors in the ili river valley, China</article-title>. <source>J. Arid. Land</source> <volume>10</volume>, <fpage>781</fpage>&#x2013;<lpage>793</lpage>. <pub-id pub-id-type="doi">10.1007/s40333-018-0022-1</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B29">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Jin-Hu</surname>
+<given-names>K. E.</given-names>
+</name>
+<name>
+<surname>Shi-Long</surname>
+<given-names>Piao</given-names>
+</name>
+<name>
+<surname>Jing-Yun</surname>
+<given-names>Fang</given-names>
+</name>
+</person-group> (<year>2003</year>). <article-title>NPP and its spatio-temporal patterns in the yangtze river watershed</article-title>. <source>Chin. J. Plan. Ecolo</source> <volume>27</volume>(<issue>6</issue>): <fpage>764</fpage>&#x2013;<lpage>771</lpage>. <pub-id pub-id-type="doi">10.17521/cjpe.2003.0109</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B30">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Jolliffe</surname>
+<given-names>I. T.</given-names>
+</name>
+<name>
+<surname>Cadima</surname>
+<given-names>J.</given-names>
+</name>
+</person-group> (<year>2016</year>). <article-title>Principal component analysis: a review and recent developments</article-title>. <source>Philos. Trans. A Math. Phys. Eng. Sci.</source> <volume>374</volume> (<issue>2065</issue>), <fpage>20150202</fpage>. <pub-id pub-id-type="doi">10.1098/rsta.2015.0202</pub-id>
+<pub-id pub-id-type="pmid">26953178</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B31">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Khan</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Ahmad</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Ahmed</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Iftikhar Hussain</surname>
+<given-names>M.</given-names>
+</name>
+</person-group> (<year>2021</year>). <article-title>Rising atmospheric temperature impact on wheat and thermotolerance strategies</article-title>. <source>Plants</source> <volume>10</volume> (<issue>1</issue>), <fpage>43</fpage>. <pub-id pub-id-type="doi">10.3390/plants10010043</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B60">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Kang</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Niu</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>H.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2014</year>). <article-title>The impact of mineral development on landscape pattern and primary productivity in grassland areas: a case study of heidai gou open-pit coal mine</article-title>. <source>Acta Ecol. Sin.</source> <volume>34</volume> (<issue>11</issue>), <fpage>3048</fpage>&#x2013;<lpage>3057</lpage>. <pub-id pub-id-type="doi">10.5846/stxb201304040603</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B32">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Kosmas</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Karamesouti</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Kounalaki</surname>
+<given-names>K.</given-names>
+</name>
+<name>
+<surname>Detsis</surname>
+<given-names>V.</given-names>
+</name>
+<name>
+<surname>Vassiliou</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Salvati</surname>
+<given-names>L.</given-names>
+</name>
+</person-group> (<year>2016</year>). <article-title>Land degradation and long-term changes in agro-pastoral systems: an empirical analysis of ecological resilience in asteroussia-crete (greece)</article-title>. <source>Catena</source> <volume>147</volume>, <fpage>147196</fpage>&#x2013;<lpage>147204</lpage>. <pub-id pub-id-type="doi">10.1016/j.catena.2016.07.018</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B33">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Li</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Aikebaier</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Dong</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Huang</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Qu</surname>
+<given-names>T.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2020</year>). <article-title>Sustainable development of arid rangelands and managing rainwater in gullies, central Asia</article-title>. <source>Water</source> <volume>12</volume> (<issue>9</issue>), <fpage>2533</fpage>. <pub-id pub-id-type="doi">10.3390/w12092533</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B34">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Li</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Xin</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Yang</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>H.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2023</year>). <article-title>Remote sensing monitoring and assessment of global vegetation status and changes during 2016&#x2013;2020</article-title>. <source>Sensors</source> <volume>23</volume>, <fpage>8452</fpage>. <pub-id pub-id-type="doi">10.3390/s23208452</pub-id>
+<pub-id pub-id-type="pmid">37896545</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B35">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Li</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Sheng</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Xu</surname>
+<given-names>D.</given-names>
+</name>
+</person-group> (<year>2024</year>). &#x201c;<article-title>Carbon sinks</article-title>,&#x201d; in <source>Carbon Peaking and Carbon Neutrality in China: Theory and Practice</source> (<publisher-loc>Singapore</publisher-loc>: <publisher-name>Springer</publisher-name>), <fpage>99</fpage>&#x2013;<lpage>133</lpage>. <pub-id pub-id-type="doi">10.1007/978-981-99-9089-4_6</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B36">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Li</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>C.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Optimizing water&#x2013;sediment, ecological, and socioeconomic management in Cascade reservoirs in the yellow river: a multi-target decision framework</article-title>. <source>Water</source> <volume>17</volume>, <fpage>2823</fpage>. <pub-id pub-id-type="doi">10.3390/w17192823</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B37">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Li</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Han</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Jiang</surname>
+<given-names>Z.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Collaborative optimization path of the &#x201c;water-carbon-ecology&#x201d; system in the yellow river basin</article-title>. <source>Front. Ecol. Evol.</source> <volume>13</volume>, <fpage>1586301</fpage>. <pub-id pub-id-type="doi">10.3389/fevo.2025.1586301</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B38">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Li</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Du</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Yan</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Ma</surname>
+<given-names>K.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Integrating ecosystem health and human footprint in ecological function zoning: a framework for sustainable landscape management in sanchuan river watershed, China</article-title>. <source>Landsc. Ecol.</source> <volume>40</volume>, <fpage>213</fpage>. <pub-id pub-id-type="doi">10.1007/s10980-025-02211-z</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B39">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Lin</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wen</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Han</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Zheng</surname>
+<given-names>C.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2023</year>). <article-title>Spatial&#x2013;temporal variation characteristics and driving factors of net primary production in the yellow river basin over multiple time scales</article-title>. <source>Remote Sens.</source> <volume>15</volume>, <fpage>5273</fpage>. <pub-id pub-id-type="doi">10.3390/rs15225273</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B40">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Liting</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wei</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Meng</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Jingfang</surname>
+<given-names>L.</given-names>
+</name>
+</person-group> (<year>2020</year>). <article-title>Spatial and temporal heterogeneity of net primary productivity and landscape patterns on five northern islands of miaodao archipelago</article-title>. <source>&#x6d77;&#x6d0b;&#x5b66;&#x62a5;</source> <volume>42</volume> (<issue>6</issue>), <fpage>110</fpage>&#x2013;<lpage>118</lpage>. <pub-id pub-id-type="doi">10.3969/j.issn.0253-4193.2020.06.013</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B41">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Liu</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Na</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Qu</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Lv</surname>
+<given-names>S.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Spatiotemporal patterns of vegetation coverage and its response to land-use change in the agro-pastoral ecotone of Inner Mongolia, China</article-title>. <source>Land</source> <volume>14</volume>, <fpage>1202</fpage>. <pub-id pub-id-type="doi">10.3390/land14061202</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B4">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Liu</surname>
+<given-names>L.-K.</given-names>
+</name>
+<name>
+<surname>Liang</surname>
+<given-names>L.-T.</given-names>
+</name>
+<name>
+<surname>Gao</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Fan</surname>
+<given-names>C.-S.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>H.-H.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>H.</given-names>
+</name>
+</person-group> (<year>2021</year>). <article-title>Coupling relationship and interactive response between ecological protection and high-quality development in the Yellow River Basin</article-title>. <source>J. Nat. Res.</source> <volume>36</volume> (<issue>1</issue>), <fpage>176</fpage>&#x2013;<lpage>195</lpage>. <pub-id pub-id-type="doi">10.31497/zrzyxb.20210112</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B42">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Ma</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>J.</given-names>
+</name>
+</person-group> (<year>2023</year>). <article-title>Global forest fragmentation change from 2000 to 2020</article-title>. <source>Nat. Commun.</source> <volume>14</volume>, <fpage>3752</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-023-39221-x</pub-id>
+<pub-id pub-id-type="pmid">37433782</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B43">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>McGarigal</surname>
+<given-names>K.</given-names>
+</name>
+<name>
+<surname>Cushman</surname>
+<given-names>S. A.</given-names>
+</name>
+<name>
+<surname>Neel</surname>
+<given-names>M. C.</given-names>
+</name>
+<name>
+<surname>Ene</surname>
+<given-names>E.</given-names>
+</name>
+</person-group> (<year>2002</year>). <source>FRAGSTATS: Spatial Pattern Analysis Program for Categorical Maps</source>, <volume>3</volume>. <publisher-loc>Amherst</publisher-loc>: <publisher-name>Computer software program produced by the authors at the University of Massachusetts</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B44">
+<mixed-citation publication-type="book">
+<collab>Ministry of Water Resources, PRC</collab> (<year>2023</year>). <source>2023 China Water Development Report [M]</source>. <publisher-loc>Beijing</publisher-loc>: <publisher-name>China Water and Power Press</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B45">
+<mixed-citation publication-type="book">
+<collab>National Earth System Science Data Center</collab> (<year>2020</year>). <source>China Surface Climate Data Daily Dataset (V3.0): Sunshine Duration Data</source>. <publisher-loc>Beijing</publisher-loc>: <publisher-name>Chinese Academy of Sciences</publisher-name>. <comment>Available online at: <ext-link ext-link-type="uri" xlink:href="https://www.geodata.cn/">https://www.geodata.cn/</ext-link>
+</comment> (Accessed December 10, 2025).</mixed-citation>
+</ref>
+<ref id="B46">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Piao</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Fang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Zhou</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Ciais</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Zhu</surname>
+<given-names>B.</given-names>
+</name>
+</person-group> (<year>2006</year>). <article-title>Variations in satellite-derived phenology in China&#x27;s temperate vegetation</article-title>. <source>Glob. Change Biol.</source> <volume>12</volume>, <fpage>672</fpage>&#x2013;<lpage>685</lpage>. <pub-id pub-id-type="doi">10.1111/j.1365-2486.2006.01123.x</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B47">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Qi</surname>
+<given-names>S.</given-names>
+</name>
+</person-group> (<year>2023</year>). <source>Typical Characteristics of Surface Salinization and Dust Emission Patterns in Dry Grassland Lakes [D]</source>. <publisher-loc>Hohhot</publisher-loc>: <publisher-name>Inner Mongolia Agricultural University</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B49">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Qu</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Zhi</surname>
+<given-names>J.</given-names>
+</name>
+</person-group> (<year>2021</year>). <article-title>A modified self-adaptive method for mapping annual 30-m land use/land cover using google Earth engine: a case study of yangtze river Delta</article-title>. <source>Chin. Geogr. Sci.</source> <volume>31</volume> (<issue>5</issue>), <fpage>782</fpage>&#x2013;<lpage>794</lpage>. <pub-id pub-id-type="doi">10.1007/s11769-021-1226-4</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B50">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Ramakrishna</surname>
+<given-names>R. N.</given-names>
+</name>
+<name>
+<surname>Keeling</surname>
+<given-names>C. D.</given-names>
+</name>
+<name>
+<surname>Hashimoto</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Jolly</surname>
+<given-names>W. M.</given-names>
+</name>
+<name>
+<surname>Piper</surname>
+<given-names>S. C.</given-names>
+</name>
+<name>
+<surname>Tucker</surname>
+<given-names>C. J.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2003</year>). <article-title>Climate-driven increases in global terrestrial net primary production from 1982 to 1999</article-title>. <source>Science</source> <volume>300</volume> (<issue>5625</issue>), <fpage>1560</fpage>&#x2013;<lpage>1563</lpage>. <pub-id pub-id-type="doi">10.1126/science.1082750</pub-id>
+<pub-id pub-id-type="pmid">12791990</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B51">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Reichstein</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Bahn</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Ciais</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Frank</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Mahecha</surname>
+<given-names>M. D.</given-names>
+</name>
+<name>
+<surname>Seneviratne</surname>
+<given-names>S. I.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2013</year>). <article-title>Climate extremes and the carbon cycle</article-title>. <source>Nature</source> <volume>500</volume>, <fpage>287</fpage>&#x2013;<lpage>295</lpage>. <pub-id pub-id-type="doi">10.1038/nature12350</pub-id>
+<pub-id pub-id-type="pmid">23955228</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B52">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Reij</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Tappan</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Smale</surname>
+<given-names>M.</given-names>
+</name>
+</person-group> (<year>2009</year>). <article-title>Agroenvironmental transformation in the Sahel</article-title>. <source>Food Policy</source>. <comment>Available online at: <ext-link ext-link-type="uri" xlink:href="http://www.ifpri.org/sites/default/files/publications/ifpridp00914.pdf">http://www.ifpri.org/sites/default/files/publications/ifpridp00914.pdf</ext-link>
+</comment> (Accessed December 10, 2025).</mixed-citation>
+</ref>
+<ref id="B53">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Rencher</surname>
+<given-names>A. C.</given-names>
+</name>
+<name>
+<surname>Schimek</surname>
+<given-names>M. G.</given-names>
+</name>
+</person-group> (<year>1997</year>). <article-title>Methods of multivariate analysis</article-title>. <source>Comput. Stat.</source> <volume>12</volume> (<issue>4</issue>), <fpage>422</fpage>. <pub-id pub-id-type="doi">10.1002/9781118391686</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B54">
+<mixed-citation publication-type="book">
+<collab>Resource and Environment Science Data Center</collab> (<year>2020</year>). <source>Land use/cover Remote Sensing Monitoring Data in China (2001&#x2013;2020)</source>. <publisher-loc>Beijing</publisher-loc>: <publisher-name>Chinese Academy of Sciences</publisher-name>. <comment>Available online at: <ext-link ext-link-type="uri" xlink:href="https://www.resdc.cn/">https://www.resdc.cn/</ext-link>
+</comment> (Accessed December 10, 2025).</mixed-citation>
+</ref>
+<ref id="B55">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Running</surname>
+<given-names>S. W.</given-names>
+</name>
+<name>
+<surname>Maosheng</surname>
+<given-names>Z.</given-names>
+</name>
+</person-group> (<year>2015</year>). <source>Daily GPP and Annual NPP (MOD17A2/A3) Products NASA Earth Observing System MODIS Land Algorithm</source>, <volume>2015</volume>. <publisher-loc>Missoula, MT</publisher-loc>: <publisher-name>Numerical Terradynamic Simulation Group (NTSG), University of Montana (prepared for NASA)</publisher-name>, <fpage>1</fpage>&#x2013;<lpage>28</lpage>.</mixed-citation>
+</ref>
+<ref id="B56">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Running</surname>
+<given-names>S. W.</given-names>
+</name>
+<name>
+<surname>Nemani</surname>
+<given-names>R. R.</given-names>
+</name>
+<name>
+<surname>Ann Heinsch</surname>
+<given-names>F.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Reeves</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Hashimoto</surname>
+<given-names>H.</given-names>
+</name>
+</person-group> (<year>2004</year>). <article-title>A continuous satellite-derived measure of global terrestrial primary production</article-title>. <source>BioScience</source> <volume>54</volume> (<issue>6</issue>), <fpage>547</fpage>&#x2013;<lpage>560</lpage>. <pub-id pub-id-type="doi">10.1641/0006-3568(2004)054[0547:ACSMOG]2.0.CO;2</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B57">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Smith</surname>
+<given-names>B.</given-names>
+</name>
+<name>
+<surname>W&#xe5;rlind</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Arneth</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Hickler</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Leadley</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Siltberg</surname>
+<given-names>J.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2014</year>). <article-title>Implications of incorporating N cycling and N limitations on primary production in an individual-based dynamic vegetation model</article-title>. <source>Biogeosciences</source> <volume>11</volume>, <fpage>2027</fpage>&#x2013;<lpage>2054</lpage>. <pub-id pub-id-type="doi">10.5194/bg-11-2027-2014</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B58">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Su</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Fu</surname>
+<given-names>B.</given-names>
+</name>
+</person-group> (<year>2012</year>). <article-title>The relationship between landscape pattern and ecological process and its impact on ecosystem services</article-title>. <source>Nat. Mag.</source> <volume>34</volume> (<issue>05</issue>), <fpage>277</fpage>&#x2013;<lpage>283</lpage>.</mixed-citation>
+</ref>
+<ref id="B59">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Sun</surname>
+<given-names>Y.-F.</given-names>
+</name>
+<name>
+<surname>Wan</surname>
+<given-names>H.-W.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>Y.-J.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>S.-P.</given-names>
+</name>
+<name>
+<surname>Bai</surname>
+<given-names>Y.-F.</given-names>
+</name>
+</person-group> (<year>2018</year>). <article-title>Spatial patterns and drivers of root turnover in grassland ecosystems in China</article-title>. <source>Chinese J. Plant Eco.</source> <volume>42</volume> (<issue>3</issue>), <fpage>337</fpage>&#x2013;<lpage>348</lpage>. <pub-id pub-id-type="doi">10.17521/cjpe.2017.0241</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B61">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Terry</surname>
+<given-names>T. J.</given-names>
+</name>
+<name>
+<surname>Sala</surname>
+<given-names>O. E.</given-names>
+</name>
+<name>
+<surname>Ferrenberg</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Reed</surname>
+<given-names>S. C.</given-names>
+</name>
+<name>
+<surname>Osborne</surname>
+<given-names>B.</given-names>
+</name>
+<name>
+<surname>Jordan</surname>
+<given-names>S.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2024</year>). <article-title>Disturbance amplifies sensitivity of dryland productivity to precipitation variability</article-title>. <source>Sci. Adv.</source> <volume>10</volume> (<issue>30</issue>), <fpage>eadm9732</fpage>. <pub-id pub-id-type="doi">10.1126/sciadv.adm9732</pub-id>
+<pub-id pub-id-type="pmid">39058780</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B62">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Turner</surname>
+<given-names>M. G.</given-names>
+</name>
+<name>
+<surname>O&#x27;Neill</surname>
+<given-names>R. V.</given-names>
+</name>
+<name>
+<surname>Gardner</surname>
+<given-names>R. H.</given-names>
+</name>
+<name>
+<surname>Milne</surname>
+<given-names>B. T.</given-names>
+</name>
+</person-group> (<year>1989</year>). <article-title>Effects of changing spatial scale on the analysis of landscape pattern</article-title>. <source>Landsc. Ecol.</source> <volume>3</volume>, <fpage>153</fpage>&#x2013;<lpage>162</lpage>. <pub-id pub-id-type="doi">10.1007/BF00131534</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B63">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Uuemaa</surname>
+<given-names>E.</given-names>
+</name>
+<name>
+<surname>Mander</surname>
+<given-names>&#xdc;.</given-names>
+</name>
+<name>
+<surname>Marja</surname>
+<given-names>R.</given-names>
+</name>
+</person-group> (<year>2013</year>). <article-title>Trends in the use of landscape spatial metrics as landscape indicators: a review</article-title>. <source>Ecol. Indic.</source> <volume>28</volume>, <fpage>100</fpage>&#x2013;<lpage>106</lpage>. <pub-id pub-id-type="doi">10.1016/j.ecolind.2012.07.018</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B64">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>R.</given-names>
+</name>
+</person-group> (<year>2019</year>). <source>70 Years of Yellow River Comprehensive Management in New China</source>. <publisher-loc>Beijing</publisher-loc>: <publisher-name>Beijing Peoples Publishing House</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B65">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>Z.-M.</given-names>
+</name>
+<name>
+<surname>Guo</surname>
+<given-names>Z.-X.</given-names>
+</name>
+<name>
+<surname>Song</surname>
+<given-names>K.-S.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>D.-W.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>B.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>S.-Q.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2009</year>). <article-title>Effects of land use/cover change on net primary productivity of Sanjiang Plain, during 2000&#x2013;2005</article-title>. <source>Journal of Natural Resources</source> <volume>24</volume> (<issue>1</issue>), <fpage>136</fpage>&#x2013;<lpage>1469</lpage>. <pub-id pub-id-type="doi">10.11849/zrzyxb.2009.01.015</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B66">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>K.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Y.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2022</year>). <article-title>Spatial and temporal changes of landscape patterns and their effects on ecosystem services in the huaihe river basin, China</article-title>. <source>Land</source> <volume>11</volume>, <fpage>513</fpage>. <pub-id pub-id-type="doi">10.3390/land11040513</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B67">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Qiao</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>Y.</given-names>
+</name>
+</person-group> (<year>2023</year>). <article-title>Planning a water-constrained ecological restoration pattern to enhance sustainable landscape management in drylands</article-title>. <source>J. Environ. Manage</source> <volume>335</volume>, <fpage>117514</fpage>. <pub-id pub-id-type="doi">10.1016/j.jenvman</pub-id>
+<pub-id pub-id-type="pmid">36841000</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B68">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Xing</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Guo</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Ma</surname>
+<given-names>X.</given-names>
+</name>
+</person-group> (<year>2024</year>). <article-title>Restoration of vegetation in the yellow river basin of Inner Mongolia is limited by geographic factors</article-title>. <source>Sci. Rep.</source> <volume>14</volume>, <fpage>14922</fpage>. <pub-id pub-id-type="doi">10.1038/s41598-024-65548-6</pub-id>
+<pub-id pub-id-type="pmid">38942788</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B69">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>Y.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Identification and optimization of ecological corridors in the middle reaches of the yellow river basin</article-title>. <source>J. Clean. Prod.</source> <volume>512</volume> (<issue>2025</issue>), <fpage>145676</fpage>. <pub-id pub-id-type="doi">10.1016/j.jclepro.2025.145676</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B70">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wang</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Cui</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Xu</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Yue</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>K.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>A study on the changes in landscape pattern and potential productivity of alpine meadows in Shangri-La City from 1995 to 2019</article-title>. <source>J. Southwest For. Univ. Nat. Sci.</source> <volume>45</volume> (<issue>01</issue>), <fpage>106</fpage>&#x2013;<lpage>116</lpage>. <pub-id pub-id-type="doi">10.11929/j.swfu.202310024</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B71">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wenli</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Hou</surname>
+<given-names>Q.</given-names>
+</name>
+</person-group> (<year>2008</year>). <article-title>The impact of climate change on the net primary productivity of typical grasslands in Inner Mongolia in recent 50 years</article-title>. <source>Chin. Agric. Meteorol.</source>, <volume>29</volume>(<issue>3</issue>):<fpage>294</fpage>&#x2013;<lpage>298</lpage>.</mixed-citation>
+</ref>
+<ref id="B72">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Willard</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Gennet</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Anderson</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Knapp</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Lavallee</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Ritten</surname>
+<given-names>J.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Examining climate benefits from rangeland and pasture management practices in the United States: opportunities, tradeoffs, and information gaps</article-title>. <source>Npj Sustain. Agric.</source> <volume>3</volume>, <fpage>63</fpage>. <pub-id pub-id-type="doi">10.1038/s44264-025-00105-w</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B73">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Woodcock</surname>
+<given-names>C. E.</given-names>
+</name>
+<name>
+<surname>Strahler</surname>
+<given-names>A. H.</given-names>
+</name>
+</person-group> (<year>1987</year>). <article-title>The factor of scale in remote sensing</article-title>. <source>Remote Sens. Environ.</source> <volume>21</volume> (<issue>3</issue>), <fpage>311</fpage>&#x2013;<lpage>332</lpage>. <pub-id pub-id-type="doi">10.1016/0034-4257(87)90015-0</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B74">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Wu</surname>
+<given-names>F.</given-names>
+</name>
+</person-group> (<year>2020</year>). <source>Research on the Cultural Synergistic Development of the Yellow River Bend Region</source>. <publisher-loc>Kunming</publisher-loc>: <publisher-name>Yunnan University Press</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B75">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Wu</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Hong</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Du</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Ying</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>R.</given-names>
+</name>
+<name>
+<surname>Shan</surname>
+<given-names>Y.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Analysis of carbon source/sink driving factors under climate change in the Inner Mongolia grassland ecosystem through MGWR</article-title>. <source>Atmosphere</source> <volume>16</volume>, <fpage>607</fpage>. <pub-id pub-id-type="doi">10.3390/atmos16050607</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B76">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Xiao</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Teng</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Ma</surname>
+<given-names>L.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Integrating cloud computing and landscape metrics to enhance land use/land cover mapping and dynamic analysis in the Shandong peninsula urban agglomeration</article-title>. <source>Land</source> <volume>14</volume>, <fpage>1997</fpage>. <pub-id pub-id-type="doi">10.3390/land14101997</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B77">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Xin</surname>
+<given-names>M. E.</given-names>
+</name>
+<name>
+<surname>Jun</surname>
+<given-names>L. I.</given-names>
+</name>
+<name>
+<surname>Ju-mei</surname>
+<given-names>Z. H.</given-names>
+</name>
+<name>
+<surname>Yu-fan</surname>
+<given-names>S. U.</given-names>
+</name>
+<name>
+<surname>Jun-liang</surname>
+<given-names>Y. A.</given-names>
+</name>
+</person-group> (<year>2024</year>). <article-title>Quantitative evaluation of the impact of human activities on net primary productivity of vegetation in l&#xfc;liang Mountains</article-title>. <source>J. Changjiang River Sci. Res. Inst.</source> <volume>41</volume> (<issue>11</issue>), <fpage>65</fpage>.</mixed-citation>
+</ref>
+<ref id="B78">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Xu</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>C.</given-names>
+</name>
+</person-group> (<year>2023</year>). <article-title>Correlation between landscape pattern and net primary productivity of vegetation: a case study in the arid and semi-arid regions of northwest China</article-title>. <source>Land</source> <volume>12</volume>, <fpage>2004</fpage>. <pub-id pub-id-type="doi">10.3390/land12112004</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B79">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Xu</surname>
+<given-names>E.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>li</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Dong</surname>
+<given-names>N.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Tian</surname>
+<given-names>H.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2024</year>). <article-title>Analysis of changes and driving forces of landscape pattern vulnerability at qianping reservoir in central China</article-title>. <source>Environ. Monit. Assess.</source> <volume>196</volume>, <fpage>981</fpage>. <pub-id pub-id-type="doi">10.1007/s10661-024-13094-z</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B80">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Yali</surname>
+<given-names>L. I.</given-names>
+</name>
+<name>
+<surname>Yang</surname>
+<given-names>F.</given-names>
+</name>
+<name>
+<surname>Yang</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Shang</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Hu</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Jia</surname>
+<given-names>L.</given-names>
+</name>
+</person-group> (<year>2021</year>). <article-title>Spatial pattern changes and influencing factors of land use in yulin city in the past 40 years</article-title>. <source>Arid. Land Geogr.</source> <volume>44</volume>(<issue>4</issue>): <fpage>1011</fpage>&#x2013;<lpage>1021</lpage>.</mixed-citation>
+</ref>
+<ref id="B81">
+<mixed-citation publication-type="book">
+<person-group person-group-type="author">
+<name>
+<surname>Yan</surname>
+<given-names>F.</given-names>
+</name>
+</person-group> (<year>2022</year>). <source>Effects of Climate Changes on Net Primary Productivity Variation in the Marsh Area of the Sanjiang Plain</source>. <pub-id pub-id-type="doi">10.3389/fevo.2022.1002397</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B82">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Yang</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Yu</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Yang</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Peng</surname>
+<given-names>A.</given-names>
+</name>
+<name>
+<surname>Zeng</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>W.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2023</year>). <article-title>Spatio-temporal dynamic characteristics of carbon use efficiency in a virgin forest area of southeast Tibet</article-title>. <source>Remote Sens.</source> <volume>15</volume>, <fpage>2382</fpage>. <pub-id pub-id-type="doi">10.3390/rs15092382</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B83">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Yang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Jia</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Hao</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Luo</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Chi</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>Y.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2024</year>). <article-title>Temporal and spatial variation characteristics of the ecosystem in the Inner Mongolia section of the yellow river basin</article-title>. <source>Atmosphere</source> <volume>15</volume>, <fpage>827</fpage>. <pub-id pub-id-type="doi">10.3390/atmos15070827</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B84">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Yang</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Luo</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Yan</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Rijal</surname>
+<given-names>M.</given-names>
+</name>
+<name>
+<surname>Yang</surname>
+<given-names>Z.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Coordinating socio-economic development and ecological protection in the yellow river basin: pathways to new quality productivity</article-title>. <source>Environ. Sustain. Indic.</source> <volume>28</volume>, <fpage>100987</fpage>. <pub-id pub-id-type="doi">10.1016/j.indic.2025.100987</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B85">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Ye</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Miao</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>N.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Meng</surname>
+<given-names>F.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>R.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2023</year>). <article-title>Dynamic relationship between agricultural water use and the agricultural economy in the Inner Mongolia section of the yellow river basin</article-title>. <source>Sustainability</source> <volume>15</volume>, <fpage>12979</fpage>. <pub-id pub-id-type="doi">10.3390/su151712979</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B86">
+<mixed-citation publication-type="book">
+<collab>Yellow River Soil and Water Conservation Ecological Environment Monitoring Center</collab> (<year>2013</year>). <source>Remote Sensing Monitoring Theory and Practice of Soil and Water Conservation in the Yellow River Basin</source>. <publisher-loc>Beijing</publisher-loc>: <publisher-name>China Water and Power Press</publisher-name>.</mixed-citation>
+</ref>
+<ref id="B87">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhai</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>F.</given-names>
+</name>
+<name>
+<surname>Qiu</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>H.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2023</year>). <article-title>Spatiotemporal evolution assessment of landscape ecological risks in the Yangtze River Delta region</article-title>. <source>Soil Water Conservation Res.</source>, <volume>30</volume> (<issue>04</issue>), <fpage>245</fpage>&#x2013;<lpage>255</lpage>. <pub-id pub-id-type="doi">10.13869/j.cnki.rswc.2023.04.019</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B88">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhang</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Xiao</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Wu</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Zhou</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Qin</surname>
+<given-names>Y.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2017</year>). <article-title>A global moderate resolution dataset of gross primary production of vegetation for 2000&#x2013;2016</article-title>. <source>Sci. Data</source> <volume>4</volume>, <fpage>170165</fpage>. <pub-id pub-id-type="doi">10.1038/sdata.2017.165</pub-id>
+<pub-id pub-id-type="pmid">29064464</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B89">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhang</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Lv</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Yao</surname>
+<given-names>L.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>N.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>Q.</given-names>
+</name>
+</person-group> (<year>2023a</year>). <article-title>Spatio-temporal assessment of landscape ecological risk and associated drivers: a case study of the yellow river basin in Inner Mongolia</article-title>. <source>Land</source> <volume>12</volume>, <fpage>1114</fpage>. <pub-id pub-id-type="doi">10.3390/land12061114</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B90">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhang</surname>
+<given-names>H.</given-names>
+</name>
+<name>
+<surname>Song</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Ye</surname>
+<given-names>N</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Lian</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>H.</given-names>
+</name>
+</person-group>, (<year>2023b</year>). <article-title>Studies on the difference of flowering and fruity period between C 3 and C 4 herbaceous plants of poaceae in south subtropical and north temperate climatic zones of China</article-title>. <source>J. Trop. Subtropical Bot.</source> <volume>31</volume> (<issue>01</issue>), <fpage>1</fpage>&#x2013;<lpage>9</lpage>. <pub-id pub-id-type="doi">10.11926/jtsb.4562</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B91">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhang</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Gao</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Liang</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>B.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Spatially explicit assessment of water stress and potential mitigating solutions in a large water-limited basin: the yellow river basin in China</article-title>. <source>Hydrology Earth Syst. Sci.</source> <volume>29</volume>, <fpage>507</fpage>&#x2013;<lpage>524</lpage>. <pub-id pub-id-type="doi">10.5194/hess-29-507-2025</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B92">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhang</surname>
+<given-names>K.</given-names>
+</name>
+<name>
+<surname>Fang</surname>
+<given-names>B.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Xia</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>Q.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>K.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Spatial optimisation based on ecosystem service spillover effect and cross-scale knowledge integration: a case study of the yellow river basin. J. Geogr</article-title>. <source>Sci.</source> <volume>35</volume>, <fpage>1080</fpage>&#x2013;<lpage>1114</lpage>. <pub-id pub-id-type="doi">10.1007/s11442-025-2359-7</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B93">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhang</surname>
+<given-names>B.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Du</surname>
+<given-names>S.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>T.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Driving mechanisms of ecological suitability index in the yellow river basin from 1990 to 2020</article-title>. <source>Sustainability</source> <volume>17</volume>, <fpage>1307</fpage>. <pub-id pub-id-type="doi">10.3390/su17031307</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B94">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhou</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Yue</surname>
+<given-names>D.</given-names>
+</name>
+<name>
+<surname>Guo</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Chen</surname>
+<given-names>G.</given-names>
+</name>
+<name>
+<surname>Wang</surname>
+<given-names>D.</given-names>
+</name>
+</person-group> (<year>2021</year>). <article-title>Spatial correlations between landscape patterns and net primary productivity: a case study of the shule river basin, China</article-title>. <source>Ecol. Indic.</source> <volume>130</volume>:<fpage>67</fpage>&#x2013;<lpage>72</lpage>. <pub-id pub-id-type="doi">10.1016/j.ecolind.2021.108067</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B95">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhou</surname>
+<given-names>P.</given-names>
+</name>
+<name>
+<surname>Liao</surname>
+<given-names>Z.</given-names>
+</name>
+<name>
+<surname>Song</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Feng</surname>
+<given-names>Y.</given-names>
+</name>
+<name>
+<surname>Sun</surname>
+<given-names>W.</given-names>
+</name>
+<etal/>
+</person-group> (<year>2025</year>). <article-title>Impacts of extreme climate events on vegetation succession at the northern foothills of yinshan Mountain, Inner Mongolia</article-title>. <source>Front. Environ. Sci.</source> <volume>13</volume>, <fpage>1524400</fpage>. <pub-id pub-id-type="doi">10.3389/fenvs.2025.1524400</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B96">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhu</surname>
+<given-names>T.</given-names>
+</name>
+<name>
+<surname>Li</surname>
+<given-names>C.</given-names>
+</name>
+<name>
+<surname>Liu</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>X.</given-names>
+</name>
+</person-group> (<year>2024</year>). <article-title>Assessing ecological restoration in arid mining regions: a progressive evaluation system</article-title>. <source>Sustainability</source> <volume>16</volume>, <fpage>2266</fpage>. <pub-id pub-id-type="doi">10.3390/su16062266</pub-id>
+</mixed-citation>
+</ref>
+<ref id="B97">
+<mixed-citation publication-type="journal">
+<person-group person-group-type="author">
+<name>
+<surname>Zhu</surname>
+<given-names>J.</given-names>
+</name>
+<name>
+<surname>Huang</surname>
+<given-names>H. Q.</given-names>
+</name>
+<name>
+<surname>Yu</surname>
+<given-names>G.-A.</given-names>
+</name>
+<name>
+<surname>Hou</surname>
+<given-names>W.</given-names>
+</name>
+<name>
+<surname>Zhao</surname>
+<given-names>X.</given-names>
+</name>
+<name>
+<surname>Zhang</surname>
+<given-names>X.</given-names>
+</name>
+</person-group> (<year>2025</year>). <article-title>Morphological response to sub-seasonal hydrological regulation in the yellow river mouth: a 1996&#x2013;2023 case study</article-title>. <source>Hydrology</source> <volume>12</volume>, <fpage>335</fpage>. <pub-id pub-id-type="doi">10.3390/hydrology12120335</pub-id>
+</mixed-citation>
+</ref>
+</ref-list>
+<fn-group>
+<fn fn-type="custom" custom-type="edited-by">
+<p>
+<bold>Edited by:</bold> <ext-link ext-link-type="uri" xlink:href="https://loop.frontiersin.org/people/744616/overview">Hema Achyuthan</ext-link>, Anna University, India</p>
+</fn>
+<fn fn-type="custom" custom-type="reviewed-by">
+<p>
+<bold>Reviewed by:</bold> <ext-link ext-link-type="uri" xlink:href="https://loop.frontiersin.org/people/110077/overview">Nadia Solovieva</ext-link>, University College London, United Kingdom</p>
+<p>
+<ext-link ext-link-type="uri" xlink:href="https://loop.frontiersin.org/people/2266442/overview">Poonam Tripathi</ext-link>, International Centre for Integrated Mountain Development, Nepal</p>
+<p>
+<ext-link ext-link-type="uri" xlink:href="https://loop.frontiersin.org/people/3388472/overview">Xi Wei</ext-link>, China University of Geosciences (Beijing) Energy Institute, China</p>
+</fn>
+</fn-group>
+</back>
+</article>

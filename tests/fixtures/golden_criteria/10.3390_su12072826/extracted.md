@@ -1,17 +1,25 @@
 ---
 title: "Effectiveness Evaluation of Financing Platform Operation of Buildings Energy Saving Transformation Using ANP-Fuzzy in China: An Empirical Study"
 authors: "Handing Guo, Wanzhen Qiao, Yuehong Zheng"
+journal: "Sustainability"
 doi: "10.3390/su12072826"
+publication_dates: [{"kind": "unspecified", "value": "2020/4", "source": "citation_publication_date"}, {"kind": "online", "value": "2020/04/02", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2020-04-02", "source": "dc.date"}, {"kind": "unspecified", "value": "2020-04-02", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14489
+token_estimate: 13258
 ---
 
 # Effectiveness Evaluation of Financing Platform Operation of Buildings Energy Saving Transformation Using ANP-Fuzzy in China: An Empirical Study
 
-Wanzhen Qiao<sup>\*</sup>
+Wanzhen Qiao <sup>\*</sup>
 
 School of Economics and Management, Tianjin Chengjian University, Tianjin 300384, China
 
@@ -58,13 +66,14 @@ The core work of ANP empowerment is to solve super matrix \[31\]. This is a comp
 - Determine judgment matrix, construct initial super matrix and weighted super matrix. Based on the control layer elements, the structure of network layer is compared by using 1–9 scales ([Table 1](https://www.mdpi.com/2071-1050/12/7/2826#sustainability-12-02826-t001)) Thus the judgment matrix and the eigenvector are formed \[32,33\].
 
   **Table 1.** 1–9 Scaling method in judgment matrix.
-  | Scale | Meaning Description |
+
+  | Scale             | Meaning Description                                                                                                                 |
   | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-  | 1 | *i* and *j* are equally important |
-  | 3 | *i* is slightly more important than *j* |
-  | 5 | *i* is obviously more important than *j* |
-  | 7 | *i* is strongly important than *j* |
-  | 9 | *i* is extremely important than *j* |
+  | 1                 | *i* and *j* are equally important                                                                                                   |
+  | 3                 | *i* is slightly more important than *j*                                                                                             |
+  | 5                 | *i* is obviously more important than *j*                                                                                            |
+  | 7                 | *i* is strongly important than *j*                                                                                                  |
+  | 9                 | *i* is extremely important than *j*                                                                                                 |
   | 1,1/3,1/5,1/7,1/9 | If the importance ratio of *i* to *j* is one of the above values, then the importance ratio of *j* to *i* is the reciprocal of *i*. |
 - According to CR = CI/RI, the consistency test of the judgment matrix is tested. If CR ≤ 0.1, the judgment matrix passes the consistency test. If CR ≥ 0.1, the judgment matrix is inconsistent and should be revised and adjusted.
 - The eigenvector generates the local weight vector matrix in matrix form, and finally forms initial super matrix.
@@ -107,11 +116,11 @@ Because fuzzy comprehensive evaluation is a vector, for the multi-level fuzzy co
 
 ### 3.1. Principles of Index System Construction
 
-1. Scientific and reasonable. This principle requires a scientific generalization hierarchy, reflecting as much as possible the key content of the evaluation system, with strong representation and large amount of information, so as to reasonably describe, analyze and evaluate key issues \[39,40\].
-2. Systematic. This principle requires that the index system reflect various factors that may have an impact on the evaluation object. In addition, the refinement of evaluation indicators must be logical, statistical indicators can complement each other, lower indicators and higher indicators have levels, so as to achieve a balanced and unified evaluation system
-3. Reliability. This principle requires that the evaluation index system must conform to objective facts, and each index can be easily measured and calculated \[41\]. Financial indicators should be supported by authoritative data and non-financial indicators should be scientifically determined, such as through scientific research or expert evaluation
-4. Combination of quantitative and qualitative indicators. This principle requires that the selection of evaluation indicators include not only quantitative analysis indicators, but also qualitative analysis indicators, while minimizing the impact of subjective factors \[42\].
-5. Testability. This principle requires that the index system be concise and easy to understand and data collection, evaluation results can be obtained more quickly. In order to ensure the comparability between indicators, the same type of indicators need to be unified sources, different types of indicators can be quantified, easy to calculate and compare \[43\].
+- (1) Scientific and reasonable. This principle requires a scientific generalization hierarchy, reflecting as much as possible the key content of the evaluation system, with strong representation and large amount of information, so as to reasonably describe, analyze and evaluate key issues \[39,40\].
+- (2) Systematic. This principle requires that the index system reflect various factors that may have an impact on the evaluation object. In addition, the refinement of evaluation indicators must be logical, statistical indicators can complement each other, lower indicators and higher indicators have levels, so as to achieve a balanced and unified evaluation system
+- (3) Reliability. This principle requires that the evaluation index system must conform to objective facts, and each index can be easily measured and calculated \[41\]. Financial indicators should be supported by authoritative data and non-financial indicators should be scientifically determined, such as through scientific research or expert evaluation
+- (4) Combination of quantitative and qualitative indicators. This principle requires that the selection of evaluation indicators include not only quantitative analysis indicators, but also qualitative analysis indicators, while minimizing the impact of subjective factors \[42\].
+- (5) Testability. This principle requires that the index system be concise and easy to understand and data collection, evaluation results can be obtained more quickly. In order to ensure the comparability between indicators, the same type of indicators need to be unified sources, different types of indicators can be quantified, easy to calculate and compare \[43\].
 
 ### 3.2. Analysis of Evaluation Content
 
@@ -122,29 +131,35 @@ The operational effectiveness of a financing platform for buildings energy savin
 In order to ensure that the evaluation results can effectively reflect the objective reality, this study adheres to the system’s comprehensive and scientific principles, according to the content analysis of the effectiveness evaluation of the financing platform to sort out the existing research results. Through sorting out, classifying, deleting, and refining the evaluation indexes, we preliminarily obtain the effectiveness evaluation index system structure of financing platform. On this basis, the expert consultation method is used to consult 10 experts from enterprises, building energy saving consultation institutions and universities, determining the content of evaluation index system and ultimately to construct an effectiveness evaluation index system structure of buildings energy saving transformation financing platform is shown in [Table 2](https://www.mdpi.com/2071-1050/12/7/2826#sustainability-12-02826-t002).
 
 **Table 2.** Evaluation index system structure.
-| Target Layer | First Grade Index | Second Grade Index | Third Grade Index |
-| ------------------------------------------------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Systematization of operating objectives \[49\] | Target consistency \[46\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Systematization of operating objectives \[49\] | Efficiency of platform organization and management |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Systematization of operating objectives \[49\] | Degree of information sharing among departments \[10\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Comprehensiveness of operation mechanism | Coordination of operation mechanism |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Comprehensiveness of operation mechanism | Diversity of mechanism functions \[12\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Comprehensiveness of operation mechanism | Effectiveness of feedback mechanism \[48\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Coordination of operation process | Rationality of operation process |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Coordination of operation process | Linkage of operation links |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Compatibility between operating mechanism and market environment | Dynamic change of operating process |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation | Compatibility between operating mechanism and market environment | Differences in operating mechanism |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Development of ESCO | ESCO’s economic strength \[39\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Development of ESCO | ESCO’s technical level |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Development of ESCO | ESCO’s market credit |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Energy saving enthusiasm of owners | Demand for energy saving transformation of owners |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Energy saving enthusiasm of owners | Proportion of owner’s investment \[20\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Investor enthusiasm | Investor’s willingness to invest \[17\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Investor enthusiasm | Investor’s income distribution ratio \[29\] |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Cooperation among subjects | Trust level among operating subjects |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Cooperation among subjects | Benefit sharing ratio of energy saving transformation |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Cooperation among subjects | Input of operating mechanism and supporting funds |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior | Cooperation among subjects | Risk sharing ratio of energy saving transformation \[46\] |
+
+<table>
+<thead>
+<tr><th>Target Layer</th><th>First Grade Index</th><th>Second Grade Index</th><th>Third Grade Index</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="21">Effectiveness of financing platform for buildings energy saving transformation</td><td rowspan="10">Effectiveness of operating mechanism implementation</td><td rowspan="3">Systematization of operating objectives [49]</td><td>Target consistency [46]</td></tr>
+<tr><td>Efficiency of platform organization and management</td></tr>
+<tr><td>Degree of information sharing among departments [10]</td></tr>
+<tr><td rowspan="3">Comprehensiveness of operation mechanism</td><td>Coordination of operation mechanism</td></tr>
+<tr><td>Diversity of mechanism functions [12]</td></tr>
+<tr><td>Effectiveness of feedback mechanism [48]</td></tr>
+<tr><td rowspan="2">Coordination of operation process</td><td>Rationality of operation process</td></tr>
+<tr><td>Linkage of operation links</td></tr>
+<tr><td rowspan="2">Compatibility between operating mechanism and market environment</td><td>Dynamic change of operating process</td></tr>
+<tr><td>Differences in operating mechanism</td></tr>
+<tr><td rowspan="11">Effectiveness of operation subject’s behavior</td><td rowspan="3">Development of ESCO</td><td>ESCO’s economic strength [39]</td></tr>
+<tr><td>ESCO’s technical level</td></tr>
+<tr><td>ESCO’s market credit</td></tr>
+<tr><td rowspan="2">Energy saving enthusiasm of owners</td><td>Demand for energy saving transformation of owners</td></tr>
+<tr><td>Proportion of owner’s investment [20]</td></tr>
+<tr><td rowspan="2">Investor enthusiasm</td><td>Investor’s willingness to invest [17]</td></tr>
+<tr><td>Investor’s income distribution ratio [29]</td></tr>
+<tr><td rowspan="4">Cooperation among subjects</td><td>Trust level among operating subjects</td></tr>
+<tr><td>Benefit sharing ratio of energy saving transformation</td></tr>
+<tr><td>Input of operating mechanism and supporting funds</td></tr>
+<tr><td>Risk sharing ratio of energy saving transformation [46]</td></tr>
+</tbody>
+</table>
 
 ## 4. Case Study
 
@@ -177,29 +192,35 @@ The SD software is used to obtain the objective weight ([Figure 5](https://www.m
 **Figure 5.** Calculating results of third grade index weight of SD software.
 
 **Table 3.** The effectiveness evaluation index weights.
-| Target Layer | First Grade Index | Second Grade Index | Third Grade Index | Intra-Group Weight | Objective Weight |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------ | ---------------- |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Systematization of operating objectives<br>0.2084 | Target consistency | 0.3070 | 0.0408 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Systematization of operating objectives<br>0.2084 | Efficiency of platform organization and management | 0.3446 | 0.0458 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Systematization of operating objectives<br>0.2084 | Degree of information sharing among departments | 0.3484 | 0.0463 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Comprehensiveness of operation mechanism<br>0.2916 | Coordination of operation mechanism | 0.3336 | 0.0443 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Comprehensiveness of operation mechanism<br>0.2916 | Diversity of mechanism functions | 0.3237 | 0.0430 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Comprehensiveness of operation mechanism<br>0.2916 | Effectiveness of feedback mechanism | 0.3426 | 0.0455 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Coordination of operation process<br>0.2500 | Rationality of operation process | 0.5651 | 0.0751 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Coordination of operation process<br>0.2500 | Linkage of operation links | 0.4349 | 0.0578 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Compatibility between operating mechanism and market environment<br>0.2500 | Dynamic change of operating process | 0.5177 | 0.0688 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operating mechanism implementation<br>0.4722 | Compatibility between operating mechanism and market environment<br>0.2500 | Differences in operating mechanism | 0.4823 | 0.0641 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Development of ESCO<br>0.2376 | ESCO’s economic strength | 0.3440 | 0.0268 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Development of ESCO<br>0.2376 | ESCO’s technical level | 0.3440 | 0.0268 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Development of ESCO<br>0.2376 | ESCO’s market credit | 0.3220 | 0.0251 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Energy-saving enthusiasm of owners<br>0.2469 | Demand for energy saving transformation of owners | 0.4816 | 0.0640 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Energy-saving enthusiasm of owners<br>0.2469 | Proportion of owner’s investment | 0.5184 | 0.0689 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Investor enthusiasm<br>0.2907 | Investor’s willingness to invest | 0.4996 | 0.0617 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Investor enthusiasm<br>0.2907 | Investor’s income distribution ratio | 0.5004 | 0.0618 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Cooperation among subjects<br>0.2248 | Trust level among operating subjects | 0.2380 | 0.0398 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Cooperation among subjects<br>0.2248 | Benefit sharing ratio of energy saving transformation | 0.2500 | 0.0418 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Cooperation among subjects<br>0.2248 | Input of operating mechanism and supporting funds | 0.2614 | 0.0437 |
-| Effectiveness of financing platform for buildings energy saving transformation | Effectiveness of operation subject’s behavior<br>0.5278 | Cooperation among subjects<br>0.2248 | Risk sharing ratio of energy saving transformation | 0.2506 | 0.0419 |
+
+<table>
+<thead>
+<tr><th>Target Layer</th><th>First Grade Index</th><th>Second Grade Index</th><th>Third Grade Index</th><th>Intra-Group Weight</th><th>Objective Weight</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="21">Effectiveness of financing platform for buildings energy saving transformation</td><td rowspan="10">Effectiveness of operating mechanism implementation<br>0.4722</td><td rowspan="3">Systematization of operating objectives<br>0.2084</td><td>Target consistency</td><td>0.3070</td><td>0.0408</td></tr>
+<tr><td>Efficiency of platform organization and management</td><td>0.3446</td><td>0.0458</td></tr>
+<tr><td>Degree of information sharing among departments</td><td>0.3484</td><td>0.0463</td></tr>
+<tr><td rowspan="3">Comprehensiveness of operation mechanism<br>0.2916</td><td>Coordination of operation mechanism</td><td>0.3336</td><td>0.0443</td></tr>
+<tr><td>Diversity of mechanism functions</td><td>0.3237</td><td>0.0430</td></tr>
+<tr><td>Effectiveness of feedback mechanism</td><td>0.3426</td><td>0.0455</td></tr>
+<tr><td rowspan="2">Coordination of operation process<br>0.2500</td><td>Rationality of operation process</td><td>0.5651</td><td>0.0751</td></tr>
+<tr><td>Linkage of operation links</td><td>0.4349</td><td>0.0578</td></tr>
+<tr><td rowspan="2">Compatibility between operating mechanism and market environment<br>0.2500</td><td>Dynamic change of operating process</td><td>0.5177</td><td>0.0688</td></tr>
+<tr><td>Differences in operating mechanism</td><td>0.4823</td><td>0.0641</td></tr>
+<tr><td rowspan="11">Effectiveness of operation subject’s behavior<br>0.5278</td><td rowspan="3">Development of ESCO<br>0.2376</td><td>ESCO’s economic strength</td><td>0.3440</td><td>0.0268</td></tr>
+<tr><td>ESCO’s technical level</td><td>0.3440</td><td>0.0268</td></tr>
+<tr><td>ESCO’s market credit</td><td>0.3220</td><td>0.0251</td></tr>
+<tr><td rowspan="2">Energy-saving enthusiasm of owners<br>0.2469</td><td>Demand for energy saving transformation of owners</td><td>0.4816</td><td>0.0640</td></tr>
+<tr><td>Proportion of owner’s investment</td><td>0.5184</td><td>0.0689</td></tr>
+<tr><td rowspan="2">Investor enthusiasm<br>0.2907</td><td>Investor’s willingness to invest</td><td>0.4996</td><td>0.0617</td></tr>
+<tr><td>Investor’s income distribution ratio</td><td>0.5004</td><td>0.0618</td></tr>
+<tr><td rowspan="4">Cooperation among subjects<br>0.2248</td><td>Trust level among operating subjects</td><td>0.2380</td><td>0.0398</td></tr>
+<tr><td>Benefit sharing ratio of energy saving transformation</td><td>0.2500</td><td>0.0418</td></tr>
+<tr><td>Input of operating mechanism and supporting funds</td><td>0.2614</td><td>0.0437</td></tr>
+<tr><td>Risk sharing ratio of energy saving transformation</td><td>0.2506</td><td>0.0419</td></tr>
+</tbody>
+</table>
 
 ### 4.3. Fuzzy Comprehensive Evaluation
 
@@ -287,9 +308,9 @@ According to the above research results can be obtained, to improve the level of
 
 In this paper, from the perspective of the effectiveness of operation mechanism implementation and the effectiveness of operation subject’s behavior for building energy saving transformation market, considering factors such as platform organization and management efficiency, target consistency, information sharing degree, establishing an evaluation index system for operation effectiveness of existing building energy saving transformation financing platform, analyzing the interaction between indicators, using ANP to determine the weight of indicators, and combine qualitative and quantitative analysis, building a multi-level fuzzy comprehensive evaluation model. According to the results of an empirical study, on the basis of [Section 5](https://www.mdpi.com/2071-1050/12/7/2826#sec5-sustainability-12-02826). Discussion, the following suggestions are put forward to provide theoretical reference for optimizing the buildings energy saving transformation financing platform and promote the development of buildings energy saving transformation market in China.
 
-1. Improve the cooperation between subjects and improve operation efficiency of the platform. The operation of financing platform needs to be based on a certain relationship framework. In order to optimize the subject’ cooperation relationship, it is necessary to strengthen the level of information sharing among the platform operators, such as establish the information exchange platform, the information sharing mechanism and feedback mechanism, so as to improve the trust between the subjects and lay the foundation for their cooperation. At the same time, corresponding management policies should also be formulated for the stability of the cooperation between the subjects to ensure the stability and long-term of the cooperation, such as guarantee mechanism, reputation rating mechanism, etc. It can also help to optimize the institutionalization and legalization of cooperative relations through other ways.
-2. Pay attention to the formulation and implementation of financing guarantee policies for building energy saving transformation. Because of the differences in the characteristics and laws of different financing subjects in economic activities, it is necessary for the state to establish buildings energy saving transformation project financing guarantee policy system from system level. On the one hand, the government should improve existing laws and regulations and basic policy planning, establish specific safeguard measures and policy evaluation methods, and create a good environment for project financing. On the other hand, we should strengthen the application of insurance strategy. Through the establishment of perfect insurance policies, the implementation of various insurance strategies, according to the different nature and types of enterprises to develop targeted insurance strategies, reduce the risk coefficient of project financing failure. According to the different nature and types of enterprises, government should make targeted insurance strategies to reduce the risk coefficient of project financing failure. This can not only improve the cost-effectiveness of project financing, but also ensure that investors can safely invest the funds into the financing platform, and provide more sufficient financial support for the existing building energy saving transformation projects.
-3. Strengthen the capital management of buildings energy saving transformation financing platform, and improve the cost-effectiveness of project financing. After the EPC project is completed, the financing platform shall repay the principal and interest to the investors in time according to relevant contract, so as to improve social reputation of the financing platform. At the same time, the financing platform should also strengthen management of the asset pool, determine the cash flow during project operation, strengthen the management of idle funds, and take effective measures to ensure the maintenance and appreciation of the invested capital through the energy measurement and audit of buildings energy saving transformation project.
+- 1 Improve the cooperation between subjects and improve operation efficiency of the platform. The operation of financing platform needs to be based on a certain relationship framework. In order to optimize the subject’ cooperation relationship, it is necessary to strengthen the level of information sharing among the platform operators, such as establish the information exchange platform, the information sharing mechanism and feedback mechanism, so as to improve the trust between the subjects and lay the foundation for their cooperation. At the same time, corresponding management policies should also be formulated for the stability of the cooperation between the subjects to ensure the stability and long-term of the cooperation, such as guarantee mechanism, reputation rating mechanism, etc. It can also help to optimize the institutionalization and legalization of cooperative relations through other ways.
+- 2 Pay attention to the formulation and implementation of financing guarantee policies for building energy saving transformation. Because of the differences in the characteristics and laws of different financing subjects in economic activities, it is necessary for the state to establish buildings energy saving transformation project financing guarantee policy system from system level. On the one hand, the government should improve existing laws and regulations and basic policy planning, establish specific safeguard measures and policy evaluation methods, and create a good environment for project financing. On the other hand, we should strengthen the application of insurance strategy. Through the establishment of perfect insurance policies, the implementation of various insurance strategies, according to the different nature and types of enterprises to develop targeted insurance strategies, reduce the risk coefficient of project financing failure. According to the different nature and types of enterprises, government should make targeted insurance strategies to reduce the risk coefficient of project financing failure. This can not only improve the cost-effectiveness of project financing, but also ensure that investors can safely invest the funds into the financing platform, and provide more sufficient financial support for the existing building energy saving transformation projects.
+- 3 Strengthen the capital management of buildings energy saving transformation financing platform, and improve the cost-effectiveness of project financing. After the EPC project is completed, the financing platform shall repay the principal and interest to the investors in time according to relevant contract, so as to improve social reputation of the financing platform. At the same time, the financing platform should also strengthen management of the asset pool, determine the cash flow during project operation, strengthen the management of idle funds, and take effective measures to ensure the maintenance and appreciation of the invested capital through the energy measurement and audit of buildings energy saving transformation project.
 
 ## Author Contributions
 
@@ -309,110 +330,110 @@ The authors declare no conflict of interest.
 
 ## References (54 total, showing 54)
 
-1. International Energy Agency. Word Energy Outlook China Special Report; Petroleum Industry Press: Beijing, China, 2017; Volume 1, pp. 14–17.
+1. International Energy Agency. *Word Energy Outlook China Special Report*; Petroleum Industry Press: Beijing, China, 2017; Volume 1, pp. 14–17.
 
-2. Lee, M.; Park, H.; Noh, J. Promoting energy efficiency financing and ESCOs in developing countries: Experiences from Korean ESCO business. J. Clean. Prod. **2003**, 11, 651–657. https://doi.org/10.1016/s0959-6526(02)00110-5
+2. Lee, M.; Park, H.; Noh, J. Promoting energy efficiency financing and ESCOs in developing countries: Experiences from Korean ESCO business. *J. Clean. Prod.* **2003**, *11*, 651–657. [DOI](https://doi.org/10.1016/s0959-6526(02)00110-5)
 
-3. Zisopoulou, K.; Karalis, S.; Koulouri, M.-E.; Pouliasis, G.; Korres, E.; Karousis, A.; Triantafyllopoulou, E.; Panagoulia, D.G. Recasting of the WEF Nexus as an actor with a new economic platform and management model. Energy Policy **2018**, 119, 123–139. https://doi.org/10.1016/j.enpol.2018.04.030
+3. Zisopoulou, K.; Karalis, S.; Koulouri, M.-E.; Pouliasis, G.; Korres, E.; Karousis, A.; Triantafyllopoulou, E.; Panagoulia, D.G. Recasting of the WEF Nexus as an actor with a new economic platform and management model. *Energy Policy* **2018**, *119*, 123–139. [DOI](https://doi.org/10.1016/j.enpol.2018.04.030)
 
-4. Zisopoulou., K.; Panagoulia, D. Solar Power: A new mathematical definition and theoretical proof it is a Green Public Good. Green Financ. **2019**, 1, 312–327. https://doi.org/10.3934/gf.2019.3.312
+4. Zisopoulou., K.; Panagoulia, D. Solar Power: A new mathematical definition and theoretical proof it is a Green Public Good. *Green Financ.* **2019**, *1*, 312–327. [DOI](https://doi.org/10.3934/gf.2019.3.312)
 
-5. Hayati, H.; Sayadi, M. Impact of tall buildings in environmental pollution. IAEES **2012**, 1, 8–11.
+5. Hayati, H.; Sayadi, M. Impact of tall buildings in environmental pollution. *IAEES* **2012**, *1*, 8–11.
 
-6. Yuan, C.; Ng, E.; Norford, L. Improving air quality in high-density cities by understanding the relationship between air pollutant dispersion and urban morphologies. Build. Environ. **2014**, 71, 245–258. https://doi.org/10.1016/j.buildenv.2013.10.008
+6. Yuan, C.; Ng, E.; Norford, L. Improving air quality in high-density cities by understanding the relationship between air pollutant dispersion and urban morphologies. *Build. Environ.* **2014**, *71*, 245–258. [DOI](https://doi.org/10.1016/j.buildenv.2013.10.008)
 
-7. Rodriguez, N.; Sebastian, E. Role of particulate matter from vehicle exhaust on porous building stones (limestone) sulfation. Sci. Total Environ. **1996**, 187, 79–91. https://doi.org/10.1016/0048-9697(96)05124-8
+7. Rodriguez, N.; Sebastian, E. Role of particulate matter from vehicle exhaust on porous building stones (limestone) sulfation. *Sci. Total Environ.* **1996**, *187*, 79–91. [DOI](https://doi.org/10.1016/0048-9697(96)05124-8)
 
-8. Sarkar, A.; Singh, J. Financing energy efficiency in developing countries-lessons learned and remaining challenges. Energy Policy **2010**, 38, 5560–5571. https://doi.org/10.1016/j.enpol.2010.05.001
+8. Sarkar, A.; Singh, J. Financing energy efficiency in developing countries-lessons learned and remaining challenges. *Energy Policy* **2010**, *38*, 5560–5571. [DOI](https://doi.org/10.1016/j.enpol.2010.05.001)
 
-9. Labanca, N.; Suerkemper, F.; Bertoldi, P. Energy efficiency services for residential buildings: Market situation and existing potentials in the European Union. J. Clean. Prod. **2015**, 109, 284–295. https://doi.org/10.1016/j.jclepro.2015.02.077
+9. Labanca, N.; Suerkemper, F.; Bertoldi, P. Energy efficiency services for residential buildings: Market situation and existing potentials in the European Union. *J. Clean. Prod.* **2015**, *109*, 284–295. [DOI](https://doi.org/10.1016/j.jclepro.2015.02.077)
 
-10. Thollander, P.; Backlund, S.; Trianni, A.; Cagno, E. Beyond barriers—A case study on driving forces for improved energy efficiency in the foundry industries in Finland, France, Germany, Italy, Poland, Spain and Sweden. Appl. Energy **2013**, 111, 636–643. https://doi.org/10.1016/j.apenergy.2013.05.036
+10. Thollander, P.; Backlund, S.; Trianni, A.; Cagno, E. Beyond barriers—A case study on driving forces for improved energy efficiency in the foundry industries in Finland, France, Germany, Italy, Poland, Spain and Sweden. *Appl. Energy* **2013**, *111*, 636–643. [DOI](https://doi.org/10.1016/j.apenergy.2013.05.036)
 
-11. Goldman, C.; Hopper, N.; Osborn, J. Review of US ESCO industry market trends: An empirical analysis of project data. Energy Policy **2005**, 33, 387–405. https://doi.org/10.1016/j.enpol.2003.08.008
+11. Goldman, C.; Hopper, N.; Osborn, J. Review of US ESCO industry market trends: An empirical analysis of project data. *Energy Policy* **2005**, *33*, 387–405. [DOI](https://doi.org/10.1016/j.enpol.2003.08.008)
 
-12. Marechal, F.; Favrat, D.; Jochem, E. Energy in the perspective of the sustainable development: The 2000 W society challenge. Resour. Conserv. Recycl. **2005**, 44, 245–262. https://doi.org/10.1016/j.resconrec.2005.01.008
+12. Marechal, F.; Favrat, D.; Jochem, E. Energy in the perspective of the sustainable development: The 2000 W society challenge. *Resour. Conserv. Recycl.* **2005**, *44*, 245–262. [DOI](https://doi.org/10.1016/j.resconrec.2005.01.008)
 
-13. Sebi, C.; Nadel, S.; Schlomann, B.; Steinbach, J. Policy strategies for achieving large long-term savings from retrofitting existing buildings. Energy Eff. **2019**, 12, 89–105. https://doi.org/10.1007/s12053-018-9661-5
+13. Sebi, C.; Nadel, S.; Schlomann, B.; Steinbach, J. Policy strategies for achieving large long-term savings from retrofitting existing buildings. *Energy Eff.* **2019**, *12*, 89–105. [DOI](https://doi.org/10.1007/s12053-018-9661-5)
 
-14. Gouldson, A.; Kerr, N.; Millward, H.J. Innovative financing models for low carbon transitions: Exploring the case for revolving funds for domestic energy efficiency programmes. Energy Policy **2015**, 86, 739–748. https://doi.org/10.1016/j.enpol.2015.08.012
+14. Gouldson, A.; Kerr, N.; Millward, H.J. Innovative financing models for low carbon transitions: Exploring the case for revolving funds for domestic energy efficiency programmes. *Energy Policy* **2015**, *86*, 739–748. [DOI](https://doi.org/10.1016/j.enpol.2015.08.012)
 
-15. Meijer, F.; Itard, L.; Sunikka-Blank, M. Comparing European residential building stocks: Performance, renovation and policy opportunities. Build. Res. Inf. **2009**, 37, 533–551. https://doi.org/10.1080/09613210903189376
+15. Meijer, F.; Itard, L.; Sunikka-Blank, M. Comparing European residential building stocks: Performance, renovation and policy opportunities. *Build. Res. Inf.* **2009**, *37*, 533–551. [DOI](https://doi.org/10.1080/09613210903189376)
 
-16. Blengini, G.A.; Di, C.T. Energy-saving policies and low-energy residential buildings: An LCA case study to support decision makers in Piedmont (Italy). Int. J. Life Cycle Assess. **2010**, 15, 652–665. https://doi.org/10.1007/s11367-010-0190-5
+16. Blengini, G.A.; Di, C.T. Energy-saving policies and low-energy residential buildings: An LCA case study to support decision makers in Piedmont (Italy). *Int. J. Life Cycle Assess.* **2010**, *15*, 652–665. [DOI](https://doi.org/10.1007/s11367-010-0190-5)
 
-17. Wang, X.; Lu, M.; Mao, W. Improving benefit-cost analysis to overcome financing difficulties in promoting energy-efficient renovation of existing residential buildings in China. Appl. Energy **2015**, 141, 119–130. https://doi.org/10.1016/j.apenergy.2014.12.001
+17. Wang, X.; Lu, M.; Mao, W. Improving benefit-cost analysis to overcome financing difficulties in promoting energy-efficient renovation of existing residential buildings in China. *Appl. Energy* **2015**, *141*, 119–130. [DOI](https://doi.org/10.1016/j.apenergy.2014.12.001)
 
-18. Bjorneboe, M.G.; Svendsen, S.; Heller, A. Initiatives for the energy renovation of single-family houses in Denmark evaluated on the basis of barriers and motivators. Energy Build. **2018**, 167, 347–358. https://doi.org/10.1016/j.enbuild.2017.11.065
+18. Bjorneboe, M.G.; Svendsen, S.; Heller, A. Initiatives for the energy renovation of single-family houses in Denmark evaluated on the basis of barriers and motivators. *Energy Build.* **2018**, *167*, 347–358. [DOI](https://doi.org/10.1016/j.enbuild.2017.11.065)
 
-19. Kragh, J.; Rose, J. Energy renovation of single-family houses in Denmark utilising long-term financing based on equity. Appl. Energy **2011**, 88, 2245–2253. https://doi.org/10.1016/j.apenergy.2010.12.049
+19. Kragh, J.; Rose, J. Energy renovation of single-family houses in Denmark utilising long-term financing based on equity. *Appl. Energy* **2011**, *88*, 2245–2253. [DOI](https://doi.org/10.1016/j.apenergy.2010.12.049)
 
-20. Gillich, A. Grants versus financing for domestic retrofits: A case study from efficiency maine. Sustainability **2013**, 5, 2827–2839. https://doi.org/10.3390/su5062827
+20. Gillich, A. Grants versus financing for domestic retrofits: A case study from efficiency maine. *Sustainability* **2013**, *5*, 2827–2839. [DOI](https://doi.org/10.3390/su5062827)
 
-21. Economidou, M.; Zangheri, P.; Mueller, A.; Kranzl, L. Financing the renovation of the cypriot building stock: An assessment of the energy saving potential of different policy scenarios based on the invert. Energies **2018**, 11, 3071. https://doi.org/10.3390/en11113071
+21. Economidou, M.; Zangheri, P.; Mueller, A.; Kranzl, L. Financing the renovation of the cypriot building stock: An assessment of the energy saving potential of different policy scenarios based on the invert. *Energies* **2018**, *11*, 3071. [DOI](https://doi.org/10.3390/en11113071)
 
-22. Marino, A.; Bertoldi, P.; Rezessy, S.; Boza-Kiss, B. A snapshot of the European energy service market in 2010 and policy recommendations to foster a further market development. Energy Policy **2011**, 39, 6190–6198. https://doi.org/10.1016/j.enpol.2011.07.019
+22. Marino, A.; Bertoldi, P.; Rezessy, S.; Boza-Kiss, B. A snapshot of the European energy service market in 2010 and policy recommendations to foster a further market development. *Energy Policy* **2011**, *39*, 6190–6198. [DOI](https://doi.org/10.1016/j.enpol.2011.07.019)
 
-23. Robinson, M.; Varga, L.; Allen, P. An agent-based model for energy service companies. Energy Convers. Manag. **2015**, 94, 233–244. https://doi.org/10.1016/j.enconman.2015.01.057
+23. Robinson, M.; Varga, L.; Allen, P. An agent-based model for energy service companies. *Energy Convers. Manag.* **2015**, *94*, 233–244. [DOI](https://doi.org/10.1016/j.enconman.2015.01.057)
 
-24. Kilic, H.S.; Zaim, S.; Delen, D. Selecting “The Best” ERP system for SMEs using a combination of ANP and PROMETHEE methods. Expert Syst. Appl. **2015**, 42, 2343–2352. https://doi.org/10.1016/j.eswa.2014.10.034
+24. Kilic, H.S.; Zaim, S.; Delen, D. Selecting “The Best” ERP system for SMEs using a combination of ANP and PROMETHEE methods. *Expert Syst. Appl.* **2015**, *42*, 2343–2352. [DOI](https://doi.org/10.1016/j.eswa.2014.10.034)
 
-25. Kahraman, C.; Onar, S.C.; Oztaysi, B. Fuzzy multicriteria decision-making: A literature review. Int. J. Comput. Intell. Syst. **2015**, 8, 637–666. https://doi.org/10.1080/18756891.2015.1046325
+25. Kahraman, C.; Onar, S.C.; Oztaysi, B. Fuzzy multicriteria decision-making: A literature review. *Int. J. Comput. Intell. Syst.* **2015**, *8*, 637–666. [DOI](https://doi.org/10.1080/18756891.2015.1046325)
 
-26. Saaty, T.L. The modern science of multicriteria decision making and its practical applications: The AHP/ANP approach. Oper. Res. **2013**, 61, 1101–1118. https://doi.org/10.1287/opre.2013.1197
+26. Saaty, T.L. The modern science of multicriteria decision making and its practical applications: The AHP/ANP approach. *Oper. Res.* **2013**, *61*, 1101–1118. [DOI](https://doi.org/10.1287/opre.2013.1197)
 
-27. Buyukozkan, G.; Guleryuz, S. An integrated DEMATEL-ANP approach for renewable energy resources selection in Turkey. Int. J. Prod. Econ. **2016**, 182, 435–448. https://doi.org/10.1016/j.ijpe.2016.09.015
+27. Buyukozkan, G.; Guleryuz, S. An integrated DEMATEL-ANP approach for renewable energy resources selection in Turkey. *Int. J. Prod. Econ.* **2016**, *182*, 435–448. [DOI](https://doi.org/10.1016/j.ijpe.2016.09.015)
 
-28. Yuksel, I.; Dagdeviren, M. Using the analytic network process (ANP) in a SWOT analysis—A case study for a textile firm. Inf. Sci. **2007**, 177, 3364–3382. https://doi.org/10.1016/j.ins.2007.01.001
+28. Yuksel, I.; Dagdeviren, M. Using the analytic network process (ANP) in a SWOT analysis—A case study for a textile firm. *Inf. Sci.* **2007**, *177*, 3364–3382. [DOI](https://doi.org/10.1016/j.ins.2007.01.001)
 
-29. Dagdeviren, M. Decision making in equipment selection: An integrated approach with AHP and PROMETHEE. J. Intell. Manuf. **2008**, 19, 397–406. https://doi.org/10.1007/s10845-008-0091-7
+29. Dagdeviren, M. Decision making in equipment selection: An integrated approach with AHP and PROMETHEE. *J. Intell. Manuf.* **2008**, *19*, 397–406. [DOI](https://doi.org/10.1007/s10845-008-0091-7)
 
-30. Yuksel, I.; Dagdeviren, M. Using the fuzzy analytic network process (ANP) for Balanced Scorecard (BSC): A case study for a manufacturing firm. Expert Syst. Appl. **2010**, 37, 1270–1278. https://doi.org/10.1016/j.eswa.2009.06.002
+30. Yuksel, I.; Dagdeviren, M. Using the fuzzy analytic network process (ANP) for Balanced Scorecard (BSC): A case study for a manufacturing firm. *Expert Syst. Appl.* **2010**, *37*, 1270–1278. [DOI](https://doi.org/10.1016/j.eswa.2009.06.002)
 
-31. Ozaki, T.; Lo, M.C.; Kinoshita, E. Decision-making for the best selection of suppliers by using minor ANP. J. Intell. Manuf. **2012**, 23, 2171–2178. https://doi.org/10.1007/s10845-011-0563-z
+31. Ozaki, T.; Lo, M.C.; Kinoshita, E. Decision-making for the best selection of suppliers by using minor ANP. *J. Intell. Manuf.* **2012**, *23*, 2171–2178. [DOI](https://doi.org/10.1007/s10845-011-0563-z)
 
-32. Cheng, E.W.L.; Li, H. Application of ANP in process models: An example of strategic partnering. Build. Environ. **2007**, 42, 278–287. https://doi.org/10.1016/j.buildenv.2005.07.031
+32. Cheng, E.W.L.; Li, H. Application of ANP in process models: An example of strategic partnering. *Build. Environ.* **2007**, *42*, 278–287. [DOI](https://doi.org/10.1016/j.buildenv.2005.07.031)
 
-33. Malmir, M.; Zarkesh, M.M.K.; Monavari, S.M.; Jozi, S.A.; Sharifi, E. Analysis of land suitability for urban development in Ahwaz County in southwestern Iran using fuzzy logic and analytic network process (ANP). Environ. Monit. Assess. **2016**, 188, 447. https://doi.org/10.1007/s10661-016-5401-5
+33. Malmir, M.; Zarkesh, M.M.K.; Monavari, S.M.; Jozi, S.A.; Sharifi, E. Analysis of land suitability for urban development in Ahwaz County in southwestern Iran using fuzzy logic and analytic network process (ANP). *Environ. Monit. Assess.* **2016**, *188*, 447. [DOI](https://doi.org/10.1007/s10661-016-5401-5)
 
-34. Cai, W.; Dou, L.; Si, G.; Cao, A.; He, J.; Liu, S. A principal component analysis/fuzzy comprehensive evaluation model for coal burst liability assessment. Int. J. Rock Mech. Min. Sci. **2016**, 81, 62–69. https://doi.org/10.1016/j.ijrmms.2015.09.028
+34. Cai, W.; Dou, L.; Si, G.; Cao, A.; He, J.; Liu, S. A principal component analysis/fuzzy comprehensive evaluation model for coal burst liability assessment. *Int. J. Rock Mech. Min. Sci.* **2016**, *81*, 62–69. [DOI](https://doi.org/10.1016/j.ijrmms.2015.09.028)
 
-35. Wang, H.; Wang, J.; Shi, B. Model and application of green industry evaluation based on fuzzy control. J. Intell. Fuzzy Syst. **2015**, 29, 2489–2494. https://doi.org/10.3233/ifs-151951
+35. Wang, H.; Wang, J.; Shi, B. Model and application of green industry evaluation based on fuzzy control. *J. Intell. Fuzzy Syst.* **2015**, *29*, 2489–2494. [DOI](https://doi.org/10.3233/ifs-151951)
 
-36. Wang, M.; Niu, D. Research on project post-evaluation of wind power based on improved ANP and fuzzy comprehensive evaluation model of trapezoid subordinate function improved by interval number. Renew. Energy **2019**, 132, 255–265. https://doi.org/10.1016/j.renene.2018.08.009
+36. Wang, M.; Niu, D. Research on project post-evaluation of wind power based on improved ANP and fuzzy comprehensive evaluation model of trapezoid subordinate function improved by interval number. *Renew. Energy* **2019**, *132*, 255–265. [DOI](https://doi.org/10.1016/j.renene.2018.08.009)
 
-37. Gebrehiwet, T.; Luo, H. Risk level evaluation on construction project lifecycle using fuzzy comprehensive evaluation and TOPSIS. Symmetry **2019**, 11, 12. https://doi.org/10.3390/sym11010012
+37. Gebrehiwet, T.; Luo, H. Risk level evaluation on construction project lifecycle using fuzzy comprehensive evaluation and TOPSIS. *Symmetry* **2019**, *11*, 12. [DOI](https://doi.org/10.3390/sym11010012)
 
-38. Xu, Y.; Yeung, J.; Chan, A. Developing a risk assessment model for PPP projects in China—A fuzzy synthetic evaluation approach. Autom. Constr. **2010**, 19, 929–943. https://doi.org/10.1016/j.autcon.2010.06.006
+38. Xu, Y.; Yeung, J.; Chan, A. Developing a risk assessment model for PPP projects in China—A fuzzy synthetic evaluation approach. *Autom. Constr.* **2010**, *19*, 929–943. [DOI](https://doi.org/10.1016/j.autcon.2010.06.006)
 
-39. Liu, G.; Zheng, S.; Xu, P. An ANP-SWOT approach for ESCOs industry strategies in Chinese building sectors. Renew. Sustain. Energy Rev. **2018**, 93, 90–99. https://doi.org/10.1016/j.rser.2018.03.090
+39. Liu, G.; Zheng, S.; Xu, P. An ANP-SWOT approach for ESCOs industry strategies in Chinese building sectors. *Renew. Sustain. Energy Rev.* **2018**, *93*, 90–99. [DOI](https://doi.org/10.1016/j.rser.2018.03.090)
 
-40. Zhu, J.; Chen, Z.; Sun, L. A method of construction of index system for highway maintenance management. Proced. Soc. Behav. Sci. **2013**, 96, 1593–1602. https://doi.org/10.1016/j.sbspro.2013.08.181
+40. Zhu, J.; Chen, Z.; Sun, L. A method of construction of index system for highway maintenance management. *Proced. Soc. Behav. Sci.* **2013**, *96*, 1593–1602. [DOI](https://doi.org/10.1016/j.sbspro.2013.08.181)
 
-41. Zhou, J.; Bai, Z.; Sun, Z. A hybrid approach for safety assessment in high-risk hydropower-construction-project work systems. Saf. Sci. **2014**, 64, 163–172. https://doi.org/10.1016/j.ssci.2013.12.008
+41. Zhou, J.; Bai, Z.; Sun, Z. A hybrid approach for safety assessment in high-risk hydropower-construction-project work systems. *Saf. Sci.* **2014**, *64*, 163–172. [DOI](https://doi.org/10.1016/j.ssci.2013.12.008)
 
-42. Jharkharia, S.; Shankar, R. Selection of logistics service provider: An analytic network process (ANP) approach. Omega Int. J. Manag. Sci. **2007**, 35, 274–289. https://doi.org/10.1016/j.omega.2005.06.005
+42. Jharkharia, S.; Shankar, R. Selection of logistics service provider: An analytic network process (ANP) approach. *Omega Int. J. Manag. Sci.* **2007**, *35*, 274–289. [DOI](https://doi.org/10.1016/j.omega.2005.06.005)
 
-43. Buyukozkan, G.; Cifci, G. A novel hybrid MCDM approach based on fuzzy DEMATEL, fuzzy ANP and fuzzy TOPSIS to evaluate green suppliers. Expert Syst. Appl. **2012**, 39, 3000–3011. https://doi.org/10.1016/j.eswa.2011.08.162
+43. Buyukozkan, G.; Cifci, G. A novel hybrid MCDM approach based on fuzzy DEMATEL, fuzzy ANP and fuzzy TOPSIS to evaluate green suppliers. *Expert Syst. Appl.* **2012**, *39*, 3000–3011. [DOI](https://doi.org/10.1016/j.eswa.2011.08.162)
 
-44. He, F.; Chen, X. Credit networks and systemic risk of Chinese local financing platforms: Too central or too big to fail?—Based on different credit correlations using hierarchical methods. Phys. A **2016**, 461, 158–170. https://doi.org/10.1016/j.physa.2016.05.032
+44. He, F.; Chen, X. Credit networks and systemic risk of Chinese local financing platforms: Too central or too big to fail?—Based on different credit correlations using hierarchical methods. *Phys. A* **2016**, *461*, 158–170. [DOI](https://doi.org/10.1016/j.physa.2016.05.032)
 
-45. Agyekumhene, C.; Vries, J.R. Digital platforms for smallholder credit access: The mediation of trust for cooperation in maize value chain financing. NJAS Wagening. J. Life Sci. **2018**, 86–87, 77–88. https://doi.org/10.1016/j.njas.2018.06.001
+45. Agyekumhene, C.; Vries, J.R. Digital platforms for smallholder credit access: The mediation of trust for cooperation in maize value chain financing. *NJAS Wagening. J. Life Sci.* **2018**, *86–87*, 77–88. [DOI](https://doi.org/10.1016/j.njas.2018.06.001)
 
-46. Gerrish, T.; Ruikar, K.; Cook, M.; Johnson, M.; Phillip, M.; Lowry, C. BIM application to building energy performance visualisation and management: Challenges and potential. Energy Build. **2017**, 144, 218–228. https://doi.org/10.1016/j.enbuild.2017.03.032
+46. Gerrish, T.; Ruikar, K.; Cook, M.; Johnson, M.; Phillip, M.; Lowry, C. BIM application to building energy performance visualisation and management: Challenges and potential. *Energy Build.* **2017**, *144*, 218–228. [DOI](https://doi.org/10.1016/j.enbuild.2017.03.032)
 
-47. Guo, H.; Qiao, W.; Liu, J. Dynamic feedback analysis of influencing factors of existing building energy-saving renovation market based on system dynamics in China. Sustainability **2019**, 11, 273. https://doi.org/10.3390/su11010273
+47. Guo, H.; Qiao, W.; Liu, J. Dynamic feedback analysis of influencing factors of existing building energy-saving renovation market based on system dynamics in China. *Sustainability* **2019**, *11*, 273. [DOI](https://doi.org/10.3390/su11010273)
 
-48. Kim, J.J. Economic analysis on energy saving technologies for complex manufacturing building. Resour. Conserv. Recycl. **2017**, 123, 249–254. https://doi.org/10.1016/j.resconrec.2016.03.018
+48. Kim, J.J. Economic analysis on energy saving technologies for complex manufacturing building. *Resour. Conserv. Recycl.* **2017**, *123*, 249–254. [DOI](https://doi.org/10.1016/j.resconrec.2016.03.018)
 
-49. Martinaitis, V.; Rogoza, A.; Bikmaniene, I. Criterion to evaluate the “twofold benefit” of the renovation of buildings and their elements. Energy Build. **2004**, 36, 3–8. https://doi.org/10.1016/s0378-7788(03)00054-9
+49. Martinaitis, V.; Rogoza, A.; Bikmaniene, I. Criterion to evaluate the “twofold benefit” of the renovation of buildings and their elements. *Energy Build.* **2004**, *36*, 3–8. [DOI](https://doi.org/10.1016/s0378-7788(03)00054-9)
 
-50. Rouyendegh, B.D. Developing an integrated ANP and intuitionistic fuzzy TOPSIS model for supplier selection. J. Test. Eval. **2015**, 43, 3. https://doi.org/10.1520/jte20130114
+50. Rouyendegh, B.D. Developing an integrated ANP and intuitionistic fuzzy TOPSIS model for supplier selection. *J. Test. Eval.* **2015**, *43*, 3. [DOI](https://doi.org/10.1520/jte20130114)
 
-51. Wang, X.; Liu, Z.; Cai, Y. A rating based fuzzy analytic network process (F-ANP) model for evaluation of ship maneuverability. Ocean Eng. **2015**, 106, 39–46. https://doi.org/10.1016/j.oceaneng.2015.06.061
+51. Wang, X.; Liu, Z.; Cai, Y. A rating based fuzzy analytic network process (F-ANP) model for evaluation of ship maneuverability. *Ocean Eng.* **2015**, *106*, 39–46. [DOI](https://doi.org/10.1016/j.oceaneng.2015.06.061)
 
-52. Bakeshlou, E.A.; Khamseh, A.A.; Asl, M.A.G. Evaluating a green supplier selection problem using a hybrid MODM algorithm. J. Intell. Manuf. **2017**, 28, 913–927. https://doi.org/10.1007/s10845-014-1028-y
+52. Bakeshlou, E.A.; Khamseh, A.A.; Asl, M.A.G. Evaluating a green supplier selection problem using a hybrid MODM algorithm. *J. Intell. Manuf.* **2017**, *28*, 913–927. [DOI](https://doi.org/10.1007/s10845-014-1028-y)
 
-53. Ervural, B.C.; Zaim, S.; Demirel, O.F.; Aydin, Z.; Delen, D. An ANP and fuzzy TOPSIS-based SWOT analysis for Turkey’s energy planning. Renew. Sustain. Energy Rev. **2018**, 82, 1538–1550. https://doi.org/10.1016/j.rser.2017.06.095
+53. Ervural, B.C.; Zaim, S.; Demirel, O.F.; Aydin, Z.; Delen, D. An ANP and fuzzy TOPSIS-based SWOT analysis for Turkey’s energy planning. *Renew. Sustain. Energy Rev.* **2018**, *82*, 1538–1550. [DOI](https://doi.org/10.1016/j.rser.2017.06.095)
 
-54. Xu, P.; Chan, E.H.W.; Visscher, H.J. Sustainable building energy efficiency retrofit for hotel buildings using EPC mechanism in China: Analytic Network Process (ANP) approach. J. Clean Prod. **2015**, 107, 378–388. https://doi.org/10.1016/j.jclepro.2014.12.101
+54. Xu, P.; Chan, E.H.W.; Visscher, H.J. Sustainable building energy efficiency retrofit for hotel buildings using EPC mechanism in China: Analytic Network Process (ANP) approach. *J. Clean Prod.* **2015**, *107*, 378–388. [DOI](https://doi.org/10.1016/j.jclepro.2014.12.101)

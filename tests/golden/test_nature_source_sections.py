@@ -1,13 +1,17 @@
 """Research paragraphs outside Nature's main-content and image-table notes."""
 
+import json
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin
 
 import pytest
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
+from paper_fetch.models.codec import article_from_payload
+from paper_fetch.models.segments import ObjectEmbed, Paragraph, segment_text
 from tests.golden_corpus import (
     golden_corpus_fixture_for_doi,
     replay_springer_direct_html,
@@ -53,6 +57,16 @@ def test_citation_links_keep_source_label_and_destination(doi):
             links(BeautifulSoup(parser.renderInline(reference.raw), "lxml")) == original
         )
         expected.extend(original)
+        doi_link = entry.select_one(
+            ".c-article-references__links a[data-track-action='article reference'][href]"
+        )
+        if doi_link and not any("doi.org/" in href for _, href in original):
+            target = unquote(doi_link["href"])
+            if "/doi/10." in target:
+                target = "https://doi.org/" + target.split("/doi/", 1)[1]
+            if target.startswith("https://doi.org/"):
+                assert reference.raw_identifier == doi_link["href"]
+                expected.append(("DOI", target.lower()))
     assert (
         expected and links(BeautifulSoup(parser.render(references), "lxml")) == expected
     )
@@ -86,7 +100,9 @@ def test_bibliography_retains_citation_fields_and_notes_among_search_controls(do
     article, _ = replay_springer_direct_html(fixture, responses)
     rendered = article.to_ai_markdown(include_refs="all", max_tokens="full_text")
     assert f"*{journal_text}*" in article.references[0].raw
-    assert article.references[0] == article.references[1]
+    first, second = article.references[:2]
+    assert replace(first, segments=()) == replace(second, segments=())
+    assert first.segments[0].source != second.segments[0].source
     assert rendered.count(article.references[0].raw) == 2
     for note in [link, archive]:
         assert rendered.count(note["href"]) == 1
@@ -347,8 +363,20 @@ def test_nature_news_preserves_its_teaser_and_published_corrections(suffix):
         note = biography.get_text(" ", strip=True)
         name = card.select_one(".c-article-authors-search__title")
         author_section = next(s for s in article.sections if s.kind == "front_matter")
-        assert author_section.heading == name.get_text(strip=True)
-        assert source.select_one(author_section.source_selector) is name
+        assert not author_section.heading
+        assert source.select_one(author_section.source_selector) is card
+        assert name.get_text(strip=True) in visible_markdown(author_section.text)
+        author = next(
+            r
+            for r in article.metadata.author_records
+            if r.display_name == name.get_text(strip=True)
+        )
+        byline = source.select_one(author.source_selector)
+        assert (
+            byline.select_one("[data-test=author-name]").get_text(strip=True)
+            == author.display_name
+        )
+        assert card.select_one(byline.select_one("a[href]")["href"])
         assert visible.count(note) == 1
         assert visible.index(teaser) < visible.index(note) < visible.index("Credit:")
     else:
@@ -483,6 +511,43 @@ def test_article_sidebar_retains_its_editorial_summary(doi):
         assert _visible_key(visible_markdown(summary.text)).count(expected) == 1
         assert _visible_key(output).count(expected) == 1
     assert panel.button.get_text(strip=True) not in output
+
+
+def test_mixed_main_preserves_direct_paragraphs_and_figure_descriptions_in_order():
+    fixture = golden_corpus_fixture_for_doi("10.1038/s41586-020-1941-5")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    blocks = source.select(".main-content > .c-article-section__content")
+    assert [len(block.select("p")) for block in blocks] == [1, 1, 3, 1]
+    paragraphs = [p for block in blocks for p in block.select("p")]
+    reporting = blocks[-1].find_next_sibling("section")
+    expected = [_visible_key(p.get_text()) for p in paragraphs]
+    article, _ = replay_springer_direct_html(fixture)
+    restored = article_from_payload(json.loads(article.to_json()))
+    original = article.to_ai_markdown(max_tokens="full_text")
+    assert restored.to_ai_markdown(max_tokens="full_text") == original
+    main, following = [s for s in restored.sections if s.kind == "body"]
+    assert following.heading == reporting.h2.get_text(strip=True)
+    assert not main.heading
+    assert len([p for p in main.segments if isinstance(p, Paragraph)]) == 4
+    figures = [
+        restored.object_registry.objects[part.object_id]
+        for part in main.segments
+        if isinstance(part, ObjectEmbed) and part.role == "figure"
+    ]
+    assert [
+        _visible_key(
+            visible_markdown(segment_text(block, restored.object_registry.resolve))
+        )
+        for figure in figures
+        for block in figure.rich_caption
+    ] == expected[3:5]
+    before, _ = original.split("\n## " + following.heading + "\n")
+    for text in (main.text, before):
+        rendered = _visible_key(visible_markdown(text))
+        cursor = 0
+        for value in expected:
+            assert rendered.count(value) == 1
+            cursor = rendered.index(value, cursor) + len(value)
 
 
 def test_correction_header_preserves_link_to_original_work():
@@ -662,25 +727,23 @@ def test_springer_author_list_retains_identifiers_under_their_own_names(doi):
     ]
     assert expected
     article = build_article_from_fixture(fixture)
-    sections = [
-        s
-        for s in article.sections
-        if s.kind == "front_matter" and "orcid.org" in s.text
+    records = article.metadata.author_records
+    source_items = source.select(
+        ".c-article-header [data-test=authors-list] > li:has([data-test=author-name])"
+    )
+    observed = []
+    for item, record in zip(source_items, records, strict=True):
+        name = item.select_one("[data-test=author-name]").get_text(strip=True)
+        assert record.display_name == name
+        assert source.select_one(record.source_selector) is item
+        observed.extend((name, record.source_order, url) for url in record.identifiers)
+    assert observed == [
+        (name, source_items.index(item), link["href"]) for name, item, link in expected
     ]
-    markdown = article.to_ai_markdown(max_tokens="full_text")
-    previous = 0
-    for (name, item, link), section in zip(expected, sections, strict=True):
-        assert (
-            not section.heading
-            and f"**{name}**" in section.text
-            and source.select_one(section.source_selector) is item
-        )
-        assert visible_markdown(section.text) == name + " · " + link.get_text(
-            " ", strip=True
-        )
-        target = link["href"]
-        assert markdown.count(target) == 1
-        previous = markdown.index(target, previous) + len(target)
+    assert not any(
+        s.kind == "front_matter" and s.heading in article.metadata.authors
+        for s in article.sections
+    )
 
 
 @pytest.mark.parametrize(

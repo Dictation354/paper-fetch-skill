@@ -94,8 +94,8 @@ def test_original_footnotes_render_once_in_notes_before_references(doi):
             assert first_prose not in scientific_text_key(body)
     if "gmd" in doi:
         assert "21 February 2020<sup>1</sup> with the release" in body
-        assert re.search(r"\n2\n\n\$\$", markdown)
-        assert re.search(r"\n3\n\n\$\$", markdown)
+        for label in ("2", "3"):
+            assert markdown.count(f"\n**{label}**\n\n$$\n") == 1
 
 
 def test_original_arxiv_appendix_vectors_are_saved_with_their_text(tmp_path):
@@ -128,7 +128,7 @@ def test_original_arxiv_appendix_vectors_are_saved_with_their_text(tmp_path):
 
 
 def test_original_science_model_statistics_and_covariate_order():
-    _, soup, _, markdown = source_article("10.1126/sciadv.adm9732")
+    _, soup, article, markdown = source_article("10.1126/sciadv.adm9732")
     table = soup.find("table")
     assert table is not None
     model_rows = [r for r in table.select("tbody > tr") if r.find("th", rowspan=True)]
@@ -137,15 +137,33 @@ def test_original_science_model_statistics_and_covariate_order():
         "Composition",
         "Disturbance",
     ]
-    rendered_rows = [
-        line
-        for line in markdown.splitlines()
-        if line.startswith("| Composition") or line.startswith("| Disturbance")
-    ]
-    assert len(rendered_rows) == 3
-    assert markdown.count("0.624") == 1
-    assert r"MAP\*Pdev" in rendered_rows[0]
-    assert "MAP" in rendered_rows[2] and "1/√YSD" in rendered_rows[2]
+    rendered = BeautifulSoup(markdown, "lxml").find("table")
+    assert rendered is not None
+    source_rows = table.select("tbody > tr")
+    output_rows = rendered.select("tbody > tr")
+    assert len(source_rows) == len(output_rows) == 14
+    obj = next(o for o in article.object_registry.objects.values() if o.kind == "table")
+    group = next(g for g in obj.parts[0].groups if g.role == "tbody")
+    assert [int(row.th["rowspan"]) for row in model_rows] == [8, 3, 4]
+    for index, (original, model, actual) in enumerate(
+        zip(source_rows, group.rows, output_rows, strict=True)
+    ):
+        for cell, field, delivered in zip(
+            original.find_all(["td", "th"], recursive=False),
+            model,
+            actual.find_all(["td", "th"], recursive=False),
+            strict=True,
+        ):
+            assert field.declared_rowspan == cell.get("rowspan")
+            assert field.tag == cell.name == delivered.name
+            assert field.scope == cell.get("scope") == delivered.get("scope")
+            # The final group declares four rows but only three physical rows exist.
+            assert int(delivered.get("rowspan", 1)) == min(
+                int(cell.get("rowspan", 1)), len(source_rows) - index
+            )
+            assert delivered.get_text(strip=True) == cell.get_text(strip=True)
+    assert [int(r.th["rowspan"]) for r in output_rows if r.th] == [8, 3, 3]
+    assert rendered.get_text().count("0.624") == 1
 
 
 def test_captured_springer_independent_tables_use_full_acquisition_path():
@@ -171,9 +189,15 @@ def test_original_mdpi_cell_image_and_list_boundaries():
     assert image is not None
     assert image["data-lsrc"] in markdown
     _, soup, _, markdown = source_article("10.3390/s23010001", historical=True)
-    assert soup.select("dl.html-simple dd")
+    pairs = soup.select_one("ul.html-bullet > li > dl.html-simple")
+    labels = pairs.find_all("dt", recursive=False)
+    definitions = pairs.find_all("dd", recursive=False)
+    assert len(labels) == len(definitions) == 3
+    start = markdown.index("#### 4.4.8.")
+    for label, definition in zip(labels, definitions, strict=True):
+        item = f"  - {label.get_text(strip=True)} {definition.get_text(strip=True)}"
+        start = markdown.index(item, start) + len(item)
     assert not re.search(r"(?m)^–$", markdown)
-    assert "<br>• " in markdown
     assert "## Abbreviations" in markdown
 
 

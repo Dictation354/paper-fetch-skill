@@ -68,8 +68,7 @@ def confirmed_paywall(value: Any) -> bool:
     return isinstance(evidence, Mapping) and evidence.get("confirmed") is True
 
 
-def _visible_soup(html: str) -> BeautifulSoup:
-    soup = BeautifulSoup(html, "html.parser")
+def _visible_soup(soup: BeautifulSoup) -> BeautifulSoup:
     for node in soup.select(
         HIDDEN_SELECTOR + ", script, style, header, footer, aside, "
         "nav:not(.article-navigation-bar), figure, figcaption, table, "
@@ -180,6 +179,44 @@ def _html_paywall_diagnostics(
             return {}
     elif not observed_doi and not url_doi:
         return {}
+    article_doi = expected_doi or observed_doi or url_doi
+    gates = list(iter_access_gates(soup, article_doi, rules.paywall_gate_selectors))
+    matches = [
+        evidence
+        for evidence in access_text_evidence(soup, article_doi, rules)
+        if evidence.in_gate or evidence.standalone
+    ]
+    denial_markers = [
+        node
+        for node in iter_article_access_markers(soup, article_doi)
+        if match(DENIAL_WIDGET_SELECTOR, node)
+        or article_access_values(node) & DENIED_ACCESS_VALUES
+    ]
+    signal_set = rules.datalayer_signal_set
+    entitlement_signals = (
+        set(evaluate_datalayer_blocking_signals(soup, signal_set, doi=article_doi))
+        & set(rules.paywall_entitlement_signals)
+        if signal_set is not None
+        else set()
+    )
+    if not matches and not entitlement_signals and not denial_markers:
+        return {}
+    evidence_nodes = {id(evidence.node) for evidence in matches}
+    blocking_overlay = any(
+        (node.get("aria-modal") == "true" or "overlay" in node.get("class", []))
+        and (
+            id(node) in evidence_nodes
+            or any(id(child) in evidence_nodes for child in node.find_all(True))
+        )
+        for node in gates
+    )
+    if matches:
+        basis = matches[0].basis
+    elif denial_markers:
+        basis = "article_access_denied"
+    else:
+        basis = sorted(entitlement_signals)[0]
+
     parsed_metadata = parse_html_metadata(html, source_url)
     received: dict[str, Any] = {
         key: parsed_metadata[key]
@@ -205,7 +242,8 @@ def _html_paywall_diagnostics(
         if node is not None:
             received[field_name] = normalize_text(node.get("content"))
 
-    visible = _visible_soup(html)
+    # This local parse is no longer needed for the gate and identity checks.
+    visible = _visible_soup(soup)
     if rules.paywall_remove_selectors:
         for node in visible.select(rules.paywall_remove_selectors):
             node.decompose()
@@ -214,7 +252,6 @@ def _html_paywall_diagnostics(
         abstract = visible.select_one(rules.paywall_abstract_selector) or abstract
     if abstract is not None:
         received["abstract"] = normalize_text(abstract.get_text(" ", strip=True))
-    article_doi = expected_doi or observed_doi or url_doi
     for node in visible.select("[data-doi], [data-article-doi]"):
         if node.attrs is None:
             continue
@@ -227,27 +264,6 @@ def _html_paywall_diagnostics(
         if node.attrs is not None:
             node.decompose()
 
-    gates = list(iter_access_gates(soup, article_doi, rules.paywall_gate_selectors))
-    matches = [
-        evidence
-        for evidence in access_text_evidence(soup, article_doi, rules)
-        if evidence.in_gate or evidence.standalone
-    ]
-    denial_markers = [
-        node
-        for node in iter_article_access_markers(soup, article_doi)
-        if match(DENIAL_WIDGET_SELECTOR, node)
-        or article_access_values(node) & DENIED_ACCESS_VALUES
-    ]
-    signal_set = rules.datalayer_signal_set
-    entitlement_signals = (
-        set(evaluate_datalayer_blocking_signals(soup, signal_set, doi=article_doi))
-        & set(rules.paywall_entitlement_signals)
-        if signal_set is not None
-        else set()
-    )
-    if not matches and not entitlement_signals and not denial_markers:
-        return {}
     # A readable body outweighs peripheral purchasing prompts. Hidden body
     # remnants have already been excluded above.
     body = visible.select_one(
@@ -274,24 +290,9 @@ def _html_paywall_diagnostics(
         if not any(id(parent) in visible_gates for parent in (node, *node.parents))
     ]
     readable = sum(len(text) for text in paragraphs if len(text) >= 100) >= 600
-    evidence_nodes = {id(evidence.node) for evidence in matches}
-    blocking_overlay = any(
-        (node.get("aria-modal") == "true" or "overlay" in node.get("class", []))
-        and (
-            id(node) in evidence_nodes
-            or any(id(child) in evidence_nodes for child in node.find_all(True))
-        )
-        for node in gates
-    )
     if readable and not blocking_overlay and not denial_markers:
         return {}
-    if matches:
-        basis = matches[0].basis
-    elif denial_markers:
-        basis = "article_access_denied"
-    else:
-        basis = sorted(entitlement_signals)[0]
-    received["doi"] = expected_doi or observed_doi or url_doi
+    received["doi"] = article_doi
     received["landing_page_url"] = source_url
     return {
         CONFIRMED_PAYWALL: {

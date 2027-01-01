@@ -1,21 +1,31 @@
 ---
 title: "Magma plumbing beneath Yellowstone"
 authors: "Jamie Farrell"
+journal: "Science"
 doi: "10.1126/science.aeg3511"
+publication_dates: [{"kind": "unspecified", "value": "2026-04-09", "source": "dc.date"}]
 source: "science"
+acquisition:
+  provider: "science"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2251
+token_estimate: 2248
 ---
 
 # Magma plumbing beneath Yellowstone
 
 Geodynamic modeling helps to elucidate magma formation and movement below Yellowstone
 
-![Figure 1](https://www.science.org/cms/10.1126/science.aeg3511/asset/a7f25ff0-637d-4cbf-8f5f-d034d1228dd0/assets/images/large/science.aeg3511-f1.jpg)
+![Figure](acquisition/official-reacquisition-2026-09-19/assets/59bc2aefe140-science.aeg3511-f1.jpg)
 
-**Figure 1.** Yellowstone’s Grand Prismatic Spring is located in the Midway Geyser Basin within a massive caldera. These features point to an underlying magma reservoir in Earth’s crust. PHOTO: AVALON/UNIVERSAL IMAGES GROUP VIA GETTY IMAGES
+Yellowstone’s Grand Prismatic Spring is located in the Midway Geyser Basin within a massive caldera. These features point to an underlying magma reservoir in Earth’s crust.
+
+PHOTO: AVALON/UNIVERSAL IMAGES GROUP VIA GETTY IMAGES
 
 Yellowstone is one of the most seismically active areas in the western United States. In addition to seismicity, Yellowstone experiences active ground deformation mainly concentrated at or near its caldera, a massive basin-shaped collapse structure formed shortly after the last explosive volcanic eruption 630,000 years ago. These characteristics, along with Yellowstone’s hydrothermal features, are evidence of an active magma reservoir underlying the caldera. Previous studies indicated the accumulation of partially molten rocks (melt) beneath Earth’s crust in Yellowstone (*[1](https://www.science.org/doi/10.1126/science.aeg3511#R1)*–*[4](https://www.science.org/doi/10.1126/science.aeg3511#R4)*). However, their origin and interaction have been elusive. On page 175 of this issue, Cao *et al.* (*[5](https://www.science.org/doi/10.1126/science.aeg3511#R5)*) report that melt can form in Yellowstone by tectonic forces alone, without a mantle plume—narrow pillars of hot material that rises through the mantle to the base of the crust. The finding is crucial for evaluating hazards at the Yellowstone volcanic system and other similar volcanic systems around the world.
 
@@ -41,27 +51,27 @@ Email: [jamie.farrell@utah.edu](mailto:jamie.farrell@utah.edu)
 
 1. H.- H. Huang et al., *Science* **348**, 773 (2015).
 
-2. S.- M. Wu et al., *Earth Planet. Sci. Lett.* **616**, 118244 (2023). https://doi.org/10.1016/j.epsl.2023.118244
+2. S.- M. Wu et al., *Earth Planet. Sci. Lett.* **616**, 118244 (2023). [DOI](https://doi.org/10.1016/j.epsl.2023.118244)
 
-3. C. Duan et al., *Nature* **640**, 962 (2025). https://doi.org/10.1038/s41586-025-08775-9
+3. C. Duan et al., *Nature* **640**, 962 (2025). [DOI](https://doi.org/10.1038/s41586-025-08775-9)
 
-4. N. Bennington et al., *Nature* **637**, 97 (2025). https://doi.org/10.1038/s41586-024-08286-z
+4. N. Bennington et al., *Nature* **637**, 97 (2025). [DOI](https://doi.org/10.1038/s41586-024-08286-z)
 
 5. Z. Cao et al., *Science* **392**, eady2027 (2026).
 
-6. P. L. Nelson, S. P. Grand, *Nat. Geosci.* **11**, 280 (2018). https://doi.org/10.1038/s41561-018-0075-y
+6. P. L. Nelson, S. P. Grand, *Nat. Geosci.* **11**, 280 (2018). [DOI](https://doi.org/10.1038/s41561-018-0075-y)
 
-7. R. B. Smith et al., *J. Volcanol. Geotherm. Res.* **188**, 26 (2009). https://doi.org/10.1016/j.jvolgeores.2009.08.020
+7. R. B. Smith et al., *J. Volcanol. Geotherm. Res.* **188**, 26 (2009). [DOI](https://doi.org/10.1016/j.jvolgeores.2009.08.020)
 
-8. C. M. Messa, K. W. W. Sims, M. E. Stelten, B. L. Lawler, M. A. Kuntz, *Geology* **53**, 317 (2025). https://doi.org/10.1130/g52709.1
+8. C. M. Messa, K. W. W. Sims, M. E. Stelten, B. L. Lawler, M. A. Kuntz, *Geology* **53**, 317 (2025). [DOI](https://doi.org/10.1130/g52709.1)
 
-9. R. L. Christiansen, G. R. Foulger, J. R. Evans, *Geol. Soc. Am. Bull.* **114**, 1245 (2002). https://doi.org/10.1130/0016-7606(2002)114<1245:umooty>2.0.co;2
+9. R. L. Christiansen, G. R. Foulger, J. R. Evans, *Geol. Soc. Am. Bull.* **114**, 1245 (2002). [DOI](https://doi.org/10.1130/0016-7606(2002)114%3C1245:umooty%3E2.0.co;2)
 
 10. G. P. Waite et al., *J. Geophys. Res.* **11**, B04303 (2006).
 
-11. W. B. Hamilton, W. B. Myers, *Rev. Geophys.* **4**, 509 (1966). https://doi.org/10.1029/rg004i004p00509
+11. W. B. Hamilton, W. B. Myers, *Rev. Geophys.* **4**, 509 (1966). [DOI](https://doi.org/10.1029/rg004i004p00509)
 
-12. R. B. Smith, *Tectonophysics* **37**, 323 (1977). https://doi.org/10.1016/0040-1951(77)90055-5
+12. R. B. Smith, *Tectonophysics* **37**, 323 (1977). [DOI](https://doi.org/10.1016/0040-1951(77)90055-5)
 
 13. G. P. Eaton et al., *Science* **188**, 787 (1975).
 

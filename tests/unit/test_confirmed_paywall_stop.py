@@ -7,7 +7,7 @@ from unittest import mock
 import pytest
 
 from paper_fetch.models.builders import article_from_markdown
-from paper_fetch.models.schema import RenderOptions
+from paper_fetch.models.schema import RenderOptions, Section
 from paper_fetch.providers._pdf_http import fetch_pdf_over_http
 from paper_fetch.providers._pdf_request import PdfRequestContext
 from paper_fetch.providers._waterfall import WaterfallStep, run_provider_waterfall
@@ -441,15 +441,18 @@ def test_browser_candidate_loop_closes_page_before_preparation_or_next_url(tmp_p
 
 def test_independent_asset_access_failure_keeps_readable_body(tmp_path):
     client = WileyClient(RecordingTransport({}), {})
-    raw = "## Results\n\n" + "Measured findings establish the article body. " * 100
+    raw = (
+        '<article><section class="article-section__full"><h2>Results</h2><p>'
+        + "Measured findings establish the article body. " * 100
+        + "</p></section></article>"
+    )
     payload = RawFulltextPayload(
         provider="wiley",
         content=ProviderContent(
             route_kind="html",
             source_url=URL,
-            body=BODY.encode(),
+            body=raw.encode(),
             content_type="text/html",
-            markdown_text=raw,
         ),
     )
     client.fetch_raw_fulltext = mock.Mock(return_value=payload)
@@ -468,21 +471,15 @@ def test_independent_asset_access_failure_keeps_readable_body(tmp_path):
 
 
 def test_assembly_boundary_keeps_abstract_from_extracted_blocks():
-    from paper_fetch.models.builders import article_from_structure
-
     diagnostics = html_paywall_diagnostics(PAGE, metadata={"doi": DOI}, source_url=URL)
     diagnostics.pop("received_metadata")
     with pytest.raises(ProviderFailure) as exc:
-        article_from_structure(
+        article_from_markdown(
             source="wiley_browser",
             metadata={"doi": DOI},
             doi=DOI,
-            abstract_lines=[ABSTRACT],
+            abstract_sections=[Section("Abstract", 2, "abstract", ABSTRACT)],
             body_sections=[],
-            figure_entries=[],
-            table_entries=[],
-            supplement_entries=[],
-            conversion_notes=[],
             availability_diagnostics=diagnostics,
         )
     assert exc.value.diagnostics.details["received_metadata"]["abstract"] == ABSTRACT

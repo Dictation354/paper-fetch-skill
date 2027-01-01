@@ -7,6 +7,7 @@ from typing import Any
 from bs4 import Tag
 
 from ..utils import dedupe_authors, normalize_text
+from ._attribution import declaration_role, linked_attribution
 from ._html_authors import (
     GENERIC_AUTHOR_NOISE_TEXT,
     AuthorExtractionPipeline,
@@ -130,8 +131,52 @@ def extract_authors(html_text: str) -> list[str]:
     return _AUTHOR_PIPELINE(html_text)
 
 
+def _byline(article: Tag):
+    for card in article.select(
+        ".c-article-header [data-test=authors-list] > li:has(> [data-test=author-name])"
+    ):
+        name = card.select_one(":scope > [data-test=author-name]")
+        targets = []
+        if name.get("href", "").startswith("#"):
+            targets.append(name["href"])
+        targets.extend(
+            "#corresp-" + marker["data-corresp-id"]
+            for marker in card.select("[data-corresp-id]")
+        )
+        yield card, card, name.get_text(" ", strip=True), targets
+
+
+def _author_fields(article: Tag):
+    for node in article.select(
+        ".c-article-author-affiliation__list > li, "
+        ".c-article-author-information__list > li, .c-article-author-institutional-author[id], "
+        "#author-information-content > p, #corresponding-author-list, "
+        "[data-test=author-contribution], section[data-title=Funding] p"
+    ):
+        if node.name == "li":
+            if address := node.find(class_="c-article-author-affiliation__address"):
+                yield "affiliation", node, address
+            else:
+                yield "author_note", node, node
+        elif "c-article-author-institutional-author" in node.get("class", []):
+            yield "group_members", node, node
+        elif node.get("id") == "corresponding-author-list":
+            yield "correspondence", node, node
+        elif node.get("data-test") == "author-contribution":
+            yield "contribution", node, node
+        elif node.find_parent("section", attrs={"data-title": "Funding"}):
+            yield "funding", node, node
+        elif role := declaration_role(node):
+            yield role, node, node
+
+
+def springer_attribution(article: Tag, url: str) -> dict:
+    return linked_attribution(url, _byline(article), _author_fields(article))
+
+
 __all__ = [
     "_AUTHOR_PIPELINE",
     "extract_authors",
     "normalize_display_authors",
+    "springer_attribution",
 ]

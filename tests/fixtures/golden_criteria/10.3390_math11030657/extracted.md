@@ -1,12 +1,20 @@
 ---
 title: "Are State-Owned Enterprises Really Ineffective? An Empirical Study Based on Stochastic Frontier Analysis"
 authors: "Chao Liu, Jiaye Lu, Ding Li, Mengyao Jia, Kunru Han"
+journal: "Mathematics"
 doi: "10.3390/math11030657"
+publication_dates: [{"kind": "unspecified", "value": "2023/2", "source": "citation_publication_date"}, {"kind": "online", "value": "2023/01/28", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2023-01-28", "source": "dc.date"}, {"kind": "unspecified", "value": "2023-01-28", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 19801
+token_estimate: 21811
 ---
 
 # Are State-Owned Enterprises Really Ineffective? An Empirical Study Based on Stochastic Frontier Analysis
@@ -15,7 +23,7 @@ Chao Liu<sup>1</sup>
 
 Jiaye Lu<sup>1</sup>
 
-Ding Li<sup>2,\*</sup>
+Ding Li <sup>2,\*</sup>
 
 Mengyao Jia<sup>1</sup>
 
@@ -99,9 +107,9 @@ $$
 
 (2)
 
-where *Y<sub>it</sub>* and *x<sub>it</sub>* are the total output and input, respectively, of decision-making unit *i* in period *t*; β is a model parameter, $v_{it}\ {}$is a random error term, *u<sub>it</sub>* = *u<sub>i</sub>* e<sup>−<em>η</em>(t−T)</sup> is a non-negative error term, and *η* is an estimated parameter.
+where *Y<sub>it</sub>* and *x<sub>it</sub>* are the total output and input, respectively, of decision-making unit *i* in period *t*; β is a model parameter, $v_{it}\ {}$is a random error term, *u<sub>it</sub>* = *u<sub>i</sub>* e<sup>−*η*(t−T)</sup> is a non-negative error term, and *η* is an estimated parameter.
 
-The efficiency level of enterprise *i* in period *t* is expressed by *TE<sub>it</sub>* = e<sup>−<em>uit</em></sup>. If *u<sub>i</sub>* = 0, then *TE<sub>it</sub>* = 1, which indicates that the enterprise is in a state of TE. Otherwise, if $u_{it} > 0$, then 0 < *TE<sub>it</sub>* < 1, which means a state of technical inefficiency exists. $\gamma = \frac{\sigma_{u}{}^{2}}{\sigma_{u}{}^{2} + \sigma_{v}{}^{2}}$ is used to judge if SFA should be used: when γ = 0, then $\sigma_{v}^{2} = 0$, i.e., the random error term in Equation (2) is composed only of *v<sub>it</sub>*, so the least square method can be directly used for regression. When γ &gt; 0, SFA should be adopted; *TE<sub>it</sub>* is mainly used to measure the distance between an enterprise’s output and the maximum output frontier under the condition of equal factor inputs. The greater the distance is, the lower is the TE.
+The efficiency level of enterprise *i* in period *t* is expressed by *TE<sub>it</sub>* = e<sup>−*uit*</sup>. If *u<sub>i</sub>* = 0, then *TE<sub>it</sub>* = 1, which indicates that the enterprise is in a state of TE. Otherwise, if $u_{it} > 0$, then 0 < *TE<sub>it</sub>* < 1, which means a state of technical inefficiency exists. $\gamma = \frac{\sigma_{u}{}^{2}}{\sigma_{u}{}^{2} + \sigma_{v}{}^{2}}$ is used to judge if SFA should be used: when γ = 0, then $\sigma_{v}^{2} = 0$, i.e., the random error term in Equation (2) is composed only of *v<sub>it</sub>*, so the least square method can be directly used for regression. When γ > 0, SFA should be adopted; *TE<sub>it</sub>* is mainly used to measure the distance between an enterprise’s output and the maximum output frontier under the condition of equal factor inputs. The greater the distance is, the lower is the TE.
 
 ### 3.2. Decomposition of TFP Growth Rate
 
@@ -139,12 +147,12 @@ where RTS = $\varepsilon_{K} + \varepsilon_{L}$ represents the returns to scale,
 
 The four components are thus defined:
 
-1. TEC: $- \frac{\partial_{u}}{\partial_{t}}$;
-2. TC: $\frac{\partial\ln f\left({t,L,K;\beta} \right)}{\partial_{t}};$
-3. SC: $\left({\mathrm{RTS} - 1} \right)\left\lbrack {\lambda_{K}\overset{˙}{K} + \lambda_{L}\overset{˙}{L}} \right\rbrack$;
-4. AE: $\left\lbrack {\left({\lambda_{K} - s_{K}} \right)\overset{˙}{K} + \left({\lambda_{L} - s_{L}} \right)\overset{˙}{L}} \right\rbrack$.
+- (1) TEC: $- \frac{\partial_{u}}{\partial_{t}}$;
+- (2) TC: $\frac{\partial\ln f\left({t,L,K;\beta} \right)}{\partial_{t}};$
+- (3) SC: $\left({\mathrm{RTS} - 1} \right)\left\lbrack {\lambda_{K}\overset{˙}{K} + \lambda_{L}\overset{˙}{L}} \right\rbrack$;
+- (4) AE: $\left\lbrack {\left({\lambda_{K} - s_{K}} \right)\overset{˙}{K} + \left({\lambda_{L} - s_{L}} \right)\overset{˙}{L}} \right\rbrack$.
 
-TC refers to the increase in the maximum output that can be obtained from a given input level, thus capturing the upward transformation of the production function. TEC refers to the ability of an enterprise to obtain the maximum output at a given input level and can also measure the change in TFP due to the shift to the production function. SC refers to the change in TFP caused by the change in business scale, the influence of which depends on technology and factor accumulation. When the returns to scale (RTS) are constant (RTS = 1), SC is offset. With the increasing RTS (RTS &gt; 1) and number of production factors, the productivity growth rate of the enterprises is higher. If the number of production factors decreases, the productivity change rate will also decrease. AE is the change in an enterprise’s ability to choose its input level and ensure that the input-price ratio is equal to the corresponding marginal output ratio; $\lambda_{L} + \lambda_{K} = 1$, $\lambda_{K} - S_{K}$, and $\lambda_{L} - S_{L}$ are symmetrical and opposite in sign. Therefore, the redistribution of factors, i.e., increasing labor intensity and decreasing capital investment, will inevitably change the allocation efficiency.
+TC refers to the increase in the maximum output that can be obtained from a given input level, thus capturing the upward transformation of the production function. TEC refers to the ability of an enterprise to obtain the maximum output at a given input level and can also measure the change in TFP due to the shift to the production function. SC refers to the change in TFP caused by the change in business scale, the influence of which depends on technology and factor accumulation. When the returns to scale (RTS) are constant (RTS = 1), SC is offset. With the increasing RTS (RTS > 1) and number of production factors, the productivity growth rate of the enterprises is higher. If the number of production factors decreases, the productivity change rate will also decrease. AE is the change in an enterprise’s ability to choose its input level and ensure that the input-price ratio is equal to the corresponding marginal output ratio; $\lambda_{L} + \lambda_{K} = 1$, $\lambda_{K} - S_{K}$, and $\lambda_{L} - S_{L}$ are symmetrical and opposite in sign. Therefore, the redistribution of factors, i.e., increasing labor intensity and decreasing capital investment, will inevitably change the allocation efficiency.
 
 SC, TC, and TE are related to the technical part of TFP change, which can be calculated by estimated production technology (such as the output distance function and the parameters estimated by TE in Equation (1)). AE is caused by profit maximization, which violates the first-order condition. If there are some imperfections in the market (such as transaction costs, risks, quantity restrictions, incomplete information, or profits) or the assumption of implied profit maximization is not enough, a violation may occur. Because these influences are caused by market or behavioral conditions (they represent a part of technically undetermined TFP changes), AE is called the market part of TFP change and is the difference between the Divisia index and the three technical components: AE = *g<sub>TFP</sub>* − (SC + TC + TE).
 
@@ -171,22 +179,30 @@ The data in this study are from the Wind and CSMAR databases for 2006 to 2020. O
 The decomposition involves calculating the cost shares of the input factors. To ensure the availability of data, this study followed Tu and Xiao \[66\] by adopting the current year sum of depreciation, amortization, and interest expenses as the costs of the capital inputs. Moreover, we used the compensation of employees’ payables as the labor input costs. The descriptive statistics of the indicators of the three types of listed companies are shown in [Table 1](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t001).
 
 **Table 1.** Descriptive statistics of relevant indicators of listed enterprises with three kinds of ownership.
-| Variable | Central State-Owned / lnY | Central State-Owned / lnK | Central State-Owned / lnL | Local State-Owned / lnY | Local State-Owned / lnK | Local State-Owned / lnL | Private Enterprise / lnY | Private Enterprise / lnK | Private Enterprise / lnL |
-| --------- | ------------------------- | ------------------------- | ------------------------- | ----------------------- | ----------------------- | ----------------------- | ------------------------ | ------------------------ | ------------------------ |
-| Mean | 11.05 | 11.9 | 8.423 | 10.87 | 11.62 | 8.089 | 10.41 | 11.06 | 8.057 |
-| Std. Dev. | 1.654 | 2.072 | 1.393 | 1.349 | 1.611 | 1.338 | 1.309 | 1.309 | 1.116 |
-| Min | 5.674 | 4.696 | 3.466 | 6.235 | 5.43 | 2.708 | 4.46 | 5.061 | 3.178 |
-| Max | 17.34 | 17.96 | 13.02 | 15.64 | 16.01 | 12.29 | 14.29 | 14.71 | 11.47 |
-| N | 1920 | 1920 | 1920 | 3390 | 3390 | 3390 | 2190 | 2190 | 2190 |
+
+<table>
+<thead>
+<tr><th></th><th colspan="3">Central State-Owned</th><th colspan="3">Local State-Owned</th><th colspan="3">Private Enterprise</th></tr>
+<tr><th>Variable</th><th>lnY</th><th>lnK</th><th>lnL</th><th>lnY</th><th>lnK</th><th>lnL</th><th>lnY</th><th>lnK</th><th>lnL</th></tr>
+</thead>
+<tbody>
+<tr><td>Mean</td><td>11.05</td><td>11.9</td><td>8.423</td><td>10.87</td><td>11.62</td><td>8.089</td><td>10.41</td><td>11.06</td><td>8.057</td></tr>
+<tr><td>Std. Dev.</td><td>1.654</td><td>2.072</td><td>1.393</td><td>1.349</td><td>1.611</td><td>1.338</td><td>1.309</td><td>1.309</td><td>1.116</td></tr>
+<tr><td>Min</td><td>5.674</td><td>4.696</td><td>3.466</td><td>6.235</td><td>5.43</td><td>2.708</td><td>4.46</td><td>5.061</td><td>3.178</td></tr>
+<tr><td>Max</td><td>17.34</td><td>17.96</td><td>13.02</td><td>15.64</td><td>16.01</td><td>12.29</td><td>14.29</td><td>14.71</td><td>11.47</td></tr>
+<tr><td>N</td><td>1920</td><td>1920</td><td>1920</td><td>3390</td><td>3390</td><td>3390</td><td>2190</td><td>2190</td><td>2190</td></tr>
+</tbody>
+</table>
 
 ### 4.3. Industry Classification Method
 
 According to Lu Tong and Dang Yin \[68\] and the industry classification of the China Securities and Regulatory Commission (CSRC) 2012 \[69\], the manufacturing industry can be subdivided into 44 sub-industries classified into labor-, capital-, and technology-intensive, as shown in [Table 2](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t002).
 
 **Table 2.** Industry classifications by factor intensity.
-| Labor-Intensive | Capital-Intensive | Technology-Intensive |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A Agriculture, forestry, animal husbandry and fishery<br>B Mining industry<br>C13 Processing of food from agricultural products<br>C14 Manufacture of foods<br>C15 Wine, beverage and refined tea manufacturing<br>C17 Manufacture of textile<br>C18 Manufacture of textile wearing apparel and fashion<br>C19 Manufacture of leather, fur, feather and related products, manufacture of footwear<br>C20 Processing of timber, manufacture of wood, bamboo, rattan, palm and straw products<br>C21 Manufacture of furniture<br>D Production and supply of electric power, heat power, gas and water<br>E Construction industry<br>F Wholesale and retail trade<br>G Transportation, warehousing and postal services<br>R Culture, sports and entertainment industry<br>S Comprehensive | C22 Manufacture of paper and paper products<br>C23 Printing, reproduction of recording media<br>C24 Culture and education, art, sports and recreation goods manufacturing<br>C25 Processing of petroleum, coking, processing of nuclear fuel<br>C26 Manufacture of raw chemical materials and chemical products<br>C28 Manufacture of chemical fibers<br>C29 Manufacture of rubber and plastics<br>C30 Manufacture of non-metallic mineral products<br>C31 Smelting and pressing of ferrous metals<br>C32 Smelting and pressing of non-ferrous metals<br>C33 Manufacture of metal products<br>K Real estate industry<br>L Lease and business services industry<br>M Scientific research and technology services<br>N Water conservancy, environment and public facilities management<br>Q Health and social work<br>O Residential services, repairs and other services | C27 Manufacture of medicines<br>C34 Manufacture of general purpose machinery<br>C35 Manufacture of special purpose machinery<br>C36 Automobile manufacturing industry<br>C37 Manufacturing of railway, marine, aerospace and other transportation equipment<br>C38 Manufacture of electrical machinery and equipment<br>C39 Manufacture of communication equipment, computers and other electronic equipment<br>C41 Other manufacturing<br>C43 Manufacture of metal products, machinery and equipment repair industry<br>I Information transmission, software and information technology services |
+
+| Labor-Intensive                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Capital-Intensive                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Technology-Intensive                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A Agriculture, forestry, animal husbandry and fishery<br>B Mining industry<br>C13 Processing of food from agricultural products<br>C14 Manufacture of foods<br>C15 Wine, beverage and refined tea manufacturing<br>C17 Manufacture of textile<br>C18 Manufacture of textile wearing apparel and fashion<br>C19 Manufacture of leather, fur, feather and related products, manufacture of footwear <br>C20 Processing of timber, manufacture of wood, bamboo, rattan, palm and straw products<br>C21 Manufacture of furniture<br>D Production and supply of electric power, heat power, gas and water<br>E Construction industry<br>F Wholesale and retail trade<br>G Transportation, warehousing and postal services<br>R Culture, sports and entertainment industry<br>S Comprehensive | C22 Manufacture of paper and paper products<br>C23 Printing, reproduction of recording media<br>C24 Culture and education, art, sports and recreation goods manufacturing<br>C25 Processing of petroleum, coking, processing of nuclear fuel<br>C26 Manufacture of raw chemical materials and chemical products<br>C28 Manufacture of chemical fibers<br>C29 Manufacture of rubber and plastics<br>C30 Manufacture of non-metallic mineral products<br>C31 Smelting and pressing of ferrous metals<br>C32 Smelting and pressing of non-ferrous metals<br>C33 Manufacture of metal products<br>K Real estate industry<br>L Lease and business services industry<br>M Scientific research and technology services<br>N Water conservancy, environment and public facilities management<br>Q Health and social work<br>O Residential services, repairs and other services | C27 Manufacture of medicines<br>C34 Manufacture of general purpose machinery<br>C35 Manufacture of special purpose machinery<br>C36 Automobile manufacturing industry<br>C37 Manufacturing of railway, marine, aerospace and other transportation equipment<br>C38 Manufacture of electrical machinery and equipment<br>C39 Manufacture of communication equipment, computers and other electronic equipment<br>C41 Other manufacturing<br>C43 Manufacture of metal products, machinery and equipment repair industry<br>I Information transmission, software and information technology services |
 
 Note: According to Lu and Dang \[68\] and the industry classification of China Securities Regulatory Commission in 2012 \[69\], the manufacturing industry can be divided into 44 sub industries, which are labor intensive, capital intensive and technology intensive. Source: own elaboration.
 
@@ -199,36 +215,43 @@ Before SFA estimation, descriptive statistics ([Table A1](https://www.mdpi.com/2
 Stata 16.0 software was used to estimate the frontier production function. The estimated parameter values and test results are shown in [Table 3](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t003).
 
 **Table 3.** SFA estimation results of all ownership enterprises.
-| Parameter | (1) / Central State-Owned Enterprise | (2) / Local State-Owned Enterprise | (3) / Private Enterprise |
-| ------------------------- | ------------------------------------ | ---------------------------------- | ------------------------ |
-| *β<sub>0</sub>* | 8.058 \*\*\* | 9.041 \*\*\* | 12.843 \*\*\* |
-| | (18.22) | (15.50) | (11.92) |
-| *β<sub>t</sub>* | 0.076 \*\*\* | 0.139 \*\*\* | 0.098 \*\*\* |
-| | (4.03) | (7.24) | (3.05) |
-| *β<sub>K</sub>* | −0.568 \*\*\* | −0.193 \* | −0.208 |
-| | (−6.34) | (−1.94) | (−1.33) |
-| *β<sub>L</sub>* | 0.573 \*\*\* | −0.039 | −1.001 \*\*\* |
-| | (4.03) | (−0.35) | (−4.45) |
-| $\beta tt$ | 0.004 \*\*\* | 0.002 \*\*\* | 0.000 |
-| | (6.09) | (3.86) | (0.04) |
-| *β<sub>KK</sub>* | 0.089 \*\*\* | 0.046 \*\*\* | 0.030 \*\*\* |
-| | (13.42) | (7.54) | (2.60) |
-| *β<sub>LL</sub>* | 0.075 \*\*\* | 0.065 \*\*\* | 0.081 \*\*\* |
-| | (5.95) | (8.59) | (6.29) |
-| *β<sub>KL</sub>* | −0.126 \*\*\* | −0.062 \*\*\* | −0.011 |
-| | (−9.28) | (−5.74) | (−0.53) |
-| *β<sub>Kt</sub>* | −0.006 \*\*\* | −0.008 \*\*\* | −0.005 |
-| | (−2.82) | (−4.10) | (−1.33) |
-| *β<sub>Lt</sub>* | −0.005 \* | −0.005 \*\* | 0.002 |
-| | (−1.74) | (−1.97) | (0.59) |
-| γ | 0.876 | 0.889 | 0.867 |
-| Observations | 1920 | 3390 | 2190 |
-| Number of dmu | 128 | 226 | 146 |
-| Wald chi<sup>2</sup> (9) | 3265.72 | 3120.31 | 2423.62 |
-| Prob &gt; chi<sup>2</sup> | 0.000 | 0.000 | 0.000 |
-| Log likelihood | −1423.292 | −2809.570 | −2000.917 |
 
-Notes: <sup>1</sup> \*, \*\* and \*\*\* are significant at the level of 10%, 5% and 1%, respectively, and the z statistic is in parentheses. <sup>2</sup> The symbols above the variable column correspond to Equation (6), and the variable description table is shown in [Table A4](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t0A4). <sup>3</sup> Prob &gt; chi<sup>2</sup> indicates the concomitant probability of chi square, which is less than 1%, indicating that the model as a whole passes the significance test at the significance level of 1%.
+<table>
+<thead>
+<tr><th rowspan="2">Parameter</th><th>(1)</th><th>(2)</th><th>(3)</th></tr>
+<tr><th>Central State-Owned Enterprise</th><th>Local State-Owned Enterprise</th><th>Private Enterprise</th></tr>
+</thead>
+<tbody>
+<tr><td><em>β<sub>0</sub></em></td><td>8.058 ***</td><td>9.041 ***</td><td>12.843 ***</td></tr>
+<tr><td></td><td>(18.22)</td><td>(15.50)</td><td>(11.92)</td></tr>
+<tr><td><em>β<sub>t</sub></em></td><td>0.076 ***</td><td>0.139 ***</td><td>0.098 ***</td></tr>
+<tr><td></td><td>(4.03)</td><td>(7.24)</td><td>(3.05)</td></tr>
+<tr><td><em>β<sub>K</sub></em></td><td>−0.568 ***</td><td>−0.193 *</td><td>−0.208</td></tr>
+<tr><td></td><td>(−6.34)</td><td>(−1.94)</td><td>(−1.33)</td></tr>
+<tr><td><em>β<sub>L</sub></em></td><td>0.573 ***</td><td>−0.039</td><td>−1.001 ***</td></tr>
+<tr><td></td><td>(4.03)</td><td>(−0.35)</td><td>(−4.45)</td></tr>
+<tr><td>$\beta tt$</td><td>0.004 ***</td><td>0.002 ***</td><td>0.000</td></tr>
+<tr><td></td><td>(6.09)</td><td>(3.86)</td><td>(0.04)</td></tr>
+<tr><td><em>β<sub>KK</sub></em></td><td>0.089 ***</td><td>0.046 ***</td><td>0.030 ***</td></tr>
+<tr><td></td><td>(13.42)</td><td>(7.54)</td><td>(2.60)</td></tr>
+<tr><td><em>β<sub>LL</sub></em></td><td>0.075 ***</td><td>0.065 ***</td><td>0.081 ***</td></tr>
+<tr><td></td><td>(5.95)</td><td>(8.59)</td><td>(6.29)</td></tr>
+<tr><td><em>β<sub>KL</sub></em></td><td>−0.126 ***</td><td>−0.062 ***</td><td>−0.011</td></tr>
+<tr><td></td><td>(−9.28)</td><td>(−5.74)</td><td>(−0.53)</td></tr>
+<tr><td><em>β<sub>Kt</sub></em></td><td>−0.006 ***</td><td>−0.008 ***</td><td>−0.005</td></tr>
+<tr><td></td><td>(−2.82)</td><td>(−4.10)</td><td>(−1.33)</td></tr>
+<tr><td><em>β<sub>Lt</sub></em></td><td>−0.005 *</td><td>−0.005 **</td><td>0.002</td></tr>
+<tr><td></td><td>(−1.74)</td><td>(−1.97)</td><td>(0.59)</td></tr>
+<tr><td>γ</td><td>0.876</td><td>0.889</td><td>0.867</td></tr>
+<tr><td>Observations</td><td>1920</td><td>3390</td><td>2190</td></tr>
+<tr><td>Number of dmu</td><td>128</td><td>226</td><td>146</td></tr>
+<tr><td>Wald chi<sup>2</sup> (9)</td><td>3265.72</td><td>3120.31</td><td>2423.62</td></tr>
+<tr><td>Prob &gt; chi<sup>2</sup></td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+<tr><td>Log likelihood</td><td>−1423.292</td><td>−2809.570</td><td>−2000.917</td></tr>
+</tbody>
+</table>
+
+Notes: <sup>1</sup> \*, \*\* and \*\*\* are significant at the level of 10%, 5% and 1%, respectively, and the z statistic is in parentheses. <sup>2</sup> The symbols above the variable column correspond to Equation (6), and the variable description table is shown in [Table A4](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t0A4). <sup>3</sup> Prob > chi<sup>2</sup> indicates the concomitant probability of chi square, which is less than 1%, indicating that the model as a whole passes the significance test at the significance level of 1%.
 
 Most of the coefficients in the SFA results for the central SOEs are significant at the level of 1%; γ = 0.876 shows that 87.6% of estimation error is due to technical inefficiency loss, while 12.4% of estimation error is caused by uncontrollable pure random factors, so the adoption of SFA is justified. The maximum likelihood value is −1423.292, which indicates that the model fits well. Most of the coefficients of the local SOEs are significant at the level of 1%; γ = 0.889 shows that more than 88.9% of estimation error is due to technical inefficiency loss, while 10.1% of estimation error is caused by uncontrollable pure random factors, so SFA is also justified. The maximum likelihood value is −2809.570, which also indicates that the model fits well. Most of the coefficients of the private enterprises are significant at the level of 1%. Next, γ = 0.867 shows that more than 86.7% of estimation error is due to technical inefficiency loss, while 13.3% of estimation error is caused by uncontrollable pure random factors, so SFA is again justified. The maximum likelihood value is −2000.917, which again indicates that the model fits well.
 
@@ -249,13 +272,14 @@ The following sections present comparative analyses of the preliminary TE measur
 All the listed enterprises were classified according to the three intensive industries, and their average TE values from 2007 to 2020 are shown in [Table 4](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t004).
 
 **Table 4.** The average value of TE of enterprises under all kinds of ownership by industry.
+
 | Industry Classification | Central State-Owned Enterprise | Local State-Owned Enterprise | Private Enterprise | Industry Average |
 | ----------------------- | ------------------------------ | ---------------------------- | ------------------ | ---------------- |
-| Labor-intensive | 0.5879 | 0.5816 | 0.5741 | 0.5812 |
-| Capital-intensive | 0.5673 | 0.4982 | 0.6063 | 0.5573 |
-| Technology-intensive | 0.5886 | 0.6122 | 0.6111 | 0.6040 |
+| Labor-intensive         | 0.5879                         | 0.5816                       | 0.5741             | 0.5812           |
+| Capital-intensive       | 0.5673                         | 0.4982                       | 0.6063             | 0.5573           |
+| Technology-intensive    | 0.5886                         | 0.6122                       | 0.6111             | 0.6040           |
 
-In terms of overall industry averages, capital-intensive industries have the highest TE, followed by labor- and technology-intensive. However, the TE of the private enterprises in the technology-intensive industries is higher than in the capital-intensive, because of the low TE of the central and local SOEs in the technology-intensive industries, especially that of the latter, which is only 0.49822 and pulls down the TE of the technology-intensive industries as a whole. In the labor-intensive industries, the TE of central SOEs, local SOEs and private enterprises are very close to the industry average (the gap between them and the industry average is less than 0.01). Therefore, the single factor ANOVA method is used to compare the TE differences of different ownership, because the concomitant probability of F statistic is 0.4254 &gt; 0.1 ([Table A3](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t0A3).). These industries have been reformed to a certain extent, to separate the government and enterprises, as the latter is the foundation of national economic life. However, 39 central SOEs and 118 local SOEs account for 78.89% of the overall number of enterprises, of which only 42 are private. This finding indicates that the monopoly power of SOEs still exists in the labor-intensive industries and puts up high barriers to entry for private enterprises. However, monopoly reduces the market competition faced by SOEs, while private enterprises can improve their competitiveness through layoffs. Therefore, the technical efficiency of state-owned enterprises and private enterprises in labor-intensive industries is almost the same.
+In terms of overall industry averages, capital-intensive industries have the highest TE, followed by labor- and technology-intensive. However, the TE of the private enterprises in the technology-intensive industries is higher than in the capital-intensive, because of the low TE of the central and local SOEs in the technology-intensive industries, especially that of the latter, which is only 0.49822 and pulls down the TE of the technology-intensive industries as a whole. In the labor-intensive industries, the TE of central SOEs, local SOEs and private enterprises are very close to the industry average (the gap between them and the industry average is less than 0.01). Therefore, the single factor ANOVA method is used to compare the TE differences of different ownership, because the concomitant probability of F statistic is 0.4254 > 0.1 ([Table A3](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t0A3).). These industries have been reformed to a certain extent, to separate the government and enterprises, as the latter is the foundation of national economic life. However, 39 central SOEs and 118 local SOEs account for 78.89% of the overall number of enterprises, of which only 42 are private. This finding indicates that the monopoly power of SOEs still exists in the labor-intensive industries and puts up high barriers to entry for private enterprises. However, monopoly reduces the market competition faced by SOEs, while private enterprises can improve their competitiveness through layoffs. Therefore, the technical efficiency of state-owned enterprises and private enterprises in labor-intensive industries is almost the same.
 
 For the capital-intensive industries, both the local SOEs and private enterprises have relatively high TE, whereas the central SOEs are relatively less technically efficient. The scale and crowding effects are two sides of the same coin, and agglomeration also leads to a transformation from the former to the latter \[73\]. In general, SOEs have more capital and scale resources, so they have certain advantages in terms of time and space, as well as efficiency. Therefore, when environmental interference factors are excluded, SOEs should be more efficient, as is reflected in the higher TE of the local SOEs. However, when the scale effect reaches a certain level, this can lead to an intra-industry crowding effect, with consequences such as large but single volumes of business, non-profit orientations of enterprise resources, or too many branch offices in an enterprise, all of which lead to a less than optimal allocation of production factors. The benefits of scale originally enjoyed by the central SOEs have become weaker than those of the local SOEs and private enterprises, which have been more flexible in resource allocation.
 
@@ -266,15 +290,16 @@ In the technology-intensive industries, the TE of the private enterprises is the
 China’s mainland is generally divided into seven geographical regions: northeastern (Heilongjiang, Jilin, and Liaoning Provinces), eastern (Shanghai City; Jiangsu, Zhejiang, Anhui, Fujian, Jiangxi, and Shandong Provinces), northern (Beijing and Tianjin Cities; Shanxi and Hebei Provinces; Inner Mongolia Autonomous Region), central (Henan, Hubei, and Hunan Provinces), southern (Guangdong and Hainan Provinces; Guangxi Zhuang Autonomous Region), southwestern (Sichuan, Guizhou, and Yunnan Provinces; Chongqing City; Tibet Autonomous Region), and northwestern (Shaanxi, Gansu, and Qinghai Provinces; Ningxia Hui and Xinjiang Uygur Autonomous Regions). [Table 5](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t005) lists by descending order of average TE each type of enterprise in each region over a ten-year period.
 
 **Table 5.** Average TE of ownership enterprises by region.
-| Region | Central State-Owned Enterprises | Local State-Owned Enterprises | Private Enterprises | Mean Value |
+
+| Region          | Central State-Owned Enterprises | Local State-Owned Enterprises | Private Enterprises | Mean Value |
 | --------------- | ------------------------------- | ----------------------------- | ------------------- | ---------- |
-| North China | 0.6567 | 0.6684 | 0.5363 | 0.6205 |
-| South China | 0.6272 | 0.6036 | 0.5714 | 0.6007 |
-| East China | 0.5943 | 0.5816 | 0.6115 | 0.5958 |
-| Northeast China | 0.5022 | 0.5202 | 0.6287 | 0.5504 |
-| Southwest China | 0.4579 | 0.4791 | 0.6252 | 0.5208 |
-| Northwest China | 0.3855 | 0.4527 | 0.6977 | 0.5119 |
-| Central China | 0.5225 | 0.4526 | 0.4585 | 0.4779 |
+| North China     | 0.6567                          | 0.6684                        | 0.5363              | 0.6205     |
+| South China     | 0.6272                          | 0.6036                        | 0.5714              | 0.6007     |
+| East China      | 0.5943                          | 0.5816                        | 0.6115              | 0.5958     |
+| Northeast China | 0.5022                          | 0.5202                        | 0.6287              | 0.5504     |
+| Southwest China | 0.4579                          | 0.4791                        | 0.6252              | 0.5208     |
+| Northwest China | 0.3855                          | 0.4527                        | 0.6977              | 0.5119     |
+| Central China   | 0.5225                          | 0.4526                        | 0.4585              | 0.4779     |
 
 The three regions with the highest mean TE are the northern, southern, and eastern. Beijing has made great contributions to the TE of northern China, with a mean value of 0.6739, which ranks second among all the provinces. The TE of southern China ranks second among all the regions. Here, Guangdong Province has made important contributions, with an average TE of 0.6150, which ranks fifth among all provinces. The average TE of eastern China is slightly lower than that of southern China. The main driving engine is Shanghai, with an average TE of 0.6955, which ranks first among all the provinces. However, the average TE of Anhui Province in eastern China is low, at only 0.5119, which lowers the overall level of the region’s TE, such that it ranks third among all the regions. Although the average TE of SOEs in eastern China is far lower than that in southern China, eastern China has the largest number of private listed enterprises among all the regions. During 2007 to 2020, 1185 observations accounted for 54.11% of the total number of private listed enterprises. With this huge base, the average TE of the private enterprises in eastern China remained at 0.6115, which has generally raised the TE level of all types of listed companies in the region. The average TE of the local SOEs in the top three regions is much higher than those in the remaining regions, but the differences in the TE of the private enterprises among the seven regions are not very large. In particular, the TE of central China’s central SOEs ranks fourth among the regions. However, the low level of the TE, at only 0.4526 of the local SOEs, leaves this region ranking last. Therefore, we can conclude that the level of the TE of the local SOEs largely determines the level of the whole region.
 
@@ -289,53 +314,59 @@ Northwestern China is a vast area characterized by drought and water shortages, 
 A large difference exists between the total number of employees in the databases of some enterprises and the data of industrial added value after reduction in successive years. It is reasonable to suspect that abnormal values are present in the original data, which would make the calculated SC and AE values too large or too small, thereby affecting the stability of the results. Therefore, we removed 36 abnormal values with SC and AE greater than 5 or less than −5, which would account for 0.48% of the total number of 7500 records, to ensure the stability of the results, which are shown in [Table 6](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t006).
 
 **Table 6.** SFA decomposition results of all ownership enterprises, from 2007 to 2020.
-| | Year | TE | TC | SC | AE | *g<sub>TFP</sub>* |
-| ------------------------------- | ---------- | ------- | ------- | ------- | ------- | ----------------- |
-| Central state-owned enterprises | 2007 | 0.1878 | −0.0125 | −0.0518 | 0.0486 | 0.1721 |
-| Central state-owned enterprises | 2008 | −0.0447 | −0.0061 | −0.0630 | 0.0373 | −0.0766 |
-| Central state-owned enterprises | 2009 | 0.2150 | 0.0004 | −0.0381 | 0.0036 | 0.1808 |
-| Central state-owned enterprises | 2010 | 0.1127 | 0.0063 | −0.0660 | 0.0733 | 0.1264 |
-| Central state-owned enterprises | 2011 | −0.0225 | 0.0138 | −0.0264 | 0.0334 | −0.0016 |
-| Central state-owned enterprises | 2012 | 0.0881 | 0.0201 | −0.0460 | 0.0222 | 0.0844 |
-| Central state-owned enterprises | 2013 | 0.1037 | 0.0267 | −0.0436 | −0.0195 | 0.0673 |
-| Central state-owned enterprises | 2014 | 0.0760 | 0.0335 | −0.0410 | −0.0414 | 0.0270 |
-| Central state-owned enterprises | 2015 | −0.0061 | 0.0406 | −0.0287 | −0.0471 | −0.0414 |
-| Central state-owned enterprises | 2016 | 0.3380 | 0.0473 | −0.0527 | −0.0401 | 0.2925 |
-| Central state-owned enterprises | 2017 | 0.1426 | 0.0546 | −0.0287 | −0.0174 | 0.1510 |
-| Central state-owned enterprises | 2018 | 0.0060 | 0.0622 | −0.0252 | 0.0073 | 0.0503 |
-| Central state-owned enterprises | 2019 | 0.0311 | 0.0693 | −0.0461 | −0.0056 | 0.0487 |
-| Central state-owned enterprises | 2020 | 0.0112 | 0.0769 | −0.0159 | −0.0203 | 0.0518 |
-| Central state-owned enterprises | Mean value | 0.0885 | 0.0309 | −0.0410 | 0.0024 | 0.0809 |
-| Local state-owned enterprises | 2007 | 0.2187 | 0.0264 | −0.0800 | 0.0503 | 0.2154 |
-| Local state-owned enterprises | 2008 | 0.0055 | 0.0296 | −0.0604 | 0.0476 | 0.0225 |
-| Local state-owned enterprises | 2009 | 0.1730 | 0.0324 | −0.0611 | −0.0147 | 0.1295 |
-| Local state-owned enterprises | 2010 | 0.2695 | 0.0353 | −0.0925 | 0.0131 | 0.2254 |
-| Local state-owned enterprises | 2011 | 0.0171 | 0.0384 | −0.0736 | 0.0534 | 0.0352 |
-| Local state-owned enterprises | 2012 | −0.0458 | 0.0405 | −0.0963 | 0.0743 | −0.0273 |
-| Local state-owned enterprises | 2013 | 0.0828 | 0.0438 | −0.0615 | −0.0064 | 0.0587 |
-| Local state-owned enterprises | 2014 | 0.0189 | 0.0468 | −0.0472 | −0.0104 | 0.0081 |
-| Local state-owned enterprises | 2015 | 0.1338 | 0.0498 | −0.0721 | −0.0501 | 0.0614 |
-| Local state-owned enterprises | 2016 | 0.1787 | 0.0529 | −0.0731 | −0.0105 | 0.1480 |
-| Local state-owned enterprises | 2017 | 0.1702 | 0.0565 | −0.0230 | −0.0072 | 0.1966 |
-| Local state-owned enterprises | 2018 | 0.0039 | 0.0606 | −0.0120 | 0.0010 | 0.0535 |
-| Local state-owned enterprises | 2019 | −0.0265 | 0.0640 | −0.0190 | −0.0140 | 0.0045 |
-| Local state-owned enterprises | 2020 | 0.0152 | 0.0674 | −0.0587 | −0.0176 | 0.0064 |
-| Local state-owned enterprises | Mean value | 0.0868 | 0.0460 | −0.0593 | 0.0078 | 0.0813 |
-| Private enterprises | 2007 | 0.1432 | 0.0665 | −0.0808 | 0.0313 | 0.1602 |
-| Private enterprises | 2008 | −0.0651 | 0.0666 | −0.0742 | 0.0496 | −0.0231 |
-| Private enterprises | 2009 | 0.2820 | 0.0663 | −0.1069 | −0.0300 | 0.2114 |
-| Private enterprises | 2010 | 0.1356 | 0.0664 | −0.0718 | 0.0257 | 0.1558 |
-| Private enterprises | 2011 | 0.0173 | 0.0661 | −0.0395 | 0.0275 | 0.0713 |
-| Private enterprises | 2012 | −0.0495 | 0.0660 | −0.0807 | 0.0264 | −0.0378 |
-| Private enterprises | 2013 | 0.2097 | 0.0656 | −0.0589 | −0.0467 | 0.1697 |
-| Private enterprises | 2014 | 0.0275 | 0.0653 | −0.0604 | −0.0206 | 0.0118 |
-| Private enterprises | 2015 | 0.0421 | 0.0648 | −0.0980 | −0.0112 | −0.0022 |
-| Private enterprises | 2016 | 0.2272 | 0.0645 | −0.0678 | −0.0367 | 0.1872 |
-| Private enterprises | 2017 | 0.1001 | 0.0645 | −0.0566 | −0.0036 | 0.1043 |
-| Private enterprises | 2018 | −0.0357 | 0.0645 | −0.0468 | −0.0020 | −0.0201 |
-| Private enterprises | 2019 | 0.0512 | 0.0643 | −0.0112 | −0.0152 | 0.0891 |
-| Private enterprises | 2020 | 0.1686 | 0.0642 | −0.0273 | −0.0461 | 0.1594 |
-| Private enterprises | Mean value | 0.0896 | 0.0654 | −0.0629 | −0.0037 | 0.0884 |
+
+<table>
+<thead>
+<tr><th></th><th>Year</th><th>TE</th><th>TC</th><th>SC</th><th>AE</th><th><em>g<sub>TFP</sub></em></th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="15">Central state-owned enterprises</td><td>2007</td><td>0.1878</td><td>−0.0125</td><td>−0.0518</td><td>0.0486</td><td>0.1721</td></tr>
+<tr><td>2008</td><td>−0.0447</td><td>−0.0061</td><td>−0.0630</td><td>0.0373</td><td>−0.0766</td></tr>
+<tr><td>2009</td><td>0.2150</td><td>0.0004</td><td>−0.0381</td><td>0.0036</td><td>0.1808</td></tr>
+<tr><td>2010</td><td>0.1127</td><td>0.0063</td><td>−0.0660</td><td>0.0733</td><td>0.1264</td></tr>
+<tr><td>2011</td><td>−0.0225</td><td>0.0138</td><td>−0.0264</td><td>0.0334</td><td>−0.0016</td></tr>
+<tr><td>2012</td><td>0.0881</td><td>0.0201</td><td>−0.0460</td><td>0.0222</td><td>0.0844</td></tr>
+<tr><td>2013</td><td>0.1037</td><td>0.0267</td><td>−0.0436</td><td>−0.0195</td><td>0.0673</td></tr>
+<tr><td>2014</td><td>0.0760</td><td>0.0335</td><td>−0.0410</td><td>−0.0414</td><td>0.0270</td></tr>
+<tr><td>2015</td><td>−0.0061</td><td>0.0406</td><td>−0.0287</td><td>−0.0471</td><td>−0.0414</td></tr>
+<tr><td>2016</td><td>0.3380</td><td>0.0473</td><td>−0.0527</td><td>−0.0401</td><td>0.2925</td></tr>
+<tr><td>2017</td><td>0.1426</td><td>0.0546</td><td>−0.0287</td><td>−0.0174</td><td>0.1510</td></tr>
+<tr><td>2018</td><td>0.0060</td><td>0.0622</td><td>−0.0252</td><td>0.0073</td><td>0.0503</td></tr>
+<tr><td>2019</td><td>0.0311</td><td>0.0693</td><td>−0.0461</td><td>−0.0056</td><td>0.0487</td></tr>
+<tr><td>2020</td><td>0.0112</td><td>0.0769</td><td>−0.0159</td><td>−0.0203</td><td>0.0518</td></tr>
+<tr><td>Mean value</td><td>0.0885</td><td>0.0309</td><td>−0.0410</td><td>0.0024</td><td>0.0809</td></tr>
+<tr><td rowspan="15">Local state-owned enterprises</td><td>2007</td><td>0.2187</td><td>0.0264</td><td>−0.0800</td><td>0.0503</td><td>0.2154</td></tr>
+<tr><td>2008</td><td>0.0055</td><td>0.0296</td><td>−0.0604</td><td>0.0476</td><td>0.0225</td></tr>
+<tr><td>2009</td><td>0.1730</td><td>0.0324</td><td>−0.0611</td><td>−0.0147</td><td>0.1295</td></tr>
+<tr><td>2010</td><td>0.2695</td><td>0.0353</td><td>−0.0925</td><td>0.0131</td><td>0.2254</td></tr>
+<tr><td>2011</td><td>0.0171</td><td>0.0384</td><td>−0.0736</td><td>0.0534</td><td>0.0352</td></tr>
+<tr><td>2012</td><td>−0.0458</td><td>0.0405</td><td>−0.0963</td><td>0.0743</td><td>−0.0273</td></tr>
+<tr><td>2013</td><td>0.0828</td><td>0.0438</td><td>−0.0615</td><td>−0.0064</td><td>0.0587</td></tr>
+<tr><td>2014</td><td>0.0189</td><td>0.0468</td><td>−0.0472</td><td>−0.0104</td><td>0.0081</td></tr>
+<tr><td>2015</td><td>0.1338</td><td>0.0498</td><td>−0.0721</td><td>−0.0501</td><td>0.0614</td></tr>
+<tr><td>2016</td><td>0.1787</td><td>0.0529</td><td>−0.0731</td><td>−0.0105</td><td>0.1480</td></tr>
+<tr><td>2017</td><td>0.1702</td><td>0.0565</td><td>−0.0230</td><td>−0.0072</td><td>0.1966</td></tr>
+<tr><td>2018</td><td>0.0039</td><td>0.0606</td><td>−0.0120</td><td>0.0010</td><td>0.0535</td></tr>
+<tr><td>2019</td><td>−0.0265</td><td>0.0640</td><td>−0.0190</td><td>−0.0140</td><td>0.0045</td></tr>
+<tr><td>2020</td><td>0.0152</td><td>0.0674</td><td>−0.0587</td><td>−0.0176</td><td>0.0064</td></tr>
+<tr><td>Mean value</td><td>0.0868</td><td>0.0460</td><td>−0.0593</td><td>0.0078</td><td>0.0813</td></tr>
+<tr><td rowspan="15">Private enterprises</td><td>2007</td><td>0.1432</td><td>0.0665</td><td>−0.0808</td><td>0.0313</td><td>0.1602</td></tr>
+<tr><td>2008</td><td>−0.0651</td><td>0.0666</td><td>−0.0742</td><td>0.0496</td><td>−0.0231</td></tr>
+<tr><td>2009</td><td>0.2820</td><td>0.0663</td><td>−0.1069</td><td>−0.0300</td><td>0.2114</td></tr>
+<tr><td>2010</td><td>0.1356</td><td>0.0664</td><td>−0.0718</td><td>0.0257</td><td>0.1558</td></tr>
+<tr><td>2011</td><td>0.0173</td><td>0.0661</td><td>−0.0395</td><td>0.0275</td><td>0.0713</td></tr>
+<tr><td>2012</td><td>−0.0495</td><td>0.0660</td><td>−0.0807</td><td>0.0264</td><td>−0.0378</td></tr>
+<tr><td>2013</td><td>0.2097</td><td>0.0656</td><td>−0.0589</td><td>−0.0467</td><td>0.1697</td></tr>
+<tr><td>2014</td><td>0.0275</td><td>0.0653</td><td>−0.0604</td><td>−0.0206</td><td>0.0118</td></tr>
+<tr><td>2015</td><td>0.0421</td><td>0.0648</td><td>−0.0980</td><td>−0.0112</td><td>−0.0022</td></tr>
+<tr><td>2016</td><td>0.2272</td><td>0.0645</td><td>−0.0678</td><td>−0.0367</td><td>0.1872</td></tr>
+<tr><td>2017</td><td>0.1001</td><td>0.0645</td><td>−0.0566</td><td>−0.0036</td><td>0.1043</td></tr>
+<tr><td>2018</td><td>−0.0357</td><td>0.0645</td><td>−0.0468</td><td>−0.0020</td><td>−0.0201</td></tr>
+<tr><td>2019</td><td>0.0512</td><td>0.0643</td><td>−0.0112</td><td>−0.0152</td><td>0.0891</td></tr>
+<tr><td>2020</td><td>0.1686</td><td>0.0642</td><td>−0.0273</td><td>−0.0461</td><td>0.1594</td></tr>
+<tr><td>Mean value</td><td>0.0896</td><td>0.0654</td><td>−0.0629</td><td>−0.0037</td><td>0.0884</td></tr>
+</tbody>
+</table>
 
 [Table 6](https://www.mdpi.com/2227-7390/11/3/657#mathematics-11-00657-t006) shows the TFP growth rate of all types of enterprises, from 2007 to 2020, as well as four decomposition parts, in which TEC represents the growth rate of TE. Since 2006 was used as the base year for calculating TE, SC, and AE, the information from that year was not considered.
 
@@ -418,205 +449,209 @@ The authors declare no conflict of interest.
 ## Appendix A
 
 **Table A1.** Descriptive stati stics.
-| | t | lny | lnk | lnl | t2 | lnk2 | lnl2 | lnklnl | tlnk | tlnl |
+
+|                  | t            | lny          | lnk          | lnl          | t2           | lnk2        | lnl2       | lnklnl      | tlnk         | tlnl         |
 | ---------------- | ------------ | ------------ | ------------ | ------------ | ------------ | ----------- | ---------- | ----------- | ------------ | ------------ |
-| Mean | 8.529 | 10.850 | 11.570 | 8.221 | 89.000 | 136.800 | 69.210 | 96.610 | 100.100 | 71.310 |
-| Median | 9.000 | 10.770 | 11.447 | 8.248 | 81.000 | 131.034 | 68.032 | 94.005 | 96.966 | 69.646 |
-| Minimum | 2.000 | 4.460 | 4.696 | 2.708 | 4.000 | 22.050 | 7.334 | 21.280 | 11.720 | 5.416 |
-| Maximum | 15.000 | 17.340 | 17.960 | 13.020 | 225.000 | 322.700 | 169.500 | 233.500 | 265.600 | 192.900 |
-| Std. dev. | 4.033 | 1.431 | 1.696 | 1.274 | 70.150 | 40.150 | 20.950 | 26.790 | 52.030 | 37.240 |
-| Skewness | −0.008 | 0.393 | 0.201 | −0.117 | 0.520 | 0.823 | 0.555 | 0.731 | 0.249 | 0.227 |
-| Kurtosis | 1.787 | 3.923 | 3.995 | 3.987 | 2.000 | 4.600 | 4.254 | 4.796 | 2.101 | 2.090 |
+| Mean             | 8.529        | 10.850       | 11.570       | 8.221        | 89.000       | 136.800     | 69.210     | 96.610      | 100.100      | 71.310       |
+| Median           | 9.000        | 10.770       | 11.447       | 8.248        | 81.000       | 131.034     | 68.032     | 94.005      | 96.966       | 69.646       |
+| Minimum          | 2.000        | 4.460        | 4.696        | 2.708        | 4.000        | 22.050      | 7.334      | 21.280      | 11.720       | 5.416        |
+| Maximum          | 15.000       | 17.340       | 17.960       | 13.020       | 225.000      | 322.700     | 169.500    | 233.500     | 265.600      | 192.900      |
+| Std. dev.        | 4.033        | 1.431        | 1.696        | 1.274        | 70.150       | 40.150      | 20.950     | 26.790      | 52.030       | 37.240       |
+| Skewness         | −0.008       | 0.393        | 0.201        | −0.117       | 0.520        | 0.823       | 0.555      | 0.731       | 0.249        | 0.227        |
+| Kurtosis         | 1.787        | 3.923        | 3.995        | 3.987        | 2.000        | 4.600       | 4.254      | 4.796       | 2.101        | 2.090        |
 | Jarque–Bera test | 416.8 \*\*\* | 416.4 \*\*\* | 326.3 \*\*\* | 291.6 \*\*\* | 589.7 \*\*\* | 1492 \*\*\* | 794 \*\*\* | 1518 \*\*\* | 298.9 \*\*\* | 292.6 \*\*\* |
-| Observations | 6794 | 6794 | 6794 | 6794 | 6794 | 6794 | 6794 | 6794 | 6794 | 6794 |
+| Observations     | 6794         | 6794         | 6794         | 6794         | 6794         | 6794        | 6794       | 6794        | 6794         | 6794         |
 
 Note: \*\*\* indicate significance at the 1% and 5% levels, respectively.
 
 **Table A2.** Correlation matrix.
-| Variables | lny | t | lnk | lnl | t2 | lnk2 | lnl2 | lnklnl | tlnk | tlnl |
+
+| Variables | lny          | t            | lnk          | lnl          | t2           | lnk2         | lnl2         | lnklnl       | tlnk         | tlnl |
 | --------- | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ---- |
-| lny | 1 | | | | | | | | | |
-| t | 0.282 \*\*\* | 1 | | | | | | | | |
-| lnk | 0.711 \*\*\* | 0.202 \*\*\* | 1 | | | | | | | |
-| lnl | 0.631 \*\*\* | 0.232 \*\*\* | 0.678 \*\*\* | 1 | | | | | | |
-| t2 | 0.273 \*\*\* | 0.979 \*\*\* | 0.195 \*\*\* | 0.217 \*\*\* | 1 | | | | | |
-| lnk2 | 0.732 \*\*\* | 0.201 \*\*\* | 0.992 \*\*\* | 0.671 \*\*\* | 0.194 \*\*\* | 1 | | | | |
-| lnl2 | 0.657 \*\*\* | 0.225 \*\*\* | 0.691 \*\*\* | 0.991 \*\*\* | 0.212 \*\*\* | 0.692 \*\*\* | 1 | | | |
-| lnklnl | 0.747 \*\*\* | 0.234 \*\*\* | 0.903 \*\*\* | 0.916 \*\*\* | 0.222 \*\*\* | 0.907 \*\*\* | 0.929 \*\*\* | 1 | | |
-| tlnk | 0.452 \*\*\* | 0.951 \*\*\* | 0.466 \*\*\* | 0.398 \*\*\* | 0.935 \*\*\* | 0.465 \*\*\* | 0.397 \*\*\* | 0.468 \*\*\* | 1 | |
-| tlnl | 0.437 \*\*\* | 0.952 \*\*\* | 0.379 \*\*\* | 0.486 \*\*\* | 0.935 \*\*\* | 0.378 \*\*\* | 0.482 \*\*\* | 0.472 \*\*\* | 0.970 \*\*\* | 1 |
+| lny       | 1            |              |              |              |              |              |              |              |              |      |
+| t         | 0.282 \*\*\* | 1            |              |              |              |              |              |              |              |      |
+| lnk       | 0.711 \*\*\* | 0.202 \*\*\* | 1            |              |              |              |              |              |              |      |
+| lnl       | 0.631 \*\*\* | 0.232 \*\*\* | 0.678 \*\*\* | 1            |              |              |              |              |              |      |
+| t2        | 0.273 \*\*\* | 0.979 \*\*\* | 0.195 \*\*\* | 0.217 \*\*\* | 1            |              |              |              |              |      |
+| lnk2      | 0.732 \*\*\* | 0.201 \*\*\* | 0.992 \*\*\* | 0.671 \*\*\* | 0.194 \*\*\* | 1            |              |              |              |      |
+| lnl2      | 0.657 \*\*\* | 0.225 \*\*\* | 0.691 \*\*\* | 0.991 \*\*\* | 0.212 \*\*\* | 0.692 \*\*\* | 1            |              |              |      |
+| lnklnl    | 0.747 \*\*\* | 0.234 \*\*\* | 0.903 \*\*\* | 0.916 \*\*\* | 0.222 \*\*\* | 0.907 \*\*\* | 0.929 \*\*\* | 1            |              |      |
+| tlnk      | 0.452 \*\*\* | 0.951 \*\*\* | 0.466 \*\*\* | 0.398 \*\*\* | 0.935 \*\*\* | 0.465 \*\*\* | 0.397 \*\*\* | 0.468 \*\*\* | 1            |      |
+| tlnl      | 0.437 \*\*\* | 0.952 \*\*\* | 0.379 \*\*\* | 0.486 \*\*\* | 0.935 \*\*\* | 0.378 \*\*\* | 0.482 \*\*\* | 0.472 \*\*\* | 0.970 \*\*\* | 1    |
 
 Note: \*\*\* indicate significance at the 1% and 5% levels.
 
 **Table A3.** Single factor ANOVA table for labor-intensive industries.
-| Source of Variation | SS | df | MS | F | *p*-Value | F Crit |
+
+| Source of Variation | SS       | df   | MS     | F      | *p*-Value | F Crit |
 | ------------------- | -------- | ---- | ------ | ------ | --------- | ------ |
-| Between groups | 0.1065 | 2 | 0.0532 | 0.8550 | 0.4254 | 2.9987 |
-| Within groups | 187.5677 | 3012 | 0.0623 | | | |
-| Total | 187.6742 | 3014 | | | | |
+| Between groups      | 0.1065   | 2    | 0.0532 | 0.8550 | 0.4254    | 2.9987 |
+| Within groups       | 187.5677 | 3012 | 0.0623 |        |           |        |
+| Total               | 187.6742 | 3014 |        |        |           |        |
 
 **Table A4.** Variables definition.
-| Variable | Description |
+
+| Variable         | Description                                                                                                                                                                                                                                                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| t | Time trends. |
-| lny<sub>it</sub> | Logarithms of the output of the listed company *i* (*i* = 1, 2, …, *N*; *t* = 1, 2, …, 10) in year *t*. |
-| lnk<sub>it</sub> | Logarithms of the capital of the listed company *i* (*i* = 1, 2,…,*N*; *t* = 1, 2, …, 10) in year *t*. |
-| lnl<sub>it</sub> | Logarithms of the labor of the listed company *i* (*i* = 1, 2, …, *N*; *t* = 1, 2, …, 10) in year *t*. |
-| v<sub>it</sub> | Random error, reflecting the non-efficiency of the system. |
-| u<sub>it</sub> | Technical loss error, reflecting technical inefficiency. |
-| Number of dmu | Number of enterprises in each model. Each enterprise has 15 years of data, from 2006 to 2020, which is a balanced panel. |
-| γ | ${\gamma =}\frac{\sigma_{u}^{2}}{\sigma_{u}^{2} + \sigma_{v}^{2}}$, γ is the proportion of technical invalid rate in random disturbance term; when γ approaches 1, this shows that the error of SFA estimation is mainly due to the loss of technical efficiency, and SFA fits the production function model well. |
+| t                | Time trends.                                                                                                                                                                                                                                                                                                       |
+| lny<sub>it</sub> | Logarithms of the output of the listed company *i* (*i* = 1, 2, …, *N*; *t* = 1, 2, …, 10) in year *t*.                                                                                                                                                                                                            |
+| lnk<sub>it</sub> | Logarithms of the capital of the listed company *i* (*i* = 1, 2,…,*N*; *t* = 1, 2, …, 10) in year *t*.                                                                                                                                                                                                             |
+| lnl<sub>it</sub> | Logarithms of the labor of the listed company *i* (*i* = 1, 2, …, *N*; *t* = 1, 2, …, 10) in year *t*.                                                                                                                                                                                                             |
+| v<sub>it</sub>   | Random error, reflecting the non-efficiency of the system.                                                                                                                                                                                                                                                         |
+| u<sub>it</sub>   | Technical loss error, reflecting technical inefficiency.                                                                                                                                                                                                                                                           |
+| Number of dmu    | Number of enterprises in each model. Each enterprise has 15 years of data, from 2006 to 2020, which is a balanced panel.                                                                                                                                                                                           |
+| γ                | ${\gamma =}\frac{\sigma_{u}^{2}}{\sigma_{u}^{2} + \sigma_{v}^{2}}$, γ is the proportion of technical invalid rate in random disturbance term; when γ approaches 1, this shows that the error of SFA estimation is mainly due to the loss of technical efficiency, and SFA fits the production function model well. |
 
 ## References (76 total, showing 76)
 
-1. Wang, Y.; Chen, C.; Gao, S. Estimation and Analysis of China’s Urban Total Factor Productivity: 2000–2013. Econ. Issues **2016**, 1–8. https://doi.org/10.16011/j.cnki.jjwt.2016.08.002
+1. Wang, Y.; Chen, C.; Gao, S. Estimation and Analysis of China’s Urban Total Factor Productivity: 2000–2013. *Econ. Issues* **2016**, 1–8. [DOI](https://doi.org/10.16011/j.cnki.jjwt.2016.08.002)
 
-2. Douglass, C.N. Structure and Change in Economic History; Shanghai People’s Publishing House: Shanghai, China, 1994; p. 186.
+2. Douglass, C.N. *Structure and Change in Economic History*; Shanghai People’s Publishing House: Shanghai, China, 1994; p. 186.
 
-3. Sun, X.; Wang, Y. Firm nature, R & D efficiency and total factor productivity: An Empirical Test Based on micro data of Chinese industrial enterprises. J. Dalian Univ. Technol. (Soc. Sci. Ed.) **2014**, 35, 35–41.
+3. Sun, X.; Wang, Y. Firm nature, R & D efficiency and total factor productivity: An Empirical Test Based on micro data of Chinese industrial enterprises. *J. Dalian Univ. Technol. (Soc. Sci. Ed.)* **2014**, *35*, 35–41.
 
-4. Hsieh, C.T.; Klenow, J.P. Misallocation and Manufactuting TFP in China and India. Q. J. Econ. **2009**, 124, 1403–1448. https://doi.org/10.1162/qjec.2009.124.4.1403
+4. Hsieh, C.T.; Klenow, J.P. Misallocation and Manufactuting TFP in China and India. *Q. J. Econ.* **2009**, *124*, 1403–1448. [DOI](https://doi.org/10.1162/qjec.2009.124.4.1403)
 
-5. Nie, H.; Jia, R. Productivity and Resource Misplacement of Chinese Manufacturing Enterprises. World Econ. **2011**, 34, 27–42.
+5. Nie, H.; Jia, R. Productivity and Resource Misplacement of Chinese Manufacturing Enterprises. *World Econ.* **2011**, *34*, 27–42.
 
 6. The State Council of the People’s Republic of China. The 14th Five-Year Plan for the National Economic and Social Development of the People’s Republic of China and Outline of Long-Term Goals for 2035. Available online: [http://www.gov.cn/xinwen/2021-03/13/content\_5592681.htm](http://www.gov.cn/xinwen/2021-03/13/content_5592681.htm) (accessed on 16 June 2021).
 
 7. The State Council of the People’s Republic of China. Xi Jinping: Secure a Decisive Victory in Building a Moderately Prosperous Society in all Respects, Strive for the Great Success of Socialism with Chinese Characteristics for a New Era-Report at the 19th National Congress of the Communist Party of China. Available online: [http://www.gov.cn/zhuanti/2017-10/27/content\_5234876.htm](http://www.gov.cn/zhuanti/2017-10/27/content_5234876.htm) (accessed on 16 June 2021).
 
-8. Djankov, S.; Murrell, P. Enterprise restructuring in transition: A quantitative survey. J. Econ. Lit. **2002**, 40, 739–792. https://doi.org/10.1257/jel.40.3.739
+8. Djankov, S.; Murrell, P. Enterprise restructuring in transition: A quantitative survey. *J. Econ. Lit.* **2002**, *40*, 739–792. [DOI](https://doi.org/10.1257/jel.40.3.739)
 
-9. Estrin, S.; Hanousek, J.; Kocenda, E.; Svejnar, J. The Effects of Privatization and Ownership in Transition Economies. J. Econ. Lit. **2009**, 47, 699–728. https://doi.org/10.1257/jel.47.3.699
+9. Estrin, S.; Hanousek, J.; Kocenda, E.; Svejnar, J. The Effects of Privatization and Ownership in Transition Economies. *J. Econ. Lit.* **2009**, *47*, 699–728. [DOI](https://doi.org/10.1257/jel.47.3.699)
 
-10. Brown, J.D.; Earle, J.S.; Telegdy, Á. The Productivity Effects of Privatization: Longitudinal Estimates from Hungary, Romania, Russia, and Ukraine. J. Political Econ. **2006**, 114, 61–99. https://doi.org/10.1086/499547
+10. Brown, J.D.; Earle, J.S.; Telegdy, Á. The Productivity Effects of Privatization: Longitudinal Estimates from Hungary, Romania, Russia, and Ukraine. *J. Political Econ.* **2006**, *114*, 61–99. [DOI](https://doi.org/10.1086/499547)
 
-11. Bogart, D.; Chaudhary, L. Off the rails: Is state ownership bad for productivity? J. Comp. Econ. **2015**, 43, 997–1013. https://doi.org/10.1016/j.jce.2015.03.003
+11. Bogart, D.; Chaudhary, L. Off the rails: Is state ownership bad for productivity? *J. Comp. Econ.* **2015**, *43*, 997–1013. [DOI](https://doi.org/10.1016/j.jce.2015.03.003)
 
-12. Curtis, C. Economic Reforms and the Evolution of China’s total factor productivity. Rev. Econ. Dyn. **2016**, 21, 225–245. https://doi.org/10.1016/j.red.2015.02.005
+12. Curtis, C. Economic Reforms and the Evolution of China’s total factor productivity. *Rev. Econ. Dyn.* **2016**, *21*, 225–245. [DOI](https://doi.org/10.1016/j.red.2015.02.005)
 
-13. Coelli, T.; Rao, D.S.P.; Battese, G.E. An Introduction to Efficiency and Productivity Analysis; Kluwer Academic Publishers: Boston, MA, USA, 1998. https://doi.org/10.1007/978-1-4615-5493-6
+13. Coelli, T.; Rao, D.S.P.; Battese, G.E. *An Introduction to Efficiency and Productivity Analysis*; Kluwer Academic Publishers: Boston, MA, USA, 1998. [DOI](https://doi.org/10.1007/978-1-4615-5493-6)
 
-14. Shen, C.; Zhao, S. Research on the impact of market competition and non-interest business on the efficiency of commercial banks. J. Quant. Technol. Econ. **2017**, 34, 145–161. https://doi.org/10.13653/j.cnki.jqte.2017.09.009
+14. Shen, C.; Zhao, S. Research on the impact of market competition and non-interest business on the efficiency of commercial banks. *J. Quant. Technol. Econ.* **2017**, *34*, 145–161. [DOI](https://doi.org/10.13653/j.cnki.jqte.2017.09.009)
 
-15. Tao, H.; Tian, J.; Hao, S. Time series analysis of operational efficiency of state-owned enterprises based on DEA method-Comparison with private enterprises. Theor. J. **2012**, 48–52. https://doi.org/10.14110/j.cnki.cn-37-1059/d.2012.012
+15. Tao, H.; Tian, J.; Hao, S. Time series analysis of operational efficiency of state-owned enterprises based on DEA method-Comparison with private enterprises. *Theor. J.* **2012**, 48–52. [DOI](https://doi.org/10.14110/j.cnki.cn-37-1059/d.2012.012)
 
-16. Wu, H.; Li, D. Total Factor Productivity Growth Comparison of Domestic and Foreign Enterprises in China’s Manufacturing Industry. Syst. Eng. **2012**, 30, 92–97.
+16. Wu, H.; Li, D. Total Factor Productivity Growth Comparison of Domestic and Foreign Enterprises in China’s Manufacturing Industry. *Syst. Eng.* **2012**, *30*, 92–97.
 
-17. Guo, C.; Chen, C. Research on the difference of total factor productivity in manufacturing industry-based on the distribution and change of manufacturing scale. Price Theory Pract. **2018**, 143–146. https://doi.org/10.19851/j.cnki.cn11-1010/f.2018.12.033
+17. Guo, C.; Chen, C. Research on the difference of total factor productivity in manufacturing industry-based on the distribution and change of manufacturing scale. *Price Theory Pract.* **2018**, 143–146. [DOI](https://doi.org/10.19851/j.cnki.cn11-1010/f.2018.12.033)
 
-18. Xu, S.; Du, D.; Gui, Q.; Qin, X. Is the Technological Progress of Foreign Economy Better than that of Private Economy? Empirical Research on Total Factor Productivity in Shanghai. Res. Dev. Manag. **2019**, 31, 115–125. https://doi.org/10.13581/j.cnki.rdm.2019.06.009
+18. Xu, S.; Du, D.; Gui, Q.; Qin, X. Is the Technological Progress of Foreign Economy Better than that of Private Economy? Empirical Research on Total Factor Productivity in Shanghai. *Res. Dev. Manag.* **2019**, *31*, 115–125. [DOI](https://doi.org/10.13581/j.cnki.rdm.2019.06.009)
 
-19. Aigner, D.; Lovell, C.A.K.; Schmidt, P. Formulation and Estimation of Stochastic Frontier Production Function Models. J. Econom. **1977**, 6, 21–37. https://doi.org/10.1016/0304-4076(77)90052-5
+19. Aigner, D.; Lovell, C.A.K.; Schmidt, P. Formulation and Estimation of Stochastic Frontier Production Function Models. *J. Econom.* **1977**, *6*, 21–37. [DOI](https://doi.org/10.1016/0304-4076(77)90052-5)
 
-20. Meeusen, W.; van den Broeck, J. Technical Efficiency and Dimension of the Firm: Some Results on the Use of Frontier Production Functions. Empir. Econ. **1977**, 2, 109–122. https://doi.org/10.1007/bf01767476
+20. Meeusen, W.; van den Broeck, J. Technical Efficiency and Dimension of the Firm: Some Results on the Use of Frontier Production Functions. *Empir. Econ.* **1977**, *2*, 109–122. [DOI](https://doi.org/10.1007/bf01767476)
 
-21. Kuang, Y. Technical Efficiency, Technical Progress, Factor Accumulation and China’s Agricultural Economic Growth—Empirical Analysis Based on SFA. Res. Quant. Econ. Tech. Econ. **2012**, 29, 3–18. https://doi.org/10.13653/j.cnki.jqte.2012.01.009
+21. Kuang, Y. Technical Efficiency, Technical Progress, Factor Accumulation and China’s Agricultural Economic Growth—Empirical Analysis Based on SFA. *Res. Quant. Econ. Tech. Econ.* **2012**, *29*, 3–18. [DOI](https://doi.org/10.13653/j.cnki.jqte.2012.01.009)
 
-22. Li, G.; Feng, Z.; Fan, L. Decomposition of technical efficiency of household operation and total factor productivity growth (1999–2003)—Based on stochastic frontier production function and micro evidence from farmers in Hubei Province. Res. Quant. Econ. Tech. Econ. **2007**, 24, 25–34.
+22. Li, G.; Feng, Z.; Fan, L. Decomposition of technical efficiency of household operation and total factor productivity growth (1999–2003)—Based on stochastic frontier production function and micro evidence from farmers in Hubei Province. *Res. Quant. Econ. Tech. Econ.* **2007**, *24*, 25–34.
 
-23. Oh, S.-C.; Shin, J. The Assessment of Car Making Plants with an Integrated Stochastic Frontier Analysis Model. Mathematics **2021**, 9, 1296. https://doi.org/10.3390/math9111296
+23. Oh, S.-C.; Shin, J. The Assessment of Car Making Plants with an Integrated Stochastic Frontier Analysis Model. *Mathematics* **2021**, *9*, 1296. [DOI](https://doi.org/10.3390/math9111296)
 
-24. Li, X.; Qin, J.; Sun, L. The dynamic changes of operating environment, governance structure and total factor productivity of commercial banks. China Ind. Econ. **2014**, 57–68. https://doi.org/10.19581/j.cnki.ciejournal.2014.01.005
+24. Li, X.; Qin, J.; Sun, L. The dynamic changes of operating environment, governance structure and total factor productivity of commercial banks. *China Ind. Econ.* **2014**, 57–68. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2014.01.005)
 
-25. Zheng, S.; Yin, X. Diversification analysis of China’s commercial banks based on the perspective of X efficiency. Quant. Econ. Tech. Econ. Res. **2013**, 30, 81–97. https://doi.org/10.13653/j.cnki.jqte.2013.07.018
+25. Zheng, S.; Yin, X. Diversification analysis of China’s commercial banks based on the perspective of X efficiency. *Quant. Econ. Tech. Econ. Res.* **2013**, *30*, 81–97. [DOI](https://doi.org/10.13653/j.cnki.jqte.2013.07.018)
 
-26. Jiang, P.; Wang, Y. Research on the input-output efficiency of China’s cultural industry in full caliber-Analysis based on three-stage DEA model and super-efficiency DEA model. Quant. Econ. Tech. Econ. Res. **2011**, 28, 69–81. https://doi.org/10.13653/j.cnki.jqte.2011.12.005
+26. Jiang, P.; Wang, Y. Research on the input-output efficiency of China’s cultural industry in full caliber-Analysis based on three-stage DEA model and super-efficiency DEA model. *Quant. Econ. Tech. Econ. Res.* **2011**, *28*, 69–81. [DOI](https://doi.org/10.13653/j.cnki.jqte.2011.12.005)
 
-27. Wang, D.; Li, J. China’s tax collection efficiency and its influencing factors-Empirical research based on stochastic frontier analysis (SFA) technology. Quant. Econ. Tech. Econ. Res. **2009**, 26, 152–161.
+27. Wang, D.; Li, J. China’s tax collection efficiency and its influencing factors-Empirical research based on stochastic frontier analysis (SFA) technology. *Quant. Econ. Tech. Econ. Res.* **2009**, *26*, 152–161.
 
-28. Zhu, B.; Song, Z. Research on performance evaluation of open-end funds in China based on SFA efficiency value. Quant. Econ. Tech. Econ. Res. **2009**, 26, 105–116.
+28. Zhu, B.; Song, Z. Research on performance evaluation of open-end funds in China based on SFA efficiency value. *Quant. Econ. Tech. Econ. Res.* **2009**, *26*, 105–116.
 
-29. Gan, X. Empirical Analysis of the Efficiency Structure of China’s Insurance Industry. Quant. Econ. Tech. Econ. Res. **2008**, 92–105.
+29. Gan, X. Empirical Analysis of the Efficiency Structure of China’s Insurance Industry. *Quant. Econ. Tech. Econ. Res.* **2008**, 92–105.
 
-30. Yang, Q.; Su, Q.; Yin, L. China’s service industry productivity and its influencing factors-Empirical research based on stochastic frontier production function. Quant. Econ. Tech. Econ. Res. **2009**, 26, 46–57.
+30. Yang, Q.; Su, Q.; Yin, L. China’s service industry productivity and its influencing factors-Empirical research based on stochastic frontier production function. *Quant. Econ. Tech. Econ. Res.* **2009**, *26*, 46–57.
 
-31. Gu, N. The impact and channels of producer services on industrial profitability-an empirical study based on urban panel data and SFA model. China Ind. Econ. **2010**, 48–58. https://doi.org/10.19581/j.cnki.ciejournal.2010.05.006
+31. Gu, N. The impact and channels of producer services on industrial profitability-an empirical study based on urban panel data and SFA model. *China Ind. Econ.* **2010**, 48–58. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2010.05.006)
 
-32. Xing, H.; Gao, J.; Tan, H. International spatial spillover and total factor productivity of service industry-Measurement based on spatial stochastic frontier analysis method. Quant. Econ. Tech. Econ. Res. **2021**, 38, 75–95. https://doi.org/10.13653/j.cnki.jqte.2021.05.006
+32. Xing, H.; Gao, J.; Tan, H. International spatial spillover and total factor productivity of service industry-Measurement based on spatial stochastic frontier analysis method. *Quant. Econ. Tech. Econ. Res.* **2021**, *38*, 75–95. [DOI](https://doi.org/10.13653/j.cnki.jqte.2021.05.006)
 
-33. Zhu, Y.; Xu, K. Empirical Study on R&D Efficiency of High-tech Industry in China. China Ind. Econ. **2006**, 38–45. https://doi.org/10.19581/j.cnki.ciejournal.2006.11.005
+33. Zhu, Y.; Xu, K. Empirical Study on R&D Efficiency of High-tech Industry in China. *China Ind. Econ.* **2006**, 38–45. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2006.11.005)
 
-34. Bai, J.; Bian, Y. Factor market distortions and efficiency loss of innovative production in China. China Ind. Econ. **2016**, 39–55. https://doi.org/10.19581/j.cnki.ciejournal.2016.11.005
+34. Bai, J.; Bian, Y. Factor market distortions and efficiency loss of innovative production in China. *China Ind. Econ.* **2016**, 39–55. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2016.11.005)
 
-35. Sun, W.; Shen, K. Difference between Human Capital Accumulation and Technological Innovation Efficiency of Chinese Manufacturing Industry. China Ind. Econ. **2009**, 81–91. https://doi.org/10.19581/j.cnki.ciejournal.2009.03.008
+35. Sun, W.; Shen, K. Difference between Human Capital Accumulation and Technological Innovation Efficiency of Chinese Manufacturing Industry. *China Ind. Econ.* **2009**, 81–91. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2009.03.008)
 
-36. Han, Z.; Cheng, X. Measurement and Analysis of Provincial R&D Input and Innovation Efficiency in China. Quant. Econ. Tech. Econ. Res. **2020**, 37, 98–117. https://doi.org/10.13653/j.cnki.jqte.2020.05.006
+36. Han, Z.; Cheng, X. Measurement and Analysis of Provincial R&D Input and Innovation Efficiency in China. *Quant. Econ. Tech. Econ. Res.* **2020**, *37*, 98–117. [DOI](https://doi.org/10.13653/j.cnki.jqte.2020.05.006)
 
-37. Shi, X.; Zhao, S.; Wu, F. China’s regional innovation efficiency and its spatial differences. Quant. Econ. Tech. Econ. Res. **2009**, 26, 45–55.
+37. Shi, X.; Zhao, S.; Wu, F. China’s regional innovation efficiency and its spatial differences. *Quant. Econ. Tech. Econ. Res.* **2009**, *26*, 45–55.
 
-38. Dai, Y. China’s urbanization efficiency and its influencing factors-Analysis based on stochastic frontier production function. Quant. Econ. Tech. Econ. Res. **2010**, 27, 103–117. https://doi.org/10.13653/j.cnki.jqte.2010.12.003
+38. Dai, Y. China’s urbanization efficiency and its influencing factors-Analysis based on stochastic frontier production function. *Quant. Econ. Tech. Econ. Res.* **2010**, *27*, 103–117. [DOI](https://doi.org/10.13653/j.cnki.jqte.2010.12.003)
 
-39. Zhang, G.; Xia, D. Ownership structure, environmental regulation and the efficiency of China’s power generation industry—Analysis based on 30 provincial panel data from 2003 to 2009. China Ind. Econ. **2011**, 130–140. https://doi.org/10.19581/j.cnki.ciejournal.2011.06.013
+39. Zhang, G.; Xia, D. Ownership structure, environmental regulation and the efficiency of China’s power generation industry—Analysis based on 30 provincial panel data from 2003 to 2009. *China Ind. Econ.* **2011**, 130–140. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2011.06.013)
 
-40. Yuan, Y.; Guo, L.; Sun, J. Structure, Technology, Management and Energy Efficiency-An Analysis Based on China’s Provincial Panel Data from 2000 to 2010. China Ind. Econ. **2012**, 18–30. https://doi.org/10.19581/j.cnki.ciejournal.2012.07.002
+40. Yuan, Y.; Guo, L.; Sun, J. Structure, Technology, Management and Energy Efficiency-An Analysis Based on China’s Provincial Panel Data from 2000 to 2010. *China Ind. Econ.* **2012**, 18–30. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2012.07.002)
 
-41. Zhang, S.; Jiang, W. Energy Efficiency Measurement Method: Evolution, Controversy and the Future. Quant. Econ. Tech. Econ. Res. **2016**, 33, 3–24. https://doi.org/10.13653/j.cnki.jqte.2016.07.001
+41. Zhang, S.; Jiang, W. Energy Efficiency Measurement Method: Evolution, Controversy and the Future. *Quant. Econ. Tech. Econ. Res.* **2016**, *33*, 3–24. [DOI](https://doi.org/10.13653/j.cnki.jqte.2016.07.001)
 
-42. Lin, B.; Du, K. The impact of factor market distortions on energy efficiency. Econ. Res. **2013**, 48, 125–136.
+42. Lin, B.; Du, K. The impact of factor market distortions on energy efficiency. *Econ. Res.* **2013**, *48*, 125–136.
 
-43. Sun, C.; Lin, B. China’s industrial energy factor allocation efficiency and energy saving potential research. Quant. Econ. Tech. Econ. Res. **2014**, 31, 86–99. https://doi.org/10.13653/j.cnki.jqte.2014.05.006
+43. Sun, C.; Lin, B. China’s industrial energy factor allocation efficiency and energy saving potential research. *Quant. Econ. Tech. Econ. Res.* **2014**, *31*, 86–99. [DOI](https://doi.org/10.13653/j.cnki.jqte.2014.05.006)
 
-44. Jiang, Y.; Zhu, G. Technical inefficiency of energy use and its convergence analysis. Quant. Econ. Tech. Econ. Res. **2007**, 24, 108–119.
+44. Jiang, Y.; Zhu, G. Technical inefficiency of energy use and its convergence analysis. *Quant. Econ. Tech. Econ. Res.* **2007**, *24*, 108–119.
 
-45. Duan, W.; Liu, D.; Yu, Y. Technical path and comparative advantage of energy saving and emission reduction in heterogeneous industries-theoretical model and empirical test. China Ind. Econ. **2013**, 69–81. https://doi.org/10.19581/j.cnki.ciejournal.2013.04.006
+45. Duan, W.; Liu, D.; Yu, Y. Technical path and comparative advantage of energy saving and emission reduction in heterogeneous industries-theoretical model and empirical test. *China Ind. Econ.* **2013**, 69–81. [DOI](https://doi.org/10.19581/j.cnki.ciejournal.2013.04.006)
 
-46. Li, D.; Hu, X. Research on Relative Efficiency and Total Factor Productivity Growth of Chinese Manufacturing Enterprises-An Empirical Analysis Based on Industry Data from 1999 to 2005. Quant. Econ. Tech. Econ. Res. **2008**, 25, 31–41.
+46. Li, D.; Hu, X. Research on Relative Efficiency and Total Factor Productivity Growth of Chinese Manufacturing Enterprises-An Empirical Analysis Based on Industry Data from 1999 to 2005. *Quant. Econ. Tech. Econ. Res.* **2008**, *25*, 31–41.
 
-47. Zheng, S.; Kjetil, S.; Fabrizio, Z. Growing Like China. Am. Econ. Rev. **2011**, 101, 196–233.
+47. Zheng, S.; Kjetil, S.; Fabrizio, Z. Growing Like China. *Am. Econ. Rev.* **2011**, *101*, 196–233.
 
-48. Hao, S.; Tao, H.; Tian, J. A comparative study on the governance efficiency of state-owned enterprises with different ownership structures: A case study of Shandong Province. China Ind. Econ. **2011**, 130–139.
+48. Hao, S.; Tao, H.; Tian, J. A comparative study on the governance efficiency of state-owned enterprises with different ownership structures: A case study of Shandong Province. *China Ind. Econ.* **2011**, 130–139.
 
-49. Fan, J.; Yu, X.; Zhao, L. A study on the regional efficiency differences among state-owned, private and foreign-funded industrial enterprises in China. Quant. Econ. Tech. Econ. Res. **2015**, 32, 21–38.
+49. Fan, J.; Yu, X.; Zhao, L. A study on the regional efficiency differences among state-owned, private and foreign-funded industrial enterprises in China. *Quant. Econ. Tech. Econ. Res.* **2015**, *32*, 21–38.
 
-50. Xu, B. Analysis of efficiency loss of state-owned enterprises. Tech. Econ. Manag. **2017**, 56–60.
+50. Xu, B. Analysis of efficiency loss of state-owned enterprises. *Tech. Econ. Manag.* **2017**, 56–60.
 
-51. Berkowitz, D.; Ma, H.; Nishioka, S. Recasting the iron rice bowl: The reform of China’s state-owned enterprises. Rev. Econ. Stat. **2017**, 99, 735–747. https://doi.org/10.1162/rest_a_00637
+51. Berkowitz, D.; Ma, H.; Nishioka, S. Recasting the iron rice bowl: The reform of China’s state-owned enterprises. *Rev. Econ. Stat.* **2017**, *99*, 735–747. [DOI](https://doi.org/10.1162/rest_a_00637)
 
-52. Zhang, T.; Liu, K.; Xiong, X. A comparative study on the production efficiency of Chinese state-owned enterprises and private enterprises. Quant. Econ. Tech. Econ. Res. **2018**, 35, 78–94.
+52. Zhang, T.; Liu, K.; Xiong, X. A comparative study on the production efficiency of Chinese state-owned enterprises and private enterprises. *Quant. Econ. Tech. Econ. Res.* **2018**, *35*, 78–94.
 
-53. Li, Y.; Yang, R. Dependence of local state-owned enterprises, improvement of resource allocation efficiency and supply side Reform. Econ. Res. **2018**, 53, 80–94.
+53. Li, Y.; Yang, R. Dependence of local state-owned enterprises, improvement of resource allocation efficiency and supply side Reform. *Econ. Res.* **2018**, *53*, 80–94.
 
-54. Wang, W.; Liu, X. Why zombie enterprises can survive for a long time. China Ind. Econ. **2018**, 61–79.
+54. Wang, W.; Liu, X. Why zombie enterprises can survive for a long time. *China Ind. Econ.* **2018**, 61–79.
 
-55. Yin, Z.; Liu, L.; Wang, H. Study on the ownership balance and the efficiency of mixed ownership enterprises from the perspective of heterogeneous shareholders. PLoS ONE **2018**, 13, e0194433. https://doi.org/10.1371/journal.pone.0194433
+55. Yin, Z.; Liu, L.; Wang, H. Study on the ownership balance and the efficiency of mixed ownership enterprises from the perspective of heterogeneous shareholders. *PLoS ONE* **2018**, *13*, e0194433. [DOI](https://doi.org/10.1371/journal.pone.0194433)
 
-56. Liu, Z.; Spiegel, M.M.; Zhang, J. Optimal capital account liberalization in China. J. Monet. Econ. **2021**, 117, 1041–1061. https://doi.org/10.1016/j.jmoneco.2020.08.003
+56. Liu, Z.; Spiegel, M.M.; Zhang, J. Optimal capital account liberalization in China. *J. Monet. Econ.* **2021**, *117*, 1041–1061. [DOI](https://doi.org/10.1016/j.jmoneco.2020.08.003)
 
-57. Zhao, Q. Are state-owned enterprises really inefficient—From the perspective of regional innovation efficiency spillover effect. Sci. Sci. Manag. Sci. Technol. **2017**, 38, 107–116.
+57. Zhao, Q. Are state-owned enterprises really inefficient—From the perspective of regional innovation efficiency spillover effect. *Sci. Sci. Manag. Sci. Technol.* **2017**, *38*, 107–116.
 
-58. Zhao, T.; Fang, H. Empirical Study on OFDI and China’s innovation efficiency. Quant. Econ. Tech. Econ. Res. **2019**, 36, 58–76.
+58. Zhao, T.; Fang, H. Empirical Study on OFDI and China’s innovation efficiency. *Quant. Econ. Tech. Econ. Res.* **2019**, *36*, 58–76.
 
-59. Tan, T.; Wu, J.; Wang, M.K.; Shen, W. Research on the efficiency of commercial banks in countries along the “21st century Maritime Silk Road”. Quant. Econ. Tech. Econ. Res. **2020**, 37, 60–77.
+59. Tan, T.; Wu, J.; Wang, M.K.; Shen, W. Research on the efficiency of commercial banks in countries along the “21st century Maritime Silk Road”. *Quant. Econ. Tech. Econ. Res.* **2020**, *37*, 60–77.
 
-60. Kong, D.; Tang, Q.; Xiang, J. Labor protection and labor investment efficiency of enterprises. J. Huazhong Univ. Sci. Technol. (Soc. Sci. Ed.) **2020**, 34, 36–47.
+60. Kong, D.; Tang, Q.; Xiang, J. Labor protection and labor investment efficiency of enterprises. *J. Huazhong Univ. Sci. Technol. (Soc. Sci. Ed.)* **2020**, *34*, 36–47.
 
-61. Levinsohn, J.; Petrin, A. Estimating Production Functions using Inputs to Control for Unobservables. Rev. Econ. Stud. **2003**, 70, 317–341. https://doi.org/10.1111/1467-937x.00246
+61. Levinsohn, J.; Petrin, A. Estimating Production Functions using Inputs to Control for Unobservables. *Rev. Econ. Stud.* **2003**, *70*, 317–341. [DOI](https://doi.org/10.1111/1467-937x.00246)
 
-62. Olley, G.S.; Pakes, A. The Dynamics of Productivity in the Telecommunications Equipment lndustry. Econometrica **1996**, 64, 1263–1297. https://doi.org/10.2307/2171831
+62. Olley, G.S.; Pakes, A. The Dynamics of Productivity in the Telecommunications Equipment lndustry. *Econometrica* **1996**, *64*, 1263–1297. [DOI](https://doi.org/10.2307/2171831)
 
-63. Fu, X.; Wu, L. Applicability of frontier analysis method in China’s economic growth accounting. World Econ. **2007**, 30, 56–66.
+63. Fu, X.; Wu, L. Applicability of frontier analysis method in China’s economic growth accounting. *World Econ.* **2007**, *30*, 56–66.
 
-64. Battese, G.E.; Coelli, T.J. A model for technical inefficiency effects in a stochastic frontier production function for panel data. Empir. Econ. **1995**, 20, 325–332. https://doi.org/10.1007/bf01205442
+64. Battese, G.E.; Coelli, T.J. A model for technical inefficiency effects in a stochastic frontier production function for panel data. *Empir. Econ.* **1995**, *20*, 325–332. [DOI](https://doi.org/10.1007/bf01205442)
 
-65. Kumbhakar, S.C. Estimation and Decomposition of Productivity Change When Production is not Efficient: A Panel Data Approach. Econom. Rev. **2000**, 19, 425–460. https://doi.org/10.1080/07474930008800481
+65. Kumbhakar, S.C. Estimation and Decomposition of Productivity Change When Production is not Efficient: A Panel Data Approach. *Econom. Rev.* **2000**, *19*, 425–460. [DOI](https://doi.org/10.1080/07474930008800481)
 
-66. Tu, Z.; Xiao, G. Industrial Productivity Revolution in China—Decomposition and Analysis of Total Factor Productivity Growth of Large and Medium-sized Industrial Enterprises in China by Stochastic Frontier Production Model. Econ. Res. **2005**, 40, 4–15.
+66. Tu, Z.; Xiao, G. Industrial Productivity Revolution in China—Decomposition and Analysis of Total Factor Productivity Growth of Large and Medium-sized Industrial Enterprises in China by Stochastic Frontier Production Model. *Econ. Res.* **2005**, *40*, 4–15.
 
-67. National Bureau of Statistics. China Statistical Yearbook. Available online: http://www.stats.gov.cn/tjsj/ndsj/ (accessed on 5 September 2021).
+67. National Bureau of Statistics. China Statistical Yearbook. Available online: [http://www.stats.gov.cn/tjsj/ndsj/](http://www.stats.gov.cn/tjsj/ndsj/) (accessed on 5 September 2021).
 
-68. Lu, T.; Dang, Y. Corporate governance and technological innovation: Comparison by industry. Econ. Res. **2014**, 49, 115–128.
+68. Lu, T.; Dang, Y. Corporate governance and technological innovation: Comparison by industry. *Econ. Res.* **2014**, *49*, 115–128.
 
-69. Industry classification guidelines for listed companies. Available online: http://www.csrc.gov.cn/csrc/c100103/c1452025/content.shtml (accessed on 16 September 2021).
+69. Industry classification guidelines for listed companies. Available online: [http://www.csrc.gov.cn/csrc/c100103/c1452025/content.shtml](http://www.csrc.gov.cn/csrc/c100103/c1452025/content.shtml) (accessed on 16 September 2021).
 
-70. Batrancea, L.; Rathnaswamy, M.K.; Batrancea, I. A Panel Data Analysis on Determinants of Economic Growth in Seven Non-BCBS Countries. J. Knowl. Econ. **2022**, 13, 1651–1665. https://doi.org/10.1007/s13132-021-00785-y
+70. Batrancea, L.; Rathnaswamy, M.K.; Batrancea, I. A Panel Data Analysis on Determinants of Economic Growth in Seven Non-BCBS Countries. *J. Knowl. Econ.* **2022**, *13*, 1651–1665. [DOI](https://doi.org/10.1007/s13132-021-00785-y)
 
-71. Batrancea, L.M. An Econometric Approach on Performance, Assets, and Liabilities in a Sample of Banks from Europe, Israel, United States of America, and Canada. Mathematics **2021**, 9, 3178. https://doi.org/10.3390/math9243178
+71. Batrancea, L.M. An Econometric Approach on Performance, Assets, and Liabilities in a Sample of Banks from Europe, Israel, United States of America, and Canada. *Mathematics* **2021**, *9*, 3178. [DOI](https://doi.org/10.3390/math9243178)
 
-72. Batrancea, L. The Influence of Liquidity and Solvency on Performance within the Healthcare Industry: Evidence from Publicly Listed Companies. Mathematics **2021**, 9, 2231. https://doi.org/10.3390/math9182231
+72. Batrancea, L. The Influence of Liquidity and Solvency on Performance within the Healthcare Industry: Evidence from Publicly Listed Companies. *Mathematics* **2021**, *9*, 2231. [DOI](https://doi.org/10.3390/math9182231)
 
-73. Zhou, S.; Zhu, W. Can Industrial Clustering Bring Economic Efficiency: Scale Effect and Congestion Effect. Res. Ind. Econ. **2013**, 12–22. https://doi.org/10.13269/j.cnki.ier.2013.03.003
+73. Zhou, S.; Zhu, W. Can Industrial Clustering Bring Economic Efficiency: Scale Effect and Congestion Effect. *Res. Ind. Econ.* **2013**, 12–22. [DOI](https://doi.org/10.13269/j.cnki.ier.2013.03.003)
 
-74. Craig Petersen, H.; Cries Lewis, W. Managerial Economies, 3rd ed.; MacMillan Publishing Company: New York, NY, USA, 1994.
+74. Craig Petersen, H.; Cries Lewis, W. *Managerial Economies*, 3rd ed.; MacMillan Publishing Company: New York, NY, USA, 1994.
 
-75. DiLorenzo, T.J.; Robinson, R. Managerial objectives subject to political market constraints: Electric utilities in the US. Q. Rev. Bus. Econ. **1982**, 22, 113–125.
+75. DiLorenzo, T.J.; Robinson, R. Managerial objectives subject to political market constraints: Electric utilities in the US. *Q. Rev. Bus. Econ.* **1982**, *22*, 113–125.
 
-76. Atkinson, S.E.; Halvorsen, R. The relative efficiency of public and private firms in a regulated environment: The case of US electric utilities. J. Public Econ. **1986**, 29, 281–294. https://doi.org/10.1016/0047-2727(86)90030-7
+76. Atkinson, S.E.; Halvorsen, R. The relative efficiency of public and private firms in a regulated environment: The case of US electric utilities. *J. Public Econ.* **1986**, *29*, 281–294. [DOI](https://doi.org/10.1016/0047-2727(86)90030-7)

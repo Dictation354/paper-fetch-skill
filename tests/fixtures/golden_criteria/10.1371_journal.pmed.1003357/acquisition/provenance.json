@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1371/journal.pmed.1003357",
+      "provider": "plos",
+      "route": "xml",
+      "requested_url": "https://journals.plos.org/plosmedicine/article/file?id=10.1371/journal.pmed.1003357&type=manuscript",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "captured_at_utc": "2026-12-31T04:28:10.133930+00:00",
+      "capture_time_basis": "UTC when PlosClient returned the XML response.",
+      "body_file": "acquisition/original.xml",
+      "size": 138627,
+      "sha256": "08ddefc06e702ae953491ab143b2099aef16bf99aa8da032b0ffb688623fa2ef",
+      "source_sha256": "08ddefc06e702ae953491ab143b2099aef16bf99aa8da032b0ffb688623fa2ef",
+      "capture_kind": "http_response_entity",
+      "transport": "PlosClient xml",
+      "access_conditions": "Public PLOS XML under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). Only the public request URL is retained. Redirect addresses are omitted.",
+      "security_redactions": []
+    }
+  ]
+}

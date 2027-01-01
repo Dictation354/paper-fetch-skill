@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import re
-from urllib.parse import quote
+from typing import Any
 
 from bs4 import NavigableString, Tag
 
-from ..extraction.html.inline import render_html_inline_node
 from ..models.markdown import NUMBERED_REFERENCE_PATTERN
 from ..utils import extend_unique, normalize_text
-from ._html_references import _reference_doi
+from ._html_references import html_citation, meta_references
 from ._reference_doi import reference_doi
 
 REFERENCE_ENTRIES = (
@@ -55,45 +54,28 @@ def _reference_label_from_node(node: Tag) -> str:
     return ""
 
 
-def _prepend_reference_label(text: str, label: str) -> str:
-    if not text or not label or NUMBERED_REFERENCE_PATTERN.match(text):
-        return text
-    return f"{label} {text}"
-
-
-def _reference_link(node: Tag) -> str | None:
-    if node.name != "a" or not node.get("href"):
-        return None
-    href = str(node["href"])
-    label = render_html_inline_node(node)
-    destination = quote(href, safe="/:#?=&%+@;,~!$*'[]")
-    return label if href == label else f"[{label}]({destination})"
-
-
-def extract_references(soup: Tag) -> list[dict[str, str | None]]:
-    references: list[dict[str, str | None]] = []
+def extract_references(soup: Tag, source_url: str) -> list[dict[str, Any]]:
+    references = []
     for node in soup.select(REFERENCE_ENTRIES):
-        doi = next(
+        raw_identifier = next(
             (
-                value
+                str(anchor["href"])
                 for anchor in node.select("a.cross-ref[href]")
-                if (value := reference_doi(str(anchor.get("href") or "")))
+                if reference_doi(str(anchor["href"]), structured=True)
             ),
             None,
-        ) or _reference_doi(node)
-        _remove_reference_controls(node)
-        text = normalize_text(
-            render_html_inline_node(node, raw_markdown_from_node=_reference_link)
         )
-        text = _prepend_reference_label(text, _reference_label_from_node(node))
-        if text:
-            references.append({"raw": text, "doi": doi})
-        node.decompose()
-    return references or [
-        {"raw": text}
-        for node in soup.select("meta[name='citation_reference']")
-        if (text := normalize_text(str(node.get("content") or "")))
-    ]
+        _remove_reference_controls(node)
+        if citation := html_citation(
+            [node],
+            source_url=source_url,
+            label=_reference_label_from_node(node),
+            identifiers=node,
+            raw_identifier=raw_identifier,
+        ):
+            references.append(citation)
+            node.decompose()
+    return references or meta_references(soup)
 
 
 def keyword_groups(panel: Tag) -> list[Tag]:

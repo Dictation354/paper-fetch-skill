@@ -292,6 +292,7 @@ def test_exhausted_routes_retain_bound_preview_sections(monkeypatch, route):
             raw.content,
             body=html.encode(),
             markdown_text=markdown,
+            body_sections=extraction.pop("body_sections"),
             diagnostics={
                 "extraction": extraction,
                 "availability_diagnostics": extraction["availability_diagnostics"],

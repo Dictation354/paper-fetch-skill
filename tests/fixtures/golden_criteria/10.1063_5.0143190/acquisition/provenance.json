@@ -1,0 +1,380 @@
+{
+  "records": [
+    {
+      "doi": "10.1063/5.0143190",
+      "provider": "aip",
+      "route": "browser_html",
+      "requested_url": "https://pubs.aip.org/doi/full/10.1063/5.0143190",
+      "final_url": "https://pubs.aip.org/aip/cha/article/33/4/043106/2882751/Sex-ducks-and-rock-n-roll-Mathematical-model-of",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T05:06:31.694511+00:00",
+      "capture_time_basis": "Completion of browser readiness and HTML extraction.",
+      "body_file": "acquisition/original.html",
+      "size": 1314064,
+      "sha256": "70f71c17d2af8c44093945aee317aae60b362266b686edc6bfb942816b74c7fb",
+      "source_sha256": "4d6402309ada398684aaf002fc1ae7c21bca42f409e3be73c0708de7cc79a61f",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "AipClient browser_html",
+      "access_conditions": "Public open access under CC BY 4.0 (http://creativecommons.org/licenses/by/4.0/). The security snapshot removed private URL parameters and non-content fields. Removed data-videoaccess attributes before retaining the DOM for replay.",
+      "security_redactions": [
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 276,
+          "ordinal": 0
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 277,
+          "ordinal": 1
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 316,
+          "ordinal": 2
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 316,
+          "ordinal": 3
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 2693,
+          "ordinal": 4
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3414,
+          "ordinal": 5
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3414,
+          "ordinal": 6
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3414,
+          "ordinal": 7
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3414,
+          "ordinal": 8
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3414,
+          "ordinal": 9
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3414,
+          "ordinal": 10
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3426,
+          "ordinal": 11
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3426,
+          "ordinal": 12
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3426,
+          "ordinal": 13
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3426,
+          "ordinal": 14
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3426,
+          "ordinal": 15
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3426,
+          "ordinal": 16
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3441,
+          "ordinal": 17
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3441,
+          "ordinal": 18
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3441,
+          "ordinal": 19
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3441,
+          "ordinal": 20
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3441,
+          "ordinal": 21
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3441,
+          "ordinal": 22
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3476,
+          "ordinal": 23
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3476,
+          "ordinal": 24
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3476,
+          "ordinal": 25
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3476,
+          "ordinal": 26
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3476,
+          "ordinal": 27
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3476,
+          "ordinal": 28
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3484,
+          "ordinal": 29
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3484,
+          "ordinal": 30
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3484,
+          "ordinal": 31
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3484,
+          "ordinal": 32
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3484,
+          "ordinal": 33
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3484,
+          "ordinal": 34
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3492,
+          "ordinal": 35
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3492,
+          "ordinal": 36
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3492,
+          "ordinal": 37
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3492,
+          "ordinal": 38
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3492,
+          "ordinal": 39
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3492,
+          "ordinal": 40
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3522,
+          "ordinal": 41
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3522,
+          "ordinal": 42
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3522,
+          "ordinal": 43
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3522,
+          "ordinal": 44
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3522,
+          "ordinal": 45
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3522,
+          "ordinal": 46
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3538,
+          "ordinal": 47
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3538,
+          "ordinal": 48
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3538,
+          "ordinal": 49
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3538,
+          "ordinal": 50
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3538,
+          "ordinal": 51
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3538,
+          "ordinal": 52
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3565,
+          "ordinal": 53
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3565,
+          "ordinal": 54
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3565,
+          "ordinal": 55
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3565,
+          "ordinal": 56
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3565,
+          "ordinal": 57
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 3565,
+          "ordinal": 58
+        }
+      ]
+    }
+  ]
+}

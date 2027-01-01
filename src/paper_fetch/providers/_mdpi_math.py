@@ -2,52 +2,68 @@
 
 from __future__ import annotations
 
-import copy
-from typing import Any
+import re
+import unicodedata
+from collections import Counter
+from collections.abc import Iterator
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.formula_rules import (
     is_formula_script_node,
     is_tex_formula_script_node,
-    mathml_element_from_html_node,
 )
-from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.shared import append_text_block, short_text, soup_root
-from ..extraction.markdown_render.formulas import (
-    html_formula_latex_from_node,
-    render_html_formula_container,
-)
-from ..extraction.xml_formulas import (
-    render_external_mathml_expression,
-)
-from ..markdown.math import protect_markdown_math, restore_markdown_math
+from ..extraction.html.shared import soup_root
+from ..extraction.rich_text import source_ref
 from ..utils import normalize_text
-from ._mdpi_nodes import _has_class, _nuxt_article_field
+from ._mdpi_nodes import _has_class, _nuxt_article_field, saved_fields
 
-_MDPI_FORMULA_BLOCK_ATTR = "data-paper-fetch-mdpi-formula-block"
+_SLOTS = (
+    "mjx-container[ctxtmenu_counter]:has(> mjx-lazy:only-child), "
+    "mjx-container.MathJax[ctxtmenu_counter]:has(> mjx-math:first-child)"
+    ":has(> mjx-speech:nth-child(2):last-child)"
+)
 
 
-def _restore_mdpi_lazy_math(soup: BeautifulSoup, container: Tag) -> None:
-    if container.find("mjx-lazy") is None:
+def matching_equation(wrapper: Tag, math: Tag) -> bool:
+    """Do not overwrite an independent visible expression at the same ordinal."""
+    if lazy := wrapper.find("mjx-lazy", recursive=False):
+        return lazy.get("data-mjx-lazy") == wrapper[
+            "ctxtmenu_counter"
+        ] and not wrapper.get_text(strip=True)
+    # MathJax inserts invisible function application and multiplication marks.
+    visible = unicodedata.normalize("NFKC", wrapper.get_text(strip=True))
+    return visible.replace("\u2061", "").replace("\u2062", "") == math.get_text(
+        strip=True
+    )
+
+
+def article_equations(soup: Tag, slots: list[Tag]) -> Iterator[tuple[Tag, Tag]]:
+    """Match lazy and typeset MathJax slots at their original MathML positions."""
+    if not slots:
         return
     contents = _nuxt_article_field(soup, "contents")
     if not isinstance(contents, str):
         return
     original = BeautifulSoup(contents, choose_parser())
-    owners = {node["id"]: node for node in original.select("[id]") if node["id"]}
+    owners: dict[str, Tag | None] = {}
+    for node in original.select("[id]"):
+        if identity := node["id"]:
+            owners[identity] = node if identity not in owners else None
     # MathJax replaces a math element in-place. Match its host within the
     # nearest identified formula, paragraph, section or table cell.
-    for wrapper in container.select("mjx-container:has(> mjx-lazy)"):
+    counters = Counter(n["ctxtmenu_counter"] for n in slots)
+    for wrapper in slots:
+        if counters[wrapper["ctxtmenu_counter"]] != 1:
+            continue
         host = wrapper.parent
         path = []
-        while isinstance(host, Tag) and host.get("id") not in owners:
+        while isinstance(host, Tag) and not host.get("id"):
             path.append((host.name, len(host.find_previous_siblings(host.name))))
             host = host.parent
-        if not isinstance(host, Tag):
+        if not isinstance(host, Tag) or (peer := owners.get(host["id"])) is None:
             continue
-        peer = owners[host["id"]]
         for tag, index in reversed(path):
             siblings = peer.find_all(tag, recursive=False)
             if index >= len(siblings):
@@ -55,120 +71,99 @@ def _restore_mdpi_lazy_math(soup: BeautifulSoup, container: Tag) -> None:
             peer = siblings[index]
         else:
             originals = peer.find_all("math", recursive=False)
-            slots = wrapper.parent.find_all(["mjx-container", "math"], recursive=False)
-            if len(originals) == len(slots):
-                index = next(i for i, slot in enumerate(slots) if slot is wrapper)
-                wrapper.replace_with(copy.deepcopy(originals[index]))
+            siblings = wrapper.parent.find_all(
+                ["mjx-container", "math"], recursive=False
+            )
+            if len(originals) == len(siblings):
+                index = next(i for i, slot in enumerate(siblings) if slot is wrapper)
+                if matching_equation(wrapper, originals[index]):
+                    yield wrapper, originals[index]
 
 
-def _render_mdpi_inline_text(node: Tag | None) -> str:
-    if node is None:
-        return ""
-    protected, expressions = protect_markdown_math(
-        render_html_inline_node(
-            node,
-            policy="body",
-            render_text_styles=False,
-            break_render=" ",
-        )
-    )
-    return restore_markdown_math(normalize_text(protected), expressions)
+def equation_slots(container: Tag) -> list[Tag]:
+    return list(container.select(_SLOTS))
 
 
-def _render_mdpi_mathml_latex(node: Tag, *, display_mode: bool) -> str:
-    source = html_formula_latex_from_node(node)
-    if source:
-        return source
-    element = mathml_element_from_html_node(node)
-    if element is None:
-        return ""
-    return render_external_mathml_expression(element, display_mode=display_mode)
+def _restore_mdpi_math(soup: BeautifulSoup, container: Tag) -> None:
+    slots = equation_slots(container)
+    if saved := saved_fields().get("math"):
+        expressions = {
+            path: BeautifulSoup(value, choose_parser()).math
+            for path, (_, value) in saved.items()
+        }
+    else:
+        expressions = {
+            source_ref(slot, "formula").node_path: math
+            for slot, math in article_equations(soup, slots)
+        }
+    for slot in slots:
+        path = slot["data-paper-fetch-path"]
+        if expression := expressions.get(path):
+            expression["data-paper-fetch-path"] = path
+            slot.replace_with(expression)
+        elif slot.find("mjx-lazy", recursive=False) and not slot.get_text(strip=True):
+            # A pre-projection snapshot may have only the empty lazy control.
+            slot.name = "math"
+            slot.clear()
 
 
-def _mdpi_formula_label(node: Tag) -> str:
-    for selector in ("label", ".l", ".html-formula-number"):
-        label_node = node.select_one(selector)
-        if isinstance(label_node, Tag):
-            label = short_text(label_node)
-            if label:
-                return label
-    return ""
+def _math_sibling(node: Tag) -> Tag | None:
+    for sibling in node.previous_siblings:
+        if isinstance(sibling, Tag):
+            return sibling
+        if sibling.strip():
+            break
+    return None
 
 
-def _mdpi_markdown_formula_replacement(
-    node: Tag,
-    *,
-    display_mode: bool,
-    label: str = "",
-) -> Tag | NavigableString | None:
-    latex = _render_mdpi_mathml_latex(node, display_mode=display_mode)
-    if not latex:
-        return None
-    if not display_mode:
-        raw = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-        raw.string = f"${latex}$"
-        return raw
-
-    soup = soup_root(node)
-    if soup is None:
-        return None
-    replacement = soup.new_tag("div")
-    replacement[_MDPI_FORMULA_BLOCK_ATTR] = "1"
-    replacement["data-paper-fetch-markdown"] = "1"
-    replacement.string = f"$$\n{latex}\n$$" + (f"\n\n{label}" if label else "")
-    return replacement
-
-
-def _mdpi_formula_content_node(node: Tag) -> Tag:
-    content = node.select_one(".f")
-    if isinstance(content, Tag):
-        return content
-    return node
-
-
-def _mdpi_html_formula_text(node: Tag) -> str:
-    content_node = _mdpi_formula_content_node(node)
-    rendered = _render_mdpi_inline_text(content_node)
-    if rendered:
-        return rendered
-    copied = copy.deepcopy(content_node)
-    for label_node in list(copied.select("label, .l, .html-formula-number")):
-        label_node.decompose()
-    return normalize_text(copied.get_text(" ", strip=True))
-
-
-def _mdpi_formula_text_replacement(node: Tag, *, label: str = "") -> Tag | None:
-    formula_text = _mdpi_html_formula_text(node)
-    if not formula_text:
-        return None
-    soup = soup_root(node)
-    if soup is None:
-        return None
-    replacement = soup.new_tag("div")
-    replacement[_MDPI_FORMULA_BLOCK_ATTR] = "1"
-    replacement["data-paper-fetch-markdown"] = "1"
-    append_text_block(replacement, formula_text, soup=soup)
-    normalized_label = normalize_text(label)
-    if normalized_label:
-        append_text_block(replacement, normalized_label, soup=soup)
-    return replacement
+def paired_previews(container: Tag) -> Iterator[tuple[str, Tag, Tag]]:
+    """A complete preview may precede a processed frame or a pending display."""
+    for node in container.select(
+        ".MathJax.MathJax_Processed[id], .MathJax_Display.MathJax_Processing > .MathJax[id]"
+    ):
+        if not re.fullmatch(r"MathJax-Element-\d+-Frame", node["id"]):
+            continue
+        frame = node if _has_class(node, "MathJax_Processed") else node.parent
+        preview = _math_sibling(frame)
+        if preview and _has_class(preview, "MathJax_Preview"):
+            if math := preview.select_one(":scope > math:only-child"):
+                yield node["id"], frame, math
 
 
 def _normalize_mdpi_mathjax_groups(container: Tag) -> None:
     """Keep one source representation for an identified MathJax sibling group."""
+    if frames := saved_fields().get("frames"):
+        for key, frame, math in paired_previews(container):
+            if key in frames:
+                preview = math.parent
+                frame.replace_with(math.extract())
+                preview.decompose()
     for script in list(container.find_all("script")):
         if not is_formula_script_node(script):
             continue
         script_id = str(script.get("id") or "")
-        if not script_id.startswith("MathJax-Element-"):
+        if (
+            not script_id.startswith("MathJax-Element-")
+            or not script_id.removeprefix("MathJax-Element-").isdigit()
+        ):
             continue
-        frame = script.find_previous_sibling()
+        frame = _math_sibling(script)
         if not isinstance(frame, Tag):
+            continue
+        if _has_class(frame, "MathJax_Preview") and script.get("type") == "math/mml":
+            # A pending formula has its visible preview but no typeset frame.
+            # Preserve its original position. The audit compares the script.
+            preview_math = frame.select_one(":scope > math:only-child")
+            if preview_math and preview_math.get_text(strip=True):
+                # A matching typeset caption already exposes the bare math
+                # element. Its pending preview has the same source content.
+                frame.unwrap()
+                script.decompose()
             continue
         frame_node = frame.select_one(".MathJax") or frame
         if str(frame_node.get("id") or "") != f"{script_id}-Frame":
             continue
-        preview = frame.find_previous_sibling()
+        preview = _math_sibling(frame)
         if not isinstance(preview, Tag) or not _has_class(preview, "MathJax_Preview"):
             preview = None
         display = _has_class(frame, "MathJax_Display") or "mode=display" in str(
@@ -182,7 +177,7 @@ def _normalize_mdpi_mathjax_groups(container: Tag) -> None:
                 source = BeautifulSoup(str(script.string or ""), choose_parser())
                 math_node = source.find("math")
         if isinstance(math_node, Tag) and normalize_text(math_node.get_text()):
-            replacement: Tag | NavigableString = math_node.extract()
+            replacement = math_node.extract()
             if display:
                 replacement["display"] = "block"
         else:
@@ -195,17 +190,10 @@ def _normalize_mdpi_mathjax_groups(container: Tag) -> None:
                 tex = soup.new_tag("tex-math")
                 tex.string = str(script.string or "")
                 replacement.append(tex)
-            rendered = render_html_formula_container(replacement)
-            if display:
-                replacement.clear()
-                replacement.attrs = {
-                    _MDPI_FORMULA_BLOCK_ATTR: "1",
-                    "data-paper-fetch-markdown": "1",
-                }
-                replacement.string = rendered.strip()
-            else:
-                replacement = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
-                replacement.string = rendered
+        if not replacement.get("data-paper-fetch-path") and script.get(
+            "data-paper-fetch-path"
+        ):
+            replacement["data-paper-fetch-path"] = script["data-paper-fetch-path"]
         frame.replace_with(replacement)
         if preview is not None:
             preview.decompose()
@@ -213,109 +201,10 @@ def _normalize_mdpi_mathjax_groups(container: Tag) -> None:
 
 
 def _normalize_mdpi_formula_dom(container: Tag) -> None:
-    for formula in list(container.select(".html-disp-formula-info")):
-        if not isinstance(formula, Tag) or formula.parent is None:
-            continue
-        replacement = _mdpi_markdown_formula_replacement(
-            formula,
-            display_mode=True,
-            label=_mdpi_formula_label(formula),
-        )
-        if replacement is None:
-            replacement = _mdpi_formula_text_replacement(
-                formula,
-                label=_mdpi_formula_label(formula),
-            )
-        if replacement is not None:
-            formula.replace_with(replacement)
-
-    for math_node in list(container.select("math[display='block']")):
-        if not isinstance(math_node, Tag) or math_node.parent is None:
-            continue
-        replacement = _mdpi_markdown_formula_replacement(
-            math_node,
-            display_mode=True,
-        )
-        if replacement is not None:
-            math_node.replace_with(replacement)
-
-    for math_node in list(container.find_all("math")):
-        if not isinstance(math_node, Tag) or math_node.parent is None:
-            continue
-        replacement = _mdpi_markdown_formula_replacement(
-            math_node,
-            display_mode=False,
-        )
-        if replacement is not None:
-            math_node.replace_with(replacement)
-
-
-def _copy_mdpi_paragraph_attrs(node: Tag) -> dict[str, Any]:
-    attrs: dict[str, Any] = {}
-    for key, value in (getattr(node, "attrs", None) or {}).items():
-        if key == "id":
-            continue
-        attrs[key] = copy.copy(value)
-    return attrs
-
-
-def _mdpi_node_has_renderable_content(node: Tag) -> bool:
-    return bool(
-        normalize_text(node.get_text(" ", strip=True))
-        or node.find("img")
-        or node.find("math")
-    )
-
-
-def _new_mdpi_split_paragraph(source: Tag, soup: BeautifulSoup) -> Tag:
-    paragraph = soup.new_tag("p")
-    paragraph.attrs.update(_copy_mdpi_paragraph_attrs(source))
-    return paragraph
-
-
-def _flush_mdpi_split_paragraph(
-    parts: list[Tag],
-    paragraph: Tag,
-    source: Tag,
-    soup: BeautifulSoup,
-) -> Tag:
-    if _mdpi_node_has_renderable_content(paragraph):
-        parts.append(paragraph)
-    return _new_mdpi_split_paragraph(source, soup)
-
-
-def _is_mdpi_formula_block_node(node: Tag) -> bool:
-    return bool(node.get(_MDPI_FORMULA_BLOCK_ATTR))
-
-
-def _split_mdpi_paragraph_display_blocks(container: Tag) -> None:
-    soup = soup_root(container)
-    if soup is None:
-        return
-    for paragraph in list(container.select(".html-p, div[role='paragraph'], p")):
-        if not isinstance(paragraph, Tag) or paragraph.parent is None:
-            continue
-        formula_blocks = [
-            child
-            for child in paragraph.find_all(True, recursive=False)
-            if isinstance(child, Tag) and _is_mdpi_formula_block_node(child)
-        ]
-        if not formula_blocks:
-            continue
-
-        parts: list[Tag] = []
-        current = _new_mdpi_split_paragraph(paragraph, soup)
-        for child in list(paragraph.contents):
-            if isinstance(child, Tag) and _is_mdpi_formula_block_node(child):
-                current = _flush_mdpi_split_paragraph(parts, current, paragraph, soup)
-                parts.append(child.extract())
-                continue
-            current.append(child.extract())
-        _flush_mdpi_split_paragraph(parts, current, paragraph, soup)
-
-        if not parts:
-            paragraph.decompose()
-            continue
-        for part in reversed(parts):
-            paragraph.insert_after(part)
-        paragraph.decompose()
+    # Display equations can contain MathML or literal chemistry with scripts.
+    # Keep each label as a separate source paragraph in both cases.
+    for formula in container.select(".html-disp-formula-info"):
+        for expression in formula.select(":scope > .f > math"):
+            expression["display"] = "block"
+        for label in formula.select(":scope > .l, :scope > .html-formula-number"):
+            label.name = "p"

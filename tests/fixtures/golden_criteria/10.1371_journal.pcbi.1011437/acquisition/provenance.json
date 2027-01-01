@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1371/journal.pcbi.1011437",
+      "provider": "plos",
+      "route": "xml",
+      "requested_url": "https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1011437&type=manuscript",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "application/xml"
+      },
+      "captured_at_utc": "2026-12-31T04:35:16.989697+00:00",
+      "capture_time_basis": "UTC when PlosClient returned the XML response.",
+      "body_file": "acquisition/original.xml",
+      "size": 220468,
+      "sha256": "beb731c5660faf50b8ce281d4057a23025a40498480b690e0eac9f7297400828",
+      "source_sha256": "beb731c5660faf50b8ce281d4057a23025a40498480b690e0eac9f7297400828",
+      "capture_kind": "http_response_entity",
+      "transport": "PlosClient xml",
+      "access_conditions": "Public PLOS XML under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Only the public request URL is retained. Redirect addresses are omitted.",
+      "security_redactions": []
+    }
+  ]
+}

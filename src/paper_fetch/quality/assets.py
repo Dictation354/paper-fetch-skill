@@ -14,6 +14,7 @@ from ..extraction.image_payloads import (
     payload_mime_type_from_path,
 )
 from ..models.schema import (
+    ArticleModel,
     Asset,
     AssetDiagnostic,
     AssetDiagnosticStatus,
@@ -239,6 +240,15 @@ def _identity_key(asset: AssetLike, kind: AssetLogicalKind) -> str:
 
 
 def _failure_matches_asset(failure: Mapping[str, Any], asset: AssetLike) -> bool:
+    shared_ids = [
+        name
+        for name in ("object_id", "representation_id", "source_anchor")
+        if failure.get(name) and _field(asset, name)
+    ]
+    if shared_ids:
+        return logical_asset_kind(failure) == logical_asset_kind(asset) and all(
+            failure[k] == _field(asset, k) for k in shared_ids
+        )
     if failure.get("anchor_key") and _field(asset, "anchor_key"):
         return failure["anchor_key"] == _field(
             asset, "anchor_key"
@@ -301,6 +311,12 @@ def _diagnose_asset(
                 width, height = dimensions
         except OSError:
             path_failure_code = "unreadable_path"
+        if sha256 and _field(asset, "source_kind") == "arxiv_inline_svg":
+            from ..extraction.html.assets.media import inline_svg_matches
+
+            fields = asset if isinstance(asset, Mapping) else vars(asset)
+            if not inline_svg_matches(fields, sha256):
+                suspected_reasons.append("inline_svg_mismatch")
         if byte_count == 0:
             suspected_reasons.append("zero_byte")
         elif (
@@ -332,6 +348,9 @@ def _diagnose_asset(
         # Request policy is authoritative for this run: stale path metadata
         # must not turn profile=none/body exclusions into download failures.
         status: AssetDiagnosticStatus = "not_requested"
+    elif _text_field(asset, "viewer_status") == "failed":
+        status = "failed"
+        path_failure_code = "viewer_unavailable"
     elif _text_field(asset, "binding_status") in {"ambiguous", "rejected"}:
         status = "failed"
         path_failure_code = "binding_" + _text_field(asset, "binding_status")
@@ -424,6 +443,20 @@ def _blank_kind_summaries() -> dict[AssetLogicalKind, AssetKindSummary]:
     return {kind: AssetKindSummary() for kind in _ASSET_KINDS}
 
 
+def article_assets_for_audit(
+    article: ArticleModel, profile: AssetProfile
+) -> list[Asset]:
+    """Count body media in a body request. The registry retains every declaration."""
+    if profile != "body" or article.object_registry is None:
+        return article.assets
+    return [
+        asset
+        for asset in article.assets
+        if asset.section not in {"supplementary", "appendix"}
+        and logical_asset_kind(asset) in _BODY_ASSET_KINDS
+    ]
+
+
 def build_asset_quality_summary(
     assets: Sequence[AssetLike] | None,
     *,
@@ -457,12 +490,12 @@ def build_asset_quality_summary(
             failure_kind = logical_asset_kind(failure)
             if not _asset_requested(failure_kind, asset_profile):
                 continue
-            matched = next(
-                (row for row in typed_rows if _failure_matches_asset(failure, row[0])),
-                None,
-            )
+            matches = [
+                row for row in typed_rows if _failure_matches_asset(failure, row[0])
+            ]
             code = _failure_code(failure) or "asset_failure"
-            if matched is not None:
+            if len(matches) == 1:
+                matched = matches[0]
                 matched[1].status = "failed"
                 matched[1].failure_code = code
                 matched[1].provenance = _dedupe_strings(
@@ -470,6 +503,7 @@ def build_asset_quality_summary(
                 )
                 continue
             diagnostic = AssetDiagnostic(
+                object_id=_text_field(failure, "object_id") or None,
                 request_profile=asset_profile,
                 kind=failure_kind,
                 status="failed",

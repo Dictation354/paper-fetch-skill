@@ -15,16 +15,15 @@ from paper_fetch.extraction.image_payloads import (
     image_dimensions_from_bytes,
     image_mime_type_from_bytes,
 )
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
 )
-from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset
 from tests.paths import REPO_ROOT
 from tests.support._paper_fetch_support import FixtureHtmlTransport
 from tests.support.acquired_article_assets import CLIENTS
 from tests.support.acquired_publisher_inputs import _record, _response
+from tests.support.silverchair import build_html_payload
 
 PREFIX = "acquisition/browser-retry-2026-09-16/"
 
@@ -93,19 +92,14 @@ def test_browser_original_images_download_and_article_links(
     transport = FixtureHtmlTransport(responses)
     client = CLIENTS[row["provider"]](transport, {})
     metadata = {"doi": doi, "landing_page_url": row["source_url"]}
-    markdown, extraction = client.extract_markdown(
-        html.decode(), row["source_url"], metadata=metadata
+    payload = build_html_payload(client, html.decode(), row["source_url"], metadata)
+    plan = plan_browser_asset_download(
+        article_id=doi,
+        output_dir=tmp_path,
+        client=client,
+        asset_profile="body",
+        assets=payload.content.extracted_assets,
     )
-    with RuntimeContext(env={}, transport=transport) as context:
-        plan = plan_browser_asset_download(
-            article_id=doi,
-            output_dir=tmp_path,
-            html_text=html.decode(),
-            source_url=row["source_url"],
-            client=client,
-            context=context,
-            asset_profile="body",
-        )
     assert {a["url"] for a in plan.body_assets} == set(responses)
     result = download_assets(
         FIGURE_KIND,
@@ -137,18 +131,6 @@ def test_browser_original_images_download_and_article_links(
     } == {
         hashlib.sha256(response["body"]).hexdigest() for response in responses.values()
     }
-    payload = RawFulltextPayload(
-        provider=row["provider"],
-        content=ProviderContent(
-            route_kind="html",
-            source_url=row["source_url"],
-            content_type="text/html",
-            body=html,
-            markdown_text=markdown,
-            merged_metadata=metadata,
-            diagnostics={"extraction": extraction},
-        ),
-    )
     article = client.to_article_model(
         metadata, payload, downloaded_assets=result["assets"]
     )

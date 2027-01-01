@@ -3,40 +3,99 @@
 from __future__ import annotations
 
 import re
+from collections import Counter, defaultdict
 from collections.abc import Mapping
+from copy import deepcopy
 from typing import Any
 from urllib.parse import parse_qs, unquote, urldefrag, urljoin, urlsplit
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
+from ..extraction.attachment_ledger import AttachmentEntry
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.markdown_render.sections import (
+    BodyEvidence,
     mark_source_selectors,
-    render_retained_text_from_html,
     render_source_sections,
     source_section_payload,
     source_selector,
 )
+from ..extraction.references import reference_entry
+from ..extraction.rich_text import read_blocks, read_inline, source_ref
+from ..extraction.source_ledger import current_sources, editable_html, html_document
+from ..extraction.source_objects import (
+    mark_component,
+    prepare_table,
+    read_figure_caption,
+)
 from ..formula.convert import normalize_latex
-from ..formula.validation import formula_document, select_formula_latex
-from ..markdown.images import render_markdown_image
-from ..markdown.math import render_inline_latex_markdown
-from ..models.schema import AssetProfile, Section
+from ..models.attribution import AffiliationRecord, AuthorNoteRecord, AuthorRecord
+from ..models.objects import ObjectOrigin
+from ..models.schema import Section
+from ..models.segments import Inline, Link, Paragraph, Text
 from ..publisher_identity import DOI_PATTERN, SICI_DOI_PATTERN, normalize_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..reason_codes import IDENTITY_MISMATCH
+from ..source_snapshot import SourceInputs
+from ..utils import extend_unique, normalize_text
+from ._article_markdown_common import orcid_identity
+from ._attribution import byline_payload
 from ._definitions import PROVIDER_DEFINITIONS
 from ._html_references import _reference_doi, _reference_year
 
 _HOSTS = PROVIDER_DEFINITIONS["cambridge"].catalog.domains
 _ARTICLE = "#content-container .article:is(.NLM, .JATS)"
 BODY = f"{_ARTICLE} > .body"
+
+
+def include_details(metadata: dict, root: Tag) -> None:
+    """Only Cambridge's plural field groups multiple terms with semicolons."""
+    groups = [
+        normalize_text(str(node["content"]))
+        for node in root.select('meta[name="citation_keywords" i][content]')
+        if ";" in node["content"]
+    ]
+    if not groups:
+        return
+    single = {
+        normalize_text(str(node["content"]))
+        for node in root.select('meta[name="citation_keyword" i][content]')
+    }
+    combined = set(groups) - single
+    terms = [term for term in metadata.get("keywords") or () if term not in combined]
+    extend_unique(terms, [term for group in groups for term in group.split(";")])
+    metadata["keywords"] = terms
+
+
+def attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
+    url = urlsplit(urljoin(source_url, str(link.get("href") or "").strip()))
+    if (
+        link.find_parent(id="supplementary-materials-tab")
+        and "materials-table__row__download-button" in link.get("class", [])
+        and url.scheme == "https"
+        and url.netloc == "static.cambridge.org"
+        and re.fullmatch(
+            r"/content/id/urn:cambridge.org:id:article:([^/]+)/resource/name/\1sup[^/]+",
+            unquote(url.path),
+        )
+    ):
+        return "attachment", "cambridge.materials"
+    return None
+
+
+def material_fields(entry: AttachmentEntry, asset: dict[str, Any]) -> None:
+    anchor = entry.control
+    assert isinstance(anchor, Tag)
+    if owner := anchor.find_parent(class_="materials-table__item"):
+        for key, field in (("heading", "title"), ("caption", "description")):
+            if child := owner.select_one(".materials-table__row__" + field):
+                asset[key] = child.get_text(" ", strip=True)
 
 
 def _core_path(url: str) -> str:
@@ -90,58 +149,6 @@ def pdf_candidates_from_html(html_text: str, source_url: str, *, doi: str) -> li
     return list(dict.fromkeys(candidates))
 
 
-def extract_supplementary(html_text: str, source_url: str) -> list[dict[str, Any]]:
-    return _supplements(BeautifulSoup(html_text, choose_parser()), source_url)
-
-
-def _supplements(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
-    if not _article_id(source_url):
-        return []
-    assets = []
-    for row in soup.select("#supplementary-materials-tab .materials-table__item"):
-        link = row.select_one("a.materials-table__row__download-button[href]")
-        if link is None:
-            continue
-        url = urljoin(source_url, str(link["href"]))
-        parts = urlsplit(url)
-        if (
-            parts.scheme != "https"
-            or parts.netloc != "static.cambridge.org"
-            or not re.fullmatch(
-                r"/content/id/urn:cambridge.org:id:article:([^/]+)/resource/name/\1sup[^/]+",
-                unquote(parts.path),
-            )
-        ):
-            continue
-        title = row.select_one(".materials-table__row__title")
-        description = row.select_one(".materials-table__row__description")
-        assets.append(
-            dict(
-                kind="supplementary",
-                heading=title.get_text(" ", strip=True) if title else "",
-                caption=description.get_text(" ", strip=True) if description else "",
-                url=url,
-                source_href=str(link["href"]),
-                source_page_url=source_url,
-                section="supplementary",
-                anchor_key=source_selector(link),
-            )
-        )
-    return assets
-
-
-@formula_document
-def extract_assets(
-    html_text: str, source_url: str, *, asset_profile: AssetProfile
-) -> list[dict[str, Any]]:
-    soup = _prepare_article(html_text, source_url)
-    assets = _images(soup, source_url)
-    if asset_profile == "all":
-        assets.extend(_supplements(soup, source_url))
-    return assets
-
-
-@formula_document(new_document=True)
 def extract_markdown(
     html_text: str, final_url: str, *, metadata: Mapping[str, Any]
 ) -> tuple[str, dict[str, Any]]:
@@ -153,13 +160,33 @@ def extract_markdown(
             IDENTITY_MISMATCH,
             "Cambridge Core journal page does not match the requested DOI.",
         )
-    soup = _prepare_article(html_text, final_url)
-    return _render_article(soup, html_text, final_url, parsed, metadata)
+    with html_document(
+        "cambridge",
+        html_text,
+        final_url,
+        article_id=str(parsed.get("doi") or metadata.get("doi") or ""),
+    ):
+        soup = _prepare_article(html_text, final_url)
+        return _render_article(soup, html_text, final_url, parsed, metadata)
 
 
-def restore_tex(
-    html: str, *, response: Any, page: Any, source_url: str, doi: str, deadline: float
-) -> str:
+def _page_doi_matches(page: BeautifulSoup, doi: str) -> bool:
+    return bool(doi) and {
+        normalize_doi(t["content"])
+        for t in page.select('meta[name="citation_doi" i][content]')
+    } == {normalize_doi(doi)}
+
+
+def capture_document(
+    html: str,
+    *,
+    response: Any,
+    page: Any,
+    source_url: str,
+    doi: str,
+    deadline: float,
+    inputs: SourceInputs,
+) -> None:
     """Hydration can discard the TeX beside each alternative graphic."""
     from playwright.sync_api import Error as PlaywrightError
 
@@ -171,92 +198,106 @@ def restore_tex(
         or urldefrag(getattr(response, "url", ""))[0] != urldefrag(source_url)[0]
         or response.request.frame is not page.main_frame
         or not response.request.is_navigation_request()
-        or not _matches(parse_html_metadata(html, source_url), doi)
+        or not _page_doi_matches(inputs.sources.roots["primary"], doi)
     ):
-        return html
+        return
     try:
-        document = call_browser_operation(response, "body", deadline=deadline).decode(
-            "utf-8"
-        )
+        raw = call_browser_operation(response, "body", deadline=deadline)
+        original = BeautifulSoup(raw.decode("utf-8"), choose_parser())
     except (PlaywrightError, TimeoutError, UnicodeDecodeError):
-        return html
-    from ..source_snapshot import browser_inputs
-
-    if inputs := browser_inputs.get():
-        if _matches(parse_html_metadata(document, source_url), doi):
-            inputs.primary = html.encode()
-            inputs.resources["main-document.html"] = document.encode()
-    return apply_document_tex(html, document, source_url, doi)
+        return
+    if _page_doi_matches(original, doi):
+        inputs.add_resource(
+            "main-document.html", raw, source_url, "html", root=original
+        )
 
 
-def apply_document_tex(html: str, document: str, source_url: str, doi: str) -> str:
-    if not _matches(parse_html_metadata(document, source_url), doi):
-        return html
+def _alternative_graphics(soup):
+    for image in soup.select(".alternatives > img.mathjax-alternative"):
+        key = (
+            image.get("data-original-image")
+            or image.get("data-src")
+            or image.get("src")
+        )
+        if key and key != "undefined" and not key.startswith("data:"):
+            yield key, image
 
-    def alternatives(soup):
-        for image in soup.select(".alternatives > img.mathjax-alternative"):
-            key = (
-                image.get("data-original-image")
-                or image.get("data-src")
-                or image.get("src")
-            )
-            if key:
-                yield key, image.parent
 
-    original = BeautifulSoup(document, choose_parser())
-    formulas = {
-        key: tex.get_text()
-        for key, group in alternatives(original)
-        if (tex := group.select_one(".tex-math"))
-    }
-    rendered = BeautifulSoup(html, choose_parser())
-    for key, group in alternatives(rendered):
-        if key in formulas and not group.select_one(".tex-math"):
-            tex = rendered.new_tag("span", attrs={"class": "tex-math"})
-            tex.string = formulas[key]
-            group.append(tex)
-    return str(rendered)
+def _apply_document_tex(rendered: BeautifulSoup, original: BeautifulSoup) -> None:
+    formulas = defaultdict(list)
+    for key, image in _alternative_graphics(original):
+        formulas[key].append(image.parent.select(".tex-math"))
+    targets = list(_alternative_graphics(rendered))
+    counts = Counter(key for key, _ in targets)
+    for key, image in targets:
+        # Hydration can reuse a placeholder. Only a unique graphic in both
+        # representations proves which typeset expression belongs here.
+        if counts[key] != 1 or len(formulas[key]) != 1:
+            continue
+        group = image.parent
+        witnesses = formulas[key][0]
+        if (
+            len(witnesses) == 1
+            and witnesses[0].get_text(strip=True)
+            and not group.select_one(".tex-math")
+        ):
+            group.parent["data-paper-fetch-expression-path"] = source_ref(
+                witnesses[0], "expression"
+            ).node_path
+            group.append(deepcopy(witnesses[0]))
 
 
 def _prepare_formulas(soup: BeautifulSoup) -> None:
-    for node in soup.select(
-        "span.inline-formula, span.inlineFormula, div.disp-formula"
-    ):
-        tex = node.select_one(".tex-math")
-        if tex is None:
+    for node in soup.select("span.inlineFormula"):
+        node["class"] = [*node.get("class", ()), "inline-formula"]
+    for tex in soup.select(".inline-formula .tex-math, .disp-formula .tex-math"):
+        tex.name = "tex-math"
+    for box in soup.select("div.disp-formula"):
+        label = box.select_one(":scope > .label, :scope > .disp-formula-label")
+        tex = box.find("tex-math")
+        if (
+            label is None
+            or tex is None
+            or not (expression := normalize_latex(tex.get_text()))
+        ):
             continue
-        latex = normalize_latex(tex.get_text())
-        if not latex:
-            continue
-        display = node.name == "div"
-        if display:
-            # Cambridge wraps TeX in a standalone environment. Markdown already
-            # supplies display delimiters, so retain only the inner math layout.
-            match = re.fullmatch(
-                r"\\begin\{(equation|align|gather)\}(.*)\\end\{\1\}", latex, re.S
-            )
-            if match:
-                latex = match[2].strip()
-                if match[1] != "equation":
-                    env = {"align": "aligned", "gather": "gathered"}[match[1]]
-                    latex = rf"\begin{{{env}}}{latex}\end{{{env}}}"
-            label = node.select_one(":scope > .label")
-            if label:
-                number = label.get_text(strip=True).removeprefix("(").removesuffix(")")
-                latex += rf" \tag{{{number}}}"
-        expression = select_formula_latex(
-            latex, None, display_mode=display, node_id=str(node.get("id") or "")
-        ).final_latex
-        node["data-paper-fetch-markdown"] = "true"
-        node.string = (
-            f"$$\n{expression}\n$$"
-            if display
-            else render_inline_latex_markdown(expression)
+        # The shared renderer supplies the display delimiters. Keep every
+        # inner row and alignment point, and bind the publisher's number once.
+        envelope = re.fullmatch(
+            r"\\begin\{(equation|align|gather)\}(.*)\\end\{\1\}", expression, re.S
         )
+        if envelope:
+            expression = envelope[2].strip()
+            if envelope[1] != "equation":
+                environment = {"align": "aligned", "gather": "gathered"}[envelope[1]]
+                expression = (
+                    rf"\begin{{{environment}}}{expression}\end{{{environment}}}"
+                )
+        number = label.get_text(strip=True).removeprefix("(").removesuffix(")")
+        tex.string = rf"{expression} \tag{{{number}}}"
+        label.decompose()
+    for key, image in _alternative_graphics(soup):
+        group = image.parent
+        if not group.select_one(
+            ":scope > tex-math, :scope > .mathjax-tex-wrapper > tex-math"
+        ):
+            continue
+        wrapper = group.parent
+        if not {"inline-formula", "disp-formula"}.intersection(
+            wrapper.get("class", ())
+        ):
+            continue
+        target = image.get("data-src") or key
+        if target.startswith("${staticDomain}"):
+            wrapper["data-paper-fetch-source-href"] = target
+        else:
+            wrapper["data-altimg"] = target
+        wrapper["data-paper-fetch-alternate-path"] = image["data-paper-fetch-path"]
 
 
-def _images(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
-    assets = []
+def _prepare_images(soup: BeautifulSoup, source_url: str) -> None:
+    sources = current_sources.get()
+    assert sources is not None
     for image in soup.select(
         ".article-abstract .abstract-graphical__content img.graphic, "
         f"{_ARTICLE} .figure-thumb > img.aop-lazy-load-image"
@@ -273,33 +314,47 @@ def _images(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
         abstract = owner.css.match(".abstract-graphical__content")
         kind = "table" if owner.css.match(".table-wrap-ada, .array") else "figure"
         label = owner.select_one(":scope > .caption > .label")
-        heading = (
-            label.get_text(" ", strip=True)
-            if label
-            else ("Graphical abstract" if abstract else kind.title())
+        key = source_selector(image)
+        asset = dict(
+            url=url,
+            anchor_key=key,
+            source_href=image.get("data-src") or image.get("src"),
         )
-        caption = "\n\n".join(
-            render_retained_text_from_html(p, source_url=source_url)
-            for p in owner.select(":scope > .caption > p")
-        )
-        assets.append(
-            dict(
-                kind=kind,
-                heading=heading,
-                caption=caption,
-                url=url,
-                section="abstract" if abstract else "body",
-                anchor_key=source_selector(image),
-                render_state="inline",
+        if kind == "table":
+            prepare_table(
+                owner,
+                source_url,
+                label=label,
+                captions=owner.select(":scope > .caption > p"),
+                notes=owner.select(":scope > .table-wrap-foot"),
+                image=image,
+                asset=asset,
             )
+            continue
+        region = "abstract" if abstract else "body"
+        ref = source_ref(owner, "definition")
+        origins = [
+            ObjectOrigin(ref, region, None, "definition"),
+            ObjectOrigin(source_ref(image, "image"), region, None, "image"),
+        ]
+        asset.update(
+            kind="figure",
+            origins=origins,
+            section=region,
+            binding_status="bound",
+            reference_targets=[owner["id"]] if owner.get("id") else [],
         )
+        if caption := owner.select_one(":scope > .caption"):
+            location = source_ref(caption, "caption")
+            heading, content = read_figure_caption(caption, location, source_url)
+            asset.update(heading=heading, rich_caption=content, caption_bound=True)
+            origins.append(ObjectOrigin(location, region, None, "caption"))
+            mark_component(caption, key, "caption")
+        elif abstract:
+            asset["heading"] = "Graphical abstract"
+        mark_component(image, key, "figure")
         owner["data-paper-fetch-nonprose"] = "1"
-        replacement = soup.new_tag(
-            "span" if abstract else "div", attrs={"data-paper-fetch-markdown": "true"}
-        )
-        replacement.string = render_markdown_image(kind, heading, url)
-        image.replace_with(replacement)
-    return assets
+        sources.objects.append(asset)
 
 
 def _references(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
@@ -318,60 +373,169 @@ def _references(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
                     values[0]
                 ):
                     doi = values[0]
+        original = doi or next(
+            (
+                str(a["href"])
+                for a in entry.select("a[href]")
+                if urlsplit(a["href"]).hostname in {"doi.org", "dx.doi.org"}
+            ),
+            None,
+        )
         doi = doi or _reference_doi(entry)
         for link in entry.select("a.ref-link[aria-label]"):
             link.decompose()
-        raw = render_retained_text_from_html(entry, source_url=source_url)
-        if raw:
+        location = source_ref(entry, "reference")
+        blocks = read_blocks(entry, location, source_url=source_url)
+        if blocks:
             title = entry.select_one(".article-title")
             records.append(
-                dict(
-                    raw=raw,
-                    doi=doi,
-                    year=_reference_year(entry, raw),
-                    title=render_retained_text_from_html(title, source_url=source_url)
-                    if title
-                    else None,
+                reference_entry(
+                    blocks,
+                    source=location,
+                    doi=normalize_doi(doi) if doi else None,
+                    raw_identifier=original or doi,
+                    year=_reference_year(entry, entry.get_text()),
+                    title=title.get_text(" ", strip=True) if title else None,
                 )
             )
     return records
 
 
-def _author_details(soup: BeautifulSoup, source_url: str) -> list[Section]:
-    orcids = {
-        link["data-test-orcid"]: link["href"]
-        for link in soup.select(".contributors-details a[data-test-orcid][href]")
-    }
+def _collapsed_orcids(
+    soup: BeautifulSoup, cards: list[Tag]
+) -> dict[int, tuple[Tag, str]]:
+    """A collapsed byline omits the final badges but retains all author details."""
+    if not cards or not soup.select_one(
+        '.contributors-details .contributor-type > a.reverse[href="#"] > img.arrow-down'
+    ):
+        return {}
+    names = [
+        row["data-test-author"]
+        for row in soup.select("#authors-details > .row[data-test-author]")
+    ]
+    authors = soup.select('meta[name="citation_author"][content]')
+    preview = [
+        link.get_text(strip=True)
+        for card in cards
+        if (link := card.select_one(":scope > a.app-link__text"))
+    ]
+    if [node["content"] for node in authors] != names or preview != names[: len(cards)]:
+        return {}
+    records = {}
+    for index in range(len(cards), len(authors)):
+        declaration = authors[index].find_next_sibling()
+        if (
+            names.count(names[index]) == 1
+            and declaration
+            and declaration.css.match('meta[name="citation_author_orcid"][content]')
+            and (identity := orcid_identity(str(declaration["content"])))
+        ):
+            records[index] = declaration, identity[0]
+    return records
+
+
+def _author_details(soup: BeautifulSoup, source_url: str):
+    # ORCID badges belong to ordered byline cards. Only the details panel
+    # gives the affiliation list and the marker shared with a contact note.
+    cards = soup.select(".contributors-details .contributor-type__contributor")
+    collapsed = _collapsed_orcids(soup, cards)
+    authors: list[AuthorRecord] = []
+    affiliations = []
+    notes = []
+    markers: dict[str, list[AuthorRecord]] = defaultdict(list)
     sections = []
     for row in soup.select("#authors-details > .row"):
         title = row.select_one("dt")
-        name = title.get_text(" ", strip=True) if title else ""
-        orcid = orcids.get(row.get("data-test-author"))
+        key = source_selector(row)
+        label = title.get_text(" ", strip=True) if title else ""
+        orcid = None
+        if name := row.get("data-test-author"):
+            index = len(authors)
+            person = AuthorRecord(key, name, index, source_selector=key)
+            authors.append(person)
+            if index < len(cards):
+                badge = cards[index].select_one("a[data-test-orcid][href]")
+                if badge and badge["data-test-orcid"] == name:
+                    orcid = badge, str(badge["href"])
+            else:
+                orcid = collapsed.get(index)
+            if orcid:
+                person.identifiers.append(orcid[1])
+            if label.startswith(name) and (marker := label[len(name) :].strip()):
+                markers[marker].append(person)
+            for address in row.select("dd > .flex-column > span"):
+                selector = source_selector(address)
+                affiliations.append(
+                    AffiliationRecord(
+                        selector, None, address.get_text(" ", strip=True), selector
+                    )
+                )
+                person.affiliation_ids.append(selector)
+        elif row.select_one("dd .corresp"):
+            owners = markers.get(label, [])
+            for owner in owners:
+                owner.corresponding = True
+                owner.note_ids.append(key)
+            notes.append(
+                AuthorNoteRecord(
+                    key,
+                    "correspondence",
+                    [owner.author_id for owner in owners],
+                    row.get_text(" ", strip=True),
+                    [
+                        urljoin(source_url, link["href"])
+                        for link in row.select("dd a[href]")
+                    ],
+                    key,
+                )
+            )
+        author: list[Inline] = (
+            list(read_inline(title, source_url=source_url)) if title else []
+        )
         if orcid:
-            name += f" [ORCID]({orcid})"
+            target = source_ref(orcid[0], "orcid")
+            author.extend(
+                (
+                    Text(target, " "),
+                    Link(target, orcid[1], (Text(target, "ORCID"),)),
+                )
+            )
         for affiliation in row.select("dd > .flex-column > span + span"):
             affiliation.insert_before("; ")
-        description = render_retained_text_from_html(
-            row.select_one("dd"), source_url=source_url
-        )
-        if description:
+        if details := row.select_one("dd"):
+            segments = read_blocks(
+                details, source_ref(details, "affiliation"), source_url=source_url
+            )
+            if author:
+                segments = (
+                    Paragraph(source_ref(title, "author"), tuple(author)),
+                    *segments,
+                )
             sections.append(
                 Section(
                     "",
                     2,
                     "front_matter",
-                    f"{name} {description}".strip(),
-                    source_selector(row),
+                    segments=segments,
+                    source_selector=key,
                 )
             )
-    return sections
+    return sections, byline_payload(authors, affiliations, notes)
 
 
 def _prepare_article(html_text: str, source_url: str) -> BeautifulSoup:
-    soup = BeautifulSoup(html_text, choose_parser())
+    soup = editable_html(html_text)
+    sources = current_sources.get()
+    assert sources and sources.registry
+    if original := sources.roots.get("subresources/main-document.html"):
+        if _page_doi_matches(original, sources.registry.article_id):
+            _apply_document_tex(soup, original)
     prepare_retained_object_links(soup, source_url)
+    for hint in soup.select("a.xref.bibr > span.show-for-sr"):
+        if any(sibling.get_text(strip=True) for sibling in hint.next_siblings):
+            hint.decompose()
     for control in soup.select(
-        "a.xref.bibr > .show-for-sr, .article-abstract .no-content, "
+        ".article-abstract .no-content, "
         ".figure-thumb > button.enlarge-image-icon, .abstract-graphical__content button.enlarge-image-icon"
     ):
         control.decompose()
@@ -380,10 +544,11 @@ def _prepare_article(html_text: str, source_url: str) -> BeautifulSoup:
 
 
 def _render_article(soup, html_text, source_url, parsed, metadata):
-    assets = _images(soup, source_url)
-    assets.extend(_supplements(soup, source_url))
-    sections = _author_details(soup, source_url)
-    evidence: list[Section] = []
+    sources = current_sources.get()
+    assert sources and sources.registry
+    _prepare_images(soup, source_url)
+    sections, attribution = _author_details(soup, source_url)
+    evidence: list[BodyEvidence] = []
     for abstract in soup.select(".article-abstract"):
         sections.extend(
             render_source_sections(abstract, kind="abstract", source_url=source_url)
@@ -398,11 +563,21 @@ def _render_article(soup, html_text, source_url, parsed, metadata):
             wrapper.parent.name = "div"
             wrapper["data-paper-fetch-nonprose"] = "1"
         for section in region.select("div.sec, div.app, div.notes, div.ack"):
-            section["data-paper-fetch-section-kind"] = (
-                "supplementary"
-                if section.css.match(".supplementary-material")
-                else role
-            )
+            kind = role
+            if section.css.match(".supplementary-material"):
+                kind = "supplementary"
+            elif section.css.match(".back > .sec.data-availability"):
+                kind = "data_availability"
+            elif (
+                section.css.match(".back > .sec.other")
+                and sources.attachment_entries("cambridge")
+                and (heading := section.select_one(":scope > h2"))
+                and heading.get_text(strip=True) == "Supplementary material"
+                and (link := section.select_one(":scope > p > a.uri[href]"))
+                and normalize_doi(link["href"]) == normalize_doi(parsed["doi"])
+            ):
+                kind = "supplementary"
+            section["data-paper-fetch-section-kind"] = kind
         mark_source_selectors(region)
         sections.extend(
             render_source_sections(
@@ -410,6 +585,9 @@ def _render_article(soup, html_text, source_url, parsed, metadata):
             )
         )
     title = str(parsed.get("title") or metadata.get("title") or "")
+    # A bibliography title can itself contain TeX. Include it before the
+    # section payload takes the document's formula diagnostics.
+    references = _references(soup, source_url)
     markdown, payload = source_section_payload(sections, title=title)
     diagnostics = assess_html_fulltext_availability(
         markdown,
@@ -425,15 +603,11 @@ def _render_article(soup, html_text, source_url, parsed, metadata):
         confirmed_body_sections=evidence,
     )
     payload.update(
+        attribution=attribution,
+        metadata=parsed,
         extracted_authors=parsed.get("authors") or [],
-        keywords=[
-            keyword.strip()
-            for value in parsed.get("keywords") or []
-            for keyword in value.split(";")
-            if keyword.strip()
-        ],
-        references=_references(soup, source_url),
-        extracted_assets=assets,
+        references=references,
+        extracted_assets=sources.ordered_asset_rows(),
         availability_diagnostics=diagnostics.to_dict(),
     )
     require_source_html_fulltext(diagnostics, markdown, payload)

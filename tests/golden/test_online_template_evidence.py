@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers import _springer_assets, _springer_dom, _springer_markdown
+from paper_fetch.providers import _springer_dom
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.springer import SpringerClient
 from tests.golden_criteria import golden_criteria_asset
@@ -30,37 +30,25 @@ def _assert_original_expandable_boxes(doi, headings, sentences, tmp_path):
     )
     assert len(boxes) == len(headings)
     assert [b.find("h3").get_text(" ", strip=True) for b in boxes] == headings
-    payload = _springer_markdown.extract_html_payload(
-        body.decode(), record["requested_url"]
-    )
-    markdown = payload["markdown_text"]
-    assets = _springer_assets.extract_html_assets(
-        body.decode(), record["requested_url"], asset_profile="body"
-    )
+    from paper_fetch.runtime import RuntimeContext
+
+    url = record["requested_url"]
+    transport = FixtureHtmlTransport({url: _response(record, body)})
+    client = SpringerClient(transport, {})
+    metadata = {"doi": doi, "landing_page_url": url}
+    context = RuntimeContext(env={}, transport=transport, asset_profile="body")
+    raw = client.fetch_raw_fulltext(doi, metadata, context=context)
+    markdown = raw.content.markdown_text
+    assets = raw.content.extracted_assets
     box_images = [a for a in assets if "Figa_HTML" in str(a.get("url", ""))]
     if not sentences:
         assert len(box_images) == 1
         assets = download_captured_images(doi, box_images, tmp_path)
-    metadata = _springer_dom.parse_html_metadata(body.decode(), record["requested_url"])
-    raw = RawFulltextPayload(
-        provider="springer",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=record["requested_url"],
-            content_type="text/html",
-            body=body,
-            markdown_text=markdown,
-            merged_metadata=metadata,
-            extracted_assets=_springer_assets.extract_html_assets(
-                body.decode(), record["requested_url"], asset_profile="body"
-            ),
-            diagnostics={"extraction": payload},
-        ),
-    )
-    article = SpringerClient(FixtureHtmlTransport({}), {}).to_article_model(
+    article = client.to_article_model(
         metadata,
         raw,
         downloaded_assets=assets if not sentences else [],
+        context=context,
     )
     rendered = article.to_ai_markdown(max_tokens="full_text", asset_profile="body")
     if not sentences:
@@ -142,10 +130,17 @@ def test_original_old_nature_table_pages_recover_all_four_real_images(tmp_path):
         "section[data-title^='Extended data' i] h2"
     ).get_text(strip=True)
     assert full.splitlines().count(extended_title) == 1
-    for number in range(1, 5):
-        assert full.count(f"table{number}-image-response.bin)") == 1
-        assert full.count(f"**Extended Data Table {number}.") == 1
-    source = BeautifulSoup(body, "lxml")
+    titles = source.select("div.c-article-table [data-test='table-caption']")
+    assert len(titles) == 4
+    for number, title in enumerate(titles, start=1):
+        filename = f"table{number}-image-response.bin)"
+        assert full.count(filename) == 1
+        label = f"Extended Data Table {number}"
+        heading = title.get_text(" ", strip=True)
+        assert heading.startswith(label)
+        visible = f"**{label}**" + heading.removeprefix(label)
+        assert full.splitlines().count(visible) == 1
+        assert full.index(visible) < full.index(filename)
     extended = [
         a
         for a in source.select(
@@ -158,7 +153,14 @@ def test_original_old_nature_table_pages_recover_all_four_real_images(tmp_path):
     for entry in extended:
         from urllib.parse import urljoin
 
-        target = urljoin(url, entry["data-supp-info-image"])
+        preview = urljoin(url, entry["data-supp-info-image"])
+        [original] = [
+            row
+            for row in canonical.object_registry.asset_rows()
+            if row.get("preview_url") == preview
+        ]
+        target = re.sub(r"/lw\d+/", "/full/", preview, count=1)
+        assert original["full_size_url"] == target
         assert full.count(f"]({target})") == 1
         image_positions.append(full.index(f"]({target})"))
     assert image_positions == sorted(image_positions)
@@ -207,6 +209,7 @@ def test_original_science_pure_code_statement_survives_acknowledgments():
             body=body,
             markdown_text=markdown,
             merged_metadata=metadata,
+            body_sections=extraction.pop("body_sections"),
             diagnostics={
                 "extraction": extraction,
                 "availability_diagnostics": extraction.get("availability_diagnostics"),
@@ -232,9 +235,8 @@ def test_original_science_pure_code_statement_survives_acknowledgments():
 
 
 def test_original_ieee_table_wins_over_formula_candidate_with_same_preview():
-    from dataclasses import asdict
+    from urllib.parse import urljoin
 
-    from paper_fetch.extraction.html.assets import extract_formula_assets
     from paper_fetch.providers import _ieee_html, ieee
 
     doi = "10.1109/TBME.2024.3434477"
@@ -250,18 +252,16 @@ def test_original_ieee_table_wins_over_formula_candidate_with_same_preview():
     assert image["alt"].startswith(
         "Table III- The Equation of the Linear Line of Best Fit"
     )
-    candidates = extract_formula_assets(html, url)
-    table_candidates = _ieee_html._extract_ieee_body_media_assets(html, url)
-    table = next(a for a in table_candidates if a.get("heading") == "TABLE III")
-    assert any(a["url"] == table["preview_url"] for a in candidates)
-    assert table["kind"] == "table"
+    block = image.find_parent("div", class_="table")
+    assert block.select_one(".figcaption > .title").get_text(strip=True) == "TABLE III"
+    preview = urljoin(url, image["src"])
     metadata = {"doi": doi}
     extraction = _ieee_html._extract_ieee_html(html, url, metadata=metadata)
     matching = [a for a in extraction.extracted_assets if "edgar.t3-3434477" in str(a)]
     assert len(matching) == 1
     assert matching[0]["kind"] == "table"
     assert matching[0]["heading"] == "TABLE III"
-    assert matching[0]["preview_url"] == table["preview_url"]
+    assert matching[0]["preview_url"] == preview
     payload = RawFulltextPayload(
         provider="ieee",
         content=ProviderContent(
@@ -272,7 +272,8 @@ def test_original_ieee_table_wins_over_formula_candidate_with_same_preview():
             markdown_text=extraction.markdown_text,
             merged_metadata=metadata,
             extracted_assets=extraction.extracted_assets,
-            diagnostics={"extraction": asdict(extraction)},
+            body_sections=extraction.body_sections,
+            source_inputs=extraction.source_inputs,
         ),
     )
     article = ieee.IeeeClient(FixtureHtmlTransport({}), {}).to_article_model(
@@ -282,7 +283,16 @@ def test_original_ieee_table_wins_over_formula_candidate_with_same_preview():
     original_caption = "The Fits With the Smallest Errors Are Shown in Bold"
     assert original_caption in matching[0]["caption"]
     assert rendered.count(original_caption) == 1
-    assert len([a for a in article.assets if "edgar.t3-3434477" in str(a)]) == 1
+    [declared] = [
+        obj
+        for obj in article.object_registry.objects.values()
+        if obj.label == "TABLE III"
+    ]
+    assert declared.kind == "table" and declared.object_id == matching[0]["object_id"]
+    assert any(
+        rep.source_locator.get("preview_url") == preview
+        for rep in declared.representations
+    )
 
 
 def test_original_expandable_boxes_survive_hidden_interface_cleanup(tmp_path):

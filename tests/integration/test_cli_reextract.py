@@ -16,6 +16,7 @@ from paper_fetch.cli import fetch_runner, reextract
 from paper_fetch.delivery.contracts import FetchExecutionOptions
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.source_snapshot import SourceInputs, SourceSnapshotBundle
+from paper_fetch.workflow.acceptance.source_coverage import bind_snapshot
 from tests.support.fetch_fixtures import sample_envelope
 
 DOI = "10.1000/example"
@@ -60,19 +61,33 @@ def retained(tmp_path, monkeypatch, capsys):
         body=f"""<full-text-retrieval-response>
         <coredata><doi>{DOI}</doi><title>Example Article</title></coredata>
         <article><body><sections><section><section-title>Results</section-title>
-        <para>{"Local experiment confirms the expected pattern across seasons. " * 40}</para>
+        <para>{"Local experiment confirms the expected pattern across seasons. " * 20}</para>
+        </section><section><section-title>Discussion</section-title>
+        <para>{"The measured soil moisture changed after heavy precipitation. " * 20}</para>
         </section></sections></body></article></full-text-retrieval-response>""".encode(),
         merged_metadata={"title": "STALE"},
         markdown_text="STALE",
         diagnostics={"extraction": {"text": "STALE"}},
     )
 
-    def fetch(query, *, modes, context, **kwargs):
-        result = sample_envelope(modes=set(modes), doi=query)
-        result.quality.flags.clear()
+    def fetch(query, *, modes, context, render, **kwargs):
+        from paper_fetch.workflow.acceptance.source_audit import audit_source
+        from paper_fetch.workflow.rendering import build_fetch_envelope
+
         assert context.retain_source_snapshot
-        result._source_snapshot = SourceSnapshotBundle.capture(
+        bundle = SourceSnapshotBundle.capture(
             "elsevier", DOI, {"doi": DOI, "title": "Example Article"}, content
+        )
+        client = context.get_clients()["elsevier"]
+        payload = reextract.extract_source_payload(client, bundle, context)
+        article = client.to_article_model(bundle.metadata, payload, context=context)
+        provenance = sample_envelope(modes=set(modes), doi=query)
+        article.acquisition = provenance.acquisition
+        article.trace = provenance.trace
+        article.source_evidence = audit_source(payload.content, article)
+        result = build_fetch_envelope(article, modes=set(modes), render=render)
+        bind_snapshot(
+            payload.content, bundle, target=result, evidence=article.source_evidence
         )
         return result
 
@@ -262,6 +277,8 @@ def test_v1_is_only_an_offline_source_and_never_a_reuse_candidate(
     from hashlib import sha256
 
     from paper_fetch.delivery.archive_reader import load_manifest
+    from paper_fetch.manifest import MANIFEST_RECORD_SCHEMA_VERSION
+    from paper_fetch.workflow.acceptance.models import FETCH_ACCEPTANCE_SCHEMA_VERSION
 
     manifest = Path(retained["manifest_path"])
     old = json.loads(manifest.read_bytes())
@@ -294,7 +311,8 @@ def test_v1_is_only_an_offline_source_and_never_a_reuse_candidate(
     receipt = json.loads(capsys.readouterr().out)
     replay = Path(receipt["manifest_path"])
     data = json.loads(replay.read_bytes())
-    assert data["schema_version"] == 6 and data["acceptance"]["schema_version"] == 4
+    assert data["schema_version"] == MANIFEST_RECORD_SCHEMA_VERSION
+    assert data["acceptance"]["schema_version"] == FETCH_ACCEPTANCE_SCHEMA_VERSION
     assert data["run_id"] != old["run_id"] and data["acquired_at"] == old["acquired_at"]
     assert (
         json.loads((replay.parent / "source_snapshot/snapshot.json").read_bytes())[
@@ -353,8 +371,11 @@ def test_springer_reextract_registers_table_without_media(
         result.acquisition = result.article.acquisition = AcquisitionProvenance(
             "springer", "direct_html", "html", "http"
         )
-        result._source_snapshot = SourceSnapshotBundle.capture(
+        bundle = SourceSnapshotBundle.capture(
             "springer", doi, {"doi": doi, "title": "Example Article"}, content
+        )
+        bind_snapshot(
+            content, bundle, target=result, evidence=result.article.source_evidence
         )
         return result
 
@@ -377,17 +398,16 @@ def test_springer_reextract_registers_table_without_media(
     index = json.loads(Path(replay["object_index_path"]).read_bytes())
     assert not index["media_files"]
     [obj] = index["objects"]
-    assert (obj["label"], obj["title"], obj["caption"]) == (
-        "Table 1",
-        "Moisture",
-        "Mean of three samples.",
-    )
+    assert (obj["label"], obj["title"], obj["caption"]) == ("Table 1", "Moisture", None)
     assert [o["role"] for o in obj["occurrences"]] == [
         "cross_reference",
         "caption",
         "table_body",
-        "caption",
+        "note",
     ]
+    body = Path(replay["body_path"]).read_text()
+    assert body.count("Mean of three samples.") == 1
+    assert body.index("Site A") < body.index("Mean of three samples.")
     receipt = run(
         "lookup", "--doi", doi, "--manifest", replay["manifest_path"], "--verify-assets"
     )
@@ -460,7 +480,7 @@ def test_reextract_checks_the_download_not_just_the_preview(
                 download_tier="full_size",
             )
         ]
-        result._source_snapshot = SourceSnapshotBundle.capture(
+        bundle = SourceSnapshotBundle.capture(
             "springer",
             doi,
             {"doi": doi, "title": "Example Article"},
@@ -468,6 +488,9 @@ def test_reextract_checks_the_download_not_just_the_preview(
             viewer_pages={
                 page: (page, f'<figure id="Fig1"><img src="{original}"></figure>')
             },
+        )
+        bind_snapshot(
+            content, bundle, target=result, evidence=result.article.source_evidence
         )
         return result
 
@@ -504,8 +527,11 @@ def test_reextract_checks_the_download_not_just_the_preview(
     [obj] = index["objects"]
     rep = obj["representations"][0]
     assert bool(index["media_files"]) == correct
+    # Replaying the full-size transfer cannot replace the publisher's preview.
+    assert rep["source_locator"]["url"] == preview
     if correct:
-        assert rep["source_locator"]["download_url"] == original
+        assert rep["evidence"]["download_url"] == original
+        assert rep["evidence"]["source_url"] == original
         assert (
             rep["binding_status"] == "verified" and rep["download_tier"] == "full_size"
         )

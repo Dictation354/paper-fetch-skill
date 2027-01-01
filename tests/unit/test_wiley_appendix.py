@@ -18,6 +18,7 @@ def article_from_source(html):
             content_type="text/html",
             body=html.encode(),
             markdown_text=markdown,
+            body_sections=extraction.pop("body_sections"),
             diagnostics={"extraction": extraction},
         ),
     )

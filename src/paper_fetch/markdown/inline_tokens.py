@@ -5,11 +5,16 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from html.entities import html5
 from typing import Any, Literal
+from urllib.parse import quote
 
 from .inline_spacing import normalize_inline_sup_sub_tag_bodies
 from .math import is_inline_dollar_math, protect_markdown_math
 
+MARKDOWN_ENTITY_PATTERN = re.compile(
+    r"&(#(?:[0-9]{1,7}|[xX][0-9A-Fa-f]{1,6});|[A-Za-z][A-Za-z0-9]+;)"
+)
 NUMERIC_CITATION_SENTINEL_PREFIX = "@@PF_CITE:"
 InlineTextPolicy = Literal["body", "heading", "table_cell"]
 SupSubTag = Literal["sub", "sup"]
@@ -88,10 +93,46 @@ def _normalize_inline_text_fragment(
     return normalized
 
 
+def protect_literal_entities(text: str) -> str:
+    # An entity spelling still present after decoding the source is literal
+    # text. Protect it before introducing our own Markdown escapes.
+    return MARKDOWN_ENTITY_PATTERN.sub(
+        lambda m: "&amp;" + m[1] if m[1].startswith("#") or m[1] in html5 else m[0],
+        text,
+    )
+
+
 def escape_markdown_text(text: str) -> str:
     """Escape character data only; formulas, links and code are separate tokens."""
-    escaped = re.sub(r"([\\`*_{}\[\]$])", r"\\\1", text.replace(">", "&gt;"))
-    return re.sub(r"<(?=[A-Za-z/!])", r"\\<", escaped)
+    text = protect_literal_entities(text)
+    text = re.sub(
+        r"(?<!\s)[<>]|[<>](?!\s)",
+        lambda m: "&lt;" if m[0] == "<" else "&gt;",
+        text,
+    )
+    return re.sub(r"([\\`*_{}\[\]$])", r"\\\1", text)
+
+
+def link_destination(value: str) -> str:
+    """Protect URL delimiters in Markdown, preserving balanced DOI parentheses."""
+    opens: list[int] = []
+    unpaired = set()
+    for i, char in enumerate(value):
+        if char == "(":
+            opens.append(i)
+        elif char == ")":
+            if opens:
+                opens.pop()
+            else:
+                unpaired.add(i)
+    unpaired.update(opens)
+    if unpaired:
+        value = "".join(
+            quote(c, safe="") if i in unpaired else c for i, c in enumerate(value)
+        )
+    # CommonMark decodes character references in destinations as well as
+    # labels. A literal entity in the source URL must survive that decoding.
+    return protect_literal_entities(quote(value, safe="/:#?=&%+@;,~!$*'[]()"))
 
 
 def code_span(text: str) -> str:
@@ -192,7 +233,7 @@ def render_inline_tokens(
             continue
         if isinstance(token, (CitationToken, BreakToken)):
             rendered = rendered.rstrip(" \t")
-        elif isinstance(token, SupSubToken) and _should_tighten_before_sup_sub(
+        elif isinstance(token, SupSubToken) and should_tighten_before_sup_sub(
             rendered, token, pieces[index + 1 :]
         ):
             rendered = rendered.rstrip(" \t")
@@ -285,7 +326,7 @@ def _needs_inserted_space(
     )
 
 
-def _should_tighten_before_sup_sub(
+def should_tighten_before_sup_sub(
     left: str, token: SupSubToken, future_pieces: Sequence[str]
 ) -> bool:
     if not left:

@@ -12,8 +12,8 @@
   "counts": {
     "sections": 32,
     "abstract_sections": 1,
-    "body_sections": 18,
-    "figures": 3,
+    "body_sections": 14,
+    "figures": 4,
     "tables": 0,
     "references": 106
   },
@@ -43,7 +43,7 @@
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
-        "source_count": 8,
+        "source_count": 10,
         "scope": "complete captured author list and order"
       },
       "references": {
@@ -99,7 +99,7 @@
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence.",
       "No captured image response with an image media type registered here; image claims are limited to original index/URLs."
     ],
-    "author_source": "meta[name=\"citation_author\"]",
+    "author_source": ".c-article-author-list [data-test=\"author-name\"]",
     "provenance": "tests/fixtures/golden_criteria/10.1038_s41467-022-32108-3/acquisition/provenance.json",
     "captured_image_files": [],
     "binary_tests": [

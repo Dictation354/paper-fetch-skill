@@ -1,7 +1,9 @@
 ---
 title: "Developing an applied extreme heat vulnerability index utilizing socioeconomic and environmental data"
 authors: "Daniel P. Johnson, Austin Stanforth, Vijay Lulla, George Luber"
+journal: "Applied Geography"
 doi: "10.1016/j.apgeog.2012.04.006"
+publication_dates: [{"kind": "unspecified", "value": "2012/11/01", "source": "citation_publication_date"}, {"kind": "online", "value": "2012/06/15", "source": "citation_online_date"}]
 source: "elsevier_html"
 acquisition:
   provider: "elsevier"
@@ -12,10 +14,20 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13143
+token_estimate: 12514
 ---
 
 # Developing an applied extreme heat vulnerability index utilizing socioeconomic and environmental data
+
+## Affiliations
+
+<a id="elsevier-aff1"></a>Daniel P. Johnson, Austin Stanforth, Vijay Lulla a Indiana University Institute for Research on Social Issues, 425 University Boulevard, Cavanaugh Hall 207C, Indianapolis, IN 46202, USA
+
+<a id="elsevier-aff2"></a>George Luber b Centers for Disease Control and Prevention, National Center for Environmental Health, USA
+
+## Correspondence
+
+<a id="elsevier-cor1"></a>Daniel P. Johnson ∗ Corresponding author. Tel.: +1 317 274 1128.
 
 ## Abstract
 
@@ -75,27 +87,33 @@ Table 1. Eigenvalues, variance explained, and rotated component matrix for varia
 | 4         | 1.33       | 6.98                  |
 |           |            | *Cumulative = 79.41%* |
 
-|                                                              | Component / 1                   | Component / 2                   | Component / 3                    | Component / 4                   |
-| ------------------------------------------------------------ | ------------------------------- | ------------------------------- | -------------------------------- | ------------------------------- |
-| Females age 65 and up                                        | <strong><em>0.938</em></strong> | 0.087                           | 0.213                            | 0.176                           |
-| Males age 65 and up                                          | <strong><em>0.931</em></strong> | 0.099                           | 0.226                            | 0.181                           |
-| Females age 65 and up living alone                           | <strong><em>0.928</em></strong> | 0.107                           | 0.148                            | 0.108                           |
-| White population                                             | <strong><em>0.9</em></strong>   | 0.277                           | 0.148                            | −0.066                          |
-| Females head of household                                    | <strong><em>0.876</em></strong> | 0.167                           | 0.257                            | 0.232                           |
-| Males age 65 and up living alone                             | <strong><em>0.861</em></strong> | 0.19                            | 0.121                            | 0.136                           |
-| Mean family income in 1989                                   | <strong><em>0.845</em></strong> | 0.272                           | 0.236                            | 0.226                           |
-| Per capita income in 1989                                    | <strong><em>0.836</em></strong> | 0.291                           | 0.202                            | 0.183                           |
-| Mean household income in 1989                                | <strong><em>0.832</em></strong> | 0.263                           | 0.252                            | 0.256                           |
-| Population 25 and older with less than high school education | <strong><em>0.827</em></strong> | 0.3                             | 0.273                            | 0.236                           |
-| Asian population                                             | <strong><em>0.637</em></strong> | 0.178                           | −0.067                           | −0.387                          |
-| Population age 65 and older in group living                  | <strong><em>0.49</em></strong>  | −0.006                          | 0.098                            | −0.321                          |
-| Other race population                                        | 0.211                           | <strong><em>0.931</em></strong> | 0.125                            | −0.013                          |
-| Hispanic population                                          | 0.308                           | <strong><em>0.905</em></strong> | 0.145                            | −0.017                          |
-| Population 25 and older with a high school education         | 0.105                           | <strong><em>0.614</em></strong> | 0.059                            | 0.359                           |
-| Normalized difference built-up index                         | 0.247                           | 0.157                           | <strong><em>0.903</em></strong>  | −0.018                          |
-| Normalized difference vegetation index                       | −0.361                          | −0.151                          | <strong><em>−0.892</em></strong> | 0.039                           |
-| Black population                                             | 0.4                             | 0.025                           | 0.332                            | <strong><em>0.674</em></strong> |
-| Land surface temperature                                     | 0.104                           | 0.101                           | −0.125                           | <strong><em>0.936</em></strong> |
+<table>
+<thead>
+<tr><td rowspan="2" scope="col"></td><th colspan="4" scope="col">Component</th></tr>
+<tr><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr>
+</thead>
+<tbody>
+<tr><td>Females age 65 and up</td><td><strong><em>0.938</em></strong></td><td>0.087</td><td>0.213</td><td>0.176</td></tr>
+<tr><td>Males age 65 and up</td><td><strong><em>0.931</em></strong></td><td>0.099</td><td>0.226</td><td>0.181</td></tr>
+<tr><td>Females age 65 and up living alone</td><td><strong><em>0.928</em></strong></td><td>0.107</td><td>0.148</td><td>0.108</td></tr>
+<tr><td>White population</td><td><strong><em>0.9</em></strong></td><td>0.277</td><td>0.148</td><td>−0.066</td></tr>
+<tr><td>Females head of household</td><td><strong><em>0.876</em></strong></td><td>0.167</td><td>0.257</td><td>0.232</td></tr>
+<tr><td>Males age 65 and up living alone</td><td><strong><em>0.861</em></strong></td><td>0.19</td><td>0.121</td><td>0.136</td></tr>
+<tr><td>Mean family income in 1989</td><td><strong><em>0.845</em></strong></td><td>0.272</td><td>0.236</td><td>0.226</td></tr>
+<tr><td>Per capita income in 1989</td><td><strong><em>0.836</em></strong></td><td>0.291</td><td>0.202</td><td>0.183</td></tr>
+<tr><td>Mean household income in 1989</td><td><strong><em>0.832</em></strong></td><td>0.263</td><td>0.252</td><td>0.256</td></tr>
+<tr><td>Population 25 and older with less than high school education</td><td><strong><em>0.827</em></strong></td><td>0.3</td><td>0.273</td><td>0.236</td></tr>
+<tr><td>Asian population</td><td><strong><em>0.637</em></strong></td><td>0.178</td><td>−0.067</td><td>−0.387</td></tr>
+<tr><td>Population age 65 and older in group living</td><td><strong><em>0.49</em></strong></td><td>−0.006</td><td>0.098</td><td>−0.321</td></tr>
+<tr><td>Other race population</td><td>0.211</td><td><strong><em>0.931</em></strong></td><td>0.125</td><td>−0.013</td></tr>
+<tr><td>Hispanic population</td><td>0.308</td><td><strong><em>0.905</em></strong></td><td>0.145</td><td>−0.017</td></tr>
+<tr><td>Population 25 and older with a high school education</td><td>0.105</td><td><strong><em>0.614</em></strong></td><td>0.059</td><td>0.359</td></tr>
+<tr><td>Normalized difference built-up index</td><td>0.247</td><td>0.157</td><td><strong><em>0.903</em></strong></td><td>−0.018</td></tr>
+<tr><td>Normalized difference vegetation index</td><td>−0.361</td><td>−0.151</td><td><strong><em>−0.892</em></strong></td><td>0.039</td></tr>
+<tr><td>Black population</td><td>0.4</td><td>0.025</td><td>0.332</td><td><strong><em>0.674</em></strong></td></tr>
+<tr><td>Land surface temperature</td><td>0.104</td><td>0.101</td><td>−0.125</td><td><strong><em>0.936</em></strong></td></tr>
+</tbody>
+</table>
 
 Age can indicate how efficiently an individual’s body is able to adapt to inclement weather and maintain normal thermoregulatory processes. Age can also allude to the quantity of social interactions and pre-existing health conditions, both of which are documented as extremely important factors for surviving an EHE ([Cutter et al., 2003](#elsevier-bib16), [Johnson and Wilson, 2009](#elsevier-bib33), [Naughton et al., 2002](#elsevier-bib46), [Whitman et al., 1997](#elsevier-bib71)). [Whitman et al. (1997)](#elsevier-bib71) estimated more than 70 percent of the heat-related deaths during the Chicago, IL 1995 heat wave occurred in the 65 years of age or older population, an observation supported by many other researchers ([Changnon et al., 1996](#elsevier-bib12), [Dolney and Sheridan, 2006](#elsevier-bib20), [Ebi et al., 2003](#elsevier-bib24)). This is because elderly individuals have some of the highest prevalence of chronic illness rates within a population ([Robinson, 2001](#elsevier-bib53), [Schwartz, 2005](#elsevier-bib55), [Shen et al., 1998](#elsevier-bib57)). Pre-existing conditions cause damage to important organs and increase the risk of heart attack or stroke during natural thermoregulation. In cases of decreased motor function due to illnesses, such as Parkinson’s Disease or underdeveloped mental functions, can make it difficult for individuals to accurately asses their risk, relocate to cooler environments, or acquire fluids ([Centers for Disease Control and Prevention, 2002](#elsevier-bib9), [Centers for Disease Control and Prevention, 2006](#elsevier-bib10)). [Semenza et al. (1996)](#elsevier-bib56) documented an increased risk of 16 percent for patients who were confined to bed, and a mortality rate six times greater for those who required the services of an attendant during adverse weather conditions. These facts alone demonstrate why age is considered such a vulnerable variable. Age variables also suggest higher probability of social isolation and fixed finances.
 
@@ -107,7 +125,7 @@ The normalized difference built-up index (NDBI) was also calculated to measure t
 
 In order to determine measurements of our variables within the environment in which people live, we utilized the USGS National Land Cover Dataset (NLCD) map to extract land cover/land use patterns to identify areas representative of residential land use. The NLCD dataset was created in 1993. Using this delineation we calculated the average value of LST, NDVI, and NDBI within these zones for each block group as well as our denominator for areal standardization of the census block group level demographic variables. Therefore, all the census demographic variables are based on residential density. We view this as an important step because it generates statistics for the locations in which people reside and is not a simple standardization by the area of the arbitrary census block group boundary. For example, there could be a relatively large area within a census block group that contains an industrial site generating a large amount of heat waste and contains a significant portion of built environment, while no residence is on this site. By removing this potential confounding environmental relationship within the block group, it is thought to provide a better picture of the environment within residential areas. Moreover, there may be areas within a relatively large block group where people are very densely packed into residential zones. Standardizing our density measure by the area of the block group would construct an erroneous metric for how densely populated the residential zone is.
 
-Factor analysis using principal components was then performed on the twenty-eight variables (census and environmental combined) collected at the block group level; before conducting the PCA we normalized all the variables to *Z*-score values. We employed a varimax rotation, to assist with interpretability of the output, and calculated regression factor scores for each component. Factor scores that surpassed the Kaiser criteria (eigenvalues &gt; 1) were retained to explain variance in the dataset. Variables found to exhibit complex structure were removed in order to further assist in the ability to attempt to label the individual components. All scores from the remaining 19 variables were then added together following procedures outlined by Cutter (for the SoVI) and Reid (for EVI) to generate the EHVI ([Cutter et al., 2003](#elsevier-bib16), [Cutter et al., 2008](#elsevier-bib15), [Cutter et al., 2010](#elsevier-bib17), [Reid et al., 2009](#elsevier-bib51)).
+Factor analysis using principal components was then performed on the twenty-eight variables (census and environmental combined) collected at the block group level; before conducting the PCA we normalized all the variables to *Z*-score values. We employed a varimax rotation, to assist with interpretability of the output, and calculated regression factor scores for each component. Factor scores that surpassed the Kaiser criteria (eigenvalues > 1) were retained to explain variance in the dataset. Variables found to exhibit complex structure were removed in order to further assist in the ability to attempt to label the individual components. All scores from the remaining 19 variables were then added together following procedures outlined by Cutter (for the SoVI) and Reid (for EVI) to generate the EHVI ([Cutter et al., 2003](#elsevier-bib16), [Cutter et al., 2008](#elsevier-bib15), [Cutter et al., 2010](#elsevier-bib17), [Reid et al., 2009](#elsevier-bib51)).
 
 To test the effectiveness of the EHVI we calculated an expected mortality rate based on the total number of individuals living within a block group and the overall rate of death in Chicago during the EHE. We then compared the expected rate with a model of population density, socioeconomics, remotely sensed data, and the EHVI and tested for statistical significance. The models were then stratified by the standardized score from the summed PCA factors utilizing the following scheme:
 
@@ -132,23 +150,35 @@ Three alternative models were tested against the proposed EHVI, consisting of so
 
 Table 2. Comparison of alternative models with the proposed EHVI. (Bold indicates highest loading for the variable).
 
-|     | Population density / Observed | Population density / Expected | Population density / Significance | Land surface temperature (LST) / Observed | Land surface temperature (LST) / Expected | Land surface temperature (LST) / Significance |
-| --- | ----------------------------- | ----------------------------- | --------------------------------- | ----------------------------------------- | ----------------------------------------- | --------------------------------------------- |
-| H-H | 63                            | 52                            | –                                 | 4                                         | 1                                         | –                                             |
-| L-H | 90                            | 76                            | –                                 | 136                                       | 86                                        | –                                             |
-| H-M | 228                           | 136                           | 0.05                              | 321                                       | 231                                       | 0.01                                          |
-| L-M | 183                           | 292                           | 0.05                              | 100                                       | 175                                       | 0.05                                          |
-| H-L | 22                            | 36                            | –                                 | 17                                        | 80                                        | –                                             |
-| L–L | 0                             | 0                             | –                                 | 8                                         | 18                                        | –                                             |
+<table>
+<thead>
+<tr><td rowspan="2" scope="col"></td><th colspan="3" scope="col">Population density</th><th colspan="3" scope="col">Land surface temperature (LST)</th></tr>
+<tr><th scope="col">Observed</th><th scope="col">Expected</th><th scope="col">Significance</th><th scope="col">Observed</th><th scope="col">Expected</th><th scope="col">Significance</th></tr>
+</thead>
+<tbody>
+<tr><td>H-H</td><td>63</td><td>52</td><td>–</td><td>4</td><td>1</td><td>–</td></tr>
+<tr><td>L-H</td><td>90</td><td>76</td><td>–</td><td>136</td><td>86</td><td>–</td></tr>
+<tr><td>H-M</td><td>228</td><td>136</td><td>0.05</td><td>321</td><td>231</td><td>0.01</td></tr>
+<tr><td>L-M</td><td>183</td><td>292</td><td>0.05</td><td>100</td><td>175</td><td>0.05</td></tr>
+<tr><td>H-L</td><td>22</td><td>36</td><td>–</td><td>17</td><td>80</td><td>–</td></tr>
+<tr><td>L–L</td><td>0</td><td>0</td><td>–</td><td>8</td><td>18</td><td>–</td></tr>
+</tbody>
+</table>
 
-|     | Socioeconomic risk / Observed | Socioeconomic risk / Expected | Socioeconomic risk / Significance | EHVI / Observed | EHVI / Expected | EHVI / Significance |
-| --- | ----------------------------- | ----------------------------- | --------------------------------- | --------------- | --------------- | ------------------- |
-| H-H | 97                            | 54                            | –                                 | 183             | 90              | 0.001               |
-| L-H | 120                           | 71                            | –                                 | 128             | 83              | 0.001               |
-| H-M | 147                           | 103                           | –                                 | 127             | 96              | 0.001               |
-| L-M | 149                           | 150                           | –                                 | 80              | 84              | –                   |
-| H-L | 70                            | 193                           | 0.001                             | 48              | 123             | 0.001               |
-| L–L | 3                             | 20                            | –                                 | 20              | 115             | 0.001               |
+<table>
+<thead>
+<tr><td rowspan="2" scope="col"></td><th colspan="3" scope="col">Socioeconomic risk</th><th colspan="3" scope="col">EHVI</th></tr>
+<tr><th scope="col">Observed</th><th scope="col">Expected</th><th scope="col">Significance</th><th scope="col">Observed</th><th scope="col">Expected</th><th scope="col">Significance</th></tr>
+</thead>
+<tbody>
+<tr><td>H-H</td><td>97</td><td>54</td><td>–</td><td>183</td><td>90</td><td>0.001</td></tr>
+<tr><td>L-H</td><td>120</td><td>71</td><td>–</td><td>128</td><td>83</td><td>0.001</td></tr>
+<tr><td>H-M</td><td>147</td><td>103</td><td>–</td><td>127</td><td>96</td><td>0.001</td></tr>
+<tr><td>L-M</td><td>149</td><td>150</td><td>–</td><td>80</td><td>84</td><td>–</td></tr>
+<tr><td>H-L</td><td>70</td><td>193</td><td>0.001</td><td>48</td><td>123</td><td>0.001</td></tr>
+<tr><td>L–L</td><td>3</td><td>20</td><td>–</td><td>20</td><td>115</td><td>0.001</td></tr>
+</tbody>
+</table>
 
 ## Discussion
 
@@ -160,9 +190,11 @@ Table 2. Comparison of alternative models with the proposed EHVI. (Bold indicate
 
 Examining the model developed utilizing population density (all models are presented spatially in [Fig. 1](#elsevier-fig1)) we do not see a significant increase in death over expected in the areas of greater settlement density. Therefore, there is not an indication of more death occurring in higher density areas than in lower density locations. There is a higher than expected death rate in the H-M category and a lower than expected rate in the L-M class. The remaining categories do not significantly differ from the expectation. This would seem to indicate that total population density is not a statistically significant factor in heat-related death. This has further been corroborated in previous studies elucidating the Philadelphia 1998 event ([Johnson et al., 2009](#elsevier-bib34)).
 
+<a id="elsevier-fig1"></a>
+
 ![Figure 1](https://ars.els-cdn.com/content/image/1-s2.0-S014362281200032X-gr1.jpg)
 
-<a id="elsevier-fig1"></a>Fig. 1. Demonstration of the spatial distributions of each of the aforementioned models.
+**Fig. 1**. Demonstration of the spatial distributions of each of the aforementioned models.
 
 The model utilizing only LST does not perform better than the model utilizing population density. As with the previous model there is a higher rate than expected in the H-M category and less than expected in the L-M section. Utilizing this variable alone, it does not appear that there are greater than expected deaths in residential locations that exhibit extremes in heat, than in those that are closer to the background temperature associated with vegetated surfaces. This further corroborates studies demonstrating the social structure of heat-related health issues.
 
@@ -204,160 +236,160 @@ Obviously, extreme heat is more than an academic concern to the public health an
 
 ## References (79 total, showing 79)
 
-1. <a id="elsevier-bib1"></a>M.K. Andrew, A.B. Mitnitski, K. Rockwood Social vulnerability, frailty and mortality in elderly people PLoS ONE, 3 (2008) [Andrew et al., 2008]
+- <a id="elsevier-bib1"></a>M.K. Andrew, A.B. Mitnitski, K. Rockwood Social vulnerability, frailty and mortality in elderly people PLoS ONE, 3 (2008) \[Andrew et al., 2008\]
 
-2. <a id="elsevier-bib2"></a>M.K. Andrew, K. Rockwood Social vulnerability predicts cognitive decline in a prospective cohort of older Canadians Alzheimers & Dementia, 6 (2010), pp. 319-325. 10.1016/j.jalz.2009.11.001 [Andrew and Rockwood, 2010]
+- <a id="elsevier-bib2"></a>M.K. Andrew, K. Rockwood Social vulnerability predicts cognitive decline in a prospective cohort of older Canadians Alzheimers & Dementia, 6 (2010), pp. 319-325 \[Andrew and Rockwood, 2010\] [DOI](https://doi.org/10.1016/j.jalz.2009.11.001)
 
-3. <a id="elsevier-bib3"></a>C. Aniello, K. Morgan, A. Busbey, L. Newland Mapping micro-urban heat islands using LANDSAT TM and a GIS Computers & Geosciences, 21 (1995), pp. 965-967 [Aniello et al., 1995]
+- <a id="elsevier-bib3"></a>C. Aniello, K. Morgan, A. Busbey, L. Newland Mapping micro-urban heat islands using LANDSAT TM and a GIS Computers & Geosciences, 21 (1995), pp. 965-967 \[Aniello et al., 1995\]
 
-4. <a id="elsevier-bib4"></a>G. Bankoff Rendering the world unsafe: ‘vulnerability’ as western discourse Disasters, 25 (2001) [Bankoff, 2001]
+- <a id="elsevier-bib4"></a>G. Bankoff Rendering the world unsafe: ‘vulnerability’ as western discourse Disasters, 25 (2001) \[Bankoff, 2001\]
 
-5. <a id="elsevier-bib5"></a>G. Bankoff Constructing vulnerability: the historical, natural and social generation of flooding in metropolitan Manila Disasters, 27 (2003), p. 15 [Bankoff, 2003]
+- <a id="elsevier-bib5"></a>G. Bankoff Constructing vulnerability: the historical, natural and social generation of flooding in metropolitan Manila Disasters, 27 (2003), p. 15 \[Bankoff, 2003\]
 
-6. <a id="elsevier-bib6"></a>R. Basu High ambient temperature and mortality: a review of epidemiologic studies from 2001 to 2008 Environmental Health, 8 (2009) [Basu, 2009]
+- <a id="elsevier-bib6"></a>R. Basu High ambient temperature and mortality: a review of epidemiologic studies from 2001 to 2008 Environmental Health, 8 (2009) \[Basu, 2009\]
 
-7. <a id="elsevier-bib7"></a>P. Blaikie, T. Cannon, I. Davis, B. Wisner At risk: Natural hazards, people’s vulnerability and disasters Routledge, London; New York (1994) [Blaikie et al., 1994]
+- <a id="elsevier-bib7"></a>P. Blaikie, T. Cannon, I. Davis, B. Wisner At risk: Natural hazards, people’s vulnerability and disasters Routledge, London; New York (1994) \[Blaikie et al., 1994\]
 
-8. <a id="elsevier-bib8"></a>C.R. Browning, D. Wallace, S.L. Feinberg, K.A. Cagney Neighborhood social processes, physical conditions, and disaster-related mortality: the case of the 1995 Chicago heat wave American Sociological Review, 71 (2006), pp. 661-678. 10.1177/000312240607100407 [Browning et al., 2006]
+- <a id="elsevier-bib8"></a>C.R. Browning, D. Wallace, S.L. Feinberg, K.A. Cagney Neighborhood social processes, physical conditions, and disaster-related mortality: the case of the 1995 Chicago heat wave American Sociological Review, 71 (2006), pp. 661-678 \[Browning et al., 2006\] [DOI](https://doi.org/10.1177/000312240607100407)
 
-9. <a id="elsevier-bib9"></a>Centers for Disease Control and Prevention Heat-related deaths—four states, July–August 2001, and United States, 1979–1999 Mortality and Morbidity Weekly Report, 51 (2002), pp. 567-570 [Centers for Disease Control and Prevention, 2002]
+- <a id="elsevier-bib9"></a>Centers for Disease Control and Prevention Heat-related deaths—four states, July–August 2001, and United States, 1979–1999 Mortality and Morbidity Weekly Report, 51 (2002), pp. 567-570 \[Centers for Disease Control and Prevention, 2002\]
 
-10. <a id="elsevier-bib10"></a>Centers for Disease Control and Prevention Heat-related deaths – United States, 1999–2003 Morbidity and Mortality Weekly Report, 55 (2006), pp. 796-798 [Centers for Disease Control and Prevention, 2006]
+- <a id="elsevier-bib10"></a>Centers for Disease Control and Prevention Heat-related deaths – United States, 1999–2003 Morbidity and Mortality Weekly Report, 55 (2006), pp. 796-798 \[Centers for Disease Control and Prevention, 2006\]
 
-11. <a id="elsevier-bib11"></a>G. Chander, B.L. Markham, D.L. Helder Summary of current radiometric calibration coefficients for Landsat MSS, TM, ETM+, and EO-1 ALI sensors Remote Sensing of Environment, 113 (2009), pp. 893-903 [Chander et al., 2009]
+- <a id="elsevier-bib11"></a>G. Chander, B.L. Markham, D.L. Helder Summary of current radiometric calibration coefficients for Landsat MSS, TM, ETM+, and EO-1 ALI sensors Remote Sensing of Environment, 113 (2009), pp. 893-903 \[Chander et al., 2009\]
 
-12. <a id="elsevier-bib12"></a>S.A. Changnon, K.E. Kunkel, B.C. Reinke Impacts and responses to the 1995 heat wave: a call to action Bulletin of the American Meteorological Society, 77 (1996), pp. 1497-1506 [Changnon et al., 1996]
+- <a id="elsevier-bib12"></a>S.A. Changnon, K.E. Kunkel, B.C. Reinke Impacts and responses to the 1995 heat wave: a call to action Bulletin of the American Meteorological Society, 77 (1996), pp. 1497-1506 \[Changnon et al., 1996\]
 
-13. <a id="elsevier-bib13"></a>X.L. Chen, H.M. Zhao, P.X. Li, Z.Y. Yin Remote sensing image-based analysis of the relationship between urban heat island and land use/cover changes Remote Sensing of Environment, 104 (2006), pp. 133-146 [Chen et al., 2006]
+- <a id="elsevier-bib13"></a>X.L. Chen, H.M. Zhao, P.X. Li, Z.Y. Yin Remote sensing image-based analysis of the relationship between urban heat island and land use/cover changes Remote Sensing of Environment, 104 (2006), pp. 133-146 \[Chen et al., 2006\]
 
-14. <a id="elsevier-bib14"></a>F.C. Curriero, K.S. Heiner, J.M. Samet, S.L. Zeger, L. Strug, J.A. Patz Temperature and mortality in 11 cities of the eastern United States American Journal of Epidemiology, 155 (2002), pp. 80-87 [Curriero et al., 2002]
+- <a id="elsevier-bib14"></a>F.C. Curriero, K.S. Heiner, J.M. Samet, S.L. Zeger, L. Strug, J.A. Patz Temperature and mortality in 11 cities of the eastern United States American Journal of Epidemiology, 155 (2002), pp. 80-87 \[Curriero et al., 2002\]
 
-15. <a id="elsevier-bib15"></a>S.L. Cutter, L. Barnes, M. Berry, C. Burton, E. Evans, E. Tate, et al. A place-based model for understanding community resilience to natural disasters Global Environmental Change-Human and Policy Dimensions, 18 (2008), pp. 598-606 [Cutter et al., 2008]
+- <a id="elsevier-bib15"></a>S.L. Cutter, L. Barnes, M. Berry, C. Burton, E. Evans, E. Tate,  *et al.* A place-based model for understanding community resilience to natural disasters Global Environmental Change-Human and Policy Dimensions, 18 (2008), pp. 598-606 \[Cutter et al., 2008\]
 
-16. <a id="elsevier-bib16"></a>S.L. Cutter, B.J. Boruff, W. Shirley Social vulnerability to environmental hazards Social Science Quarterly (Blackwell Publishing Limited), 84 (2003), pp. 242-261. 10.1111/1540-6237.8402002 [Cutter et al., 2003]
+- <a id="elsevier-bib16"></a>S.L. Cutter, B.J. Boruff, W. Shirley Social vulnerability to environmental hazards Social Science Quarterly (Blackwell Publishing Limited), 84 (2003), pp. 242-261 \[Cutter et al., 2003\] [DOI](https://doi.org/10.1111/1540-6237.8402002)
 
-17. <a id="elsevier-bib17"></a>S.L. Cutter, C.G. Burton, C.T. Emrich Disaster resilience indicators for benchmarking baseline conditions Journal of Homeland Security and Emergency Management, 7 (2010) [Cutter et al., 2010]
+- <a id="elsevier-bib17"></a>S.L. Cutter, C.G. Burton, C.T. Emrich Disaster resilience indicators for benchmarking baseline conditions Journal of Homeland Security and Emergency Management, 7 (2010) \[Cutter et al., 2010\]
 
-18. <a id="elsevier-bib18"></a>S.L. Cutter, C. Finch Temporal and spatial changes in social vulnerability to natural hazards Proceedings of the National Academy of Sciences of the United States of America, 105 (2008), pp. 2301-2306. 10.1073/pnas.0710375105 [Cutter and Finch, 2008]
+- <a id="elsevier-bib18"></a>S.L. Cutter, C. Finch Temporal and spatial changes in social vulnerability to natural hazards Proceedings of the National Academy of Sciences of the United States of America, 105 (2008), pp. 2301-2306 \[Cutter and Finch, 2008\] [DOI](https://doi.org/10.1073/pnas.0710375105)
 
-19. <a id="elsevier-bib19"></a>M. Davis The radical politics of shade Capitalism, Nature, Socialism, 8 (1997), pp. 35-39. 10.1080/10455759709358747 [Davis, 1997]
+- <a id="elsevier-bib19"></a>M. Davis The radical politics of shade Capitalism, Nature, Socialism, 8 (1997), pp. 35-39 \[Davis, 1997\] [DOI](https://doi.org/10.1080/10455759709358747)
 
-20. <a id="elsevier-bib20"></a>T.J. Dolney, S.C. Sheridan The relationship between extreme heat and ambulance response calls for the city of Toronto, Ontario, Canada Environmental Research, 101 (2006), pp. 94-103 [Dolney and Sheridan, 2006]
+- <a id="elsevier-bib20"></a>T.J. Dolney, S.C. Sheridan The relationship between extreme heat and ambulance response calls for the city of Toronto, Ontario, Canada Environmental Research, 101 (2006), pp. 94-103 \[Dolney and Sheridan, 2006\]
 
-21. <a id="elsevier-bib21"></a>B. Dousset, F. Gourmelon Satellite multi-sensor data analysis of urban surface temperatures and landcover ISPRS Journal of Photogrammetry and Remote Sensing, 58 (2003), pp. 43-54 [Dousset and Gourmelon, 2003]
+- <a id="elsevier-bib21"></a>B. Dousset, F. Gourmelon Satellite multi-sensor data analysis of urban surface temperatures and landcover ISPRS Journal of Photogrammetry and Remote Sensing, 58 (2003), pp. 43-54 \[Dousset and Gourmelon, 2003\]
 
-22. <a id="elsevier-bib22"></a>B. Dousset, F. Gourmelon, K. Laaidi, A. Zeghnoun, E. Giraudet, P. Bretin, et al. Satellite monitoring of summer heat waves in the Paris metropolitan area International Journal of Climatology, 31 (2011), pp. 313-323. 10.1002/joc.2222 [Dousset et al., 2011]
+- <a id="elsevier-bib22"></a>B. Dousset, F. Gourmelon, K. Laaidi, A. Zeghnoun, E. Giraudet, P. Bretin,  *et al.* Satellite monitoring of summer heat waves in the Paris metropolitan area International Journal of Climatology, 31 (2011), pp. 313-323 \[Dousset et al., 2011\] [DOI](https://doi.org/10.1002/joc.2222)
 
-23. <a id="elsevier-bib23"></a>M. Duneier Ethnography, the ecological fallacy, and the 1995 Chicago heat wave American Sociological Review, 71 (2006), pp. 679-688. 10.1177/000312240607100408 [Duneier, 2006]
+- <a id="elsevier-bib23"></a>M. Duneier Ethnography, the ecological fallacy, and the 1995 Chicago heat wave American Sociological Review, 71 (2006), pp. 679-688 \[Duneier, 2006\] [DOI](https://doi.org/10.1177/000312240607100408)
 
-24. <a id="elsevier-bib24"></a>K.L. Ebi, T.J. Teisberg, L.S. Kalkstein, L. Robinson, R.F. Weiher Heat watch/warning systems save lives: estimated costs and benefits for Philadelphia 1995–98 Bulletin of the American Meteorological Society, 85 (2003), pp. 1067-1073 [Ebi et al., 2003]
+- <a id="elsevier-bib24"></a>K.L. Ebi, T.J. Teisberg, L.S. Kalkstein, L. Robinson, R.F. Weiher Heat watch/warning systems save lives: estimated costs and benefits for Philadelphia 1995–98 Bulletin of the American Meteorological Society, 85 (2003), pp. 1067-1073 \[Ebi et al., 2003\]
 
-25. <a id="elsevier-bib25"></a>K.P. Gallo, A.L. Mcnab, T.R. Karl, J.F. Brown, J.J. Hood, J.D. Tarpley The use of a vegetation index for assessment of the urban heat-island effect International Journal of Remote Sensing, 14 (1993), pp. 2223-2230. 10.1080/01431169308954031 [Gallo et al., 1993]
+- <a id="elsevier-bib25"></a>K.P. Gallo, A.L. Mcnab, T.R. Karl, J.F. Brown, J.J. Hood, J.D. Tarpley The use of a vegetation index for assessment of the urban heat-island effect International Journal of Remote Sensing, 14 (1993), pp. 2223-2230 \[Gallo et al., 1993\] [DOI](https://doi.org/10.1080/01431169308954031)
 
-26. <a id="elsevier-bib26"></a>S.L. Harlan, A.J. Brazel, L. Prashad, W.L. Stefanov, L. Larsen Neighborhood microclimates and vulnerability to heat stress Social Science & Medicine, 63 (2006), pp. 2847-2863 [Harlan et al., 2006]
+- <a id="elsevier-bib26"></a>S.L. Harlan, A.J. Brazel, L. Prashad, W.L. Stefanov, L. Larsen Neighborhood microclimates and vulnerability to heat stress Social Science & Medicine, 63 (2006), pp. 2847-2863 \[Harlan et al., 2006\]
 
-27. <a id="elsevier-bib27"></a>D. Hattis, Y. Ogneva-Himmelberger, S. Ratick The spatial variability of heat-related mortality in Massachusetts Applied Geography, 33 (2012), pp. 45-52 [Hattis et al., 2012]
+- <a id="elsevier-bib27"></a>D. Hattis, Y. Ogneva-Himmelberger, S. Ratick The spatial variability of heat-related mortality in Massachusetts Applied Geography, 33 (2012), pp. 45-52 \[Hattis et al., 2012\]
 
-28. <a id="elsevier-bib28"></a>X.F. Hu, Q.H. Weng Estimating impervious surfaces from medium spatial resolution imagery using the self-organizing map and multi-layer perceptron neural networks Remote Sensing of Environment, 113 (2009), pp. 2089-2102 [Hu and Weng, 2009]
+- <a id="elsevier-bib28"></a>X.F. Hu, Q.H. Weng Estimating impervious surfaces from medium spatial resolution imagery using the self-organizing map and multi-layer perceptron neural networks Remote Sensing of Environment, 113 (2009), pp. 2089-2102 \[Hu and Weng, 2009\]
 
-29. <a id="elsevier-bib29"></a>C.R. Huang, P. Vaneckova, X.M. Wang, G. FitzGerald, Y.M. Guo, S.L. Tong Constraints and barriers to public health adaptation to climate change: a review of the literature American Journal of Preventive Medicine, 40 (2011), pp. 183-190 [Huang et al., 2011]
+- <a id="elsevier-bib29"></a>C.R. Huang, P. Vaneckova, X.M. Wang, G. FitzGerald, Y.M. Guo, S.L. Tong Constraints and barriers to public health adaptation to climate change: a review of the literature American Journal of Preventive Medicine, 40 (2011), pp. 183-190 \[Huang et al., 2011\]
 
-30. <a id="elsevier-bib30"></a>A.R. Huete, G. Hua, J. Qi, A. Chehbouni, W.J.D. Vanleeuwen Normalization of multidirectional red and NIR reflectances with the SAVI Remote Sensing of Environment, 41 (1992), pp. 143-154 [Huete et al., 1992]
+- <a id="elsevier-bib30"></a>A.R. Huete, G. Hua, J. Qi, A. Chehbouni, W.J.D. Vanleeuwen Normalization of multidirectional red and NIR reflectances with the SAVI Remote Sensing of Environment, 41 (1992), pp. 143-154 \[Huete et al., 1992\]
 
-31. <a id="elsevier-bib31"></a>M.L. Imhoff, P. Zhang, R.E. Wolfe, L. Bounoua Remote sensing of the urban heat island effect across biomes in the continental USA Remote Sensing of Environment, 114 (2010), pp. 504-513 [Imhoff et al., 2010]
+- <a id="elsevier-bib31"></a>M.L. Imhoff, P. Zhang, R.E. Wolfe, L. Bounoua Remote sensing of the urban heat island effect across biomes in the continental USA Remote Sensing of Environment, 114 (2010), pp. 504-513 \[Imhoff et al., 2010\]
 
-32. <a id="elsevier-bib32"></a>R. Jackson, K.N. Shields Preparing the US health community for climate change Annual Review of Public Health, 29 (2008), p. 57 [Jackson and Shields, 2008]
+- <a id="elsevier-bib32"></a>R. Jackson, K.N. Shields Preparing the US health community for climate change Annual Review of Public Health, 29 (2008), p. 57 \[Jackson and Shields, 2008\]
 
-33. <a id="elsevier-bib33"></a>D.P. Johnson, J.S. Wilson The socio-spatial dynamics of extreme urban heat events: the case of heat-related deaths in Philadelphia Applied Geography, 29 (2009), pp. 419-434 [Johnson and Wilson, 2009]
+- <a id="elsevier-bib33"></a>D.P. Johnson, J.S. Wilson The socio-spatial dynamics of extreme urban heat events: the case of heat-related deaths in Philadelphia Applied Geography, 29 (2009), pp. 419-434 \[Johnson and Wilson, 2009\]
 
-34. <a id="elsevier-bib34"></a>D. Johnson, J. Wilson, G. Luber Socioeconomic indicators of heat-related health risk supplemented with remotely sensed data International Journal of Health Geographics, 8 (2009), p. 57 [Johnson et al., 2009]
+- <a id="elsevier-bib34"></a>D. Johnson, J. Wilson, G. Luber Socioeconomic indicators of heat-related health risk supplemented with remotely sensed data International Journal of Health Geographics, 8 (2009), p. 57 \[Johnson et al., 2009\]
 
-35. <a id="elsevier-bib35"></a>L.S. Kalkstein A new approach to evaluate the impact of climate on human mortality Environmental Health Perspectives, 96 (1991), pp. 145-150 [Kalkstein, 1991]
+- <a id="elsevier-bib35"></a>L.S. Kalkstein A new approach to evaluate the impact of climate on human mortality Environmental Health Perspectives, 96 (1991), pp. 145-150 \[Kalkstein, 1991\]
 
-36. <a id="elsevier-bib36"></a>L.S. Kalkstein, J.S. Greene An evaluation of climate/mortality relationships in large U.S. cities and the possible impacts of a climate change Environmental Health Perspectives, 105 (1997), pp. 84-93 [Kalkstein and Greene, 1997]
+- <a id="elsevier-bib36"></a>L.S. Kalkstein, J.S. Greene An evaluation of climate/mortality relationships in large U.S. cities and the possible impacts of a climate change Environmental Health Perspectives, 105 (1997), pp. 84-93 \[Kalkstein and Greene, 1997\]
 
-37. <a id="elsevier-bib37"></a>L.S. Kalkstein, S. Greene, D.M. Mills, J. Samenow An evaluation of the progress in reducing heat-related human mortality in major U.S. cities Natural Hazards, 56 (2011), pp. 113-129. 10.1007/s11069-010-9552-3 [Kalkstein et al., 2011]
+- <a id="elsevier-bib37"></a>L.S. Kalkstein, S. Greene, D.M. Mills, J. Samenow An evaluation of the progress in reducing heat-related human mortality in major U.S. cities Natural Hazards, 56 (2011), pp. 113-129 \[Kalkstein et al., 2011\] [DOI](https://doi.org/10.1007/s11069-010-9552-3)
 
-38. <a id="elsevier-bib38"></a>L.S. Kalkstein, P.F. Jamason, J.S. Greene, J. Libby, L. Robinson The Philadelphia hot weather-health watch/warning system: development and application, summer 1995 Bulletin of the American Meteorological Society, 77 (1996), pp. 1520-1528 [Kalkstein et al., 1996]
+- <a id="elsevier-bib38"></a>L.S. Kalkstein, P.F. Jamason, J.S. Greene, J. Libby, L. Robinson The Philadelphia hot weather-health watch/warning system: development and application, summer 1995 Bulletin of the American Meteorological Society, 77 (1996), pp. 1520-1528 \[Kalkstein et al., 1996\]
 
-39. <a id="elsevier-bib39"></a>K. Li, Z. Yu Comparative and combinative study of urban heat island in Wuhan city with remote sensing and CFD simulation Sensors, 8 (2008), pp. 6692-6703. 10.3390/s8106692 [Li and Yu, 2008]
+- <a id="elsevier-bib39"></a>K. Li, Z. Yu Comparative and combinative study of urban heat island in Wuhan city with remote sensing and CFD simulation Sensors, 8 (2008), pp. 6692-6703 \[Li and Yu, 2008\] [DOI](https://doi.org/10.3390/s8106692)
 
-40. <a id="elsevier-bib40"></a>C.P. Lo, D.A. Quattrochi Land-use and land-cover change, urban heat island phenomenon, and health implications: a remote sensing approach Photogrammetric Engineering and Remote Sensing, 69 (2003), pp. 1053-1063 [Lo and Quattrochi, 2003]
+- <a id="elsevier-bib40"></a>C.P. Lo, D.A. Quattrochi Land-use and land-cover change, urban heat island phenomenon, and health implications: a remote sensing approach Photogrammetric Engineering and Remote Sensing, 69 (2003), pp. 1053-1063 \[Lo and Quattrochi, 2003\]
 
-41. <a id="elsevier-bib41"></a>G. Luber, M. McGeehin Climate change and extreme heat events American Journal of Preventive Medicine, 35 (2008), pp. 429-435 [Luber and McGeehin, 2008]
+- <a id="elsevier-bib41"></a>G. Luber, M. McGeehin Climate change and extreme heat events American Journal of Preventive Medicine, 35 (2008), pp. 429-435 \[Luber and McGeehin, 2008\]
 
-42. <a id="elsevier-bib42"></a>A.J. McMichael, P. Wilkinson, R.S. Kovats, S. Pattenden, S. Hajat, B. Armstrong, et al. International study of temperature, heat and urban mortality: the ‘ISOTHURM’ project International Journal of Epidemiology, 1 (2008) [McMichael et al., 2008]
+- <a id="elsevier-bib42"></a>A.J. McMichael, P. Wilkinson, R.S. Kovats, S. Pattenden, S. Hajat, B. Armstrong,  *et al.* International study of temperature, heat and urban mortality: the ‘ISOTHURM’ project International Journal of Epidemiology, 1 (2008) \[McMichael et al., 2008\]
 
-43. <a id="elsevier-bib43"></a>H. Merbitz, M. Buttstädt, S. Michael, W. Dott, C. Schneider GIS-based identification of spatial variables enhancing heat and poor air quality in urban areas Applied Geography, 33 (2012), pp. 94-106 [Merbitz et al., 2012]
+- <a id="elsevier-bib43"></a>H. Merbitz, M. Buttstädt, S. Michael, W. Dott, C. Schneider GIS-based identification of spatial variables enhancing heat and poor air quality in urban areas Applied Geography, 33 (2012), pp. 94-106 \[Merbitz et al., 2012\]
 
-44. <a id="elsevier-bib44"></a>S.B. Miles, S.E. Chang ResilUS: a community based disaster resilience model Cartography and Geographic Information Science, 38 (2011), pp. 36-51. 10.1559/1523040638136 [Miles and Chang, 2011]
+- <a id="elsevier-bib44"></a>S.B. Miles, S.E. Chang ResilUS: a community based disaster resilience model Cartography and Geographic Information Science, 38 (2011), pp. 36-51 \[Miles and Chang, 2011\] [DOI](https://doi.org/10.1559/1523040638136)
 
-45. <a id="elsevier-bib45"></a>I.J. Miron, J.C. Montero, J.J. Criado-Alvarez, J. Diaz, C. Linares Effects of temperature extremes on daily mortality in Castile-La Mancha (Spain): trends from 1975 to 2003 Gaceta Sanitaria, 24 (2010), pp. 117-122 [Miron et al., 2010]
+- <a id="elsevier-bib45"></a>I.J. Miron, J.C. Montero, J.J. Criado-Alvarez, J. Diaz, C. Linares Effects of temperature extremes on daily mortality in Castile-La Mancha (Spain): trends from 1975 to 2003 Gaceta Sanitaria, 24 (2010), pp. 117-122 \[Miron et al., 2010\]
 
-46. <a id="elsevier-bib46"></a>M.P. Naughton, A. Henderson, M.C. Mirabelli, R. Kaiser, J.L. Wilhelm, S.M. Kieszak, et al. Heat-related mortality during a 1999 heat wave in Chicago American Journal of Preventive Medicine, 22 (2002), pp. 221-227 [Naughton et al., 2002]
+- <a id="elsevier-bib46"></a>M.P. Naughton, A. Henderson, M.C. Mirabelli, R. Kaiser, J.L. Wilhelm, S.M. Kieszak,  *et al.* Heat-related mortality during a 1999 heat wave in Chicago American Journal of Preventive Medicine, 22 (2002), pp. 221-227 \[Naughton et al., 2002\]
 
-47. <a id="elsevier-bib47"></a>M.S. O’Neill, A. Zanobetti, J. Schwartz Disparities by race in heat-related mortality in four US cities: the role of air conditioning prevalence Journal of Urban Health, 82 (2005), pp. 191-197. 10.1093/jurban/jti043 [O’Neill et al., 2005]
+- <a id="elsevier-bib47"></a>M.S. O’Neill, A. Zanobetti, J. Schwartz Disparities by race in heat-related mortality in four US cities: the role of air conditioning prevalence Journal of Urban Health, 82 (2005), pp. 191-197 \[O’Neill et al., 2005\] [DOI](https://doi.org/10.1093/jurban/jti043)
 
-48. <a id="elsevier-bib48"></a>K. Pantavou, G. Theoharatos, A. Mavrakis, M. Santamouris Evaluating thermal comfort conditions and health responses during an extremely hot summer in Athens Building and Environment, 46 (2011), pp. 339-344 [Pantavou et al., 2011]
+- <a id="elsevier-bib48"></a>K. Pantavou, G. Theoharatos, A. Mavrakis, M. Santamouris Evaluating thermal comfort conditions and health responses during an extremely hot summer in Athens Building and Environment, 46 (2011), pp. 339-344 \[Pantavou et al., 2011\]
 
-49. <a id="elsevier-bib49"></a>D. Papanastasiou, D. Melas, T. Bartzanas, C. Kittas Temperature, comfort and pollution levels during heat waves and the role of sea breeze International Journal of Biometeorology, 54 (2010), pp. 307-317. 10.1007/s00484-009-0281-9 [Papanastasiou et al., 2010]
+- <a id="elsevier-bib49"></a>D. Papanastasiou, D. Melas, T. Bartzanas, C. Kittas Temperature, comfort and pollution levels during heat waves and the role of sea breeze International Journal of Biometeorology, 54 (2010), pp. 307-317 \[Papanastasiou et al., 2010\] [DOI](https://doi.org/10.1007/s00484-009-0281-9)
 
-50. <a id="elsevier-bib50"></a>J.A. Patz, M.A. McGeehin, S.M. Bernard, K.L. Ebi, P.R. Epstein, A. Grambsch, et al. The potential health impacts of climate variability and change for the United States: executive summary of the report of the health sector of the US national assessment Environmental Health Perspectives, 108 (2000), pp. 367-376 [Patz et al., 2000]
+- <a id="elsevier-bib50"></a>J.A. Patz, M.A. McGeehin, S.M. Bernard, K.L. Ebi, P.R. Epstein, A. Grambsch,  *et al.* The potential health impacts of climate variability and change for the United States: executive summary of the report of the health sector of the US national assessment Environmental Health Perspectives, 108 (2000), pp. 367-376 \[Patz et al., 2000\]
 
-51. <a id="elsevier-bib51"></a>C.E. Reid, M.S. O’Neill, C.J. Gronlund, S.J. Brines, D.G. Brown, A.V. Diez-Roux, et al. Mapping community determinants of heat vulnerability Environmental Health Perspectives, 117 (2009), pp. 1730-1736. 10.1289/ehp.0900683 [Reid et al., 2009]
+- <a id="elsevier-bib51"></a>C.E. Reid, M.S. O’Neill, C.J. Gronlund, S.J. Brines, D.G. Brown, A.V. Diez-Roux,  *et al.* Mapping community determinants of heat vulnerability Environmental Health Perspectives, 117 (2009), pp. 1730-1736 \[Reid et al., 2009\] [DOI](https://doi.org/10.1289/ehp.0900683)
 
-52. <a id="elsevier-bib52"></a>C. Rinner, D. Patychuk, K. Bassil, S. Nasr, S. Gower, M. Campbell The role of maps in neighborhood-level heat vulnerability assessment for the city of Toronto Cartography and Geographic Information Science, 37 (2010), pp. 31-44. 10.1559/152304010790588089 [Rinner et al., 2010]
+- <a id="elsevier-bib52"></a>C. Rinner, D. Patychuk, K. Bassil, S. Nasr, S. Gower, M. Campbell The role of maps in neighborhood-level heat vulnerability assessment for the city of Toronto Cartography and Geographic Information Science, 37 (2010), pp. 31-44 \[Rinner et al., 2010\] [DOI](https://doi.org/10.1559/152304010790588089)
 
-53. <a id="elsevier-bib53"></a>P.J. Robinson On the definition of a heat wave Journal of Applied Meteorology, 40 (2001), pp. 762-775 [Robinson, 2001]
+- <a id="elsevier-bib53"></a>P.J. Robinson On the definition of a heat wave Journal of Applied Meteorology, 40 (2001), pp. 762-775 \[Robinson, 2001\]
 
-54. <a id="elsevier-bib54"></a>M.C. Schmidtlein, R.C. Deutsch, W.W. Piegorsch, S.L. Cutter A sensitivity analysis of the social vulnerability index Risk Analysis, 28 (2008), pp. 1099-1114. 10.1111/j.1539-6924.2008.01072.x [Schmidtlein et al., 2008]
+- <a id="elsevier-bib54"></a>M.C. Schmidtlein, R.C. Deutsch, W.W. Piegorsch, S.L. Cutter A sensitivity analysis of the social vulnerability index Risk Analysis, 28 (2008), pp. 1099-1114 \[Schmidtlein et al., 2008\] [DOI](https://doi.org/10.1111/j.1539-6924.2008.01072.x)
 
-55. <a id="elsevier-bib55"></a>J. Schwartz Who is sensitive to extremes of temperature Epidemiology, 16 (2005), pp. 67-72. 10.1097/01.ede.0000147114.25957.71 [Schwartz, 2005]
+- <a id="elsevier-bib55"></a>J. Schwartz Who is sensitive to extremes of temperature Epidemiology, 16 (2005), pp. 67-72 \[Schwartz, 2005\] [DOI](https://doi.org/10.1097/01.ede.0000147114.25957.71)
 
-56. <a id="elsevier-bib56"></a>J.C. Semenza, C.H. Rubin, K.H. Falter, J.D. Selanikio, W.D. Flanders, H.L. Howe, et al. Heat-related deaths during the July 1995 heat wave in Chicago The New England Journal of Medicine, 335 (1996), pp. 84-90 [Semenza et al., 1996]
+- <a id="elsevier-bib56"></a>J.C. Semenza, C.H. Rubin, K.H. Falter, J.D. Selanikio, W.D. Flanders, H.L. Howe,  *et al.* Heat-related deaths during the July 1995 heat wave in Chicago The New England Journal of Medicine, 335 (1996), pp. 84-90 \[Semenza et al., 1996\]
 
-57. <a id="elsevier-bib57"></a>T.F. Shen, H.L. Howe, C. Alo, R.L. Moolenaar Toward a broader definition of heat-related death: comparison of mortality estimates from medical examiners’ classification with those from total death differentials during the July 1995 heat wave in Chicago, Illinois American Journal of Forensic Medicine and Pathology, 19 (1998), pp. 113-118 [Shen et al., 1998]
+- <a id="elsevier-bib57"></a>T.F. Shen, H.L. Howe, C. Alo, R.L. Moolenaar Toward a broader definition of heat-related death: comparison of mortality estimates from medical examiners’ classification with those from total death differentials during the July 1995 heat wave in Chicago, Illinois American Journal of Forensic Medicine and Pathology, 19 (1998), pp. 113-118 \[Shen et al., 1998\]
 
-58. <a id="elsevier-bib58"></a>A. Smargiassi, M. Fournier, C. Griot, Y. Baudouin, T. Kosatsky Prediction of the indoor temperatures of an urban area with an in-time regression mapping approach Journal of Exposure Science and Environmental Epidemiology, 18 (2008), pp. 282-288. 10.1038/sj.jes.7500588 [Smargiassi et al., 2008]
+- <a id="elsevier-bib58"></a>A. Smargiassi, M. Fournier, C. Griot, Y. Baudouin, T. Kosatsky Prediction of the indoor temperatures of an urban area with an in-time regression mapping approach Journal of Exposure Science and Environmental Epidemiology, 18 (2008), pp. 282-288 \[Smargiassi et al., 2008\] [DOI](https://doi.org/10.1038/sj.jes.7500588)
 
-59. <a id="elsevier-bib59"></a>K.E. Smoyer Putting risk in its place: methodological considerations for investigating extreme event health risk Social Science & Medicine, 47 (1998), pp. 1809-1824 [Smoyer, 1998]
+- <a id="elsevier-bib59"></a>K.E. Smoyer Putting risk in its place: methodological considerations for investigating extreme event health risk Social Science & Medicine, 47 (1998), pp. 1809-1824 \[Smoyer, 1998\]
 
-60. <a id="elsevier-bib60"></a>K.E. Smoyer-Tomic, R. Kuhn, A. Hudson Heat wave hazards: an overview of heat wave impacts in Canada Natural Hazards, 28 (2003), pp. 463-485 [Smoyer-Tomic et al., 2003]
+- <a id="elsevier-bib60"></a>K.E. Smoyer-Tomic, R. Kuhn, A. Hudson Heat wave hazards: an overview of heat wave impacts in Canada Natural Hazards, 28 (2003), pp. 463-485 \[Smoyer-Tomic et al., 2003\]
 
-61. <a id="elsevier-bib61"></a>B. Stone, J.J. Hess, H. Frumkin Urban form and extreme heat events: are sprawling cities more vulnerable to climate change than compact cities? Environmental Health Perspectives, 118 (2010), pp. 1425-1428. 10.1289/ehp.0901879 [Stone et al., 2010]
+- <a id="elsevier-bib61"></a>B. Stone, J.J. Hess, H. Frumkin Urban form and extreme heat events: are sprawling cities more vulnerable to climate change than compact cities? Environmental Health Perspectives, 118 (2010), pp. 1425-1428 \[Stone et al., 2010\] [DOI](https://doi.org/10.1289/ehp.0901879)
 
-62. <a id="elsevier-bib62"></a>J.G. Tan, Y.F. Zheng, X. Tang, C.Y. Guo, L.P. Li, G.X. Song, et al. The urban heat island and its impact on heat waves and human health in Shanghai International Journal of Biometeorology, 54 (2010), pp. 75-84. 10.1007/s00484-009-0256-x [Tan et al., 2010]
+- <a id="elsevier-bib62"></a>J.G. Tan, Y.F. Zheng, X. Tang, C.Y. Guo, L.P. Li, G.X. Song,  *et al.* The urban heat island and its impact on heat waves and human health in Shanghai International Journal of Biometeorology, 54 (2010), pp. 75-84 \[Tan et al., 2010\] [DOI](https://doi.org/10.1007/s00484-009-0256-x)
 
-63. <a id="elsevier-bib63"></a>E. Tate, S.L. Cutter, M. Berry Integrated multihazard mapping Environment and Planning B – Planning & Design, 37 (2010), pp. 646-663. 10.1068/b35157 [Tate et al., 2010]
+- <a id="elsevier-bib63"></a>E. Tate, S.L. Cutter, M. Berry Integrated multihazard mapping Environment and Planning B – Planning & Design, 37 (2010), pp. 646-663 \[Tate et al., 2010\] [DOI](https://doi.org/10.1068/b35157)
 
-64. <a id="elsevier-bib64"></a>S. Thorsson, F. Lindberg, J. Bjorklund, B. Holmer, D. Rayner Potential changes in outdoor thermal comfort conditions in Gothenburg, Sweden due to climate change: the influence of urban geometry International Journal of Climatology, 31 (2011), pp. 324-335. 10.1002/joc.2231 [Thorsson et al., 2011]
+- <a id="elsevier-bib64"></a>S. Thorsson, F. Lindberg, J. Bjorklund, B. Holmer, D. Rayner Potential changes in outdoor thermal comfort conditions in Gothenburg, Sweden due to climate change: the influence of urban geometry International Journal of Climatology, 31 (2011), pp. 324-335 \[Thorsson et al., 2011\] [DOI](https://doi.org/10.1002/joc.2231)
 
-65. <a id="elsevier-bib65"></a>C.K. Uejio, O.V. Wilhelmi, J.S. Golden, D.M. Mills, S.P. Gulino, J.P. Samenow Intra-urban societal vulnerability to extreme heat: the role of heat exposure and the built environment, socioeconomics, and neighborhood stability Health & Place, 17 (2011), pp. 498-507 [Uejio et al., 2011]
+- <a id="elsevier-bib65"></a>C.K. Uejio, O.V. Wilhelmi, J.S. Golden, D.M. Mills, S.P. Gulino, J.P. Samenow Intra-urban societal vulnerability to extreme heat: the role of heat exposure and the built environment, socioeconomics, and neighborhood stability Health & Place, 17 (2011), pp. 498-507 \[Uejio et al., 2011\]
 
-66. <a id="elsevier-bib66"></a>J.A. Voogt, T.R. Oke Thermal remote sensing of urban climates Remote Sensing of Environment, 86 (2003), pp. 370-384 [Voogt and Oke, 2003]
+- <a id="elsevier-bib66"></a>J.A. Voogt, T.R. Oke Thermal remote sensing of urban climates Remote Sensing of Environment, 86 (2003), pp. 370-384 \[Voogt and Oke, 2003\]
 
-67. <a id="elsevier-bib67"></a>W.W. Wang, L.Z. Zhu, R.C. Wang An analysis on spatial variation of urban human thermal comfort in Hangzhou, China Journal of Environmental Sciences-China, 16 (2004), pp. 332-338 [Wang et al., 2004]
+- <a id="elsevier-bib67"></a>W.W. Wang, L.Z. Zhu, R.C. Wang An analysis on spatial variation of urban human thermal comfort in Hangzhou, China Journal of Environmental Sciences-China, 16 (2004), pp. 332-338 \[Wang et al., 2004\]
 
-68. <a id="elsevier-bib68"></a>Q. Weng, D. Lu A sub-pixel analysis of urbanization effect on land surface temperature and its interplay with impervious surface and vegetation coverage in Indianapolis, United States International Journal of Applied Earth Observation and Geoinformation, 10 (2008), pp. 68-83 [Weng and Lu, 2008]
+- <a id="elsevier-bib68"></a>Q. Weng, D. Lu A sub-pixel analysis of urbanization effect on land surface temperature and its interplay with impervious surface and vegetation coverage in Indianapolis, United States International Journal of Applied Earth Observation and Geoinformation, 10 (2008), pp. 68-83 \[Weng and Lu, 2008\]
 
-69. <a id="elsevier-bib69"></a>Q.H. Weng, D.S. Lu, J. Schubring Estimation of land surface temperature-vegetation abundance relationship for urban heat island studies Remote Sensing of Environment, 89 (2004), pp. 467-483 [Weng et al., 2004]
+- <a id="elsevier-bib69"></a>Q.H. Weng, D.S. Lu, J. Schubring Estimation of land surface temperature-vegetation abundance relationship for urban heat island studies Remote Sensing of Environment, 89 (2004), pp. 467-483 \[Weng et al., 2004\]
 
-70. <a id="elsevier-bib70"></a>Q.H. Weng, D.A. Quattrochi Thermal remote sensing of urban areas: an introduction to the special issue Remote Sensing of Environment, 104 (2006), pp. 119-122 [Weng and Quattrochi, 2006]
+- <a id="elsevier-bib70"></a>Q.H. Weng, D.A. Quattrochi Thermal remote sensing of urban areas: an introduction to the special issue Remote Sensing of Environment, 104 (2006), pp. 119-122 \[Weng and Quattrochi, 2006\]
 
-71. <a id="elsevier-bib71"></a>S. Whitman, G. Good, E.R. Donoghue, N. Benbow, W. Shou, S. Mou Mortality in Chicago attributed to the July 1995 heat wave American Journal of Public Health, 87 (1997), pp. 1515-1518 [Whitman et al., 1997]
+- <a id="elsevier-bib71"></a>S. Whitman, G. Good, E.R. Donoghue, N. Benbow, W. Shou, S. Mou Mortality in Chicago attributed to the July 1995 heat wave American Journal of Public Health, 87 (1997), pp. 1515-1518 \[Whitman et al., 1997\]
 
-72. <a id="elsevier-bib72"></a>O.V. Wilhelmi, M.H. Hayden Connecting people and place: a new framework for reducing urban vulnerability to extreme heat Environmental Research Letters, 5 (2010) [Wilhelmi and Hayden, 2010]
+- <a id="elsevier-bib72"></a>O.V. Wilhelmi, M.H. Hayden Connecting people and place: a new framework for reducing urban vulnerability to extreme heat Environmental Research Letters, 5 (2010) \[Wilhelmi and Hayden, 2010\]
 
-73. <a id="elsevier-bib73"></a>B. Wisner At risk: Natural hazards, people’s vulnerability, and disasters Routledge, London; New York (2004) [Wisner, 2004]
+- <a id="elsevier-bib73"></a>B. Wisner At risk: Natural hazards, people’s vulnerability, and disasters Routledge, London; New York (2004) \[Wisner, 2004\]
 
-74. <a id="elsevier-bib74"></a>N.J. Wood, C.G. Burton, S.L. Cutter Community variations in social vulnerability to Cascadia-related tsunamis in the US Pacific Northwest Natural Hazards, 52 (2010), pp. 369-389. 10.1007/s11069-009-9376-1 [Wood et al., 2010]
+- <a id="elsevier-bib74"></a>N.J. Wood, C.G. Burton, S.L. Cutter Community variations in social vulnerability to Cascadia-related tsunamis in the US Pacific Northwest Natural Hazards, 52 (2010), pp. 369-389 \[Wood et al., 2010\] [DOI](https://doi.org/10.1007/s11069-009-9376-1)
 
-75. <a id="elsevier-bib75"></a>R.B. Xiao, Z.Y. Ouyang, H. Zheng, W.F. Li, E.W. Schienke, X.K. Wang Spatial pattern of impervious surfaces and their impacts on land surface temperature in Beijing, China Journal of Environmental Sciences-China, 19 (2007), pp. 250-256 [Xiao et al., 2007]
+- <a id="elsevier-bib75"></a>R.B. Xiao, Z.Y. Ouyang, H. Zheng, W.F. Li, E.W. Schienke, X.K. Wang Spatial pattern of impervious surfaces and their impacts on land surface temperature in Beijing, China Journal of Environmental Sciences-China, 19 (2007), pp. 250-256 \[Xiao et al., 2007\]
 
-76. <a id="elsevier-bib76"></a>F. Yuan, M.E. Bauer Comparison of impervious surface area and normalized difference vegetation index as indicators of surface urban heat island effects in Landsat imagery Remote Sensing of Environment, 106 (2007), pp. 375-386 [Yuan and Bauer, 2007]
+- <a id="elsevier-bib76"></a>F. Yuan, M.E. Bauer Comparison of impervious surface area and normalized difference vegetation index as indicators of surface urban heat island effects in Landsat imagery Remote Sensing of Environment, 106 (2007), pp. 375-386 \[Yuan and Bauer, 2007\]
 
-77. <a id="elsevier-bib77"></a>X. Zhang, T. Zhong, K. Wang, Z. Cheng Scaling of impervious surface area and vegetation as indicators to urban land surface temperature using satellite data International Journal of Remote Sensing, 30 (2009), pp. 841-859 [Zhang et al., 2009]
+- <a id="elsevier-bib77"></a>X. Zhang, T. Zhong, K. Wang, Z. Cheng Scaling of impervious surface area and vegetation as indicators to urban land surface temperature using satellite data International Journal of Remote Sensing, 30 (2009), pp. 841-859 \[Zhang et al., 2009\]
 
-78. <a id="elsevier-bib78"></a>Y.S. Zhang, I.O.A. Odeh, C.F. Han Bi-temporal characterization of land surface temperature in relation to impervious surface area, NDVI and NDBI, using a sub-pixel image analysis International Journal of Applied Earth Observation and Geoinformation, 11 (2009), pp. 256-264 [Zhang et al., 2009]
+- <a id="elsevier-bib78"></a>Y.S. Zhang, I.O.A. Odeh, C.F. Han Bi-temporal characterization of land surface temperature in relation to impervious surface area, NDVI and NDBI, using a sub-pixel image analysis International Journal of Applied Earth Observation and Geoinformation, 11 (2009), pp. 256-264 \[Zhang et al., 2009\]
 
-79. <a id="elsevier-bib79"></a>Y. Zhou, J.M. Shepherd Atlanta’s urban heat island under extreme heat conditions and potential mitigation strategies Natural Hazards, 52 (2010), pp. 639-668. 10.1007/s11069-009-9406-z [Zhou and Shepherd, 2010]
+- <a id="elsevier-bib79"></a>Y. Zhou, J.M. Shepherd Atlanta’s urban heat island under extreme heat conditions and potential mitigation strategies Natural Hazards, 52 (2010), pp. 639-668 \[Zhou and Shepherd, 2010\] [DOI](https://doi.org/10.1007/s11069-009-9406-z)

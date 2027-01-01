@@ -71,7 +71,11 @@ def test_real_collection_provider_download_and_final_article_links(
             )
         # DOI suffix 01216 is not the publisher's internal article id 569407.
         assert all("/Articles/01216/" not in c["url"] for c in transport.calls)
-        assert "/Articles/01216/" not in payload.content.markdown_text
+        remote = client.to_article_model(metadata, payload).to_ai_markdown(
+            asset_profile="body"
+        )
+        assert "/Articles/01216/" not in remote
+        assert all(remote.count(t["download_url"]) == 1 for t in row["targets"])
         assert all("/Articles/569407/" in a["download_url"] for a in result["assets"])
     else:
         source = Path(row["source_input"]).read_text()
@@ -102,7 +106,14 @@ def test_real_collection_provider_download_and_final_article_links(
                 source_url=row["source_url"],
                 body=source.encode(),
                 content_type="text/html",
-                markdown_text=extraction.markdown_text,
+                source_inputs=extraction.source_inputs,
+                body_sections=extraction.body_sections,
+                diagnostics={
+                    "extraction": {
+                        "abstract_sections": extraction.abstract_sections,
+                        "semantic_losses": extraction.semantic_losses,
+                    }
+                },
                 merged_metadata=metadata,
                 extracted_assets=extraction.extracted_assets,
             ),

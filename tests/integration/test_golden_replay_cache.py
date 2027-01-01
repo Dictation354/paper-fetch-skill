@@ -9,8 +9,8 @@ def test_canonical_build_reuse_is_session_local_and_returns_independent_copies(
 ):
     calls = []
 
-    def build(fixture):
-        calls.append(fixture.sample)
+    def build(fixture, *, asset_profile=None):
+        calls.append((fixture.sample, asset_profile))
         return {"sections": [{"text": "opaque output"}]}
 
     monkeypatch.setattr("tests.golden_corpus.build_article_from_fixture", build)
@@ -40,5 +40,10 @@ def test_canonical_build_reuse_is_session_local_and_returns_independent_copies(
             )
         )
         assert len(calls) == 2
+        for profile in ("none", "body", "all"):
+            replay.build_article_from_fixture(fixture, asset_profile=profile)
+            replay._build.cache_clear()
+            replay.build_article_from_fixture(fixture, asset_profile=profile)
+        assert [profile for _, profile in calls] == [None, None, "none", "body", "all"]
     finally:
         replay._build.cache_clear()

@@ -11,20 +11,17 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from ..extraction.html import decode_html
 from ..extraction.html.assets.figures import figure_download_candidates
 from ..extraction.html.assets.state import AssetFetchResponse
 from ..extraction.html.shared import image_magic_type
 from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..http.headers import header_value
 from ..models.schema import AssetProfile
-from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from ._errors import ProviderContent
-from ._ieee_asset_memo import ieee_asset_key
-from ._ieee_metadata import IeeeLandingAttempt, _landing_metadata_has_multimedia_scope
-from ._ieee_url import IEEE_BASE_URL, IEEE_MULTIMEDIA_URL_TEMPLATE
+from ._ieee_metadata import IeeeLandingAttempt
+from ._ieee_url import IEEE_DOCUMENT_URL_TEMPLATE
 from .browser_runtime.types import BrowserRuntimeConfig
 from .browser_workflow.asset_download import (
     BrowserAssetDownloadPlan,
@@ -336,6 +333,37 @@ def _ieee_article_seed_page_is_ready(page: Any, context: Any, seed_url: str) -> 
     return False
 
 
+def recover_multimedia_response(
+    attempt: IeeeLandingAttempt,
+    url: str,
+    context: RuntimeContext,
+    config: BrowserRuntimeConfig,
+    diagnostic: dict[str, Any],
+) -> Mapping[str, Any] | None:
+    """Retry the declared API before the inventory and download plan are frozen."""
+    context.raise_if_cancelled()
+    document = IEEE_DOCUMENT_URL_TEMPLATE.format(article_number=attempt.article_number)
+    diagnostic.update(
+        stage="multimedia_discovery",
+        browser_backend=config.backend,
+        browser_attempted=True,
+    )
+    fetcher = default_browser_workflow_deps().file_fetcher_factory(
+        browser_context_seed_getter=lambda: attempt.browser_context_seed,
+        seed_urls_getter=lambda: [document],
+        headless=config.headless,
+        runtime_context=context,
+        browser_options=BrowserDocumentFetcherOptions(runtime_config=config),
+    )
+    try:
+        response = fetcher(url, {"referer_url": document})
+        if not response:
+            diagnostic.update(fetcher.failure_for(url) or {})
+        return response
+    finally:
+        fetcher.close()
+
+
 def download_ieee_assets_with_browser(
     *,
     transport: Any,
@@ -344,8 +372,6 @@ def download_ieee_assets_with_browser(
     asset_profile: AssetProfile,
     body_assets: list[dict[str, Any]],
     supplementary_assets: list[dict[str, Any]],
-    merged_metadata: Mapping[str, Any],
-    article_number: str,
     canonical_landing_url: str,
     seed_urls: list[str],
     concurrency: int,
@@ -354,7 +380,8 @@ def download_ieee_assets_with_browser(
     browser_runtime_config: BrowserRuntimeConfig,
     runtime_context: RuntimeContext | None,
 ) -> dict[str, list[dict[str, Any]]]:
-    from . import _ieee_supplementary as supplementary
+    if not body_assets and not supplementary_assets:
+        return {"assets": [], "asset_failures": []}
 
     deps = default_browser_workflow_deps()
     shared_page_session = _SharedBrowserPageSession(
@@ -366,115 +393,6 @@ def download_ieee_assets_with_browser(
         shared_page_session,
     )
     seed = dict(content.browser_context_seed)
-    discovery_failures: list[dict[str, Any]] = []
-    if (
-        asset_profile == "all"
-        and article_number
-        and _landing_metadata_has_multimedia_scope(merged_metadata)
-    ):
-        multimedia_url = IEEE_MULTIMEDIA_URL_TEMPLATE.format(
-            article_number=article_number
-        )
-        discovery_attempt = IeeeLandingAttempt(
-            normalized_doi=normalize_doi(article_id),
-            landing_url=canonical_landing_url,
-            response_url=canonical_landing_url,
-            html_text="",
-            merged_metadata=dict(merged_metadata),
-            article_number=article_number,
-            landing_metadata=dict(merged_metadata),
-            browser_context_seed=seed,
-        )
-        discovered_assets = supplementary.fetch_ieee_multimedia_assets(
-            transport,
-            discovery_attempt,
-            multimedia_url=multimedia_url,
-            headers={
-                "Accept": "application/json, text/plain, */*",
-                "Referer": canonical_landing_url,
-                "User-Agent": user_agent,
-                "Origin": IEEE_BASE_URL,
-                "X-Requested-With": "XMLHttpRequest",
-            },
-            runtime_context=runtime_context,
-        )
-        if not discovered_assets:
-            discovery_fetcher = deps.file_fetcher_factory(
-                browser_context_seed_getter=lambda: seed,
-                seed_urls_getter=lambda: seed_urls,
-                headless=browser_runtime_config.headless,
-                runtime_context=runtime_context,
-                browser_options=BrowserDocumentFetcherOptions(
-                    runtime_config=browser_runtime_config
-                ),
-            )
-            try:
-                response = discovery_fetcher(
-                    multimedia_url, {"referer_url": canonical_landing_url}
-                )
-                if response:
-                    payload = json.loads(
-                        decode_html(
-                            bytes(response.get("body") or b""),
-                            content_type=header_value(
-                                response.get("headers"), "content-type"
-                            ),
-                        )
-                    )
-                    if isinstance(payload, Mapping):
-                        discovered_assets = supplementary._supplementary_assets_from_ieee_multimedia_payload(
-                            payload,
-                            normalize_text(str(response.get("url") or ""))
-                            or multimedia_url,
-                        )
-            except (TypeError, ValueError):
-                discovered_assets = []
-            finally:
-                discovery_fetcher.close()
-            if not discovered_assets:
-                failure_for = getattr(discovery_fetcher, "failure_for", None)
-                failure = failure_for(multimedia_url) if callable(failure_for) else None
-                discovery_failures.append(
-                    {
-                        "kind": "supplementary",
-                        "source_url": multimedia_url,
-                        "reason": "multimedia_discovery_failed",
-                        "diagnostic": {
-                            "stage": "multimedia_discovery",
-                            "browser_backend": browser_runtime_config.backend,
-                            "browser_attempted": True,
-                            **(dict(failure) if isinstance(failure, Mapping) else {}),
-                        },
-                    }
-                )
-        if discovered_assets:
-            supplementary.cache_ieee_multimedia_assets(
-                runtime_context,
-                article_number=article_number,
-                multimedia_url=multimedia_url,
-                assets=discovered_assets,
-            )
-            existing_keys = {
-                ieee_asset_key(existing) for existing in supplementary_assets
-            }
-            supplementary_assets = [
-                *supplementary_assets,
-                *[
-                    asset
-                    for asset in discovered_assets
-                    if ieee_asset_key(asset) not in existing_keys
-                ],
-            ]
-
-    if not body_assets and not supplementary_assets:
-        _restore_runtime_shared_page_session(
-            runtime_context,
-            shared_page_session,
-            previous_shared_page_session,
-        )
-        shared_page_session.close()
-        return {"assets": [], "asset_failures": discovery_failures}
-
     plan = BrowserAssetDownloadPlan(
         article_id=article_id,
         output_dir=output_dir,
@@ -513,14 +431,10 @@ def download_ieee_assets_with_browser(
             previous_shared_page_session,
         )
         shared_page_session.close()
-    recovered["asset_failures"] = [
-        *list(recovered.get("asset_failures") or []),
-        *discovery_failures,
-    ]
     return recovered
 
 
-__all__ = ["download_ieee_assets_with_browser"]
+__all__ = ["download_ieee_assets_with_browser", "recover_multimedia_response"]
 
 
 def annotate_ieee_preview(

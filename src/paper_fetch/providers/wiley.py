@@ -15,9 +15,7 @@ from typing import Any, cast
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import REDIRECT_STATUS_CODES
 from ..extraction.html.provider_rules import (
-    WILEY_FORMULA_CONTAINER_TOKENS,
-    WILEY_FRONT_MATTER_EXACT_TEXTS,
-    WILEY_SITE_RULE_OVERRIDES,
+    ATYPON_FRONT_MATTER_EXACT_TEXTS,
     ProviderFormulaRules,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
@@ -71,9 +69,6 @@ from ._wiley_http_review import (
 )
 from ._wiley_page_assets import WileyPageAssetFetcher
 from ._wiley_readiness import WILEY_ABSTRACT_PROBE, wiley_abstract_fingerprint
-from .atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from .base import (
     ProviderContent,
     ProviderFailure,
@@ -102,9 +97,24 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 WILEY_TDM_CLIENT_TOKEN_ENV_VAR = "WILEY_TDM_CLIENT_TOKEN"
 WILEY_TDM_API_TEMPLATE_NAME = "tdm_pdf"
 
+WILEY_SITE_RULE_OVERRIDES: dict[str, Any] = {
+    "candidate_selectors": [
+        ".article-section__content",
+        ".issue-item__body",
+        ".epub-section",
+        ".doi-access",
+    ],
+    "remove_selectors": [
+        ".citation-tools",
+        ".epub-reference",
+        ".article-section__tableofcontents",
+        ".publicationHistory",
+    ],
+    "drop_text": {"Recommended articles"},
+}
+
 WILEY_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_wiley_html.extract_authors,
 )
 _NAVIGATION_TIMEOUT_TTL_SECONDS = 60
 
@@ -217,17 +227,8 @@ def _fetch_wiley_tdm_pdf_result(
 
 
 class WileyClient(BrowserWorkflowClient):
-    extract_asset_html_scopes = staticmethod(
-        partial(
-            extract_browser_workflow_asset_html_scopes,
-            publisher=_PROVIDER_SPEC.name,
-            select_scopes=_wiley_html.extract_asset_html_scopes,
-            refine=_wiley_html.refine_selected_container,
-        )
-    )
     name = _PROVIDER_SPEC.name
     profile = WILEY_BROWSER_PROFILE
-    asset_rescan = "html"
 
     def __init__(
         self,
@@ -732,16 +733,17 @@ class _WileyPagePolicy(BrowserPagePolicy):
 
 class _WileyAssetPolicy(BrowserAssetPolicy):
     click_failure_prefix = "wiley_supplement"
-
-    def retry_for(self, scope, default):
-        return None if scope == "supplementary" else default
+    retry_supplements = False
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_wiley_html.attachment_role,
+    material_fields=_wiley_html.material_fields,
     browser_page_policy=_WileyPagePolicy(
+        prepare_article_links=_wiley_html.prepare_article_links,
+        include_article_details=_wiley_html.include_details,
         extract_source_markdown=_wiley_html.extract_source_markdown,
         prepare_browser_page=mathjax.prepare_browser_page,
-        scoped_asset_extractor=_wiley_html.extract_scoped_html_assets,
         body_selectors=(
             ".article-section__content.en.main",
             "section.article-section__content",
@@ -749,7 +751,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         snapshot="main",
         body_probe=WILEY_ABSTRACT_PROBE,
-        restore_document=_wiley_html.recover_document_mathml,
+        capture_document=_wiley_html.capture_document,
         finish_http_review=finish_http_review,
     ),
     browser_asset_policy=_WileyAssetPolicy(
@@ -765,9 +767,10 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=WileyClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope=".article-citation .doi-access-wrapper",
         name=_PROVIDER_DEFINITION.rules_name,
         formula=ProviderFormulaRules(
-            container_tokens=WILEY_FORMULA_CONTAINER_TOKENS,
+            container_tokens=("fallback__mathequation",),
         ),
         availability=AvailabilityPolicy(
             paywall_entitlement_signals=("wiley_access_no",),
@@ -775,7 +778,7 @@ PROVIDER_BUNDLE = ProviderBundle(
             datalayer_signal_set=WILEY_SIGNAL_SET,
         ),
         front_matter=ProviderFrontMatterRules(
-            exact_texts=WILEY_FRONT_MATTER_EXACT_TEXTS,
+            exact_texts=ATYPON_FRONT_MATTER_EXACT_TEXTS,
         ),
     ),
 )

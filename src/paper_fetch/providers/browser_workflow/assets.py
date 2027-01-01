@@ -3,123 +3,22 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
+from ...extraction.html.asset_fields import asset_key
 from ...extraction.html.assets import (
     browser_asset_recovery_allowed,
     extract_full_size_figure_image_url,
-    extract_scoped_html_assets,
-    html_asset_identity_key,
     html_asset_is_supplementary,
     looks_like_full_size_asset_url,
 )
-from ...models.schema import AssetProfile
-from ...runtime import RuntimeContext
 from ...utils import dedupe_normalized, normalize_text
 from .._asset_retry import (
-    AssetRetryPolicy,
     assets_for_network_retry,
     is_retryable_asset_failure,
     merge_asset_failures,
     merge_asset_retry_results,
 )
-from .._registry import browser_page_policy
-
-if TYPE_CHECKING:
-    from .client import BrowserWorkflowClient
-
-
-def _cached_browser_workflow_assets(
-    client: BrowserWorkflowClient,
-    html_text: str,
-    source_url: str,
-    *,
-    asset_profile: AssetProfile,
-    context: RuntimeContext,
-) -> list[dict[str, Any]]:
-    key = context.build_parse_cache_key(
-        provider=client.name,
-        role="browser_workflow_assets",
-        source=source_url,
-        body=html_text,
-        parser="BeautifulSoup:browser_workflow_assets",
-        config={"publisher": client.name, "asset_profile": asset_profile},
-    )
-
-    def extract_assets() -> list[dict[str, Any]]:
-        if client.page_asset_extractor is not None:
-            return client.page_asset_extractor(
-                html_text, source_url, asset_profile=asset_profile
-            )
-        body_asset_html, supplementary_asset_html = client.extract_asset_html_scopes(
-            html_text, source_url
-        )
-        scoped_asset_extractor = (
-            browser_page_policy(client.name).scoped_asset_extractor
-            or extract_scoped_html_assets
-        )
-        return scoped_asset_extractor(
-            body_asset_html,
-            source_url,
-            asset_profile=asset_profile,
-            supplementary_html_text=supplementary_asset_html,
-        )
-
-    return context.get_or_set_parse_cache(key, extract_assets, copy_value=True)
-
-
-def _download_asset_result_key(asset: Mapping[str, Any]) -> str:
-    if anchor := asset.get("anchor_key"):
-        return f"{asset.get('kind', '')}:{anchor}"
-    key = normalize_text(html_asset_identity_key(asset))
-    if key:
-        return key
-    parts = [
-        normalize_text(str(asset.get("kind") or "")),
-        normalize_text(str(asset.get("heading") or "")),
-        normalize_text(str(asset.get("caption") or "")),
-        normalize_text(str(asset.get("download_url") or "")),
-        normalize_text(str(asset.get("source_url") or "")),
-    ]
-    return "|".join(part for part in parts if part)
-
-
-def _browser_workflow_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
-    if asset.get("anchor_key"):
-        return (_download_asset_result_key(asset),)
-    semantic_key = "|".join(
-        value
-        for value in (
-            normalize_text(str(asset.get("kind") or asset.get("asset_type") or "")),
-            normalize_text(str(asset.get("heading") or "")),
-            normalize_text(str(asset.get("caption") or "")),
-            normalize_text(str(asset.get("section") or "")),
-        )
-        if value
-    )
-    return (
-        _download_asset_retry_scope(asset),
-        semantic_key or _download_asset_result_key(asset),
-    )
-
-
-def _download_asset_match_tokens(asset: Mapping[str, Any]) -> set[str]:
-    if asset.get("anchor_key"):
-        return {_download_asset_result_key(asset)}
-    tokens = {
-        normalize_text(str(asset.get(field) or ""))
-        for field in (
-            "heading",
-            "caption",
-            "url",
-            "download_url",
-            "original_url",
-            "source_url",
-            "figure_page_url",
-        )
-    }
-    return {token for token in tokens if token}
 
 
 def _download_asset_retry_scope(asset: Mapping[str, Any]) -> str:
@@ -175,30 +74,11 @@ def _browser_workflow_retryable_asset_failure(failure: Mapping[str, Any]) -> boo
     )
 
 
-def _browser_workflow_asset_matches_failure(
-    asset: Mapping[str, Any],
-    failure: Mapping[str, Any],
-) -> bool:
-    if _download_asset_retry_scope(asset) != _download_asset_retry_scope(failure):
-        return False
-    asset_tokens = _download_asset_match_tokens(asset)
-    failure_tokens = _download_asset_match_tokens(failure)
-    return bool(asset_tokens and failure_tokens and asset_tokens & failure_tokens)
-
-
-BROWSER_WORKFLOW_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    key_fn=_browser_workflow_asset_retry_key,
-    retryable_failure=_browser_workflow_retryable_asset_failure,
-    failure_match=_browser_workflow_asset_matches_failure,
-)
-
-
 def _assets_matching_download_failures(
     assets: list[dict[str, Any]],
     failures: Sequence[Mapping[str, Any]],
     *,
     retry_scope: str,
-    policy: AssetRetryPolicy | None = None,
 ) -> list[dict[str, Any]]:
     return assets_for_network_retry(
         [
@@ -211,13 +91,7 @@ def _assets_matching_download_failures(
             for failure in failures
             if _download_asset_retry_scope(failure) == retry_scope
         ],
-        # Provider keys identify the affected asset. Browser eligibility
-        # (including a 403 seed refresh) is independent of network retries.
-        policy=replace(
-            policy, retryable_failure=_browser_workflow_retryable_asset_failure
-        )
-        if policy
-        else BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
+        retryable=_browser_workflow_retryable_asset_failure,
     )
 
 
@@ -323,35 +197,21 @@ def _discover_browser_workflow_figure_originals(
 def _merge_download_attempt_results(
     initial: Mapping[str, Any],
     retry: Mapping[str, Any],
-    *,
-    policy: AssetRetryPolicy = BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
 ) -> dict[str, list[dict[str, Any]]]:
     merged_downloads = merge_asset_retry_results(
         list(initial.get("assets") or []),
         list(retry.get("assets") or []),
-        policy=policy,
     )
     failure_candidates = merge_asset_failures(
         list(initial.get("asset_failures") or []),
         list(retry.get("asset_failures") or []),
-        policy=policy,
     )
-    if policy is not BROWSER_WORKFLOW_ASSET_RETRY_POLICY:
-        resolved_keys = {policy.key_fn(asset) for asset in merged_downloads}
-        unresolved_failures = [
-            failure
-            for failure in failure_candidates
-            if policy.key_fn(failure) not in resolved_keys
-        ]
-    else:
-        resolved_tokens = set().union(
-            *map(_download_asset_match_tokens, merged_downloads)
-        )
-        unresolved_failures = [
-            failure
-            for failure in failure_candidates
-            if not _download_asset_match_tokens(failure) & resolved_tokens
-        ]
+    downloaded = {key for asset in merged_downloads if (key := asset_key(asset))}
+    unresolved_failures = [
+        failure
+        for failure in failure_candidates
+        if asset_key(failure) not in downloaded
+    ]
     return {
         "assets": merged_downloads,
         "asset_failures": unresolved_failures,

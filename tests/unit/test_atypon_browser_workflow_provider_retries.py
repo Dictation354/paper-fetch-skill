@@ -20,6 +20,7 @@ from tests.support._browser_workflow_deps import (
     browser_workflow_deps,
     install_browser_workflow_deps,
 )
+from tests.support.browser_assets import asset_fragment_page
 
 
 class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestCase):
@@ -77,10 +78,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 provider="pnas",
                 source_url=PNAS_SAMPLE.landing_url,
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("pnas", html).encode(),
                 route="html",
-                markdown_text=f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
-                + ("Body text " * 120),
                 browser_context_seed=initial_seed,
             )
             mocked_warm = mock.Mock(
@@ -128,6 +127,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
         figure_asset = {
             "kind": "figure",
             "heading": "Figure 1",
+            "object_id": "obj_fig1",
+            "representation_id": "rep_fig1",
             "caption": "Figure caption",
             "url": "https://example.test/figure1.png",
             "section": "body",
@@ -135,6 +136,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
         supplementary_asset = {
             "kind": "supplementary",
             "heading": "Supplement 1",
+            "object_id": "obj_supp1",
+            "representation_id": "rep_supp1",
             "url": "https://example.test/supplement.docx",
             "section": "supplementary",
         }
@@ -143,6 +146,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
+                    "object_id": "obj_fig1",
+                    "representation_id": "rep_fig1",
                     "caption": "Figure caption",
                     "download_url": "https://example.test/figure1.png",
                     "source_url": "https://example.test/figure1.png",
@@ -157,6 +162,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "supplementary",
                     "heading": "Supplement 1",
+                    "object_id": "obj_supp1",
+                    "representation_id": "rep_supp1",
                     "source_url": "https://example.test/supplement.docx",
                     "section": "supplementary",
                     "reason": "cloudflare_challenge",
@@ -168,6 +175,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "supplementary",
                     "heading": "Supplement 1",
+                    "object_id": "obj_supp1",
+                    "representation_id": "rep_supp1",
                     "download_url": "https://example.test/supplement.docx",
                     "source_url": "https://example.test/supplement.docx",
                     "section": "supplementary",
@@ -216,7 +225,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 browser_context_seed={"browser_final_url": article_url},
             )
             with mock.patch(
-                "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+                "paper_fetch.providers.browser_workflow.client.BrowserWorkflowClient.inventory_for_profile",
                 return_value=[figure_asset, supplementary_asset],
             ):
                 result = client.download_related_assets(
@@ -258,6 +267,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
         first_figure = {
             "kind": "figure",
             "heading": "Figure 1",
+            "object_id": "obj_fig1",
+            "representation_id": "rep_fig1",
             "caption": "Figure caption",
             "url": "https://example.test/figure1.png",
             "section": "body",
@@ -265,6 +276,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
         second_figure = {
             "kind": "figure",
             "heading": "Figure 2",
+            "object_id": "obj_fig2",
+            "representation_id": "rep_fig2",
             "caption": "Second figure caption",
             "url": "https://example.test/figure2.png",
             "section": "body",
@@ -272,6 +285,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
         supplementary_asset = {
             "kind": "supplementary",
             "heading": "Supplement 1",
+            "object_id": "obj_supp1",
+            "representation_id": "rep_supp1",
             "url": "https://example.test/supplement.docx",
             "section": "supplementary",
         }
@@ -280,6 +295,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
+                    "object_id": "obj_fig1",
+                    "representation_id": "rep_fig1",
                     "caption": "Figure caption",
                     "download_url": "https://example.test/figure1.png",
                     "source_url": "https://example.test/figure1.png",
@@ -290,6 +307,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "figure",
                     "heading": "Figure 2",
+                    "object_id": "obj_fig2",
+                    "representation_id": "rep_fig2",
                     "caption": "Second figure caption",
                     "source_url": "https://example.test/figure2.png",
                     "section": "body",
@@ -302,6 +321,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "figure",
                     "heading": "Figure 2",
+                    "object_id": "obj_fig2",
+                    "representation_id": "rep_fig2",
                     "caption": "Second figure caption",
                     "download_url": "https://example.test/figure2.png",
                     "source_url": "https://example.test/figure2.png",
@@ -315,6 +336,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 {
                     "kind": "supplementary",
                     "heading": "Supplement 1",
+                    "object_id": "obj_supp1",
+                    "representation_id": "rep_supp1",
                     "download_url": "https://example.test/supplement.docx",
                     "source_url": "https://example.test/supplement.docx",
                     "section": "supplementary",
@@ -363,7 +386,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 browser_context_seed={"browser_final_url": article_url},
             )
             with mock.patch(
-                "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+                "paper_fetch.providers.browser_workflow.client.BrowserWorkflowClient.inventory_for_profile",
                 return_value=[first_figure, second_figure, supplementary_asset],
             ):
                 result = client.download_related_assets(
@@ -447,9 +470,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 provider="wiley",
                 source_url="https://onlinelibrary.wiley.com/doi/10.1111/gcb.16011",
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("wiley", html).encode(),
                 route="html",
-                markdown_text="# Title\n\n## Results\n\n" + ("Body text " * 120),
                 browser_context_seed=seed,
             )
             mocked_builder = self.enterContext(
@@ -539,9 +561,8 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 provider="wiley",
                 source_url="https://onlinelibrary.wiley.com/doi/10.1111/gcb.16011",
                 content_type="text/html",
-                body=html.encode("utf-8"),
+                body=asset_fragment_page("wiley", html).encode(),
                 route="html",
-                markdown_text="# Title\n\n## Results\n\n" + ("Body text " * 120),
                 browser_context_seed=seed,
             )
             mocked_builder = self.enterContext(

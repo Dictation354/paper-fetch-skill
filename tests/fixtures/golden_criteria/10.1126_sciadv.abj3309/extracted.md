@@ -1,12 +1,20 @@
 ---
 title: "Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon"
 authors: "Talita O. Assis, Ana Paula D. Aguiar, Celso von Randow, Carlos A. Nobre"
+journal: "Science Advances"
 doi: "10.1126/sciadv.abj3309"
+publication_dates: [{"kind": "unspecified", "value": "2022-06", "source": "dc.date"}]
 source: "science"
+acquisition:
+  provider: "science"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16281
+token_estimate: 14654
 ---
 
 # Projections of future forest degradation and CO<sub>2</sub> emissions for the Brazilian Amazon
@@ -37,16 +45,27 @@ The experiments performed to achieve the objective of this work generated partia
 
 The statistical analysis performed from 2007 to 2011 to support the LuccME model potential component is important to understand the spatial distribution of degradation in the Amazon. The exploratory analysis of the data pointed the need to build different models for the dry and nondry years because of the differences in the degradation process between the two periods, discussed in ([*33*](https://www.science.org/doi/10.1126/sciadv.abj3309#R33)). We developed three Spatial Lag regression models aiming to understand the driving factors of forest degradation: a model for the forest degradation in years with extreme drought, a model for the forest degradation in nondrought years, and a model for the nondegraded forest, to verify factors that help prevent this type of event. [Table 1](https://www.science.org/doi/10.1126/sciadv.abj3309#T1) describes these models and their *R*<sup>2</sup> and Akaike Information Criterion ([*34*](https://www.science.org/doi/10.1126/sciadv.abj3309#R34)).
 
-**Table 1.** Spatial lag regressions.
+<table>
+<thead>
+<tr><th colspan="3" scope="col"><strong>Nondegraded forest</strong></th><th colspan="3" scope="col"><strong>Degradation in normal precipitation years</strong></th><th colspan="3" scope="col"><strong>Degradation in extreme drought years</strong></th></tr>
+<tr><th colspan="3" scope="col"><strong><em>R</em><sup>2</sup>: 0.86</strong></th><th colspan="3" scope="col"><strong><em>R</em><sup>2</sup>: 0.59</strong></th><th colspan="3" scope="col"><strong><em>R</em><sup>2</sup>: 0.46</strong></th></tr>
+<tr><th colspan="3" scope="col"><strong>Akaike (AIC): −8,031</strong></th><th colspan="3" scope="col"><strong>Akaike (AIC): −16,099.5</strong></th><th colspan="3" scope="col"><strong>Akaike (AIC): −27,777.8</strong></th></tr>
+<tr><td colspan="9"></td></tr>
+<tr><th scope="col"><strong>Variable</strong></th><th scope="col"><strong>Coefficient</strong></th><th scope="col"><strong>Prob.</strong></th><th scope="col"><strong>Variable</strong></th><th scope="col"><strong>Coefficient</strong></th><th scope="col"><strong>Prob.</strong></th><th scope="col"><strong>Variable</strong></th><th scope="col"><strong>Coefficient</strong></th><th scope="col"><strong>Prob.</strong></th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Spatial coefficient</th><td>0.90</td><td>0.000</td><td>Spatial coefficient</td><td>0.824</td><td>0.000</td><td>Spatial <br>coefficient</td><td>0.773</td><td>0.000</td></tr>
+<tr><th scope="row">Constant</th><td>−0.111</td><td>0.000</td><td>Constant</td><td>0.066</td><td>0.000</td><td>Constant</td><td>0.000</td><td>0.102</td></tr>
+<tr><th scope="row">Conservation units</th><td>0.052</td><td>0.000</td><td>Historical <br>deforestation</td><td>0.024</td><td>0.000</td><td>Water deficit <br>anomaly</td><td>−2.834 × 10<sup>−5</sup></td><td>0.000</td></tr>
+<tr><th scope="row">Indigenous territories</th><td>0.057</td><td>0.000</td><td>Connection to <br>markets</td><td>−0.004</td><td>0.000</td><td>Recent <br>deforestation</td><td>0.837</td><td>0.000</td></tr>
+<tr><th scope="row">Roads</th><td>0.006</td><td>0.000</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Urban centers</th><td>0.008</td><td>0.000</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
 
-| **Nondegraded forest** / <strong><em>R</em><sup>2</sup>: 0.86</strong> / **Akaike (AIC): −8,031** / **Variable** | **Nondegraded forest** / <strong><em>R</em><sup>2</sup>: 0.86</strong> / **Akaike (AIC): −8,031** / **Coefficient** | **Nondegraded forest** / <strong><em>R</em><sup>2</sup>: 0.86</strong> / **Akaike (AIC): −8,031** / **Prob.** | **Degradation in normal precipitation years** / <strong><em>R</em><sup>2</sup>: 0.59</strong> / **Akaike (AIC): −16,099.5** / **Variable** | **Degradation in normal precipitation years** / <strong><em>R</em><sup>2</sup>: 0.59</strong> / **Akaike (AIC): −16,099.5** / **Coefficient** | **Degradation in normal precipitation years** / <strong><em>R</em><sup>2</sup>: 0.59</strong> / **Akaike (AIC): −16,099.5** / **Prob.** | **Degradation in extreme drought years** / <strong><em>R</em><sup>2</sup>: 0.46</strong> / **Akaike (AIC): −27,777.8** / **Variable** | **Degradation in extreme drought years** / <strong><em>R</em><sup>2</sup>: 0.46</strong> / **Akaike (AIC): −27,777.8** / **Coefficient** | **Degradation in extreme drought years** / <strong><em>R</em><sup>2</sup>: 0.46</strong> / **Akaike (AIC): −27,777.8** / **Prob.** |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Spatial coefficient                                                                                              | 0.90                                                                                                                | 0.000                                                                                                         | Spatial coefficient                                                                                                                        | 0.824                                                                                                                                         | 0.000                                                                                                                                   | Spatial<br>coefficient                                                                                                                | 0.773                                                                                                                                    | 0.000                                                                                                                              |
-| Constant                                                                                                         | −0.111                                                                                                              | 0.000                                                                                                         | Constant                                                                                                                                   | 0.066                                                                                                                                         | 0.000                                                                                                                                   | Constant                                                                                                                              | 0.000                                                                                                                                    | 0.102                                                                                                                              |
-| Conservation units                                                                                               | 0.052                                                                                                               | 0.000                                                                                                         | Historical<br>deforestation                                                                                                                | 0.024                                                                                                                                         | 0.000                                                                                                                                   | Water deficit<br>anomaly                                                                                                              | −2.834 × 10<sup>−5</sup>                                                                                                                 | 0.000                                                                                                                              |
-| Indigenous territories                                                                                           | 0.057                                                                                                               | 0.000                                                                                                         | Connection to<br>markets                                                                                                                   | −0.004                                                                                                                                        | 0.000                                                                                                                                   | Recent<br>deforestation                                                                                                               | 0.837                                                                                                                                    | 0.000                                                                                                                              |
-| Roads                                                                                                            | 0.006                                                                                                               | 0.000                                                                                                         |                                                                                                                                            |                                                                                                                                               |                                                                                                                                         |                                                                                                                                       |                                                                                                                                          |                                                                                                                                    |
-| Urban centers                                                                                                    | 0.008                                                                                                               | 0.000                                                                                                         |                                                                                                                                            |                                                                                                                                               |                                                                                                                                         |                                                                                                                                       |                                                                                                                                          |                                                                                                                                    |
+**Table 1.**
+
+Spatial lag regressions.
 
 Degradation was best explained by Historical Deforestation and Connection to Markets in nondrought years and Water Deficit Anomaly, and Recent Deforestation in drought years. The variables that best described the permanence of the nondegraded forest were the percentage of Conservation Units, Indigenous Territories, and distance to Roads and Urban Centers. The spatial coefficient, which measures the spatial correlation of each dependent variable, was substantial and higher than 0.75 in all models, meaning that degradation is also a spatially concentrated process, as deforestation ([*35*](https://www.science.org/doi/10.1126/sciadv.abj3309#R35)). We obtained 0.59, 0.46, and 0.86 of *R*<sup>2</sup> score to the degradation in nondrought years, degradation in extreme drought years, and nondegraded forest, respectively.
 
@@ -56,7 +75,9 @@ We ran the LuccME model from 2012 to 2019 using the regression models presented 
 
 ![Figure 1](https://www.science.org/cms/10.1126/sciadv.abj3309/asset/fb727040-8d77-46c8-8375-b42a29733d72/assets/images/large/sciadv.abj3309-f1.jpg)
 
-**Figure 1.** Percentage of degradation in 25 km × 25 km cells from 2012 to 2019. (**A**) Simulated by LuccME. (**B**) Real data.
+**Fig. 1.** Percentage of degradation in 25 km × 25 km cells from 2012 to 2019.
+
+(**A**) Simulated by LuccME. (**B**) Real data.
 
 In general, the model captured all the leading hot spots of degradation in the period. The model represented the degradation patterns in northern Mato Grosso state, a region with most of the degradation observed in the period. However, the model overestimated degradation in Rondônia and underestimated it in Pará and Roraima states, especially in southeastern Pará state. On the basis of these models, we proceeded to explore future scenarios.
 
@@ -72,7 +93,9 @@ The deforestation Fragmentation scenario ([*27*](https://www.science.org/doi/10.
 
 ![Figure 2](https://www.science.org/cms/10.1126/sciadv.abj3309/asset/8b76a938-c7f1-4807-b541-4fab62551b6d/assets/images/large/sciadv.abj3309-f2.jpg)
 
-**Figure 2.** Percentage of degradation in 25 km × 25 km cells from 2020 to 2050. (**A**) Sustainable scenario. (**B**) Fragmentation scenario.
+**Fig. 2.** Percentage of degradation in 25 km × 25 km cells from 2020 to 2050.
+
+(**A**) Sustainable scenario. (**B**) Fragmentation scenario.
 
 We note repeated degradation events in northern Mato Grosso state and the southeastern and northeastern Pará state, being the most affected areas by degradation in both scenarios. We emphasize that these areas also should be the most affected by deforestation by 2050, according to ([*27*](https://www.science.org/doi/10.1126/sciadv.abj3309#R27)) scenarios. In other words, in these regions, an intensification of the patterns already observed today is expected, with a large part of the forest exposed to deforestation or forest degradation.
 
@@ -80,18 +103,25 @@ Almost 100% of forest cells are exposed to some level of degradation by 2050. At
 
 We combined the Sustainable and Fragmentation degradation scenarios with the Sustainable and Fragmentation deforestation scenarios provided by ([*27*](https://www.science.org/doi/10.1126/sciadv.abj3309#R27)) to perform integrated CO<sub>2</sub> emission estimates. Using the INPE-EM model ([*27*](https://www.science.org/doi/10.1126/sciadv.abj3309#R27), [*28*](https://www.science.org/doi/10.1126/sciadv.abj3309#R28)), which associates land-use and biomass change maps to calculate CO<sub>2</sub> emissions, we projected the carbon balance in Sustainable and Fragmentation scenarios. Within the scenarios period (from 2020 to 2050), CO<sub>2</sub> net emissions totaled 1.3 Gt CO<sub>2</sub> in the Sustainable scenario and 24.07 Gt CO<sub>2</sub> in the Fragmentation scenario, respectively, considering the emissions from forest degradation and deforestation, gains from degraded forest recovery, and secondary vegetation growth and emission from secondary vegetation loss. The gross emission due to forest degradation projected from 2020 to 2050 was 6.9 and 10.2 Gt CO<sub>2</sub> in Sustainable and Fragmentation scenarios, respectively, representing 46.7 and 25.4% of the 14.77 and 40.18 Gt CO<sub>2</sub> gross emissions in Sustainable and Fragmentation scenarios. [Table 2](https://www.science.org/doi/10.1126/sciadv.abj3309#T2) summarizes these results.
 
-**Table 2.** CO<sub>2</sub> balance simulated in the scenarios.
+<table>
+<thead>
+<tr><th scope="col"><strong>CO<sub>2</sub> (Gt CO<sub>2</sub>)</strong></th><th scope="col"><strong>Period</strong></th><th scope="col"><strong>Sustainable scenario</strong></th><th scope="col"><strong>Fragmentation scenario</strong></th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="2" scope="row">Net emissions</th><td>1960–2019</td><td>37.23</td><td>36.99</td></tr>
+<tr><th scope="row">2020–2050</th><td>1.31</td><td>24.07</td></tr>
+<tr><th rowspan="2" scope="row">Degradation emissions</th><td>1960–2019</td><td>4.65</td><td>4.50</td></tr>
+<tr><th scope="row">2020–2050</th><td>6.9</td><td>10.22</td></tr>
+<tr><th rowspan="2" scope="row">Total emissions</th><td>1960–2019</td><td>44.48</td><td>43.85</td></tr>
+<tr><th scope="row">2020–2050</th><td>14.77</td><td>40.18</td></tr>
+<tr><th rowspan="2" scope="row">Degraded forest regeneration</th><td>1960–2019</td><td>−2.18</td><td>−1.97</td></tr>
+<tr><th scope="row">2020–2050</th><td>−6.74</td><td>−8.55</td></tr>
+</tbody>
+</table>
 
-| **CO<sub>2</sub> (Gt CO<sub>2</sub>)** | **Period** | **Sustainable scenario** | **Fragmentation scenario** |
-| -------------------------------------- | ---------- | ------------------------ | -------------------------- |
-| Net emissions                          | 1960–2019  | 37.23                    | 36.99                      |
-| Net emissions                          | 2020–2050  | 1.31                     | 24.07                      |
-| Degradation emissions                  | 1960–2019  | 4.65                     | 4.50                       |
-| Degradation emissions                  | 2020–2050  | 6.9                      | 10.22                      |
-| Total emissions                        | 1960–2019  | 44.48                    | 43.85                      |
-| Total emissions                        | 2020–2050  | 14.77                    | 40.18                      |
-| Degraded forest regeneration           | 1960–2019  | −2.18                    | −1.97                      |
-| Degraded forest regeneration           | 2020–2050  | −6.74                    | −8.55                      |
+**Table 2.**
+
+CO<sub>2</sub> balance simulated in the scenarios.
 
 ## DISCUSSION
 
@@ -129,7 +159,9 @@ To discuss scenarios of CO<sub>2</sub> emissions from forest degradation in the 
 
 ![Figure 3](https://www.science.org/cms/10.1126/sciadv.abj3309/asset/374df847-2372-46d1-a00b-2f0518f1c145/assets/images/large/sciadv.abj3309-f3.jpg)
 
-**Figure 3.** Experimental design. LuccME modeling framework generates the annual land-use maps, and INPE-EM represents the degraded forest dynamics and calculates CO<sub>2</sub> emissions derived from this process. Adapted from ([*32*](https://www.science.org/doi/10.1126/sciadv.abj3309#R32)) and ([*28*](https://www.science.org/doi/10.1126/sciadv.abj3309#R28)).
+**Fig. 3.** Experimental design.
+
+LuccME modeling framework generates the annual land-use maps, and INPE-EM represents the degraded forest dynamics and calculates CO<sub>2</sub> emissions derived from this process. Adapted from ([*32*](https://www.science.org/doi/10.1126/sciadv.abj3309#R32)) and ([*28*](https://www.science.org/doi/10.1126/sciadv.abj3309#R28)).
 
 ### Modeling tools
 
@@ -155,28 +187,30 @@ DETER B maps deforestation and other changes in forest cover and was used to com
 
 To represent the degradation through a spatially explicit model, we organized a set of variables related to forest degradation based on the literature. These variables were integrated into a cellular space of 25 km × 25 km to make compatible information from different sources and formats. The cellular space ([*48*](https://www.science.org/doi/10.1126/sciadv.abj3309#R48)) is a matrix structure where each cell is associated with several types of attributes, allowing to associate the vector and raster data in a single data layer within a Geographic Information System. [Table 3](https://www.science.org/doi/10.1126/sciadv.abj3309#T3) shows the dataset, its source, and how it was stored in the cellular space.
 
-**Table 3.** Variables and data sources.
+| **Variable**                                                 | **Representation in the** <br>**cellular space**                                             | **Source**                                                                                                                                                                                       |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Degradation                                                  | Percentage of the cell <br>degraded at year *t*                                              | DEGRAD and <br>DETER ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16), [*17*](https://www.science.org/doi/10.1126/sciadv.abj3309#R17))                                            |
+| Historical <br>deforestation                                 | Percentage of the cell <br>deforested until the previous <br>year *t* − 1                    | PRODES ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16))                                                                                                                          |
+| Recent deforestation                                         | Percentage of the cell <br>deforested at year *t*                                            | PRODES ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16))                                                                                                                          |
+| Water deficit anomaly                                        | Water deficit anomaly at year *t*                                                            | ([*64*](https://www.science.org/doi/10.1126/sciadv.abj3309#R64), [*65*](https://www.science.org/doi/10.1126/sciadv.abj3309#R65))                                                                 |
+| Slope                                                        | Slope average in the cell                                                                    | ([*66*](https://www.science.org/doi/10.1126/sciadv.abj3309#R66))                                                                                                                                 |
+| Fertility                                                    | Fertility average in the cell                                                                | ([*67*](https://www.science.org/doi/10.1126/sciadv.abj3309#R67))                                                                                                                                 |
+| Roads                                                        | Euclidean distance to the <br>nearest road                                                   | ([*68*](https://www.science.org/doi/10.1126/sciadv.abj3309#R68))                                                                                                                                 |
+| Connection to <br>markets                                    | Distance to Sao Paulo or <br>Brazilian Northeast considering <br>the paved and unpaved roads | ([*27*](https://www.science.org/doi/10.1126/sciadv.abj3309#R27), [*35*](https://www.science.org/doi/10.1126/sciadv.abj3309#R35), [*68*](https://www.science.org/doi/10.1126/sciadv.abj3309#R68)) |
+| Railways                                                     | Euclidean distance to the <br>nearest railways                                               | ([*68*](https://www.science.org/doi/10.1126/sciadv.abj3309#R68))                                                                                                                                 |
+| Hydroways                                                    | Euclidean distance to the <br>nearest hydroways                                              | ([*69*](https://www.science.org/doi/10.1126/sciadv.abj3309#R69))                                                                                                                                 |
+| Distance to the wood <br>poles                               | Euclidean distance to the <br>nearest wood poles                                             | ([*70*](https://www.science.org/doi/10.1126/sciadv.abj3309#R70))                                                                                                                                 |
+| Mining (concession)                                          | Euclidean distance to the <br>nearest mining site                                            | ([*71*](https://www.science.org/doi/10.1126/sciadv.abj3309#R71))                                                                                                                                 |
+| Small-scale/alluvial <br>(“Garimpo”) mining <br>(concession) | Euclidean distance to the <br>nearest small-scale mining site                                | ([*71*](https://www.science.org/doi/10.1126/sciadv.abj3309#R71))                                                                                                                                 |
+| Urban centers                                                | Euclidean distance to nearest <br>urban centers with more than <br>10,000 inhabitants        | ([*72*](https://www.science.org/doi/10.1126/sciadv.abj3309#R72))                                                                                                                                 |
+| Rural settlements                                            | Percentage of the cell <br>coverage by rural settlements                                     | ([*73*](https://www.science.org/doi/10.1126/sciadv.abj3309#R73))                                                                                                                                 |
+| Indigenous territories                                       | Percentage of the cell <br>coverage by conservation units                                    | ([*74*](https://www.science.org/doi/10.1126/sciadv.abj3309#R74), [*75*](https://www.science.org/doi/10.1126/sciadv.abj3309#R75))                                                                 |
+| Conservation units                                           | Percentage of the cell <br>coverage by indigenous <br>territories                            | ([*76*](https://www.science.org/doi/10.1126/sciadv.abj3309#R76))                                                                                                                                 |
+| Hydroelectric plants <br>under construction <br>or operation | Euclidean distance to <br>hydroelectric plants under <br>construction or operation           | ([*77*](https://www.science.org/doi/10.1126/sciadv.abj3309#R77))                                                                                                                                 |
 
-| **Variable**                                               | **Representation in the** **cellular space**                                               | **Source**                                                                                                                                                                                       |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Degradation                                                | Percentage of the cell<br>degraded at year *t*                                             | DEGRAD and<br>DETER ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16), [*17*](https://www.science.org/doi/10.1126/sciadv.abj3309#R17))                                             |
-| Historical<br>deforestation                                | Percentage of the cell<br>deforested until the previous<br>year *t* − 1                    | PRODES ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16))                                                                                                                          |
-| Recent deforestation                                       | Percentage of the cell<br>deforested at year *t*                                           | PRODES ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16))                                                                                                                          |
-| Water deficit anomaly                                      | Water deficit anomaly at year *t*                                                          | ([*64*](https://www.science.org/doi/10.1126/sciadv.abj3309#R64), [*65*](https://www.science.org/doi/10.1126/sciadv.abj3309#R65))                                                                 |
-| Slope                                                      | Slope average in the cell                                                                  | ([*66*](https://www.science.org/doi/10.1126/sciadv.abj3309#R66))                                                                                                                                 |
-| Fertility                                                  | Fertility average in the cell                                                              | ([*67*](https://www.science.org/doi/10.1126/sciadv.abj3309#R67))                                                                                                                                 |
-| Roads                                                      | Euclidean distance to the<br>nearest road                                                  | ([*68*](https://www.science.org/doi/10.1126/sciadv.abj3309#R68))                                                                                                                                 |
-| Connection to<br>markets                                   | Distance to Sao Paulo or<br>Brazilian Northeast considering<br>the paved and unpaved roads | ([*27*](https://www.science.org/doi/10.1126/sciadv.abj3309#R27), [*35*](https://www.science.org/doi/10.1126/sciadv.abj3309#R35), [*68*](https://www.science.org/doi/10.1126/sciadv.abj3309#R68)) |
-| Railways                                                   | Euclidean distance to the<br>nearest railways                                              | ([*68*](https://www.science.org/doi/10.1126/sciadv.abj3309#R68))                                                                                                                                 |
-| Hydroways                                                  | Euclidean distance to the<br>nearest hydroways                                             | ([*69*](https://www.science.org/doi/10.1126/sciadv.abj3309#R69))                                                                                                                                 |
-| Distance to the wood<br>poles                              | Euclidean distance to the<br>nearest wood poles                                            | ([*70*](https://www.science.org/doi/10.1126/sciadv.abj3309#R70))                                                                                                                                 |
-| Mining (concession)                                        | Euclidean distance to the<br>nearest mining site                                           | ([*71*](https://www.science.org/doi/10.1126/sciadv.abj3309#R71))                                                                                                                                 |
-| Small-scale/alluvial<br>(“Garimpo”) mining<br>(concession) | Euclidean distance to the<br>nearest small-scale mining site                               | ([*71*](https://www.science.org/doi/10.1126/sciadv.abj3309#R71))                                                                                                                                 |
-| Urban centers                                              | Euclidean distance to nearest<br>urban centers with more than<br>10,000 inhabitants        | ([*72*](https://www.science.org/doi/10.1126/sciadv.abj3309#R72))                                                                                                                                 |
-| Rural settlements                                          | Percentage of the cell<br>coverage by rural settlements                                    | ([*73*](https://www.science.org/doi/10.1126/sciadv.abj3309#R73))                                                                                                                                 |
-| Indigenous territories                                     | Percentage of the cell<br>coverage by conservation units                                   | ([*74*](https://www.science.org/doi/10.1126/sciadv.abj3309#R74), [*75*](https://www.science.org/doi/10.1126/sciadv.abj3309#R75))                                                                 |
-| Conservation units                                         | Percentage of the cell<br>coverage by indigenous<br>territories                            | ([*76*](https://www.science.org/doi/10.1126/sciadv.abj3309#R76))                                                                                                                                 |
-| Hydroelectric plants<br>under construction<br>or operation | Euclidean distance to<br>hydroelectric plants under<br>construction or operation           | ([*77*](https://www.science.org/doi/10.1126/sciadv.abj3309#R77))                                                                                                                                 |
+**Table 3.**
+
+Variables and data sources.
 
 ### Statistical analysis
 
@@ -210,17 +244,19 @@ Once we defined all the parameters, we ran the model for the period from 2012 to
 
 INPE-EM combines land cover and biomass change maps to calculate CO<sub>2</sub> emissions. We used the annual maps of degradation resulting from the simulation with LuccME and the deforestation and secondary vegetation scenarios developed by ([*27*](https://www.science.org/doi/10.1126/sciadv.abj3309#R27)) to estimate CO<sub>2</sub> emissions from 2016. Estimates of CO<sub>2</sub> emissions were based on ([*28*](https://www.science.org/doi/10.1126/sciadv.abj3309#R28)) parameters described in [Table 4](https://www.science.org/doi/10.1126/sciadv.abj3309#T4).
 
-**Table 4.** Parameters settings for the INPE-EM degradation component.
+| **Parameter** | **Description**                                                                             | **Nonspatial**                                                                                                                              | **Spatial**                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Biomass       | Average biomass in <br>a cell unit                                                          | 233 ton ha<sup>−1</sup>                                                                                                                     | Brazilian Third <br>National GHG <br>Inventory ([*54*](https://www.science.org/doi/10.1126/sciadv.abj3309#R54))                             |
+| Degradation   | Percentage of cell <br>unit identified as <br>degraded that year by <br>fire/logging events | 155,872 ha ([*55*](https://www.science.org/doi/10.1126/sciadv.abj3309#R55))                                                                 | DEGRAD ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16))                                                                     |
+| AGB loss      | Percentage of AGB <br>lost as a result of <br>the event                                     | 54.2% ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))                                                                      | 54.2% ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))                                                                      |
+| BGB loss      | Percentage of BGB <br>lost as result of the <br>event                                       | 0                                                                                                                                           | 0                                                                                                                                           |
+| Deadwood loss | Percentage of <br>deadwood lost as a <br>result of the event                                | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                      | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                      |
+| Litter loss   | Percentage of litter <br>lost as result of the <br>event                                    | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                      | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                      |
+| Growth curves | Rates of regeneration <br>of the AGB along <br>the years                                    | Based on ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14)) <br>relationship <br>between intact <br>and 1× burned <br>forests | Based on ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14)) <br>relationship <br>between <br>intact and 1× <br>burned forests |
 
-| **Parameter** | **Description**                                                                          | **Nonspatial**                                                                                                                          | **Spatial**                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Biomass       | Average biomass in<br>a cell unit                                                        | 233 ton ha<sup>−1</sup>                                                                                                                 | Brazilian Third<br>National GHG<br>Inventory ([*54*](https://www.science.org/doi/10.1126/sciadv.abj3309#R54))                           |
-| Degradation   | Percentage of cell<br>unit identified as<br>degraded that year by<br>fire/logging events | 155,872 ha ([*55*](https://www.science.org/doi/10.1126/sciadv.abj3309#R55))                                                             | DEGRAD ([*16*](https://www.science.org/doi/10.1126/sciadv.abj3309#R16))                                                                 |
-| AGB loss      | Percentage of AGB<br>lost as a result of<br>the event                                    | 54.2% ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))                                                                  | 54.2% ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))                                                                  |
-| BGB loss      | Percentage of BGB<br>lost as result of the<br>event                                      | 0                                                                                                                                       | 0                                                                                                                                       |
-| Deadwood loss | Percentage of<br>deadwood lost as a<br>result of the event                               | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                  | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                  |
-| Litter loss   | Percentage of litter<br>lost as result of the<br>event                                   | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                  | 46.9% ([*57*](https://www.science.org/doi/10.1126/sciadv.abj3309#R57))                                                                  |
-| Growth curves | Rates of regeneration<br>of the AGB along<br>the years                                   | Based on ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))<br>relationship<br>between intact<br>and 1× burned<br>forests | Based on ([*14*](https://www.science.org/doi/10.1126/sciadv.abj3309#R14))<br>relationship<br>between<br>intact and 1×<br>burned forests |
+**Table 4.**
+
+Parameters settings for the INPE-EM degradation component.
 
 AGB, aboveground biomass; BGB, belowground biomass.
 
@@ -255,6 +291,14 @@ Last, we used the annual degradation maps generated for each scenario up to 2050
 ## Data and materials availability
 
 Original data sources are described in the main text. Spatial data are compiled into cellular spaces; both model parameters and the LuccME e INPE-EM versions used to develop the model are available in Assis, Talita, Aguiar, Ana Paula, Von Randow, Celso, & Nobre, Carlos (2022). Dataset for Projections of Forest Degradation and CO<sub>2</sub> Emissions for the Brazilian Amazon \[Dataset\]. Zenodo. [https://doi.org/10.5281/zenodo.6462710](https://doi.org/10.5281/zenodo.6462710). The LuccME source code is also available at [http://luccme.ccst.inpe.br/](http://luccme.ccst.inpe.br/). The INPE-EM source code is also available at [http://inpe-em.ccst.inpe.br/](http://inpe-em.ccst.inpe.br/).
+
+#### Copyright
+
+Copyright © 2022 The Authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original U.S. Government Works. Distributed under a Creative Commons Attribution License 4.0 (CC BY).
+
+[https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
+
+This is an open-access article distributed under the terms of the [Creative Commons Attribution license](https://creativecommons.org/licenses/by/4.0/), which permits unrestricted use, distribution, and reproduction in any medium, provided the original work is properly cited.
 
 **Talita O. Assis** [https://orcid.org/0000-0002-3731-5554](https://orcid.org/0000-0002-3731-5554)
 
@@ -300,133 +344,133 @@ Institute for Advanced Studies, University of São Paulo, São Paulo, Brazil.
 
 2. J. A. Foley, R. Defries, G. P. Asner, C. Barford, G. Bonan, S. R. Carpenter, F. S. Chapin, M. T. Coe, G. C. Daily, H. K. Gibbs, J. H. Helkowski, T. Holloway, E. A. Howard, C. J. Kucharik, C. Monfreda, J. A. Patz, I. C. Prentice, N. Ramankutty, P. K. Snyder, Global consequences of land use. *Science* **309**, 570–574 (2005).
 
-3. E. F. Lambin, P. Meyfroidt, Land use transitions: Socio-ecological feedback versus socio-economic change. *Land Use Policy* **27**, 108–118 (2010). https://doi.org/10.1016/j.landusepol.2009.09.003
+3. E. F. Lambin, P. Meyfroidt, Land use transitions: Socio-ecological feedback versus socio-economic change. *Land Use Policy* **27**, 108–118 (2010). [DOI](https://doi.org/10.1016/j.landusepol.2009.09.003)
 
-4. A. Reenberg, N. A. Fenger, Globalizing land use transitions: The soybean acceleration. *Geografisk Tidsskrift.* **111**, 85–92 (2011). https://doi.org/10.1080/00167223.2011.10669524
+4. A. Reenberg, N. A. Fenger, Globalizing land use transitions: The soybean acceleration. *Geografisk Tidsskrift.* **111**, 85–92 (2011). [DOI](https://doi.org/10.1080/00167223.2011.10669524)
 
-5. D. C. Nepstad, A. Veríssimo, A. Alencar, C. Nobre, E. Lima, P. Lefebvre, P. Schlesinger, C. Potterk, P. Moutinho, E. Mendoza, M. Cochrane, V. Brooksk, Large-scale impoverishment of Amazonian forests by logging and fire. *Nature* **398**, 505–508 (1999). https://doi.org/10.1038/19066
+5. D. C. Nepstad, A. Veríssimo, A. Alencar, C. Nobre, E. Lima, P. Lefebvre, P. Schlesinger, C. Potterk, P. Moutinho, E. Mendoza, M. Cochrane, V. Brooksk, Large-scale impoverishment of Amazonian forests by logging and fire. *Nature* **398**, 505–508 (1999). [DOI](https://doi.org/10.1038/19066)
 
-6. J. Gerwing, Degradation of forests through logging and fire in the eastern Brazilian Amazon. *For. Ecol. Manage.* **157**, 131–141 (2002). https://doi.org/10.1016/s0378-1127(00)00644-7
+6. J. Gerwing, Degradation of forests through logging and fire in the eastern Brazilian Amazon. *For. Ecol. Manage.* **157**, 131–141 (2002). [DOI](https://doi.org/10.1016/s0378-1127(00)00644-7)
 
-7. G. P. Asner, E. N. Broadbent, P. J. C. Oliveira, M. Keller, D. E. Knapp, J. N. M. Silva, Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006). https://doi.org/10.1073/pnas.0604093103
+7. G. P. Asner, E. N. Broadbent, P. J. C. Oliveira, M. Keller, D. E. Knapp, J. N. M. Silva, Condition and fate of logged forests in the Brazilian Amazon. *Proc. Natl. Acad. Sci. U.S.A.* **103**, 12947–12950 (2006). [DOI](https://doi.org/10.1073/pnas.0604093103)
 
-8. M. A. Cochrane, C. P. Barber, Climate change, human land use and future fires in the Amazon. *Glob. Chang. Biol.* **15**, 601–612 (2009). https://doi.org/10.1111/j.1365-2486.2008.01786.x
+8. M. A. Cochrane, C. P. Barber, Climate change, human land use and future fires in the Amazon. *Glob. Chang. Biol.* **15**, 601–612 (2009). [DOI](https://doi.org/10.1111/j.1365-2486.2008.01786.x)
 
 9. “Summary for policymakers of the global assessment report on biodiversity and ecosystem services of the Intergovernmental Science-Policy Platform on Biodiversity and Ecosystem Services” (2019);
 
-10. J. Barlow, G. D. Lennox, J. Ferreira, E. Berenguer, A. C. Lees, R. M. Nally, J. R. Thomson, S. F. de B. Ferraz, J. Louzada, V. H. F. Oliveira, L. Parry, R. R. de C. Solar, I. C. G. Vieira, L. E. O. C. Aragão, R. A. Begotti, R. F. Braga, T. M. Cardoso, R. C. de Oliveira Jr., C. M. Souza Jr., N. G. Moura, S. S. Nunes, J. V. Siqueira, R. Pardini, J. M. Silveira, F. Z. Vaz-de-Mello, R. C. S. Veiga, A. Venturieri, T. A. Gardner, Anthropogenic disturbance in tropical forests can double biodiversity loss from deforestation. *Nature* **535**, 144–147 (2016). https://doi.org/10.1038/nature18326
+10. J. Barlow, G. D. Lennox, J. Ferreira, E. Berenguer, A. C. Lees, R. M. Nally, J. R. Thomson, S. F. de B. Ferraz, J. Louzada, V. H. F. Oliveira, L. Parry, R. R. de C. Solar, I. C. G. Vieira, L. E. O. C. Aragão, R. A. Begotti, R. F. Braga, T. M. Cardoso, R. C. de Oliveira Jr., C. M. Souza Jr., N. G. Moura, S. S. Nunes, J. V. Siqueira, R. Pardini, J. M. Silveira, F. Z. Vaz-de-Mello, R. C. S. Veiga, A. Venturieri, T. A. Gardner, Anthropogenic disturbance in tropical forests can double biodiversity loss from deforestation. *Nature* **535**, 144–147 (2016). [DOI](https://doi.org/10.1038/nature18326)
 
-11. J. Barlow, C. A. Peres, Fire-mediated dieback and compositional cascade in an Amazonian forest. *Philos. Trans. R. Soc. B Biol. Sci.* **363**, 1787–1794 (2008). https://doi.org/10.1098/rstb.2007.0013
+11. J. Barlow, C. A. Peres, Fire-mediated dieback and compositional cascade in an Amazonian forest. *Philos. Trans. R. Soc. B Biol. Sci.* **363**, 1787–1794 (2008). [DOI](https://doi.org/10.1098/rstb.2007.0013)
 
-12. E. Berenguer, J. Ferreira, T. A. Gardner, L. E. O. C. Aragão, P. B. De Camargo, C. E. Cerri, M. Durigan, R. C. De Oliveira, I. C. G. Vieira, J. Barlow, A large-scale field assessment of carbon stocks in human-modified tropical forests. *Glob. Chang. Biol.* **20**, 3713–3726 (2014). https://doi.org/10.1111/gcb.12627
+12. E. Berenguer, J. Ferreira, T. A. Gardner, L. E. O. C. Aragão, P. B. De Camargo, C. E. Cerri, M. Durigan, R. C. De Oliveira, I. C. G. Vieira, J. Barlow, A large-scale field assessment of carbon stocks in human-modified tropical forests. *Glob. Chang. Biol.* **20**, 3713–3726 (2014). [DOI](https://doi.org/10.1111/gcb.12627)
 
-13. L. O. Anderson, L. E. O. C. Aragão, M. Gloor, E. Arai, M. Adami, S. S. Saatchi, Y. Malhi, Y. E. Shimabukuro, J. Barlow, E. Berenguer, V. Duarte, Disentangling the contribution of multiple land covers to fire-mediated carbon emissions in Amazonia during the 2010 drought. *Global Biogeochem. Cycles* **29**, 1739–1753 (2015). https://doi.org/10.1002/2014gb005008
+13. L. O. Anderson, L. E. O. C. Aragão, M. Gloor, E. Arai, M. Adami, S. S. Saatchi, Y. Malhi, Y. E. Shimabukuro, J. Barlow, E. Berenguer, V. Duarte, Disentangling the contribution of multiple land covers to fire-mediated carbon emissions in Amazonia during the 2010 drought. *Global Biogeochem. Cycles* **29**, 1739–1753 (2015). [DOI](https://doi.org/10.1002/2014gb005008)
 
-14. D. I. Rappaport, M. Keller, D. C. Morton, M. Longo, R. Dubayah, M. N. Dos-Santos, Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018). https://doi.org/10.1088/1748-9326/aac331
+14. D. I. Rappaport, M. Keller, D. C. Morton, M. Longo, R. Dubayah, M. N. Dos-Santos, Quantifying long-term changes in carbon stocks and forest structure from Amazon forest degradation. *Environ. Res. Lett.* **13**, 065013 (2018). [DOI](https://doi.org/10.1088/1748-9326/aac331)
 
-15. C. H. L. Silva-Junior, L. E. O. C. Aragão, M. G. Fonseca, C. T. de Almeida, L. Vedovato, L. O. Anderson, Deforestation-induced fragmentation increases forest fire occurrence in central brazilian amazonia. *Forests* **9**, 305 (2018). https://doi.org/10.3390/f9060305
+15. C. H. L. Silva-Junior, L. E. O. C. Aragão, M. G. Fonseca, C. T. de Almeida, L. Vedovato, L. O. Anderson, Deforestation-induced fragmentation increases forest fire occurrence in central brazilian amazonia. *Forests* **9**, 305 (2018). [DOI](https://doi.org/10.3390/f9060305)
 
 16. Instituto Nacional de Pesquisas Espaciais, *Monitoramento da Cobertura Florestal da Amazônia por Satélites* (Instituto Nacional de Pesquisas Espaciais, 2008); [http://urlib.net/rep/6qtX3pFwXQZGivnK3Y/TUfyL](http://urlib.net/rep/6qtX3pFwXQZGivnK3Y/TUfyL).
 
-17. C. G. Diniz, A. A. de A. Souza, D. C. Santos, M. C. Dias, N. C. da Luz, D. R. V. de Moraes, J. S. Maia, A. R. Gomes, I. da S. Narvaes, D. M. Valeriano, L. E. P. Maurano, M. Adami, DETER-B: The new amazon near real-time deforestation detection system. *IEEE J. Sel. Top. Appl. Earth Obs. Remote Sens.* **8**, 3619–3628 (2015). https://doi.org/10.1109/jstars.2015.2437075
+17. C. G. Diniz, A. A. de A. Souza, D. C. Santos, M. C. Dias, N. C. da Luz, D. R. V. de Moraes, J. S. Maia, A. R. Gomes, I. da S. Narvaes, D. M. Valeriano, L. E. P. Maurano, M. Adami, DETER-B: The new amazon near real-time deforestation detection system. *IEEE J. Sel. Top. Appl. Earth Obs. Remote Sens.* **8**, 3619–3628 (2015). [DOI](https://doi.org/10.1109/jstars.2015.2437075)
 
-18. H. J. Geist, E. F. Lambin, Proximate causes and underlying driving forces of tropical deforestation. *Bioscience* **52**, 143 (2002). https://doi.org/10.1641/0006-3568(2002)052[0143:pcaudf]2.0.co;2
+18. H. J. Geist, E. F. Lambin, Proximate causes and underlying driving forces of tropical deforestation. *Bioscience* **52**, 143 (2002). [DOI](https://doi.org/10.1641/0006-3568(2002)052[0143:pcaudf]2.0.co;2)
 
-19. B. C. Pijanowski, D. G. Brown, B. A. Shellito, G. A. Manik, Using neural networks and GIS to forecast land use changes: a Land Transformation Model. *Comput. Environ. Urban.* **26**, 553–575 (2002). https://doi.org/10.1016/s0198-9715(01)00015-1
+19. B. C. Pijanowski, D. G. Brown, B. A. Shellito, G. A. Manik, Using neural networks and GIS to forecast land use changes: a Land Transformation Model. *Comput. Environ. Urban.* **26**, 553–575 (2002). [DOI](https://doi.org/10.1016/s0198-9715(01)00015-1)
 
-20. D. Legesse, C. Vallet-Coulomb, F. Gasse, Hydrological response of a catchment to climate and land use changes in Tropical Africa: Case study south central Ethiopia. *J. Hydrol.* **275**, 67–85 (2003). https://doi.org/10.1016/s0022-1694(03)00019-2
+20. D. Legesse, C. Vallet-Coulomb, F. Gasse, Hydrological response of a catchment to climate and land use changes in Tropical Africa: Case study south central Ethiopia. *J. Hydrol.* **275**, 67–85 (2003). [DOI](https://doi.org/10.1016/s0022-1694(03)00019-2)
 
-21. R. DeFries, K. N. Eshleman, Land-use change and hydrologic processes: A major focus for the future. *Hydrol. Process.* **18**, 2183–2186 (2004). https://doi.org/10.1002/hyp.5584
+21. R. DeFries, K. N. Eshleman, Land-use change and hydrologic processes: A major focus for the future. *Hydrol. Process.* **18**, 2183–2186 (2004). [DOI](https://doi.org/10.1002/hyp.5584)
 
 22. J. J. Feddema, The importance of land-cover change in simulating future climates. *Science* **310**, 1674–1678 (2005).
 
-23. R. A. Betts, P. D. Falloon, K. K. Goldewijk, N. Ramankutty, Biogeophysical effects of land use on climate: Model simulations of radiative forcing and large-scale temperature change. *Agric. For. Meteorol.* **142**, 216–233 (2007). https://doi.org/10.1016/j.agrformet.2006.08.021
+23. R. A. Betts, P. D. Falloon, K. K. Goldewijk, N. Ramankutty, Biogeophysical effects of land use on climate: Model simulations of radiative forcing and large-scale temperature change. *Agric. For. Meteorol.* **142**, 216–233 (2007). [DOI](https://doi.org/10.1016/j.agrformet.2006.08.021)
 
-24. K. Y. Li, M. T. Coe, N. Ramankutty, R. De Jong, Modeling the hydrological impact of land-use change in West Africa. *J. Hydrol.* **337**, 258–268 (2007). https://doi.org/10.1016/j.jhydrol.2007.01.038
+24. K. Y. Li, M. T. Coe, N. Ramankutty, R. De Jong, Modeling the hydrological impact of land-use change in West Africa. *J. Hydrol.* **337**, 258–268 (2007). [DOI](https://doi.org/10.1016/j.jhydrol.2007.01.038)
 
-25. A. P. D. Aguiar, J. P. Ometto, C. Nobre, D. M. Lapola, C. Almeida, I. C. Vieira, J. V. Soares, R. Alvala, S. Saatchi, D. Valeriano, J. C. Castilla-Rubio, Modeling the spatial and temporal heterogeneity of deforestation-driven carbon emissions: The INPE-EM framework applied to the Brazilian Amazon. *Glob. Chang. Biol.* **18**, 3346–3366 (2012). https://doi.org/10.1111/j.1365-2486.2012.02782.x
+25. A. P. D. Aguiar, J. P. Ometto, C. Nobre, D. M. Lapola, C. Almeida, I. C. Vieira, J. V. Soares, R. Alvala, S. Saatchi, D. Valeriano, J. C. Castilla-Rubio, Modeling the spatial and temporal heterogeneity of deforestation-driven carbon emissions: The INPE-EM framework applied to the Brazilian Amazon. *Glob. Chang. Biol.* **18**, 3346–3366 (2012). [DOI](https://doi.org/10.1111/j.1365-2486.2012.02782.x)
 
-26. R. A. Houghton, D. L. Skole, C. A. Nobre, J. L. Hackler, K. T. Lawrence, W. H. Chomentowski, Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000). https://doi.org/10.1038/35002062
+26. R. A. Houghton, D. L. Skole, C. A. Nobre, J. L. Hackler, K. T. Lawrence, W. H. Chomentowski, Annual fluxes of carbon from deforestation and regrowth in the Brazilian Amazon. *Nature* **403**, 301–304 (2000). [DOI](https://doi.org/10.1038/35002062)
 
-27. A. P. D. Aguiar, I. C. G. Vieira, T. O. Assis, E. L. Dalla-Nora, P. M. de Toledo, R. Araújo, M. Batistella, A. Coelho, E. K. Savaget, C. A. Nobre, J. P. H. Ometto, Land use change emission scenarios: Anticipating a forest transition process in the Brazilian Amazon? *Glob. Chang. Biol.* **22**, 1821–1840 (2016). https://doi.org/10.1111/gcb.13134
+27. A. P. D. Aguiar, I. C. G. Vieira, T. O. Assis, E. L. Dalla-Nora, P. M. de Toledo, R. Araújo, M. Batistella, A. Coelho, E. K. Savaget, C. A. Nobre, J. P. H. Ometto, Land use change emission scenarios: Anticipating a forest transition process in the Brazilian Amazon? *Glob. Chang. Biol.* **22**, 1821–1840 (2016). [DOI](https://doi.org/10.1111/gcb.13134)
 
-28. T. O. Assis, A. P. D. de Aguiar, C. von Randow, D. M. de P. Gomes, J. N. Kury, J. Ometto, C. A. Nobre, CO<sub>2</sub> emissions from forest degradation in Brazilian Amazon. *Environ. Res. Lett.* **15**, 104035 (2020). https://doi.org/10.1088/1748-9326/ab9cfc
+28. T. O. Assis, A. P. D. de Aguiar, C. von Randow, D. M. de P. Gomes, J. N. Kury, J. Ometto, C. A. Nobre, CO<sub>2</sub> emissions from forest degradation in Brazilian Amazon. *Environ. Res. Lett.* **15**, 104035 (2020). [DOI](https://doi.org/10.1088/1748-9326/ab9cfc)
 
-29. M. Longo, B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, S. Britaldo, Current and future patterns of fire-induced forest degradation in amazonia current and future patterns of fire-induced forest degradation in amazonia. *Environ. Res. Lett.* **12**, 095005 (2017). https://doi.org/10.1088/1748-9326/aa69ce
+29. M. Longo, B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, S. Britaldo, Current and future patterns of fire-induced forest degradation in amazonia current and future patterns of fire-induced forest degradation in amazonia. *Environ. Res. Lett.* **12**, 095005 (2017). [DOI](https://doi.org/10.1088/1748-9326/aa69ce)
 
-30. M. G. Fonseca, L. M. Alves, A. P. D. Aguiar, E. Arai, L. O. Anderson, T. M. Rosan, Y. E. Shimabukuro, L. E. O. e Cruz de Aragão, Effects of climate and land-use change scenarios on fire probability during the 21st century in the Brazilian Amazon. *Glob. Chang. Biol.* **25**, 2931–2946 (2019). https://doi.org/10.1111/gcb.14709
+30. M. G. Fonseca, L. M. Alves, A. P. D. Aguiar, E. Arai, L. O. Anderson, T. M. Rosan, Y. E. Shimabukuro, L. E. O. e Cruz de Aragão, Effects of climate and land-use change scenarios on fire probability during the 21st century in the Brazilian Amazon. *Glob. Chang. Biol.* **25**, 2931–2946 (2019). [DOI](https://doi.org/10.1111/gcb.14709)
 
-31. Y. Le Page, D. Morton, C. Hartin, B. Bond-Lamberty, J. M. C. Pereira, G. Hurtt, G. Asrar, Synergy between land use and climate change increases future fire risk in Amazon forests. *Earth Syst. Dynam.* **8**, 1237–1246 (2017). https://doi.org/10.5194/esd-8-1237-2017
+31. Y. Le Page, D. Morton, C. Hartin, B. Bond-Lamberty, J. M. C. Pereira, G. Hurtt, G. Asrar, Synergy between land use and climate change increases future fire risk in Amazon forests. *Earth Syst. Dynam.* **8**, 1237–1246 (2017). [DOI](https://doi.org/10.5194/esd-8-1237-2017)
 
 32. A. P. D. Aguiar, T. Carneiro, P. R. Andrade, T. Assis, LuccME-TerraME: An open source framework for spatially explicit land use change modelling. *GLP News* **8**, 21–23 (2012).
 
 33. T. O. Assis, thesis, National Institute for Space Research (2020).
 
-34. H. Akaike, A new look at the statistical model identification. *IEEE Trans. Automat. Contr.* **19**, 716–723 (1974). https://doi.org/10.1109/tac.1974.1100705
+34. H. Akaike, A new look at the statistical model identification. *IEEE Trans. Automat. Contr.* **19**, 716–723 (1974). [DOI](https://doi.org/10.1109/tac.1974.1100705)
 
-35. A. P. D. Aguiar, G. Câmara, M. I. S. Escada, Spatial statistical analysis of land-use determinants in the Brazilian Amazonia: Exploring intra-regional heterogeneity. *Ecol. Model.* **209**, 169–188 (2007). https://doi.org/10.1016/j.ecolmodel.2007.06.019
+35. A. P. D. Aguiar, G. Câmara, M. I. S. Escada, Spatial statistical analysis of land-use determinants in the Brazilian Amazonia: Exploring intra-regional heterogeneity. *Ecol. Model.* **209**, 169–188 (2007). [DOI](https://doi.org/10.1016/j.ecolmodel.2007.06.019)
 
-36. M. A. Cochrane, In the line of fire understanding the impacts of tropical forest fires. *Environ. Sci. Policy Sustain. Dev.* **43**, 28–38 (2001). https://doi.org/10.1080/00139150109604505
+36. M. A. Cochrane, In the line of fire understanding the impacts of tropical forest fires. *Environ. Sci. Policy Sustain. Dev.* **43**, 28–38 (2001). [DOI](https://doi.org/10.1080/00139150109604505)
 
-37. A. A. Alencar, P. M. Brando, G. P. Asner, F. E. Putz, Landscape fragmentation, severe drought, and the new Amazon forest fire regime. *Ecol. Appl.* **25**, 1493–1505 (2015). https://doi.org/10.1890/14-1528.1
+37. A. A. Alencar, P. M. Brando, G. P. Asner, F. E. Putz, Landscape fragmentation, severe drought, and the new Amazon forest fire regime. *Ecol. Appl.* **25**, 1493–1505 (2015). [DOI](https://doi.org/10.1890/14-1528.1)
 
-38. J. Barlow, E. Berenguer, R. Carmenta, F. França, Clarifying Amazonia’s burning crisis. *Glob. Chang. Biol.* **26**, 319–321 (2020). https://doi.org/10.1111/gcb.14872
+38. J. Barlow, E. Berenguer, R. Carmenta, F. França, Clarifying Amazonia’s burning crisis. *Glob. Chang. Biol.* **26**, 319–321 (2020). [DOI](https://doi.org/10.1111/gcb.14872)
 
-39. P. H. Verburg, K. Neumann, L. Nol, Challenges in using land use and land cover data for global change studies. *Glob. Chang. Biol.* **17**, 974–989 (2011). https://doi.org/10.1111/j.1365-2486.2010.02307.x
+39. P. H. Verburg, K. Neumann, L. Nol, Challenges in using land use and land cover data for global change studies. *Glob. Chang. Biol.* **17**, 974–989 (2011). [DOI](https://doi.org/10.1111/j.1365-2486.2010.02307.x)
 
-40. P. Meyfroidt, E. F. Lambin, K.-H. Erb, T. W. Hertel, P. H. Verburg, O. Mertz, G. Espindola, Globalization of land use: Distant drivers of land change and geographic displacement of land use. *Curr. Opin. Environ. Sustain.* **5**, 438–444 (2013). https://doi.org/10.1016/j.cosust.2013.04.003
+40. P. Meyfroidt, E. F. Lambin, K.-H. Erb, T. W. Hertel, P. H. Verburg, O. Mertz, G. Espindola, Globalization of land use: Distant drivers of land change and geographic displacement of land use. *Curr. Opin. Environ. Sustain.* **5**, 438–444 (2013). [DOI](https://doi.org/10.1016/j.cosust.2013.04.003)
 
-41. P. M. Brando, J. K. Balch, D. C. Nepstad, D. C. Morton, F. E. Putz, M. T. Coe, D. Silvério, M. N. Macedo, E. A. Davidson, C. C. Nóbrega, A. Alencar, B. S. Soares-Filho, Abrupt increases in Amazonian tree mortality due to drought–fire interactions. *Proc. Natl. Acad. Sci. U.S.A.* **111**, 6347–6352 (2014). https://doi.org/10.1073/pnas.1305499111
+41. P. M. Brando, J. K. Balch, D. C. Nepstad, D. C. Morton, F. E. Putz, M. T. Coe, D. Silvério, M. N. Macedo, E. A. Davidson, C. C. Nóbrega, A. Alencar, B. S. Soares-Filho, Abrupt increases in Amazonian tree mortality due to drought–fire interactions. *Proc. Natl. Acad. Sci. U.S.A.* **111**, 6347–6352 (2014). [DOI](https://doi.org/10.1073/pnas.1305499111)
 
-42. B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, B. S. Soares-Filho, M. T. Coe, Current and future patterns of fire-induced forest degradation in Amazonia. *Environ. Res. Lett.* **12**, 95005 (2017). https://doi.org/10.1088/1748-9326/aa69ce
+42. B. L. De Faria, P. M. Brando, M. N. Macedo, P. K. Panday, B. S. Soares-Filho, M. T. Coe, Current and future patterns of fire-induced forest degradation in Amazonia. *Environ. Res. Lett.* **12**, 95005 (2017). [DOI](https://doi.org/10.1088/1748-9326/aa69ce)
 
-43. L. E. O. C. Aragão, L. O. Anderson, M. G. Fonseca, T. M. Rosan, L. B. Vedovato, F. H. Wagner, C. V. J. Silva, C. H. L. Silva Junior, E. Arai, A. P. Aguiar, J. Barlow, E. Berenguer, M. N. Deeter, L. G. Domingues, L. Gatti, M. Gloor, Y. Malhi, J. A. Marengo, J. B. Miller, O. L. Phillips, S. Saatchi, 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 1–12 (2018). https://doi.org/10.1038/s41467-017-02771-y
+43. L. E. O. C. Aragão, L. O. Anderson, M. G. Fonseca, T. M. Rosan, L. B. Vedovato, F. H. Wagner, C. V. J. Silva, C. H. L. Silva Junior, E. Arai, A. P. Aguiar, J. Barlow, E. Berenguer, M. N. Deeter, L. G. Domingues, L. Gatti, M. Gloor, Y. Malhi, J. A. Marengo, J. B. Miller, O. L. Phillips, S. Saatchi, 21st Century drought-related fires counteract the decline of Amazon deforestation carbon emissions. *Nat. Commun.* **9**, 1–12 (2018). [DOI](https://doi.org/10.1038/s41467-017-02771-y)
 
-44. P. H. Verburg, P. P. Schot, M. J. Dijst, A. Veldkamp, Land use change modelling: Current practice and research priorities. *GeoJournal* **61**, 309–324 (2004). https://doi.org/10.1007/s10708-004-4946-y
+44. P. H. Verburg, P. P. Schot, M. J. Dijst, A. Veldkamp, Land use change modelling: Current practice and research priorities. *GeoJournal* **61**, 309–324 (2004). [DOI](https://doi.org/10.1007/s10708-004-4946-y)
 
-45. P. H. Verburg, W. Soepboer, A. Veldkamp, R. Limpiada, V. Espaldon, S. S. A. Mastura, Modeling the spatial dynamics of regional land use; the CLUE-S model. *Environ. Manag.* **30**, 391–405 (2002). https://doi.org/10.1007/s00267-002-2630-x
+45. P. H. Verburg, W. Soepboer, A. Veldkamp, R. Limpiada, V. Espaldon, S. S. A. Mastura, Modeling the spatial dynamics of regional land use; the CLUE-S model. *Environ. Manag.* **30**, 391–405 (2002). [DOI](https://doi.org/10.1007/s00267-002-2630-x)
 
 46. A. P. Aguiar, G. Tejada, T. O. Assis, E. L. Dalla-Nora, “AMAZALERT PROJECT—Set of land-use scenarios for Brazil, linked to implications for policies: Final Report” (2014).
 
-47. A. Veldkamp, L. O. Fresco, CLUE : A conceptual model to study the conversion of land use and its effects. *Ecol. Model.* **85**, 253–270 (1996). https://doi.org/10.1016/0304-3800(94)00151-0
+47. A. Veldkamp, L. O. Fresco, CLUE : A conceptual model to study the conversion of land use and its effects. *Ecol. Model.* **85**, 253–270 (1996). [DOI](https://doi.org/10.1016/0304-3800(94)00151-0)
 
-48. H. Couclelis, Cellular worlds: A framework for modeling micro—Macro dynamics. *Environ Plan. A.* **17**, 585–596 (1985). https://doi.org/10.1068/a170585
+48. H. Couclelis, Cellular worlds: A framework for modeling micro—Macro dynamics. *Environ Plan. A.* **17**, 585–596 (1985). [DOI](https://doi.org/10.1068/a170585)
 
 49. L. Anselin, I. Syabri, Y. Kho, *GeoDa: An Introduction to Spatial Data Analysis* (Springer Berlin Heidelberg, 2010).
 
-50. C. Spearman, The proof and measurement of association between two things. *Int. J. Epidemiol.* **39**, 1137–1150 (2010). https://doi.org/10.1093/ije/dyq191
+50. C. Spearman, The proof and measurement of association between two things. *Int. J. Epidemiol.* **39**, 1137–1150 (2010). [DOI](https://doi.org/10.1093/ije/dyq191)
 
-51. P. Brando, M. Macedo, D. Silvério, L. Rattis, L. Paolucci, A. Alencar, M. Coe, C. Amorim, Amazon wildfires: Scenes from a foreseeable disaster. *Flora* **268**, 151609 (2020). https://doi.org/10.1016/j.flora.2020.151609
+51. P. Brando, M. Macedo, D. Silvério, L. Rattis, L. Paolucci, A. Alencar, M. Coe, C. Amorim, Amazon wildfires: Scenes from a foreseeable disaster. *Flora* **268**, 151609 (2020). [DOI](https://doi.org/10.1016/j.flora.2020.151609)
 
 52. S. L. Lewis, P. M. Brando, O. L. Phillips, G. M. F. van der Heijden, D. Nepstad, The 2010 amazon drought. *Science* **331**, 554 (2011).
 
-53. R. Costanza, Model goodness of fit: A multiple resolution procedure. *Ecol. Model.* **47**, 199–215 (1989). https://doi.org/10.1016/0304-3800(89)90001-x
+53. R. Costanza, Model goodness of fit: A multiple resolution procedure. *Ecol. Model.* **47**, 199–215 (1989). [DOI](https://doi.org/10.1016/0304-3800(89)90001-x)
 
 54. Ministério da Ciência Tecnologia e Informação (MCTI), Estimativas Anuais de Emissões de Gases de Efeito Estufa no Brasil (Ministério da Ciência, Tecnologia e Inovação, 2013), p. 168.
 
 55. J. R. dos Santos, T. Krug, L. Spinelli, G. M. Filho, C. A. de Almeida, in *X SBSR* (Foz do Iguaçu, 2001), pp. 1751–1755; [http://marte.sid.inpe.br/col/dpi.inpe.br/lise/2001/09.24.10.35/doc/1751.1755.264.pdf](http://marte.sid.inpe.br/col/dpi.inpe.br/lise/2001/09.24.10.35/doc/1751.1755.264.pdf).
 
-56. C. V. J. Silva, L. E. O. C. Aragão, P. J. Young, F. Espirito-Santo, E. Berenguer, L. O. Anderson, I. Brasil, A. Pontes-Lopes, J. Ferreira, K. Withey, F. França, P. M. L. A. Graça, L. Kirsten, H. Xaud, C. Salimon, M. A. Scaranello, B. Castro, M. Seixas, R. Farias, J. Barlow, Estimating the multi-decadal carbon deficit of burned Amazonian forests. *Environ. Res. Lett.* **15**, 114023 (2020). https://doi.org/10.1088/1748-9326/abb62c
+56. C. V. J. Silva, L. E. O. C. Aragão, P. J. Young, F. Espirito-Santo, E. Berenguer, L. O. Anderson, I. Brasil, A. Pontes-Lopes, J. Ferreira, K. Withey, F. França, P. M. L. A. Graça, L. Kirsten, H. Xaud, C. Salimon, M. A. Scaranello, B. Castro, M. Seixas, R. Farias, J. Barlow, Estimating the multi-decadal carbon deficit of burned Amazonian forests. *Environ. Res. Lett.* **15**, 114023 (2020). [DOI](https://doi.org/10.1088/1748-9326/abb62c)
 
-57. K. Withey, G. D. Lennox, F. França, J. Barlow, A. F. Palmeira, J. Ferreira, F. D. B. Espírito-Santo, L. E. O. C. Aragão, Y. Malhi, E. Berenguer, L. C. Rossi, C. V. J. Silva, Quantifying immediate carbon emissions from El Niño-mediated wildfires in humid tropical forests. *Philos. Trans. R. Soc. B Biol. Sci.* **373**, 20170312 (2018). https://doi.org/10.1098/rstb.2017.0312
+57. K. Withey, G. D. Lennox, F. França, J. Barlow, A. F. Palmeira, J. Ferreira, F. D. B. Espírito-Santo, L. E. O. C. Aragão, Y. Malhi, E. Berenguer, L. C. Rossi, C. V. J. Silva, Quantifying immediate carbon emissions from El Niño-mediated wildfires in humid tropical forests. *Philos. Trans. R. Soc. B Biol. Sci.* **373**, 20170312 (2018). [DOI](https://doi.org/10.1098/rstb.2017.0312)
 
 58. J. Alcamo, T. Ribeiro, Environmental issue report no. 24: Scenarios as tools for international environmental assessments. European Environment Agency. Luxembourg: Office for Official Publications of the European Communities (2001); [www.eea.europa.eu/publications/environmental\_issue\_report\_2001\_24](http://www.eea.europa.eu/publications/environmental_issue_report_2001_24).
 
-59. R. T. Folhes, A. P. D. de Aguiar, E. Stoll, E. L. Dalla-Nora, R. Araújo, A. Coelho, O. do Canto, Multi-scale participatory scenario methods and territorial planning in the Brazilian Amazon. *Futures* **73**, 86–99 (2015). https://doi.org/10.1016/j.futures.2015.08.005
+59. R. T. Folhes, A. P. D. de Aguiar, E. Stoll, E. L. Dalla-Nora, R. Araújo, A. Coelho, O. do Canto, Multi-scale participatory scenario methods and territorial planning in the Brazilian Amazon. *Futures* **73**, 86–99 (2015). [DOI](https://doi.org/10.1016/j.futures.2015.08.005)
 
-60. D. P. van Vuuren, L. B. Bayer, C. Chuwah, L. Ganzeveld, W. Hazeleger, B. van den Hurk, T. van Noije, B. O’Neill, B. J. Strengers, A comprehensive view on climate change: Coupling of earth system and integrated assessment models. *Environ. Res. Lett.* **7**, 024012 (2012). https://doi.org/10.1088/1748-9326/7/2/024012
+60. D. P. van Vuuren, L. B. Bayer, C. Chuwah, L. Ganzeveld, W. Hazeleger, B. van den Hurk, T. van Noije, B. O’Neill, B. J. Strengers, A comprehensive view on climate change: Coupling of earth system and integrated assessment models. *Environ. Res. Lett.* **7**, 024012 (2012). [DOI](https://doi.org/10.1088/1748-9326/7/2/024012)
 
-61. B. C. O’Neill, E. Kriegler, K. Riahi, K. L. Ebi, S. Hallegatte, T. R. Carter, R. Mathur, D. P. van Vuuren, A new scenario framework for climate change research: The concept of shared socio-economic pathways. *Clim. Change* **122**, 387–400 (2014). https://doi.org/10.1007/s10584-013-0905-2
+61. B. C. O’Neill, E. Kriegler, K. Riahi, K. L. Ebi, S. Hallegatte, T. R. Carter, R. Mathur, D. P. van Vuuren, A new scenario framework for climate change research: The concept of shared socio-economic pathways. *Clim. Change* **122**, 387–400 (2014). [DOI](https://doi.org/10.1007/s10584-013-0905-2)
 
-62. D. C. Morton, M. H. Sales, C. M. Souza Jr., B. Griscom, Historic emissions from deforestation and forest degradation in Mato Grosso, Brazil: 1 source data uncertainties. *Carbon Balance Manag.* **6**, 18 (2011). https://doi.org/10.1186/1750-0680-6-18
+62. D. C. Morton, M. H. Sales, C. M. Souza Jr., B. Griscom, Historic emissions from deforestation and forest degradation in Mato Grosso, Brazil: 1 source data uncertainties. *Carbon Balance Manag.* **6**, 18 (2011). [DOI](https://doi.org/10.1186/1750-0680-6-18)
 
 63. IPCC, *Emissions Scenarios* (IPCC, 2000).
 
-64. I. Harris, P. D. Jones, T. J. Osborn, D. H. Lister, Updated high-resolution grids of monthly climatic observations—The CRU TS3.10 Dataset. *Int. J. Climatol.* **34**, 623–642 (2014). https://doi.org/10.1002/joc.3711
+64. I. Harris, P. D. Jones, T. J. Osborn, D. H. Lister, Updated high-resolution grids of monthly climatic observations—The CRU TS3.10 Dataset. *Int. J. Climatol.* **34**, 623–642 (2014). [DOI](https://doi.org/10.1002/joc.3711)
 
-65. S. Kobayashi, Y. Ota, Y. Harada, A. Ebita, M. Moriya, H. Onoda, K. Onogi, H. Kamahori, C. Kobayashi, H. Endo, K. Miyaoka, K. Takahashi, The JRA-55 reanalysis: General specifications and basic characteristics. *J. Meteorol. Soc. Japan Ser. II* **93**, 5–48 (2015). https://doi.org/10.2151/jmsj.2015-001
+65. S. Kobayashi, Y. Ota, Y. Harada, A. Ebita, M. Moriya, H. Onoda, K. Onogi, H. Kamahori, C. Kobayashi, H. Endo, K. Miyaoka, K. Takahashi, The JRA-55 reanalysis: General specifications and basic characteristics. *J. Meteorol. Soc. Japan Ser. II* **93**, 5–48 (2015). [DOI](https://doi.org/10.2151/jmsj.2015-001)
 
-66. M. M. Valeriano, D. F. Rossetti, Topodata: Brazilian full coverage refinement of SRTM data. *Appl. Geogr.* **32**, 300–309 (2012). https://doi.org/10.1016/j.apgeog.2011.05.004
+66. M. M. Valeriano, D. F. Rossetti, Topodata: Brazilian full coverage refinement of SRTM data. *Appl. Geogr.* **32**, 300–309 (2012). [DOI](https://doi.org/10.1016/j.apgeog.2011.05.004)
 
 67. M. do M. Ambiente, Download de dados Geográficos; [http://mapas.mma.gov.br/i3geo/datadownload.htm](http://mapas.mma.gov.br/i3geo/datadownload.htm).
 

@@ -138,6 +138,7 @@ resolve DOI / landing URL
 - Frontiers XML 的 figure `xlink:href` 通常是相对 `.tif` 文件名；provider 会把可识别文件名改写为 `/files/Articles/{article_id}/xml-images/{stem}.webp`，再用共享 direct-first asset download。JATS 资产保留原始 `source_href`：明确的绝对 HTTP(S) supplementary URL 可下载；相对附件名在 `all` 下载阶段使用同篇 `/api/v4/articles/{article_id}/supplemental-data` 返回的 `name` / `downloadUrl` 唯一匹配。名称仅归一化大小写和空格/下划线，无唯一匹配时指向 canonical full page 的 `#supplementary-material`，并记录 `archive_state=not_archived` 与逐资产失败原因，不猜测存储地址。
 - `asset_profile=body` 默认下载正文 figure 且忽略 supplementary；`asset_profile=all` 额外归档明确绝对 supplementary URL，并把无法归档的条目显式报告为 partial asset failure。PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 `pymupdf4llm` 导出的 PDF 正文图片到 `<doi>_assets/`。
 - 独立附件请求先试已知的 canonical XML，必要时再从落地页发现新路由。同一 XML URL 只尝试一次。通过论文身份校验后，附件索引按需查询一次 `supplemental-data`。归档只下载复用筛选后剩余的条目。
+- 部分早期文章的附件接口使用站内编号。随文和独立附件处理相对文件名时，如果本次已取得同篇文章页，会核对规范路径、XML 与页面的 DOI、唯一的 `citation_firstpage`、原图 ID、文件名和路径中的编号。全部吻合才采用该站内编号。直达 XML 没有对应页面或证据不足时沿用 DOI 尾号，不额外请求页面。使用不同编号取得的响应在快照中记为 `frontiers_article_id`，离线重建时须凭同篇存档页重新核实。旧快照未记该参数时，仍按当时的接口地址解释响应。
 - Frontiers 以 XML 和 PDF 为全文路线。XML 只有公开摘要或后置声明时，PDF 回退失败后按非全文状态保留这些材料；没有已确认的文章片段时交付元数据。
 
 ### MDPI
@@ -335,6 +336,7 @@ resolve
   - 独立附件任务复用正文入口的 cookie-aware HTTP 请求。在附件发现预算内遇到 `cookies_not_supported` 时重试一次，仍无法核验同篇附件区时沿用浏览器回退。未核验成功时记 `discovery_status=incomplete`，已核对身份和文章归属的材料继续交付。官方附件区经核实只有现有规则排除的同行评审文件时记 `peer_review_only`。
   - HTML 成功时公开 `source="springer_html"`；PDF fallback 成功时公开 `source="springer_pdf"`。
   - Nature Extended Data Table / Figure 归入 supplementary scope：`body` 不为扩展表抓取表格页或生成缺失占位符，`all` 才补全并下载扩展表图；展示图表编号不必等于 URL 页面序号。老版 `Figa_ESM` 表图须匹配表格页标题、论文回链、图片中的论文 DOI 和表格内容容器。表格图片保留图片形式及对应 Markdown 引用，扩展图复用已发现图片 URL 与现有图片下载流程；已发现而未取得的扩展资产保留来源和结构化失败证据，进入统一验收。
+  - 离线重建时，已确认的扩展表查看页链接仍列在附件清单中。独立表页已有结构表体时无需二进制文件。下载请求中表页未取得或未提供可用表体时，保留原入口和失败原因，不能将题注作为表体。
   - Nature/Springer 的 `Client Challenge` 与 `_fs-ch-` 壳页按 access boundary fail closed，不会生成 provisional abstract/metadata article；若 direct PDF 也不可用，最终保留 `no_access`。
 - `wiley`
   - 使用 provider 自管 HTML + 官方 API PDF + publisher PDF/ePDF waterfall。
@@ -419,10 +421,11 @@ resolve
   - 浏览器打开 `/abs/{id}`，核对论文及版本，再打开 `/html/{版本化ID}`。HTML 缺失或正文不足时，通过浏览器获取 PDF，交给现有转换器。明确的访问限制终止正文抓取。
   - resolve 支持 `https://arxiv.org/abs/{id}`、`/html/{id}`、`/pdf/{id}`、`arXiv:{id}`、裸 `{id}` / `{id}vN`，以及 `10.48550/arXiv.{id}`。
   - 摘要页提供有序作者、标题、摘要、首次提交日期、版本日期和分类。期刊 DOI 保存在 `external_doi`，论文身份使用 arXiv DOI。未指定版本时使用摘要页“for this version”的链接，显式版本必须匹配。
-  - 摘要页元数据优先于 HTML front matter。作者列表按原顺序保留，摘要页列表更长时采用摘要页，否则优先 HTML。普通摘要页读取故障记录在 `arxiv_optional_metadata`，正文仍可使用 HTML front matter。
+  - 已解析署名关系时，保留版本化 HTML 的作者顺序、拼写和机构关联。原文中的续行姓名与摘要页有序名单逐项吻合时才恢复这些作者。其他差异保存在 `field_conflicts`。只有姓名列表时保留较长的整份名单，同长优先 HTML。普通摘要页读取故障记录在 `arxiv_optional_metadata`，正文仍可使用 HTML 的前置信息。
   - official HTML 是主路径，通过浏览器读取 `https://arxiv.org/html/{id}`，抽取 Markdown、官方 bibliography references 和正文 figure 资产候选；可匹配到下载 URL 的正文 figure 会在原 caption 附近先以内联图片 Markdown 表达，下载后改写为 `body_assets/...` 本地链接；如果 official HTML 只有 `ltx_missing_image` 这类缺失图片占位符，会读取 `https://arxiv.org/e-print/{id}` source 包，按 LaTeX figure 顺序 / caption 匹配恢复图片或将 source PDF 图渲染为 PNG，再插回对应 figure caption 前；HTML 正文不足、缺失或质量门控失败时继续 PDF fallback。
-  - official HTML 渲染前会做 arXiv/LaTeXML 专用语义块预处理：`figure.ltx_table` 和裸 `table.ltx_tabular` 复用共享 HTML table renderer 输出 Markdown 表格或 key-value 行，单个全宽 `colspan` 标题行会提升为表格前普通文本，`ltx_listing` / algorithm block 输出标题与保留数学的逐行内容，并用 placeholder 保持原文位置；无法插回的位置会追加到文末并记录 warning。
-  - official HTML 的 section kind 由清洗后的 `article.ltx_document` DOM 结构 hint 驱动：`References` / `Bibliography` 与 Data / Code Availability 继续按共享语义分类，其它由正文渲染链路输出的 article 标题默认作为正文；页面外部 metrics / citation chrome 不进入 arXiv HTML 解析范围。
+  - 本家先从 `figure.ltx_table`、`table.ltx_tabular` 和相邻图注识别数据表、子图、排版与公式。数据格和原始跨度交给共享网格解析。程序清单和算法保留原位置及题注，可见程序与同一控件的纯文本逐行相符时采用原缩进和引号。章节、对象索引和阅读稿从同一份模型生成。
+  - 归档 HTML 内嵌的 SVG 时保留原稿地址与图形 ID。交付和读回核对论文身份、指定版本、图形 ID 以及文件摘要。若 SVG 还引用外图，转存副本保留这些位置并解析同版目录下的相对地址。外图字节未随页面取得，报告保留 `unsupported_media`，不会为此追加请求。
+  - 官方 HTML 直接根据 `article.ltx_document` 的层级和位置记录章节角色。实验部分的 `Metrics.` 及所属表格保留在正文，页外统计和引文面板排除。摘要、参考文献和数据与代码可用性声明各自保留原归属。
   - official HTML 会清理仅表示未定义宏的 `.ltx_ERROR.undefined` 节点（例如 `\addsec`）、图片 `alt="Refer to caption"` 占位噪声；公式内部 TeX 与嵌套 `$...$` 按共享公式保真契约保留；普通段落、list item 和 caption 的源 HTML 硬换行会折叠为空格，但 display math、Markdown 表格、列表边界、代码块和独立图片块仍保留必要换行。正常 caption、图片 URL 和正文 figure 下载链路不受影响。语义块渲染失败会写入 `semantic_losses.table_semantic_loss_count` / `table_fallback_count`，便于质量诊断。
   - PDF fallback 的正文 Markdown 来自共享 PDF 转换；`body/all` 且允许 artifact 落盘时会保存 PDF 导出的正文图片。
   - 成功时公开 `source="arxiv_html"` 或 `source="arxiv_pdf"`；HTML route 使用项目自研 HTML Markdown 渲染链路和全文质量检测，不依赖本机转换器。

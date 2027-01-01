@@ -7,8 +7,6 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
-from paper_fetch.providers._registry import browser_page_policy
-from paper_fetch.providers.tandf import TandfClient
 from tests.golden_criteria import source_selections
 from tests.paths import REPO_ROOT
 from tests.support.canonical_content import source_prose_blocks
@@ -79,24 +77,13 @@ def test_all_captured_formula_pairs_keep_source_identity_order_and_position():
         image = next(i for i in actual if i.url == url)
         label = representation.select_one(".disp_formula_label_div")
         if label:
-            number = label.get_text(strip=True).strip("()")
-            assert (
-                f"**Equation {number}.**"
-                in markdown[max(0, image.start - 65) : image.start]
-            )
+            number = label.get_text(strip=True)
+            assert f"**{number}**" in markdown[max(0, image.start - 65) : image.start]
     assert "//:0" not in markdown and "[Formula unavailable]" not in markdown
     assert article.quality.semantic_losses.formula_fallback_count == 232
     assert article.quality.semantic_losses.formula_missing_count == 0
-    body_html, supplementary_html = TandfClient.extract_asset_html_scopes(
-        str(soup), source_url
-    )
-    assets = browser_page_policy("tandf").scoped_asset_extractor(
-        body_html,
-        source_url,
-        asset_profile="body",
-        supplementary_html_text=supplementary_html,
-    )
-    formula_assets = [a for a in assets if a["url"] in set(expected)]
+    assets = article.object_registry.asset_rows()
+    formula_assets = [a for a in assets if a.get("url") in set(expected)]
     assert [a["url"] for a in formula_assets] == expected
     assert {a["kind"] for a in formula_assets} == {"formula"}
     assert {a["formula_source"] for a in formula_assets} == {"unknown_image"}

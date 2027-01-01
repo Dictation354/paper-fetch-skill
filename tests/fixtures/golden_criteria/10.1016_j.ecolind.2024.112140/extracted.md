@@ -1,12 +1,14 @@
 ---
 title: "The variability in sensitivity of vegetation greenness to climate change across Eurasia"
 authors: "Zhipeng Wang, Jianshuang Wu, Meng Li, Yanan Cao, Minyahel Tilahun, Ben Chen"
+journal: "Ecological Indicators"
 doi: "10.1016/j.ecolind.2024.112140"
+publication_dates: [{"kind": "unspecified", "value": "2024-06-30", "source": "elsevier:prism:coverDate"}]
 source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12320
+token_estimate: 12231
 ---
 
 # The variability in sensitivity of vegetation greenness to climate change across Eurasia
@@ -23,23 +25,21 @@ Ben Chen: [ORCID 0000-0002-8525-8523](https://orcid.org/0000-0002-8525-8523)
 
 ## Affiliations
 
-Zhipeng Wang a Hebei Key Laboratory of Intelligent Water Conservancy, School of Water Conservancy and Hydropower, Hebei University of Engineering, Handan 056038, China
+<a id="elsevier-af005"></a>Zhipeng Wang a Hebei Key Laboratory of Intelligent Water Conservancy, School of Water Conservancy and Hydropower, Hebei University of Engineering, Handan 056038, China
 
-Jianshuang Wu, Minyahel Tilahun, Ben Chen b Institute of Environment and Sustainable Development in Agriculture, Chinese Academy of Agricultural Sciences, Beijing 100081, China
+<a id="elsevier-af010"></a>Jianshuang Wu, Minyahel Tilahun, Ben Chen b Institute of Environment and Sustainable Development in Agriculture, Chinese Academy of Agricultural Sciences, Beijing 100081, China
 
-Meng Li c School of Geographic Sciences, Nantong University, Nantong 226019, China
+<a id="elsevier-af015"></a>Meng Li c School of Geographic Sciences, Nantong University, Nantong 226019, China
 
-Yanan Cao d School of Earth Science and Engineering, Hebei University of Engineering, Handan 056038, China
+<a id="elsevier-af020"></a>Yanan Cao d School of Earth Science and Engineering, Hebei University of Engineering, Handan 056038, China
 
-Minyahel Tilahun e College of Agriculture and Natural Resources, Wolkite University, Wolkite 07, Ethiopia
+<a id="elsevier-af025"></a>Minyahel Tilahun e College of Agriculture and Natural Resources, Wolkite University, Wolkite 07, Ethiopia
 
 ## Correspondence
 
-Jianshuang Wu ⁎ Corresponding author.
+<a id="elsevier-cor1"></a>Jianshuang Wu ⁎ Corresponding author.
 
 ## Abstract
-
-<a id="elsevier-as010"></a>
 
 Climate change is one of dominators driving the greening of vegetation worldwide, which is expected to enhance land carbon sink and mitigate global warming. The sensitivity of vegetation greenness to climate change is fluctuant and regulated by other environmental factors. However, the drivers and mechanisms behind remain unclear so far. Here, we hired long-term satellite-based vegetation index (NDVI), climatic variables, nitrogen deposition<sub>,</sub> and atmospheric CO<sub>2</sub> records to investigate variations of greenness climatic sensitivity and its drivers across Eurasia. To obtain the timeseries of temperature (γNDVI<sup>TEM</sup>) and precipitation sensitivity (γNDVI<sup>PRE</sup>), we applied multi-regression models and regressed temperature and precipitation on NDVI in each 9-year moving windows. The results showed that the area of vegetation greenness limited by low temperatures substantially shrunk, while the area of vegetation greenness limited by precipitation deficit increased during 1982–2015. Specifically, significantly decreasing γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> accounted for 29.8% and 20.1%, respectively, while remarkably increasing γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> accounted for about 18.2% and 24.5%, respectively, of the vegetated lands across Eurasia. Declining γNDVI<sup>TEM</sup> was widely observed in most biomes, including tropical and subtropical moist broadleaf forests, temperate broadleaf and mixed forests, temperate coniferous forests, croplands, and deserts and xeric shrublands. Substantially increasing γNDVI<sup>PRE</sup> was merely found in montane grasslands and shrublands, and tropical and subtropical dry broadleaf forests, while decreasing γNDVI<sup>PRE</sup> and nonlinear regimes was widely proved in other biome types. Spatially, rather than elevated CO<sub>2</sub> and nitrogen deposition, climate factors (temperature, precipitation, and radiation) jointly dominated γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> variations across nearly 45% and 48% of Eurasia respectively. Our results uncovered the apparent pattern of greenness climate sensitivity changes across Eurasia and highlighted the necessity to unfold the underlying mechanisms based on plant physiology and traits.
 
@@ -48,8 +48,6 @@ Climate change is one of dominators driving the greening of vegetation worldwide
 Data will be made available on request.
 
 ## 1 Introduction
-
-<a id="elsevier-s0005"></a>
 
 Terrestrial greening, as indicated by increased vegetation indices, has been widely observed since at least the 1980s and is expected to persist in the future (Chen et al., 2019; Myers-Smith et al., 2020; Piao et al., 2020; Zhu et al., 2016). It is predicted to enhance vegetation photosynthesis, increase terrestrial carbon sink, and play feedback to climate change (Forzieri et al., 2017; Sitch et al., 2015; Yu et al., 2021; Zeng et al., 2018; Zeng et al., 2017). At the global scale, terrestrial greening has caused a 0.09 ± 0.02 ℃ of decrease in land surface air temperature and a 12.1 ± 2.7 mm yr<sup>−1</sup> of increase in precipitation during the period 1982–2011 (Zeng et al., 2018; Zeng et al., 2017). Although the apparent greening is the response of vegetation to environmental change, the greening magnitude is heterogeneous across space and time ([Ren et al., 2023](#elsevier-b0220)). In addition to the amplitude of environmental variations, the intrinsic adaptability of plants, also termed sensitivity to environmental change, is also a key factor affecting the direction and magnitude of vegetation greening, which is essential but has not been fully evaluated so far.
 
@@ -63,31 +61,27 @@ Eurasia, with a total area of more than 50 million km<sup>2</sup>, is the larges
 
 ## 2 Materials and methods
 
-<a id="elsevier-s0010"></a>
-
 ### 2.1 Study area
-
-<a id="elsevier-s0015"></a>
 
 With Eurasia as the target region, we used the Terrestrial Ecoregions of the World (TEOW) to distinguish different biomes across Eurasia. It provides 14 different biome classifications, including Tropical and Subtropical Moist Broadleaf Forests (TSMBF), Tropical and Subtropical Dry Broadleaf Forests (TSDBF), Tropical and Subtropical Coniferous Forests (TSCF), Temperate Broadleaf and Mixed Forests (TBMF), Temperate Coniferous Forests (TCF), Boreal Forests/Taiga (BF), Tropical and Subtropical Grasslands, Savannas and Shrublands (TSGSS), Temperate Grasslands, Savannas and Shrublands (TGSS), Flooded Grasslands and Savannas (FGS), Montane Grasslands and Shrublands (MGS), Tundra, Mediterranean Forests, Woodlands and Scrub (MFWS), Deserts and Xeric Shrublands (DXS), and Mangroves (Ma) ([Olson et al., 2001](#elsevier-b0190)). In addition, we also collected the satellite-based land cover classification product (MCD12C1) from the National Aeronautics and Space Administration (NASA, [https://search.earthdata.nasa.gov/](https://search.earthdata.nasa.gov/)). The MCD12C1 product is derived from the Moderate Resolution Imaging Spectroradiometer (MODIS) boarded on Terra and Aqua, and supplies yearly global land classifications at 0.05°×0.05° spatial resolution.
 
 In this study, we excluded biome types with a small proportion of area and retained 10 types in Eurasia from the TEOW ([Fig. 1](#elsevier-f0005) ). The sensitivity of crops to climate change is strongly influenced by human activities, which can be different from natural vegetation. The TEOW classification does not have a clear division in croplands, which may affect our cognition. Therefore, we superimposed layers of TEOW and satellite-based landcover classification (MCD12C1) in 2001 to isolate the distribution of farmland in Eurasia. The croplands layer under the International Geosphere-Biosphere Program (IGBP) classification scheme within the MCD12C1 were selected to overlay the TEOW-biomes classification. Finally, the repainted biome domains at 0.05°×0.05° spatial resolution were aggregated to 0.5°×0.5° with majority filter (modal) method, and the procedure was achieved through ‘aggregate’ function in ‘raster’ package in R4.2.2 software.
 
+<a id="elsevier-f0005"></a>
+
 ![Figure 1](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr1_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0005"></a> Spatial distribution of different biomes across Eurasia.
+**Fig. 1**
+
+Spatial distribution of different biomes across Eurasia.
 
 ### 2.2 Data sources
-
-<a id="elsevier-s0020"></a>
 
 The third-generation bi-weekly Normalized Difference Vegetation Index (NDVI), widely used as a proxy for vegetation growth, was derived from the Advanced Very High-Resolution Radiometer (AVHRR) and produced with the Global Inventory Monitoring and Modeling System (GIMMS) ([https://ecocast.arc.nasa.gov/](https://ecocast.arc.nasa.gov/)). The GIMMS NDVI3g covers the period 1982–2015 and is at 1/12 × 1/12 degree spatial resolution. We acquired the monthly air temperature and total precipitation datasets, with a spatial resolution of 0.5°×0.5°, from the Climate Research Unit (CRU) at the University of East Anglia (CRU TS v4.06) ([https://crudata.uea.ac.uk/cru/data/](https://crudata.uea.ac.uk/cru/data/)). The monthly mean surface shortwave radiation data, with 0.25°×0.25° spatial resolution, was retrieved from the fifth-generation ECMWF (European Centre for Medium-Range Weather Forecasts) reanalysis assimilation product (ERA5) ([Hersbach et al., 2019](#elsevier-b0085)) ([https://www.ecmwf.int](https://www.ecmwf.int)).
 
 In this study, we averaged the bi-weekly NDVI of the growing season (April–October) (hereafter NDVI) to indicate annual vegetation activity while partly avoiding the confounding effects from soil background. Based on the monthly climate data, we calculated the mean growing season air temperature (TEM), total precipitation (PRE), and mean surface shortwave radiation (RAD). To match the spatial resolution of these climate data, all NDVI and radiation grid layers across Eurasia were aggregated to 0.5°×0.5° spatial resolution through ‘mean’ method embedded in ‘aggregate’ function in ‘raster’ package in R4.2.2 software. The in-situ atmospheric CO<sub>2</sub> concentration records from the Mauna Loa Observatory were obtained from the Scripps Institution of Oceanography (the Scripps CO<sub>2</sub> program) ([https://scrippsco2.ucsd.edu/](https://scrippsco2.ucsd.edu/)). The historical atmospheric nitrogen decomposition dataset was retrieved from the Inter-Sectoral Impact Model Intercomparison Project (ISIMIP) and the simulation round ISIMIP2a was selected in this study ([https://data.isimip.org/](https://data.isimip.org/)). The data, including reduced nitrogen and oxidized nitrogen depositions, is in 0.5°×0.5° spatial resolution and covers the period 1860–2016. And we simply summed the two parts as the totally atmospheric nitrogen deposition.
 
 ### 2.3 Trend and sensitivity analysis
-
-<a id="elsevier-s0025"></a>
 
 We hired Sen’s slope estimator ([Sen, 1968](#elsevier-b0230)) to obtain the change trend of variables and applied the nonparametric Mann-Kendall test (Kendall, 1975; Mann, 1945) to examine the significance of the trend. These approaches were implemented with the ‘trend’ package in R software. Multiple linear regression analysis was used to quantify the effect of different independent variables on dependent variables, and the standard regression coefficients were defined as the sensitivity of dependent variables to independent variables, respectively. For example, when we use interannual variations of TEM and PRE regress NDVI variations during 1982–2015, the standardized regression coefficients of TEM (NDVI<sup>TEM</sup>) and PRE (NDVI<sup>PRE</sup>) were chosen to indicate the sensitivity of NDVI to TEM and PRE, respectively. This flexible and interpretable method is widely used in the relevant studies (Jiao et al., 2021; Li et al., 2024; Zeng et al., 2022).
 
@@ -99,89 +93,101 @@ At biome scale, we hired multiple regression model and regressed γNDVI<sup>TEM<
 
 ## 3 Results
 
-<a id="elsevier-s0030"></a>
-
 ### 3.1 Greenness change pattern across Eurasia
-
-<a id="elsevier-s0035"></a>
 
 For the period 1982–2015, over half (51.80 %) of Eurasia became greening and less than 5 % of NDVI browning significantly (Mann-Kendall test, *p* < 0.05). Spatially, there are several clusters with high NDVI increase rates, including China, India, Europe, and the Siberian Plateau ([Fig. 2](#elsevier-f0010) ). The NDVI overall Eurasia increased noticeably at a linear rate of 2 % per decade.
 
+<a id="elsevier-f0010"></a>
+
 ![Figure 2](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr2_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0010"></a> Spatial pattern of NDVI trend (Sen’s slope, ×10<sup>−1</sup>/decade) across Eurasia during 1982–2015. The inset panel shows the frequency distribution of NDVI trends, and regions labelled with black dots indicate the NDVI trend is statistically significant (Mann-Kendall test; *p* < 0.05).
+**Fig. 2**
+
+Spatial pattern of NDVI trend (Sen’s slope, ×10<sup>−1</sup>/decade) across Eurasia during 1982–2015. The inset panel shows the frequency distribution of NDVI trends, and regions labelled with black dots indicate the NDVI trend is statistically significant (Mann-Kendall test; *p* < 0.05).
 
 ### 3.2 Spatial patterns of greenness climatic sensitivity and its changes
 
-<a id="elsevier-s0040"></a>
+Generally, the variation in vegetation greenness was positively and significantly (*p* < 0.05) correlated with growing season temperature in the northern lands (&gt;50°N) ([Fig. 3](#elsevier-f0015) a), accounting for 29.9 % of Eurasia. The relationship between NDVI and growing season precipitation was not significant statistically (*p* > 0.05) for most lands. However, in the middle latitudes, which account for nearly 21.8 % of Eurasia, NDVI variations are remarkably constrained by precipitation ([Fig. 3](#elsevier-f0015)c).
 
-Generally, the variation in vegetation greenness was positively and significantly (*p* < 0.05) correlated with growing season temperature in the northern lands (&gt;50°N) ([Fig. 3](#elsevier-f0015) a), accounting for 29.9 % of Eurasia. The relationship between NDVI and growing season precipitation was not significant statistically (*p* &gt; 0.05) for most lands. However, in the middle latitudes, which account for nearly 21.8 % of Eurasia, NDVI variations are remarkably constrained by precipitation ([Fig. 3](#elsevier-f0015)c).
+<a id="elsevier-f0015"></a>
 
 ![Figure 3](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr3_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0015"></a> Vegetation greenness climatic sensitivity and its change trend in the past three decades. The NDVI<sup>TEM</sup> and NDVI<sup>PRE</sup> refer to the NDVI temperature and precipitation sensitivity detected by multiple regression models applied in 1982–2015, respectively. γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> represent NDVI temperature and precipitation sensitivity detected in each 9-year moving window from 1982 to 2015. Lands labelled with black dots indicate the relationship is statistically significant (*p* < 0.05).
+**Fig. 3**
+
+Vegetation greenness climatic sensitivity and its change trend in the past three decades. The NDVI<sup>TEM</sup> and NDVI<sup>PRE</sup> refer to the NDVI temperature and precipitation sensitivity detected by multiple regression models applied in 1982–2015, respectively. γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> represent NDVI temperature and precipitation sensitivity detected in each 9-year moving window from 1982 to 2015. Lands labelled with black dots indicate the relationship is statistically significant (*p* < 0.05).
 
 In the sub-period of 1982–2015, we found that both γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> changed notably and heterogeneously across space ([Fig. 3](#elsevier-f0015)b and d). Specifically, γNDVI<sup>TEM</sup> across the East Siberian Mountains, Central Europe, and the Pamir Plateau in central Asia significantly declined, which accounts for 29.8 % of the vegetated lands on Eurasia. While γNDVI<sup>TEM</sup> across the Central Siberian Plateau, Northwest China, and Indian Peninsula, counting 18.2 % of Eurasia, showed a remarkably increasing trend ([Fig. 3](#elsevier-f0015)b). In nearly one-quarter (24.5 %) of Eurasia, γNDVI<sup>PRE</sup> increased significantly, mainly in the Eastern European Plain and the West Siberian Plain ([Fig. 3](#elsevier-f0015)d). Notably decreasing γNDVI<sup>PRE</sup> in the past three decades was mostly found within Asia, accounting for nearly one-fifth (20.9 %) of Eurasia ([Fig. 3](#elsevier-f0015)d).
 
 In the past three decades, positive γNDVI<sup>TEM</sup> showed a remarkable decrease in percentage areas in Eurasia, while the areas of negative γNDVI<sup>TEM</sup> increase significantly ([Fig. 4](#elsevier-f0020) a–b). It was novelty that vegetation greenness constrained by low temperature had decreased with a relatively highe rate (−4.3 %/decade) ([Fig. 4](#elsevier-f0020)b). Areas with positive and significantly positive (*p* < 0.05) γNDVI<sup>PRE</sup> had increased notably, while lands with negative and significantly negative (*p* < 0.05) γNDVI<sup>PRE</sup> declined significantly ([Fig. 4](#elsevier-f0020)c–d).
 
+<a id="elsevier-f0020"></a>
+
 ![Figure 4](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr4_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0020"></a> Temporal change of positive and negative γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in percentage areas. γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in labels represent NDVI temperature and precipitation sensitivity detected in each 9-year moving window since 1982. Red (blue) hollow and solid symbols in a–b (c–d) represent the proportion of positive γNDVI<sup>TEM</sup> (γNDVI<sup>PRE</sup>) and significantly positive γNDVI<sup>TEM</sup> (γNDVI<sup>PRE</sup>), respectively.
+**Fig. 4**
+
+Temporal change of positive and negative γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in percentage areas. γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in labels represent NDVI temperature and precipitation sensitivity detected in each 9-year moving window since 1982. Red (blue) hollow and solid symbols in a–b (c–d) represent the proportion of positive γNDVI<sup>TEM</sup> (γNDVI<sup>PRE</sup>) and significantly positive γNDVI<sup>TEM</sup> (γNDVI<sup>PRE</sup>), respectively.
 
 ### 3.3 Variations of greenness climatic sensitivity at biomes scale
 
-<a id="elsevier-s0045"></a>
-
 Overall Eurasia, γNDVI<sup>TEM</sup> showed stronger stability than γNDVI<sup>PRE</sup>, which firstly decreased, even fell below 0 in 1990–2005, and then recovered during the whole period ([Fig. 5](#elsevier-f0025) a). At biome scale, variations of γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> exhibited a variety of regimes. Sustained significant reductions in γNDVI<sup>TEM</sup> were observed in TSMBF, TBMF, TCF, Crop, Tundra and DXS. Specifically, γNDVI<sup>TEM</sup> had approached from positive to zero ([Fig. 5](#elsevier-f0025)d,e,k), while it had shifted from positive to negative for TSMBF, Crop and DXS ([Fig. 5](#elsevier-f0025)b,g,l). The γNDVI<sup>TEM</sup> of MFWS, TGSS, and MGS decreased slightly throughout the period, but no statistical significance was found ([Fig. 5](#elsevier-f0025)h, i, j). The γNDVI<sup>TEM</sup> of both TSDBF and BF showed a nonlinear regime, which increased first and then decreased ([Fig. 5](#elsevier-f0025)c,f).
+
+<a id="elsevier-f0025"></a>
 
 ![Figure 5](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr5_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0025"></a> Temporal variations of climatic sensitivity of NDVI (γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in blue line) across biomes in Eurasia. Panels labelled with a–l indicate γNDVI<sup>TEM</sup> (red dotted line) and γNDVI<sup>PRE</sup> (blue dotted line) variations for Eurasia, TSMBF, TSDBF, TBMF, TCF, BF, Crop, MFWS, TGSS, MGS, Tundra, and DXS, respectively. And the corresponding *R<sup>2</sup>* and *p* values in red and blue colour within each panel show the coefficient of determination and statistical significance level of linear or polynomial fitting (coloured dotted lines), respectively.
+**Fig. 5**
+
+Temporal variations of climatic sensitivity of NDVI (γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> in blue line) across biomes in Eurasia. Panels labelled with a–l indicate γNDVI<sup>TEM</sup> (red dotted line) and γNDVI<sup>PRE</sup> (blue dotted line) variations for Eurasia, TSMBF, TSDBF, TBMF, TCF, BF, Crop, MFWS, TGSS, MGS, Tundra, and DXS, respectively. And the corresponding *R<sup>2</sup>*  and *p* values in red and blue colour within each panel show the coefficient of determination and statistical significance level of linear or polynomial fitting (coloured dotted lines), respectively.
 
 The γNDVI<sup>PRE</sup> decreased significantly over TSMBF, TBMF, TCF and DXS. Specifically, for both TSMBF and TBMF vegetation, γNDVI<sup>PRE</sup> had shifted from positive to negative values before 2000 ([Fig. 5](#elsevier-f0025)b,d). While the negative γNDVI<sup>PRE</sup> over TCF had enhanced ([Fig. 5](#elsevier-f0025)e), which was contrary to the release for DXS ([Fig. 5](#elsevier-f0025)l). γNDVI<sup>PRE</sup> over TSDBF and MGS showed a remarkably continuous increasing trend, which had reversed from negative values to positive values in the past three decades ([Fig. 5](#elsevier-f0025)c,j). Regimes of γNDVI<sup>PRE</sup> over Crop, MFWS and Tundra exhibited a “first enlarged and then decreased” pattern ([Fig. 5](#elsevier-f0025)g,h,k), which was inversed to the pattern of γNDVI<sup>PRE</sup> for BF and TGSS ([Fig. 5](#elsevier-f0025)f,i).
 
 ### 3.4 Environmental drivers regulating greenness climatic sensitivity
 
-<a id="elsevier-s0050"></a>
-
 Considering changes in climate, carbon dioxide concentration (CO<sub>2</sub>), and nitrogen deposition (ND), we evaluated the dominant driver regulating γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> variations at the local (grid cell) scale across Eurasia. Spatially, we found γNDVI<sup>TEM</sup> variations driven by temperature account for 16.2 % of Eurasia, most of which were in north of the Central Siberian Plateau and the Eastern Siberian Mountains ([Fig. 6](#elsevier-f0030) a). The area, where γNDVI<sup>TEM</sup> variability was dominated by precipitation, account for merely 12.9 % in the percentage of vegetated lands in Eurasia ([Fig. 6](#elsevier-f0030)a). Lands exhibited radiation-driven in γNDVI<sup>TEM</sup> were maintained in southern China and the Central Siberian Plateau, accounting for 15.7 % of lands in Eurasia ([Fig. 6](#elsevier-f0030)a). Nitrogen deposition-dominated γNDVI<sup>TEM</sup> variations accounted for 24.2 % of the total area of Eurasia, mainly distributed in the Eastern European Plain, the northern part of the Western Siberian Plain and the Turan Plain (Southwest Kazakhstan, northwest of Uzbekistan and Turkmenistan) in Central Asia ([Fig. 6](#elsevier-f0030)a). The CO<sub>2</sub>-driven γNDVI<sup>TEM</sup> variations appeared in 30.9 % of Eurasia and most of the lands spread in Asia ([Fig. 6](#elsevier-f0030)a). The relative importance of different variables in regulating γNDVI<sup>TEM</sup> can be obtained in [Fig. S1](#elsevier-s0090)a–e.
+
+<a id="elsevier-f0030"></a>
 
 ![Figure 6](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr6_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0030"></a> Spatial patterns of dominant factor regulating γNDVI<sup>TEM</sup> (a) and γNDVI<sup>PRE</sup> (b) variations during the past three decades. TEM: mean growing season temperature, PRE: growing season accumulate precipitation, RAD: mean growing season surface shortwave radiation, ND: nitrogen decomposition, and CO<sub>2</sub>: atmospheric CO<sub>2</sub>. Bar charts indicate the frequency distribution of each factor in percentage.
+**Fig. 6**
+
+Spatial patterns of dominant factor regulating γNDVI<sup>TEM</sup> (a) and γNDVI<sup>PRE</sup> (b) variations during the past three decades. TEM: mean growing season temperature, PRE: growing season accumulate precipitation, RAD: mean growing season surface shortwave radiation, ND: nitrogen decomposition, and CO<sub>2</sub>: atmospheric CO<sub>2</sub>. Bar charts indicate the frequency distribution of each factor in percentage.
 
 The γNDVI<sup>PRE</sup> variations dominated by temperature and precipitation merely account for 15.3 and 15.7 % of Eurasia, respectively ([Fig. 6](#elsevier-f0030)b). The lands, where γNDVI<sup>PRE</sup> variations were regulated by radiation, account for 17.0 % of lands in Eurasia and most distribute in Siberia ([Fig. 6](#elsevier-f0030)b). Nitrogen deposition-dominated γNDVI<sup>PRE</sup> variations accounted for 22.4 % of Eurasia, mainly distributed in east of the Eastern European Plain, the Eastern Siberian mountains, and the central Turan Plain ([Fig. 6](#elsevier-f0030)b). The CO<sub>2</sub>-driven γNDVI<sup>PRE</sup> variations was in 29.6 % of Eurasia and widely spread in Eurasia ([Fig. 6](#elsevier-f0030)a). The relative importance of different variables in regulating γNDVI<sup>TEM</sup> can be obtained in [Fig. S1](#elsevier-s0090)f–j.
 
 At Eurasia and biome scale, temperature played a positively significant (*p* < 0.1) role in explaining γNDVI<sup>TEM</sup> variations for TSMBF, TSDBF and DXS, while it was negatively and statistically significant (*p* < 0.1) overall Eurasia, TGSS and MGS ([Fig. 7](#elsevier-f0035) ). Precipitation was expected to notably (*p* < 0.1) increase γNDVI<sup>TEM</sup> for TCF and MFWS but remarkably (*p* < 0.05) decrease γNDVI<sup>TEM</sup> for BF ([Fig. 7](#elsevier-f0035)). The correlation was negatively significant between radiation and γNDVI<sup>TEM</sup> for TSMBF, TBMF, BF and Tundra. While it was contrary for TCF and TGSS, where the relationship was significantly negative ([Fig. 7](#elsevier-f0035)). The increase in nitrogen decomposition may considerably reduce γNDVI<sup>TEM</sup> in both TSDBF and MGS but substantially trigger the increase of γNDVI<sup>TEM</sup> for MFWS ([Fig. 7](#elsevier-f0035)). For Eurasia, TSMBF, TSDBF and BF, CO<sub>2</sub> anomalies acted as the dominate driver regulating γNDVI<sup>TEM</sup> variations rather than other factors, and the relationship was negatively significant ([Fig. 7](#elsevier-f0035)). While for MFWS, MGS and Tundra, increasing CO<sub>2</sub> was intend to enhance γNDVI<sup>TEM</sup> ([Fig. 7](#elsevier-f0035)).
 
+<a id="elsevier-f0035"></a>
+
 ![Figure 7](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr7_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0035"></a> Drivers regulating NDVI temperature sensitivity (γNDVI<sup>TEM</sup>) variations across different biomes in Eurasia. Bars coloured in red, light blue, orange, green, and pink, represent the sensitivity of the γNDVI<sup>TEM</sup> variations to mean temperature (TEM), total precipitation (PRE), mean radiation (RAD), nitrogen deposition (ND), and atmosphere carbon dioxide (CO<sub>2</sub>). *R*<sup>2</sup> in each panel refers to the coefficient of determination of the multilinear regression model and the column bar is labelled with<sup>+</sup> and \* denoting the significance at the levels of 0.1 and 0.05, respectively.
+**Fig. 7**
+
+Drivers regulating NDVI temperature sensitivity (γNDVI<sup>TEM</sup>) variations across different biomes in Eurasia. Bars coloured in red, light blue, orange, green, and pink, represent the sensitivity of the γNDVI<sup>TEM</sup> variations to mean temperature (TEM), total precipitation (PRE), mean radiation (RAD), nitrogen deposition (ND), and atmosphere carbon dioxide (CO<sub>2</sub>). *R*<sup>2</sup> in each panel refers to the coefficient of determination of the multilinear regression model and the column bar is labelled with <sup>+</sup> and \* denoting the significance at the levels of 0.1 and 0.05, respectively.
 
 Temperature was significantly positively (*p* < 0.1) correlated with γNDVI<sup>PRE</sup> for TBMF, Crop, and DXS, providing evidence that higher temperatures lead to higher precipitation demand ([Fig. 8](#elsevier-f0040) d,g,l). More precipitation was expected to notably (*p* < 0.05) increase γNDVI<sup>PRE</sup> for BF and MFWS, but remarkably (*p* < 0.1) decrease γNDVI<sup>PRE</sup> for TSMBF, Crop and TGSS ([Fig. 8](#elsevier-f0040)b,g, i). The relationship was significantly positive between radiation and γNDVI<sup>PRE</sup> for Eurasia, TCF and Tundra ([Fig. 8](#elsevier-f0040)a,e,k), which was contrary to the relationship found in TSMBF and Crop ([Fig. 8](#elsevier-f0040)b,g). It was widely observed that the increase in nitrogen decomposition was intended to increase γNDVI<sup>PRE</sup> for TMBF, TCF, Crop, TGSS and DXS ([Fig. 8](#elsevier-f0040)d,e,g, i,l). No significant relationship between CO<sub>2</sub> and γNDVI<sup>PRE</sup> was found for most biomes except for Crop and Eurasia, where the relationship was positively and negatively significant, respectively ([Fig. 8](#elsevier-f0040)a,g).
 
+<a id="elsevier-f0040"></a>
+
 ![Figure 8](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-gr8_lrg.jpg?httpAccept=%2A%2F%2A)
 
-<a id="elsevier-f0040"></a> Drivers regulating NDVI precipitation sensitivity (γNDVI<sup>PRE</sup>) variations across different biomes in Eurasia.
+**Fig. 8**
+
+Drivers regulating NDVI precipitation sensitivity (γNDVI<sup>PRE</sup>) variations across different biomes in Eurasia.
 
 ## 4 Discussion
 
-<a id="elsevier-s0055"></a>
-
 ### 4.1 Declined temperature limitation but enhanced water constraints for vegetation growth
-
-<a id="elsevier-s0060"></a>
 
 In recent years, a few studies have suggested that temperature limitation on vegetation greenness is declining but constraints from water availability are enhancing, albeit the targets and methods are different. For example, for the temperate and arctic ecosystems in the northern hemisphere, it is suggested that the greenness (NDVI) temperature has substantially declined since the 1980s ([Piao et al., 2014](#elsevier-b0200)). Hiring the SPEI (Standardized Precipitation Evapotranspiration Index) and scPDSI (self-calibrating Palmer drought severity index), [Jiao et al. (2021)](#elsevier-b0095) have documented that the area where vegetation growth is restricted by water deficit increased significantly across the extratropical Northern Hemisphere. Globally, [Liu et al. (2019)](#elsevier-b0155) has employed eddy covariance records from 188 flux towers and reported that the positive effect of temperature on GPP has declined but the positive effects of precipitation and CO<sub>2</sub> became stronger during 2000–2014. [Feng et al. (2021)](#elsevier-b0060) has attributed the levelling of global gross primary production (GPP) and vegetation greenness since 2010 to the spatial expansion of drought-induced soil water limitations. [Denissen et al. (2022)](#elsevier-b0040) has novelty employed the ecosystem limitation index, an index defined to distinguish water and heat limitation for ecosystem function (ET, evapotranspiration) ([Denissen et al., 2020](#elsevier-b0035)), and they have found the widespread regime shift from energy to water limitation between 1980 and 2100. In this study, we also suggest that the temperature sensitivity of vegetation greenness has been declining widely across Eurasia. Meanwhile, the constraints from precipitation-related water supply have strengthened based on the local analysis results ([Fig. 3](#elsevier-f0015) and [Fig. 4](#elsevier-f0020)).
 
-At the biome scale, the declining of temperature limitation for vegetation greening can also be found in most biomes in Eurasia ([Fig. 5](#elsevier-f0025)). Whereas, for the TSDBF, BF and TGSS vegetation, γNDVI<sup>TEM</sup> does not simply decrease but changed nonlinearly ([Fig. 5](#elsevier-f0025)c,f, i). For MGS vegetation, γNDVI<sup>TEM</sup> does not show a significant (*p* &gt; 0.05) trend and low temperature remains a key limitation for vegetation growth ([Fig. 5](#elsevier-f0025)j). It should be noted that MGS vegetation mainly distributed in the Tibetan Plateau ([Fig. 1](#elsevier-f0005)), where the mean annual air temperature is usually below 0℃ ([You et al., 2013](#elsevier-b0265)). Though MGS air temperature has increased significantly in recent decades, it has not met the optimal temperature for vegetation growth ([Huang et al., 2019](#elsevier-b0090)), and that should be responsible for the relatively stable positive role of temperature for MGS vegetation greening. On the other hand, the intra-annual variations in MGS vegetation sensitivity to temperature may also contributed to the relativity flat γNDVI<sup>TEM</sup>. Formerly, [Cong et al. (2017)](#elsevier-b0025) analyzed changes in sensitivity of vegetation to climate at intra-annually monthly and seasonally scale in the Tibetan Plateau. They suggested that alpine grass exhibited minimal change in temperature sensitivity, likely attributed to increasing temperature sensitivity in spring and autumn but decreasing sensitivity in summer.
+At the biome scale, the declining of temperature limitation for vegetation greening can also be found in most biomes in Eurasia ([Fig. 5](#elsevier-f0025)). Whereas, for the TSDBF, BF and TGSS vegetation, γNDVI<sup>TEM</sup> does not simply decrease but changed nonlinearly ([Fig. 5](#elsevier-f0025)c,f, i). For MGS vegetation, γNDVI<sup>TEM</sup> does not show a significant (*p* > 0.05) trend and low temperature remains a key limitation for vegetation growth ([Fig. 5](#elsevier-f0025)j). It should be noted that MGS vegetation mainly distributed in the Tibetan Plateau ([Fig. 1](#elsevier-f0005)), where the mean annual air temperature is usually below 0℃ ([You et al., 2013](#elsevier-b0265)). Though MGS air temperature has increased significantly in recent decades, it has not met the optimal temperature for vegetation growth ([Huang et al., 2019](#elsevier-b0090)), and that should be responsible for the relatively stable positive role of temperature for MGS vegetation greening. On the other hand, the intra-annual variations in MGS vegetation sensitivity to temperature may also contributed to the relativity flat γNDVI<sup>TEM</sup>. Formerly, [Cong et al. (2017)](#elsevier-b0025) analyzed changes in sensitivity of vegetation to climate at intra-annually monthly and seasonally scale in the Tibetan Plateau. They suggested that alpine grass exhibited minimal change in temperature sensitivity, likely attributed to increasing temperature sensitivity in spring and autumn but decreasing sensitivity in summer.
 
 A significantly increasing trend in γNDVI<sup>PRE</sup> can be only obviously found in the TSDBF and MGS, where γNDVI<sup>PRE</sup> has shifted from a negative phase to a positive phase ([Fig. 5](#elsevier-f0025)c,g). Conversely, for the TSMBF, TBMF, TCF and DXS, γNDVI<sup>PRE</sup> show a substantially decrease trend ([Fig. 5](#elsevier-f0025)b,d,e,l). Meanwhile, the nonlinear regimes of γNDVI<sup>PRE</sup> is conspicuously depicted in the BF, Crop, MFWS, TGSS and Tundra, and the changing trend seems reverse around 2000 ([Fig. 5](#elsevier-f0025)f,g,h, i,k). Recently, a study has also provided shreds of evidence that vegetation productivity sensitivity to precipitation has declined for most ecosystem types across the globe since 2001 ([Zeng et al., 2022](#elsevier-b0275)). They also suggest that the precipitation sensitivity of grasslands has slightly increased in the past two decades, which is consistent with the results we found at the biome scale ([Fig. 5](#elsevier-f0025)). For most biomes, the precipitation sensitivity of vegetation greenness has declined, especially since 2000 ([Fig. 5](#elsevier-f0025)) ([Zeng et al., 2022](#elsevier-b0275)). It seems to contradict the results depicted in the 3.2 section and previous studies that vegetation sensitivity to water availability has enhanced widely across the globe (Denissen et al., 2022; Jiao et al., 2021; Li et al., 2022; Wei et al., 2023). We think the paradox may be explained by compensating effect of water both temporal and spatial. In a previous study, [Jung et al. (2017)](#elsevier-b0105) found that with an expansion of the spatial scale, the dominant factor driving interannual variation of vegetation productivity shift from water availability to air temperature, resulting in contradictory results at the local scale and at the hemispheric or global scale.
 
 ### 4.2 Drivers and underlying mechanisms regulating variations of greenness climatic sensitivity
-
-<a id="elsevier-s0065"></a>
 
 Some kinds of drivers can regulate the climatic sensitivity of vegetation greenness to climate variations. Firstly, alterations of climate regimes, such as extreme droughts and heat waves, are expected to temporally change vegetation climatic sensitivity by altering moisture or heat availability. For example, studies have reported that release in moisture stress, especially for water-limited lands, may reduce the coupling between water and vegetation growth, and vice versa (Denissen et al., 2022; He et al., 2018; Piao et al., 2014; Zeng et al., 2022; Zhao et al., 2023). Pieces of evidence also proved that more heat supply, such as frequent droughts and extremely hot days, which is always associated with higher atmospheric water demand and even soil drier, may contribute to the decline in correlation between vegetation growth and temperature but enhance the thirst for water (Denissen et al., 2022; Jiao et al., 2021; Piao et al., 2014). Secondly, the acclimation of vegetation, such as plant physiological traits changes, biomass allocation and community composition alterations, is an important biotic factor that may change the climatic sensitivity of vegetation activities (Batllori et al., 2020; Li et al., 2020; Liu et al., 2018; Ma et al., 2017; Poorter et al., 2012). For example, drought is expected to shift community species composition to xeric species, which have deeper root systems to obtain more water to mitigate the negative impacts on productivity (Batllori et al., 2020; Liu et al., 2018; Poorter et al., 2012; Wang et al., 2022). Shrub expansion over grass-dominated tundra is considered to contribute to the declining temperature sensitivity across the northern vegetation ([Piao et al., 2014](#elsevier-b0200)). Thirdly, atmospheric factors (e.g., CO<sub>2</sub> and Nitrogen deposition) also play important roles in regulating vegetation dynamics and climatic sensitivity. For instance, a higher CO<sub>2</sub> would reduce the stomatal conductance and lower water losses from the soil, which may increase water-use efficiency and decrease the moisture sensitivity of vegetation growth (Keenan et al., 2013; Lian et al., 2021; Zhang et al., 2022). The availability of soil nutrients may also directly affect the synthesis of chlorophyll and indirectly change the greenness sensitive to water or heat for vegetation growth ([Poorter et al., 2012](#elsevier-b0215)). Fourthly, other factors, such as soil texture, afforestation, and land use change, may also indirectly alter the climatic sensitivity of vegetation (Gupta et al., 2022; Jin et al., 2023).
 
@@ -193,19 +199,13 @@ Nitrogen availability is widely recognized as a limitation for plant productivit
 
 ## 5 Conclusion
 
-<a id="elsevier-s0070"></a>
-
 In this study, we found that the regimes of greenness climatic sensitivity (γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup>) vary spatially and temporally across Eurasia. Spatially, the area of greenness constrained by low temperature has declined and the proportion limited by insufficient precipitation has increased. At the biome scale, subsequently declined γNDVI<sup>TEM</sup> was confirmed for most biomes, while decreasing γNDVI<sup>PRE</sup> is observed more widely, especially in forest types, rather than increasing γNDVI<sup>PRE</sup> trend, which is merely proved in specific dry biomes. In most of Eurasia, climate change remains the dominator regulating γNDVI<sup>TEM</sup> and γNDVI<sup>PRE</sup> variations instead of elevated CO<sub>2</sub> and nitrogen deposition. However, the uncertainties and mechanisms, underlying greenness climatic sensitivity alterations, remain to be fully evaluated based on plant physiology and trait monitoring. Our results confirmed the complexity of changes in vegetation growth, which requires further in situ assessments in future.
 
 ## Author contributions
 
-<a id="elsevier-s0075"></a>
-
 JW conceptualized this study. ZW collected and analyzed the data and wrote the manuscript. ML, YC, MT and BC interpreted the results and proofread the manuscript. All authors contributed to this work and approved the final manuscript before submission.
 
 ## CRediT authorship contribution statement
-
-<a id="elsevier-s0080"></a>
 
 **Zhipeng Wang:** Writing – review & editing, Writing – original draft, Methodology, Formal analysis, Data curation, Conceptualization. **Jianshuang Wu:** Writing – review & editing, Funding acquisition, Conceptualization. **Meng Li:** Writing – review & editing, Methodology. **Yanan Cao:** Writing – review & editing, Formal analysis. **Minyahel Tilahun:** Writing – review & editing. **Ben Chen:** Writing – review & editing, Methodology.
 
@@ -219,8 +219,6 @@ This research was jointly funded by the Second Tibetan Plateau Scientific Expedi
 
 ## Appendix A Supplementary data
 
-<a id="elsevier-s0085"></a>
-
 Supplementary data to this article can be found online at [https://doi.org/10.1016/j.ecolind.2024.112140](https://doi.org/10.1016/j.ecolind.2024.112140).
 
 ## Appendix A Supplementary data
@@ -229,128 +227,130 @@ Supplementary data to this article can be found online at [https://doi.org/10.10
 
 The following are the Supplementary data to this article:
 
+[Supplementary Data 1](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-mmc1.docx?httpAccept=%2A%2F%2A)
+
 ## Supplementary Materials
 
-- [Supplementary Data 1](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-mmc1.docx?httpAccept=%2A%2F%2A)
+[1-s2.0-S1470160X24005971-am.pdf](https://api.elsevier.com/content/object/eid/1-s2.0-S1470160X24005971-am.pdf?httpAccept=%2A%2F%2A)
 
 ## References (60 total, showing 60)
 
-1. <a id="elsevier-b0005"></a>E. Batllori, F. Lloret, T. Aakala, W.R.L. Anderegg, E. Aynekulu, D.P. Bendixsen, A. Bentouati, C. Bigler, C.J. Burk, J.J. Camarero, M. Colangelo, J.D. Coop, R. Fensham, M.L. Floyd, L. Galiano, J.L. Ganey, P. Gonzalez, A.L. Jacobsen, J.M. Kane, T. Kitzberger, J.C. Linares, S.B. Marchetti, G. Matusick, M. Michaelian, R.M. Navarro-Cerrillo, R.B. Pratt, M.D. Redmond, A. Rigling, F. Ripullone, G. Sanguesa-Barreda, Y. Sasal, S. Saura-Mas, M.L. Suarez, T.T. Veblen, A. Vila-Cabrera, C. Vincke, B. Zeeman. 2020. Forest and woodland replacement patterns following drought-related mortality. Proc. Natl. Acad. Sci. U. S. A., 117: 29720-29729 [Batllori et al., 2020]
+- Batllori et al., 2020 <a id="elsevier-b0005"></a><a id="elsevier-h0005"></a>E. Batllori, F. Lloret, T. Aakala, W.R.L. Anderegg, E. Aynekulu, D.P. Bendixsen, A. Bentouati, C. Bigler, C.J. Burk, J.J. Camarero, M. Colangelo, J.D. Coop, R. Fensham, M.L. Floyd, L. Galiano, J.L. Ganey, P. Gonzalez, A.L. Jacobsen, J.M. Kane, T. Kitzberger, J.C. Linares, S.B. Marchetti, G. Matusick, M. Michaelian, R.M. Navarro-Cerrillo, R.B. Pratt, M.D. Redmond, A. Rigling, F. Ripullone, G. Sanguesa-Barreda, Y. Sasal, S. Saura-Mas, M.L. Suarez, T.T. Veblen, A. Vila-Cabrera, C. Vincke, B. Zeeman. 2020. Forest and woodland replacement patterns following drought-related mortality. Proc. Natl. Acad. Sci. U. S. A., 117: 29720-29729
 
-2. <a id="elsevier-b0015"></a>C. Chen, T. Park, X. Wang, S. Piao, B. Xu, R.K. Chaturvedi, R. Fuchs, V. Brovkin, P. Ciais, R. Fensholt, H. Tommervik, G. Bala, Z. Zhu, R.R. Nemani, R.B. Myneni. 2019. China and India lead in greening of the world through land-use management. Nat. Sustainability, 2: 122-129 [Chen et al., 2019]
+- Chen et al., 2019 <a id="elsevier-b0015"></a><a id="elsevier-h0015"></a>C. Chen, T. Park, X. Wang, S. Piao, B. Xu, R.K. Chaturvedi, R. Fuchs, V. Brovkin, P. Ciais, R. Fensholt, H. Tommervik, G. Bala, Z. Zhu, R.R. Nemani, R.B. Myneni. 2019. China and India lead in greening of the world through land-use management. Nat. Sustainability, 2: 122-129
 
-3. <a id="elsevier-b0020"></a>W. Cheng, L. Dan, X. Deng, J. Feng, Y. Wang, J. Peng, J. Tian, W. Qi, Z. Liu, X. Zheng, D. Zhou, S. Jiang, H. Zhao, X. Wang. 2022. Global monthly gridded atmospheric carbon dioxide concentrations under the historical and future scenarios. Sci. Data, 9: 83 [Cheng et al., 2022]
+- Cheng et al., 2022 <a id="elsevier-b0020"></a><a id="elsevier-h0020"></a>W. Cheng, L. Dan, X. Deng, J. Feng, Y. Wang, J. Peng, J. Tian, W. Qi, Z. Liu, X. Zheng, D. Zhou, S. Jiang, H. Zhao, X. Wang. 2022. Global monthly gridded atmospheric carbon dioxide concentrations under the historical and future scenarios. Sci. Data, 9: 83
 
-4. <a id="elsevier-b0025"></a>N. Cong, M. Shen, W. Yang, Z. Yang, G. Zhang, S. Piao. 2017. Varying responses of vegetation activity to climate changes on the Tibetan Plateau grassland. Int J Biometeorol, 61: 1433-1444 [Cong et al., 2017]
+- Cong et al., 2017 <a id="elsevier-b0025"></a><a id="elsevier-h0025"></a>N. Cong, M. Shen, W. Yang, Z. Yang, G. Zhang, S. Piao. 2017. Varying responses of vegetation activity to climate changes on the Tibetan Plateau grassland. Int J Biometeorol, 61: 1433-1444
 
-5. <a id="elsevier-b0030"></a>W. de Vries, E.Z. Du, K. Butterbach-Bahl. 2014. Short and long-term impacts of nitrogen deposition on carbon sequestration by forest ecosystems. Curr. Opin. Environ. Sustain., 9–10: 90-104 [de Vries et al., 2014]
+- de Vries et al., 2014 <a id="elsevier-b0030"></a><a id="elsevier-h0030"></a>W. de Vries, E.Z. Du, K. Butterbach-Bahl. 2014. Short and long-term impacts of nitrogen deposition on carbon sequestration by forest ecosystems. Curr. Opin. Environ. Sustain., 9–10: 90-104
 
-6. <a id="elsevier-b0035"></a>J.M.C. Denissen, A.J. Teuling, M. Reichstein, R. Orth. 2020. Critical Soil Moisture Derived From Satellite Observations Over Europe. J. Geophys. Res. Atmos., 125, e2019JD031672 [Denissen et al., 2020]
+- Denissen et al., 2020 <a id="elsevier-b0035"></a><a id="elsevier-h0035"></a>J.M.C. Denissen, A.J. Teuling, M. Reichstein, R. Orth. 2020. Critical Soil Moisture Derived From Satellite Observations Over Europe. J. Geophys. Res. Atmos., 125, e2019JD031672.
 
-7. <a id="elsevier-b0040"></a>J.M.C. Denissen, A.J. Teuling, A.J. Pitman, S. Koirala, M. Migliavacca, W. Li, M. Reichstein, A.J. Winkler, C. Zhan, R. Orth. 2022. Widespread shift from ecosystem energy to water limitation with climate change. Nat. Clim. Chang., 12: 677-684 [Denissen et al., 2022]
+- Denissen et al., 2022 <a id="elsevier-b0040"></a><a id="elsevier-h0040"></a>J.M.C. Denissen, A.J. Teuling, A.J. Pitman, S. Koirala, M. Migliavacca, W. Li, M. Reichstein, A.J. Winkler, C. Zhan, R. Orth. 2022. Widespread shift from ecosystem energy to water limitation with climate change. Nat. Clim. Chang., 12: 677-684
 
-8. <a id="elsevier-b0045"></a>E.Z. Du, W. de Vries, W.X. Han, X.J. Liu, Z.B. Yan, Y. Jiang. 2016. Imbalanced phosphorus and nitrogen deposition in China's forests. Atmos. Chem. Phys., 16: 8571-8579 [Du et al., 2016]
+- Du et al., 2016 <a id="elsevier-b0045"></a><a id="elsevier-h0045"></a>E.Z. Du, W. de Vries, W.X. Han, X.J. Liu, Z.B. Yan, Y. Jiang. 2016. Imbalanced phosphorus and nitrogen deposition in China's forests. Atmos. Chem. Phys., 16: 8571-8579
 
-9. <a id="elsevier-b0050"></a>E. Du, W. de Vries. 2018. Nitrogen-induced new net primary production and carbon sequestration in global forests. Environ. Pollut., 242: 1476-1487 [Du and de Vries, 2018]
+- Du and de Vries, 2018 <a id="elsevier-b0050"></a><a id="elsevier-h0050"></a>E. Du, W. de Vries. 2018. Nitrogen-induced new net primary production and carbon sequestration in global forests. Environ. Pollut., 242: 1476-1487
 
-10. <a id="elsevier-b0055"></a>E. Du, M.E. Fenn, W. De Vries, Y.S. Ok. 2019. Atmospheric nitrogen deposition to global forests: Status, impacts and management options. Environ. Pollut., 250: 1044-1048 [Du et al., 2019]
+- Du et al., 2019 <a id="elsevier-b0055"></a><a id="elsevier-h0055"></a>E. Du, M.E. Fenn, W. De Vries, Y.S. Ok. 2019. Atmospheric nitrogen deposition to global forests: Status, impacts and management options. Environ. Pollut., 250: 1044-1048
 
-11. <a id="elsevier-b0060"></a>X. Feng, B. Fu, Y. Zhang, N. Pan, Z. Zeng, H. Tian, Y. Lyu, Y. Chen, P. Ciais, Y. Wang, L. Zhang, L. Cheng, F.T. Maestre, M. Fernandez-Martinez, J. Sardans, J. Penuelas. 2021. Recent leveling off of vegetation greenness and primary production reveals the increasing soil water limitations on the greening Earth. Science Bulletin, 66: 1462-1471 [Feng et al., 2021]
+- Feng et al., 2021 <a id="elsevier-b0060"></a><a id="elsevier-h0060"></a>X. Feng, B. Fu, Y. Zhang, N. Pan, Z. Zeng, H. Tian, Y. Lyu, Y. Chen, P. Ciais, Y. Wang, L. Zhang, L. Cheng, F.T. Maestre, M. Fernandez-Martinez, J. Sardans, J. Penuelas. 2021. Recent leveling off of vegetation greenness and primary production reveals the increasing soil water limitations on the greening Earth. Science Bulletin, 66: 1462-1471
 
-12. <a id="elsevier-b0065"></a>G. Forzieri, R. Alkama, D.G. Miralles, A. Cescatti. 2017. Satellites reveal contrasting responses of regional climate to the widespread greening of Earth. Science, 356: 1140-1144 [Forzieri et al., 2017]
+- Forzieri et al., 2017 <a id="elsevier-b0065"></a><a id="elsevier-h0065"></a>G. Forzieri, R. Alkama, D.G. Miralles, A. Cescatti. 2017. Satellites reveal contrasting responses of regional climate to the widespread greening of Earth. Science, 356: 1140-1144
 
-13. <a id="elsevier-b0070"></a>U. Groemping. 2006. Relative importance for linear regression in R: The package relaimpo. J. Stat. Softw., 17 [Groemping, 2006]
+- Groemping, 2006 <a id="elsevier-b0070"></a><a id="elsevier-h0070"></a>U. Groemping. 2006. Relative importance for linear regression in R: The package relaimpo. J. Stat. Softw., 17
 
-14. <a id="elsevier-b0075"></a>S. Gupta, S. Bonetti, P. Lehmann, D. Or. 2022. Limited role of soil texture in mediating natural vegetation response to rainfall anomalies. Environ. Res. Lett., 17: 034012 [Gupta et al., 2022]
+- Gupta et al., 2022 <a id="elsevier-b0075"></a><a id="elsevier-h0075"></a>S. Gupta, S. Bonetti, P. Lehmann, D. Or. 2022. Limited role of soil texture in mediating natural vegetation response to rainfall anomalies. Environ. Res. Lett., 17. 034012
 
-15. <a id="elsevier-b0080"></a>B. He, L. Huang, Z. Chen, H. Wang. 2018. Weakening sensitivity of global vegetation to long-term droughts. Science China-Earth Sciences, 61: 60-70 [He et al., 2018]
+- He et al., 2018 <a id="elsevier-b0080"></a><a id="elsevier-h0080"></a>B. He, L. Huang, Z. Chen, H. Wang. 2018. Weakening sensitivity of global vegetation to long-term droughts. Science China-Earth Sciences, 61: 60-70
 
-16. <a id="elsevier-b0010"></a>Chen, C., Riley, W.J., Prentice, I.C., Keenan, T.F., 2022. CO<sub>2</sub> fertilization of terrestrial photosynthesis inferred from site to global scales. Proc. Natl. Acad. Sci. U. S. A. 119. [Chen et al., 2022]
+- Chen et al., 2022 <a id="elsevier-b0010"></a>Chen, C., Riley, W.J., Prentice, I.C., Keenan, T.F., 2022. CO<sub>2</sub> fertilization of terrestrial photosynthesis inferred from site to global scales. Proc. Natl. Acad. Sci. U. S. A. 119.
 
-17. <a id="elsevier-b0085"></a>Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J., Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A., Soci, C., Dee, D., Thépaut, J.-N., 2019. ERA5 monthly averaged data on single levels from 1979 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). (Accessed on < 02-06-2020 >). [Hersbach et al., 2019]
+- Hersbach et al., 2019 <a id="elsevier-b0085"></a>Hersbach, H., Bell, B., Berrisford, P., Biavati, G., Horányi, A., Muñoz Sabater, J., Nicolas, J., Peubey, C., Radu, R., Rozum, I., Schepers, D., Simmons, A., Soci, C., Dee, D., Thépaut, J.-N., 2019. ERA5 monthly averaged data on single levels from 1979 to present. Copernicus Climate Change Service (C3S) Climate Data Store (CDS). (Accessed on < 02-06-2020 &gt;).
 
-18. <a id="elsevier-b0090"></a>M. Huang, S. Piao, P. Ciais, J. Penuelas, X. Wang, T.F. Keenan, S. Peng, J.A. Berry, K. Wang, J. Mao, R. Alkama, A. Cescatti, M. Cuntz, H. De Deurwaerder, M. Gao, Y. He, Y. Liu, Y. Luo, R.B. Myneni, S. Niu, X. Shi, W. Yuan, H. Verbeeck, T. Wang, J. Wu, I.A. Janssens. 2019. Air temperature optima of vegetation productivity across global biomes. Nat. Ecol. Evol., 3: 772-779 [Huang et al., 2019]
+- Huang et al., 2019 <a id="elsevier-b0090"></a><a id="elsevier-h0090"></a>M. Huang, S. Piao, P. Ciais, J. Penuelas, X. Wang, T.F. Keenan, S. Peng, J.A. Berry, K. Wang, J. Mao, R. Alkama, A. Cescatti, M. Cuntz, H. De Deurwaerder, M. Gao, Y. He, Y. Liu, Y. Luo, R.B. Myneni, S. Niu, X. Shi, W. Yuan, H. Verbeeck, T. Wang, J. Wu, I.A. Janssens. 2019. Air temperature optima of vegetation productivity across global biomes. Nat. Ecol. Evol., 3: 772-779
 
-19. <a id="elsevier-b0095"></a>W. Jiao, L. Wang, W.K. Smith, Q. Chang, H. Wang, P. D’Odorico. 2021. Observed increasing water constraint on vegetation growth over the last three decades. Nat. Commun., 12: 3777 [Jiao et al., 2021]
+- Jiao et al., 2021 <a id="elsevier-b0095"></a><a id="elsevier-h0095"></a>W. Jiao, L. Wang, W.K. Smith, Q. Chang, H. Wang, P. D’Odorico. 2021. Observed increasing water constraint on vegetation growth over the last three decades. Nat. Commun., 12: 3777
 
-20. <a id="elsevier-b0100"></a>Z. Jin, Q. You, Z. Zuo, M. Li, G. Sun, N. Pepin, L. Wang. 2023. Increased sensitivity of greening to afforestation in China over the recent 20 years. Agric. For. Meteorol., 339: 109561 [Jin et al., 2023]
+- Jin et al., 2023 <a id="elsevier-b0100"></a><a id="elsevier-h0100"></a>Z. Jin, Q. You, Z. Zuo, M. Li, G. Sun, N. Pepin, L. Wang. 2023. Increased sensitivity of greening to afforestation in China over the recent 20 years. Agric. For. Meteorol., 339: 109561
 
-21. <a id="elsevier-b0105"></a>M. Jung, M. Reichstein, C.R. Schwalm, C. Huntingford, S. Sitch, A. Ahlstrom, A. Arneth, G. Camps-Valls, P. Ciais, P. Friedlingstein, F. Gans, K. Ichii, A.K. Jain, E. Kato, D. Papale, B. Poulter, B. Raduly, C. Rodenbeck, G. Tramontana, N. Viovy, Y.P. Wang, U. Weber, S. Zaehle, N. Zeng. 2017. Compensatory water effects link yearly global land CO2 sink changes to temperature. Nature, 541: 516-520 [Jung et al., 2017]
+- Jung et al., 2017 <a id="elsevier-b0105"></a><a id="elsevier-h0105"></a>M. Jung, M. Reichstein, C.R. Schwalm, C. Huntingford, S. Sitch, A. Ahlstrom, A. Arneth, G. Camps-Valls, P. Ciais, P. Friedlingstein, F. Gans, K. Ichii, A.K. Jain, E. Kato, D. Papale, B. Poulter, B. Raduly, C. Rodenbeck, G. Tramontana, N. Viovy, Y.P. Wang, U. Weber, S. Zaehle, N. Zeng. 2017. Compensatory water effects link yearly global land CO2 sink changes to temperature. Nature, 541: 516-520
 
-22. <a id="elsevier-b0110"></a>T.F. Keenan, D.Y. Hollinger, G. Bohrer, D. Dragoni, J.W. Munger, H.P. Schmid, A.D. Richardson. 2013. Increase in forest water-use efficiency as atmospheric carbon dioxide concentrations rise. Nature, 499: 324 [Keenan et al., 2013]
+- Keenan et al., 2013 <a id="elsevier-b0110"></a><a id="elsevier-h0110"></a>T.F. Keenan, D.Y. Hollinger, G. Bohrer, D. Dragoni, J.W. Munger, H.P. Schmid, A.D. Richardson. 2013. Increase in forest water-use efficiency as atmospheric carbon dioxide concentrations rise. Nature, 499: 324
 
-23. <a id="elsevier-b0115"></a>M.G. Kendall. 1975. Rank Correlation Methods. Griffin, London, UK [Kendall, 1975]
+- Kendall, 1975 <a id="elsevier-b0115"></a><a id="elsevier-h0115"></a>M.G. Kendall. 1975. Rank Correlation Methods. Griffin, London, UK
 
-24. <a id="elsevier-b0120"></a>D.W. Kicklighter, J.M. Melillo, E. Monier, A.P. Sokolov, Q.L. Zhuang. 2019. Future nitrogen availability and its effect on carbon sequestration in Northern Eurasia. Nat. Commun., 10: 3024 [Kicklighter et al., 2019]
+- Kicklighter et al., 2019 <a id="elsevier-b0120"></a><a id="elsevier-h0120"></a>D.W. Kicklighter, J.M. Melillo, E. Monier, A.P. Sokolov, Q.L. Zhuang. 2019. Future nitrogen availability and its effect on carbon sequestration in Northern Eurasia. Nat. Commun., 10: 3024
 
-25. <a id="elsevier-b0125"></a>D.S. LeBauer, K.K. Treseder. 2008. Nitrogen limitation of net primary productivity in terrestrial ecosystems is globally distributed. Ecology, 89: 371-379 [LeBauer and Treseder, 2008]
+- LeBauer and Treseder, 2008 <a id="elsevier-b0125"></a><a id="elsevier-h0125"></a>D.S. LeBauer, K.K. Treseder. 2008. Nitrogen limitation of net primary productivity in terrestrial ecosystems is globally distributed. Ecology, 89: 371-379
 
-26. <a id="elsevier-b0130"></a>D. Li, L. An, S. Zhong, L. Shen, S. Wu. 2024. Declining coupling between vegetation and drought over the past three decades. Glob, Change Biol., 30: e17141 [Li et al., 2024]
+- Li et al., 2024 <a id="elsevier-b0130"></a><a id="elsevier-h0130"></a>D. Li, L. An, S. Zhong, L. Shen, S. Wu. 2024. Declining coupling between vegetation and drought over the past three decades. Glob, Change Biol., 30. e17141
 
-27. <a id="elsevier-b0135"></a>M. Li, X. Zhang, B. Niu, Y. He, X. Wang, J. Wu. 2020. Changes in plant species richness distribution in Tibetan alpine grasslands under different precipitation scenarios. Glob. Ecol. Conserv., 21: e00848 [Li et al., 2020]
+- Li et al., 2020 <a id="elsevier-b0135"></a><a id="elsevier-h0135"></a>M. Li, X. Zhang, B. Niu, Y. He, X. Wang, J. Wu. 2020. Changes in plant species richness distribution in Tibetan alpine grasslands under different precipitation scenarios. Glob. Ecol. Conserv., 21. e00848
 
-28. <a id="elsevier-b0140"></a>W. Li, M. Migliavacca, M. Forkel, J.M.C. Denissen, M. Reichstein, H. Yang, G. Duveiller, U. Weber, R. Orth. 2022. Widespread increasing vegetation sensitivity to soil moisture. Nat. Commun., 13: 3959 [Li et al., 2022]
+- Li et al., 2022 <a id="elsevier-b0140"></a><a id="elsevier-h0140"></a>W. Li, M. Migliavacca, M. Forkel, J.M.C. Denissen, M. Reichstein, H. Yang, G. Duveiller, U. Weber, R. Orth. 2022. Widespread increasing vegetation sensitivity to soil moisture. Nat. Commun., 13: 3959
 
-29. <a id="elsevier-b0145"></a>Y. Li, Z. Zeng, L. Huang, X. Lian, S. Piao. 2018. Comment on “Satellites reveal contrasting responses of regional climate to the widespread greening of Earth”. Science, 360, eaap7950 [Li et al., 2018]
+- Li et al., 2018 <a id="elsevier-b0145"></a><a id="elsevier-h0145"></a>Y. Li, Z. Zeng, L. Huang, X. Lian, S. Piao. 2018. Comment on “Satellites reveal contrasting responses of regional climate to the widespread greening of Earth”. Science, 360, eaap7950.
 
-30. <a id="elsevier-b0150"></a>X. Lian, S. Piao, A. Chen, C. Huntingford, B. Fu, L.Z.X. Li, J. Huang, J. Sheffield, A.M. Berg, T.F. Keenan, T.R. McVicar, Y. Wada, X. Wang, T. Wang, Y. Yang, M.L. Roderick. 2021. Multifaceted characteristics of dryland aridity changes in a warming world. Nature Reviews Earth & Environment, 2: 232-250 [Lian et al., 2021]
+- Lian et al., 2021 <a id="elsevier-b0150"></a><a id="elsevier-h0150"></a>X. Lian, S. Piao, A. Chen, C. Huntingford, B. Fu, L.Z.X. Li, J. Huang, J. Sheffield, A.M. Berg, T.F. Keenan, T.R. McVicar, Y. Wada, X. Wang, T. Wang, Y. Yang, M.L. Roderick. 2021. Multifaceted characteristics of dryland aridity changes in a warming world. Nature Reviews Earth & Environment, 2: 232-250
 
-31. <a id="elsevier-b0155"></a>Z. Liu, L. Chen, N.G. Smith, W. Yuan, X. Chen, G. Zhou, S.A. Alam, K. Lin, T. Zhao, P. Zhou, C. Chu, H. Ma, J. Liu. 2019. Global divergent responses of primary productivity to water, energy, and CO2. Environ. Res. Lett., 14: 124044 [Liu et al., 2019]
+- Liu et al., 2019 <a id="elsevier-b0155"></a><a id="elsevier-h0155"></a>Z. Liu, L. Chen, N.G. Smith, W. Yuan, X. Chen, G. Zhou, S.A. Alam, K. Lin, T. Zhao, P. Zhou, C. Chu, H. Ma, J. Liu. 2019. Global divergent responses of primary productivity to water, energy, and CO2. Environ. Res. Lett., 14: 124044
 
-32. <a id="elsevier-b0160"></a>H. Liu, Z. Mi, L. Lin, Y. Wang, Z. Zhang, F. Zhang, H. Wang, L. Liu, B. Zhu, G. Cao, X. Zhao, N.J. Sanders, A.T. Classen, P.B. Reich, J.-S. He. 2018. Shifting plant species composition in response to climate change stabilizes grassland primary production. Proc. Natl. Acad. Sci. u. s. a., 115: 4051-4056 [Liu et al., 2018]
+- Liu et al., 2018 <a id="elsevier-b0160"></a><a id="elsevier-h0160"></a>H. Liu, Z. Mi, L. Lin, Y. Wang, Z. Zhang, F. Zhang, H. Wang, L. Liu, B. Zhu, G. Cao, X. Zhao, N.J. Sanders, A.T. Classen, P.B. Reich, J.-S. He. 2018. Shifting plant species composition in response to climate change stabilizes grassland primary production. Proc. Natl. Acad. Sci. u. s. a., 115: 4051-4056
 
-33. <a id="elsevier-b0165"></a>D. Liu, T. Wang, J. Penuelas, S. Piao. 2022. Drought resistance enhanced by tree species diversity in global forests. Nat. Geosci., 15: 800-804 [Liu et al., 2022]
+- Liu et al., 2022 <a id="elsevier-b0165"></a><a id="elsevier-h0165"></a>D. Liu, T. Wang, J. Penuelas, S. Piao. 2022. Drought resistance enhanced by tree species diversity in global forests. Nat. Geosci., 15: 800-804
 
-34. <a id="elsevier-b0170"></a>R. Lu, Z. Zhu, T. Li, H. Zhang. 2020. Interannual and Interdecadal Variabilities of Spring Rainfall over Northeast China and Their Associated Sea Surface Temperature Anomaly Forcings. J. Clim., 33: 1423-1435 [Lu et al., 2020]
+- Lu et al., 2020 <a id="elsevier-b0170"></a><a id="elsevier-h0170"></a>R. Lu, Z. Zhu, T. Li, H. Zhang. 2020. Interannual and Interdecadal Variabilities of Spring Rainfall over Northeast China and Their Associated Sea Surface Temperature Anomaly Forcings. J. Clim., 33: 1423-1435
 
-35. <a id="elsevier-b0175"></a>Z. Ma, H. Liu, Z. Mi, Z. Zhang, Y. Wang, W. Xu, L. Jiang, J.S. He. 2017. Climate warming reduces the temporal stability of plant community biomass production. Nat. Commun., 8: 15378 [Ma et al., 2017]
+- Ma et al., 2017 <a id="elsevier-b0175"></a><a id="elsevier-h0175"></a>Z. Ma, H. Liu, Z. Mi, Z. Zhang, Y. Wang, W. Xu, L. Jiang, J.S. He. 2017. Climate warming reduces the temporal stability of plant community biomass production. Nat. Commun., 8: 15378
 
-36. <a id="elsevier-b0180"></a>H.B. Mann. 1945. Nonparametric tests against trend. Econometrica, 13: 245-259 [Mann, 1945]
+- Mann, 1945 <a id="elsevier-b0180"></a><a id="elsevier-h0180"></a>H.B. Mann. 1945. Nonparametric tests against trend. Econometrica, 13: 245-259
 
-37. <a id="elsevier-b0185"></a>I.H. Myers-Smith, J.T. Kerby, G.K. Phoenix, J.W. Bjerke, H.E. Epstein, J.J. Assmann, C. John, L. Andreu-Hayles, S. Angers-Blondin, P.S.A. Beck, L.T. Berner, U.S. Bhatt, A.D. Bjorkman, D. Blok, A. Bryn, C.T. Christiansen, J.H.C. Cornelissen, A.M. Cunliffe, S.C. Elmendorf, B.C. Forbes, S.J. Goetz, R.D. Hollister, R. de Jong, M.M. Loranty, M. Macias-Fauria, K. Maseyk, S. Normand, J. Olofsson, T.C. Parker, F.-J.-W. Parmentier, E. Post, G. Schaepman-Strub, F. Stordal, P.F. Sullivan, H.J.D. Thomas, H. Tommervik, R. Treharne, C.E. Tweedie, D.A. Walker, M. Wilmking, S. Wipf. 2020. Complexity revealed in the greening of the Arctic. Nat. Clim. Chang., 10: 106-117 [Myers-Smith et al., 2020]
+- Myers-Smith et al., 2020 <a id="elsevier-b0185"></a><a id="elsevier-h0185"></a>I.H. Myers-Smith, J.T. Kerby, G.K. Phoenix, J.W. Bjerke, H.E. Epstein, J.J. Assmann, C. John, L. Andreu-Hayles, S. Angers-Blondin, P.S.A. Beck, L.T. Berner, U.S. Bhatt, A.D. Bjorkman, D. Blok, A. Bryn, C.T. Christiansen, J.H.C. Cornelissen, A.M. Cunliffe, S.C. Elmendorf, B.C. Forbes, S.J. Goetz, R.D. Hollister, R. de Jong, M.M. Loranty, M. Macias-Fauria, K. Maseyk, S. Normand, J. Olofsson, T.C. Parker, F.-J.-W. Parmentier, E. Post, G. Schaepman-Strub, F. Stordal, P.F. Sullivan, H.J.D. Thomas, H. Tommervik, R. Treharne, C.E. Tweedie, D.A. Walker, M. Wilmking, S. Wipf. 2020. Complexity revealed in the greening of the Arctic. Nat. Clim. Chang., 10: 106-117
 
-38. <a id="elsevier-b0190"></a>D.M. Olson, E. Dinerstein, E.D. Wikramanayake, N.D. Burgess, G.V.N. Powell, E.C. Underwood, J.A. D'Amico, I. Itoua, H.E. Strand, J.C. Morrison, C.J. Loucks, T.F. Allnutt, T.H. Ricketts, Y. Kura, J.F. Lamoreux, W.W. Wettengel, P. Hedao, K.R. Kassem. 2001. Terrestrial ecoregions of the worlds: A new map of life on Earth. Bioscience, 51: 933-938 [Olson et al., 2001]
+- Olson et al., 2001 <a id="elsevier-b0190"></a><a id="elsevier-h0190"></a>D.M. Olson, E. Dinerstein, E.D. Wikramanayake, N.D. Burgess, G.V.N. Powell, E.C. Underwood, J.A. D'Amico, I. Itoua, H.E. Strand, J.C. Morrison, C.J. Loucks, T.F. Allnutt, T.H. Ricketts, Y. Kura, J.F. Lamoreux, W.W. Wettengel, P. Hedao, K.R. Kassem. 2001. Terrestrial ecoregions of the worlds: A new map of life on Earth. Bioscience, 51: 933-938
 
-39. <a id="elsevier-b0195"></a>M.P. Perring, M. Diekmann, G. Midolo, D.S. Costa, M. Bernhardt-Römermann, J.C.J. Otto, F.S. Gilliam, P.O. Hedwall, A. Nordin, T. Dirnböck, S.M. Simkin, F. Malis, H. Blondeel, J. Brunet, M. Chudomelová, T. Durak, P. De Frenne, R. Hédl, M. Kopecky, D. Landuyt, D.J. Li, P. Manning, P. Petrík, K. Reczynska, W. Schmidt, T. Standovár, K. Swierkosz, O. Vild, D.M. Waller, K. Verheyen. 2018. Understanding context dependency in the response of forest understorey plant communities to nitrogen deposition. Environ. Pollut., 242: 1787-1799 [Perring et al., 2018]
+- Perring et al., 2018 <a id="elsevier-b0195"></a><a id="elsevier-h0195"></a>M.P. Perring, M. Diekmann, G. Midolo, D.S. Costa, M. Bernhardt-Römermann, J.C.J. Otto, F.S. Gilliam, P.O. Hedwall, A. Nordin, T. Dirnböck, S.M. Simkin, F. Malis, H. Blondeel, J. Brunet, M. Chudomelová, T. Durak, P. De Frenne, R. Hédl, M. Kopecky, D. Landuyt, D.J. Li, P. Manning, P. Petrík, K. Reczynska, W. Schmidt, T. Standovár, K. Swierkosz, O. Vild, D.M. Waller, K. Verheyen. 2018. Understanding context dependency in the response of forest understorey plant communities to nitrogen deposition. Environ. Pollut., 242: 1787-1799
 
-40. <a id="elsevier-b0200"></a>S. Piao, H. Nan, C. Huntingford, P. Ciais, P. Friedlingstein, S. Sitch, S. Peng, A. Ahlstrom, J.G. Canadell, N. Cong, S. Levis, P.E. Levy, L. Liu, M.R. Lomas, J. Mao, R.B. Myneni, P. Peylin, B. Poulter, X. Shi, G. Yin, N. Viovy, T. Wang, X. Wang, S. Zaehle, N. Zeng, Z. Zeng, A. Chen. 2014. Evidence for a weakening relationship between interannual temperature variability and northern vegetation activity. Nat. Commun., 5, 5018 [Piao et al., 2014]
+- Piao et al., 2014 <a id="elsevier-b0200"></a><a id="elsevier-h0200"></a>S. Piao, H. Nan, C. Huntingford, P. Ciais, P. Friedlingstein, S. Sitch, S. Peng, A. Ahlstrom, J.G. Canadell, N. Cong, S. Levis, P.E. Levy, L. Liu, M.R. Lomas, J. Mao, R.B. Myneni, P. Peylin, B. Poulter, X. Shi, G. Yin, N. Viovy, T. Wang, X. Wang, S. Zaehle, N. Zeng, Z. Zeng, A. Chen. 2014. Evidence for a weakening relationship between interannual temperature variability and northern vegetation activity. Nat. Commun., 5, 5018.
 
-41. <a id="elsevier-b0205"></a>S. Piao, G. Yin, J. Tan, L. Cheng, M. Huang, Y. Li, R. Liu, J. Mao, R.B. Myneni, S. Peng, B. Poulter, X. Shi, Z. Xiao, N. Zeng, Z. Zeng, Y. Wang. 2015. Detection and attribution of vegetation greening trend in China over the last 30 years. Glob. Change Biol., 21: 1601-1609 [Piao et al., 2015]
+- Piao et al., 2015 <a id="elsevier-b0205"></a><a id="elsevier-h0205"></a>S. Piao, G. Yin, J. Tan, L. Cheng, M. Huang, Y. Li, R. Liu, J. Mao, R.B. Myneni, S. Peng, B. Poulter, X. Shi, Z. Xiao, N. Zeng, Z. Zeng, Y. Wang. 2015. Detection and attribution of vegetation greening trend in China over the last 30 years. Glob. Change Biol., 21: 1601-1609
 
-42. <a id="elsevier-b0210"></a>S. Piao, X. Wang, T. Park, C. Chen, X. Lian, Y. He, J.W. Bjerke, A. Chen, P. Ciais, H. Tommervik, R.R. Nemani, R.B. Myneni. 2020. Characteristics, drivers and feedbacks of global greening. Nature Reviews Earth & Environment, 1: 14-27 [Piao et al., 2020]
+- Piao et al., 2020 <a id="elsevier-b0210"></a><a id="elsevier-h0210"></a>S. Piao, X. Wang, T. Park, C. Chen, X. Lian, Y. He, J.W. Bjerke, A. Chen, P. Ciais, H. Tommervik, R.R. Nemani, R.B. Myneni. 2020. Characteristics, drivers and feedbacks of global greening. Nature Reviews Earth & Environment, 1: 14-27
 
-43. <a id="elsevier-b0215"></a>H. Poorter, K.J. Niklas, P.B. Reich, J. Oleksyn, P. Poot, L. Mommer. 2012. Biomass allocation to leaves, stems and roots: meta-analyses of interspecific variation and environmental control. New Phytol., 193: 30-50 [Poorter et al., 2012]
+- Poorter et al., 2012 <a id="elsevier-b0215"></a><a id="elsevier-h0215"></a>H. Poorter, K.J. Niklas, P.B. Reich, J. Oleksyn, P. Poot, L. Mommer. 2012. Biomass allocation to leaves, stems and roots: meta-analyses of interspecific variation and environmental control. New Phytol., 193: 30-50
 
-44. <a id="elsevier-b0220"></a>H. Ren, Z. Wen, Y. Liu, Z. Lin, P. Han, H. Shi, Z. Wang, T. Su. 2023. Vegetation response to changes in climate across different climate zones in China. Ecol. Ind., 155: 110932 [Ren et al., 2023]
+- Ren et al., 2023 <a id="elsevier-b0220"></a><a id="elsevier-h0220"></a>H. Ren, Z. Wen, Y. Liu, Z. Lin, P. Han, H. Shi, Z. Wang, T. Su. 2023. Vegetation response to changes in climate across different climate zones in China. Ecol. Ind., 155. 110932
 
-45. <a id="elsevier-b0225"></a>D. Schimel, B.B. Stephens, J.B. Fisher. 2015. Effect of increasing CO2 on the terrestrial carbon cycle. Proc. Natl. Acad. Sci. U. S. A., 112: 436-441 [Schimel et al., 2015]
+- Schimel et al., 2015 <a id="elsevier-b0225"></a><a id="elsevier-h0225"></a>D. Schimel, B.B. Stephens, J.B. Fisher. 2015. Effect of increasing CO2 on the terrestrial carbon cycle. Proc. Natl. Acad. Sci. U. S. A., 112: 436-441
 
-46. <a id="elsevier-b0230"></a>P.K. Sen. 1968. Estimates of the regression coefficient based on Kendall's tau. J. Am. Stat. Assoc., 63: 1379-1389 [Sen, 1968]
+- Sen, 1968 <a id="elsevier-b0230"></a><a id="elsevier-h0230"></a>P.K. Sen. 1968. Estimates of the regression coefficient based on Kendall's tau. J. Am. Stat. Assoc., 63: 1379-1389
 
-47. <a id="elsevier-b0235"></a>M. Shen, S. Piao, S.J. Jeong, L. Zhou, Z. Zeng, P. Ciais, D. Chen, M. Huang, C.S. Jin, L.Z. Li, Y. Li, R.B. Myneni, K. Yang, G. Zhang, Y. Zhang, T. Yao. 2015. Evaporative cooling over the Tibetan Plateau induced by vegetation growth. Proc. Natl. Acad. Sci. U. S. A., 112: 9299-9304 [Shen et al., 2015]
+- Shen et al., 2015 <a id="elsevier-b0235"></a><a id="elsevier-h0235"></a>M. Shen, S. Piao, S.J. Jeong, L. Zhou, Z. Zeng, P. Ciais, D. Chen, M. Huang, C.S. Jin, L.Z. Li, Y. Li, R.B. Myneni, K. Yang, G. Zhang, Y. Zhang, T. Yao. 2015. Evaporative cooling over the Tibetan Plateau induced by vegetation growth. Proc. Natl. Acad. Sci. U. S. A., 112: 9299-9304
 
-48. <a id="elsevier-b0240"></a>S. Sitch, P. Friedlingstein, N. Gruber, S.D. Jones, G. Murray-Tortarolo, A. Ahlstrom, S.C. Doney, H. Graven, C. Heinze, C. Huntingford, S. Levis, P.E. Levy, M. Lomas, B. Poulter, N. Viovy, S. Zaehle, N. Zeng, A. Arneth, G. Bonan, L. Bopp, J.G. Canadell, F. Chevallier, P. Ciais, R. Ellis, M. Gloor, P. Peylin, S.L. Piao, C. Le Quere, B. Smith, Z. Zhu, R. Myneni. 2015. Recent trends and drivers of regional sources and sinks of carbon dioxide. Biogeosciences, 12: 653-679 [Sitch et al., 2015]
+- Sitch et al., 2015 <a id="elsevier-b0240"></a><a id="elsevier-h0240"></a>S. Sitch, P. Friedlingstein, N. Gruber, S.D. Jones, G. Murray-Tortarolo, A. Ahlstrom, S.C. Doney, H. Graven, C. Heinze, C. Huntingford, S. Levis, P.E. Levy, M. Lomas, B. Poulter, N. Viovy, S. Zaehle, N. Zeng, A. Arneth, G. Bonan, L. Bopp, J.G. Canadell, F. Chevallier, P. Ciais, R. Ellis, M. Gloor, P. Peylin, S.L. Piao, C. Le Quere, B. Smith, Z. Zhu, R. Myneni. 2015. Recent trends and drivers of regional sources and sinks of carbon dioxide. Biogeosciences, 12: 653-679
 
-49. <a id="elsevier-b0245"></a>Y. Song, W. Jiao, J. Wang, L. Wang. 2022. Increased Global Vegetation Productivity Despite Rising Atmospheric Dryness Over the Last Two Decades. Earths Future, 10: e2021EF002634 [Song et al., 2022]
+- Song et al., 2022 <a id="elsevier-b0245"></a><a id="elsevier-h0245"></a>Y. Song, W. Jiao, J. Wang, L. Wang. 2022. Increased Global Vegetation Productivity Despite Rising Atmospheric Dryness Over the Last Two Decades. Earths Future, 10. e2021EF002634
 
-50. <a id="elsevier-b0250"></a>S. Wang, Y. Zhang, W. Ju, J.M. Chen, P. Ciais, A. Cescatti, J. Sardans, I.A. Janssens, M. Wu, J.A. Berry, E. Campbell, M. Fernandez-Martinez, R. Alkama, S. Sftch, P. Friedlingstein, W.K. Smith, W. Yuan, W. He, D. Lombardozzi, M. Kautz, D. Zhu, S. Lienert, E. Kato, B. Poulter, T.G.M. Sanders, I. Kruger, R. Wang, N. Zeng, H. Tian, N. Vuichard, A.K. Jain, A. Wiltshire, V. Haverd, D.S. Goll, J. Penuelas. 2020. Recent global decline of CO2 fertilization effects on vegetation photosynthesis. Science, 370: 1295-1330 [Wang et al., 2020]
+- Wang et al., 2020 <a id="elsevier-b0250"></a><a id="elsevier-h0250"></a>S. Wang, Y. Zhang, W. Ju, J.M. Chen, P. Ciais, A. Cescatti, J. Sardans, I.A. Janssens, M. Wu, J.A. Berry, E. Campbell, M. Fernandez-Martinez, R. Alkama, S. Sftch, P. Friedlingstein, W.K. Smith, W. Yuan, W. He, D. Lombardozzi, M. Kautz, D. Zhu, S. Lienert, E. Kato, B. Poulter, T.G.M. Sanders, I. Kruger, R. Wang, N. Zeng, H. Tian, N. Vuichard, A.K. Jain, A. Wiltshire, V. Haverd, D.S. Goll, J. Penuelas. 2020. Recent global decline of CO2 fertilization effects on vegetation photosynthesis. Science, 370: 1295-1330
 
-51. <a id="elsevier-b0255"></a>Z. Wang, X. Zhang, B. Niu, Y. Zheng, Y. He, Y. Cao, Y. Feng, J. Wu. 2022. Divergent Climate Sensitivities of the Alpine Grasslands to Early Growing Season Precipitation on the Tibetan Plateau. Remote Sens., 14 [Wang et al., 2022]
+- Wang et al., 2022 <a id="elsevier-b0255"></a><a id="elsevier-h0255"></a>Z. Wang, X. Zhang, B. Niu, Y. Zheng, Y. He, Y. Cao, Y. Feng, J. Wu. 2022. Divergent Climate Sensitivities of the Alpine Grasslands to Early Growing Season Precipitation on the Tibetan Plateau. Remote Sens., 14
 
-52. <a id="elsevier-b0260"></a>X. Wei, W. He, Y. Zhou, N. Cheng, J. Xiao, W. Bi, Y. Liu, S. Sun, W. Ju. 2023. Increased Sensitivity of Global Vegetation Productivity to Drought Over the Recent Three Decades. Journal of Geophysical Research: Atmospheres 128, e2022JD037504 [Wei et al., 2023]
+- Wei et al., 2023 <a id="elsevier-b0260"></a><a id="elsevier-h0260"></a>X. Wei, W. He, Y. Zhou, N. Cheng, J. Xiao, W. Bi, Y. Liu, S. Sun, W. Ju. 2023. Increased Sensitivity of Global Vegetation Productivity to Drought Over the Recent Three Decades. Journal of Geophysical Research: Atmospheres 128, e2022JD037504.
 
-53. <a id="elsevier-b0265"></a>Q.L. You, K. Fraedrich, G.Y. Ren, N. Pepin, S.C. Kang. 2013. Variability of temperature in the Tibetan Plateau based on homogenized surface stations and reanalysis data. Int. J. Climatol., 33: 1337-1347 [You et al., 2013]
+- You et al., 2013 <a id="elsevier-b0265"></a><a id="elsevier-h0265"></a>Q.L. You, K. Fraedrich, G.Y. Ren, N. Pepin, S.C. Kang. 2013. Variability of temperature in the Tibetan Plateau based on homogenized surface stations and reanalysis data. Int. J. Climatol., 33: 1337-1347
 
-54. <a id="elsevier-b0270"></a>L. Yu, Y. Xue, I. Diallo. 2021. Vegetation greening in China and its effect on summer regional climate. Science Bulletin, 66: 13-17 [Yu et al., 2021]
+- Yu et al., 2021 <a id="elsevier-b0270"></a><a id="elsevier-h0270"></a>L. Yu, Y. Xue, I. Diallo. 2021. Vegetation greening in China and its effect on summer regional climate. Science Bulletin, 66: 13-17
 
-55. <a id="elsevier-b0275"></a>X. Zeng, Z. Hu, A. Chen, W. Yuan, G. Hou, D. Han, M. Liang, K. Di, R. Cao, D. Luo. 2022. The global decline in the sensitivity of vegetation productivity to precipitation from 2001 to 2018. Glob. Change Biol., 28: 6823-6833 [Zeng et al., 2022]
+- Zeng et al., 2022 <a id="elsevier-b0275"></a><a id="elsevier-h0275"></a>X. Zeng, Z. Hu, A. Chen, W. Yuan, G. Hou, D. Han, M. Liang, K. Di, R. Cao, D. Luo. 2022. The global decline in the sensitivity of vegetation productivity to precipitation from 2001 to 2018. Glob. Change Biol., 28: 6823-6833
 
-56. <a id="elsevier-b0280"></a>Z. Zeng, S. Piao, L.Z.X. Li, L. Zhou, P. Ciais, T. Wang, Y. Li, X. Lian, E.F. Wood, P. Friedlingstein, J. Mao, L.D. Estes, R.B. Myneni, S. Peng, X. Shi, S.I. Seneviratne, Y. Wang. 2017. Climate mitigation from vegetation biophysical feedbacks during the past three decades. Nat. Clim. Chang., 7: 432-436 [Zeng et al., 2017]
+- Zeng et al., 2017 <a id="elsevier-b0280"></a><a id="elsevier-h0280"></a>Z. Zeng, S. Piao, L.Z.X. Li, L. Zhou, P. Ciais, T. Wang, Y. Li, X. Lian, E.F. Wood, P. Friedlingstein, J. Mao, L.D. Estes, R.B. Myneni, S. Peng, X. Shi, S.I. Seneviratne, Y. Wang. 2017. Climate mitigation from vegetation biophysical feedbacks during the past three decades. Nat. Clim. Chang., 7: 432-436
 
-57. <a id="elsevier-b0285"></a>Z. Zeng, S. Piao, L.Z.X. Li, T. Wang, P. Ciais, X. Lian, Y. Yang, J. Mao, X. Shi, R.B. Myneni. 2018. Impact of Earth Greening on the Terrestrial Water Cycle. J. Clim., 31: 2633-2650 [Zeng et al., 2018]
+- Zeng et al., 2018 <a id="elsevier-b0285"></a><a id="elsevier-h0285"></a>Z. Zeng, S. Piao, L.Z.X. Li, T. Wang, P. Ciais, X. Lian, Y. Yang, J. Mao, X. Shi, R.B. Myneni. 2018. Impact of Earth Greening on the Terrestrial Water Cycle. J. Clim., 31: 2633-2650
 
-58. <a id="elsevier-b0290"></a>Y. Zhang, P. Gentine, X. Luo, X. Lian, Y. Liu, S. Zhou, A.M. Michalak, W. Sun, J.B. Fisher, S. Piao, T.F. Keenan. 2022. Increasing sensitivity of dryland vegetation greenness to precipitation due to rising atmospheric CO2. Nat. Commun., 13: 4875 [Zhang et al., 2022]
+- Zhang et al., 2022 <a id="elsevier-b0290"></a><a id="elsevier-h0290"></a>Y. Zhang, P. Gentine, X. Luo, X. Lian, Y. Liu, S. Zhou, A.M. Michalak, W. Sun, J.B. Fisher, S. Piao, T.F. Keenan. 2022. Increasing sensitivity of dryland vegetation greenness to precipitation due to rising atmospheric CO2. Nat. Commun., 13: 4875
 
-59. <a id="elsevier-b0295"></a>F. Zhao, X. Wang, Y. Wu, B. Sivakumar, S. Liu. 2023. Enhanced Dependence of China’s Vegetation Activity on Soil Moisture Under Drier Climate Conditions. Journal of Geophysical Research: Biogeosciences, 128, e2022JG007300 [Zhao et al., 2023]
+- Zhao et al., 2023 <a id="elsevier-b0295"></a><a id="elsevier-h0295"></a>F. Zhao, X. Wang, Y. Wu, B. Sivakumar, S. Liu. 2023. Enhanced Dependence of China’s Vegetation Activity on Soil Moisture Under Drier Climate Conditions. Journal of Geophysical Research: Biogeosciences, 128, e2022JG007300.
 
-60. <a id="elsevier-b0300"></a>Z. Zhu, S. Piao, R.B. Myneni, M. Huang, Z. Zeng, J.G. Canadell, P. Ciais, S. Sitch, P. Friedlingstein, A. Arneth, C. Cao, L. Cheng, E. Kato, C. Koven, Y. Li, X. Lian, Y. Liu, R. Liu, J. Mao, Y. Pan, S. Peng, J. Peñuelas, B. Poulter, T.A.M. Pugh, B.D. Stocker, N. Viovy, X. Wang, Y. Wang, Z. Xiao, H. Yang, S. Zaehle, N. Zeng. 2016. Greening of the Earth and its drivers. Nat. Clim. Chang., 6: 791-795 [Zhu et al., 2016]
+- Zhu et al., 2016 <a id="elsevier-b0300"></a><a id="elsevier-h0300"></a>Z. Zhu, S. Piao, R.B. Myneni, M. Huang, Z. Zeng, J.G. Canadell, P. Ciais, S. Sitch, P. Friedlingstein, A. Arneth, C. Cao, L. Cheng, E. Kato, C. Koven, Y. Li, X. Lian, Y. Liu, R. Liu, J. Mao, Y. Pan, S. Peng, J. Peñuelas, B. Poulter, T.A.M. Pugh, B.D. Stocker, N. Viovy, X. Wang, Y. Wang, Z. Xiao, H. Yang, S. Zaehle, N. Zeng. 2016. Greening of the Earth and its drivers. Nat. Clim. Chang., 6: 791-795

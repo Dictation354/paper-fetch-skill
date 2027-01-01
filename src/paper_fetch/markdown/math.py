@@ -78,8 +78,6 @@ def render_inline_latex_markdown(value: str | None) -> str:
     latex = str(value or "").strip()
     if not latex:
         return ""
-    if re.fullmatch(r"\\\$[0-9.,]+", latex):
-        return latex
     minimum_width = 1
     if _is_delimited_inline_latex(latex):
         if not latex.startswith("$"):

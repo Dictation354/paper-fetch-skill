@@ -17,17 +17,15 @@ from paper_fetch.extraction.html.assets import (
     download_assets,
 )
 from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
-from paper_fetch.providers import _annualreviews_html, _mdpi_assets
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
 )
-from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
 from tests.support.acquired_article_assets import CLIENTS
 from tests.support.acquired_publisher_inputs import _record, _response
 from tests.support.representative_asset_bytes import NEW, OLD
+from tests.support.silverchair import build_html_payload
 
 CASES = [row for row in OLD + NEW if row[0] in CLIENTS] + [
     ("mdpi", "10.3390/math11030657", "figure-1.png")
@@ -41,7 +39,7 @@ CAPTION_ANCHORS = {
     "science": "Sensitivity of AGR to tropical MAT",
     "tandf": "Study region and data",
     "wiley": "emission and atmospheric",
-    "acs": "",
+    "acs": "Ideal QSPR model",
     "mdpi": "Trends of technical efficiency change of enterprises",
 }
 
@@ -67,25 +65,14 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
     }
     transport = FixtureHtmlTransport({})
     client = CLIENTS[provider](transport, {})
-    markdown, extraction = client.extract_markdown(html, source_url, metadata=metadata)
-    with RuntimeContext(env={}, transport=transport) as context:
-        assets = None
-        if provider in {"annualreviews", "mdpi"}:
-            # These download overrides use their own scoped extractors.
-            owner = _annualreviews_html if provider == "annualreviews" else _mdpi_assets
-            assets = owner.extract_scoped_html_assets(
-                html, source_url, asset_profile="body"
-            )
-        plan = plan_browser_asset_download(
-            article_id=doi,
-            output_dir=tmp_path,
-            html_text=html,
-            source_url=source_url,
-            client=client,
-            context=context,
-            asset_profile="body",
-            assets=assets,
-        )
+    payload = build_html_payload(client, html, source_url, metadata)
+    plan = plan_browser_asset_download(
+        article_id=doi,
+        output_dir=tmp_path,
+        client=client,
+        asset_profile="body",
+        assets=payload.content.extracted_assets,
+    )
     if tokens:
         token = tokens[0]
         selected = [asset for asset in plan.body_assets if token in str(asset)]
@@ -131,19 +118,6 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
     downloaded = result["assets"][0]
     path = Path(downloaded["path"])
     assert hashlib.sha256(path.read_bytes()).digest() == hashlib.sha256(body).digest()
-    payload = RawFulltextPayload(
-        provider=provider,
-        content=ProviderContent(
-            route_kind="html",
-            source_url=source_url,
-            content_type="text/html",
-            body=html.encode(),
-            markdown_text=markdown,
-            merged_metadata=metadata,
-            diagnostics={"extraction": extraction},
-            extracted_assets=plan.body_assets,
-        ),
-    )
     article = client.to_article_model(
         metadata, payload, downloaded_assets=result["assets"]
     )
@@ -155,17 +129,49 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
     assert f"]({url})" not in rendered
     final = [item for item in article.assets if item.path == str(path)]
     assert len(final) == 1
-    assert final[0].caption == downloaded.get("caption")
     assert final[0].caption
-    if provider == "tandf":
+    if provider in {"acs", "tandf"}:
         from bs4 import BeautifulSoup
 
-        figure = BeautifulSoup(html, "lxml").select_one(".figureView")
-        description = figure.select_one(".long-desc-content").get_text(" ", strip=True)
-        assert final[0].caption.count(description) == 1
-        assert rendered.count(description) == 1
-    anchor = CAPTION_ANCHORS[provider] or final[0].caption
-    assert anchor in final[0].caption
+        soup = BeautifulSoup(html, "lxml")
+        if provider == "acs":
+            caption = soup.select_one(".fig-section .graphic-bottom")
+            label = caption.select_one(".fig-label").get_text()
+            first = f"**{label}**"
+            second = caption.select_one(".fig-caption p").get_text()
+        else:
+            figure = soup.select_one(".figureView")
+            legend = figure.select_one(".short-legend")
+            label = legend.select_one(".captionLabel").get_text()
+            # The label and the following text each own a space in this source.
+            assert label.endswith(" ") and legend.get_text().startswith(label + " ")
+            first = f"**{label.strip()}**" + legend.get_text().removeprefix(
+                label.strip()
+            )
+            second = figure.select_one(".long-desc-content").get_text()
+        assert downloaded["caption"] == first + "\n" + second
+        assert final[0].caption == " ".join(first.split()) + "\n" + second
+        assert rendered.count(first + "\n\n" + second) == 1
+        assert rendered.count(second) == 1
+    else:
+        assert final[0].caption == downloaded.get("caption")
+    anchor = CAPTION_ANCHORS[provider]
+    if provider == "science":
+        from bs4 import BeautifulSoup
+
+        figure = BeautifulSoup(html, "lxml").select_one("figure figcaption")
+        title = figure.select_one(".caption").get_text()
+        assert (
+            title
+            == final[0].heading + " " + BeautifulSoup(final[0].title, "lxml").get_text()
+        )
+        assert "<sup>T</sup>" in str(figure.select_one(".caption"))
+        assert "<sup>T</sup>" in final[0].title
+        assert final[0].title == downloaded["title"]
+        assert anchor in final[0].title
+        assert rendered.count(f"**{final[0].heading}** {final[0].title}") == 1
+    else:
+        assert anchor in final[0].caption
     plain = re.sub(r"[\s*_]+", " ", rendered)
     assert anchor in plain
     assert any(call["url"] == url for call in transport.calls)

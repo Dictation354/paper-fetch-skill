@@ -235,24 +235,25 @@ class AtyponBrowserWorkflowProviderTestCase(unittest.TestCase):
         extraction_metadata: Mapping[str, object],
         events: list[TraceEvent] | None = None,
     ) -> tuple[str, dict[str, object], RawFulltextPayload]:
-        markdown_text, extraction = client.extract_markdown(
-            html,
-            landing_url,
-            metadata=extraction_metadata,
-        )
+        from paper_fetch.runtime import RuntimeContext
+
         raw_payload = _typed_raw_payload(
             provider=client.name,
             source_url=landing_url,
             content_type="text/html",
             body=html.encode("utf-8"),
             route="html",
-            markdown_text=markdown_text,
             events=list(
                 events or [trace_event("fulltext", f"{client.name}_html", "ok")]
             ),
-            extraction=extraction,
         )
-        return markdown_text, extraction, raw_payload
+        with RuntimeContext(env={}) as context:
+            raw_payload = client.ensure_html_markdown(
+                raw_payload, dict(extraction_metadata), context=context
+            )
+        content = raw_payload.content
+        assert content.markdown_text, raw_payload.warnings
+        return content.markdown_text, content.diagnostics["extraction"], raw_payload
 
     def _build_browser_fixture_article(
         self,
@@ -310,5 +311,5 @@ def science_section_payload(soup):
     )
     from paper_fetch.providers._science_sections import _prepare_scopes
 
-    _prepare_scopes(soup.article, soup)
+    _prepare_scopes(soup.article)
     return source_section_payload(render_source_sections(soup.article), title=None)

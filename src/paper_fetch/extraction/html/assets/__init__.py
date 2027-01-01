@@ -5,7 +5,6 @@ from ._kind import (
     SUPPLEMENTARY_KIND,
     AssetDownloadKind,
 )
-from .assembly import extract_html_assets, extract_scoped_html_assets
 from .dom import (
     ACCEPTABLE_PREVIEW_MIN_AREA,
     ACCEPTABLE_PREVIEW_MIN_HEIGHT,
@@ -42,27 +41,14 @@ from .figures import (
     NOISY_IMAGE_ALT_TEXTS,
     FigurePageFetcher,
     clean_noisy_image_alt_text,
-    extract_figure_assets,
     extract_full_size_figure_image_url,
     figure_download_candidates,
-)
-from .formulas import (
-    extract_formula_assets,
 )
 from .identity import (
     filter_assets_for_profile,
     html_asset_identity_key,
     html_asset_is_supplementary,
-    merge_extracted_and_downloaded_assets,
     split_body_and_supplementary_assets,
-)
-from .supplementary import (
-    GENERIC_SUPPLEMENTARY_FILE_SUFFIXES,
-    GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-    extract_supplementary_assets,
-    has_supplementary_file_suffix,
-    supplementary_file_suffixes,
-    supplementary_text_tokens_for_profile,
 )
 
 __all__ = [
@@ -75,8 +61,6 @@ __all__ = [
     "FIGURE_PAGE_HINTS",
     "FULL_SIZE_IMAGE_ATTRS",
     "FULL_SIZE_URL_TOKENS",
-    "GENERIC_SUPPLEMENTARY_FILE_SUFFIXES",
-    "GENERIC_SUPPLEMENTARY_TEXT_TOKENS",
     "NOISY_IMAGE_ALT_TEXTS",
     "PREVIEW_IMAGE_ATTRS",
     "PREVIEW_URL_TOKENS",
@@ -97,24 +81,15 @@ __all__ = [
     "browser_asset_recovery_allowed",
     "clean_noisy_image_alt_text",
     "download_assets",
-    "extract_figure_assets",
-    "extract_formula_assets",
     "extract_full_size_figure_image_url",
-    "extract_html_assets",
-    "extract_scoped_html_assets",
-    "extract_supplementary_assets",
     "figure_download_candidates",
     "filter_assets_for_profile",
-    "has_supplementary_file_suffix",
     "html_asset_identity_key",
     "html_asset_is_supplementary",
     "looks_like_full_size_asset_url",
-    "merge_extracted_and_downloaded_assets",
     "preview_dimensions_are_acceptable",
     "resolve_asset_download",
     "save_asset_resolution",
     "split_body_and_supplementary_assets",
-    "supplementary_file_suffixes",
     "supplementary_response_block_reason",
-    "supplementary_text_tokens_for_profile",
 ]

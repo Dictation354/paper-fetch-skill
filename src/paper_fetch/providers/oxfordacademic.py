@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from urllib.parse import parse_qsl, quote, urljoin, urlparse
+from urllib.parse import quote, urljoin
 
 from ..config import (
     build_publisher_user_agent,
@@ -18,7 +18,6 @@ from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
-    html_asset_identity_key,
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.assets.dom import supplementary_response_block_reason
@@ -26,11 +25,10 @@ from ..extraction.html.assets.streaming import browser_asset_request
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import REDIRECT_STATUS_CODES, fetch_landing_html
 from ..extraction.html.provider_rules import (
-    ProviderAssetRules,
-    ProviderCleanupRules,
     ProviderHtmlRules,
 )
 from ..extraction.html.shared import html_title_snippet
+from ..extraction.source_ledger import html_document
 from ..http import (
     DEFAULT_SAFE_REMOTE_URL_POLICY,
     PDF_MIME_TYPE,
@@ -43,8 +41,7 @@ from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..models.render import rewrite_markdown_asset_links
-from ..models.schema import AssetProfile, Section, SourceKind
+from ..models.schema import AssetProfile, SourceKind
 from ..pdf_limits import pdf_max_bytes
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
@@ -54,6 +51,7 @@ from ..quality.html_availability import (
 )
 from ..reason_codes import ABSTRACT_ONLY, INSUFFICIENT_BODY, NO_RESULT, PDF_FALLBACK
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs
 from ..tracing import TraceEvent, download_event, fulltext_event
 from ..utils import (
     combine_asset_results,
@@ -229,59 +227,6 @@ class OxfordAcademicArticleAttempt:
     metadata: dict[str, Any]
 
 
-def _oxford_asset_identity(asset: Mapping[str, Any]) -> object:
-    # A viewer page can contain several subpanels. Their explicit binary
-    # objects remain separate, including when they share that viewer URL.
-    identity = (
-        normalize_text(
-            str(
-                asset.get("original_url")
-                or asset.get("full_size_url")
-                or asset.get("url")
-                or ""
-            )
-        )
-        if asset.get("kind") == "figure"
-        else ""
-    ) or html_asset_identity_key(asset)
-    parsed = urlparse(identity)
-    # Only compare identities here: every request/provenance URL retains its
-    # original signature. Preserve the full path/rendition and other parameters.
-    if asset.get("kind") == "figure" and parsed.hostname == "oup.silverchair-cdn.com":
-        query = tuple(
-            (key, value)
-            for key, value in parse_qsl(parsed.query, keep_blank_values=True)
-            if key.lower() not in {"expires", "signature", "key-pair-id", "policy"}
-        )
-        return (parsed.scheme, parsed.netloc, parsed.path, query)
-    return identity
-
-
-def _merge_oxford_assets(
-    extracted_assets: Sequence[Mapping[str, Any]],
-    downloaded_assets: Sequence[Mapping[str, Any]],
-) -> list[dict[str, Any]]:
-    merged = [dict(item) for item in extracted_assets]
-    for downloaded in downloaded_assets:
-        anchor = downloaded.get("anchor_key")
-        matches = [
-            asset
-            for asset in merged
-            if (anchor and anchor == asset.get("anchor_key"))
-            or (
-                not anchor
-                and _oxford_asset_identity(asset) == _oxford_asset_identity(downloaded)
-            )
-        ]
-        if matches:
-            for asset in matches:
-                asset.update(downloaded)
-        else:
-            merged.append(dict(downloaded))
-
-    return merged
-
-
 class OxfordAcademicClient(ProviderClient):
     name = "oxfordacademic"
     landing_max_redirects = 8
@@ -414,26 +359,32 @@ class OxfordAcademicClient(ProviderClient):
             source_url=attempt.final_url,
             provider=self.name,
         )
-        extraction = oxford_html.extract_markdown(
+        with html_document(
+            self.name,
             attempt.html_text,
             attempt.final_url,
-            metadata=attempt.metadata,
-            asset_profile=asset_profile,
-            metadata_already_merged=True,
-        )
-        diagnostics = assess_html_fulltext_availability(
-            extraction.markdown_text,
-            extraction.metadata,
-            provider=self.name,
-            html_text=attempt.html_text,
-            structure_html_text=extraction.html_text,
-            confirmed_body_sections=extraction.confirmed_body_sections,
-            title=str(extraction.metadata.get("title") or ""),
-            requested_url=attempt.requested_url,
-            final_url=attempt.final_url,
-            response_status=attempt.response_status,
-            section_hints=extraction.section_hints,
-        )
+            article_id=attempt.doi,
+            route="direct_html",
+        ):
+            extraction = oxford_html.extract_markdown(
+                attempt.html_text,
+                attempt.final_url,
+                metadata=attempt.metadata,
+                asset_profile=asset_profile,
+                metadata_already_merged=True,
+            )
+            diagnostics = assess_html_fulltext_availability(
+                extraction.markdown_text,
+                extraction.metadata,
+                provider=self.name,
+                html_text=attempt.html_text,
+                structure_dom=extraction.structure_dom,
+                confirmed_body_sections=extraction.confirmed_body_sections,
+                title=str(extraction.metadata.get("title") or ""),
+                requested_url=attempt.requested_url,
+                final_url=attempt.final_url,
+                response_status=attempt.response_status,
+            )
         if not diagnostics.accepted and (
             diagnostics.reason not in {ABSTRACT_ONLY, INSUFFICIENT_BODY}
             or diagnostics.blocking_fallback_signals
@@ -456,14 +407,17 @@ class OxfordAcademicClient(ProviderClient):
             source_url=attempt.final_url,
             content_type=content_type,
             body=attempt.html_text.encode("utf-8"),
-            body_sections=[Section(**s) for s in extraction.body_sections],
+            source_inputs=SourceInputs(
+                primary=attempt.html_text.encode("utf-8"), sources=extraction.sources
+            ),
+            body_sections=extraction.body_sections,
             markdown_text=extraction.markdown_text,
             merged_metadata=extraction.metadata,
             diagnostics={
                 "availability_diagnostics": diagnostics.to_dict(),
                 "extraction": {
                     "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
+                    "semantic_losses": extraction.semantic_losses,
                     "source_mathml_error_count": extraction.source_mathml_error_count,
                 },
             },
@@ -766,7 +720,7 @@ class OxfordAcademicClient(ProviderClient):
         content = payload.content
         return str(content.markdown_text or ""), {
             **content.diagnostics["extraction"],
-            "body_sections": [asdict(s) for s in content.body_sections or []],
+            "body_sections": content.body_sections or [],
             "merged_metadata": content.merged_metadata,
             "availability_diagnostics": content.diagnostics["availability_diagnostics"],
             "extracted_assets": content.extracted_assets,
@@ -790,7 +744,7 @@ class OxfordAcademicClient(ProviderClient):
         )
         merged_metadata = dict(content.merged_metadata or metadata or {})
         markdown_text = str(content.markdown_text or "")
-        if not markdown_text:
+        if not markdown_text and content.body_sections is None:
             return metadata_only_article(
                 source=source,
                 metadata=merged_metadata,
@@ -804,25 +758,32 @@ class OxfordAcademicClient(ProviderClient):
             extraction_candidate if isinstance(extraction_candidate, Mapping) else {}
         )
         availability = diagnostics.get("availability_diagnostics")
-        assets = _merge_oxford_assets(
-            list(content.extracted_assets or extraction.get("extracted_assets") or []),
-            list(downloaded_assets or []),
-        )
+        assets = [*content.extracted_assets, *(downloaded_assets or ())]
         abstract_sections = list(extraction.get("abstract_sections") or [])
         body_sections = content.body_sections
-        if body_sections is None and isinstance(extraction.get("body_sections"), list):
-            body_sections = [Section(**item) for item in extraction["body_sections"]]
-        if source == "oxfordacademic_html" and body_sections is None:
-            markdown_text = rewrite_markdown_asset_links(markdown_text, assets)
         if isinstance(extraction.get("merged_metadata"), Mapping):
             merged_metadata.update(extraction["merged_metadata"])
-        article = article_from_markdown(
+        if route != PDF_FALLBACK and content.source_inputs:
+            from ..extraction.html._metadata import include_citation_fields
+
+            root = content.source_inputs.sources.roots.get("primary")
+            if root is not None:
+                page = extraction.get("merged_metadata") or content.merged_metadata
+                include_citation_fields(
+                    merged_metadata, root, provider=self.name, page=page
+                )
+        return article_from_markdown(
             source=source,
             metadata=merged_metadata,
             doi=normalize_doi(str(merged_metadata.get("doi") or "")) or None,
             markdown_text=markdown_text,
             abstract_sections=abstract_sections,
             body_sections=body_sections,
+            registry=content.source_inputs.sources.registry
+            if content.source_inputs
+            else None,
+            asset_profile=context.download_profile if context else None,
+            asset_failures=asset_failures,
             quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
             if route == ABSTRACT_ONLY
             or (
@@ -831,7 +792,7 @@ class OxfordAcademicClient(ProviderClient):
                 and body_sections is not None
             )
             else None,
-            section_hints=list(extraction.get("section_hints") or []),
+            semantic_losses=extraction.get("semantic_losses"),
             assets=assets,
             warnings=[
                 *list(raw_payload.warnings),
@@ -845,9 +806,6 @@ class OxfordAcademicClient(ProviderClient):
             else None,
             allow_downgrade_from_diagnostics=True,
         )
-        if asset_failures:
-            article.quality.asset_failures = [dict(item) for item in asset_failures]
-        return article
 
     def download_related_assets(
         self,
@@ -983,17 +941,14 @@ __all__ = ["OxfordAcademicClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=oxford_html.attachment_role,
+    attachment_alias=oxford_html.attachment_alias,
     client_factory=OxfordAcademicClient,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
+        license_scope=".license .license-p",
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
-        cleanup=ProviderCleanupRules(
-            extraction_cleanup_selectors=oxford_html.OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS,
-        ),
-        assets=ProviderAssetRules(
-            supplementary_text_tokens=oxford_html.OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS,
-        ),
         availability=AvailabilityPolicy(
             site_rule_overrides=oxford_html.OXFORDACADEMIC_SITE_RULE_OVERRIDES,
         ),

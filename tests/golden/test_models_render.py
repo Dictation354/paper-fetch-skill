@@ -1,81 +1,34 @@
-from __future__ import annotations
+"""The article's methods hierarchy survives the public model and its projections."""
 
-import unittest
+from bs4 import BeautifulSoup
 
-from paper_fetch.models.builders import article_from_markdown
-from paper_fetch.providers import _springer_markdown
-from tests.golden_criteria import golden_criteria_asset
+from paper_fetch.models.codec import article_from_payload
+from tests.golden_corpus import golden_corpus_fixture_for_doi
+from tests.support.replay import replay_with_content
+from tests.support.verification.source_audit import audit_source
 
 
-class ModelsRenderTests(unittest.TestCase):
-    def test_article_from_markdown_promotes_repeated_methods_summary_to_methods(
-        self,
-    ) -> None:
-        html = golden_criteria_asset("10.1038/nature12915", "original.html").read_text(
-            encoding="utf-8",
-            errors="ignore",
+def test_original_methods_summary_and_online_methods_remain_separate():
+    fixture = golden_corpus_fixture_for_doi("10.1038/nature12915", historical=True)
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    headings = source.select("article h2#Sec2, article h2#Sec3")
+    names = [h.get_text(strip=True) for h in headings]
+    assert names == ["Methods Summary", "Online Methods"]
+    child = headings[1].find_next("h3")
+    assert child is not None and child.find("sub").get_text() == "2"
+    content, article = replay_with_content(fixture, asset_profile="none")
+    restored = article_from_payload(article.to_dict())
+    assert not audit_source(content, restored)["checks"]["issues"]
+    for model in (article, restored):
+        methods = [s for s in model.sections if s.heading in (*names, "Methods")]
+        assert [section.heading for section in methods] == names
+        assert methods[0].text and not methods[1].text
+        markdown = model.to_ai_markdown(max_tokens="full_text", asset_profile="none")
+        assert markdown.count("## Methods Summary\n") == 1
+        assert markdown.count("## Online Methods\n") == 1
+        assert "\n## Methods\n" not in markdown
+        assert (
+            markdown.index("## Methods Summary\n")
+            < markdown.index("## Online Methods\n")
+            < markdown.index("### Atmospheric CO<sub>2</sub> concentration")
         )
-        extraction_payload = _springer_markdown.extract_html_payload(
-            html,
-            "https://www.nature.com/articles/nature12915",
-        )
-        article = article_from_markdown(
-            source="springer_html",
-            metadata={
-                "title": "Accelerated increase in vegetation carbon sequestration in tropical forests"
-            },
-            doi="10.1038/nature12915",
-            markdown_text=extraction_payload["markdown_text"],
-            abstract_sections=extraction_payload["abstract_sections"],
-            section_hints=extraction_payload["section_hints"],
-        )
-
-        methods_sections = [
-            section
-            for section in article.sections
-            if section.heading in {"Methods Summary", "Methods", "Online Methods"}
-        ]
-        self.assertEqual(
-            [section.heading for section in methods_sections],
-            ["Methods Summary", "Methods"],
-        )
-        methods_section = methods_sections[1]
-        self.assertEqual(methods_section.text, "")
-
-        markdown = article.to_ai_markdown(max_tokens="full_text")
-
-        self.assertEqual(markdown.count("## Methods Summary"), 1)
-        self.assertEqual(markdown.count("\n## Methods\n"), 1)
-        self.assertNotIn("## Online Methods", markdown)
-
-    def test_article_from_real_nature_markdown_keeps_methods_summary_without_structure_hints(
-        self,
-    ) -> None:
-        html = golden_criteria_asset("10.1038/nature12915", "original.html").read_text(
-            encoding="utf-8",
-            errors="ignore",
-        )
-        extraction_payload = _springer_markdown.extract_html_payload(
-            html,
-            "https://www.nature.com/articles/nature12915",
-        )
-        article = article_from_markdown(
-            source="springer_html",
-            metadata={
-                "title": "Accelerated increase in vegetation carbon sequestration in tropical forests"
-            },
-            doi="10.1038/nature12915",
-            markdown_text=extraction_payload["markdown_text"],
-            abstract_sections=extraction_payload["abstract_sections"],
-        )
-
-        methods_headings = [
-            section.heading
-            for section in article.sections
-            if section.heading in {"Methods Summary", "Methods", "Online Methods"}
-        ]
-        self.assertEqual(methods_headings, ["Methods Summary", "Methods"])
-        markdown = article.to_ai_markdown(max_tokens="full_text")
-
-        self.assertIn("## Methods Summary", markdown)
-        self.assertNotIn("## Online Methods", markdown)

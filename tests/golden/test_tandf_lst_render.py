@@ -7,8 +7,7 @@ import re
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
-from paper_fetch.models.schema import SemanticLosses
-from paper_fetch.providers import _tandf_dom, _tandf_html, _tandf_tables
+from paper_fetch.providers import _tandf_dom, _tandf_tables
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.utils import normalize_text
 from tests.golden_corpus import GoldenCorpusFixture, build_article_from_fixture
@@ -94,8 +93,9 @@ def test_lst_structure_tables_and_figures():
         if normalize_text(n.text)
     ]
     assert re.findall(r"(?m)^#{2,5} (.+)$", markdown) == headers
-    for text in ["a) Vegetation", "b) Wetness", "c) Surface albedo"]:
-        assert markdown.count(f"**{text}**") == 1
+    for label, text in (("a)", "Vegetation"), ("b)", "Wetness")):
+        assert markdown.count(f"{label} **{text}**") == 1
+    assert markdown.count("**c)** **Surface albedo**") == 1
     for heading in ["Data availability statement", "Disclosure statement"]:
         node = next(n for n in soup.find_all("h2") if normalize_text(n.text) == heading)
         assert normalize_text(node.find_next("p").text) in markdown
@@ -120,55 +120,46 @@ def test_lst_structure_tables_and_figures():
     )
     tables = rendered.find_all("table")
     assert len(tables) == 3
-    payload = _tandf_tables._tandf_viewer_payload(soup)
-    # Independent grid expansion verifies every original cell, including spans.
-    for entry, table in zip(payload["tables"], tables, strict=True):
-        original = BeautifulSoup(entry["content"], "lxml").table
-        grid = {}
-        for row_idx, row in enumerate(original.find_all("tr")):
-            col = 0
-            for cell in row.find_all(["th", "td"], recursive=False):
-                while (row_idx, col) in grid:
-                    col += 1
-                for dr in range(int(cell.get("rowspan", 1))):
-                    for dc in range(int(cell.get("colspan", 1))):
-                        grid[row_idx + dr, col + dc] = normalize_text(
-                            cell.get_text(" ", strip=True)
-                        )
-                col += int(cell.get("colspan", 1))
-        expected = [
-            [grid.get((r, c), "") for c in range(1 + max(c for _, c in grid))]
-            for r in range(1 + max(r for r, _ in grid))
-        ]
-        actual = [
-            [normalize_text(c.text) for c in r.find_all(["th", "td"])]
-            for r in table.find_all("tr")
-        ]
-        if len(original.select("thead tr")) == 2:
-            expected = [
+    import json
+
+    script = next(
+        s for s in soup.select("script") if "tandf.tfviewerdata" in (s.string or "")
+    )
+    data, _ = json.JSONDecoder().raw_decode(
+        script.string.split("tandf.tfviewerdata", 1)[1].split("=", 1)[1].lstrip()
+    )
+
+    def rows(table):
+        return [
+            (
+                row.parent.name,
                 [
-                    expected[0][i]
-                    if expected[0][i] == expected[1][i]
-                    else f"{expected[0][i]} / {expected[1][i]}"
-                    for i in range(len(expected[0]))
+                    (
+                        cell.name,
+                        cell.get("rowspan"),
+                        cell.get("colspan"),
+                        normalize_text(cell.get_text(" ", strip=True)),
+                    )
+                    for cell in row.find_all(["th", "td"], recursive=False)
                 ],
-                *expected[2:],
-            ]
-        assert actual == expected
+            )
+            for row in table.select("tr")
+        ]
+
+    for entry, table in zip(data["tables"], tables, strict=True):
+        original = BeautifulSoup(entry["content"], "lxml").table
+        assert rows(original) == rows(table)
 
 
 def test_lst_normalization_is_idempotent():
     soup = BeautifulSoup(source_html(), "lxml")
     container = soup.select_one(".hlFld-Fulltext")
-    _tandf_tables._hydrate_tandf_embedded_tables(container, soup)
-    losses = SemanticLosses()
+    viewer = _tandf_tables._tandf_viewer_payload(soup)
+    _tandf_tables._hydrate_tandf_embedded_tables(container, viewer["tables"])
     _tandf_dom.tandf_before_block_normalization(container)
-    _tandf_html._render_source_formulas(container, losses)
     before = str(container)
     _tandf_dom.tandf_before_block_normalization(container)
-    _tandf_html._render_source_formulas(container, losses)
     assert str(container) == before
-    assert losses == SemanticLosses()
 
 
 def test_lst_all_prose_paragraphs_survive_in_order():
@@ -182,7 +173,7 @@ def test_lst_all_prose_paragraphs_survive_in_order():
             node.decompose()
     markdown, _ = extraction()
     without_math = re.sub(
-        r"\$\$.*?\$\$|\$[^$\n]+\$|\*\*Equation \d+\.\*\*", "", markdown, flags=re.S
+        r"\$\$.*?\$\$|\$[^$\n]+\$|\*\*\(\d+\)\*\*", "", markdown, flags=re.S
     )
     rendered = BeautifulSoup(MarkdownIt().render(without_math), "lxml").get_text(" ")
 

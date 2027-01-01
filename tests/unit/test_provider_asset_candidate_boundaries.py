@@ -159,7 +159,7 @@ def test_pnas_direct_download_precedes_browser(tmp_path, direct_status):
         image_fetcher_factory=mock.Mock(return_value=fetcher),
     )
     with mock.patch(
-        "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+        "paper_fetch.providers.browser_workflow.client.BrowserWorkflowClient.inventory_for_profile",
         return_value=[
             {
                 "kind": "figure",

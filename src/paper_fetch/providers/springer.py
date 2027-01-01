@@ -10,11 +10,6 @@ from typing import Any, cast
 from ..config import build_publisher_user_agent
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
-    SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,
-    SPRINGER_NATURE_MARKDOWN_PROMO_TOKENS,
-    SPRINGER_NATURE_SUPPLEMENTARY_TEXT_TOKENS,
-    ProviderAssetRules,
     ProviderCleanupRules,
     ProviderFormulaRules,
     ProviderHtmlRules,
@@ -65,11 +60,10 @@ from ._pdf_common import (
 from ._pdf_http import fetch_pdf_over_http
 from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle
+from ._springer_assets import springer_attachment_role
 from ._springer_attempt import (
     MARKDOWN_TEXT_KEY,
     SpringerHtmlAttempt,
-    _cached_springer_html_payload,
-    _cached_springer_scoped_assets,
     _springer_accepted_html_not_fulltext_message,
     _springer_fallback_attempt,
     _springer_fulltext_failure_message,
@@ -103,6 +97,19 @@ from .base import (
 )
 from .html_springer_nature import springer_article_roots
 
+# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
+# when publisher text changes.
+SPRINGER_NATURE_MARKDOWN_PROMO_TOKENS = (
+    "sign up for alerts",
+    "download citation",
+    "reprints and permissions",
+    "similar content being viewed by others",
+)
+SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS = (
+    "c-article-equation",
+    "c-article-equation__content",
+)
+
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["springer"]
 
 
@@ -116,26 +123,6 @@ def _springer_request(doi: str, metadata: Mapping[str, Any]) -> tuple[str, str]:
     return normalized, choose_public_landing_page_url(
         metadata.get("landing_page_url"), doi_url
     ) or doi_url
-
-
-def _html_assets(
-    attempt: SpringerHtmlAttempt, context: RuntimeContext, asset_profile: AssetProfile
-) -> list[dict[str, Any]]:
-    if asset_profile == "none":
-        return []
-    assets = _cached_springer_scoped_assets(
-        context,
-        attempt.asset_body_html,
-        attempt.response_url,
-        asset_profile="all",
-        supplementary_html_text=attempt.asset_supplementary_html,
-        source_data_html_text=attempt.asset_source_data_html,
-    )
-    # Structured tables enter the object index through extraction diagnostics.
-    media = [a for a in attempt.inline_table_assets if not a.get("no_binary_required")]
-    return _filter_springer_assets_for_profile(
-        [*assets, *media], asset_profile=asset_profile
-    )
 
 
 class SpringerClient(ProviderClient):
@@ -152,7 +139,6 @@ class SpringerClient(ProviderClient):
     to_article_model = _springer_result.to_article_model
     _fetch_table_page = _springer_tables._fetch_table_page
     _prepare_html_with_inline_tables = _springer_tables._prepare_html_with_inline_tables
-    _render_table_page_markdown = _springer_tables._render_table_page_markdown
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
@@ -242,7 +228,7 @@ class SpringerClient(ProviderClient):
             diagnostics={
                 "pdf_timings": timings,
                 **(
-                    {"springer_supplementary": asdict(supplementary)}
+                    {"attached_supplementary": asdict(supplementary)}
                     if supplementary is not None
                     else {}
                 ),
@@ -345,7 +331,9 @@ class SpringerClient(ProviderClient):
                 asset_profile=asset_profile,
             )
             if attempt.diagnostics.accepted:
-                assets = _html_assets(attempt, runtime_context, asset_profile)
+                assets = _filter_springer_assets_for_profile(
+                    attempt.extracted_assets, asset_profile=asset_profile
+                )
                 return self._accepted_html_payload(
                     attempt, runtime_context, asset_profile, assets
                 )
@@ -397,12 +385,12 @@ class SpringerClient(ProviderClient):
         metadata: Mapping[str, Any],
         context: RuntimeContext,
     ) -> tuple[str, Mapping[str, Any]]:
-        extraction_payload = _cached_springer_html_payload(
-            context,
-            html_text,
-            source_url,
-        )
-        return str(extraction_payload.get(MARKDOWN_TEXT_KEY) or ""), extraction_payload
+        from ._springer_markdown import extract_html_payload
+
+        payload = extract_html_payload(html_text, source_url)
+        payload.pop("structure_dom", None)
+        payload.pop("confirmed_body_sections")
+        return payload.pop(MARKDOWN_TEXT_KEY), payload
 
     def prepare_fetch_result_payload(
         self,
@@ -427,7 +415,9 @@ class SpringerClient(ProviderClient):
                 context=context,
                 asset_profile=asset_profile,
             )
-            assets = _html_assets(attempt, context, asset_profile)
+            assets = _filter_springer_assets_for_profile(
+                attempt.extracted_assets, asset_profile=asset_profile
+            )
             if attempt.diagnostics.accepted:
                 html_payload = self._accepted_html_payload(
                     attempt, context, asset_profile, assets
@@ -672,9 +662,9 @@ class SpringerClient(ProviderClient):
         return ProviderArtifacts(
             assets=[*list(artifacts.assets), *pdf_assets],
             asset_failures=list(artifacts.asset_failures),
-            allow_related_assets="springer_supplementary" in content.diagnostics,
+            allow_related_assets="attached_supplementary" in content.diagnostics,
             text_only=not pdf_assets
-            and "springer_supplementary" not in content.diagnostics,
+            and "attached_supplementary" not in content.diagnostics,
             skip_trace=[download_event("springer_assets_skipped_text_only")]
             if not pdf_assets
             else [],
@@ -689,8 +679,11 @@ def _empty_body_root(soup: Any) -> bool:
 PROVIDER_BUNDLE = ProviderBundle(
     download_pdf=download_pdf,
     client_factory=SpringerClient,
+    attachment_role=springer_attachment_role,
+    owns_attachment_inventory=True,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
+        license_scope="#rightslink-content p",
         name=_PROVIDER_DEFINITION.rules_name,
         aliases=_PROVIDER_DEFINITION.rules_aliases,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
@@ -699,10 +692,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         formula=ProviderFormulaRules(
             container_tokens=SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,
-            display_selectors=SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
-        ),
-        assets=ProviderAssetRules(
-            supplementary_text_tokens=SPRINGER_NATURE_SUPPLEMENTARY_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
             empty_body_root=_empty_body_root,

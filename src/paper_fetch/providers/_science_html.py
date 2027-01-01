@@ -12,16 +12,14 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
-from ..extraction.html.object_links import resolve_retained_object_links
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.tables import render_table_markdown
 from ..extraction.markdown_render.sections import (
     render_retained_text_from_html,
     render_source_sections,
     source_selector,
 )
 from ..extraction.section_hints import normalize_section_hint_heading
-from ..models.render import render_section
+from ..models.render import render_provider_preview
 from ..quality.html_signals import (
     AAAS_DATALAYER_PATTERN,
 )
@@ -37,9 +35,8 @@ from ._html_authors import (
 )
 from ._html_references import (
     NUMBERED_BIBLIOGRAPHY_SELECTORS,
-    _reference_doi,
     _reference_label,
-    _reference_year,
+    html_citation,
 )
 from ._science_sections import extract_source_markdown as extract_source_markdown
 from ._script_json import extract_assignment_json
@@ -266,94 +263,6 @@ def extract_authors(html_text: str) -> list[str]:
 
 def science_before_block_normalization(container: Tag) -> None:
     _promote_science_availability(container)
-    _normalize_science_table_row_groups(container)
-
-
-def _normalize_science_table_row_groups(container: Tag) -> None:
-    """Single-sample-derived structural rule, limited to Science HTML tables.
-
-    Clamp spans to their source row group and collapse only the existing model
-    statistics / single-cell covariate continuation shape, in source order.
-    """
-    for group in container.select("table > thead, table > tbody, table > tfoot"):
-        rows = group.find_all("tr", recursive=False)
-        for index, row in enumerate(rows):
-            for cell in row.find_all(["th", "td"], recursive=False):
-                span_text = str(cell.get("rowspan", "1"))
-                if span_text.isdecimal() and int(span_text) > len(rows) - index:
-                    cell["rowspan"] = str(len(rows) - index)
-        # Model statistics span physical continuation lines of a single
-        # covariate list. Collapse only that shape, keeping the source order.
-        if group.name != "tbody":
-            continue
-        for index, row in enumerate(rows):
-            cells = row.find_all(["th", "td"], recursive=False)
-            if len(cells) < 2:
-                continue
-            spans = [int(str(cell.get("rowspan", "1"))) for cell in cells[:-1]]
-            span = spans[0]
-            if span <= 1 or any(value != span for value in spans):
-                continue
-            continuation = rows[index + 1 : index + span]
-            tails = [
-                part.find_all(["th", "td"], recursive=False) for part in continuation
-            ]
-            if any(len(part) != 1 or part[0].has_attr("rowspan") for part in tails):
-                continue
-            for part in tails:
-                previous = cells[-1].get_text().rstrip()
-                if not previous.endswith(("*", "/", "−", "-", "+")):
-                    cells[-1].append(" ")
-                for child in list(part[0].contents):
-                    cells[-1].append(child.extract())
-            for cell in cells[:-1]:
-                cell.attrs.pop("rowspan", None)
-            cells[-1].smooth()
-            for part in continuation:
-                part.decompose()
-
-
-def render_table_with_missing_trailing_cells(
-    node: Tag, *, label: str, caption: str
-) -> str | None:
-    """Preserve browser column positions for unspanned, short source rows."""
-    table = node if node.name == "table" else node.find("table")
-    if not isinstance(table, Tag) or table.find("table") is not None:
-        return None
-    rows = table.find_all("tr")
-    if not rows or table.find("tfoot") is not None:
-        return None
-    thead = table.find("thead")
-    if isinstance(thead, Tag) and len(thead.find_all("tr")) != 1:
-        return None
-    cells = [row.find_all(["th", "td"], recursive=False) for row in rows]
-    if not cells[0] or not all(cell.name == "th" for cell in cells[0]):
-        return None
-    width = len(cells[0])
-    if any(
-        str(cell.get(attr, "1")) != "1"
-        for row in cells
-        for cell in row
-        for attr in ("rowspan", "colspan")
-    ) or any(not row or len(row) > width for row in cells[1:]):
-        return None
-    missing = [
-        (index, len(row)) for index, row in enumerate(cells[1:], 1) if len(row) < width
-    ]
-    if not missing:
-        return None
-    clone = deepcopy(node)
-    cloned_table = clone if clone.name == "table" else clone.find("table")
-    cloned_rows = cloned_table.find_all("tr")
-    for index, count in missing:
-        for _ in range(width - count):
-            cloned_rows[index].append(Tag(name="td"))
-    rendered = render_table_markdown(clone, label=label, caption=caption)
-    notes = [
-        f"Source table note: data row {index} supplies {count} of {width} cells; missing trailing cells are left blank."
-        for index, count in missing
-    ]
-    return rendered + "\n\n" + "\n".join(notes)
 
 
 def science_classify_heading(heading: str) -> str | None:
@@ -431,8 +340,13 @@ def _promote_science_availability(container: Tag) -> None:
                     "data-paper-fetch-source"
                 ]
                 heading_node.string = heading
+                if label_path := children[index].get("data-paper-fetch-path"):
+                    heading_node["data-paper-fetch-path"] = label_path
                 section.append(heading_node)
                 retained = factory.new_tag("p")
+                if paragraph_path := paragraph.get("data-paper-fetch-path"):
+                    retained["data-paper-fetch-path"] = paragraph_path
+                    retained["data-paper-fetch-statement"] = "1"
                 children[index].replace_with(section)
                 for child in children[index + 1 : stop]:
                     retained.append(child.extract())
@@ -442,48 +356,21 @@ def _promote_science_availability(container: Tag) -> None:
                 paragraph.name = "div"
 
 
-def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
-    from ..extraction.html.shared import mark_asset_sources
-    from ._science_sections import ABSTRACT, BODY, UI
-
-    mark_asset_sources(root)
-    scope = root.select_one('[data-core-wrapper="content"]') or root
-    supplements = scope.select(
-        "section.core-supplementary-materials, section#supplementary-materials"
-    )
-    supplementary = "\n".join(str(node.extract()) for node in supplements)
-    for component in scope.select(UI):
-        if component.parent:
-            component.decompose()
-    roots = scope.select(f"{BODY}, {ABSTRACT}, article > figure, :scope > figure")
-    if scope.css.match(BODY):
-        roots = [scope]
-    selected = {id(root) for root in roots}
-    return "\n".join(
-        str(root)
-        for root in roots
-        if not any(id(parent) in selected for parent in root.parents)
-    ), supplementary
-
-
 def _render_eletters(region: Tag, source_url: str) -> str:
     letters = []
     for comment in region.select(".eletters-comment"):
         description = comment.select_one(".eletters-comment__description")
         if description is None:
             continue
-        body = "\n\n".join(
-            render_section(section)
-            for section in render_source_sections(description, source_url=source_url)
+        body = render_provider_preview(
+            render_source_sections(description, source_url=source_url)
         )
         if not body:
             continue
-        title = render_retained_text_from_html(
-            comment.select_one(".eletters-comment__title")
-        )
-        date = render_retained_text_from_html(
-            comment.select_one(".eletters-comment__date")
-        )
+        title_field = comment.select_one(".eletters-comment__title")
+        date_field = comment.select_one(".eletters-comment__date")
+        title = render_retained_text_from_html(title_field) if title_field else ""
+        date = render_retained_text_from_html(date_field) if date_field else ""
         authors = []
         for meta in comment.select(".eletters-comment__meta"):
             fields = [
@@ -507,14 +394,8 @@ def _render_eletters(region: Tag, source_url: str) -> str:
     return f"# [eLetters](<{link}>)\n\n" + "\n\n".join(letters) + "\n"
 
 
-def finalize_extraction(
-    html_text: str,
-    source_url: str,
-    markdown_text: str,
-    extraction: Mapping[str, Any],
-) -> tuple[str, dict[str, Any]]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    finalized = dict(extraction)
+def reference_payload(soup: Tag, source_url: str) -> dict[str, Any]:
+    finalized: dict[str, Any] = {}
     # The forum has its own citations and contributors, independent of the paper.
     region = soup.select_one("#backmatter #elettersSection")
     if region is not None:
@@ -523,27 +404,37 @@ def finalize_extraction(
             finalized["eletters_markdown"] = letters
     available: set[str] = set()
     for index, entry in enumerate(_reference_entries(soup), start=1):
-        parts = []
-        for content in _citation_contents(entry):
-            raw = _citation_text(content, source_url)
-            if raw:
-                parts.append((content, raw))
-                available.update(_reference_targets(entry, content))
+        parts = [
+            part
+            for part in _citation_contents(entry)
+            if part.get_text(strip=True) or part.select_one("math, img, tex-math")
+        ]
         if not parts:
             continue
-        first, first_text = parts[0]
-        doi = _reference_doi(first)
-        links = first.find_next_sibling()
-        if not doi and links and links.css.match(_REFERENCE_CONTROLS):
-            doi = _reference_doi(links, include_text=False)
-        finalized.setdefault("references", []).append(
-            {
-                "label": _reference_label(entry, fallback_index=index),
-                "raw": "\n\n".join(text for _, text in parts),
-                "doi": doi,
-                "year": _reference_year(first, first_text),
-            }
+        # A dropped leading h in a visible DOI is recoverable only when
+        # this same citation supplies the complete Crossref destination.
+        for part in parts:
+            for link in part.select('a[href^="ttps://doi.org/10."]'):
+                owner = link.find_parent(class_="citation")
+                if (
+                    owner
+                    and (crossref := owner.select_one(".core-xlink-crossref > a[href]"))
+                    and crossref["href"] == "h" + link["href"]
+                ):
+                    link["href"] = crossref["href"]
+        record = html_citation(
+            parts,
+            source_url=source_url,
+            identifiers=parts[0].find_parent(class_="citation") or entry,
+            label=_reference_label(entry, fallback_index=index),
+            controls=_REFERENCE_CONTROLS,
         )
+        if not record:
+            continue
+        for content in parts:
+            if content.get_text(strip=True):
+                available.update(_reference_targets(entry, content))
+        finalized.setdefault("references", []).append(record)
     cited = {
         str(node.get("data-xml-rid") or str(node.get("href") or "").split("#")[-1])
         for node in soup.select("a[role='doc-biblioref'], a[data-xml-rid]")
@@ -562,10 +453,4 @@ def finalize_extraction(
         ]
         finalized["missing_reference_targets"] = missing
 
-    reference_targets = {
-        str(node["id"]): str(node["id"]) for node in soup.select(".citations[id]")
-    }
-    markdown_text = resolve_retained_object_links(
-        markdown_text, source_url, reference_targets
-    )
-    return markdown_text, finalized
+    return finalized

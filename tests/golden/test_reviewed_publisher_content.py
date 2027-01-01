@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.canonical_content import source_reference_text, source_xml_soup
+from tests.support.markdown_presentation import markdown_soup
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_publisher_content import _words
 
@@ -161,15 +162,16 @@ def test_reviewed_reference_identifiers(doi, author, title, identifier, index):
 
 
 def test_real_aip_supplement_identity_and_scope():
-    from paper_fetch.providers import _aip_html
+    from paper_fetch.providers.aip import AipClient
+    from tests.support.silverchair import html_inventory
 
     fixture = golden_corpus_fixture_for_doi(CASES[3][0])
     raw = fixture.raw_path.read_text()
-    all_assets = _aip_html.scoped_asset_extractor(
-        raw, fixture.source_url, asset_profile="all"
+    all_assets = html_inventory(
+        AipClient(None, {}), raw, fixture.source_url, asset_profile="all"
     )
-    body_assets = _aip_html.scoped_asset_extractor(
-        raw, fixture.source_url, asset_profile="body"
+    body_assets = html_inventory(
+        AipClient(None, {}), raw, fixture.source_url, asset_profile="body"
     )
     supplements = [a for a in all_assets if a["kind"] == "supplementary"]
     assert {a["url"] for a in supplements} == {
@@ -210,7 +212,11 @@ def test_real_jats_supplements_retain_source_identity_without_claiming_download(
             markdown = article.to_ai_markdown(
                 include_refs="all", asset_profile="all", max_tokens="full_text"
             )
-            assert markdown.count(f"[{source_href}](") == 1
+            assert [
+                a["href"]
+                for a in markdown_soup(markdown).select("a[href]")
+                if a.text == source_href
+            ] == [asset.original_url]
         else:
             assert href in asset.original_url
 

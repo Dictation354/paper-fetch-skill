@@ -6,6 +6,7 @@ All matching evidence is internal; conversion to ArticleModel performs no I/O.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import unicodedata
@@ -15,6 +16,7 @@ from contextvars import copy_context
 from copy import copy
 from dataclasses import dataclass, replace
 from typing import Any
+from urllib.parse import quote, urlencode
 
 from ..http import HttpRequestPolicy, RequestCancelledError
 from ..http.transport import request_cancel_check, request_timeout_limit
@@ -269,6 +271,7 @@ def _crossref_client(context, budget):
         # Copy the lightweight client, never mutate the shared client's transport.
         crossref = copy(crossref)
         crossref.lookup = copy(crossref.lookup)
+        crossref.lookup.retain_candidates = True
         crossref.lookup.transport = _RequestTransport(
             crossref.lookup.transport, context, budget=budget
         )
@@ -277,12 +280,14 @@ def _crossref_client(context, budget):
 
 def complete_reference_dois(doi, payload, context):
     """Fill missing DOIs in accepted XML using Crossref bibliographic evidence."""
+    from ..source_snapshot import SourceInputs
     from ..workflow.session_cache import CROSSREF_METADATA_KEY
     from ._elsevier_xml import elsevier_xml_root_from_payload
 
     started = time.perf_counter()
     budget = _ReferenceBudget(context)
     diagnostics: dict[str, list[dict[str, Any]]] = {"matches": [], "attempts": []}
+    inputs = payload.content.source_inputs or SourceInputs()
 
     def attempt(operation, *args, **kwargs):
         budget.remaining()
@@ -306,11 +311,33 @@ def complete_reference_dois(doi, payload, context):
         return result
 
     def fill(records, source, targets, *, work=False, keys=True):
-        candidates = [
-            metadata_citation(record, work=work)
-            for record in records
-            if isinstance(record, Mapping)
+        # Retain the supplied candidate array, including incompatible neighbours,
+        # before filtering. A selected match alone cannot establish its source.
+        page = len(inputs.resources) + 1
+        filename = f"crossref-{page:03d}.json"
+        url = "https://api.crossref.org/works"
+        if work:
+            url += "?" + urlencode(
+                {"rows": 5, "query.bibliographic": pending[targets[0]].title}
+            )
+        else:
+            url += "/" + quote(doi, safe="")
+        rows = [row for row in records if isinstance(row, Mapping)]
+        if not rows:
+            return
+        original = rows[0].get("_bibliography", {}).get("response", records)
+        inputs.add_resource(
+            filename,
+            json.dumps(original, ensure_ascii=False).encode(),
+            url,
+            "json",
+        )
+        positions = [
+            row.get("_bibliography", {}).get("position", i)
+            for i, row in enumerate(records)
+            if isinstance(row, Mapping)
         ]
+        candidates = [metadata_citation(row, work=work) for row in rows]
         for index in targets:
             target = pending[index]
             matched = match_citation(
@@ -319,6 +346,8 @@ def complete_reference_dois(doi, payload, context):
             if matched is None:
                 continue
             candidate, basis = matched
+            position = positions[candidates.index(candidate)]
+            field = "doi" if original[position].get("doi") else "DOI"
             diagnostics["matches"].append(
                 {
                     "index": index,
@@ -326,6 +355,11 @@ def complete_reference_dois(doi, payload, context):
                     "doi": candidate.doi,
                     "source": source,
                     "basis": basis,
+                    "source_name": filename,
+                    "source_index": position,
+                    "source_field": field,
+                    "raw_identifier": original[position][field],
+                    "source_url": url,
                     "evidence": {
                         "title": candidate.title,
                         "first_author": candidate.first_author,
@@ -447,17 +481,14 @@ def complete_reference_dois(doi, payload, context):
             {"source": source, "outcome": "unavailable", "reason": type(exc).__name__}
         )
     duration_ms = round((time.perf_counter() - started) * 1000, 3)
-    inputs = payload.content.source_inputs
-    if context.retain_source_snapshot:
-        from ..source_snapshot import SourceInputs
-
-        inputs = inputs or SourceInputs()
+    if diagnostics["matches"] or context.retain_source_snapshot:
         inputs.add_json(
             "reference_completion.json",
             [
                 {k: v for k, v in match.items() if k != "index"}
                 for match in diagnostics["matches"]
             ],
+            url=payload.content.source_url,
         )
     payload.content = replace(
         payload.content,

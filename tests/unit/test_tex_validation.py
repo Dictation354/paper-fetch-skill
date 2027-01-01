@@ -50,7 +50,7 @@ def test_failed_source_uses_sanitized_copy_and_validates_each_backend(monkeypatc
     monkeypatch.setattr(convert, "convert_mathml_element_to_latex", backend)
     monkeypatch.setattr(
         TexValidationSession,
-        "validate",
+        "_validate",
         lambda self, tex, display: TexValidation(
             tex == "X", None if tex == "X" else "bad TeX"
         ),
@@ -83,7 +83,7 @@ def test_failed_source_uses_sanitized_copy_and_validates_each_backend(monkeypatc
 @pytest.mark.parametrize("mathml", [None, ET.fromstring("<math><mi>x</mi></math>")])
 def test_all_failed_or_unavailable_preserves_original(monkeypatch, mathml):
     monkeypatch.setattr(
-        TexValidationSession, "validate", lambda *a: TexValidation(False, "bad TeX")
+        TexValidationSession, "_validate", lambda *a: TexValidation(False, "bad TeX")
     )
     monkeypatch.setattr(
         convert,
@@ -97,7 +97,7 @@ def test_all_failed_or_unavailable_preserves_original(monkeypatch, mathml):
     assert not result.valid and result.validation_errors
     monkeypatch.setattr(
         TexValidationSession,
-        "validate",
+        "_validate",
         lambda *a: TexValidation(False, "unavailable", available=False),
     )
     monkeypatch.setattr(

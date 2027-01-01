@@ -17,7 +17,7 @@ from ..reason_codes import (
     NOT_SUPPORTED,
 )
 from ..tracing import TraceEvent, trace_event
-from ..utils import empty_asset_results, normalize_text, provider_display_name
+from ..utils import empty_asset_results, provider_display_name
 from ._errors import (
     PreparedFetchResultPayload,
     ProviderArtifacts,
@@ -35,7 +35,6 @@ from ._errors import (
 
 if TYPE_CHECKING:
     from ..artifacts import ArtifactStore
-    from ..extraction.html.assets.assembly import AssetExtractor
     from ..metadata.types import ProviderMetadata
     from ..models.schema import ArticleModel, AssetProfile
     from ..runtime import RuntimeContext
@@ -107,7 +106,6 @@ class ProviderClient:
     """Provider interface used by the fetch workflow."""
 
     name = "provider"
-    supplementary_extractor: AssetExtractor | None = None
     official_provider = True
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
@@ -172,15 +170,9 @@ class ProviderClient:
         metadata: Mapping[str, Any],
         context: RuntimeContext,
     ) -> tuple[str, Mapping[str, Any]]:
-        del metadata, context
-        from ..extraction.html import render_html_markdown
-
-        return render_html_markdown(html_text, source_url), {
-            "html_to_markdown": {
-                "provider": self.name,
-                "parser": "generic",
-            }
-        }
+        raise ProviderFailure(
+            NOT_SUPPORTED, f"{self.name} HTML extraction is not available."
+        )
 
     def ensure_html_markdown(
         self,
@@ -192,10 +184,20 @@ class ProviderClient:
         content = raw_payload.content
         if "html" not in content.content_type.lower():
             return raw_payload
-        if raw_payload._markdown_attempted is content or normalize_text(
-            content.markdown_text
+        if (
+            content.body_sections is not None
+            or raw_payload._markdown_attempted is content
         ):
             return raw_payload
+
+        # A pre-rendered preview cannot supply source owners or object identities.
+        if content.markdown_text or "extraction" in content.diagnostics:
+            diagnostics = dict(content.diagnostics)
+            diagnostics.pop("extraction", None)
+            diagnostics.pop("availability_diagnostics", None)
+            content = raw_payload.content = replace(
+                content, markdown_text=None, diagnostics=diagnostics
+            )
 
         from ..extraction.html import decode_html
         from ..quality.access_boundary import propagate_paywall
@@ -203,17 +205,41 @@ class ProviderClient:
         html_text = decode_html(
             bytes(content.body or b""),
             content_type=content.content_type,
-        ).strip()
-        if not html_text:
+        )
+        if not html_text.strip():
+            raw_payload._markdown_attempted = content
             return raw_payload
 
         try:
-            markdown_text, extraction = self.html_to_markdown(
-                html_text,
-                content.source_url or str(metadata.get("landing_page_url") or ""),
-                metadata=metadata,
-                context=context,
-            )
+            from ..extraction.source_ledger import Resource
+            from ..source_snapshot import SourceInputs
+
+            inputs = content.source_inputs or SourceInputs()
+            if "primary" not in inputs.sources.resources:
+                from bs4 import BeautifulSoup
+
+                from ..extraction.html.parsing import choose_parser
+
+                inputs.sources.add(
+                    Resource(
+                        "primary",
+                        "html",
+                        inputs.primary or bytes(content.body),
+                        content.source_url,
+                    ),
+                    root=BeautifulSoup(html_text, choose_parser()),
+                )
+            with inputs.sources.extract(
+                self.name,
+                str(metadata.get("doi") or ""),
+                content.route_name or content.route_kind,
+            ):
+                markdown_text, extraction = self.html_to_markdown(
+                    html_text,
+                    content.source_url or str(metadata.get("landing_page_url") or ""),
+                    metadata=metadata,
+                    context=context,
+                )
         except Exception as exc:
             propagate_paywall(exc)
             raw_payload._markdown_attempted = content
@@ -222,17 +248,19 @@ class ProviderClient:
             )
             return raw_payload
 
+        extraction_payload = dict(extraction)
+        sections = extraction_payload.pop("body_sections", None)
         markdown_text = str(markdown_text or "").strip()
-        if not markdown_text:
+        if sections is None:
             raw_payload._markdown_attempted = content
             raw_payload.warnings.append(
-                f"{self.name} HTML-to-Markdown conversion did not produce usable Markdown."
+                f"{self.name} HTML-to-Markdown conversion did not produce structured sections."
             )
             return raw_payload
 
+        assets = extraction_payload.pop("extracted_assets", content.extracted_assets)
         diagnostics = dict(content.diagnostics)
-        if extraction:
-            extraction_payload = dict(extraction)
+        if extraction_payload:
             diagnostics["extraction"] = extraction_payload
             availability = extraction_payload.get("availability_diagnostics")
             if isinstance(availability, Mapping):
@@ -247,6 +275,9 @@ class ProviderClient:
         raw_payload.content = replace(
             content,
             markdown_text=markdown_text,
+            body_sections=sections,
+            extracted_assets=assets,
+            source_inputs=inputs,
             diagnostics=diagnostics,
         )
         return raw_payload

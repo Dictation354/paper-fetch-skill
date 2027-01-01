@@ -12,7 +12,9 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from paper_fetch.acquisition import is_pdf_article
+from paper_fetch.models.codec import article_from_payload, model_to_payload
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.models.render import render_provider_preview
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample
 from tests.paths import REPO_ROOT
@@ -114,15 +116,30 @@ def test_audited_current_output_is_persisted_and_links_are_portable(
         assert "> The study quantifies" in markdown
         assert "&gt; The study quantifies" not in markdown
     if sample_id == "10.1016_j.edumed.2018.09.002":
-        for number in range(1, 4):
-            assert f"![Figura {number}]" in markdown
-            assert f"**Figura {number}.**" in markdown
+        xml = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
+        labels = [node.get_text(strip=True) for node in xml.select("figure > label")]
+        assert labels == ["Figura 1", "Figura 2", "Figura 3"]
+        rendered = BeautifulSoup(MarkdownIt().render(markdown), "lxml")
+        images = rendered.select('img[alt^="Figura "]')
+        assert [img["alt"] for img in images] == labels
+        assert [
+            img.parent.find_next_sibling().strong.get_text() for img in images
+        ] == labels
     if fixture.provider == "frontiers":
         assert not re.search(r"et al\.\s*\.", markdown)
         count = 6 if "fpls" in sample_id else 1
         assert markdown.count("## Supplementary") == 1
-        for number in range(1, count + 1):
-            assert markdown.count(f"[Table_{number}.docx]") == 1
+        xml = BeautifulSoup(fixture.raw_path.read_bytes(), "xml")
+        expected = [
+            item["xlink:href"]
+            for item in xml.select("back > sec > supplementary-material")
+        ]
+        assert expected == [f"Table_{number}.docx" for number in range(1, count + 1)]
+        assert [
+            a.get_text(strip=True)
+            for a in html.select("a[href]")
+            if a.get_text(strip=True) in expected
+        ] == expected
         if count == 1:
             assert "public-pages-files-2025.frontiersin.org" in markdown
     if sample_id == "10.1063_1.39658":
@@ -158,7 +175,9 @@ def test_all_24_signed_images_match_saved_source_objects(doi, count):
         # visual abstract is retained even when its bytes were never archived.
         source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
         graphic = source.select_one(".graphical-abstract .fig-graphic img")
-        expected_url = graphic.get("data-src") or graphic["src"]
+        from tests.support.silverchair import public_cdn_link
+
+        expected_url = public_cdn_link(graphic.get("data-src") or graphic["src"])
         assert [i.url for i in images if i.alt == "Visual Abstract"] == [expected_url]
         images = [i for i in images if i.alt != "Visual Abstract"]
     assert len(images) == count
@@ -193,28 +212,27 @@ def test_acs_wide_table_keeps_all_source_rows_under_one_number():
     fixture = golden_corpus_fixture_for_doi("10.1021/acsomega.3c06992")
     source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
     wrapper = source.find(id="tbl2").find_parent(class_="table-wrap")
-    from paper_fetch.extraction.html.tables import render_table_inline_text
-    from paper_fetch.providers._acs_html import render_acs_table
-
-    markdown = render_acs_table(wrapper, label="Table 2.", caption="Source caption")
-    tokens = MarkdownIt().enable("table").parse(markdown)
-    cells = [
-        tokens[i + 1].content
-        for i, token in enumerate(tokens[:-1])
-        if token.type == "td_open"
-    ]
-    expected = []
-    visible = [t for t in wrapper.select("table") if not t.get("aria-hidden")]
-    for table in visible:
-        for cell in table.select("tbody td"):
-            expected.append(render_table_inline_text(cell))
-    assert cells == expected
+    article = build_article_from_fixture(fixture)
+    restored = article_from_payload(json.loads(json.dumps(model_to_payload(article))))
+    markdown = persisted_fixture_markdown(fixture, restored)
     assert markdown.count("**Table 2.**") == 1
-    for table in visible:
-        for span in table.select("thead th[colspan]"):
-            expression = render_table_inline_text(span)
-            if expression:
-                assert markdown.count(expression) == 1
+    actual = BeautifulSoup(markdown.split("**Table 2.**")[1], "lxml").select("table")
+    visible = wrapper.select(".table-overflow > table")
+    assert len(visible) == len(actual) == 2
+
+    def content(cell):
+        return "".join(cell.get_text().split()).replace("\xad", "")
+
+    for original, final in zip(visible, actual, strict=True):
+        assert [
+            [content(c) for c in row.select("td")] for row in final.select("tbody tr")
+        ] == [
+            [content(c) for c in row.select("td")]
+            for row in original.select("tbody tr")
+        ]
+        assert [
+            (c["colspan"], content(c)) for c in final.select("thead th[colspan]")
+        ] == [(c["colspan"], content(c)) for c in original.select("thead th[colspan]")]
 
 
 def _historical_html(doi):
@@ -257,6 +275,7 @@ def test_historical_acs_multiline_title_and_sections_are_complete():
                 body=source.encode(),
                 markdown_text=markdown,
                 merged_metadata=metadata,
+                body_sections=extraction.pop("body_sections"),
                 diagnostics={"extraction": extraction},
             ),
         ),
@@ -361,19 +380,21 @@ def test_saved_plos_xml_tables_appear_once_and_reference_names_keep_spacing():
             source, source_url="https://journals.plos.org/article/file?id=" + doi
         )
         assert extracted is not None
-        rendered = BeautifulSoup(
-            MarkdownIt("commonmark").render(extracted.markdown_text), "lxml"
-        )
-        for table in soup.select("table-wrap"):
+        markdown = render_provider_preview(extracted.body_sections)
+        rendered = BeautifulSoup(MarkdownIt("commonmark").render(markdown), "lxml")
+        objects = [
+            o for o in extracted.sources.registry.objects.values() if o.kind == "table"
+        ]
+        for table, obj in zip(soup.select("table-wrap"), objects, strict=True):
             label = table.find("label").get_text(" ", strip=True)
-            matching = [
-                p for p in rendered.select("p") if p.get_text(strip=True) == label
-            ]
-            assert len(matching) == 1
+            assert obj.label == label and table["id"] in obj.reference_targets
             object_doi = table.select_one(
                 ":scope > object-id[pub-id-type=doi]"
             ).get_text(strip=True)
-            assert matching[0].a["href"] == f"https://doi.org/{object_doi}"
+            url = f"https://doi.org/{object_doi}"
+            (link,) = rendered.select(f'a[href="{url}"]')
+            assert link.get_text(strip=True) == label
+            assert link.parent.name == "strong" and link.parent.parent.name == "p"
         for original, reference in zip(
             soup.select("ref-list > ref"), extracted.references, strict=True
         ):
@@ -405,7 +426,38 @@ def test_iop_bibliography_preserves_nonempty_publisher_slots(doi, count):
     ]
     article = build_article_from_fixture(fixture)
     assert len(slots) == len(article.references) == count
-    assert [int(ref.raw.split(".", 1)[0]) for ref in article.references] == slots
+    # The physical meta ordinal survives empty records. Author-year citations
+    # supply no printed number, even when the target ID ends in an integer.
+    seen = {
+        a.get_text(strip=True)
+        for a in soup.select('a[href*="#"]')
+        if (m := re.search(r"bib(\d+)$", a["href"])) and a.get_text(strip=True) == m[1]
+    }
+    for slot, ref in zip(slots, article.references, strict=True):
+        node = original[slot - 1]
+        ordinal = len(node.find_previous_siblings("meta")) + 1
+        assert ref.segments[0].source.node_path == f"/html[1]/head[1]/meta[{ordinal}]"
+        if str(slot) in seen:
+            assert ref.label == str(slot) and ref.raw.startswith(f"{slot}. ")
+        else:
+            assert not ref.label and not ref.raw.startswith(f"{slot}. ")
+        if match := re.search(
+            r"citation_doi=(.*?)(?=;\s*citation_\w+=|;?\s*$)", node["content"]
+        ):
+            raw = match[1]
+            assert ref.raw_identifier == raw
+            if ";" in raw:
+                from html import escape
+                from urllib.parse import unquote
+
+                restored = article_from_payload(model_to_payload(article))
+                copy = restored.references[slots.index(slot)]
+                assert copy.raw_identifier == raw
+                assert copy.canonical_doi == raw.casefold()
+                assert unquote(copy.rendered_target) == "https://doi.org/" + raw
+                output = persisted_fixture_markdown(fixture, restored)
+                assert escape(raw) in output
+                assert f"[DOI]({copy.rendered_target})" in output
     if doi.endswith("ae1dfc"):
         assert re.search(
             r"10\s*\^\s*\{?[-−]\s*8", persisted_fixture_markdown(fixture, article)
@@ -443,7 +495,7 @@ def test_iop_bibliography_preserves_nonempty_publisher_slots(doi, count):
         ),
         (
             "10.1111/gcb.15322",
-            ["**Equation 8.**", "By obtaining a time derivative", "**Equation 9.**"],
+            ["By obtaining a time derivative"],
         ),
         (
             "10.1175/jpo-d-23-0234.1",
@@ -464,6 +516,16 @@ def test_source_specific_statements_and_controls(doi, markers):
     fixture = golden_corpus_fixture_for_doi(doi)
     article = build_article_from_fixture(fixture)
     markdown = persisted_fixture_markdown(fixture, article)
+    if fixture.provider == "wiley":
+        soup = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+        before, after = [
+            soup.select_one(f'.inline-equation[id$="-disp-{n:04d}"]') for n in (8, 9)
+        ]
+        assert all(
+            not n.select_one(".inline-equation__label").get_text(strip=True)
+            for n in (before, after)
+        )
+        markers = [before.img["src"], *markers, after.img["src"]]
     pos = 0
     for marker in markers:
         pos = markdown.index(marker, pos) + len(marker)

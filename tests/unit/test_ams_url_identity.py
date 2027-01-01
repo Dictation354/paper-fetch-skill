@@ -320,7 +320,7 @@ def test_interactive_url_supplementary_continues_after_auth(
             source="ams",
             target=target,
             supplementary=SupplementaryResult(
-                assets=[{"path": str(local), "url": URL + "?supplement=1"}],
+                assets=[{"path": str(local), "url": URL + "/supplement.txt"}],
                 discovery_complete=True,
                 identity_verified=True,
                 source_urls=[URL],

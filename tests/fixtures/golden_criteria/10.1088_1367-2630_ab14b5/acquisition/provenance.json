@@ -1,0 +1,31 @@
+{
+  "records": [
+    {
+      "doi": "10.1088/1367-2630/ab14b5",
+      "provider": "iop",
+      "route": "browser_html",
+      "resource_id": "primary",
+      "transport": "IopClient via managed Scrapling Chromium",
+      "requested_url": "https://iopscience.iop.org/article/10.1088/1367-2630/ab14b5",
+      "final_url": "https://iopscience.iop.org/article/10.1088/1367-2630/ab14b5",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2026-12-31T08:21:09.568316+00:00",
+      "capture_time_basis": "Completion of the managed article retrieval.",
+      "body_file": "original.html",
+      "size": 216742,
+      "sha256": "6a29e0f7e9955acbac6c03eda8d5871650af82317519feb57cd25304e04b4f8d",
+      "original_sha256": "cf84278076fd338ac14ebd350c61eb4ffd7df2918540b7da8ef6cff1654f99d7",
+      "snapshot_sha256": "4b3b00476b393464a0b29be4aef2948cc887100a26a95d095c6e84676b779c19",
+      "access_conditions": "The article declares CC BY 3.0 at http://creativecommons.org/licenses/by/3.0/. IOP Publishing Ltd. The original article retains author credit and licence information.",
+      "redactions": [
+        "SourceSnapshotBundle removed executable scripts and private parameters.",
+        "Excluded non-article navigation, forms, site header and footer, styles, iframes, consent, advertising, notification and sharing controls.",
+        "Replaced the correspondence email address in the desktop and mobile author panels with [redacted]."
+      ]
+    }
+  ]
+}

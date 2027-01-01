@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import tempfile
 from collections.abc import Mapping
-from dataclasses import asdict, replace
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -14,13 +14,7 @@ from ..browser_runtime_policy import selected_backend
 from ..config import build_browser_user_agent, build_publisher_user_agent
 from ..extraction.html import decode_html
 from ..extraction.html.availability_policy import AvailabilityPolicy, LandingIdentity
-from ..extraction.html.provider_rules import (
-    IEEE_AVAILABILITY_DROP_KEYWORDS,
-    IEEE_EXTRACTION_CLEANUP_SELECTORS,
-    IEEE_SITE_RULE_OVERRIDES,
-    ProviderCleanupRules,
-    ProviderHtmlRules,
-)
+from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..extraction.html.signals import summarize_visible_html
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
@@ -59,9 +53,9 @@ from . import _ieee_recovery_policy as ieee_recovery_policy
 from . import _ieee_supplementary as ieee_supplementary
 from . import _ieee_url as ieee_url
 from ._definitions import PROVIDER_DEFINITIONS
-from ._ieee_asset_identity import IEEE_ASSET_RETRY_POLICY
 from ._ieee_asset_recovery import annotate_ieee_preview
 from ._ieee_html_payload import build_ieee_html_payload
+from ._ieee_html_rules import IEEE_SITE_RULE_OVERRIDES
 from ._ieee_metadata import _parse_landing_metadata
 from ._ieee_pdf import handle_stamp_pdf
 from ._ieee_routes import landing_route_name
@@ -128,9 +122,6 @@ _ieee_html_browser_recovery_allowed = ieee_recovery_policy.html_browser_recovery
 
 class IeeeClient(ProviderClient):
     name = "ieee"
-    supplementary_extractor = staticmethod(
-        ieee_supplementary._extract_ieee_supplementary_assets
-    )
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
@@ -236,8 +227,6 @@ class IeeeClient(ProviderClient):
     def _fetch_multimedia_assets(
         self, landing_attempt: ieee_metadata.IeeeLandingAttempt
     ) -> list[dict[str, str]]:
-        if landing_attempt.supplementary_index is not None:
-            return landing_attempt.supplementary_index.content.extracted_assets
         if not landing_attempt.article_number:
             return []
         document_url = self._document_url(landing_attempt.article_number)
@@ -542,38 +531,19 @@ class IeeeClient(ProviderClient):
         *,
         context: RuntimeContext | None = None,
     ) -> _RawFulltextPayload:
-        runtime_context = self._runtime_context(context)
+        return self._fetch_document(
+            doi, metadata, self._runtime_context(context), images_only=False
+        )
+
+    def fetch_image_source(self, doi, metadata, *, context):
+        return self._fetch_document(doi, metadata, context, images_only=True)
+
+    def _fetch_document(
+        self, doi, metadata, runtime_context, *, images_only: bool
+    ) -> _RawFulltextPayload:
         landing_attempt = self._fetch_landing_attempt(
             doi, metadata, context=runtime_context
         )
-        if runtime_context.asset_profile == "all":
-            from .supplementary import _ieee_index
-
-            try:
-                index = _ieee_index(
-                    self, doi, metadata, runtime_context, landing_attempt
-                )
-            except ProviderFailure as exc:
-                index = _RawFulltextPayload(
-                    provider=self.name,
-                    content=ProviderContent(
-                        route_kind="html",
-                        source_url=landing_attempt.response_url,
-                        content_type="text/html",
-                        body=b"",
-                        diagnostics={
-                            "supplementary_identity_verified": False,
-                            "supplementary_discovery_failures": [
-                                {
-                                    "kind": "supplementary",
-                                    "reason": exc.code,
-                                    "message": exc.message,
-                                }
-                            ],
-                        },
-                    ),
-                )
-            landing_attempt = replace(landing_attempt, supplementary_index=index)
         pdf_failure_diagnostics: dict[str, Any] | None = None
 
         def run_browser_html(state: ProviderWaterfallState) -> _RawFulltextPayload:
@@ -619,6 +589,12 @@ class IeeeClient(ProviderClient):
             )
 
         def final_failure(state: ProviderWaterfallState) -> ProviderFailure:
+            if images_only:
+                return (
+                    state.failure("browser_html")
+                    or state.failure("html")
+                    or ProviderFailure(NO_RESULT, "No IEEE HTML source.")
+                )
             failures = [
                 (
                     "html",
@@ -686,6 +662,7 @@ class IeeeClient(ProviderClient):
                     label="pdf",
                     route_name="direct_pdf",
                     run=run_pdf,
+                    condition=lambda state: not images_only,
                     failure_event=fulltext_event("ieee", "fail", route="pdf"),
                     continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
                     failure_warning=lambda failure, _state: (
@@ -696,6 +673,7 @@ class IeeeClient(ProviderClient):
                     label="abstract",
                     route_name="direct_landing",
                     run=run_abstract,
+                    condition=lambda state: not images_only,
                     continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
                 ),
             ],
@@ -704,16 +682,63 @@ class IeeeClient(ProviderClient):
             client=self,
             final_failure_factory=final_failure,
         )
-        if payload.content.route_kind == "html":
+        if images_only:
+            return payload
+        html = payload.content.route_kind == "html"
+        if html:
+            landing_attempt = replace(
+                landing_attempt,
+                source_inputs=payload.content.source_inputs,
+                browser_context_seed=payload.content.browser_context_seed
+                or landing_attempt.browser_context_seed,
+            )
+        if runtime_context.asset_profile == "all":
+            from .supplementary import _ieee_index
+
+            # Only the selected HTML response owns the discovery ledger. A PDF
+            # fallback must not inherit the primary of a rejected REST response.
+            store = runtime_context.artifact_store
+            try:
+                index = _ieee_index(
+                    self,
+                    doi,
+                    metadata,
+                    runtime_context,
+                    landing_attempt
+                    if html
+                    else replace(landing_attempt, source_inputs=None),
+                    download=bool(store and store.asset_download_dir is not None),
+                )
+            except ProviderFailure as exc:
+                index = _RawFulltextPayload(
+                    provider=self.name,
+                    content=ProviderContent(
+                        route_kind="html",
+                        source_url=landing_attempt.response_url,
+                        content_type="text/html",
+                        body=b"",
+                        diagnostics={
+                            "supplementary_identity_verified": False,
+                            "supplementary_discovery_failures": [
+                                {
+                                    "kind": "supplementary",
+                                    "reason": exc.code,
+                                    "message": exc.message,
+                                }
+                            ],
+                        },
+                    ),
+                )
+            runtime_context.set_session_cache(
+                ("ieee-supplementary", doi), index, copy_value=False
+            )
+            materials = index.content.extracted_assets
+        elif html:
+            materials = self._fetch_multimedia_assets(landing_attempt)
+        if html:
             from ._ieee_html_payload import apply_multimedia
 
-            apply_multimedia(payload, self._fetch_multimedia_assets(landing_attempt))
-        if landing_attempt.supplementary_index is not None:
-            runtime_context.set_session_cache(
-                ("ieee-supplementary", doi),
-                landing_attempt.supplementary_index,
-                copy_value=False,
-            )
+            apply_multimedia(payload, materials)
         return payload
 
     def html_to_markdown(
@@ -728,9 +753,9 @@ class IeeeClient(ProviderClient):
             html_text, source_url, metadata=metadata, context=context
         )
         return extraction.markdown_text, {
-            "body_sections": [asdict(s) for s in extraction.body_sections],
+            "body_sections": extraction.body_sections,
             "abstract_sections": extraction.abstract_sections,
-            "section_hints": extraction.section_hints,
+            "semantic_losses": extraction.semantic_losses,
             "marker_counts": extraction.marker_counts,
         }
 
@@ -785,12 +810,12 @@ class IeeeClient(ProviderClient):
         asset_failures: list[Mapping[str, Any]] | None = None,
         context: RuntimeContext | None = None,
     ):
-        del context
         return ieee_metadata.build_ieee_article_model(
             metadata,
             raw_payload,
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,
+            asset_profile=context.download_profile if context else None,
         )
 
     describe_artifacts = pdf_fallback_artifacts
@@ -814,11 +839,10 @@ class _IeeePagePolicy(BrowserPagePolicy):
 class _IeeeAssetPolicy(BrowserAssetPolicy):
     accepts_control_alias = staticmethod(media_control_matches)
 
-    def retry_for(self, scope, default):
-        return IEEE_ASSET_RETRY_POLICY
-
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=ieee_supplementary.attachment_role,
+    json_attachments=ieee_supplementary.multimedia_entries,
     navigate_pdf=handle_stamp_pdf,
     browser_page_policy=_IeeePagePolicy(),
     browser_asset_policy=_IeeeAssetPolicy(
@@ -832,10 +856,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
-        cleanup=ProviderCleanupRules(
-            extraction_cleanup_selectors=IEEE_EXTRACTION_CLEANUP_SELECTORS,
-            extraction_drop_keywords=IEEE_AVAILABILITY_DROP_KEYWORDS,
-        ),
+        license_scope="xpl-document-header .document-main-subheader > .ccby-indicator",
         availability=AvailabilityPolicy(
             landing_identity=_landing_identity,
             trust_confirmed_sections=True,

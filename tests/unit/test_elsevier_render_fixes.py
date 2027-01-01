@@ -5,33 +5,28 @@ import re
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.markdown_render.sections import (
-    render_container_markdown,
-    render_source_table_cell,
-)
+from paper_fetch.extraction.markdown_render.sections import render_source_sections
+from paper_fetch.extraction.source_ledger import html_document, mark_paths
 from paper_fetch.models.builders import article_from_markdown
-from paper_fetch.models.schema import SemanticLosses
+from paper_fetch.models.render import render_provider_preview
+from paper_fetch.models.schema import Reference
 from paper_fetch.providers import _elsevier_html as html
-from paper_fetch.providers._elsevier_navigation import finalize_markdown
-from paper_fetch.providers._elsevier_xml_rules import format_elsevier_reference
+from tests.support.elsevier_routes import build_elsevier_article
+from tests.support.html_fragment import render_fragment
 
 
 def render(source, *, navigation=False):
     soup = BeautifulSoup(source, "lxml")
-    losses = SemanticLosses()
-    html._prepare_dom(soup, "https://www.sciencedirect.com/article/one", losses)
-    if navigation:
-        html._prepare_navigation(soup.body, soup, [])
-    html._prepare_figures(soup.body, soup)
-    lines = []
-    render_container_markdown(
-        soup.body,
-        lines,
-        level=2,
-        preserve_heading_levels=True,
-        render_table_cell=render_source_table_cell,
-    )
-    return finalize_markdown("\n".join(lines)), losses
+    url = "https://www.sciencedirect.com/article/one"
+    with html_document("elsevier", source, url) as sources:
+        mark_paths(soup)
+        html._prepare_dom(soup, url)
+        if navigation:
+            html._prepare_navigation(soup.body, soup, [])
+        html._prepare_figures(soup.body)
+        sections = render_source_sections(soup.body, source_url=url)
+        md = render_provider_preview(sections, resolve=sources.registry.render)
+        return md, sources.registry
 
 
 def test_display_figure_math_caption_blocks_and_placeholder():
@@ -45,15 +40,18 @@ def test_display_figure_math_caption_blocks_and_placeholder():
     assert md.count("![") == 2
 
 
-def test_equation_label_comes_only_from_source_and_image_fallback_is_counted():
-    md, losses = render("""<span class="display"><span class="formula" id="eq0010">
+def test_equation_label_comes_only_from_source_and_native_image_is_registered():
+    md, registry = render("""<span class="display"><span class="formula" id="eq0010">
     <math><mi>x</mi></math></span></span>
     <span class="display"><span class="formula" id="eq0020"><span class="label">(7)</span>
     <math><mi>y</mi></math></span></span>
     <span class="display"><span class="formula"><img src="equation.png"></span></span>""")
     assert "Equation 10" not in md and "Equation 20" not in md
     assert "(7)" in md and "equation.png" in md
-    assert losses.formula_fallback_count == 1
+    (formula,) = [obj for obj in registry.objects.values() if obj.kind == "formula"]
+    assert formula.formula_source == "native_image"
+    assert formula.label is None
+    assert md.count("https://www.sciencedirect.com/article/equation.png") == 1
 
 
 def test_real_paragraph_ids_underline_and_topics_keep_prose_together():
@@ -68,28 +66,37 @@ def test_real_paragraph_ids_underline_and_topics_keep_prose_together():
     )
 
 
-def test_table_callback_reaches_nested_sections_lists_and_default_is_unchanged():
+def test_nested_list_table_has_the_same_content_through_the_shared_reader():
     source = """<section><h2>Results</h2><ul><li><div><table>
     <tr><th>A</th></tr><tr><td>x<br>y<sub>2</sub> <a href="https://example.org/">source</a>
     <math><mi>z</mi></math></td></tr></table></div></li></ul></section>"""
     md, _ = render(source)
     assert "x<br>y<sub>2</sub>" in md
     assert "[source](https://example.org/)" in md and "$z$" in md
-    lines = []
-    render_container_markdown(BeautifulSoup(source, "lxml").body, lines, level=2)
-    assert "x<br>y" not in "\n".join(lines)
+    lines = render_fragment(BeautifulSoup(source, "lxml").body).splitlines()
+    assert "x<br>y" in "\n".join(lines)
 
 
 @pytest.mark.parametrize(
     "body", ["Writer. Source.", "Writer. Source. https://doi.org/10.1000/test"]
 )
 def test_reference_doi_once_before_annotation(body):
-    raw = format_elsevier_reference(
-        1, body, "Writer, 2024", doi="10.1000/test", keys=["bib1"]
+    xml = f"""<article><body><section><para>Content.</para></section></body>
+    <bibliography><bib-reference id="bib1"><label>Writer, 2024</label><reference>
+    <doi>10.1000/test</doi></reference><source-text>{body}</source-text></bib-reference></bibliography></article>"""
+    article = build_elsevier_article(xml.encode())
+    (ref,) = article.references
+    assert ref.label == "Writer, 2024" and ref.doi == "10.1000/test"
+    output = article.to_ai_markdown(include_refs="all", max_tokens="full_text")
+    assert 'id="elsevier-bib1"' in output and "Writer." in output
+    from markdown_it import MarkdownIt
+
+    document = BeautifulSoup(
+        MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )
-    assert raw.startswith('1. <a id="elsevier-bib1"></a>Writer.')
-    assert raw.count("10.1000/test") == 1
-    assert raw.endswith("[Writer, 2024]")
+    assert document.get_text().count("10.1000/test") == 1
+    assert len(document.select('a[href="https://doi.org/10.1000/test"]')) == 1
+    assert document.get_text().count("Writer, 2024") == 1
 
 
 def test_navigation_section_and_list_object_ownership_and_table_target():
@@ -102,7 +109,8 @@ def test_navigation_section_and_list_object_ownership_and_table_target():
         navigation=True,
     )
     assert md.index("## Results") < md.index('id="elsevier-sec1"')
-    assert re.search(r'(?m)^  <a id="elsevier-fig1"></a>Caption', md)
+    assert md.index("- Item") < md.index('id="elsevier-fig1"') < md.index("Caption.")
+    assert md.index("Caption.") < md.index('id="elsevier-eq1"') < md.index("$$")
     assert 'id="elsevier-inline1"' in md and "[inline](#elsevier-inline1)" in md
     targets = re.findall(r'<a id="([^"]+)"></a>', md)
     assert len(targets) == len(set(targets))
@@ -111,43 +119,29 @@ def test_navigation_section_and_list_object_ownership_and_table_target():
 
 
 def test_finalizer_skips_literals_external_links_and_removes_unretained_targets():
-    literal = "`[literal](#elsevier-missing)`\n\n$$\n[a](#elsevier-missing)\n$$\n\n[external](https://example.org/#elsevier-missing)"
-    md = finalize_markdown(
-        '[lost](#elsevier-missing) [kept](#elsevier-one)\n\n<a id="elsevier-one"></a>Text.\n<a id="elsevier-one"></a>Again.\n'
-        + literal
-        + '\n\n<a id="elsevier-cut"></a>'
+    md, _ = render(
+        """<p><a href="#missing">lost</a> <a href="#one">kept</a></p>
+        <p id="one">Text.</p><p id="one">Again.</p>
+        <p><code>[literal](#elsevier-missing)</code></p>
+        <span class="formula"><script type="math/tex">[a](#elsevier-missing)</script></span>
+        <p><a href="https://example.org/#elsevier-missing">external</a></p>""",
+        navigation=True,
     )
     assert md.startswith("lost [kept](#elsevier-one)")
     assert md.count('id="elsevier-one"') == 1
-    assert 'id="elsevier-cut"' not in md
-    assert literal in md
+    assert chr(96) + "[literal](#elsevier-missing)" + chr(96) in md
+    assert "[a](#elsevier-missing)" in md
+    assert "[external](https://example.org/#elsevier-missing)" in md
 
 
 @pytest.mark.parametrize("refs", ["all", "none", "top1"])
 @pytest.mark.parametrize("budget", ["full_text", 500, 90, 10])
 def test_final_article_navigation_respects_reference_selection_and_budget(refs, budget):
-    text = """## Results
-
-See [first](#elsevier-ref1) and [second](#elsevier-ref2).
-
-## References
-
-1. <a id="elsevier-ref1"></a>First source.
-
-2. <a id="elsevier-ref2"></a>Second source.
-"""
-    article = article_from_markdown(
-        source="elsevier_html",
-        metadata={
-            "title": "Article",
-            "references": [
-                {"raw": '1. <a id="elsevier-ref1"></a>First source.'},
-                {"raw": '2. <a id="elsevier-ref2"></a>Second source.'},
-            ],
-        },
-        doi="10.1000/one",
-        markdown_text=text,
-    )
+    article = build_elsevier_article(b"""<article><body><section><section-title>Results</section-title>
+    <para>See <cross-ref refid="ref1">first</cross-ref> and <cross-ref refid="ref2">second</cross-ref>.</para></section></body>
+    <bibliography><bib-reference id="ref1"><label>1</label><textref>First source.</textref></bib-reference>
+    <bib-reference id="ref2"><label>2</label><textref>Second source.</textref></bib-reference></bibliography>
+    </article>""")
     md = article.to_ai_markdown(include_refs=refs, max_tokens=budget)
     if budget == "full_text":
         assert ("[second](#elsevier-ref2)" in md) == (refs == "all")
@@ -157,7 +151,6 @@ See [first](#elsevier-ref1) and [second](#elsevier-ref2).
 
 
 def test_xml_article_notes_keep_source_labels_and_table_notes_stay_out():
-    from pathlib import Path
 
     from paper_fetch.providers._article_markdown_elsevier_document import (
         build_article_structure,
@@ -170,8 +163,6 @@ def test_xml_article_notes_keep_source_labels_and_table_notes_stay_out():
     structure = build_article_structure(
         metadata={"title": "Test"},
         xml_body=xml,
-        xml_path=Path("a.xml"),
-        assets=[],
     )
     notes = "\n".join(
         section.text
@@ -182,17 +173,16 @@ def test_xml_article_notes_keep_source_labels_and_table_notes_stay_out():
     assert "* Special issue." in notes and "Table only." not in notes
 
 
-@pytest.mark.parametrize(
-    "partial",
-    [
-        '<a id="elsevier-cut',
-        '<a id="elsevier-cut">',
-        '<a id="elsevier-cut"></a...',
-        '<a id="elsevier-cut"></a>',
-    ],
-)
-def test_budget_drops_incomplete_or_orphan_generated_anchors(partial):
-    assert "<a" not in finalize_markdown("Text.\n\n" + partial)
+@pytest.mark.parametrize("budget", [32, 40, 48, 56, "full_text"])
+def test_budget_drops_incomplete_or_orphan_generated_anchors(budget):
+    article = build_elsevier_article(b"""<article><body><section><section-title>Findings</section-title>
+    <para>See <cross-ref refid="cut">later</cross-ref>.</para>
+    <para id="cut">Retained observation with a lengthy result which must be selected together with its anchor.</para>
+    </section></body></article>""")
+    md = article.to_ai_markdown(max_tokens=budget)
+    assert ('<a id="elsevier-cut"></a>' in md) == ("Retained observation" in md)
+    assert ("[later](#elsevier-cut)" in md) == ("Retained observation" in md)
+    assert '<a id="elsevier-cut' not in md.replace('<a id="elsevier-cut"></a>', "")
 
 
 def test_explicit_numeric_source_label_keeps_one_list_item():
@@ -203,18 +193,16 @@ def test_explicit_numeric_source_label_keeps_one_list_item():
     )
     tree = markdown_tree(md)
     assert len([n for n in tree.walk() if n.type == "list_item"]) == 1
-    assert inline_text(tree).startswith("1) First step.")
+    assert md.startswith(r"- 1\) First step.")
+    assert inline_text(tree).strip() == "1) First step."
 
 
 def test_pdf_never_enters_provider_finalizer(monkeypatch):
-    from paper_fetch.providers._registry import ProviderRenderPolicy
-
-    def fail(markdown):
-        raise AssertionError("PDF entered provider finalizer")
+    def fail(*args, **kwargs):
+        raise AssertionError("PDF entered HTML/XML navigation")
 
     monkeypatch.setattr(
-        "paper_fetch.provider_catalog.provider_render_policy_for_source",
-        lambda source: ProviderRenderPolicy(finalize_markdown=fail),
+        "paper_fetch.models.render_map.RenderMap.keep_local_targets", fail
     )
     article = article_from_markdown(
         source="elsevier_pdf",
@@ -226,6 +214,8 @@ def test_pdf_never_enters_provider_finalizer(monkeypatch):
 
 
 def test_bibliography_aliases_use_source_keys_instead_of_position():
+    from paper_fetch.extraction.markdown_render.sections import render_source_sections
+
     soup = BeautifulSoup(
         """<article><div id="body"><p>See <a href="#bb0040">prior</a>,
     <a href="#ref-id-bb0040">alias</a> and <a href="#bb0005">unknown</a>.</p></div>
@@ -233,18 +223,17 @@ def test_bibliography_aliases_use_source_keys_instead_of_position():
     <span class="reference" id="rf0005">A. Writer. A source.</span></li></ol></div></article>""",
         "lxml",
     )
+    mark_paths(soup)
     refs = html._references(soup)
     html._prepare_navigation(soup.select_one("#body"), soup, refs)
-    lines = []
-    render_container_markdown(soup.select_one("#body"), lines, level=2)
-    md = finalize_markdown("\n".join(lines) + "\n## References\n\n" + refs[0]["raw"])
+    (body,) = render_source_sections(soup.select_one("#body"))
+    md = render_provider_preview([body], references=[Reference(**ref) for ref in refs])
     assert "[prior](#elsevier-rf0005)" in md
     assert "[alias](#elsevier-rf0005)" in md
     assert "unknown." in md and "#elsevier-bb0005" not in md
 
 
 def test_xml_navigation_keeps_nested_formula_and_article_note_targets():
-    from pathlib import Path
 
     from paper_fetch.providers._article_markdown_elsevier_document import (
         build_article_structure,
@@ -257,19 +246,17 @@ def test_xml_navigation_keeps_nested_formula_and_article_note_targets():
     structure = build_article_structure(
         metadata={"title": "Test"},
         xml_body=xml,
-        xml_path=Path("a.xml"),
-        assets=[],
     )
-    md = finalize_markdown(
-        "\n".join(section.text for section in structure.body_sections)
-    )
+    md = render_provider_preview(structure.body_sections)
     assert "[equation](#elsevier-eq1)" in md and "[note](#elsevier-fn1)" in md
     assert md.count('id="elsevier-eq1"') == md.count('id="elsevier-fn1"') == 1
 
 
 def test_section_containing_only_subsections_keeps_its_target():
-    md = finalize_markdown(
-        '[parent](#elsevier-parent)\n\n## Parent\n\n<a id="elsevier-parent"></a>\n\n### Child\n\nContent.'
+    md, _ = render(
+        """<p><a href="#parent">parent</a></p><section id="parent"><h2>Parent</h2>
+        <section><h3>Child</h3><p>Content.</p></section></section>""",
+        navigation=True,
     )
     assert "[parent](#elsevier-parent)" in md
     assert 'id="elsevier-parent"' in md
@@ -277,19 +264,22 @@ def test_section_containing_only_subsections_keeps_its_target():
 
 @pytest.mark.parametrize("profile", ["all", "body", "none"])
 def test_navigation_respects_omitted_supplementary_sections(profile):
-    article = article_from_markdown(
-        source="elsevier_html",
-        metadata={"title": "Article"},
-        doi="10.1000/one",
-        markdown_text="""## Results
-
-See the [attachment](#elsevier-supp).
-
-## Supplementary materials
-
-<a id="elsevier-supp"></a>[Source attachment](https://example.org/source.zip)
-""",
-    )
+    source = """<article><h2>Results</h2><p>See the <a href="#supp">attachment</a>.</p>
+    <section id="supp" data-paper-fetch-section-kind="supplementary"><h2>Supplementary materials</h2>
+    <p><a href="https://example.org/source.zip">Source attachment</a></p></section></article>"""
+    url = "https://www.sciencedirect.com/article/one"
+    soup = BeautifulSoup(source, "lxml")
+    with html_document("elsevier", source, url) as sources:
+        mark_paths(soup)
+        html._prepare_navigation(soup.article, soup, [])
+        article = article_from_markdown(
+            source="elsevier_html",
+            metadata={"title": "Article"},
+            doi="10.1000/one",
+            markdown_text="",
+            registry=sources.registry,
+            body_sections=render_source_sections(soup.article, source_url=url),
+        )
     md = article.to_ai_markdown(asset_profile=profile)
     assert ("[attachment](#elsevier-supp)" in md) == (profile == "all")
     assert ('id="elsevier-supp"' in md) == (profile == "all")

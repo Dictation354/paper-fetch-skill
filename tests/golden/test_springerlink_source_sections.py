@@ -12,12 +12,15 @@ from paper_fetch import cli, runtime
 from paper_fetch.cli import fetch_runner
 from paper_fetch.models.codec import article_from_payload
 from paper_fetch.providers.springer import SpringerClient
+from paper_fetch.providers.supplementary import fetch_provider_supplementary
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
-from tests.support.markdown_presentation import visible_markdown
-from tests.support.replay import build_article_from_fixture
+from tests.support.acquired_publisher_inputs import capture_records, captured_body
+from tests.support.markdown_presentation import markdown_soup, visible_markdown
+from tests.support.replay import build_article_from_fixture, freeze_reading_artifacts
 from tests.support.springer_table_pages import captured_table_pages
+from tests.support.verification.source_audit import audit_source
 from tests.support.wiley_page_assets import png_bytes
 
 CLASSIC = "10.1007/s10584-011-0143-4"
@@ -25,6 +28,168 @@ MODERN = "10.1007/s13158-025-00473-x"
 OBSERVATION = "Permissions metrics quantify variation across samples."
 CONTINUATION = "Calibration continued after the first subgroup."
 NOTE = "Uncertainty was estimated independently for this table."
+
+
+def test_bmc_declarations_and_additional_file_keep_their_owners(tmp_path):
+    doi = "10.1186/s12859-018-2079-4"
+    main, *tables, supplement = capture_records(doi)
+    url = main["requested_url"]
+    pages = {
+        row["requested_url"]: http_response(
+            row["final_url"],
+            captured_body(doi, row),
+            row["response_headers"]["content-type"],
+        )
+        for row in [main, *tables]
+    }
+    source = BeautifulSoup(pages[url]["body"], "lxml")
+    assert source.select_one("meta[name=citation_doi]")["content"] == doi
+    assert [row["requested_url"] for row in tables] == [
+        urljoin(url, a["href"])
+        for a in source.select(".main-content a[data-test=table-link]")
+    ]
+    metadata = {"doi": doi, "landing_page_url": url}
+    transport = FixtureHtmlTransport(pages)
+    client = SpringerClient(transport, {})
+    with RuntimeContext(
+        env={}, transport=transport, asset_profile="all", artifact_mode="none"
+    ) as context:
+        raw = client.fetch_raw_fulltext(doi, metadata, context=context)
+        article = client.to_article_model(metadata, raw, context=context)
+        article = client.finalize_fetch_result_article(article, raw_payload=raw)
+    restored = article_from_payload(json.loads(article.to_json()))
+    files, checks = freeze_reading_artifacts(
+        restored, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues
+    md = files["body.md"]
+    sections = {s.source_selector: s for s in restored.sections}
+    index = {s["section_id"]: s for s in json.loads(files["sections.json"])["sections"]}
+    registry = json.loads(files["objects.json"])
+    objects = registry["objects"]
+    assert not registry["media_files"]
+    assert len([o for o in objects if o["kind"] == "figure"]) == 6
+    assert {call["url"] for call in transport.calls} == set(pages)
+
+    def fragment(row):
+        return md[row["start_byte"] : row["end_byte"]].decode()
+
+    abstract = source.select_one('section[aria-labelledby="Abs1"]')
+    parts = abstract.select("#Abs1-content > :is(h3, p)")
+    assert [node.name for node in parts] == ["h3", "p"] * 3
+    expected = "\n\n".join(node.get_text() for node in parts)
+    assert article.metadata.abstract == restored.metadata.abstract == expected
+    parent, *children = [s for s in restored.sections if s.kind == "abstract"]
+    assert parent.heading == abstract.h2.get_text() and not parent.segments
+    for child, title, paragraph in zip(children, parts[::2], parts[1::2], strict=True):
+        row = index[child.section_id]
+        assert child.parent_id == row["parent_id"] == parent.section_id
+        assert child.heading == row["title"] == title.get_text()
+        assert child.text == paragraph.get_text()
+        assert (
+            fragment(row).strip() == f"### {title.get_text()}\n\n{paragraph.get_text()}"
+        )
+    assert not audit_source(raw.content, restored)["checks"]["issues"]
+
+    abbreviation_list = source.select("#abbreviations-content dl > :is(dt,dd)")
+    assert len(abbreviation_list) == 12
+    abbreviations = [n.get_text(strip=True) for n in abbreviation_list]
+    thanks, funding, availability = [
+        n.get_text(strip=True) for n in source.select("#Ack1-content > p")
+    ]
+    assert thanks == funding and md.count(thanks.encode()) == 2
+    positions = []
+    for key, role, paragraphs in [
+        ("#abbreviations", "back_matter", abbreviations),
+        ("#Ack1", "back_matter", [thanks]),
+        ("#FPar1", "back_matter", [funding]),
+        ("#FPar2", "data_availability", [availability]),
+        ("#Sec13", "supplementary", []),
+    ]:
+        section = sections[key]
+        row = index[section.section_id]
+        assert section.kind == row["kind"] == role
+        assert (
+            section.heading
+            == row["title"]
+            == source.select_one(key).get_text(strip=True)
+        )
+        assert section.text == "\n\n".join(paragraphs)
+        assert visible_markdown(fragment(row)) == " ".join(
+            [section.heading, *paragraphs]
+        )
+        if key in {"#FPar1", "#FPar2"}:
+            assert section.parent_id == row["parent_id"] == sections["#Ack1"].section_id
+        positions.append(row["start_byte"])
+    assert positions == sorted(positions)
+
+    link = source.select_one("#MOESM1 a[data-test=supp-info-link]")
+    description = " ".join(source.select_one("#MOESM1 p").get_text().split())
+    [attachment] = [o for o in objects if o["kind"] == "attachment"]
+    owner = index[attachment["section_id"]]
+    assert owner["parent_id"] == sections["#Sec13"].section_id
+    assert owner["kind"] == attachment["region"] == "supplementary"
+    assert attachment["supplementary"]["status"] == "not_archived"
+    assert link["href"] in fragment(owner)
+    assert visible_markdown(fragment(owner)) == f"Additional file 1: {description}"
+    for profile in ("body", "none"):
+        body = restored.to_ai_markdown(asset_profile=profile, max_tokens="full_text")
+        assert "#MOESM1)" in body and link["href"] not in body
+        assert (
+            "## Additional file\n" not in body
+            and description not in visible_markdown(body)
+        )
+
+    def cells(table):
+        return [
+            [
+                (
+                    cell.name,
+                    " ".join(cell.get_text().split()),
+                    int(cell.get("rowspan", 1)),
+                    int(cell.get("colspan", 1)),
+                )
+                for cell in row.select("td,th")
+            ]
+            for row in table.select("tr")
+        ]
+
+    indexed = [o for o in objects if o["kind"] == "table"]
+    assert len(tables) == len(indexed) == 4
+    for page, obj in zip(tables, indexed, strict=True):
+        original = BeautifulSoup(pages[page["requested_url"]]["body"], "lxml")
+        [table] = [
+            fragment(r)
+            for r in obj["occurrences"]
+            if r["artifact"] == "body.md" and r["role"] == "table_body"
+        ]
+        assert cells(markdown_soup(table).table) == cells(original.table)
+
+    # The standalone materials request must archive the exact control bound
+    # to the file-only section, without requesting any main-body images.
+    href = supplement["requested_url"]
+    assert href == link["href"]
+    pdf = captured_body(doi, supplement)
+    transport = FixtureHtmlTransport(
+        {url: pages[url], href: http_response(href, pdf, supplement["content_type"])}
+    )
+    with RuntimeContext(
+        env={},
+        transport=transport,
+        asset_profile="all",
+        download_dir=tmp_path,
+        artifact_mode="all",
+    ) as context:
+        result, _ = fetch_provider_supplementary(
+            SpringerClient(transport, {}), doi, metadata, tmp_path, context=context
+        )
+    assert result.discovery_complete and not result.asset_failures
+    [saved] = result.assets
+    assert saved["object_id"] == attachment["object_id"]
+    assert saved["content_type"] == "application/pdf"
+    assert saved["download_url"] == href
+    assert saved["sha256"] == supplement["sha256"]
+    assert Path(saved["path"]).read_bytes() == pdf
 
 
 @pytest.mark.parametrize(
@@ -103,7 +268,7 @@ def test_source_sections_survive_assembly_and_render(doi, ref_count):
     assert continuation.text == CONTINUATION
     assert full.count(OBSERVATION) == 2
     assert full.index(OBSERVATION) < full.index(CONTINUATION) < full.rindex(OBSERVATION)
-    assert full.count(NOTE) == 1 and full.index("**Table 1.**") < full.index(NOTE)
+    assert full.count(NOTE) == 1 and full.index("**Table 1**") < full.index(NOTE)
     assert "assets/first.png)" in full and "assets/first.png)" in body
     assert len(article.references) == ref_count
     reference = visible_markdown(article.references[0].raw)
@@ -137,7 +302,7 @@ def test_source_sections_survive_assembly_and_render(doi, ref_count):
     else:
         abstracts = raw.content.diagnostics["extraction"]["abstract_sections"]
         originals = source.select("section[aria-labelledby^=Abs]")
-        assert [(b["heading"], b["language"]) for b in abstracts] == [
+        assert [(b.heading, b.language) for b in abstracts] == [
             (s.h2.get_text(), s["lang"]) for s in originals
         ]
         assert len(abstracts) == 3
@@ -166,7 +331,7 @@ def test_source_sections_survive_assembly_and_render(doi, ref_count):
         )
         for s in originals:
             assert full.count("## " + s.h2.get_text() + "\n") == 1
-        assert full.count("**Table 2.**") == 1
+        assert full.count("**Table 2**") == 1
         thesis = source.select_one(
             "#additional-information-content > p:last-child"
         ).get_text()
@@ -301,12 +466,28 @@ def _check_offline_replay(root, receipt, bitmap, capsys, monkeypatch):
     old_primary = Path(receipt["output_paths"][0])
     old_body = old_primary.read_bytes()
     old_snapshot = snapshot.read_bytes()
+    from paper_fetch.workflow.acceptance import source_audit
+    from tests.support.verification.source_audit import audit_source
+
+    collect = source_audit.audit_source
+    inspected = []
+
+    def compare(content, article, **kwargs):
+        inspected.extend(audit_source(content, article, **kwargs)["checks"]["issues"])
+        return collect(content, article, **kwargs)
+
+    monkeypatch.setattr(source_audit, "audit_source", compare)
     current = _springer_markdown.extract_html_payload
     changed = "The updated extractor retained this paragraph."
 
-    def extract(text, **kwargs):
+    def extract(text, *args, **kwargs):
         assert OBSERVATION in text
-        return current(text.replace(OBSERVATION, changed), **kwargs)
+        prepared = kwargs["prepared"]
+        nodes = prepared.find_all(string=OBSERVATION)
+        assert len(nodes) == 2
+        for node in nodes:
+            node.replace_with(changed)
+        return current(text, *args, **kwargs)
 
     monkeypatch.setattr(_springer_markdown, "extract_html_payload", extract)
     monkeypatch.setattr(
@@ -337,6 +518,7 @@ def _check_offline_replay(root, receipt, bitmap, capsys, monkeypatch):
     body_path = Path(replay["body_path"])
     body = body_path.read_text()
     assert body.count(changed) == 2 and OBSERVATION not in body
+    assert any(i["gate"] == "G2" for i in inspected)
     assert NOTE in body and CONTINUATION in body
     relative = re.search(r"^!\[Figure 1\]\(([^)]+)\)$", body, re.M)[1]
     assert (body_path.parent / relative).read_bytes() == bitmap
@@ -368,7 +550,17 @@ def test_wrapped_main_and_adjacent_prose_keep_source_order():
     )
     article, _ = replay_springer_direct_html(fixture, responses)
     blocks = [s for s in article.sections if s.kind == "body"]
-    assert blocks[:-1] == originals
+    # The wrapper changes every source path, not the emitted content or ownership.
+    assert [
+        (s.heading, s.level, s.text, s.source_selector, s.parent_id)
+        for s in blocks[:-1]
+    ] == [
+        (s.heading, s.level, s.text, s.source_selector, s.parent_id) for s in originals
+    ]
+    assert (
+        blocks[0].segments[0].source.node_path
+        != originals[0].segments[0].source.node_path
+    )
     assert blocks[-1].source_selector == "#independent-observation"
     assert all(source.select_one(s.source_selector) for s in blocks)
     full = article.to_ai_markdown(max_tokens="full_text")

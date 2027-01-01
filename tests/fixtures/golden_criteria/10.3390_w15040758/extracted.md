@@ -1,31 +1,39 @@
 ---
 title: "Homogenous UV/Periodate Process for the Treatment of Acid Orange 10 Polluted Water"
 authors: "Maroua Nessaibia, Houria Ghodbane, Hana Ferkous, Slimane Merouani, Manawwer Alam, Marco Balsamo, Yacine Benguerba, Alessandro Erto"
+journal: "Water"
 doi: "10.3390/w15040758"
+publication_dates: [{"kind": "unspecified", "value": "2023/2", "source": "citation_publication_date"}, {"kind": "online", "value": "2023/02/14", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2023-02-14", "source": "dc.date"}, {"kind": "unspecified", "value": "2023-02-14", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10152
+token_estimate: 10143
 ---
 
 # Homogenous UV/Periodate Process for the Treatment of Acid Orange 10 Polluted Water
 
-Maroua Nessaibia<sup>1</sup>
+Maroua Nessaibia <sup>1</sup>
 
-Houria Ghodbane<sup>2</sup>
+Houria Ghodbane <sup>2</sup>
 
-Hana Ferkous<sup>3,4</sup>
+Hana Ferkous <sup>3,4</sup>
 
-Slimane Merouani<sup>5</sup>
+Slimane Merouani <sup>5</sup>
 
 Manawwer Alam<sup>6</sup>
 
-Marco Balsamo<sup>7</sup>
+Marco Balsamo <sup>7</sup>
 
-Yacine Benguerba<sup>8</sup>
+Yacine Benguerba <sup>8</sup>
 
-Alessandro Erto<sup>9,\*</sup>
+Alessandro Erto <sup>9,\*</sup>
 
 <sup>1</sup>
 
@@ -81,11 +89,11 @@ IO<sub>4</sub><sup>−</sup>(<sup>IVII</sup>) + hν → IO<sub>3</sub><sup>•</
 
 (1)
 
-IO<sub>4</sub><sup>−</sup>+ hν → IO<sub>3</sub><sup>−</sup>+ O(<sup>3</sup>P)
+IO<sub>4</sub><sup>−</sup>+ hν → IO<sub>3</sub><sup>−</sup> + O(<sup>3</sup>P)
 
 (2)
 
-O<sup>•−</sup>+ H<sup>+</sup> → <sup>•</sup>OH
+O<sup>•−</sup> + H<sup>+</sup> → <sup>•</sup>OH
 
 (3)
 
@@ -93,19 +101,19 @@ O(<sup>3</sup>P) + O<sub>2</sub> → O<sub>3</sub>
 
 (4)
 
-IO<sub>4</sub><sup>−</sup>+ IO<sub>3</sub><sup>•</sup> → IO<sub>4</sub><sup>•</sup>+ IO<sub>3</sub><sup>−</sup>
+IO<sub>4</sub><sup>−</sup> + IO<sub>3</sub><sup>•</sup> → IO<sub>4</sub><sup>•</sup> + IO<sub>3</sub><sup>−</sup>
 
 (5)
 
-<sup>•</sup>OH + IO<sub>4</sub><sup>−</sup> → OH<sup>−</sup>+ IO<sub>4</sub><sup>•</sup>
+<sup>•</sup>OH + IO<sub>4</sub><sup>−</sup> → OH<sup>−</sup> + IO<sub>4</sub><sup>•</sup>
 
 (6)
 
-IO<sub>3</sub><sup>−</sup>+ <sup>•</sup>OH → HIO<sub>4</sub><sup>−</sup>
+IO<sub>3</sub><sup>−</sup> + <sup>•</sup>OH → HIO<sub>4</sub><sup>−</sup>
 
 (7)
 
-IO<sub>3</sub><sup>−</sup>+ <sup>•</sup>OH → IO<sub>3</sub><sup>•</sup>+ OH<sup>−</sup>
+IO<sub>3</sub><sup>−</sup> + <sup>•</sup>OH → IO<sub>3</sub><sup>•</sup> + OH<sup>−</sup>
 
 (8)
 
@@ -121,7 +129,7 @@ O(<sup>3</sup>P) + O(<sup>3</sup>P) → O<sub>2</sub>
 
 (11)
 
-I<sub>2</sub>O<sub>6</sub>+ H<sub>2</sub>O → IO<sub>4</sub><sup>−</sup>+ IO<sub>3</sub><sup>−</sup>+ 2H<sup>+</sup>
+I<sub>2</sub>O<sub>6</sub> + H<sub>2</sub>O → IO<sub>4</sub><sup>−</sup> + IO<sub>3</sub><sup>−</sup> + 2H<sup>+</sup>
 
 (12)
 
@@ -129,7 +137,7 @@ I<sub>2</sub>O<sub>6</sub>+ H<sub>2</sub>O → IO<sub>4</sub><sup>−</sup>+ IO<
 
 (13)
 
-I<sub>2</sub>O<sub>8</sub>+ H<sub>2</sub>O → IO<sub>3</sub><sup>−</sup>+ IO<sub>4</sub><sup>−</sup>+ 2H<sup>+</sup>+ O<sub>2</sub>
+I<sub>2</sub>O<sub>8</sub> + H<sub>2</sub>O → IO<sub>3</sub><sup>−</sup> + IO<sub>4</sub><sup>−</sup> + 2H<sup>+</sup> + O<sub>2</sub>
 
 (14)
 
@@ -148,11 +156,16 @@ This paper deals with the application of UV/IO<sub>4</sub><sup>−</sup> process
 Acid orange 10 (1-phenylazo-2-naphthol-6, 8-disulfonic acid, disodium salt AO10; CI number: 16230; azo chemical class: C<sub>16</sub>H<sub>10</sub>N<sub>2</sub>Na<sub>2</sub>O<sub>7</sub>S<sub>2)</sub>; supplied by Sigma-Aldrich, St. Louis, MO, USA) was used in this study as a representative dye for the investigation of its degradation by UV/IO<sub>4</sub><sup>−</sup> treatment. [Table 1](https://www.mdpi.com/2073-4441/15/4/758#water-15-00758-t001) reports the AO10’s molecular structure and some other specifications. Sodium hydroxide or sulfuric acid (Sigma-Aldrich, St. Louis, MO, USA) were employed to adjust the pH of the solution. Sodium periodate, sodium sulfate, and potassium bromide were purchased from Acros Organics. Hexadecyltrimethylammonium bromide (CTAB), Tween 80 and Triton X100, which were used to test the effect of surfactants on AO10 degradation, were supplied by Sigma-Aldrich. Periodate solutions were prepared in distilled water. All purchased products had the purest grade available (&gt;99%).
 
 **Table 1.** The characteristics of acid orange 10 (AO10) dye.
-| | |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| Structure | ![Image](https://mdpi-res.com/water/water-15-00758/article_deploy/html/images/water-15-00758-i001.png) |
-| Formula: | C<sub>16</sub>H<sub>10</sub>N<sub>2</sub>Na<sub>2</sub>O<sub>7</sub>S<sub>2</sub> |
-| M<sub>w</sub> = 452.36 g/mol; λ<sub>max</sub> = 477 nm | |
+
+<table>
+<thead>
+<tr><th>Structure</th><th><img src="https://mdpi-res.com/water/water-15-00758/article_deploy/html/images/water-15-00758-i001.png" alt="Water 15 00758 i001"></th></tr>
+<tr><th>Formula:</th><th>C<sub>16</sub>H<sub>10</sub>N<sub>2</sub>Na<sub>2</sub>O<sub>7</sub>S<sub>2</sub></th></tr>
+</thead>
+<tbody>
+<tr><td colspan="2">M<sub>w</sub> = 452.36 g/mol; λ<sub>max</sub> = 477 nm</td></tr>
+</tbody>
+</table>
 
 ### 2.2. Photoreactor
 
@@ -188,7 +201,7 @@ Many runs were carried out to investigate the degradation of AO10 (50 mg/L) unde
 
 Overall, the results show the effectiveness of adding periodate in the liquid medium for accelerating the initial degradation rate of the dye pollutant. The initial degradation rate of AO10 was about 0.3 mg/L min when adopting only UV irradiation; this value was multiplied by 3.7 and 5.5-fold in the presence of IO<sub>4</sub><sup>−</sup> at 1 and 3 mM, respectively. However, raising IO<sub>4</sub><sup>−</sup> concentration above 3 mM had a limited impact on the dye degradation rate because of the scavenger role played by periodate (when it is in excess) toward free radicals \[23\]. It is important to stress here that periodate alone (without UV) did not affect the dye removal for up to 60 min. Therefore, the obtained synergic effect resulted mainly from the photoactivation of IO<sub>4</sub><sup>−</sup>, which yields reactive contributions (as stated in the introduction).
 
-[Figure 5](https://www.mdpi.com/2073-4441/15/4/758#water-15-00758-f005) elucidates the whole C/C<sub>0</sub>-concentration evolutions (for 150 min), in the absence and presence of periodate (same dosages of [Figure 4](https://www.mdpi.com/2073-4441/15/4/758#water-15-00758-f004)). An increase in AO10’s removal (%) was observed due to the IO<sub>4</sub><sup>−</sup> presence. After 90 min of UV exposure, the removal efficiency rose from 47.15% to 81.50, 95, 98.10 and 99.20% when \[IO<sub>4</sub><sup>−</sup>\]<sub>0</sub> was used at 0.5, 1, 2 and 3 mM. High periodate load (but <3 mM) may boost IO<sub>4</sub><sup>−</sup>-incident light absorption and generate more <sup>•</sup>OH and IO<sub>3</sub><sup>•</sup> that react with AO10, resulting in an increase in the degradation rate. It is interesting to note that the degradation process occurs slowly at low IO<sub>4</sub><sup>−</sup> concentrations but speeds up when the IO<sub>4</sub><sup>−</sup> concentration rises since IO<sub>4</sub><sup>−</sup> could produce byproducts such as IO<sub>3</sub><sup>•</sup> and <sup>•</sup>OH via Reaction (6). However, Reaction (11), which has a high-rate constant of 7.6 × 10<sup>8</sup> M<sup>−1</sup> s<sup>−1</sup> \[35\], is a significant parasitic reaction that slows down the degradation of the dye at heavily loaded periodate (5 mM). Hamdaoui and Merouani \[22\] and Ghordbane and Hamdaoui \[21\] reported the same detrimental effect of high IO<sub>4</sub><sup>−</sup> concentrations on the sono-degradation and photo-destruction of many dyes.
+[Figure 5](https://www.mdpi.com/2073-4441/15/4/758#water-15-00758-f005) elucidates the whole C/C<sub>0</sub>-concentration evolutions (for 150 min), in the absence and presence of periodate (same dosages of [Figure 4](https://www.mdpi.com/2073-4441/15/4/758#water-15-00758-f004)). An increase in AO10’s removal (%) was observed due to the IO<sub>4</sub><sup>−</sup> presence. After 90 min of UV exposure, the removal efficiency rose from 47.15% to 81.50, 95, 98.10 and 99.20% when \[IO<sub>4</sub><sup>−</sup>\]<sub>0</sub> was used at 0.5, 1, 2 and 3 mM. High periodate load (but &lt;3 mM) may boost IO<sub>4</sub><sup>−</sup>-incident light absorption and generate more <sup>•</sup>OH and IO<sub>3</sub><sup>•</sup> that react with AO10, resulting in an increase in the degradation rate. It is interesting to note that the degradation process occurs slowly at low IO<sub>4</sub><sup>−</sup> concentrations but speeds up when the IO<sub>4</sub><sup>−</sup> concentration rises since IO<sub>4</sub><sup>−</sup> could produce byproducts such as IO<sub>3</sub><sup>•</sup> and <sup>•</sup>OH via Reaction (6). However, Reaction (11), which has a high-rate constant of 7.6 × 10<sup>8</sup> M<sup>−1</sup> s<sup>−1</sup> \[35\], is a significant parasitic reaction that slows down the degradation of the dye at heavily loaded periodate (5 mM). Hamdaoui and Merouani \[22\] and Ghordbane and Hamdaoui \[21\] reported the same detrimental effect of high IO<sub>4</sub><sup>−</sup> concentrations on the sono-degradation and photo-destruction of many dyes.
 
 ![Figure 5](https://mdpi-res.com/water/water-15-00758/article_deploy/html/images/water-15-00758-g005.png)
 
@@ -206,27 +219,27 @@ In the present work, a pH range of 1−10 was selected to examine the effect of 
 
 Periodate ions in water can be present in various forms, i.e., IO<sub>4</sub><sup>−</sup>, H<sub>2</sub>IO<sub>6</sub><sup>3−</sup>, H<sub>3</sub>IO<sub>6</sub><sup>2−</sup>, H<sub>4</sub>IO<sub>6</sub><sup>−</sup>, H<sub>5</sub>IO<sub>6</sub> and H<sub>2</sub>I<sub>2</sub>O<sub>10</sub><sup>4−</sup>, and their molar fraction depends on the pH and the concentration of IO<sub>4</sub><sup>−</sup> \[36\]. The speciation diagram of these species may be described by the following periodate hydrolysis/dimerization reactions:
 
-H<sub>5</sub>IO<sub>6</sub> ↔ H<sub>4</sub>IO<sub>6</sub><sup>−</sup>+ H<sup>+</sup> pK<sub>a1</sub> = 1.64
+H<sub>5</sub>IO<sub>6</sub> ↔ H<sub>4</sub>IO<sub>6</sub><sup>−</sup> + H<sup>+</sup> pK<sub>a1</sub> = 1.64
 
 (15)
 
-H<sub>4</sub>IO<sub>6</sub><sup>−</sup> ↔ H<sub>3</sub>IO<sub>6</sub><sup>2−</sup>+ H<sup>+</sup> pK<sub>a2</sub> = 8.36
+H<sub>4</sub>IO<sub>6</sub><sup>−</sup> ↔ H<sub>3</sub>IO<sub>6</sub><sup>2−</sup> + H<sup>+</sup> pK<sub>a2</sub> = 8.36
 
 (16)
 
-H<sub>3</sub>IO<sub>6</sub><sup>2−</sup> ↔ H<sub>2</sub>IO<sub>6</sub><sup>3−</sup>+ H<sup>+</sup> pK<sub>a3</sub> = 12.20
+H<sub>3</sub>IO<sub>6</sub><sup>2−</sup> ↔ H<sub>2</sub>IO<sub>6</sub><sup>3−</sup> + H<sup>+</sup> pK<sub>a3</sub> = 12.20
 
 (17)
 
-H<sub>4</sub>IO<sub>6</sub><sup>−</sup> ↔ IO<sub>4</sub><sup>−</sup>+ 2H<sub>2</sub>O, K<sub>D</sub> = 40
+H<sub>4</sub>IO<sub>6</sub><sup>−</sup> ↔ IO<sub>4</sub><sup>−</sup> + 2H<sub>2</sub>O, K<sub>D</sub> = 40
 
 (18)
 
-2H<sub>3</sub>IO<sub>6</sub><sup>2−</sup> ↔ H<sub>2</sub>I<sub>2</sub>O<sub>10</sub><sup>4−</sup>+ 2H<sub>2</sub>O K<sub>X</sub> = 141 M<sup>−1</sup>
+2H<sub>3</sub>IO<sub>6</sub><sup>2−</sup> ↔ H<sub>2</sub>I<sub>2</sub>O<sub>10</sub><sup>4−</sup> + 2H<sub>2</sub>O K<sub>X</sub> = 141 M<sup>−1</sup>
 
 (19)
 
-H<sub>2</sub>I<sub>2</sub>O<sub>10</sub><sup>4−</sup>(I<sup>VII</sup>) + hν → IO<sub>3</sub><sup>•</sup>+ <sup>•</sup>OH (I<sup>IV</sup>)
+H<sub>2</sub>I<sub>2</sub>O<sub>10</sub><sup>4−</sup>(I<sup>VII</sup>) + hν → IO<sub>3</sub><sup>•</sup> + <sup>•</sup>OH (I<sup>IV</sup>)
 
 (20)
 
@@ -353,106 +366,106 @@ The authors declare no conflict of interest.
 
 ## References (52 total, showing 52)
 
-1. Kumar, P.; Govindaraju, M.; Senthamilselvi, S.; Premkumar, K. Photocatalytic degradation of methyl orange dye using silver (Ag) nanoparticles synthesized from Ulva lactuca. Colloids Surf. B Biointerfaces **2013**, 103, 658–661. https://doi.org/10.1016/j.colsurfb.2012.11.022
+1. Kumar, P.; Govindaraju, M.; Senthamilselvi, S.; Premkumar, K. Photocatalytic degradation of methyl orange dye using silver (Ag) nanoparticles synthesized from Ulva lactuca. *Colloids Surf. B Biointerfaces* **2013**, *103*, 658–661. [DOI](https://doi.org/10.1016/j.colsurfb.2012.11.022)
 
-2. Nezamzadeh-Ejhieh, A.; Khorsandi, M. Heterogeneous photodecolorization of Eriochrome Black T using Ni/P zeolite catalyst. Desalination **2010**, 262, 79–85. https://doi.org/10.1016/j.desal.2010.05.047
+2. Nezamzadeh-Ejhieh, A.; Khorsandi, M. Heterogeneous photodecolorization of Eriochrome Black T using Ni/P zeolite catalyst. *Desalination* **2010**, *262*, 79–85. [DOI](https://doi.org/10.1016/j.desal.2010.05.047)
 
-3. Pearce, C.I.; Lloyd, J.R.; Guthrie, J.T. The removal of colour from textile wastewater using whole bacterial cells: A review. Dyes Pigments **2003**, 58, 179–196. https://doi.org/10.1016/s0143-7208(03)00064-0
+3. Pearce, C.I.; Lloyd, J.R.; Guthrie, J.T. The removal of colour from textile wastewater using whole bacterial cells: A review. *Dyes Pigments* **2003**, *58*, 179–196. [DOI](https://doi.org/10.1016/s0143-7208(03)00064-0)
 
-4. Nachiyar, C.V.; Rajkumar, G.S. Degradation of a tannery and textile dye, Navitan Fast Blue S5R by Pseudomonas aeruginosa. World J. Microbiol. Biotechnol. **2003**, 19, 609–614. https://doi.org/10.1023/a:1025159617260
+4. Nachiyar, C.V.; Rajkumar, G.S. Degradation of a tannery and textile dye, Navitan Fast Blue S5R by *Pseudomonas aeruginosa*. *World J. Microbiol. Biotechnol.* **2003**, *19*, 609–614. [DOI](https://doi.org/10.1023/a:1025159617260)
 
-5. Kalyani, D.C.; Patil, P.S.; Jadhav, J.P.; Govindwar, S.P. Biodegradation of reactive textile dye Red BLI by an isolated bacterium Pseudomonas sp. SUK1. Bioresour. Technol. **2008**, 99, 4635–4641. https://doi.org/10.1016/j.biortech.2007.06.058
+5. Kalyani, D.C.; Patil, P.S.; Jadhav, J.P.; Govindwar, S.P. Biodegradation of reactive textile dye Red BLI by an isolated bacterium *Pseudomonas* sp. SUK1. *Bioresour. Technol.* **2008**, *99*, 4635–4641. [DOI](https://doi.org/10.1016/j.biortech.2007.06.058)
 
-6. Aquino, J.M.; Rocha-Filho, R.C.; Ruotolo, L.A.M.; Bocchi, N.; Biaggio, S.R. Electrochemical degradation of a real textile wastewater using β-PbO<sub>2</sub> and DSA<sup>®</sup> anodes. Chem. Eng. J. **2014**, 251, 138–145. https://doi.org/10.1016/j.cej.2014.04.032
+6. Aquino, J.M.; Rocha-Filho, R.C.; Ruotolo, L.A.M.; Bocchi, N.; Biaggio, S.R. Electrochemical degradation of a real textile wastewater using β-PbO<sub>2</sub> and DSA<sup>®</sup> anodes. *Chem. Eng. J.* **2014**, *251*, 138–145. [DOI](https://doi.org/10.1016/j.cej.2014.04.032)
 
-7. Khatri, J.; Nidheesh, P.V.; Singh, T.S.A.; Kumar, M.S. Advanced oxidation processes based on zero-valent aluminium for treating textile wastewater. Chem. Eng. J. **2018**, 348, 67–73. https://doi.org/10.1016/j.cej.2018.04.074
+7. Khatri, J.; Nidheesh, P.V.; Singh, T.S.A.; Kumar, M.S. Advanced oxidation processes based on zero-valent aluminium for treating textile wastewater. *Chem. Eng. J.* **2018**, *348*, 67–73. [DOI](https://doi.org/10.1016/j.cej.2018.04.074)
 
-8. Kishor, R.; Purchase, D.; Saratale, G.D.; Saratale, R.G.; Ferreira, L.F.R.; Bilal, M.; Chandra, R.; Bharagava, R.N. Ecotoxicological and health concerns of persistent coloring pollutants of textile industry wastewater and treatment approaches for environmental safety. J. Environ. Chem. Eng. **2021**, 9, 105012. https://doi.org/10.1016/j.jece.2020.105012
+8. Kishor, R.; Purchase, D.; Saratale, G.D.; Saratale, R.G.; Ferreira, L.F.R.; Bilal, M.; Chandra, R.; Bharagava, R.N. Ecotoxicological and health concerns of persistent coloring pollutants of textile industry wastewater and treatment approaches for environmental safety. *J. Environ. Chem. Eng.* **2021**, *9*, 105012. [DOI](https://doi.org/10.1016/j.jece.2020.105012)
 
-9. Sukhatskiy, Y.; Shepida, M.; Sozanskyi, M.; Znak, Z.; Gogate, P.R. Periodate-based advanced oxidation processes for wastewater treatment: A review. Sep. Purif. Technol. **2023**, 304, 122305. https://doi.org/10.1016/j.seppur.2022.122305
+9. Sukhatskiy, Y.; Shepida, M.; Sozanskyi, M.; Znak, Z.; Gogate, P.R. Periodate-based advanced oxidation processes for wastewater treatment: A review. *Sep. Purif. Technol.* **2023**, *304*, 122305. [DOI](https://doi.org/10.1016/j.seppur.2022.122305)
 
-10. Chadi, N.E.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M.; Ashokkumar, M. H<sub>2</sub>O<sub>2</sub>/Periodate (IO<sub>4</sub><sup>−</sup>): A novel advanced oxidation technology for the degradation of refractory organic pollutants. Environ. Sci. Water Res. Technol. **2019**, 5, 1113–1123. https://doi.org/10.1039/c9ew00147f
+10. Chadi, N.E.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M.; Ashokkumar, M. H<sub>2</sub>O<sub>2</sub>/Periodate (IO<sub>4</sub><sup>−</sup>): A novel advanced oxidation technology for the degradation of refractory organic pollutants. *Environ. Sci. Water Res. Technol.* **2019**, *5*, 1113–1123. [DOI](https://doi.org/10.1039/c9ew00147f)
 
-11. Li, X.; Liu, X.; Qi, C.; Lin, C. Activation of periodate by granular activated carbon for acid orange 7 decolorization. J. Taiwan Inst. Chem. Eng. **2016**, 68, 211–217. https://doi.org/10.1016/j.jtice.2016.08.039
+11. Li, X.; Liu, X.; Qi, C.; Lin, C. Activation of periodate by granular activated carbon for acid orange 7 decolorization. *J. Taiwan Inst. Chem. Eng.* **2016**, *68*, 211–217. [DOI](https://doi.org/10.1016/j.jtice.2016.08.039)
 
-12. Li, X.; Liu, X.; Lin, C.; Qi, C.; Zhang, H.; Ma, J. Enhanced activation of periodate by iodine-doped granular activated carbon for organic contaminant degradation. Chemosphere **2017**, 181, 609–618. https://doi.org/10.1016/j.chemosphere.2017.04.134
+12. Li, X.; Liu, X.; Lin, C.; Qi, C.; Zhang, H.; Ma, J. Enhanced activation of periodate by iodine-doped granular activated carbon for organic contaminant degradation. *Chemosphere* **2017**, *181*, 609–618. [DOI](https://doi.org/10.1016/j.chemosphere.2017.04.134)
 
-13. Peng, J.; Wang, Z.; Wang, S.; Liu, J.; Zhang, Y.; Wang, B.; Gong, Z.; Wang, M.; Dong, H.; Shi, J.; et al. Enhanced removal of methylparaben mediated by cobalt/carbon nanotubes (Co/CNTs) activated peroxymonosulfate in chloride-containing water: Reaction kinetics, mechanisms and pathways. Chem. Eng. J. **2021**, 409, 128176. https://doi.org/10.1016/j.cej.2020.128176
+13. Peng, J.; Wang, Z.; Wang, S.; Liu, J.; Zhang, Y.; Wang, B.; Gong, Z.; Wang, M.; Dong, H.; Shi, J.; et al. Enhanced removal of methylparaben mediated by cobalt/carbon nanotubes (Co/CNTs) activated peroxymonosulfate in chloride-containing water: Reaction kinetics, mechanisms and pathways. *Chem. Eng. J.* **2021**, *409*, 128176. [DOI](https://doi.org/10.1016/j.cej.2020.128176)
 
-14. Saien, J.; Shafiei, H.; Amisama, A. Photo-activated periodate in homogeneous degradation and mineralization of Quinoline: Optimization, kinetic, and energy consumption. Environ. Prog. Sustain. Energy **2017**, 36, 1621–1627. https://doi.org/10.1002/ep.12615
+14. Saien, J.; Shafiei, H.; Amisama, A. Photo-activated periodate in homogeneous degradation and mineralization of Quinoline: Optimization, kinetic, and energy consumption. *Environ. Prog. Sustain. Energy* **2017**, *36*, 1621–1627. [DOI](https://doi.org/10.1002/ep.12615)
 
-15. Barat, F.; Gilles, L.; Hickel, B.; Lesigne, B. Transient species in the pulse radiolysis of periodate ion in neutral aquesous solutions. Chem. Commun. **1971**, 847, 847–848. https://doi.org/10.1039/c29710000847
+15. Barat, F.; Gilles, L.; Hickel, B.; Lesigne, B. Transient species in the pulse radiolysis of periodate ion in neutral aquesous solutions. *Chem. Commun.* **1971**, *847*, 847–848. [DOI](https://doi.org/10.1039/c29710000847)
 
-16. Bhattacharyya, S.N.; Bardhan, D.K. Radiolysis of aqueous solution of potassium periodate. Bull. Chem. Soc. Jpn. **1970**, 43, 2808–2811. https://doi.org/10.1246/bcsj.43.2808
+16. Bhattacharyya, S.N.; Bardhan, D.K. Radiolysis of aqueous solution of potassium periodate. *Bull. Chem. Soc. Jpn.* **1970**, *43*, 2808–2811. [DOI](https://doi.org/10.1246/bcsj.43.2808)
 
-17. Kläning, U.K.; Sehested, K.; Wolff, T. Laser flash photolysis and pulse radiolysis of iodate and periodate in aqueous solution. Properties of iodine (VI). J. Chem. Soc. Faraday Trans. 1 Phys. Chem. Condens. Phases **1981**, 77, 1707–1718. https://doi.org/10.1039/f19817701707
+17. Kläning, U.K.; Sehested, K.; Wolff, T. Laser flash photolysis and pulse radiolysis of iodate and periodate in aqueous solution. Properties of iodine (VI). *J. Chem. Soc. Faraday Trans. 1 Phys. Chem. Condens. Phases* **1981**, *77*, 1707–1718. [DOI](https://doi.org/10.1039/f19817701707)
 
-18. Patil, S.F.; Patil, R.M.; Mudaliar, M. Effect of iso-propanol on the radiolysis of aqueous solutions of periodate. J. Radioanal. Nucl. Chem. **1990**, 139, 323–329. https://doi.org/10.1007/bf02061818
+18. Patil, S.F.; Patil, R.M.; Mudaliar, M. Effect of iso-propanol on the radiolysis of aqueous solutions of periodate. *J. Radioanal. Nucl. Chem.* **1990**, *139*, 323–329. [DOI](https://doi.org/10.1007/bf02061818)
 
-19. Wagner, I.; Strehlow, H. Flash Photolysis in Aqueous Periodate-Solutions. Ber. Bunsenges. Phys. Chem. **1982**, 86, 297–301. https://doi.org/10.1002/bbpc.19820860408
+19. Wagner, I.; Strehlow, H. Flash Photolysis in Aqueous Periodate-Solutions. *Ber. Bunsenges. Phys. Chem.* **1982**, *86*, 297–301. [DOI](https://doi.org/10.1002/bbpc.19820860408)
 
-20. Chia, L.-H.; Tang, X.; Weavers, L.K. Kinetics and mechanism of photoactivated periodate reaction with 4-chlorophenol in acidic solution. Environ. Sci. Technol. **2004**, 38, 6875–6880. https://doi.org/10.1021/es049155n
+20. Chia, L.-H.; Tang, X.; Weavers, L.K. Kinetics and mechanism of photoactivated periodate reaction with 4-chlorophenol in acidic solution. *Environ. Sci. Technol.* **2004**, *38*, 6875–6880. [DOI](https://doi.org/10.1021/es049155n)
 
-21. Ghodbane, H.; Hamdaoui, O. Degradation of anthraquinonic dye in water by photoactivated periodate. Desalin. Water Treat. **2016**, 57, 4100–4109. https://doi.org/10.1080/19443994.2014.988657
+21. Ghodbane, H.; Hamdaoui, O. Degradation of anthraquinonic dye in water by photoactivated periodate. *Desalin. Water Treat.* **2016**, *57*, 4100–4109. [DOI](https://doi.org/10.1080/19443994.2014.988657)
 
-22. Hamdaoui, O.; Merouani, S. Improvement of sonochemical degradation of brilliant blue R in water using periodate ions: Implication of iodine radicals in the oxidation process. Ultrason. Sonochem. **2017**, 37, 344–350. https://doi.org/10.1016/j.ultsonch.2017.01.025
+22. Hamdaoui, O.; Merouani, S. Improvement of sonochemical degradation of brilliant blue R in water using periodate ions: Implication of iodine radicals in the oxidation process. *Ultrason. Sonochem.* **2017**, *37*, 344–350. [DOI](https://doi.org/10.1016/j.ultsonch.2017.01.025)
 
-23. Bendjama, H.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Efficient degradation method of emerging organic pollutants in marine environment using UV/periodate process: Case of chlorazol black. Mar. Pollut. Bull. **2018**, 126, 557–564. https://doi.org/10.1016/j.marpolbul.2017.09.059
+23. Bendjama, H.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Efficient degradation method of emerging organic pollutants in marine environment using UV/periodate process: Case of chlorazol black. *Mar. Pollut. Bull.* **2018**, *126*, 557–564. [DOI](https://doi.org/10.1016/j.marpolbul.2017.09.059)
 
-24. Lee, C.; Yoon, J. Application of photoactivated periodate to the decolorization of reactive dye: Reaction parameters and mechanism. J. Photochem. Photobiol. A Chem. **2004**, 165, 35–41. https://doi.org/10.1016/j.jphotochem.2004.02.018
+24. Lee, C.; Yoon, J. Application of photoactivated periodate to the decolorization of reactive dye: Reaction parameters and mechanism. *J. Photochem. Photobiol. A Chem.* **2004**, *165*, 35–41. [DOI](https://doi.org/10.1016/j.jphotochem.2004.02.018)
 
-25. Tang, X.; Weavers, L.K. Using photoactivated periodate to decompose TOC from hydrolysates of chemical warfare agents. J. Photochem. Photobiol. A Chem. **2008**, 194, 212–219. https://doi.org/10.1016/j.jphotochem.2007.08.014
+25. Tang, X.; Weavers, L.K. Using photoactivated periodate to decompose TOC from hydrolysates of chemical warfare agents. *J. Photochem. Photobiol. A Chem.* **2008**, *194*, 212–219. [DOI](https://doi.org/10.1016/j.jphotochem.2007.08.014)
 
-26. Tang, X.; Weavers, L.K. Decomposition of hydrolysates of chemical warfare agents using photoactivated periodate. J. Photochem. Photobiol. A Chem. **2007**, 187, 311–318. https://doi.org/10.1016/j.jphotochem.2006.10.029
+26. Tang, X.; Weavers, L.K. Decomposition of hydrolysates of chemical warfare agents using photoactivated periodate. *J. Photochem. Photobiol. A Chem.* **2007**, *187*, 311–318. [DOI](https://doi.org/10.1016/j.jphotochem.2006.10.029)
 
-27. Weavers, L.K.; Hua, I.; Hoffmann, M.R. Degradation of triethanolamine and chemical oxygen demand reduction in wastewater by photoactivated periodate. Water Environ. Res. **1997**, 69, 1112–1119. https://doi.org/10.2175/106143097x125849
+27. Weavers, L.K.; Hua, I.; Hoffmann, M.R. Degradation of triethanolamine and chemical oxygen demand reduction in wastewater by photoactivated periodate. *Water Environ. Res.* **1997**, *69*, 1112–1119. [DOI](https://doi.org/10.2175/106143097x125849)
 
-28. Saien, J.; Fallah Vahed Bazkiaei, M. Homogenous UV/periodate process in treatment of p-nitrophenol aqueous solutions under mild operating conditions. Environ. Technol. **2018**, 39, 1823–1832. https://doi.org/10.1080/09593330.2017.1340348
+28. Saien, J.; Fallah Vahed Bazkiaei, M. Homogenous UV/periodate process in treatment of p-nitrophenol aqueous solutions under mild operating conditions. *Environ. Technol.* **2018**, *39*, 1823–1832. [DOI](https://doi.org/10.1080/09593330.2017.1340348)
 
-29. Zhang, X.; Yu, X.; Yu, X.; Kamali, M.; Appels, L.; Van der Bruggen, B.; Cabooter, D.; Dewil, R. Efficiency and mechanism of 2, 4-dichlorophenol degradation by the UV/IO4−process. Sci. Total Environ. **2021**, 782, 146781. https://doi.org/10.1016/j.scitotenv.2021.146781
+29. Zhang, X.; Yu, X.; Yu, X.; Kamali, M.; Appels, L.; Van der Bruggen, B.; Cabooter, D.; Dewil, R. Efficiency and mechanism of 2, 4-dichlorophenol degradation by the UV/IO4−process. *Sci. Total Environ.* **2021**, *782*, 146781. [DOI](https://doi.org/10.1016/j.scitotenv.2021.146781)
 
-30. Tian, F.-X.; Hu, X.-J.; Xu, B.; Zhang, T.-Y.; Gao, Y.-Q. Phototransformation of iodate by UV irradiation: Kinetics and iodinated trihalomethane formation during subsequent chlor (am) ination. J. Hazard. Mater. **2017**, 326, 138–144. https://doi.org/10.1016/j.jhazmat.2016.12.012
+30. Tian, F.-X.; Hu, X.-J.; Xu, B.; Zhang, T.-Y.; Gao, Y.-Q. Phototransformation of iodate by UV irradiation: Kinetics and iodinated trihalomethane formation during subsequent chlor (am) ination. *J. Hazard. Mater.* **2017**, *326*, 138–144. [DOI](https://doi.org/10.1016/j.jhazmat.2016.12.012)
 
-31. Filip, J.; Cajthaml, T.; Najmanová, P.; Černík, M.; Zbořil, R. Advanced Nano-Bio Technologies for Water and Soil Treatment; Springer Nature: Cham, Switzerland, 2020; ISBN 3030298396.
+31. Filip, J.; Cajthaml, T.; Najmanová, P.; Černík, M.; Zbořil, R. *Advanced Nano-Bio Technologies for Water and Soil Treatment*; Springer Nature: Cham, Switzerland, 2020; ISBN 3030298396.
 
-32. Ilin, A.; Nersesyan, A. Toxicology of iodine: A mini review. Arch. Oncol. **2013**, 21, 65–71. https://doi.org/10.2298/aoo1302065i
+32. Ilin, A.; Nersesyan, A. Toxicology of iodine: A mini review. *Arch. Oncol.* **2013**, *21*, 65–71. [DOI](https://doi.org/10.2298/aoo1302065i)
 
-33. Thomas, O.; Mazas, N. La mesure de la demande chimique en oxygène dans les milieux faiblement pollués. Analusis **1986**, 14, 300–302.
+33. Thomas, O.; Mazas, N. La mesure de la demande chimique en oxygène dans les milieux faiblement pollués. *Analusis* **1986**, *14*, 300–302.
 
-34. Bendjama, H.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Using photoactivated acetone for the degradation of Chlorazol Black in aqueous solutions: Impact of mineral and organic additives. Sci. Total Environ. **2019**, 653, 833–838. https://doi.org/10.1016/j.scitotenv.2018.11.007
+34. Bendjama, H.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Using photoactivated acetone for the degradation of Chlorazol Black in aqueous solutions: Impact of mineral and organic additives. *Sci. Total Environ.* **2019**, *653*, 833–838. [DOI](https://doi.org/10.1016/j.scitotenv.2018.11.007)
 
-35. Barat, F.; Gilles, L.; Hickel, B.; Lesigne, B. Pulsed radiolysis and flash photolysis of iodates in aqueous solution. J. Phys. Chem. **1972**, 76, 302–307. https://doi.org/10.1021/j100647a004
+35. Barat, F.; Gilles, L.; Hickel, B.; Lesigne, B. Pulsed radiolysis and flash photolysis of iodates in aqueous solution. *J. Phys. Chem.* **1972**, *76*, 302–307. [DOI](https://doi.org/10.1021/j100647a004)
 
-36. Bokare, A.D.; Choi, W. Singlet-Oxygen generation in alkaline periodate solution. Environ. Sci. Technol. **2015**, 49, 14392–14400. https://doi.org/10.1021/acs.est.5b04119
+36. Bokare, A.D.; Choi, W. Singlet-Oxygen generation in alkaline periodate solution. *Environ. Sci. Technol.* **2015**, *49*, 14392–14400. [DOI](https://doi.org/10.1021/acs.est.5b04119)
 
-37. Klaning, U.K.; Sehested, K. Photolysis of periodate and periodic acid in aqueous solution. J. Chem. Soc. Faraday Trans. 1 Phys. Chem. Condens. Phases **1978**, 74, 2818–2838. https://doi.org/10.1039/f19787402818
+37. Klaning, U.K.; Sehested, K. Photolysis of periodate and periodic acid in aqueous solution. *J. Chem. Soc. Faraday Trans. 1 Phys. Chem. Condens. Phases* **1978**, *74*, 2818–2838. [DOI](https://doi.org/10.1039/f19787402818)
 
-38. Bendjama, H.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Acetone photoactivated process: Application to the degradation of refractory organic pollutants in very saline waters. Water Environ. J. **2019**, 34, 1–8. https://doi.org/10.1111/wej.12507
+38. Bendjama, H.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Acetone photoactivated process: Application to the degradation of refractory organic pollutants in very saline waters. *Water Environ. J.* **2019**, *34*, 1–8. [DOI](https://doi.org/10.1111/wej.12507)
 
-39. Hamdaoui, O.; Merouani, S. Ultrasonic destruction of acid Orange 7: Effect of humic acid, surfactants and complex matrices. Water Environ. Res. **2017**, 89, 250–259. https://doi.org/10.2175/106143016x14798353399539
+39. Hamdaoui, O.; Merouani, S. Ultrasonic destruction of acid Orange 7: Effect of humic acid, surfactants and complex matrices. *Water Environ. Res.* **2017**, *89*, 250–259. [DOI](https://doi.org/10.2175/106143016x14798353399539)
 
-40. Belghit, A.A.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M.; Alghyamah, A.; Bouhelassa, M. Influence of processing conditions on the synergism between UV irradiation and chlorine toward the degradation of refractory organic pollutants in UV/chlorine advanced oxidation system. Sci. Total Environ. **2020**, 736, 139623. https://doi.org/10.1016/j.scitotenv.2020.139623
+40. Belghit, A.A.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M.; Alghyamah, A.; Bouhelassa, M. Influence of processing conditions on the synergism between UV irradiation and chlorine toward the degradation of refractory organic pollutants in UV/chlorine advanced oxidation system. *Sci. Total Environ.* **2020**, *736*, 139623. [DOI](https://doi.org/10.1016/j.scitotenv.2020.139623)
 
-41. Chadi, N.E.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M.; Ashokkumar, M. Influence of mineral water constituents, organic matter and water matrices on the performance of the H<sub>2</sub>O<sub>2</sub>/IO<sub>4</sub><sup>−</sup>-Advanced oxidation process. Environ. Sci. Water Res. Technol. **2019**, 5, 1985–1992. https://doi.org/10.1039/c9ew00329k
+41. Chadi, N.E.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M.; Ashokkumar, M. Influence of mineral water constituents, organic matter and water matrices on the performance of the H<sub>2</sub>O<sub>2</sub>/IO<sub>4</sub><sup>−</sup>-Advanced oxidation process. *Environ. Sci. Water Res. Technol.* **2019**, *5*, 1985–1992. [DOI](https://doi.org/10.1039/c9ew00329k)
 
-42. Stefan, M.I. Advanced Oxidation Processes for Water Treatment: Fundamentals and Applications; IWA Publishing: London, UK, 2017.
+42. Stefan, M.I. *Advanced Oxidation Processes for Water Treatment: Fundamentals and Applications*; IWA Publishing: London, UK, 2017.
 
-43. Gu, X.; Lu, S.; Li, L.; Qiu, Z.; Sui, Q.; Lin, K.; Luo, Q. Oxidation of 1, 1, 1-Trichloroethane Stimulated by Thermally Activated Persulfate. Ind. Eng. Chem. Res. **2011**, 50, 11029–11036. https://doi.org/10.1021/ie201059x
+43. Gu, X.; Lu, S.; Li, L.; Qiu, Z.; Sui, Q.; Lin, K.; Luo, Q. Oxidation of 1, 1, 1-Trichloroethane Stimulated by Thermally Activated Persulfate. *Ind. Eng. Chem. Res.* **2011**, *50*, 11029–11036. [DOI](https://doi.org/10.1021/ie201059x)
 
-44. Wang, Z.; Yuan, R.; Guo, Y.; Xu, L.; Liu, J. Effects of chloride ions on bleaching of azo dyes by Co<sup>2+</sup>/oxone regent: Kinetic analysis. J. Hazard. Mater. **2011**, 190, 1083–1087. https://doi.org/10.1016/j.jhazmat.2011.04.016
+44. Wang, Z.; Yuan, R.; Guo, Y.; Xu, L.; Liu, J. Effects of chloride ions on bleaching of azo dyes by Co<sup>2+</sup>/oxone regent: Kinetic analysis. *J. Hazard. Mater.* **2011**, *190*, 1083–1087. [DOI](https://doi.org/10.1016/j.jhazmat.2011.04.016)
 
-45. Yang, S.; Wang, P.; Yang, X.; Shan, L.; Zhang, W.; Shao, X.; Niu, R. Degradation efficiencies of azo dye Acid Orange 7 by the interaction of heat, UV and anions with common oxidants: Persulfate, peroxymonosulfate and hydrogen peroxide. J. Hazard. Mater. **2010**, 179, 552–558. https://doi.org/10.1016/j.jhazmat.2010.03.039
+45. Yang, S.; Wang, P.; Yang, X.; Shan, L.; Zhang, W.; Shao, X.; Niu, R. Degradation efficiencies of azo dye Acid Orange 7 by the interaction of heat, UV and anions with common oxidants: Persulfate, peroxymonosulfate and hydrogen peroxide. *J. Hazard. Mater.* **2010**, *179*, 552–558. [DOI](https://doi.org/10.1016/j.jhazmat.2010.03.039)
 
-46. Ugazio, E.; Carlotti, M.E.; Sapino, S.; Trotta, M.; Vione, D.; Minero, C. Photodegradation of cinnamic acid in different media. J. Dispers. Sci. Technol. **2008**, 29, 641–652. https://doi.org/10.1080/01932690701758491
+46. Ugazio, E.; Carlotti, M.E.; Sapino, S.; Trotta, M.; Vione, D.; Minero, C. Photodegradation of cinnamic acid in different media. *J. Dispers. Sci. Technol.* **2008**, *29*, 641–652. [DOI](https://doi.org/10.1080/01932690701758491)
 
-47. Bekkouche, S.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Efficient photocatalytic degradation of Safranin O by integrating solar-UV/TiO<sub>2</sub>/persulfate treatment: Implication of sulfate radical in the oxidation process and effect of various water matrix components. J. Photochem. Photobiol. A Chem. **2017**, 345, 80–91. https://doi.org/10.1016/j.jphotochem.2017.05.028
+47. Bekkouche, S.; Merouani, S.; Hamdaoui, O.; Bouhelassa, M. Efficient photocatalytic degradation of Safranin O by integrating solar-UV/TiO<sub>2</sub>/persulfate treatment: Implication of sulfate radical in the oxidation process and effect of various water matrix components. *J. Photochem. Photobiol. A Chem.* **2017**, *345*, 80–91. [DOI](https://doi.org/10.1016/j.jphotochem.2017.05.028)
 
-48. Almarhabi, S.; Ashokkumar, M. Sonochemical degradation of p-toluenesulfonic acid in aqueous environment. Energy Environ. Focus **2015**, 4, 239–244. https://doi.org/10.1166/eef.2015.1166
+48. Almarhabi, S.; Ashokkumar, M. Sonochemical degradation of p-toluenesulfonic acid in aqueous environment. *Energy Environ. Focus* **2015**, *4*, 239–244. [DOI](https://doi.org/10.1166/eef.2015.1166)
 
-49. Destaillats, H.; Alderson, T.W.; Hoffmann, M.R. Applications of ultrasound in NAPL remediation: Sonochemical degradation of TCE in aqueous surfactant solutions. Environ. Sci. Technol. **2001**, 35, 3019–3024. https://doi.org/10.1021/es0018926
+49. Destaillats, H.; Alderson, T.W.; Hoffmann, M.R. Applications of ultrasound in NAPL remediation: Sonochemical degradation of TCE in aqueous surfactant solutions. *Environ. Sci. Technol.* **2001**, *35*, 3019–3024. [DOI](https://doi.org/10.1021/es0018926)
 
-50. Rayaroth, M.P.; Aravind, U.K.; Aravindakumar, C.T. Sonochemical degradation of Coomassie Brilliant Blue: Effect of frequency, power density, pH and various additives. Chemosphere **2015**, 119, 848–855. https://doi.org/10.1016/j.chemosphere.2014.08.037
+50. Rayaroth, M.P.; Aravind, U.K.; Aravindakumar, C.T. Sonochemical degradation of Coomassie Brilliant Blue: Effect of frequency, power density, pH and various additives. *Chemosphere* **2015**, *119*, 848–855. [DOI](https://doi.org/10.1016/j.chemosphere.2014.08.037)
 
-51. Liu, Y.-J.; Lo, S.-L.; Liou, Y.-H.; Hu, C.-Y. Removal of nonsteroidal anti-inflammatory drugs (NSAIDs) by electrocoagulation–flotation with a cationic surfactant. Sep. Purif. Technol. **2015**, 152, 148–154. https://doi.org/10.1016/j.seppur.2015.08.015
+51. Liu, Y.-J.; Lo, S.-L.; Liou, Y.-H.; Hu, C.-Y. Removal of nonsteroidal anti-inflammatory drugs (NSAIDs) by electrocoagulation–flotation with a cationic surfactant. *Sep. Purif. Technol.* **2015**, *152*, 148–154. [DOI](https://doi.org/10.1016/j.seppur.2015.08.015)
 
-52. Morelli, R.; Russo-Volpe, S.; Bruno, N.; Lo Scalzo, R. Fenton-dependent damage to carbohydrates: Free radical scavenging activity of some simple sugars. J. Agric. Food Chem. **2003**, 51, 7418–7425. https://doi.org/10.1021/jf030172q
+52. Morelli, R.; Russo-Volpe, S.; Bruno, N.; Lo Scalzo, R. Fenton-dependent damage to carbohydrates: Free radical scavenging activity of some simple sugars. *J. Agric. Food Chem.* **2003**, *51*, 7418–7425. [DOI](https://doi.org/10.1021/jf030172q)

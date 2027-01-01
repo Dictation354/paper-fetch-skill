@@ -5,8 +5,10 @@ Old Nature, modern Nature and Springer Classic are separate original templates.
 """
 
 import html
+import json
 import re
-from urllib.parse import urljoin
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 from bs4 import BeautifulSoup
@@ -349,12 +351,16 @@ def test_wiley_original_figure_and_image_only_formula_identity():
     )
     from tests.golden_criteria import golden_criteria_asset
 
-    soup, _, markdown = _review("10.1111/gcb.16414")
+    soup, article, markdown = _review("10.1111/gcb.16414")
     image_url = (
         "/cms/asset/6ec811d9-e77c-4f0b-86f6-b34f4f936ff2/gcb16414-fig-0001-m.jpg"
     )
     assert soup.select_one(".article-section__full img")["data-lg-src"] == image_url
-    assert image_url in markdown
+    figure = next(asset for asset in article.assets if asset.kind == "figure")
+    assert urlsplit(figure.full_size_url).path == image_url
+    assert figure.download_url == figure.full_size_url
+    assert Path(figure.path).read_bytes().startswith(b"\xff\xd8")
+    assert markdown.count(f"![Figure 1]({figure.path})") == 1
     doi = "10.1111/gcb.15322"
     raw = golden_criteria_asset(doi, "original.html").read_text()
     soup = BeautifulSoup(raw, "lxml")
@@ -371,11 +377,15 @@ def test_wiley_original_figure_and_image_only_formula_identity():
         metadata={"doi": doi},
     )
     assert f"![Formula]({urljoin(source_url, image_url)})" in markdown
-    assert markdown.index("**Equation 1.**") < markdown.index(image_url)
+    label = node.find_parent(class_="inline-equation").select_one(
+        ".inline-equation__label"
+    )
+    assert label.get_text(strip=True) == ""
+    assert "**Equation 1.**" not in markdown
 
 
 def test_ams_full_boundary_layer_water_equation_and_table_bitmap_boundary():
-    soup, _, markdown = _review("10.1175/jamc-d-24-0048.1")
+    soup, article, markdown = _review("10.1175/jamc-d-24-0048.1")
     original = soup.select_one('#contentRoot .formula script[type="math/mml"]')
     assert original is not None and "<msubsup><mo>∫</mo>" in original.string
     assert "<mtext>in\u2009mm</mtext>" in original.string
@@ -390,7 +400,11 @@ def test_ams_full_boundary_layer_water_equation_and_table_bitmap_boundary():
     assert tokens(expected) in [tokens(b) for b in blocks]
     path = "/view/journals/apme/63/12/full-JAMC-D-24-0048.1-t1.jpg"
     assert soup.select_one(f'img[data-image-src="{path}"]') is not None
-    assert path in markdown
+    bitmap = next(asset for asset in article.assets if asset.anchor_key == "#tbl1")
+    assert bitmap.kind == "table" and urlsplit(bitmap.full_size_url).path == path
+    assert bitmap.download_url == bitmap.full_size_url
+    assert Path(bitmap.path).read_bytes().startswith(b"\xff\xd8")
+    assert markdown.count(f"![Table 1]({bitmap.path})") == 1
     # This capture provides a table image, no HTML cells to mislabel as parsed.
     table = soup.select_one("#contentRoot .tableWrap")
     assert table is not None and table.select_one("table") is None
@@ -430,3 +444,153 @@ def test_original_body_citations_map_to_preserved_reference_entries(
             assert ref.raw.startswith(f"{targets[key] + 1}.")
         checked += 1
     assert checked >= 10, (doi, checked)
+
+
+@pytest.mark.parametrize("historical", [True, False])
+def test_wiley_original_abstract_switches_and_languages(historical, tmp_path):
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture = golden_corpus_fixture_for_doi("10.1111/gcb.16386", historical=historical)
+    raw = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    originals = raw.select(".abstract-group > section.article-section__abstract")
+    assert [n["lang"] for n in originals] == ["en", "pt"]
+    assert len(raw.select(".article-section__abstract .lang-container a[href]")) == (
+        0 if historical else 4
+    )
+    content, article = replay_with_content(fixture, asset_profile="none")
+    assert not audit_source(content, article)["checks"]["issues"]
+    abstracts = [s for s in article.sections if s.kind == "abstract"]
+    files, checked = freeze_reading_artifacts(
+        article, tmp_path / "run", "none", root=tmp_path
+    )
+    assert not checked.issues
+    sections = json.loads(files["sections.json"])["sections"]
+    stored = [s for s in sections if s["region"] == "abstract"]
+    body = files["body.md"].decode()
+    assert "This link goes to" not in body
+    for section, entry, original in zip(abstracts, stored, originals, strict=True):
+        title = original.h2.get_text(strip=True)
+        assert section.heading == entry["heading"] == title
+        assert section.language == entry["language"] == original["lang"]
+        intro = original.p.get_text(strip=True)[:46]
+        assert section.text.startswith(intro) and intro in body
+    abstracts[1].language = "en"
+    issues = audit_source(content, article)["checks"]["issues"]
+    assert any(
+        i["gate"] == "G4"
+        and i["code"] == "section_owner_mismatch"
+        and i["target"] == "abstract.language"
+        for i in issues
+    )
+
+
+def test_wiley_language_style_on_an_article_link_preserves_its_destination(tmp_path):
+    from dataclasses import replace
+
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    original = golden_corpus_fixture_for_doi("10.1111/gcb.16386")
+    changed = tmp_path / "variant.html"
+    container = '<div class="lang-container">'
+    link = '<a class="lang" data-lang-of="pt" hreflang="pt" href="/publication/sources">Dados de campo</a>'
+    changed.write_text(
+        original.raw_path.read_text().replace(container, container + link, 1)
+    )
+    fixture = replace(
+        original,
+        sample=dict(
+            original.sample,
+            baseline_input=dict(original.baseline_input, path=str(changed)),
+        ),
+    )
+    content, article = replay_with_content(fixture, asset_profile="none")
+    assert not audit_source(content, article)["checks"]["issues"]
+    files, checked = freeze_reading_artifacts(
+        article, tmp_path / "run", "none", root=tmp_path
+    )
+    assert not checked.issues
+    destination = urljoin(original.source_url, "/publication/sources")
+    assert files["body.md"].decode().count(f"[Dados de campo]({destination})") == 1
+
+
+@pytest.mark.parametrize(
+    "doi,path,count",
+    [
+        (
+            "10.1029/2004GB002273",
+            "acquisition/known-gaps-2026-09-16/001-http_response_entity.bin",
+            2,
+        ),
+        (
+            "10.1111/gcb.16414",
+            "acquisition/assets-2026-09-15/wiley-headed-all-000-http_response_entity.bin",
+            4,
+        ),
+    ],
+)
+def test_wiley_original_protected_contact_targets_keep_their_author(
+    doi, path, count, tmp_path
+):
+    from markdown_it import MarkdownIt
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.golden_criteria import golden_criteria_sample_for_doi
+    from tests.support.acquired_publisher_inputs import CapturedSourceFixture, _record
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    record, body = _record(doi, path)
+    url = record["final_url"]
+    sample = golden_criteria_sample_for_doi(doi)
+    sample.update(
+        captured_source_path=sample["assets"][path],
+        source_url=url,
+        landing_url=url,
+        route_kind="html",
+    )
+    fixture = CapturedSourceFixture(sample["sample_id"], sample)
+    source = BeautifulSoup(body, "lxml")
+    expected = []
+    for link in source.select(
+        '.article-citation .author-info a[href^="/cdn-cgi/l/email-protection#"]'
+    ):
+        card = link.find_parent(class_="author-info")
+        expected.append(
+            (
+                card.select_one(".author-name").get_text(" ", strip=True),
+                urljoin(url, link["href"]),
+                link.get_text(" ", strip=True).replace(" ", " "),
+            )
+        )
+    assert len(expected) == count
+    content, article = replay_with_content(fixture, asset_profile="none")
+    restored = article_from_payload(article.to_dict())
+    assert not audit_source(content, restored)["checks"]["issues"]
+    people = {a.author_id: a.display_name for a in restored.metadata.author_records}
+    assert [
+        (people[author], link)
+        for n in restored.metadata.author_notes
+        for author in n.author_ids
+        for link in n.links
+        if "/cdn-cgi/l/email-protection#" in link
+    ] == [(name, url) for name, url, _ in expected]
+    files, checks = freeze_reading_artifacts(
+        restored, tmp_path / "read", "none", root=tmp_path
+    )
+    assert not checks.issues
+    rendered = BeautifulSoup(
+        MarkdownIt("commonmark", {"html": True}).render(files["body.md"].decode()),
+        "lxml",
+    )
+    assert [
+        (a["href"], a.get_text(" ", strip=True))
+        for a in rendered.select('a[href*="/cdn-cgi/l/email-protection#"]')
+    ] == [(href, text) for _, href, text in expected]
+    note = next(n for n in restored.metadata.author_notes if n.role == "email")
+    note.links.clear()
+    assert any(
+        i["gate"] == "G4" and i["code"] == "attribution_mismatch"
+        for i in audit_source(content, restored)["checks"]["issues"]
+    )

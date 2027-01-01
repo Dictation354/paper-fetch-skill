@@ -9,6 +9,8 @@ from bs4 import Tag
 def _comparison_copy(node):
     copy = deepcopy(node)
     if isinstance(copy, Tag):
+        for element in (copy, *copy.find_all(True)):
+            element.attrs.pop("data-paper-fetch-path", None)
         # MathJax assigns menu counters and viewport-specific font sizes to
         # each display of the same source formula.
         for display in copy.select("mjx-container.MathJax"):

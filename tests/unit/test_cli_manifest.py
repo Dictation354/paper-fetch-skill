@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import shutil
 import sys
 import threading
 import time
@@ -35,10 +34,8 @@ from paper_fetch.manifest import (
 )
 from paper_fetch.models import schema
 from paper_fetch.models.schema import Asset, SemanticLosses
-from paper_fetch.providers import _pdf_browser, _springer_downloads
-from paper_fetch.providers._asset_retry import merge_asset_retry_results
+from paper_fetch.providers import _pdf_browser
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.reason_codes import BROWSER_CONTEXT_CREATE_FAILED, RATE_LIMITED
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
@@ -46,6 +43,7 @@ from paper_fetch.workflow.acceptance import (
     AssetAcceptanceStatus,
     OverallAcceptanceStatus,
 )
+from paper_fetch.workflow.rendering import build_fetch_envelope
 from tests.support.workflow_acceptance import _envelope
 
 
@@ -119,6 +117,7 @@ def _fixed_deps(
 def _build_record(
     tmp_path: Path,
     *,
+    query: str = "10.1000/acceptance",
     options: contracts.FetchExecutionOptions | None = None,
     result: delivery_io.SingleFetchResult | None = None,
     error: Exception | None = None,
@@ -134,7 +133,7 @@ def _build_record(
         ),
         delivery_io.CliManifestAttempt(
             index=1,
-            query="10.1000/acceptance",
+            query=query,
             started_at=STARTED_AT,
             completed_at=COMPLETED_AT,
         ),
@@ -154,7 +153,11 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
         clock=lambda: next(times),
         uuid_factory=lambda: next(uuids),
     )
-    envelope = _envelope()
+    envelope = build_fetch_envelope(
+        _envelope().article,
+        modes={"article", "markdown"},
+        render=_options().render,
+    )
 
     with (
         mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
@@ -193,7 +196,7 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
     body = output_path.read_bytes()
     assert record.run_id == RUN_ID
     assert record.record_id == RECORD_ID
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 6
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 7
     assert record.tool_version == "3.1.0"
     assert record.started_at == STARTED_AT
     assert record.completed_at == COMPLETED_AT
@@ -414,7 +417,7 @@ def test_single_manifest_cannot_overwrite_the_primary_output(tmp_path: Path) -> 
         )
 
     assert exit_code == 1
-    assert output_path.read_text("utf-8").startswith("# Acceptance Article")
+    assert "\n# Acceptance Article\n" in output_path.read_text("utf-8")
     assert "must not overwrite" in json.loads(stderr.getvalue())["reason"]
 
 
@@ -562,7 +565,9 @@ def test_cli_adapter_exposes_fulltext_limited_and_asset_acceptance(
     asset_status: AssetAcceptanceStatus,
 ) -> None:
     if case == "complete":
-        envelope = _envelope()
+        envelope = build_fetch_envelope(
+            _envelope().article, modes={"article", "markdown"}, render=_options().render
+        )
     elif case == "metadata_only":
         envelope = _envelope("metadata_only")
     elif case == "preview_degraded":
@@ -647,79 +652,96 @@ def test_cli_manifest_fingerprint_and_acceptance_include_strict_asset_flags(
 def test_springer_formula_rendition_aliases_produce_complete_manifest(
     tmp_path: Path,
 ) -> None:
-    fixture_dir = (
-        Path(__file__).parents[1]
-        / "fixtures"
-        / "golden_criteria"
-        / "10.1371_journal.pone.0015338"
-        / "body_assets"
-    )
-    source_images = [
-        fixture_dir / f"pone.0015338.e{index:03d}.png" for index in range(1, 5)
+    from paper_fetch.providers._springer_html import replay_springer_html
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.verification.source_audit import audit_source
+    from tests.support.wiley_page_assets import png_bytes
+
+    doi = "10.1038/nature16457"
+    landing = "https://www.nature.com/articles/nature16457"
+    full = "https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fnature16457/MediaObjects/41586_2016_BFnature16457_IEq{}_HTML.gif"
+    urls = [
+        full.format(i).replace("/full/", f"/lw{size}/")
+        for i, size in enumerate((220, 40, 35, 80), 1)
     ]
-    extracted_assets: list[dict[str, object]] = []
-    downloaded_assets: list[dict[str, object]] = []
-    for index, (size, source_image) in enumerate(
-        zip((220, 40, 35, 80), source_images, strict=True),
-        start=1,
-    ):
-        filename = f"41586_2016_BFnature16457_IEq{index}_HTML.gif"
-        preview_url = (
-            f"https://media.springernature.com/lw{size}/springer-static/image/"
-            f"art%3A10.1038%2Fnature16457/MediaObjects/{filename}"
+    equations = " ".join(
+        f'Estimate {i} <img src="{url}"> is positive.' for i, url in enumerate(urls, 1)
+    )
+    body = "The measured values were recorded prior to the experiment. " * 18
+    html = f"""<html><head><meta name="citation_doi" content="{doi}"><meta name="citation_title" content="Formula study"></head><body>
+    <article><h1 class="c-article-title" data-test="article-title">Formula study</h1><div class="c-article-body"><div class="main-content">
+    <section data-title="Abstract"><h2>Abstract</h2><p>Each coefficient was checked.</p></section>
+    <section data-title="Introduction"><h2>Introduction</h2><p>{body}</p></section>
+    <section data-title="Results"><h2>Results</h2><p>{equations}</p><p>Evidence supports these results.</p></section>
+    </div></div></article></body></html>"""
+    metadata = dict(doi=doi, title="Formula study")
+    bundle = SourceSnapshotBundle(
+        dict(
+            source_url=landing,
+            parameters={},
+            doi=doi,
+            content_type="text/html",
+            charset="utf-8",
+            representation="html",
+            provider="springer",
+            route="direct_html",
+        ),
+        metadata,
+        html.encode(),
+        {},
+    )
+    files = {full.format(i): png_bytes(640 + i, 480) for i in range(1, 5)}
+    transport = FixtureHtmlTransport(
+        {url: http_response(url, body, "image/png") for url, body in files.items()}
+    )
+    client = SpringerClient(transport, {})
+    with runtime_module.RuntimeContext(
+        env={}, asset_profile="body", transport=transport
+    ) as context:
+        raw = replay_springer_html(client, bundle, context)
+        extracted_assets = raw.content.extracted_assets
+        assert [a.get("preview_url") or a["url"] for a in extracted_assets] == urls
+        result = client.download_related_assets(
+            doi, metadata, raw, tmp_path, asset_profile="body", context=context
         )
-        full_url = preview_url.replace(f"/lw{size}/", "/full/")
-        local_path = tmp_path / f"nature16457-formula-{index}.png"
-        shutil.copyfile(source_image, local_path)
-        extracted_assets.append(
-            {
-                "kind": "formula",
-                "heading": f"Formula {index}",
-                "original_url": preview_url,
-                "url": preview_url,
-            }
+        assert not result["asset_failures"]
+        downloaded_assets = result["assets"]
+        assert sorted(c["url"] for c in transport.calls) == sorted(files)
+        by_id = {a["object_id"]: a for a in downloaded_assets}
+        for i, source in enumerate(extracted_assets, 1):
+            acquired = by_id[source["object_id"]]
+            assert acquired["representation_id"] == source["representation_id"]
+            assert acquired["download_url"] == full.format(i)
+            assert Path(acquired["path"]).read_bytes() == files[full.format(i)]
+        article = client.to_article_model(
+            metadata, raw, downloaded_assets=downloaded_assets, context=context
         )
-        downloaded_assets.append(
-            {
-                "kind": "formula",
-                "heading": f"Formula {index}",
-                "original_url": full_url,
-                "url": full_url,
-                "path": str(local_path),
-                "download_tier": "full_size",
-            }
+        article.acquisition = AcquisitionProvenance(
+            "springer", "direct_html", "html", "http"
+        )
+        article.trace = [
+            trace_event("resolve", "doi_selected", "ok"),
+            trace_event(
+                "fulltext", "springer", "ok", provider="springer", route="direct_html"
+            ),
+        ]
+        context.artifact_store.audit_article_assets(
+            article, asset_profile="body", archive_enabled=True
+        )
+        from paper_fetch.workflow.acceptance.source_audit import (
+            audit_source as source_facts,
         )
 
-    merged_assets = merge_asset_retry_results(
-        extracted_assets,
-        downloaded_assets,
-        policy=_springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
-    )
-    assets = [Asset(**item) for item in merged_assets]
-    asset_summary = build_asset_quality_summary(
-        assets,
-        asset_profile="body",
-        archive_enabled=True,
-    )
-    envelope = _envelope(assets=assets)
-    envelope.doi = "10.1038/nature16457"
-    envelope.source = "springer_html"
-    assert envelope.article is not None
-    envelope.article.doi = envelope.doi
-    envelope.article.source = envelope.source
-    envelope.acquisition = AcquisitionProvenance(
-        provider="springer",
-        route="direct_html",
-        representation="html",
-        transport="http",
-    )
-    envelope.article.acquisition = envelope.acquisition
-    envelope.quality.asset_summary = asset_summary
-    envelope.markdown = envelope.article.to_ai_markdown(
-        asset_profile="body",
-        include_refs="all",
-        max_tokens="full_text",
-    )
+        assert not audit_source(raw.content, article)["checks"]["issues"]
+        article.source_evidence = source_facts(raw.content, article)
+        assert not article.source_evidence["checks"]["issues"]
+        envelope = build_fetch_envelope(
+            article,
+            modes={"article", "markdown"},
+            render=schema.RenderOptions(asset_profile="body", include_refs="all"),
+        )
 
     output_path = tmp_path / "nature16457.md"
     manifest_path = tmp_path / "nature16457.manifest.json"
@@ -749,7 +771,7 @@ def test_springer_formula_rendition_aliases_produce_complete_manifest(
 
     assert exit_code == 0
     record = parse_manifest_record(json.loads(manifest_path.read_text("utf-8")))
-    assert len(merged_assets) == 4
+    assert len(downloaded_assets) == 4
     assert record.acceptance.overall == OverallAcceptanceStatus.COMPLETE
     assert record.acceptance.asset.status == AssetAcceptanceStatus.COMPLETE
     assert record.acceptance.asset.discovered == 4
@@ -1681,6 +1703,8 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     )
     object_path = tmp_path / artifact["path"]
     original_object_index = object_path.read_bytes()
+    diagnostic = path.with_name("diagnostics.json")
+    original_evidence = diagnostic.read_bytes()
     object_path.write_text(
         json.dumps({**json.loads(object_path.read_bytes()), "doi": version})
     )
@@ -1692,20 +1716,30 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     tmp.write_text(json.dumps(payload))
     tmp.replace(path)
     assert not index.candidates(doi=doi)
+    # Updating the file and recomputing its hash does not bind a new identity.
+    assert not index.candidates(doi=version)
+    assert not index.candidates(doi=version[:-2])
+    assert read.call_count == parse.call_count == 3
+    versioned = _envelope()
+    versioned.doi = versioned.article.doi = version
+    _build_record(
+        tmp_path, query=version, result=delivery_io.SingleFetchResult(versioned)
+    )
     assert index.candidates(doi=version[:-2])[0][1] == path
     assert index.candidates(doi=version)[0][1] == path
     assert not index.candidates(doi=version[:-1] + "1")
-    assert read.call_count == parse.call_count == 3
+    assert read.call_count == parse.call_count == 4
     second.unlink()
     path.write_text("{")
     assert not index.candidates(doi=doi)
     assert not index.candidates(doi=version)
-    assert read.call_count == 4
-    object_path.write_bytes(original_object_index)
-    write_manifest_record(path, record)
-    assert read.call_count == 4
-    assert index.candidates(doi=doi) == [(record, path)]
     assert read.call_count == 5
+    object_path.write_bytes(original_object_index)
+    diagnostic.write_bytes(original_evidence)
+    write_manifest_record(path, record)
+    assert read.call_count == 5
+    assert index.candidates(doi=doi) == [(record, path)]
+    assert read.call_count == 6
 
 
 def test_delivery_allows_next_dispatch_and_control(tmp_path, monkeypatch, capsys):
@@ -1861,14 +1895,12 @@ def test_archive_and_manifest_use_requested_supplementary_operation(
             output_dir=tmp_path,
             context=context,
             delivery_dir=tmp_path / "delivery",
-            deps=_fixed_deps(),
-            archive_index=None,
             emit=lambda _: None,
         )
     record = _build_record(tmp_path, options=options, result=result)
-    preflight = grade.call_args.args[0]
-    assert preflight.asset.supplementary.operation == operation
-    assert preflight == record.acceptance
+    ranked = grade.call_args.args[0]
+    assert ranked.asset.supplementary.operation == operation
+    assert ranked == record.acceptance
     assert record.acceptance.asset.supplementary.satisfies(allow_empty=True) == (
         operation == "index"
     )

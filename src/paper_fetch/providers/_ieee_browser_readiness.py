@@ -8,13 +8,11 @@ from typing import Any
 
 from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..http import redact_url_for_diagnostics
-from ..http.headers import header_value
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ..quality.access_boundary import raise_for_paywall
 from ..reason_codes import ERROR
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from . import _ieee_html as ieee_html
 from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
 from .base import ProviderFailure
@@ -58,20 +56,20 @@ def _playwright_response_status(response: Any | None) -> int | None:
         return None
 
 
-@dataclass(frozen=True)
-class _CapturedRestHtml:
-    source_url: str
-    headers: dict[str, str]
-    html_text: str
-    status: int | None
+@dataclass
+class _RestNotices:
+    """Playwright cannot bound Response.body(). Only its URL and status are diagnostic."""
 
+    count: int = 0
+    latest_url: str = ""
+    latest_status: int | None = None
 
-@dataclass(frozen=True)
-class _RestHtmlSelection:
-    selected: _CapturedRestHtml | None
-    latest_invalid: _CapturedRestHtml | None
-    response_count: int
-    invalid_response_count: int
+    def record(self, response: Any, rest_url: str) -> None:
+        self.count += 1
+        self.latest_url = ieee_url._absolute_ieee_url(
+            str(getattr(response, "url", "") or rest_url), rest_url
+        )
+        self.latest_status = _playwright_response_status(response)
 
 
 @dataclass(frozen=True)
@@ -85,71 +83,6 @@ class _BrowserFailureContext:
     final_url: str
     navigation_status: int | None
     navigation_headers: Mapping[str, str]
-
-
-def _captured_rest_html(
-    response: Any,
-    rest_url: str,
-) -> _CapturedRestHtml | None:
-    # A Playwright Response cannot provide a bounded/streaming body read.  Keep
-    # metadata for diagnostics, while article readiness comes from the loaded
-    # page DOM.  The direct transport owns any future REST replay.
-    headers = _playwright_response_headers(response)
-    return _CapturedRestHtml(
-        source_url=ieee_url._absolute_ieee_url(
-            str(getattr(response, "url", "") or rest_url),
-            rest_url,
-        ),
-        headers=headers,
-        html_text="",
-        status=_playwright_response_status(response),
-    )
-
-
-def _rest_html_candidate_is_valid(
-    candidate: _CapturedRestHtml,
-    article_number: str = "",
-) -> bool:
-    if candidate.status is not None and not 200 <= candidate.status < 300:
-        return False
-    content_type = normalize_text(
-        header_value(candidate.headers, "content-type")
-    ).lower()
-    if content_type and "html" not in content_type and "xml" not in content_type:
-        return False
-    article = ieee_html._find_ieee_article(candidate.html_text)
-    if article is None:
-        return False
-    normalized_article_number = normalize_text(article_number)
-    return not normalized_article_number or normalized_article_number in str(article)
-
-
-def _capture_rest_html(
-    rest_responses: list[Any],
-    rest_url: str,
-    article_number: str = "",
-) -> _RestHtmlSelection:
-    selected: _CapturedRestHtml | None = None
-    latest_invalid: _CapturedRestHtml | None = None
-    invalid_response_count = 0
-    for response in reversed(rest_responses):
-        candidate = _captured_rest_html(response, rest_url)
-        if candidate is None:
-            invalid_response_count += 1
-            continue
-        if _rest_html_candidate_is_valid(candidate, article_number):
-            if selected is None:
-                selected = candidate
-            continue
-        invalid_response_count += 1
-        if latest_invalid is None:
-            latest_invalid = candidate
-    return _RestHtmlSelection(
-        selected=selected,
-        latest_invalid=latest_invalid,
-        response_count=len(rest_responses),
-        invalid_response_count=invalid_response_count,
-    )
 
 
 def _page_has_article(page: Any, article_number: str = "") -> bool:
@@ -183,19 +116,18 @@ def _capture_failure_page_diagnostics(
     *,
     failure_kind: str,
     stage: str,
-    rest_selection: _RestHtmlSelection,
+    notices: _RestNotices,
     page_html: str,
     page_title: str,
 ) -> dict[str, Any]:
     details: dict[str, Any] = {
         "stage": stage,
         "document_url": redact_url_for_diagnostics(failure_context.document_url),
-        "rest_response_count": rest_selection.response_count,
-        "invalid_rest_response_count": rest_selection.invalid_response_count,
+        "rest_response_count": notices.count,
+        "invalid_rest_response_count": notices.count,
     }
     diagnostic_paths: list[str] = []
-    invalid_rest = rest_selection.latest_invalid
-    if invalid_rest is not None:
+    if notices.count:
         rest_diagnostic = capture_page_diagnostic(
             failure_context.runtime_context,
             PageDiagnosticRequest(
@@ -204,13 +136,13 @@ def _capture_failure_page_diagnostics(
                 attempt=1,
                 failure_code=failure_kind,
                 stage=stage,
-                html_text=invalid_rest.html_text,
+                html_text="",
                 doi=failure_context.landing_attempt.normalized_doi,
                 target_url=failure_context.rest_url,
-                final_url=invalid_rest.source_url,
+                final_url=notices.latest_url,
                 backend=failure_context.runtime_config.backend,
-                response_status=invalid_rest.status,
-                summary=summarize_visible_html(invalid_rest.html_text),
+                response_status=notices.latest_status,
+                summary=summarize_visible_html(""),
                 details={"selectors": {"article": False}},
             ),
         )
@@ -254,98 +186,67 @@ def _unready_browser_failure(
     failure_context: _BrowserFailureContext,
     *,
     navigation_timed_out: bool,
-    rest_selection: _RestHtmlSelection,
+    notices: _RestNotices,
     page_html: str,
     page_title: str,
 ) -> BrowserRuntimeFailure:
-    block_candidates: list[tuple[str, str, int | None]] = []
-    if rest_selection.latest_invalid is not None:
-        block_candidates.append(
-            (
-                "rest_response",
-                rest_selection.latest_invalid.html_text,
-                rest_selection.latest_invalid.status,
-            )
-        )
-    block_candidates.append(
-        ("document_dom", page_html, failure_context.navigation_status)
-    )
-    for payload_source, candidate_html, status in block_candidates:
-        if not candidate_html:
-            continue
+    if page_html:
         raise_for_paywall(
-            candidate_html,
+            page_html,
             metadata=failure_context.landing_attempt.merged_metadata,
-            source_url=(
-                failure_context.rest_url
-                if payload_source == "rest_response"
-                else failure_context.final_url
-            ),
+            source_url=failure_context.final_url,
             provider=failure_context.provider_name,
             context=failure_context.runtime_context,
         )
         detected = detect_html_block(
-            page_title if payload_source == "document_dom" else "",
-            summarize_visible_html(candidate_html),
-            status,
+            page_title,
+            summarize_visible_html(page_html),
+            failure_context.navigation_status,
             include_paywall_text=False,
-            html_text=candidate_html,
-            response_headers=(
-                failure_context.navigation_headers
-                if payload_source == "document_dom"
-                else (
-                    rest_selection.latest_invalid.headers
-                    if rest_selection.latest_invalid is not None
-                    else {}
-                )
-            ),
+            html_text=page_html,
+            response_headers=failure_context.navigation_headers,
         )
-        if detected is None:
-            continue
-        details = _capture_failure_page_diagnostics(
-            failure_context,
-            failure_kind=detected.reason,
-            stage="block_detection",
-            rest_selection=rest_selection,
-            page_html=page_html,
-            page_title=page_title,
-        )
-        details["status"] = status
-        details["payload_source"] = payload_source
-        if detected.reason == "aws_waf_challenge":
-            details.update({"challenge_provider": "aws_waf"})
-        return BrowserRuntimeFailure(
-            detected.reason,
-            detected.message,
-            details=details,
-        )
+        if detected is not None:
+            details = _capture_failure_page_diagnostics(
+                failure_context,
+                failure_kind=detected.reason,
+                stage="block_detection",
+                notices=notices,
+                page_html=page_html,
+                page_title=page_title,
+            )
+            details["status"] = failure_context.navigation_status
+            details["payload_source"] = "document_dom"
+            if detected.reason == "aws_waf_challenge":
+                details.update({"challenge_provider": "aws_waf"})
+            return BrowserRuntimeFailure(
+                detected.reason,
+                detected.message,
+                details=details,
+            )
 
     if navigation_timed_out:
         failure_kind = "browser_navigation_timeout"
         stage = "navigation"
         message = (
-            "IEEE browser navigation timed out before REST full-text HTML or "
-            "#article DOM became ready."
+            "IEEE browser navigation timed out before the #article DOM became ready."
         )
-    elif rest_selection.invalid_response_count:
+    elif notices.count:
         failure_kind = "browser_rest_wait_timeout"
         stage = "rest_readiness"
         message = (
-            "IEEE browser HTML fallback received REST responses, but none exposed "
+            "IEEE browser HTML fallback received REST responses, but the page did not expose "
             "a valid #article before the readiness timeout."
         )
     else:
         failure_kind = "browser_article_not_ready"
         stage = "dom_readiness"
-        message = (
-            "IEEE browser HTML fallback did not capture valid REST full-text HTML "
-            "or #article DOM."
-        )
+        message = "IEEE browser HTML fallback did not find a ready #article DOM."
     details = _capture_failure_page_diagnostics(
         failure_context,
         failure_kind=failure_kind,
         stage=stage,
-        rest_selection=rest_selection,
+        notices=notices,
         page_html=page_html,
         page_title=page_title,
     )

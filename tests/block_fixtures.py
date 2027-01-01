@@ -169,21 +169,36 @@ def _execute_html_block_fixture(fixture: BlockFixture) -> BlockReplayResult:
         "doi": fixture.doi,
         "title": fixture.title,
     }
-    if fixture.provider == "springer":
-        extraction = _springer_markdown.extract_html_payload(
-            html_text,
-            source_url=fixture.source_url,
-        )
-        markdown_text = str(extraction["markdown_text"])
-        section_hints = list(extraction.get("section_hints") or [])
-        extractor = "springer.extract_html_payload"
-    elif fixture.provider == "oxfordacademic":
-        result = oxford_html.extract_markdown(
-            html_text, fixture.source_url, metadata=metadata
-        )
-        markdown_text = result.markdown_text
-        section_hints = result.section_hints
-        extractor = "oxfordacademic.extract_markdown"
+    if fixture.provider in {"springer", "oxfordacademic"}:
+        if fixture.provider == "springer":
+            extraction = _springer_markdown.extract_html_payload(
+                html_text, source_url=fixture.source_url
+            )
+            markdown = extraction["markdown_text"]
+            evidence = extraction["confirmed_body_sections"]
+            structure = extraction.get("structure_dom")
+            if extraction["abstract_sections"]:
+                metadata["abstract"] = extraction["abstract_sections"][0].text
+            extractor = "springer.extract_html_payload"
+        else:
+            result = oxford_html.extract_markdown(
+                html_text, fixture.source_url, metadata=metadata
+            )
+            markdown = result.markdown_text
+            evidence = result.confirmed_body_sections
+            structure = result.structure_dom
+            metadata = result.metadata
+            extractor = "oxfordacademic.extract_markdown"
+        diagnostics = assess_html_fulltext_availability(
+            markdown,
+            metadata,
+            provider=fixture.provider,
+            html_text=html_text,
+            structure_dom=structure,
+            title=fixture.title,
+            final_url=fixture.source_url,
+            confirmed_body_sections=evidence,
+        ).to_dict()
     else:
         try:
             client_type = _HTML_CLIENTS[fixture.provider]
@@ -192,31 +207,20 @@ def _execute_html_block_fixture(fixture: BlockFixture) -> BlockReplayResult:
                 f"No current HTML extractor registered for block provider {fixture.provider!r}"
             ) from exc
         try:
-            markdown_text, extraction = client_type(
-                HttpTransport(), {}
-            ).extract_markdown(
+            _, extraction = client_type(HttpTransport(), {}).extract_markdown(
                 html_text,
                 fixture.source_url,
                 metadata=metadata,
             )
         except HtmlExtractionFailure as exc:
             return _exception_replay_result(fixture, exc)
-        section_hints = list(extraction.get("section_hints") or [])
+        diagnostics = extraction["availability_diagnostics"]
         extractor = f"{fixture.provider}.extract_markdown"
-    diagnostics = assess_html_fulltext_availability(
-        markdown_text,
-        metadata,
-        provider=fixture.provider,
-        html_text=html_text,
-        title=fixture.title,
-        final_url=fixture.source_url,
-        section_hints=section_hints,
-    )
     return BlockReplayResult(
-        accepted=diagnostics.accepted,
-        content_kind=diagnostics.content_kind,
-        reason=diagnostics.reason,
-        failure_code="accepted" if diagnostics.accepted else "availability_rejected",
+        accepted=diagnostics["accepted"],
+        content_kind=diagnostics["content_kind"],
+        reason=diagnostics["reason"],
+        failure_code="accepted" if diagnostics["accepted"] else "availability_rejected",
         provider_route=fixture.provider_route,
         source_identity=fixture.source_identity,
         extractor=extractor,

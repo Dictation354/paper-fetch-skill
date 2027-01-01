@@ -4,23 +4,57 @@ import unittest
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.markdown_render.sections import render_clean_text_from_html
+from paper_fetch.extraction.markdown_render.sections import (
+    render_retained_text_from_html,
+)
 from paper_fetch.markdown.citations import normalize_inline_citation_markdown
-from paper_fetch.models.schema import Section
 from paper_fetch.providers import (
-    _springer_assets,
     _springer_attempt,
     _springer_dom,
     _springer_downloads,
     _springer_markdown,
     html_springer_nature,
 )
-from paper_fetch.providers._asset_retry import merge_asset_retry_results
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.utils import normalize_text
 
 
 class SpringerHtmlRegressionTests(unittest.TestCase):
+    def test_subject_and_related_article_controls_require_real_navigation(self):
+        from collections import Counter
+
+        from bs4 import BeautifulSoup
+
+        from tests.support.verification.html_facts import html_owner
+
+        source = BeautifulSoup(
+            """<div class="container-type-article"><article><div class="c-article-main-column">
+            <div class="u-js-hide" data-component="article-subject-links">
+              <h3 class="c-article__sub-heading">Subjects</h3>
+              <ul class="c-article-subject-list">
+                <li><a href="/subjects/climate" data-track-action="view ontology">Climate</a></li>
+                <li><a href="/subjects/sea" data-track-action="view ontology">Sea</a> measurements</li>
+              </ul>
+            </div>
+            <h2 id="related-articles">Related Articles</h2>
+            <ul class="c-article-related-articles"><li>
+              <a data-track-action="view related article" href="/articles/next">Next</a>
+            </li></ul></div></article></div>""",
+            "lxml",
+        )
+
+        def owner(node):
+            return html_owner(node, "springer", Counter())
+
+        self.assertEqual(owner(source.h3), "publisher_heading")
+        self.assertEqual(owner(source.li), "publisher_controls")
+        self.assertEqual(owner(source.select("li")[1]), "prose")
+        self.assertEqual(owner(source.h2), "publisher_heading")
+        source.select_one("a[data-track-action='view related article']").unwrap()
+        self.assertEqual(owner(source.h2), "prose")
+        del source.select_one(".u-js-hide")["data-component"]
+        self.assertEqual(owner(source.li), "prose")
+
     def test_recommendation_card_alone_does_not_establish_article_ownership(self):
         html = """<main><article class="c-article-recommendations-card">
         <div class="c-article-body"><p>A recommended paper.</p></div></article></main>"""
@@ -39,7 +73,9 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         payload = _springer_markdown.extract_html_payload(
             html, "https://www.nature.com/articles/example"
         )
-        self.assertEqual([r["raw"] for r in payload["references"]], ["Earlier work."])
+        self.assertEqual(
+            [r["raw"] for r in payload["references"]], ["1. Earlier work."]
+        )
         self.assertEqual(
             [
                 (s.heading, s.text.strip(), s.source_selector)
@@ -195,17 +231,17 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )["references"]
 
         self.assertEqual(
-            references,
+            [{k: r[k] for k in ("label", "raw", "doi", "year")} for r in references],
             [
                 {
                     "label": "1.",
-                    "raw": "First numbered reference.",
+                    "raw": "1. First numbered reference.",
                     "doi": None,
                     "year": None,
                 },
                 {
                     "label": "2.",
-                    "raw": "Second numbered reference.",
+                    "raw": "2. Second numbered reference.",
                     "doi": None,
                     "year": None,
                 },
@@ -261,7 +297,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "html.parser",
         )
 
-        rendered = render_clean_text_from_html(soup.section)
+        rendered = render_retained_text_from_html(soup.section)
         normalized = normalize_inline_citation_markdown(rendered)
 
         self.assertIn("10<sup>15</sup> g", normalized)
@@ -272,68 +308,46 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         self.assertIn("&gt;10<sup>6</sup> km<sup>2</sup>", normalized)
         self.assertIn("22,500 km<sup>2</sup>", normalized)
 
-    def test_springer_asset_retry_policy_reuses_html_asset_identity_helper(
-        self,
-    ) -> None:
-        merged = merge_asset_retry_results(
-            [
-                {
-                    "kind": "figure",
-                    "heading": "Figure 1",
-                    "url": "https://media.springernature.com/full/example-figure-1.png",
-                }
-            ],
-            [
-                {
-                    "kind": "figure",
-                    "heading": "Figure 1",
-                    "url": "https://media.springernature.com/full/example-figure-1.png",
-                    "path": "/tmp/example-figure-1.png",
-                }
-            ],
-            policy=_springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
+    def test_shared_file_download_preserves_each_source_figure(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        from paper_fetch.providers import springer
+        from tests.support._paper_fetch_support import (
+            FixtureHtmlTransport,
+            http_response,
         )
+        from tests.support.wiley_page_assets import png_bytes
 
-        self.assertEqual(len(merged), 1)
-        self.assertEqual(merged[0]["path"], "/tmp/example-figure-1.png")
-
-    def test_springer_asset_retry_policy_reconciles_preview_and_full_formula_urls(
-        self,
-    ) -> None:
-        preview_url = (
-            "https://media.springernature.com/lw220/springer-static/image/"
-            "art%3A10.1038%2Fnature16457/MediaObjects/"
-            "41586_2016_BFnature16457_IEq1_HTML.gif"
+        url = "https://media.springernature.com/full/example-figure-1.png"
+        body = png_bytes(640, 480)
+        transport = FixtureHtmlTransport({url: http_response(url, body, "image/png")})
+        client = springer.SpringerClient(transport, {})
+        html = "".join(
+            f'<figure id="Fig{i}"><img src="{url}"><figcaption>Figure {i}. Plate.</figcaption></figure>'
+            for i in (1, 2)
         )
-        full_url = preview_url.replace("/lw220/", "/full/")
-
-        merged = merge_asset_retry_results(
-            [
-                {
-                    "kind": "formula",
-                    "heading": "Formula 1",
-                    "original_url": preview_url,
-                    "url": preview_url,
-                }
-            ],
-            [
-                {
-                    "kind": "formula",
-                    "heading": "Formula 1",
-                    "original_url": full_url,
-                    "url": full_url,
-                    "path": "/tmp/nature16457-formula-1.png",
-                    "download_tier": "full",
-                }
-            ],
-            policy=_springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
+        raw = springer.RawFulltextPayload(
+            provider="springer",
+            content=springer.ProviderContent(
+                route_kind="html",
+                source_url="https://www.nature.com/articles/example",
+                content_type="text/html",
+                body=f"<article><h1>Plate study</h1><h2>Results</h2><p>Two readings.</p>{html}</article>".encode(),
+            ),
         )
-
-        self.assertEqual(len(merged), 1)
-        self.assertEqual(merged[0]["original_url"], full_url)
-        self.assertEqual(merged[0]["url"], full_url)
-        self.assertEqual(merged[0]["path"], "/tmp/nature16457-formula-1.png")
-        self.assertEqual(merged[0]["download_tier"], "full")
+        metadata = {"doi": "10.1038/example", "title": "Plate study"}
+        with tempfile.TemporaryDirectory() as directory:
+            result = client.download_related_assets(
+                metadata["doi"], metadata, raw, Path(directory), asset_profile="body"
+            )
+            self.assertEqual([call["url"] for call in transport.calls], [url])
+            self.assertFalse(result["asset_failures"])
+            saved = result["assets"]
+            self.assertEqual(len({r["object_id"] for r in saved}), 2)
+            self.assertEqual(len({r["representation_id"] for r in saved}), 2)
+            self.assertEqual([r["source_anchor"] for r in saved], ["#Fig1", "#Fig2"])
+            self.assertEqual({Path(r["path"]).read_bytes() for r in saved}, {body})
 
     def test_extract_asset_html_scopes_limit_body_assets_to_main_content(self) -> None:
         source_url = "https://www.nature.com/articles/example"
@@ -364,22 +378,12 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 </html>
 """
 
-        body_html, supplementary_html, _ = _springer_markdown.extract_html_payload(
-            html_text, source_url
-        )["asset_scopes"]
-        body_assets = _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="body",
-            supplementary_html_text=supplementary_html,
+        all_assets = _springer_markdown.extract_html_payload(html_text, source_url)[
+            "extracted_assets"
+        ]
+        body_assets = _springer_downloads._filter_springer_assets_for_profile(
+            all_assets, asset_profile="body"
         )
-        all_assets = _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-        )
-
         self.assertEqual(
             [
                 asset.get("url")
@@ -390,8 +394,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )
         self.assertEqual(
             [asset.get("kind") for asset in all_assets],
-            ["figure", "supplementary"],
+            ["figure", "figure", "supplementary"],
         )
+        assert all_assets[1]["section"] == "supplementary"
+        assert all_assets[1]["url"].endswith("supp-figure.png")
 
     def test_extract_asset_html_scopes_leave_empty_supplementary_scope_without_supplementary_sections(
         self,
@@ -418,22 +424,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 </html>
 """
 
-        body_html, supplementary_html, source_data_html = (
-            _springer_markdown.extract_html_payload(html_text, source_url)[
-                "asset_scopes"
-            ]
-        )
-        all_assets = _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-            source_data_html_text=source_data_html,
-        )
-
-        self.assertIn("Only body content.", body_html)
-        self.assertEqual(supplementary_html, "")
-        self.assertEqual(source_data_html, "")
+        payload = _springer_markdown.extract_html_payload(html_text, source_url)
+        all_assets = payload["extracted_assets"]
+        self.assertIn("Only body content.", payload["markdown_text"])
+        self.assertEqual(payload["materials"], [])
         self.assertFalse(
             any(asset.get("kind") == "supplementary" for asset in all_assets)
         )
@@ -479,11 +473,9 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 </html>
 """
 
-        assets = _springer_assets.extract_html_assets(
-            html_text,
-            source_url,
-            asset_profile="body",
-        )
+        assets = _springer_markdown.extract_html_payload(html_text, source_url)[
+            "extracted_assets"
+        ]
 
         figure_assets = [
             asset
@@ -492,7 +484,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         ]
         self.assertEqual(
             [asset.get("heading") for asset in figure_assets],
-            ["Figure 1", "Figure 2", "Figure 3"],
+            ["Fig. 1:", "Fig. 2:", "Fig. 3:"],
         )
         self.assertTrue(
             any(
@@ -706,7 +698,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "https://www.nature.com/articles/s41467-023-36727-2",
         )["markdown_text"]
 
-        self.assertIn("**Figure 2.** **Variations in", markdown)
+        self.assertIn("**Fig. 2:** **Variations in $", markdown)
         self.assertIn("Panel description text.", markdown)
         self.assertIn("We evaluated alternative text for this image.", markdown)
         self.assertNotIn("may have been generated using AI", markdown)
@@ -797,19 +789,19 @@ def test_recognized_empty_main_does_not_reparse_page_markdown():
     assert partial.quality.content_kind == "abstract_only"
     assert "Funding statement." in partial.to_ai_markdown(max_tokens="full_text")
 
-    assert _springer_markdown.extract_html_payload(
+    [section] = _springer_markdown.extract_html_payload(
         "<article><p>A magazine</p></article>", url
-    ).get("body_sections") == [
-        Section(
-            "",
-            2,
-            "body",
-            "A magazine",
-            "article > p:nth-of-type(1)",
-            section_id="springer-1",
-            source_scope_id="springer-scope-0-root",
-        )
-    ]
+    )["body_sections"]
+    assert (section.heading, section.level, section.kind, section.text) == (
+        "",
+        2,
+        "body",
+        "A magazine",
+    )
+    assert section.source_selector == "article > p:nth-of-type(1)"
+    assert section.section_id == "springer-1"
+    assert section.source_scope_id == "springer-scope-0-root"
+    assert section.segments[0].source.node_path == "/html[1]/body[1]/article[1]/p[1]"
 
 
 def test_nature_image_only_section_with_download_survives_serialization():
@@ -822,20 +814,15 @@ def test_nature_image_only_section_with_download_survives_serialization():
     <img src="/observed.png"></section><p>After the diagram.</p></section>
     </div></div></article>"""
     payload = _springer_markdown.extract_html_payload(html, url)
+    (image,) = payload["extracted_assets"]
+    assert image["url"] == "https://www.nature.com/observed.png"
     article = article_from_markdown(
         source="springer_html",
         metadata={},
         doi=None,
         markdown_text="",
         body_sections=payload["body_sections"],
-        assets=[
-            {
-                "kind": "figure",
-                "heading": "Diagram",
-                "url": "https://www.nature.com/observed.png",
-                "path": "assets/observed.png",
-            }
-        ],
+        assets=[dict(image, path="assets/observed.png")],
     )
     recovered = article_from_payload(article.to_dict())
     assert (
@@ -888,6 +875,81 @@ def test_structured_abstract_keeps_its_position_after_standfirst():
     )
 
 
+def test_springer_abstract_audit_checks_sibling_headings_paragraphs_and_parent():
+    """Constructed BMC excerpt with a second paragraph under the same subheading."""
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1186/example"
+    url = "https://link.springer.com/article/" + doi
+    html = f"""<meta name="citation_doi" content="{doi}">
+    <meta name="citation_title" content="Rainfall"><article>
+    <h1 class="c-article-title">Rainfall</h1><div class="c-article-body">
+    <section data-title="Abstract" aria-labelledby="Abs1"><div class="c-article-section">
+    <h2 class="c-article-section__title" id="Abs1">Abstract</h2>
+    <div class="c-article-section__content" id="Abs1-content">
+    <h3 class="c-article__sub-heading">Methods</h3><p>Paired gauges.</p>
+    <h3 class="c-article__sub-heading">Results</h3><p>North.</p><p>South.</p>
+    </div></div></section><div class="main-content"><section><h2>Methods</h2>
+    <p>{"We compared the two stations using the same precipitation record. " * 15}</p>
+    </section></div></div></article>"""
+    metadata = {"doi": doi, "landing_page_url": url}
+    transport = FixtureHtmlTransport(
+        {url: http_response(url, html.encode(), "text/html")}
+    )
+    with RuntimeContext(env={}, transport=transport) as context:
+        client = SpringerClient(transport, {})
+        raw = client.fetch_raw_fulltext(doi, metadata, context=context)
+        model = client.to_article_model(metadata, raw, context=context)
+    restored = article_from_payload(model.to_dict())
+
+    def issues():
+        return {
+            (i["gate"], i["code"], i["target"])
+            for i in audit_source(raw.content, restored)["checks"]["issues"]
+        }
+
+    expected = "Methods\n\nPaired gauges.\n\nResults\n\nNorth.\n\nSouth."
+    assert restored.metadata.abstract == expected
+    assert not issues()
+    for changed in (
+        expected.removesuffix("\n\nSouth."),
+        expected.replace("Results", "Discussion"),
+        "Paired gauges.\n\nNorth.\n\nSouth.",
+    ):
+        restored.metadata.abstract = changed
+        assert ("G2", "metadata_mismatch", "metadata.abstract") in issues()
+    restored.metadata.abstract = expected
+    parent, methods, results = [s for s in restored.sections if s.kind == "abstract"]
+    assert methods.parent_id == results.parent_id == parent.section_id
+    results.parent_id = methods.section_id
+    assert ("G4", "section_owner_mismatch", "metadata.abstract") in issues()
+
+
+def test_paragraph_count_uses_source_boundaries_across_literal_code():
+    code = "![x](y)\n\n# Kind"
+    payload = _springer_markdown.extract_html_payload(
+        '<article><div class="c-article-body"><section data-title="Methods">'
+        f"<h2>Methods</h2><p>Sample <code>{code}</code> retained.</p>"
+        "<p>Second measurement.</p></section></div></article>",
+        "https://www.nature.com/articles/example",
+    )
+    (evidence,) = payload["confirmed_body_sections"]
+    assert evidence.paragraphs == (f"Sample {code} retained.", "Second measurement.")
+    assessment = assess_html_fulltext_availability(
+        payload["markdown_text"],
+        {},
+        provider="springer",
+        structure_dom=payload["structure_dom"],
+        confirmed_body_sections=[evidence],
+    )
+    assert assessment.body_metrics["body_block_count"] == 2
+    assert f"Sample `{code}` retained." in payload["markdown_text"]
+
+
 def test_mixed_methods_keeps_its_prose_and_counts_rendered_paragraphs():
     quote = "The two laboratories repeated the blinded measurements independently and obtained the same concentration."
     methods = f"""<section data-title="Methods"><h2 id="methods">Methods</h2>
@@ -917,7 +979,7 @@ def test_mixed_methods_keeps_its_prose_and_counts_rendered_paragraphs():
         assert f"> {quote}" in owners[2][1]
         assert "1. Grouped samples." in owners[2][1]
         assert [
-            p for s in payload["confirmed_body_sections"] for p in s.text.split("\n\n")
+            p for s in payload["confirmed_body_sections"] for p in s.paragraphs
         ] == [
             "First observation.",
             quote,
@@ -926,17 +988,19 @@ def test_mixed_methods_keeps_its_prose_and_counts_rendered_paragraphs():
             "Final calibration result.",
         ]
         assessment = assess_html_fulltext_availability(
-            payload["body_markdown"],
+            payload["markdown_text"],
             {},
             provider="springer",
-            structure_html_text=payload["body_html"],
+            structure_dom=payload["structure_dom"],
             confirmed_body_sections=payload["confirmed_body_sections"],
         )
         assert assessment.accepted
         assert assessment.body_metrics["body_block_count"] == 5
         assert assessment.body_metrics["body_run_char_count"] == len(quote)
-        body, supplement, _ = payload["asset_scopes"]
-        assert "Attachment note." not in body and "Attachment note." in supplement
+        assert all(
+            "Attachment note." not in text for kind, text in owners if kind == "body"
+        )
+        assert payload["markdown_text"].count("Attachment note.") == 1
 
 
 def test_caption_metadata_keeps_figure_action_words_in_authored_text():
@@ -946,9 +1010,10 @@ def test_caption_metadata_keeps_figure_action_words_in_authored_text():
         data-test="article-link" href="/figures/1">Full size image</a></figcaption></figure>""",
         "lxml",
     )
-    (asset,) = _springer_assets.extract_figure_assets(
-        str(soup), "https://www.nature.com/articles/example"
-    )
+    (asset,) = _springer_markdown.extract_html_payload(
+        f"<article><section>{soup.body.decode_contents()}</section></article>",
+        "https://www.nature.com/articles/example",
+    )["extracted_assets"]
     assert asset["caption"].split() == (
         "How a Full size image was evaluated using a PowerPoint slide".split()
     )
@@ -957,11 +1022,252 @@ def test_caption_metadata_keeps_figure_action_words_in_authored_text():
 def test_nature_media_key_requires_its_article_and_respects_empty_mathml():
     url = "//media.springernature.com/lw30/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_IEq65_HTML.jpg"
     html = f'<p><img src="{url}"><span class="inline-formula"><math></math><img src="{url}"></span></p>'
-    images = _springer_assets.extract_formula_assets(
-        html, "https://www.nature.com/articles/nature12915"
-    )
+    images = _springer_markdown.extract_html_payload(
+        f"<article><section>{html}</section></article>",
+        "https://www.nature.com/articles/nature12915",
+    )["extracted_assets"]
     assert [a["formula_source"] for a in images] == ["native_image", "unknown_image"]
-    images = _springer_assets.extract_formula_assets(
-        html, "https://www.nature.com/articles/other"
+    images = _springer_markdown.extract_html_payload(
+        f"<article><section>{html}</section></article>",
+        "https://www.nature.com/articles/other",
+    )["extracted_assets"]
+    assert [a["kind"] for a in images] == ["figure", "formula"]
+    assert images[1]["formula_source"] == "unknown_image"
+
+
+def test_springer_reference_article_controls_require_unambiguous_doi_evidence():
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1038/example"
+    url = "https://www.nature.com/articles/example"
+    ordinary = "https://doi.org/10.1007%2FExample"
+    publisher = "https://link.springer.com/doi/10.1007/Example"
+    for explicit, alternate, expected, mismatch in (
+        ("", publisher, publisher, False),
+        (
+            "",
+            publisher.replace("/doi/", "/article/"),
+            publisher.replace("/doi/", "/article/"),
+            False,
+        ),
+        (ordinary, publisher, ordinary, False),
+        (ordinary, publisher + "-other", ordinary, True),
+        ("", "https://example.org/doi/10.1007/Example", None, False),
+    ):
+        control = f'<a data-track="click_references" data-track-action="article reference" href="{alternate}" aria-label="Article">Article</a>'
+        if explicit:
+            control += f'<a data-track="click_references" data-track-action="article reference" href="{explicit}" aria-label="Article">DOI</a>'
+        html = f"""<meta name="citation_title" content="Snow depth"><meta name="citation_doi" content="{doi}">
+        <article><h1>Snow depth</h1><div class="c-article-body"><div class="main-content">
+        <section data-title="Results"><h2>Results</h2>
+        <p>{"The observations were compared with an independent set of regional measurements. " * 12}</p>
+        </section><section data-title="References"><h2>References</h2>
+        <ol class="c-article-references"><li class="c-article-references__item" data-counter="1.">
+        <p class="c-article-references__text" id="ref-CR1">Previous observation.</p>
+        <div class="c-article-references__links">{control}</div></li></ol></section>
+        </div></div></article>"""
+        metadata = {"title": "Snow depth", "doi": doi, "landing_page_url": url}
+        transport = FixtureHtmlTransport(
+            {url: http_response(url, html.encode(), "text/html")}
+        )
+        with RuntimeContext(env={}, transport=transport) as context:
+            client = SpringerClient(transport, {})
+            payload = client.fetch_raw_fulltext(doi, metadata, context=context)
+            model = client.to_article_model(metadata, payload, context=context)
+        restored = article_from_payload(model_to_payload(model))
+        [reference] = restored.references
+        assert reference.raw_identifier == expected
+        assert reference.canonical_doi == ("10.1007/example" if expected else None)
+        assert reference.rendered_target == (
+            "https://doi.org/10.1007/example" if expected else None
+        )
+        assert (
+            "[DOI](https://doi.org/10.1007/example)"
+            in restored.to_ai_markdown(include_refs="all", max_tokens="full_text")
+        ) == bool(expected)
+        differences = audit_source(payload.content, restored)["checks"]["issues"]
+        assert (
+            any(i["code"] == "reference_target_mismatch" for i in differences)
+            == mismatch
+        )
+
+
+def test_extended_figure_uses_the_printed_heading_only_once():
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.verification.source_audit import audit_source
+
+    doi, url = "10.1038/example", "https://www.nature.com/articles/example"
+    html = f"""<meta name="citation_title" content="Forest"><meta name="citation_doi" content="{doi}">
+    <article><h1 class="c-article-title" data-test="article-title">Forest</h1><div class="c-article-body"><div class="main-content">
+    <section data-title="Results"><h2>Results</h2>
+    <p>{"We compared field observations with long-term measurements of canopy cover. " * 12}</p></section>
+    <section data-title="Extended data figures and tables"><h2>Extended data figures and tables</h2>
+    <div class="c-article-supplementary__item" id="Fig7" data-test="supp-item">
+    <h3><a data-test="supp-info-link" href="/articles/example/figures/7"
+    data-supp-info-image="https://media.springernature.com/full/forest.png">Extended Data Fig. 1 Forest <i>z</i></a></h3>
+    <p>First description.</p></div>
+    <div class="c-article-supplementary__item" id="Fig9">
+    <h3><a href="/articles/example/figures/9"
+    data-supp-info-image="https://media.springernature.com/full/map.png">Unnumbered map</a></h3>
+    <p>Second description.</p></div></section></div></div></article>"""
+    metadata = {"title": "Forest", "doi": doi, "landing_page_url": url}
+    transport = FixtureHtmlTransport(
+        {url: http_response(url, html.encode(), "text/html")}
     )
-    assert [a["formula_source"] for a in images] == ["unknown_image", "unknown_image"]
+    with RuntimeContext(env={}, transport=transport, asset_profile="none") as context:
+        client = SpringerClient(transport, {})
+        raw = client.fetch_raw_fulltext(doi, metadata, context=context)
+        article = client.to_article_model(metadata, raw, context=context)
+    restored = article_from_payload(model_to_payload(article))
+    first, second = [
+        o for o in restored.object_registry.objects.values() if o.kind == "figure"
+    ]
+    assert first.label == "Extended Data Fig. 1" and not second.label
+    body = restored.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert body.count("Extended Data Fig. 1 Forest *z*") == 1
+    assert body.count("Unnumbered map") == 1
+    assert (
+        body.index("First description.")
+        < body.index("Unnumbered map")
+        < body.index("Second description.")
+    )
+    assert not audit_source(raw.content, restored)["checks"]["issues"]
+    first.rich_title = ()
+    assert any(
+        i["target"] == first.object_id + ".title"
+        for i in audit_source(raw.content, restored)["checks"]["issues"]
+    )
+
+
+def test_article_with_paired_titles_outside_empty_main_is_abstract_only():
+    from paper_fetch.providers.springer import SpringerClient
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    base = "https://www.nature.com/articles/series"
+    html = """<html><head><title>Rainfall patterns | Communications</title></head><body>
+    <article><h1 class="c-article-title">Rainfall patterns</h1><div class="c-article-body">
+      <section><div class="c-article-section">
+      <h2 class="c-article-section__title" id="Abs1">Abstract</h2>
+      <div class="c-article-section__content" id="Abs1-content"><p>A rainfall study.</p></div></div>
+      </section><div class="main-content"></div>
+      <section><div class="c-article-section">
+      <h2 class="c-article-section__title" id="funding">Funding</h2>
+      <div class="c-article-section__content" id="funding-content"><p>Observed grant 38.</p></div>
+      </div></section></div></article></body></html>"""
+    transport = FixtureHtmlTransport(
+        {base: http_response(base, html.encode(), "text/html")}
+    )
+    with RuntimeContext(transport=transport, asset_profile="none") as context:
+        attempt = SpringerClient(transport, {})._prepare_html_attempt(
+            "10.1038/series",
+            {},
+            landing_url=base,
+            context=context,
+            asset_profile="none",
+        )
+    assert attempt.merged_metadata["title"] == "Rainfall patterns"
+    assert not attempt.diagnostics.accepted
+    assert attempt.diagnostics.reason == "abstract_only"
+    assert [s.text for s in attempt.abstract_sections] == ["A rainfall study."]
+    assert [(s.kind, s.heading, s.text) for s in attempt.body_sections] == [
+        ("back_matter", "Funding", "Observed grant 38.")
+    ]
+
+
+def test_reader_comments_do_not_enter_article_prose_or_hide_adjacent_notes():
+    page = """<article><div class="c-article-body"><div class="main-content">
+    <section data-title="Comments"><h2>Comments</h2>
+    <p class="c-article-section__content-banner">Comments on the observed trend.</p>
+    </section></div>
+    <section data-title="Comments"><div id="article-comments-section">
+    <h2 id="article-comments">Comments</h2>
+    <div id="article-comments-content">
+    <p class="c-article-section__content-banner">Commenting on this article is now closed.</p>
+    <ol class="c-article-comments-list"><li class="c-article-comments-list__item">
+    <p class="c-article-comments-list__submitted"><span>Reader</span>
+    <time datetime="2020-08-13">13 August 2020</time></p>
+    <p>A post-publication question.</p></li></ol>
+    <p>Independent correction.</p></div></div></section>
+    </div></article>"""
+    payload = _springer_markdown.extract_html_payload(
+        page, "https://www.nature.com/articles/example"
+    )
+    assert [(s.heading, s.text) for s in payload["body_sections"]] == [
+        ("Comments", "Comments on the observed trend."),
+        ("", "Independent correction."),
+    ]
+    assert "Reader" not in payload["markdown_text"]
+
+
+def test_springerlink_material_scope_reaches_only_an_exclusive_section():
+    page = """<article><div class="c-article-body"><div class="main-content">
+    <section data-title="Additional file"><h2>Additional file</h2>
+    <p>Protocol in the main article.</p></section></div>
+    <section data-title="Additional file"><div class="c-article-section">
+    <h2 class="c-article-section__title">Additional file</h2>
+    <div class="c-article-section__content">
+    <div data-test="supplementary-info"><div id="MOESM1" class="c-article-supplementary__item">
+    <h3 class="c-article-supplementary__title">Original file 1</h3>
+    <p>Attached data.</p></div></div>
+    </div></div></section>
+    <section data-title="Results"><div class="c-article-section">
+    <h2 class="c-article-section__title">Results</h2>
+    <div class="c-article-section__content"><p>First measurement.</p>
+    <div data-test="supplementary-info"><p>Calibration file.</p></div>
+    <p>Second measurement.</p></div></div></section></div></article>"""
+    payload = _springer_markdown.extract_html_payload(
+        page, "https://link.springer.com/article/example"
+    )
+    sections = payload["body_sections"]
+    assert [(s.kind, s.heading, s.text) for s in sections] == [
+        ("body", "Additional file", "Protocol in the main article."),
+        ("supplementary", "Additional file", ""),
+        ("supplementary", "Original file 1", "Attached data."),
+        ("body", "Results", "First measurement."),
+        ("supplementary", "", "Calibration file."),
+        ("body", "", "Second measurement."),
+    ]
+    assert sections[2].parent_id == sections[1].section_id
+    assert sections[-1].continuation_of == sections[3].section_id
+
+
+def test_availability_and_back_matter_use_publisher_regions():
+    page = """<article><div class="c-article-body"><div class="main-content">
+    <section data-title="Abbreviations" data-section-type="Data"><h2>Abbreviations</h2>
+    <p>Abbreviations were a study endpoint.</p></section></div>
+    <div class="u-mt-32"><section data-title="Code avilability" data-section-type="Code">
+    <h2 id="code-avilability">Code avilability</h2><p>Scripts in the archive.</p></section>
+    <section data-title="Code availability" data-section-type="Data">
+    <h2 id="code-availability">Code availability</h2><p>Available by request.</p></section></div>
+    <section data-title="Availability of data and materials" data-section-type="Data">
+    <h2 id="availability-of-data-and-materials">Availability of data and materials</h2>
+    <p>Field notes may be requested.</p></section>
+    <section data-title="Acknowledgement"><div class="c-article-section" id="Ack1-section">
+    <h2 class="c-article-section__title" id="Ack1">Acknowledgement</h2>
+    <div class="c-article-section__content" id="Ack1-content"><p>We thank the observers.</p>
+    <h3 class="c-article__sub-heading" id="FPar2">Availability of data and materials</h3>
+    <p>Field notes are available.</p></div></div></section></div></article>"""
+    payload = _springer_markdown.extract_html_payload(
+        page, "https://link.springer.com/article/example"
+    )
+    sections = payload["body_sections"]
+    assert [(s.kind, s.heading) for s in sections] == [
+        ("body", "Abbreviations"),
+        ("code_availability", "Code avilability"),
+        ("code_availability", "Code availability"),
+        ("data_availability", "Availability of data and materials"),
+        ("back_matter", "Acknowledgement"),
+        ("data_availability", "Availability of data and materials"),
+    ]
+    assert sections[-1].parent_id == sections[-2].section_id
+    assert [p for s in payload["confirmed_body_sections"] for p in s.paragraphs] == [
+        "Abbreviations were a study endpoint."
+    ]

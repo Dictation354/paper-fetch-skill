@@ -1,7 +1,7 @@
 """Unmodified originals collected while reviewing removal of speculative routes."""
 
 from unittest import mock
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 from bs4 import BeautifulSoup
@@ -12,9 +12,6 @@ from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers._registry import browser_asset_policy
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.browser_runtime import types as browser_types
-from paper_fetch.providers.browser_workflow.assets import (
-    _cached_browser_workflow_assets,
-)
 from paper_fetch.providers.royalsocietypublishing import RoyalsocietypublishingClient
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
@@ -48,20 +45,10 @@ def test_original_silverchair_article_requires_downloadimage_unwrapping(
     assert browser_asset_policy(client.name).figure_page_discovery is (
         client.name == "royalsocietypublishing"
     )
-    if client.name == "royalsocietypublishing":
-        _, extraction = client.extract_markdown(
-            body.decode(), record["requested_url"], metadata={"doi": doi}
-        )
-        assets = extraction["extracted_assets"]
-    else:
-        with RuntimeContext(env={}) as context:
-            assets = _cached_browser_workflow_assets(
-                client,
-                body.decode(),
-                record["requested_url"],
-                asset_profile="body",
-                context=context,
-            )
+    _, extraction = client.extract_markdown(
+        body.decode(), record["requested_url"], metadata={"doi": doi}
+    )
+    assets = extraction["extracted_assets"]
     # Table graphics are also figure assets. Match the source wrapper under
     # test instead of assuming its figure is first in discovery order.
     matches = [
@@ -281,20 +268,23 @@ def test_original_science_image_and_native_canvas_are_separate_evidence(
     )
     assert metadata["doi"] == doi
     client = ScienceClient(FixtureHtmlTransport({}), {})
-    with RuntimeContext(env={}) as context:
-        assets = _cached_browser_workflow_assets(
-            client,
-            dom.decode(),
-            dom_record["requested_url"],
-            asset_profile="body",
-            context=context,
-        )
+    _, extraction = client.extract_markdown(
+        dom.decode(), dom_record["requested_url"], metadata=metadata
+    )
+    assets = extraction["extracted_assets"]
+    originals = [
+        img
+        for img in BeautifulSoup(dom, "lxml").select("figure img[src]")
+        if urljoin(dom_record["requested_url"], img["src"])
+        == image_record["requested_url"]
+    ]
+    assert len(originals) == 1
     figure = next(
         a
         for a in assets
-        if a.get("kind") == "figure"
-        and a.get("full_size_url") == image_record["requested_url"]
+        if a.get("kind") == "figure" and a.get("url") == image_record["requested_url"]
     )
+    assert figure["anchor_key"] == "#" + originals[0].find_parent("figure")["id"]
     downloaded = download_captured_images(doi, [figure], tmp_path)
     assert len(downloaded) == 1
     assert downloaded[0]["downloaded_bytes"] == len(original)
@@ -342,9 +332,22 @@ def test_original_royal_missing_original_downloads_from_its_actual_viewer(tmp_pa
     markdown, extraction = client.extract_markdown(
         original.decode(), article_record["requested_url"], metadata=metadata
     )
-    figure = next(
-        a for a in extraction["extracted_assets"] if a.get("heading") == "Figure 2"
+    source = BeautifulSoup(original, "lxml")
+    viewer_link = source.find(
+        "a",
+        href=lambda href: (
+            href
+            and urljoin(article_record["requested_url"], href)
+            == viewer_record["requested_url"]
+        ),
     )
+    assert viewer_link
+    (figure,) = [
+        a
+        for a in extraction["extracted_assets"]
+        if a.get("figure_page_url") == viewer_record["requested_url"]
+    ]
+    assert figure["heading"] == "Figure 2."
     assert not figure.get("full_size_url")
     assert figure["figure_page_url"] == viewer_record["requested_url"]
     assert "rsos150470f02.jpeg" in image_record["requested_url"]

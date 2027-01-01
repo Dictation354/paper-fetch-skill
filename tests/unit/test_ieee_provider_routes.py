@@ -95,7 +95,8 @@ def test_reference_and_landing_titles_keep_comparisons_and_inline_text():
     )[0]
     landing = _ieee_metadata._merge_ieee_metadata({}, {"title": title}, "")
     assert landing["title"] == record["title"] == "Samples with x < 1 and y > 2 in CO2"
-    assert record["raw"] == "Samples with x < 1 and y &gt; 2 in CO<sub>2</sub>"
+    assert record["raw"] == title
+    assert record["segments"][0].content[-1].style == "sub"
 
 
 def test_ieee_reference_pagination_continues_past_twentieth_page() -> None:
@@ -206,7 +207,8 @@ def test_ieee_landing_fetches_advertised_references_with_unknown_count() -> None
     )
 
     assert len(attempt.merged_metadata["references"]) == 1
-    assert attempt.merged_metadata["references"][0]["raw"] == "Reference 1"
+    assert attempt.merged_metadata["references"][0]["raw"] == "1. Reference 1"
+    assert attempt.merged_metadata["references"][0]["label"] == "1"
     assert [call["url"] for call in transport.calls] == [references_url]
 
 
@@ -634,7 +636,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
         )
         self.assertNotIn(
             "Metadata fallback title without IEEE citation text",
-            json.dumps(attempt.merged_metadata["references"]),
+            str(attempt.merged_metadata["references"]),
         )
 
     def test_landing_attempt_keeps_metadata_references_when_ieee_payload_is_empty(
@@ -907,104 +909,28 @@ class IeeeProviderRouteTests(unittest.TestCase):
                 partial.content.markdown_text, "## Abstract\n\nIEEE abstract text."
             )
 
-    def test_browser_rest_selection_keeps_metadata_without_reading_body(self) -> None:
+    def test_browser_rest_observations_are_metadata_only(self) -> None:
         article_number = "10772041"
-        rest_url = (
-            f"https://ieeexplore.ieee.org/rest/document/{article_number}/"
-            "?logAccess=true"
+        rest_url = f"https://ieeexplore.ieee.org/rest/document/{article_number}/?logAccess=true"
+        html = _dynamic_html(article_number)
+        cases = (
+            _FakeIeeeBrowserResponse(rest_url, html),
+            _FakeIeeeBrowserResponse(rest_url, _dynamic_html("99999999")),
+            _FakeIeeeBrowserResponse(
+                rest_url, b"<html><body>Temporary IEEE REST shell</body></html>"
+            ),
+            _FakeIeeeBrowserResponse(rest_url, html, content_type="application/json"),
+            _FakeIeeeBrowserResponse(rest_url, html, status=503),
+            _FakeIeeeBrowserResponse(rest_url, html, status=None, content_type=None),
         )
-        valid_response = _FakeIeeeBrowserResponse(
-            rest_url,
-            _dynamic_html(article_number),
-        )
-        invalid_response = _FakeIeeeBrowserResponse(
-            rest_url,
-            b"<html><body>Temporary IEEE REST shell</body></html>",
-        )
-
-        selection = _ieee_browser_html._capture_rest_html(
-            [valid_response, invalid_response],
-            rest_url,
-        )
-
-        self.assertIsNone(selection.selected)
-        self.assertEqual(selection.response_count, 2)
-        self.assertEqual(selection.invalid_response_count, 2)
-        self.assertIsNotNone(selection.latest_invalid)
-        self.assertEqual(selection.latest_invalid.html_text, "")
-        self.assertEqual(valid_response.body_calls, 0)
-        self.assertEqual(invalid_response.body_calls, 0)
-
-    def test_browser_rest_selection_rejects_mismatched_article_number(self) -> None:
-        article_number = "10772041"
-        rest_url = (
-            f"https://ieeexplore.ieee.org/rest/document/{article_number}/"
-            "?logAccess=true"
-        )
-
-        selection = _ieee_browser_html._capture_rest_html(
-            [
-                _FakeIeeeBrowserResponse(
-                    rest_url,
-                    _dynamic_html("99999999"),
-                )
-            ],
-            rest_url,
-            article_number,
-        )
-
-        self.assertIsNone(selection.selected)
-        self.assertEqual(selection.response_count, 1)
-        self.assertEqual(selection.invalid_response_count, 1)
-        self.assertIsNotNone(selection.latest_invalid)
-
-    def test_browser_rest_selection_rejects_non_html_and_non_success_status(
-        self,
-    ) -> None:
-        article_number = "10772041"
-        rest_url = (
-            f"https://ieeexplore.ieee.org/rest/document/{article_number}/"
-            "?logAccess=true"
-        )
-        html_body = _dynamic_html(article_number)
-        selection = _ieee_browser_html._capture_rest_html(
-            [
-                _FakeIeeeBrowserResponse(
-                    rest_url,
-                    html_body,
-                    content_type="application/json",
-                ),
-                _FakeIeeeBrowserResponse(rest_url, html_body, status=503),
-            ],
-            rest_url,
-        )
-
-        self.assertIsNone(selection.selected)
-        self.assertEqual(selection.response_count, 2)
-        self.assertEqual(selection.invalid_response_count, 2)
-
-    def test_browser_rest_unknown_metadata_remains_non_body_candidate(self) -> None:
-        article_number = "10772041"
-        rest_url = (
-            f"https://ieeexplore.ieee.org/rest/document/{article_number}/"
-            "?logAccess=true"
-        )
-
-        selection = _ieee_browser_html._capture_rest_html(
-            [
-                _FakeIeeeBrowserResponse(
-                    rest_url,
-                    _dynamic_html(article_number),
-                    status=None,
-                    content_type=None,
-                )
-            ],
-            rest_url,
-        )
-
-        self.assertIsNone(selection.selected)
-        self.assertEqual(selection.response_count, 1)
-        self.assertEqual(selection.invalid_response_count, 1)
+        notices = _ieee_browser_html._RestNotices()
+        for number, response in enumerate(cases, 1):
+            with self.subTest(number=number):
+                notices.record(response, rest_url)
+                self.assertEqual(notices.count, number)
+                self.assertEqual(notices.latest_url, rest_url)
+                self.assertEqual(notices.latest_status, response.status)
+                self.assertEqual(response.body_calls, 0)
 
     def test_browser_html_waits_for_dom_while_rest_bodies_remain_unread(self) -> None:
         doi = "10.1109/TIM.2024.3509573"

@@ -13,6 +13,7 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.parsing import choose_parser
+from ..extraction.source_ledger import primary_html
 from ..utils import dedupe_authors, normalize_text
 from ._script_json import extract_script_json
 
@@ -377,11 +378,11 @@ def extract_selector_authors(
 
 def _pipeline_soup_for_html(html_text: str) -> BeautifulSoup:
     context = _AUTHOR_PIPELINE_CONTEXT.get()
-    if context is not None and context.get("html_text") == html_text:
-        soup = context.get("soup")
-        if soup is not None:
-            return soup
-        soup = BeautifulSoup(html_text, choose_parser())
+    if context is not None and context["html_text"] != html_text:
+        context = None
+    if context is not None and context["soup"] is not None:
+        return context["soup"]
+    soup = primary_html(html_text) or BeautifulSoup(html_text, choose_parser())
+    if context is not None:
         context["soup"] = soup
-        return soup
-    return BeautifulSoup(html_text, choose_parser())
+    return soup

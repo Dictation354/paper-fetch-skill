@@ -23,8 +23,10 @@ from ..extraction.html.signals import (
     html_failure_message,
     matched_access_gate_patterns,
 )
-from ..models.quality import classify_article_content, filtered_body_sections
-from ..models.schema import Section
+from ..extraction.markdown_render.sections import BodyEvidence
+from ..extraction.source_ledger import primary_html
+from ..models.quality import classify_article_content
+from ..models.sections import iter_body_text
 from ..publisher_identity import normalize_doi
 from ..reason_codes import (
     ABSTRACT_ONLY,
@@ -135,8 +137,7 @@ class HtmlAssessmentInput:
     metadata: dict[str, Any]
     provider: str | None = None
     html_text: str | None = None
-    confirmed_body_sections: list[Section] | None = None
-    structure_html_text: str | None = None
+    confirmed_body_sections: list[BodyEvidence] | None = None
     structure_dom: BeautifulSoup | None = None
     title: str | None = None
     response_status: int | None = None
@@ -314,19 +315,6 @@ def _collect_page_html_signals(
     )
 
 
-def _resolve_structure_soup(
-    assessment: HtmlAssessmentInput, page_soup: BeautifulSoup | None
-) -> BeautifulSoup | None:
-    if assessment.structure_dom is not None:
-        return copy.deepcopy(assessment.structure_dom)
-    if (
-        assessment.structure_html_text
-        and assessment.structure_html_text != assessment.html_text
-    ):
-        return BeautifulSoup(assessment.structure_html_text, choose_parser())
-    return page_soup
-
-
 def _residual_challenge_signals_ignored_by_loaded_body(
     provider: str | None,
     structure: StructuredBodyAnalysis,
@@ -422,11 +410,10 @@ def _assess_html_input(
         normalize_text(assessment.title or assessment.metadata.get("title") or "")
         or None
     )
-    page_soup = (
-        BeautifulSoup(assessment.html_text, choose_parser())
-        if assessment.html_text
-        else None
-    )
+    original = primary_html(assessment.html_text) if assessment.html_text else None
+    page_soup = original
+    if page_soup is None and assessment.html_text:
+        page_soup = BeautifulSoup(assessment.html_text, choose_parser())
     page_signals = _collect_page_html_signals(assessment, page_soup)
 
     redirected_to_abstract = bool(
@@ -451,7 +438,11 @@ def _assess_html_input(
     resolved_container_tag = assessment.container_tag
     resolved_container_text_length = assessment.container_text_length
     resolved_container_evidence = assessment.container_evidence
-    structure_soup = _resolve_structure_soup(assessment, page_soup)
+    structure_soup = (
+        copy.deepcopy(assessment.structure_dom)
+        if assessment.structure_dom is not None
+        else page_soup
+    )
     confirmed_sections = assessment.confirmed_body_sections
     # Check the unmodified reading column when a standalone caller supplies
     # the whole page without the publisher's source roles.
@@ -467,6 +458,9 @@ def _assess_html_input(
     analyzed_html = structure_soup is not None
     if structure_soup is not None:
         reusing_page_soup = structure_soup is page_soup
+        if structure_soup is original:
+            # The availability scan cleans its container in place.
+            structure_soup = copy.deepcopy(structure_soup)
         scan_result = scan_dom_structure(
             DomStructureScanInput(
                 soup=structure_soup,
@@ -517,7 +511,7 @@ def _assess_html_input(
             abstract = metrics["abstract_text"]
     if confirmed_sections is not None:
         sections = confirmed_sections
-        paragraphs = [p for s in sections for p in s.text.split("\n\n") if p.strip()]
+        paragraphs = [p for s in sections for p in s.paragraphs]
         metrics = _body_metrics_from_blocks(
             {
                 "body_text": "\n\n".join(paragraphs),
@@ -658,8 +652,7 @@ def assess_html_fulltext_availability(
     *,
     provider: str | None = None,
     html_text: str | None = None,
-    confirmed_body_sections: list[Section] | None = None,
-    structure_html_text: str | None = None,
+    confirmed_body_sections: list[BodyEvidence] | None = None,
     structure_dom: BeautifulSoup | None = None,
     title: str | None = None,
     response_status: int | None = None,
@@ -677,7 +670,6 @@ def assess_html_fulltext_availability(
             metadata=dict(metadata or {}),
             provider=provider,
             html_text=html_text,
-            structure_html_text=structure_html_text,
             confirmed_body_sections=confirmed_body_sections,
             structure_dom=structure_dom,
             title=title,
@@ -758,14 +750,13 @@ def assess_structured_article_fulltext_availability(
 ) -> FulltextAvailabilityDiagnostics:
     sections = list(getattr(article, "sections", []) or [])
     body_sections = [
-        section
-        for section in filtered_body_sections(sections)
-        if is_substantial_prose(str(getattr(section, "text", "") or ""))
+        (section, prose)
+        for section, prose in iter_body_text(sections)
+        if is_substantial_prose(prose)
     ]
-    body_text = "\n\n".join(
-        normalize_text(str(getattr(section, "text", "") or ""))
-        for section in body_sections
-    )
+    paragraphs = [
+        p for _, prose in body_sections for p in prose.split("\n\n") if p.strip()
+    ]
     metadata = getattr(article, "metadata", None)
     article_title = (
         normalize_text(
@@ -776,11 +767,17 @@ def assess_structured_article_fulltext_availability(
     article_abstract = (
         _normalized_text_field(getattr(metadata, "abstract", None)) or None
     )
-    metrics = body_metrics(
-        body_text,
-        {"title": article_title, "abstract": article_abstract}
-        if article_title or article_abstract
-        else {},
+    metrics = _body_metrics_from_blocks(
+        {
+            "body_text": "\n\n".join(paragraphs),
+            "abstract_text": article_abstract,
+            "has_abstract": bool(article_abstract),
+            "body_heading_count": sum(
+                bool(getattr(s, "heading", None)) for s, _ in body_sections
+            ),
+            "body_block_count": len(paragraphs),
+        },
+        {"title": article_title, "abstract": article_abstract},
     )
     metrics["section_count"] = len(sections)
     metrics["body_section_count"] = len(body_sections)

@@ -126,9 +126,15 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
         manifest.write_text(json.dumps(record))
         record["delivery_binding"]["output_dir"] = str(old)
         extra.write_text(json.dumps(record))
-    assert (
-        cli.main([*args, "--output-dir", str(new), "--reuse-manifest", str(extra)]) == 0
-    )
+    reuse = ["--reuse-manifest", str(extra)]
+    if previous == "missing_hash":
+        with pytest.raises(SystemExit) as invalid:
+            cli.main([*args, "--output-dir", str(new), *reuse])
+        assert invalid.value.code == 2
+        assert "fidelity_evidence_incompatible" in capsys.readouterr().err
+        assert len(requested) == 1
+        reuse = []
+    assert cli.main([*args, "--output-dir", str(new), *reuse]) == 0
     receipt = json.loads(capsys.readouterr().out)
     assert requested[1] == (["b.csv"] if previous == "intact" else ["a.csv", "b.csv"])
     assert (
@@ -275,5 +281,5 @@ def test_legacy_audited_paper_json_supplies_supplement_checksum(
         a for a in record["output_artifacts"] if a["kind"] == "primary_json"
     ]
     manifest.write_text(json.dumps(record))
-    with pytest.raises(ValueError, match="Missing reading artifacts"):
+    with pytest.raises(ValueError, match="fidelity_evidence_incompatible"):
         SupplementaryArchive.load(manifest, DOI)

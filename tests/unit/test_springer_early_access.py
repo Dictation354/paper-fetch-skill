@@ -36,6 +36,6 @@ def test_early_access_attachment_description_is_not_article_body(main):
         html += '<section data-title="Main"><p>Actual main article.</p></section>'
     html += "</div>"
     payload = extract_html_payload(html, "https://www.nature.com/articles/example")
-    assert [section.text for section in payload["confirmed_body_sections"]] == (
-        ["Actual main article."] if main else []
+    assert [section.paragraphs for section in payload["confirmed_body_sections"]] == (
+        [("Actual main article.",)] if main else []
     )

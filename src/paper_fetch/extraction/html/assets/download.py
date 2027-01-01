@@ -20,6 +20,7 @@ from ....provider_catalog import (
 )
 from ....reason_codes import ASSET_CANCELLED, ASSET_FILE_LIMIT_EXCEEDED
 from ....utils import empty_asset_results, normalize_text, sanitize_filename
+from ..asset_fields import SOURCE_BINDING_FIELDS, asset_key
 from ._kind import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
@@ -294,11 +295,9 @@ def _group_assets(
     representatives: list[dict[str, Any]] = []
     source_indices: list[list[int]] = []
     file_indices: dict[tuple[str, str], int] = {}
-    objects = [(item.get("kind"), item.get("anchor_key")) for item in asset_items]
+    objects = [asset_key(item) for item in asset_items]
     can_share_files = (
-        kind.name == "figure"
-        and all(key for _, key in objects)
-        and len(set(objects)) == len(objects)
+        kind.name == "figure" and all(objects) and len(set(objects)) == len(objects)
     )
     for i, asset in enumerate(asset_items):
         index = None
@@ -322,29 +321,23 @@ def _restore_group_results(
     source_indices: list[list[int]],
 ) -> None:
     for field in ("assets", "asset_failures"):
-        by_object = {
-            (r.get("kind"), r.get("anchor_key")): r
-            for r in collected[field]
-            if r.get("anchor_key")
+        by_representation = {
+            rid: row for row in collected[field] if (rid := asset_key(row))
         }
         by_index: dict[int, dict[str, Any]] = {}
         for representative, indices in zip(
             representatives, source_indices, strict=True
         ):
-            record = by_object.get(
-                (representative.get("kind"), representative.get("anchor_key"))
-            )
+            pair = asset_key(representative)
+            record = by_representation.get(pair) if pair else None
             if record is None:
                 continue
             for i in indices:
                 copy = dict(record)
                 for key in (
-                    "asset_id",
-                    "parent_anchor",
-                    "parent_role",
+                    *SOURCE_BINDING_FIELDS,
                     "title",
                     "caption_bound",
-                    "anchor_key",
                     "heading",
                     "caption",
                     "section",
@@ -367,7 +360,8 @@ def _asset_reporter(kind, article_id, asset_items, admitted_work_keys, runtime_c
     # accumulate totals from a previous pass. Identity is independent of attempts.
     scope = f"{article_id}:{kind.name}:{uuid4()}"
     identities = [
-        asset.get("anchor_key")
+        asset_key(asset)
+        or asset.get("anchor_key")
         or html_asset_identity_key(asset)
         or admitted_work_keys[index]
         for index, asset in enumerate(asset_items)
@@ -379,7 +373,7 @@ def _asset_reporter(kind, article_id, asset_items, admitted_work_keys, runtime_c
         else kind.name
         for asset in asset_items
     ]
-    finished: dict[str, bool] = {}
+    finished: dict[str | tuple[str, str], bool] = {}
 
     def report_assets(index: int | None = None, succeeded: bool = False) -> None:
         if index is not None:

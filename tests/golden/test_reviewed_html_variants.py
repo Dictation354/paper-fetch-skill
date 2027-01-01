@@ -7,6 +7,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from tests.golden_corpus import golden_corpus_fixture_for_doi
+from tests.support.markdown_presentation import markdown_soup
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_html_publisher_content import _table_cell
 from tests.support.reviewed_publisher_content import _words
@@ -97,16 +98,18 @@ def test_arxiv_unipool_full_data_table_and_kubo_methods_after_bibliography():
     assert table is not None
     for math_node in table.select("math[alttext]"):
         math_node.replace_with(math_node["alttext"])
-    for row in table.select("tr"):
-        values = [
-            _table_cell(c.get_text(" ", strip=True))
-            for c in row.find_all(["td", "th"], recursive=False)
-        ]
-        assert any(
-            all(v in _table_cell(line).replace("$", "") for v in values)
-            for line in markdown.splitlines()
-            if line.startswith("|")
-        )
+    actual = markdown_soup(markdown).table
+    for row, output in zip(table.select("tr"), actual.select("tr"), strict=True):
+        for source, saved in zip(
+            row.find_all(["td", "th"], recursive=False),
+            output.find_all(["td", "th"], recursive=False),
+            strict=True,
+        ):
+            assert _table_cell(source.get_text(" ", strip=True)) == _table_cell(
+                saved.get_text(" ", strip=True)
+            ).replace("$", "")
+            for span in ("rowspan", "colspan"):
+                assert source.get(span, "1") == saved.get(span, "1")
     fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.2605.06666v1")
     soup = BeautifulSoup(fixture.raw_path.read_text(), "html.parser")
     source_nodes = list(soup.find_all(True))

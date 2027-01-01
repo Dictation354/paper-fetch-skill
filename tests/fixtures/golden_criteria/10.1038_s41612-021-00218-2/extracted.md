@@ -8,16 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15423
+token_estimate: 15317
 ---
 
 # Northern Hemisphere drought risk in a warming climate
-
-**Daniel F. Balting** · [ORCID: orcid.org/0000-0001-9767-9256](https://orcid.org/0000-0001-9767-9256)
-
-**Amir AghaKouchak** · [ORCID: orcid.org/0000-0003-4689-8357](https://orcid.org/0000-0003-4689-8357)
-
-**Monica Ionita** · [ORCID: orcid.org/0000-0001-8240-4380](https://orcid.org/0000-0001-8240-4380)
 
 ## Abstract
 
@@ -37,9 +31,9 @@ Using a multi-model ensemble mean drawn from CMIP6 database, we evaluate and inv
 
 In order to understand how drought is expected to change in the future using climate models, the quality of the simulations should be evaluated first. For this purpose, we perform a comparison between observed averages of summer temperature, precipitation and drought with modeled climate simulations for the period 1971 to 2000 (Fig. [1](https://www.nature.com/articles/s41612-021-00218-2#Fig1)). Positive (negative) valuates indicate that the ensemble mean of the models has a greater (lower) value than that of the observations.
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig1_HTML.png)
+**Fig. 1:** **Comparison of the modeled and observed climate for the period 1971–2000 (JJA only).**
 
-**Figure 1.** **Comparison of the modeled and observed climate for the period 1971–2000 (JJA only).**
+![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig1_HTML.png)
 
 **a**–**c** The climate simulations are averaged over the entire period and then subtracted from observations. **a** surface air temperature, **b** precipitation and **c** SPEI. The hatched areas indicate areas with insignificant changes according to the two-sided Student’s *t* test (*p* < 0.05).
 
@@ -47,9 +41,9 @@ In Fig. [1a](https://www.nature.com/articles/s41612-021-00218-2#Fig1), Greenland
 
 To investigate the consistency of the observed and climate model ensemble trends, we compare the differences of the temporal evolution of observed and modelled climate conditions for the periods 1975 to 1989 and 2000 to 2014 (Fig. [2](https://www.nature.com/articles/s41612-021-00218-2#Fig2)). More specifically, we compare the relative change based on observations and historical model simulations during two historical periods (2000–2014 vs. 1975–1989). For all three variables, a negative value indicates a stronger trend between the two time periods in the observations than the climate model ensemble (a positive value represents the opposite). Comparison of temperature trends indicates that large parts of North America, Central Asia and Northwest Africa experience a higher temperature increase in observations than represented by the ensemble mean (Fig. [2a](https://www.nature.com/articles/s41612-021-00218-2#Fig2)). In contrast, the ensemble mean shows a more pronounced warming trend in the eastern and northern Mediterranean region, northern Russia and northern Canada compared to observations. Considering precipitation (Fig. [2b](https://www.nature.com/articles/s41612-021-00218-2#Fig2)), the trend in the Indian monsoon region is it is noticeably stronger than that of the ensemble mean of simulations. In addition, the difference in simulated and observed SPEI between these two periods shows that Central Europe, Central Africa and North Greenland experience a much stronger trend in observations relative to the ensemble mean (Fig. [2c](https://www.nature.com/articles/s41612-021-00218-2#Fig2)). On the other hand, Central North America and Northern Canada are characterized by a stronger trend in the ensemble mean compared to the observations (Fig. [2c](https://www.nature.com/articles/s41612-021-00218-2#Fig2)).
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig2_HTML.png)
+**Fig. 2:** **Differences in trends in climate model simulations and observations.**
 
-**Figure 2.** **Differences in trends in climate model simulations and observations.**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig2_HTML.png)
 
 **a**–**c** The differences are shown for the periods 1975–1989 and 2000 to 2014 (JJA only) in CMIP6 historical simulations relative to observations. A value of 0 represents that the trend in observations is the same as that of the model ensemble. Negative values indicate that trend in observations is stronger than in the model ensemble, whereas positive values show the opposite case. **a** Surface air temperature, **b** precipitation and **c** SPEI.
 
@@ -57,9 +51,9 @@ To investigate the consistency of the observed and climate model ensemble trends
 
 Future drought conditions, among others processes, depend on the temperature variability. Rising air temperature nonlinearly increases the saturated water vapor pressure at a rate of approximately 7%/K according to the Clausius-Clapeyron relationship<sup>[24](https://www.nature.com/articles/s41612-021-00218-2#ref-CR24)</sup>. The increasing water holding capacity of air can lead to a higher amount of water that can theoretically evaporate (increase of E<sub>0</sub>). Changes in the greenhouse gas concentration combined with other local geographical and biophysical features can change the spatial and temporal variability of the temperature heterogeneously. The heterogeneity of the temperature pattern is shown in Fig. [3](https://www.nature.com/articles/s41612-021-00218-2#Fig3) for the Northern Hemisphere, where the temperature conditions for three different emissions are represented in terms of anomaly plots, i.e., the difference between the projected climate condition (2071–2100) and the historical (1971–2000) baseline.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig3_HTML.png)
+**Fig. 3:** **Projected changes to the Northern Hemisphere summer temperature.**
 
-**Figure 3.** **Projected changes to the Northern Hemisphere summer temperature.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig3_HTML.png)
 
 **a**–**c** Spatial distribution of the summer temperature anomalies in the Northern Hemisphere based on the multi-model projected changes (2071–2100) based on SSP1-2.6 (**a**), SSP2-4.5 (**b**) and SSP5-8.5 (**c**) scenarios relative to the historical summer temperature during the 1971–2000 baseline period. All changes are significant according to the two-sided Student’s t test (*p* < 0.05).
 
@@ -73,9 +67,9 @@ In addition to the average summer temperature, the same results are also present
 
 The hydrological cycle is strongly dominated by the variability and amount of precipitation as the key driver of other variables such as runoff and soil moisture. Change in precipitation variability in the multi-model simulations and observations under the three scenario runs are shown in Fig. [4](https://www.nature.com/articles/s41612-021-00218-2#Fig4). The smallest absolute changes are found under SSP1–2.6 (Fig. [4a](https://www.nature.com/articles/s41612-021-00218-2#Fig4)). Results show significantly more precipitation (20–40 mm) over a central band from East to West Africa and Southeast Asia. A smaller rate of precipitation increase is found in North Asia, Alaska and eastern coasts of North America. However, a significant precipitation deficit is shown in Central America and parts of the Mediterranean region. This is in agreement with previous studies based on CMIP5<sup>[27](https://www.nature.com/articles/s41612-021-00218-2#ref-CR27)</sup> and CMIP6<sup>[28](https://www.nature.com/articles/s41612-021-00218-2#ref-CR28)</sup> that indicate strengthening of the future Asian–northern African monsoon leading to wetter conditions, and weakening of the North American monsoon causing a drying pattern. According to recent findings<sup>[28](https://www.nature.com/articles/s41612-021-00218-2#ref-CR28)</sup>, the greenhouse gas forcing induces a stronger ‘land-warmer-than-ocean’ pattern, which enhances the Asian and West African monsoon low pressure system leading to increases in monsoon rainfall in these regions, and an El Niño–like warming, which reduces the North American monsoon rainfall.
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig4_HTML.png)
+**Fig. 4:** **Changes to summer precipitation under SSP1-2.6, SSP2-4.5 and SSP5-8.5.**
 
-**Figure 4.** **Changes to summer precipitation under SSP1-2.6, SSP2-4.5 and SSP5-8.5.**
+![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig4_HTML.png)
 
 **a**–**c** Averaged anomalies of summer precipitation under SSP1-2.6 (**a**), SSP2-4.5 (**b**) and SSP5-8.5 (**c**) in the Northern Hemisphere. A reference period of 1971–2000 relative to the period 2071–2100 is used for deriving anomalies. The hatched areas indicate areas with insignificant changes according to the two-sided Student’s t test (*p* < 0.05).
 
@@ -83,9 +77,9 @@ The precipitation changes for the other two scenarios (Fig. [4b](https://www.nat
 
 The E<sub>0</sub> is another essential component of the climatic and land surface water balance, because it represents the atmospheric demand for moisture. Recent studies indicate that the projected E<sub>0</sub> in the CMIP6 multi-model simulations is higher than in CMIP5 under a comparable emission scenario, possibly because CMIP6 models simulate stronger warming for a given forcing or scenario<sup>[29](https://www.nature.com/articles/s41612-021-00218-2#ref-CR29)</sup>. Due to the relation between E<sub>0</sub> and temperature, the anomaly figures of E<sub>0</sub> for the different SSPs show similar characteristics as the projected temperature changes in Fig. [3](https://www.nature.com/articles/s41612-021-00218-2#Fig3). The strongest significant increase of E<sub>0</sub> is found for the subtropics and the midlatitude under SSP1–2.6 (Fig. [5a](https://www.nature.com/articles/s41612-021-00218-2#Fig5)). The hotspots for the strongest increase of the E<sub>0</sub> are Central North America, the Mediterranean region, Central Asia, the Arabian Peninsula and North Africa. However, no significant change of E<sub>0</sub> is shown for parts of India and northern Nigeria. Similar insignificant changes in the same locations are also observed under SSP2–4.5, while significant increase of E<sub>0</sub> in the hotspots is more pronounced in this scenario (Fig. [5b](https://www.nature.com/articles/s41612-021-00218-2#Fig5)). Under SSP5–8.5 (Fig. [5c](https://www.nature.com/articles/s41612-021-00218-2#Fig5)), the highest positive anomalies are shown over Spain, around the Black Sea and parts of North Africa. A belt of strong E<sub>0</sub> increase is shown from Spain and North Africa towards Central Asia. Also, an increase in E<sub>0</sub> is shown over the central and southern parts of North America. It is noticeable that the increase in E<sub>0</sub> is lower in the tropics compared to the subtropics and mid-latitudes in all three scenarios. Evaluating consistency of the multi-model CMIP6 ensemble members indicates similar results with the exception of the African tropics, India and parts of Greenland (Supplementary Fig. [7](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)).
 
-![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig5_HTML.png)
+**Fig. 5:** **Changes to summer potential evapotranspiration under SSP1-2.6, SSP2-4.5 and SSP5-8.5.**
 
-**Figure 5.** **Changes to summer potential evapotranspiration under SSP1-2.6, SSP2-4.5 and SSP5-8.5.**
+![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig5_HTML.png)
 
 **a**–**c** Averaged anomalies of summer potential evapotranspiration under SSP1-2.6 (**a**) and SSP2-4.5 (**b**) and SSP5-8.5 (**c**) in the Northern Hemisphere for the period 2071–2100 relative to the baseline period of 1971–2000. The hatched areas in all three subfigures indicate areas with insignificant changes according to the two-sided Student’s t test (*p* < 0.05).
 
@@ -93,9 +87,9 @@ The E<sub>0</sub> is another essential component of the climatic and land surfac
 
 Projected changes in drought characteristics are closely associated with the presented changes to temperature, precipitation and E<sub>0</sub> (Fig. [6](https://www.nature.com/articles/s41612-021-00218-2#Fig6)). Under SSP1–2.6 (Fig. [6a](https://www.nature.com/articles/s41612-021-00218-2#Fig6)), significant drier conditions are projected over North Africa, Saudi Arabia, Central America, the Mediterranean region, Central America and the southwest of the USA, which are indicated by the negative SPEI values. The projected drying trend under SSP1–2.6 is primarily driven by the expected temperature increase (Fig. [3a](https://www.nature.com/articles/s41612-021-00218-2#Fig3)) leading to a higher E<sub>0</sub> (Fig. [5a](https://www.nature.com/articles/s41612-021-00218-2#Fig5)). The higher E<sub>0</sub> cannot be compensated by an increase in precipitation (Fig. [4a](https://www.nature.com/articles/s41612-021-00218-2#Fig4), see also Supplementary Figs. [8](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)–[9](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)) leading to overall drier conditions in the summer. In contrast, significant wetter conditions are detected for parts of the coastal regions of Asia, parts of the east coast of North America, eastern parts of Greenland and Alaska. In these regions, the increase in precipitation is more pronounced relative to increase in E<sub>0</sub>, resulting in overall wetter conditions (Figs. [4](https://www.nature.com/articles/s41612-021-00218-2#Fig4)a, [5](https://www.nature.com/articles/s41612-021-00218-2#Fig5)a, [6a](https://www.nature.com/articles/s41612-021-00218-2#Fig6), Supplementary Figs. [8](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)–[9](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)).
 
-![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig6_HTML.png)
+**Fig. 6:** **Changes to summer drought conditions under SSP1-2.6, SSP2-4.5 and SSP5-8.5.**
 
-**Figure 6.** **Changes to summer drought conditions under SSP1-2.6, SSP2-4.5 and SSP5-8.5.**
+![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig6_HTML.png)
 
 **a**–**c** Averaged anomalies of summer droughts under SSP1-2.6 (**a**) and SSP2-4.5 (**b**) and SSP5-8.5 (**c**) in the Northern Hemisphere for the period 2071–2100 relative to the baseline period of 1971–2000. The hatched areas in all three subfigures indicate areas with insignificant changes according to the two-sided Student’s *t* test (*p* < 0.05).
 
@@ -109,23 +103,23 @@ Based on the results presented in the previous section, we have shown that the p
 
 In Fig. [7](https://www.nature.com/articles/s41612-021-00218-2#Fig7), the occurrence rate is shown for selected regions in Europe and Asia (for more regions see Supplementary Figs. [15](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)–[20](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)). The occurrence rate λ is the probability of SPEI falling below −1.5 during one year. If λ(a)<sup>−1</sup> = 1, it means that a SPEI value below −1.5 can be observed every year whereas λ(a)<sup>−1</sup> = 0.5 would mean that this SPEI threshold is reached every two years. For the Mediterranean region (MED), it is shown that the risk of a SPEI below −1.5 is projected to change over time and is highly dependent on the choice of scenario (Fig. [7a](https://www.nature.com/articles/s41612-021-00218-2#Fig7)). Under SSP1–2.6, a significant positive trend is shown until 2030 whereas a small negative trend can be found thereafter. From 2038 onwards, the occurrence rate decreases. It is noted that the median stabilizes at λ(a)<sup>−1</sup> = 0.45 from 2064 onwards.
 
-![Figure 7](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig7_HTML.png)
+**Fig. 7:** **Projected drought conditions for selected AR6 regions<sup>[23](https://www.nature.com/articles/s41612-021-00218-2#ref-CR23)</sup> in Europe and Asia.**
 
-**Figure 7.** **Projected drought conditions for selected AR6 regions<sup>[23](https://www.nature.com/articles/s41612-021-00218-2#ref-CR23)</sup> in Europe and Asia.**
+![Figure 7](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig7_HTML.png)
 
 **a**–**d** Temporal evolution of occurrence rate of SPEI below −1.5 under different future climate scenarios (SSP1-2.6, SSP2-4.5, SSP5-8.5). λ(a)<sup>−1</sup>=1 indicates a SPEI value below −1.5 can be observed every year. The SPEI is derived based on the baseline period of 1971 to 2100. The medians of the model ensemble from CMIP6 are highlighted. The 25<sup>th</sup> and 75<sup>th</sup> percentiles of the model ensemble for each scenario are indicated with shaded color around the median.
 
 Under SSP2–4.5 and SSP5–8.5, an entirely different pattern is projected. Under SSP5–8.5, the ensemble median is characterized by a significantly increasing (*p* < 0.01) occurrence rate reaching the maximum of λ(a)<sup>−1</sup> = 1 in 2081. The 75<sup>th</sup> percentile is characterized by a steep trend towards a λ<sub>75</sub>(a)<sup>−1</sup> = 1 and remains at this high level from 2029 onwards. This indicates that a drought event which is characterized by a SPEI < −1.5 in today’s climate is projected to occur every year by the end of the 21<sup>st</sup> century. The strong increase in the drought risk is driven by the projected increase to E<sub>0</sub> and decrease to precipitation (Figs. [4](https://www.nature.com/articles/s41612-021-00218-2#Fig4)c and [5c](https://www.nature.com/articles/s41612-021-00218-2#Fig5)), associated with a projected widening of the Hadley Circulation that shifts downwelling and inhibits precipitation<sup>[34](https://www.nature.com/articles/s41612-021-00218-2#ref-CR34)</sup>. The occurrence rates under SSP2–4.5 also show significant increases (*p* < 0.01), reaching a median occurrence rate of λ(a)<sup>−1</sup> = 0.91 by the end of the 21st century. The 75<sup>th</sup> percentile, however, reaches the upper bound of λ<sub>75</sub>(a)<sup>−1</sup> = 1. This shows that despite the lower warming compared to SSP5–8.5, the drought risk under SSP2–4.5 is projected to enhance by the end of the 21st century. The weaker occurrence rate in SSP2-4.5, in comparison to SSP5-8.5, is related to the lower total and input rate of greenhouse gas emissions in SSP2-4.5<sup>[22](https://www.nature.com/articles/s41612-021-00218-2#ref-CR22)</sup>. Results show that the MED region will be one of the hotspots for dryer conditions by the end of the 21<sup>st</sup> century. In contrast to SSP1-2.6, no decrease of the occurrence rate is shown for the MED region under SSP2-4.5 and SSP5-8.5.
 
-The northern bordering region of Central Europe (CEU) is characterized by totally different occurrence rates for the three different SSPs. Under SSP1-2.6, the occurrence rate of the median, 75<sup>th</sup> percentile and 25<sup>th</sup> percentile do not exhibit significantly increasing trends (*p* &gt; 0.01). While the median of the occurrence rate under SSP2-4.5 does not show a significantly increasing (*p* &gt; 0.01), the 75<sup>th</sup> percentile does and reaches λ<sub>75</sub> (a)<sup>−1</sup> = 0.52 by the end of the 21<sup>st</sup> century. In contrast to the occurrence rates under SSP1-2.6 and SSP2-4.5, the occurrence rate under SSP5-8.5 exhibits a significantly increasing trend (*p* < 0.01). From around 2050 the median increases and reached λ(a)<sup>−1</sup> = 0.55. Based on the results, it can be concluded that the drought risk in Central Europe is main projected to increase significantly under the SSP5-8.5 scenario.
+The northern bordering region of Central Europe (CEU) is characterized by totally different occurrence rates for the three different SSPs. Under SSP1-2.6, the occurrence rate of the median, 75<sup>th</sup> percentile and 25<sup>th</sup> percentile do not exhibit significantly increasing trends (*p* > 0.01). While the median of the occurrence rate under SSP2-4.5 does not show a significantly increasing (*p* > 0.01), the 75<sup>th</sup> percentile does and reaches λ<sub>75</sub> (a)<sup>−1</sup> = 0.52 by the end of the 21<sup>st</sup> century. In contrast to the occurrence rates under SSP1-2.6 and SSP2-4.5, the occurrence rate under SSP5-8.5 exhibits a significantly increasing trend (*p* < 0.01). From around 2050 the median increases and reached λ(a)<sup>−1</sup> = 0.55. Based on the results, it can be concluded that the drought risk in Central Europe is main projected to increase significantly under the SSP5-8.5 scenario.
 
-In East Europe (EEU) and West Siberia (WS), one can see a similar behavior as in the CEU. For both regions, no significant increasing trend (*p* &gt; 0.01) of the occurrence rate can be found under SSP1-2.6 and SSP2-4.5, whereas a significant increasing trend (*p* < 0.01) appears under SSP5-8.5 which starts around 2050. The median, 25<sup>th</sup> and 75<sup>th</sup> percentiles in EEU and WS by the end of 21<sup>st</sup> century can be summarized as follows: EEU λ(a)<sup>−1</sup> = 0.41 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.31, λ<sub>75</sub>(a)<sup>−1</sup> = 0.78); WS λ(a)<sup>−1</sup> = 0.46 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.22, λ<sub>75</sub>(a)<sup>−1</sup> = 0.79).
+In East Europe (EEU) and West Siberia (WS), one can see a similar behavior as in the CEU. For both regions, no significant increasing trend (*p* > 0.01) of the occurrence rate can be found under SSP1-2.6 and SSP2-4.5, whereas a significant increasing trend (*p* < 0.01) appears under SSP5-8.5 which starts around 2050. The median, 25<sup>th</sup> and 75<sup>th</sup> percentiles in EEU and WS by the end of 21<sup>st</sup> century can be summarized as follows: EEU λ(a)<sup>−1</sup> = 0.41 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.31, λ<sub>75</sub>(a)<sup>−1</sup> = 0.78); WS λ(a)<sup>−1</sup> = 0.46 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.22, λ<sub>75</sub>(a)<sup>−1</sup> = 0.79).
 
 The occurrence rate of SPEI below −1.5 during one year is also investigated over the North America (Fig. [8](https://www.nature.com/articles/s41612-021-00218-2#Fig8)). The West North America (WNA) region is characterized by a clear separation of the different occurrence rates under the three analyzed SSPs. From 2050, a significant increase (*p* < 0.01) of the drought occurrence rate is shown under SSP5-8.5. The occurrence is significantly increasing with the median and lower and upper bounds reaching λ(a)<sup>−1</sup> = 0.78 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.49, λ<sub>75</sub>(a)<sup>−1</sup> = 1), respectively. In contrast, no significant trend in the occurrence rate is shown under SSP1-2.6 and SSP2-4.5, where the occurrence rates by the end of the 21<sup>st</sup> century are λ(a)<sup>−1</sup> = 0.22 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.03,λ<sub>75</sub> (a)<sup>−1</sup> = 0.32) and λ(a)<sup>−1</sup> = 0.36 (λ<sub>25</sub>(a)<sup>−1</sup> = 0.25,λ<sub>75</sub> (a)<sup>−1</sup> = 0.46), respectively.
 
-![Figure 8](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig8_HTML.png)
+**Fig. 8:** **Projected drought conditions for selected AR6 regions<sup>[23](https://www.nature.com/articles/s41612-021-00218-2#ref-CR23)</sup> in North America.**
 
-**Figure 8.** **Projected drought conditions for selected AR6 regions<sup>[23](https://www.nature.com/articles/s41612-021-00218-2#ref-CR23)</sup> in North America.**
+![Figure 8](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig8_HTML.png)
 
 **a**–**d** Temporal evolution of occurrence rate of SPEI below −1.5 under different future climate scenarios (SSP1-2.6, SSP2-4.5, SSP5-8.5). λ(a)<sup>−1</sup> = 1 indicates a SPEI value below −1.5 can be observed every year. The SPEI is derived based on the baseline period of 1971 to 2100. The medians of the model ensemble from CMIP6 are highlighted. The 25<sup>th</sup> and 75<sup>th</sup> percentiles of the model ensemble for each scenario are indicated with shaded color around the median.
 
@@ -141,9 +135,9 @@ One reason for intensification of droughts in the Northern Hemisphere subtropics
 
 Previous studies addressing changes in hydrological conditions based on CMIP6<sup>[33](https://www.nature.com/articles/s41612-021-00218-2#ref-CR33)</sup> have projected declines in soil moisture and runoff as a consequence of continued greenhouse gas emissions. Although the SPEI index does not include soil parameters in the calculation, many of the predicted trends in soil moisture across the soil column match the drought hotspots presented in our results (Fig. [9a–c](https://www.nature.com/articles/s41612-021-00218-2#Fig9), Supplementary Fig. [10](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)). For example, soil moisture projections indicate robust and significant decreases in soil moisture in large parts of the Mediterranean, Central America, North Central America and North South America (Fig. [9](https://www.nature.com/articles/s41612-021-00218-2#Fig9), Supplementary Fig. [10](https://www.nature.com/articles/s41612-021-00218-2#MOESM1)). This is consistent with the projected of precipitation and temperature (Figs. [3](https://www.nature.com/articles/s41612-021-00218-2#Fig3)–[4](https://www.nature.com/articles/s41612-021-00218-2#Fig4)). Nevertheless, there are differences too. For example, the SPEI indicates that large parts of Central Asia, parts of Northwest India and the Middle East are at greater risk of drought depending on the strength of emissions (Fig. [6](https://www.nature.com/articles/s41612-021-00218-2#Fig6)), whereas soil moisture is projected to increase in the same regions (Fig. [9](https://www.nature.com/articles/s41612-021-00218-2#Fig9)) that require future investigation.
 
-![Figure 9](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig9_HTML.png)
+**Fig. 9:** **Averaged anomalies of summer soil moisture (entire column) under SSP1-2.6, SSP2-4.5, and SSP5-8.5.**
 
-**Figure 9.** **Averaged anomalies of summer soil moisture (entire column) under SSP1-2.6, SSP2-4.5, and SSP5-8.5.**
+![Figure 9](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41612-021-00218-2/MediaObjects/41612_2021_218_Fig9_HTML.png)
 
 **a**–**c** Averaged anomalies of summer soil moisture under SSP1-2.6 (**a**) and SSP2-4.5 (**b**) and SSP5-8.5 (**c**) in the Northern Hemisphere for the period 2071–2100 relative to the baseline period of 1971–2000. The hatched areas indicate areas where 10 of the 11 CMIP6 models show the same sign of change (data from the AWI-CM-1-1-MR model are not used in this figure because the required variable does not exist).
 
@@ -161,7 +155,7 @@ In this study, we analyze four climate variables from the CMIP6<sup>[16](https:/
 
 The maximum surface temperature (Tmax), minimum surface temperature (Tmin), mean surface temperature (T), soil moisture, precipitation, wind speed, and cloud area fraction are downloaded with a monthly temporal resolution. The regional means are calculated from the original grid resolution, whereas for the maps the simulations are regridded onto a 1° x 1°grid using a bilinear interpolation approach. We considered all available ensemble members from each model at the time we started this study. The names of models and their ensemble member counts are listed in Table [1](https://www.nature.com/articles/s41612-021-00218-2#Tab1).
 
-**Table 1.** Description of the used climate model ensemble for the historical run and three future scenarios.
+**Table 1** Description of the used climate model ensemble for the historical run and three future scenarios.
 
 | Number of used realizations | Historical | SSP1-2.6 | SSP2-4.5 | SSP5-8.5 | References                                                                   |
 | --------------------------- | ---------- | -------- | -------- | -------- | ---------------------------------------------------------------------------- |
@@ -180,7 +174,7 @@ The maximum surface temperature (Tmax), minimum surface temperature (Tmin), mean
 
 ### Computation of the SPEI drought index
 
-The SPEI index<sup>[18](https://www.nature.com/articles/s41612-021-00218-2#ref-CR18)</sup> is a multiscalar drought index calculated from monthly precipitation (*P*) and potential evapotranspiration (*E*<sub><em>0</em></sub>). Computation of SPEI index is based on the so-called climatic water balance defined as *D*<sub><em>i</em></sub>=<sub><em>Pi</em></sub>-*E*<sub><em>0i</em></sub>. One advantage of SPEI index is that it can be obtained for different accumulation periods, by aggregating the values of the climatic water balance over different time scales. This allows investigating different types of droughts by adjusting the accumulation period<sup>[48](https://www.nature.com/articles/s41612-021-00218-2#ref-CR48),[49](https://www.nature.com/articles/s41612-021-00218-2#ref-CR49)</sup>. In our study, we use an accumulation period of 6 months (SPEI6) to capture the seasonal development of the drought and a WMO standard period from 1971 to 2000 as the reference period. A 6-month accumulation period is reasonable and widely used in the literature as it filters out short term anomalies, captures seasonal development of drought (e.g., from snow drought in winter to “classical rainfall deficit droughts” in summer) and correlates well with hydrological droughts<sup>[50](https://www.nature.com/articles/s41612-021-00218-2#ref-CR50)</sup>. The climatic water balance accumulations over 6 months periods are then standardized with a log-logistic distribution. Based on this distribution function, the SPEI values are standardized into a consistent scale and hence can be compared across space regardless of the climatology. Positive and negative SPEI values correspond to relatively wet and dry conditions, respectively whereas a SPEI of near 0 indicates near normal climatology (i.e., ~50<sup>th</sup> percentile of the cumulative distribution function). For further details, we refer the interested reader to<sup>[18](https://www.nature.com/articles/s41612-021-00218-2#ref-CR18)</sup>.
+The SPEI index<sup>[18](https://www.nature.com/articles/s41612-021-00218-2#ref-CR18)</sup> is a multiscalar drought index calculated from monthly precipitation (*P*) and potential evapotranspiration (*E*<sub>*0*</sub>). Computation of SPEI index is based on the so-called climatic water balance defined as *D*<sub>*i*</sub>=<sub>*Pi*</sub>-*E*<sub>*0i*</sub>. One advantage of SPEI index is that it can be obtained for different accumulation periods, by aggregating the values of the climatic water balance over different time scales. This allows investigating different types of droughts by adjusting the accumulation period<sup>[48](https://www.nature.com/articles/s41612-021-00218-2#ref-CR48),[49](https://www.nature.com/articles/s41612-021-00218-2#ref-CR49)</sup>. In our study, we use an accumulation period of 6 months (SPEI6) to capture the seasonal development of the drought and a WMO standard period from 1971 to 2000 as the reference period. A 6-month accumulation period is reasonable and widely used in the literature as it filters out short term anomalies, captures seasonal development of drought (e.g., from snow drought in winter to “classical rainfall deficit droughts” in summer) and correlates well with hydrological droughts<sup>[50](https://www.nature.com/articles/s41612-021-00218-2#ref-CR50)</sup>. The climatic water balance accumulations over 6 months periods are then standardized with a log-logistic distribution. Based on this distribution function, the SPEI values are standardized into a consistent scale and hence can be compared across space regardless of the climatology. Positive and negative SPEI values correspond to relatively wet and dry conditions, respectively whereas a SPEI of near 0 indicates near normal climatology (i.e., ~50<sup>th</sup> percentile of the cumulative distribution function). For further details, we refer the interested reader to<sup>[18](https://www.nature.com/articles/s41612-021-00218-2#ref-CR18)</sup>.
 
 We used precipitation (P) directly from the CMIP6 simulations. The monthly E<sub>0</sub>, however, is computed with the FAO-56 Penman-Monteith equation (using a short reference crop with a height of 0.12 m):<sup>[51](https://www.nature.com/articles/s41612-021-00218-2#ref-CR51)</sup>
 
@@ -190,7 +184,7 @@ $$
 
 (1)
 
-where ∆ is the slope of the saturation vapor pressure function, γ is the psychrometric constant, *T* is the mean air temperature and *U*<sub><em>2</em></sub> is the average near surface wind. Furthermore, *e*<sub><em>a</em></sub> and *e*<sub><em>s</em></sub> are mean saturation vapor pressure of the air and saturation vapor pressure at the kPa which are determined by minimum and maximum temperature. *R*<sub><em>n</em></sub> and *G* are the net radiation and the soil heat flux (more details and the corresponding parametrization of *R*<sub><em>n</em></sub>-FAO and *G* are presented in Ref. <sup>[51](https://www.nature.com/articles/s41612-021-00218-2#ref-CR51)</sup>). The *R*<sub><em>n</em></sub> is estimated by cloud cover, minimum, and maximum temperature, whereas *G* is determined by the average temperature. The required input datasets include the maximum and minimum temperature, wind speed, and cloud area fraction and a 1° elevation data from the Rand Corporation/Scripps Institution of Oceanography (accessed through the Cooperative Institute for Climate, Ocean, and Ecosystem Studies [http://research.jisao.washington.edu/data\_sets/elevation/](http://research.jisao.washington.edu/data_sets/elevation/)).
+where ∆ is the slope of the saturation vapor pressure function, γ is the psychrometric constant, *T* is the mean air temperature and *U*<sub>*2*</sub> is the average near surface wind. Furthermore, *e*<sub>*a*</sub> and *e*<sub>*s*</sub> are mean saturation vapor pressure of the air and saturation vapor pressure at the kPa which are determined by minimum and maximum temperature. *R*<sub>*n*</sub> and *G* are the net radiation and the soil heat flux (more details and the corresponding parametrization of *R*<sub>*n*</sub>-FAO and *G* are presented in Ref. <sup>[51](https://www.nature.com/articles/s41612-021-00218-2#ref-CR51)</sup>). The *R*<sub>*n*</sub> is estimated by cloud cover, minimum, and maximum temperature, whereas *G* is determined by the average temperature. The required input datasets include the maximum and minimum temperature, wind speed, and cloud area fraction and a 1° elevation data from the Rand Corporation/Scripps Institution of Oceanography (accessed through the Cooperative Institute for Climate, Ocean, and Ecosystem Studies [http://research.jisao.washington.edu/data\_sets/elevation/](http://research.jisao.washington.edu/data_sets/elevation/)).
 
 SPEI6 and E<sub>0</sub> were computed for the mean of the realizations of each model separately using the R package SPEI<sup>[18](https://www.nature.com/articles/s41612-021-00218-2#ref-CR18),[19](https://www.nature.com/articles/s41612-021-00218-2#ref-CR19)</sup>. Furthermore, the SPEI6 and the E<sub>0</sub> dataset are averaged seasonally (December, January and February (DJF); March, April and May (MAM); June, July and August (JJA); September, October and November (SON)) to obtain a more comprehensive perspective about summer season droughts. Ensemble means of both SPEI6 and E<sub>0</sub> are then computed for summer (JJA). To study droughts regionally, area averaged estimates are computed for the selected climate regions introduced in the IPCC (AR6) Assessment reports<sup>[23](https://www.nature.com/articles/s41612-021-00218-2#ref-CR23)</sup>.
 
@@ -212,7 +206,7 @@ $$
 
 (2)
 
-The variable *h* is the bandwidth, *T*<sub><em>ext</em></sub>*(j)* is an extreme year, *m* is the sample size of extremes and *K* is the Gaussian kernel. The size of the bandwidth defines how many data points contribute to the occurrence rate estimation. To find the most appropriate bandwidth for the dataset, the cross-validation bandwidth selector based on Ref. <sup>[55](https://www.nature.com/articles/s41612-021-00218-2#ref-CR55)</sup> is used. Based on the cross validation analysis a bandwidth of *h* = 9 is used in this study which is consistent with the physical knowledge of underlying processes.
+The variable *h* is the bandwidth, *T*<sub>*ext*</sub>*(j)* is an extreme year, *m* is the sample size of extremes and *K* is the Gaussian kernel. The size of the bandwidth defines how many data points contribute to the occurrence rate estimation. To find the most appropriate bandwidth for the dataset, the cross-validation bandwidth selector based on Ref. <sup>[55](https://www.nature.com/articles/s41612-021-00218-2#ref-CR55)</sup> is used. Based on the cross validation analysis a bandwidth of *h* = 9 is used in this study which is consistent with the physical knowledge of underlying processes.
 
 Sample size plays an important role in analysis of extremes. In methods that involve a window or bandwidth, some samples from the beginning or end of the record may not be used – an issue know as boundary effect/bias. Since our time series is temporally limited to the time frame of the SSPs, we aimed to use the entire period and the largest sample possible. Follwing<sup>[54](https://www.nature.com/articles/s41612-021-00218-2#ref-CR54)</sup>, an elegant way to deal with the boundary bias problem is the generation of pseudo data outside the observation period, which can be achieved through the reflection of the dataset at boundaries. We used the reflection technique to be able to ensure using the largest possible sample size. We note that we computed the median of the occurrence rate as the average of the occurrence rates of all models.
 
@@ -226,7 +220,7 @@ $$
 
 (3)
 
-where *n* is the total sample size. Since the distribution of U<sub>cl</sub> approaches a standard normal shape with increasing sample size (m), a *p*-value can be calculated to reject or not reject H<sub>0</sub><sup>[54](https://www.nature.com/articles/s41612-021-00218-2#ref-CR54)</sup>. *U*<sub><em>CL</em></sub> test statistics allows investigating the alternative hypothesis as changing, increasing or decreasing occurrences using the corresponding *m*.
+where *n* is the total sample size. Since the distribution of U<sub>cl</sub> approaches a standard normal shape with increasing sample size (m), a *p*-value can be calculated to reject or not reject H<sub>0</sub><sup>[54](https://www.nature.com/articles/s41612-021-00218-2#ref-CR54)</sup>. *U*<sub>*CL*</sub> test statistics allows investigating the alternative hypothesis as changing, increasing or decreasing occurrences using the corresponding *m*.
 
 ## Data availability
 
@@ -286,115 +280,115 @@ The authors declare no competing interests.
 
 ## References (69 total, showing 69)
 
-1. Chiang, F., Mazdiyasni, O. & AghaKouchak, A. Evidence of anthropogenic impacts on global drought frequency, duration, and intensity. *Nat. Commun.* **12**, 2754 (2021). https://doi.org/10.1038/s41467-021-22314-w
+1. Chiang, F., Mazdiyasni, O. & AghaKouchak, A. Evidence of anthropogenic impacts on global drought frequency, duration, and intensity. *Nat. Commun.* **12**, 2754 (2021). [DOI](https://doi.org/10.1038/s41467-021-22314-w)
 
-2. Humphrey, V. et al. Sensitivity of atmospheric CO 2 growth rate to observed changes in terrestrial water storage. *Nature* **560**, 628–631 (2018). https://doi.org/10.1038/s41586-018-0424-4
+2. Humphrey, V. et al. Sensitivity of atmospheric CO 2 growth rate to observed changes in terrestrial water storage. *Nature* **560**, 628–631 (2018). [DOI](https://doi.org/10.1038/s41586-018-0424-4)
 
-3. Lu, J., Carbone, G. J. & Grego, J. M. Uncertainty and hotspots in 21st century projections of agricultural drought from CMIP5 models. *Sci. Rep.* **9**, 4922 (2019). https://doi.org/10.1038/s41598-019-41196-z
+3. Lu, J., Carbone, G. J. & Grego, J. M. Uncertainty and hotspots in 21st century projections of agricultural drought from CMIP5 models. *Sci. Rep.* **9**, 4922 (2019). [DOI](https://doi.org/10.1038/s41598-019-41196-z)
 
-4. Vicente-Serrano, S. M., Quiring, S. M., Peña-Gallardo, M., Yuan, S. & Domínguez-Castro, F. A review of environmental droughts: Increased risk under global warming? *Earth-Sci. Rev.* **201**, 102953 (2020). https://doi.org/10.1016/j.earscirev.2019.102953
+4. Vicente-Serrano, S. M., Quiring, S. M., Peña-Gallardo, M., Yuan, S. & Domínguez-Castro, F. A review of environmental droughts: Increased risk under global warming? *Earth-Sci. Rev.* **201**, 102953 (2020). [DOI](https://doi.org/10.1016/j.earscirev.2019.102953)
 
-5. Challinor, A. J., Simelton, E. S., Fraser, E. D. G., Hemming, D. & Collins, M. Increased crop failure due to climate change: assessing adaptation options using models and socio-economic data for wheat in China. *Environ. Res. Lett.* **5**, 034012 (2010). https://doi.org/10.1088/1748-9326/5/3/034012
+5. Challinor, A. J., Simelton, E. S., Fraser, E. D. G., Hemming, D. & Collins, M. Increased crop failure due to climate change: assessing adaptation options using models and socio-economic data for wheat in China. *Environ. Res. Lett.* **5**, 034012 (2010). [DOI](https://doi.org/10.1088/1748-9326/5/3/034012)
 
-6. Loarie, S. R. et al. The velocity of climate change. *Nature* **462**, 1052–1055 (2009). https://doi.org/10.1038/nature08649
+6. Loarie, S. R. et al. The velocity of climate change. *Nature* **462**, 1052–1055 (2009). [DOI](https://doi.org/10.1038/nature08649)
 
-7. Dai, A., Zhao, T. & Chen, J. Climate change and drought: a precipitation and evaporation perspective. *Curr. Clim. Change Rep.* **4**, 301–312 (2018).
+7. Dai, A., Zhao, T. & Chen, J. Climate change and drought: a precipitation and evaporation perspective. *Curr. Clim. Change Rep.* **4**, 301–312 (2018). [DOI](https://doi.org/10.1007/s40641-018-0101-6)
 
-8. Vicente‐Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2019). https://doi.org/10.1002/joc.6350
+8. Vicente‐Serrano, S. M. et al. Global characterization of hydrological and meteorological droughts under future climate change: the importance of timescales, vegetation-CO2 feedbacks and changes to distribution functions. *Int. J. Climatol.* **40**, 2557–2567 (2019). [DOI](https://doi.org/10.1002/joc.6350)
 
-9. Taylor, K. E., Stouffer, R. J. & Meehl, G. A. An overview of CMIP5 and the experiment design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2012). https://doi.org/10.1175/bams-d-11-00094.1
+9. Taylor, K. E., Stouffer, R. J. & Meehl, G. A. An overview of CMIP5 and the experiment design. *Bull. Am. Meteorol. Soc.* **93**, 485–498 (2012). [DOI](https://doi.org/10.1175/bams-d-11-00094.1)
 
-10. Seager, R. et al. Climate variability and change of mediterranean-type climates. *J. Clim.* **32**, 2887–2915 (2019). https://doi.org/10.1175/jcli-d-18-0472.1
+10. Seager, R. et al. Climate variability and change of mediterranean-type climates. *J. Clim.* **32**, 2887–2915 (2019). [DOI](https://doi.org/10.1175/jcli-d-18-0472.1)
 
-11. Cook, B. I., Smerdon, J. E., Seager, R. & Coats, S. Global warming and 21st century drying. *Clim. Dyn.* **43**, 2607–2627 (2014).
+11. Cook, B. I., Smerdon, J. E., Seager, R. & Coats, S. Global warming and 21st century drying. *Clim. Dyn.* **43**, 2607–2627 (2014). [DOI](https://doi.org/10.1007/s00382-014-2075-y)
 
-12. Cook, E. R. et al. Old World megadroughts and pluvials during the Common Era. *Sci. Adv.* **1**, e1500561 (2015). https://doi.org/10.1126/sciadv.1500561
+12. Cook, E. R. et al. Old World megadroughts and pluvials during the Common Era. *Sci. Adv.* **1**, e1500561 (2015). [DOI](https://doi.org/10.1126/sciadv.1500561)
 
-13. Berg, A., Sheffield, J. & Milly, P. C. D. Divergent surface and total soil moisture projections under global warming. *Geophys. Res. Lett.* **44**, 236–244 (2017). https://doi.org/10.1002/2016gl071921
+13. Berg, A., Sheffield, J. & Milly, P. C. D. Divergent surface and total soil moisture projections under global warming. *Geophys. Res. Lett.* **44**, 236–244 (2017). [DOI](https://doi.org/10.1002/2016gl071921)
 
-14. Lemordant, L., Gentine, P., Swann, A. S., Cook, B. I. & Scheff, J. Critical impact of vegetation physiology on the continental hydrologic cycle in response to increasing CO<sub>2</sub>. *Proc. Natl Acad. Sci. USA* **115**, 4093–4098 (2018). https://doi.org/10.1073/pnas.1720712115
+14. Lemordant, L., Gentine, P., Swann, A. S., Cook, B. I. & Scheff, J. Critical impact of vegetation physiology on the continental hydrologic cycle in response to increasing CO<sub>2</sub>. *Proc. Natl Acad. Sci. USA* **115**, 4093–4098 (2018). [DOI](https://doi.org/10.1073/pnas.1720712115)
 
-15. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019). https://doi.org/10.1038/s41561-019-0480-x
+15. Mankin, J. S., Seager, R., Smerdon, J. E., Cook, B. I. & Williams, A. P. Mid-latitude freshwater availability reduced by projected vegetation responses to climate change. *Nat. Geosci.* **12**, 983–988 (2019). [DOI](https://doi.org/10.1038/s41561-019-0480-x)
 
-16. Eyring, V. et al. Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016). https://doi.org/10.5194/gmd-9-1937-2016
+16. Eyring, V. et al. Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016). [DOI](https://doi.org/10.5194/gmd-9-1937-2016)
 
-17. Mishra, A. K. & Singh, V. P. A review of drought concepts. *J. Hydrol.* **391**, 202–216 (2010). https://doi.org/10.1016/j.jhydrol.2010.07.012
+17. Mishra, A. K. & Singh, V. P. A review of drought concepts. *J. Hydrol.* **391**, 202–216 (2010). [DOI](https://doi.org/10.1016/j.jhydrol.2010.07.012)
 
-18. Vicente-Serrano, S. M., Beguería, S. & López-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010). https://doi.org/10.1175/2009jcli2909.1
+18. Vicente-Serrano, S. M., Beguería, S. & López-Moreno, J. I. A multiscalar drought index sensitive to global warming: the standardized precipitation evapotranspiration index. *J. Clim.* **23**, 1696–1718 (2010). [DOI](https://doi.org/10.1175/2009jcli2909.1)
 
-19. Beguería, S., Vicente‐Serrano, S. M., Reig, F. & Latorre, B. Standardized precipitation evapotranspiration index (SPEI) revisited: parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *Int. J. Climatol.* **34**, 3001–3023 (2014). https://doi.org/10.1002/joc.3887
+19. Beguería, S., Vicente‐Serrano, S. M., Reig, F. & Latorre, B. Standardized precipitation evapotranspiration index (SPEI) revisited: parameter fitting, evapotranspiration models, tools, datasets and drought monitoring. *Int. J. Climatol.* **34**, 3001–3023 (2014). [DOI](https://doi.org/10.1002/joc.3887)
 
-20. Markonis, Y. et al. The rise of compound warm-season droughts in Europe. *Sci. Adv.* **7**, eabb9668 (2021). https://doi.org/10.1126/sciadv.abb9668
+20. Markonis, Y. et al. The rise of compound warm-season droughts in Europe. *Sci. Adv.* **7**, eabb9668 (2021). [DOI](https://doi.org/10.1126/sciadv.abb9668)
 
-21. Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Loon, A. F. V. & Stahl, K. Candidate distributions for climatological drought indices (SPI and SPEI). *Int. J. Climatol.* **35**, 4027–4040 (2015). https://doi.org/10.1002/joc.4267
+21. Stagge, J. H., Tallaksen, L. M., Gudmundsson, L., Loon, A. F. V. & Stahl, K. Candidate distributions for climatological drought indices (SPI and SPEI). *Int. J. Climatol.* **35**, 4027–4040 (2015). [DOI](https://doi.org/10.1002/joc.4267)
 
-22. O’Neill, B. C. et al. The scenario model intercomparison project (ScenarioMIP) for CMIP6. *Geosci. Model Dev.* **9**, 3461–3482 (2016). https://doi.org/10.5194/gmd-9-3461-2016
+22. O’Neill, B. C. et al. The scenario model intercomparison project (ScenarioMIP) for CMIP6. *Geosci. Model Dev.* **9**, 3461–3482 (2016). [DOI](https://doi.org/10.5194/gmd-9-3461-2016)
 
-23. Iturbide, M. et al. An update of IPCC climate reference regions for subcontinental analysis of climate model data: definition and aggregated datasets. *Earth Syst. Sci. Data* **12**, 2959–2970 (2020). https://doi.org/10.5194/essd-12-2959-2020
+23. Iturbide, M. et al. An update of IPCC climate reference regions for subcontinental analysis of climate model data: definition and aggregated datasets. *Earth Syst. Sci. Data* **12**, 2959–2970 (2020). [DOI](https://doi.org/10.5194/essd-12-2959-2020)
 
-24. Yamada, T. J., Seang, C. N. & Hoshino, T. Influence of the long-term temperature trend on the number of new records for annual maximum daily precipitation in Japan. *Atmosphere* **11**, 371 (2020). https://doi.org/10.3390/atmos11040371
+24. Yamada, T. J., Seang, C. N. & Hoshino, T. Influence of the long-term temperature trend on the number of new records for annual maximum daily precipitation in Japan. *Atmosphere* **11**, 371 (2020). [DOI](https://doi.org/10.3390/atmos11040371)
 
-25. Feng, S. et al. Projected climate regime shift under future global warming from multi-model, multi-scenario CMIP5 simulations. *Glob. Planet. Change* **112**, 41–52 (2014). https://doi.org/10.1016/j.gloplacha.2013.11.002
+25. Feng, S. et al. Projected climate regime shift under future global warming from multi-model, multi-scenario CMIP5 simulations. *Glob. Planet. Change* **112**, 41–52 (2014). [DOI](https://doi.org/10.1016/j.gloplacha.2013.11.002)
 
-26. Fan, X., Duan, Q., Shen, C., Wu, Y. & Xing, C. Global surface air temperatures in CMIP6: historical performance and future changes. *Environ. Res. Lett.* **15**, 104056 (2020). https://doi.org/10.1088/1748-9326/abb051
+26. Fan, X., Duan, Q., Shen, C., Wu, Y. & Xing, C. Global surface air temperatures in CMIP6: historical performance and future changes. *Environ. Res. Lett.* **15**, 104056 (2020). [DOI](https://doi.org/10.1088/1748-9326/abb051)
 
-27. Lee, J.-Y. & Wang, B. Future change of global monsoon in the CMIP5. *Clim. Dyn.* **42**, 101–119 (2014).
+27. Lee, J.-Y. & Wang, B. Future change of global monsoon in the CMIP5. *Clim. Dyn.* **42**, 101–119 (2014). [DOI](https://doi.org/10.1007/s00382-012-1564-0)
 
-28. Wang, B., Jin, C. & Liu, J. Understanding future change of global monsoons projected by CMIP6 models. *J. Clim.* **33**, 6471–6489 (2020). https://doi.org/10.1175/jcli-d-19-0993.1
+28. Wang, B., Jin, C. & Liu, J. Understanding future change of global monsoons projected by CMIP6 models. *J. Clim.* **33**, 6471–6489 (2020). [DOI](https://doi.org/10.1175/jcli-d-19-0993.1)
 
-29. Liu, X., Li, C., Zhao, T. & Han, L. Future changes of global potential evapotranspiration simulated from CMIP5 to CMIP6 models. *Atmos. Ocean. Sci. Lett.* **13**, 568–575 (2020). https://doi.org/10.1080/16742834.2020.1824983
+29. Liu, X., Li, C., Zhao, T. & Han, L. Future changes of global potential evapotranspiration simulated from CMIP5 to CMIP6 models. *Atmos. Ocean. Sci. Lett.* **13**, 568–575 (2020). [DOI](https://doi.org/10.1080/16742834.2020.1824983)
 
-30. Orlowsky, B. & Seneviratne, S. I. Global changes in extreme events: regional and seasonal dimension. *Clim. Change* **110**, 669–696 (2012).
+30. Orlowsky, B. & Seneviratne, S. I. Global changes in extreme events: regional and seasonal dimension. *Clim. Change* **110**, 669–696 (2012). [DOI](https://doi.org/10.1007/s10584-011-0122-9)
 
-31. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short- and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013). https://doi.org/10.5194/hess-17-1765-2013
+31. Orlowsky, B. & Seneviratne, S. I. Elusive drought: uncertainty in observed trends and short- and long-term CMIP5 projections. *Hydrol. Earth Syst. Sci.* **17**, 1765–1781 (2013). [DOI](https://doi.org/10.5194/hess-17-1765-2013)
 
-32. Mariotti, A., Pan, Y., Zeng, N. & Alessandri, A. Long-term Climate Change in the Mediterranean region in the midst of decadal variability. *Clim. Dyn.* **44**, 1437–1456 (2015).
+32. Mariotti, A., Pan, Y., Zeng, N. & Alessandri, A. Long-term Climate Change in the Mediterranean region in the midst of decadal variability. *Clim. Dyn.* **44**, 1437–1456 (2015). [DOI](https://doi.org/10.1007/s00382-015-2487-3)
 
-33. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earths Future* **8**, e2019EF001461 (2020). https://doi.org/10.1029/2019ef001461
+33. Cook, B. I. et al. Twenty-first century drought projections in the CMIP6 forcing scenarios. *Earths Future* **8**, e2019EF001461 (2020). [DOI](https://doi.org/10.1029/2019ef001461)
 
-34. IPCC. Climate Change 2013-The Physical Science Basis: Working Group I Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change. (Cambridge University Press, 2013). [https://doi.org/10.1017/CBO9781107415324](https://doi.org/10.1017/CBO9781107415324).
+34. IPCC. Climate Change 2013 - The Physical Science Basis: Working Group I Contribution to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change. (Cambridge University Press, 2013). [https://doi.org/10.1017/CBO9781107415324](https://doi.org/10.1017/CBO9781107415324).
 
-35. Zhao, T. & Dai, A. The magnitude and causes of global drought changes in the twenty-first century under a low–moderate emissions scenario. *J. Clim.* **28**, 4490–4512 (2015). https://doi.org/10.1175/jcli-d-14-00363.1
+35. Zhao, T. & Dai, A. The magnitude and causes of global drought changes in the twenty-first century under a low–moderate emissions scenario. *J. Clim.* **28**, 4490–4512 (2015). [DOI](https://doi.org/10.1175/jcli-d-14-00363.1)
 
-36. Tian, L., Yuan, S. & Quiring, S. M. Evaluation of six indices for monitoring agricultural drought in the south-central United States. *Agric. Meteorol.* **249**, 107–119 (2018). https://doi.org/10.1016/j.agrformet.2017.11.024
+36. Tian, L., Yuan, S. & Quiring, S. M. Evaluation of six indices for monitoring agricultural drought in the south-central United States. *Agric. Meteorol.* **249**, 107–119 (2018). [DOI](https://doi.org/10.1016/j.agrformet.2017.11.024)
 
-37. Zhao, C. et al. Temperature increase reduces global yields of major crops in four independent estimates. *Proc. Natl Acad. Sci. USA* **114**, 9326–9331 (2017). https://doi.org/10.1073/pnas.1701762114
+37. Zhao, C. et al. Temperature increase reduces global yields of major crops in four independent estimates. *Proc. Natl Acad. Sci. USA* **114**, 9326–9331 (2017). [DOI](https://doi.org/10.1073/pnas.1701762114)
 
-38. Grolle, J. Historical case studies of famines and migrations in the West African Sahel and their possible relevance now and in the future. *Popul. Environ.* **37**, 181–206 (2015).
+38. Grolle, J. Historical case studies of famines and migrations in the West African Sahel and their possible relevance now and in the future. *Popul. Environ.* **37**, 181–206 (2015). [DOI](https://doi.org/10.1007/s11111-015-0237-4)
 
-39. Barnosky, A. D. et al. Approaching a state shift in Earth’s biosphere. *Nature* **486**, 52–58 (2012). https://doi.org/10.1038/nature11018
+39. Barnosky, A. D. et al. Approaching a state shift in Earth’s biosphere. *Nature* **486**, 52–58 (2012). [DOI](https://doi.org/10.1038/nature11018)
 
-40. Davis, M. B. & Shaw, R. G. Range shifts and adaptive responses to quaternary climate change. *Science* **292**, 673–679 (2001). https://doi.org/10.1126/science.292.5517.673
+40. Davis, M. B. & Shaw, R. G. Range shifts and adaptive responses to quaternary climate change. *Science* **292**, 673–679 (2001). [DOI](https://doi.org/10.1126/science.292.5517.673)
 
-41. Koven, C. D. Boreal carbon loss due to poleward shift in low-carbon ecosystems. *Nat. Geosci.* **6**, 452–456 (2013). https://doi.org/10.1038/ngeo1801
+41. Koven, C. D. Boreal carbon loss due to poleward shift in low-carbon ecosystems. *Nat. Geosci.* **6**, 452–456 (2013). [DOI](https://doi.org/10.1038/ngeo1801)
 
-42. Anderegg, W. R. L., Kane, J. M. & Anderegg, L. D. L. Consequences of widespread tree mortality triggered by drought and temperature stress. *Nat. Clim. Change* **3**, 30–36 (2013). https://doi.org/10.1038/nclimate1635
+42. Anderegg, W. R. L., Kane, J. M. & Anderegg, L. D. L. Consequences of widespread tree mortality triggered by drought and temperature stress. *Nat. Clim. Change* **3**, 30–36 (2013). [DOI](https://doi.org/10.1038/nclimate1635)
 
-43. Cook, B. I., Mankin, J. S. & Anchukaitis, K. J. Climate change and drought: from past to future. *Curr. Clim. Change Rep.* **4**, 164–179 (2018).
+43. Cook, B. I., Mankin, J. S. & Anchukaitis, K. J. Climate change and drought: from past to future. *Curr. Clim. Change Rep.* **4**, 164–179 (2018). [DOI](https://doi.org/10.1007/s40641-018-0093-2)
 
-44. Knutti, R. & Sedláček, J. Robustness and uncertainties in the new CMIP5 climate model projections. *Nat. Clim. Change* **3**, 369–373 (2013). https://doi.org/10.1038/nclimate1716
+44. Knutti, R. & Sedláček, J. Robustness and uncertainties in the new CMIP5 climate model projections. *Nat. Clim. Change* **3**, 369–373 (2013). [DOI](https://doi.org/10.1038/nclimate1716)
 
-45. Davini, P. & D’Andrea, F. From CMIP3 to CMIP6: northern hemisphere atmospheric blocking simulation in present and future climate. *J. Clim.* **33**, 10021–10038 (2020). https://doi.org/10.1175/jcli-d-19-0862.1
+45. Davini, P. & D’Andrea, F. From CMIP3 to CMIP6: northern hemisphere atmospheric blocking simulation in present and future climate. *J. Clim.* **33**, 10021–10038 (2020). [DOI](https://doi.org/10.1175/jcli-d-19-0862.1)
 
-46. Trugman, A. T., Medvigy, D., Mankin, J. S. & Anderegg, W. R. L. Soil moisture stress as a major driver of carbon cycle uncertainty. *Geophys. Res. Lett.* **45**, 6495–6503 (2018). https://doi.org/10.1029/2018gl078131
+46. Trugman, A. T., Medvigy, D., Mankin, J. S. & Anderegg, W. R. L. Soil moisture stress as a major driver of carbon cycle uncertainty. *Geophys. Res. Lett.* **45**, 6495–6503 (2018). [DOI](https://doi.org/10.1029/2018gl078131)
 
-47. Seneviratne, S. I. & Hauser, M. Regional climate sensitivity of climate extremes in CMIP6 versus CMIP5 multimodel ensembles. *Earths Future* **8**, e2019EF001474 (2020). https://doi.org/10.1029/2019ef001474
+47. Seneviratne, S. I. & Hauser, M. Regional climate sensitivity of climate extremes in CMIP6 versus CMIP5 multimodel ensembles. *Earths Future* **8**, e2019EF001474 (2020). [DOI](https://doi.org/10.1029/2019ef001474)
 
-48. Vicente-Serrano, S. M. et al. Performance of drought indices for ecological, agricultural, and hydrological applications. *Earth Interact.* **16**, 1–27 (2012). https://doi.org/10.1175/2012ei000434.1
+48. Vicente-Serrano, S. M. et al. Performance of drought indices for ecological, agricultural, and hydrological applications. *Earth Interact.* **16**, 1–27 (2012). [DOI](https://doi.org/10.1175/2012ei000434.1)
 
-49. Hayes, M., Svoboda, M., Wall, N. & Widhalm, M. The Lincoln declaration on drought indices: universal meteorological drought index recommended. *Bull. Am. Meteorol. Soc.* **92**, 485–488 (2011). https://doi.org/10.1175/2010bams3103.1
+49. Hayes, M., Svoboda, M., Wall, N. & Widhalm, M. The Lincoln declaration on drought indices: universal meteorological drought index recommended. *Bull. Am. Meteorol. Soc.* **92**, 485–488 (2011). [DOI](https://doi.org/10.1175/2010bams3103.1)
 
-50. López-Moreno, J. I. et al. Hydrological response to climate variability at different time scales: a study in the Ebro basin. *J. Hydrol.* **477**, 175–188 (2013). https://doi.org/10.1016/j.jhydrol.2012.11.028
+50. López-Moreno, J. I. et al. Hydrological response to climate variability at different time scales: a study in the Ebro basin. *J. Hydrol.* **477**, 175–188 (2013). [DOI](https://doi.org/10.1016/j.jhydrol.2012.11.028)
 
 51. Allen, R. G., Smith, M., Perrier, A. & Pereira, L. S. An update for the definition of reference evapotranspiration. *ICID Bull.* **43**, 1–34 (1994).
 
-52. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 109 (2020). https://doi.org/10.1038/s41597-020-0453-3
+52. Harris, I., Osborn, T. J., Jones, P. & Lister, D. Version 4 of the CRU TS monthly high-resolution gridded multivariate climate dataset. *Sci. Data* **7**, 109 (2020). [DOI](https://doi.org/10.1038/s41597-020-0453-3)
 
-53. Haile, G. G. et al. Projected impacts of climate change on drought patterns over East Africa. *Earths Future* **8**, e2020EF001502 (2020). https://doi.org/10.1029/2020ef001502
+53. Haile, G. G. et al. Projected impacts of climate change on drought patterns over East Africa. *Earths Future* **8**, e2020EF001502 (2020). [DOI](https://doi.org/10.1029/2020ef001502)
 
 54. Mudelsee, M. Statistical analysis of climate extremes. (Cambridge University Press, 2020). [https://doi.org/10.1017/9781139519441](https://doi.org/10.1017/9781139519441).
 
-55. Brooks, M. M. & Marron, J. S. Asymptotic optimality of the least-squares cross-validation bandwidth for kernel estimates of intensity functions. *Stoch. Process. Their Appl.* **38**, 157–165 (1991). https://doi.org/10.1016/0304-4149(91)90076-o
+55. Brooks, M. M. & Marron, J. S. Asymptotic optimality of the least-squares cross-validation bandwidth for kernel estimates of intensity functions. *Stoch. Process. Their Appl.* **38**, 157–165 (1991). [DOI](https://doi.org/10.1016/0304-4149(91)90076-o)
 
 56. Cox, D. R. & Lewis, P. A. W. The statistical analysis of series of events. (Springer Netherlands, 1966). [https://doi.org/10.1007/978-94-011-7801-3](https://doi.org/10.1007/978-94-011-7801-3).
 

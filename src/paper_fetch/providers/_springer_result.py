@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
-from ..extraction.html.figure_links import rewrite_inline_figure_links
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..publisher_identity import normalize_doi
@@ -14,25 +13,16 @@ from ..reason_codes import (
     PDF_FALLBACK,
 )
 from ..runtime import RuntimeContext
+from ..source_snapshot import public_data
 from ..tracing import (
     extend_trace,
     fulltext_event,
 )
 from ..utils import (
-    dedupe_authors,
     extend_unique,
     normalize_text,
 )
-from . import _springer_authors, html_springer_nature
-from ._asset_retry import (
-    merge_asset_retry_results,
-)
-from ._springer_attempt import (
-    MARKDOWN_TEXT_KEY,
-    _cached_springer_html_payload,
-    _decoded_springer_html,
-)
-from ._springer_downloads import SPRINGER_ASSET_RETRY_POLICY
+from . import html_springer_nature
 from .base import (
     RawFulltextPayload,
 )
@@ -59,9 +49,13 @@ def finalize_fetch_result_article(
     raw_payload,
     finalize_warnings=None,
 ):
-    for key in ("springer_supplementary", "pdf_timings"):
-        if key in raw_payload.content.diagnostics:
-            article.diagnostics[key] = raw_payload.content.diagnostics[key]
+    inputs = raw_payload.content.diagnostics
+    if "attached_supplementary" in inputs:
+        article.diagnostics["attached_supplementary"] = public_data(
+            inputs["attached_supplementary"]
+        )
+    if "pdf_timings" in inputs:
+        article.diagnostics["pdf_timings"] = inputs["pdf_timings"]
     return article
 
 
@@ -75,7 +69,7 @@ def to_article_model(
     context: RuntimeContext | None = None,
 ):
     context = self._runtime_context(context)
-    content = raw_payload.content
+    content = self.ensure_html_markdown(raw_payload, metadata, context=context).content
     merged_metadata = content.merged_metadata
     article_metadata = (
         merged_metadata if isinstance(merged_metadata, Mapping) else metadata
@@ -85,43 +79,11 @@ def to_article_model(
     route = normalize_text(content.route_kind).lower()
     warnings = list(raw_payload.warnings)
     trace = list(raw_payload.trace or [fulltext_event("springer", "ok", route="html")])
-    extracted_assets = list(content.extracted_assets)
-    assets = merge_asset_retry_results(
-        extracted_assets,
-        list(downloaded_assets or []),
-        policy=SPRINGER_ASSET_RETRY_POLICY,
-    )
+    assets = [*content.extracted_assets, *(downloaded_assets or ())]
+    body_sections = content.body_sections
     extraction_payload = content.diagnostics.get("extraction")
-    if (
-        not isinstance(extraction_payload, Mapping)
-        and "html" in normalize_text(content.content_type).lower()
-    ):
-        html_text = _decoded_springer_html(
-            context,
-            content.body,
-            content.source_url,
-            content.content_type,
-        )
-        extraction_payload = _cached_springer_html_payload(
-            context,
-            html_text,
-            content.source_url,
-        )
-        if not markdown_text:
-            markdown_text = str(extraction_payload.get(MARKDOWN_TEXT_KEY) or "").strip()
-    if isinstance(extraction_payload, Mapping) and extraction_payload.get(
-        "body_markdown"
-    ):
-        # The explicit abstract blocks below retain their own headings and prose.
-        # Parse body sections from the same DOM scope used for HTML acceptance.
-        markdown_text = str(extraction_payload["body_markdown"])
     abstract_sections = (
         list(extraction_payload.get("abstract_sections") or [])
-        if isinstance(extraction_payload, Mapping)
-        else []
-    )
-    section_hints = (
-        list(extraction_payload.get("section_hints") or [])
         if isinstance(extraction_payload, Mapping)
         else []
     )
@@ -133,42 +95,33 @@ def to_article_model(
     if extracted_references:
         article_metadata = dict(article_metadata)
         article_metadata["references"] = extracted_references
-    extracted_authors = (
-        [
-            normalize_text(str(item))
-            for item in (extraction_payload.get("extracted_authors") or [])
-            if normalize_text(str(item))
-        ]
-        if isinstance(extraction_payload, Mapping)
-        else []
-    )
-    extracted_authors = _springer_authors.normalize_display_authors(extracted_authors)
-    if not extracted_authors and "html" in normalize_text(content.content_type).lower():
-        html_text = _decoded_springer_html(
-            context,
-            content.body,
-            content.source_url,
-            content.content_type,
-        )
-        extracted_authors = _springer_authors.extract_authors(html_text)
-    if extracted_authors:
-        existing_authors = [
-            normalize_text(str(item))
-            for item in (article_metadata.get("authors") or [])
-            if normalize_text(str(item))
-        ]
-        article_metadata = dict(article_metadata)
-        article_metadata["authors"] = dedupe_authors(
-            [*extracted_authors, *existing_authors]
-        )
     if isinstance(extraction_payload, Mapping):
         article_metadata = {
             **article_metadata,
             **extraction_payload.get("attribution", {}),
         }
-    body_sections = content.body_sections
-    if body_sections is None and isinstance(extraction_payload, Mapping):
-        body_sections = extraction_payload.get("body_sections")
+        # Each card is a distinct byline, even if its name is shared with another
+        # author. Metadata variants and consortium members are not extra authors.
+        if not article_metadata.get("author_records") and (
+            extracted_authors := extraction_payload.get("extracted_authors")
+        ):
+            from ._springer_authors import normalize_display_authors
+
+            # Metadata-only legacy templates have no card ordering to use.
+            article_metadata["authors"] = normalize_display_authors(
+                [*extracted_authors, *(article_metadata.get("authors") or [])]
+            )
+    if (
+        route == "html"
+        and content.source_inputs
+        and (root := content.source_inputs.sources.roots.get("primary"))
+    ):
+        from ..extraction.html._metadata import include_citation_fields
+
+        article_metadata = dict(article_metadata)
+        include_citation_fields(
+            article_metadata, root, provider=self.name, page=merged_metadata
+        )
     if not markdown_text and body_sections is None:
         warnings.append(
             "Springer PDF fallback did not produce usable Markdown."
@@ -186,21 +139,6 @@ def to_article_model(
         warnings.append(
             f"Springer related assets were only partially downloaded ({len(asset_failures)} failed)."
         )
-    if route != PDF_FALLBACK and markdown_text and body_sections is None:
-        inline_figure_assets = [
-            dict(item)
-            for item in (downloaded_assets or [])
-            if normalize_text(item.get("kind")).lower() == "figure"
-            and normalize_text(item.get("section")).lower() != "supplementary"
-            and normalize_text(item.get("section")).lower() != "appendix"
-            and normalize_text(item.get("path"))
-        ]
-        if inline_figure_assets:
-            markdown_text = rewrite_inline_figure_links(
-                markdown_text,
-                figure_assets=inline_figure_assets,
-                clean_markdown_fn=lambda value: value,
-            )
     availability_diagnostics = (
         dict(content.diagnostics.get("availability_diagnostics") or {})
         if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
@@ -229,8 +167,15 @@ def to_article_model(
         doi=doi or None,
         markdown_text=markdown_text,
         abstract_sections=abstract_sections,
-        section_hints=section_hints,
+        semantic_losses=extraction_payload.get("semantic_losses")
+        if isinstance(extraction_payload, Mapping)
+        else None,
         body_sections=body_sections,
+        asset_profile=context.download_profile,
+        asset_failures=asset_failures,
+        registry=content.source_inputs.sources.registry
+        if content.source_inputs
+        else None,
         assets=assets,
         warnings=warnings,
         trace=trace,

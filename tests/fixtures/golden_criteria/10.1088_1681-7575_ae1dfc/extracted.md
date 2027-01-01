@@ -1,95 +1,23 @@
 ---
 title: "Calibration of two mass standards with the LNE Kibble balance in 2024"
 authors: "M Thomas, D Ziane, P Espel, K Dougdag, F Beaudoux, S Merlet, N Addi, F Couëdo, M Taupin"
+journal: "Metrologia"
 doi: "10.1088/1681-7575/ae1dfc"
+publication_dates: [{"kind": "online", "value": "2025/12/12", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2025-12-12", "source": "dc.date"}]
 source: "iop_html"
+acquisition:
+  provider: "iop"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14384
+token_estimate: 13905
 ---
 
 # Calibration of two mass standards with the LNE Kibble balance in 2024
-
-### M Thomas
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
-
-EMAIL
-
-[matthieu.thomas@lne.fr](mailto:matthieu.thomas@lne.fr)
-
-Author notes
-
-<sup>\*</sup> Author to whom any correspondence should be addressed.
-
-[https://orcid.org/0000-0003-2761-9658](https://orcid.org/0000-0003-2761-9658)
-
-### D Ziane
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
-
-[https://orcid.org/0000-0003-2711-2945](https://orcid.org/0000-0003-2711-2945)
-
-### P Espel
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
-
-[https://orcid.org/0009-0009-5691-7241](https://orcid.org/0009-0009-5691-7241)
-
-### K Dougdag
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
-
-[https://orcid.org/0000-0001-9090-6161](https://orcid.org/0000-0001-9090-6161)
-
-### F Beaudoux
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 1 Rue Gaston Boissier, 75015 Paris, France
-
-[https://orcid.org/0009-0003-9642-7112](https://orcid.org/0009-0003-9642-7112)
-
-### S Merlet
-
-AFFILIATIONS
-
-LNE-OP/Laboratoire Temps Espace, Observatoire de Paris, Université PSL, Sorbonne Université, Université de Lille, LNE, CNRS, 61 Avenue de l’Observatoire, 75014 Paris, France
-
-[https://orcid.org/0000-0002-4746-2400](https://orcid.org/0000-0002-4746-2400)
-
-### N Addi
-
-AFFILIATIONS
-
-LNE-OP/Laboratoire Temps Espace, Observatoire de Paris, Université PSL, Sorbonne Université, Université de Lille, LNE, CNRS, 61 Avenue de l’Observatoire, 75014 Paris, France
-
-[https://orcid.org/0009-0002-0958-5482](https://orcid.org/0009-0002-0958-5482)
-
-### F Couëdo
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
-
-[https://orcid.org/0000-0003-0084-7271](https://orcid.org/0000-0003-0084-7271)
-
-### M Taupin
-
-AFFILIATIONS
-
-LNE (Laboratoire National de Métrologie et d’Essais), 29 Av. Roger Hennequin, 78190 Trappes, France
-
-[https://orcid.org/0000-0003-1770-914X](https://orcid.org/0000-0003-1770-914X)
 
 ## Abstract
 
@@ -111,9 +39,9 @@ In the following sections, we provide a brief description of the LNE Kibble bala
 
 The principle of Bryan Kibble’s experimental setup \[[4](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcbib4)\] consists of a virtual comparison of electrical and mechanical powers measured in two phases: a static phase and a dynamic phase (figure [1](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf1)).
 
-![Figure 1](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf1_lr.jpg)
+![Figure 1](acquisition/official-reacquisition-2026-09-19/assets/9049d74a185b-metae1dfcf1_hr.jpg)
 
-**Figure 1.** Principle and apparatus of the LNE Kibble balance in static and dynamic phases. *Principle:* In the static phase, where the coil is immersed in a magnetic field *B*, the weight of a standard mass *m* is counterbalanced by an electromagnetic force; in the dynamic phase, the coil is moved vertically in the same magnetic field. *Apparatus:* coil velocities are acquired by TIA measuring a heterodyne frequency (*f*<sub>0</sub>) of interferometers, together with the shifted frequency (*f*<sub>0</sub>+ *f*<sub>Doppler</sub>). Positions are measured by monitoring the output of a phase-frequency comparator by means of a field-programmable gate array (FPGA). Voltages are measured by means of three digital voltmeters (DVM, only one shown here), by comparison with the output of a JAVS. In the static phase, the current flowing through the coil is permanently adjusted by a PID servo loop in a RTC. All devices are controlled by a PC on a local network, using LabVIEW routines. Synchronization (mainly voltage and velocity) is ensured by a triggering system.
+**Figure 1.** Principle and apparatus of the LNE Kibble balance in static and dynamic phases. *Principle:* In the static phase, where the coil is immersed in a magnetic field *B*, the weight of a standard mass *m* is counterbalanced by an electromagnetic force; in the dynamic phase, the coil is moved vertically in the same magnetic field. *Apparatus:* coil velocities are acquired by TIA measuring a heterodyne frequency (*f*<sub>0</sub>) of interferometers, together with the shifted frequency (*f*<sub>0</sub> + *f*<sub>Doppler</sub>). Positions are measured by monitoring the output of a phase-frequency comparator by means of a field-programmable gate array (FPGA). Voltages are measured by means of three digital voltmeters (DVM, only one shown here), by comparison with the output of a JAVS. In the static phase, the current flowing through the coil is permanently adjusted by a PID servo loop in a RTC. All devices are controlled by a PC on a local network, using LabVIEW routines. Synchronization (mainly voltage and velocity) is ensured by a triggering system.
 
 In the static phase, or weighing phase, the weight $$m\overset{\lower0.2em\hbox{$\smash{\scriptscriptstyle\rightharpoonup}$}} {g}$$ of a standard mass *m* subject to the acceleration of gravity $g$ is balanced by the Laplace force $$\overset{\lower0.2em\hbox{$\smash{\scriptscriptstyle\rightharpoonup}$}} {F}$$ exerted on a conductor of length $\ell$ crossed by a current $I$ when it is immersed in a radial field of magnetic induction $${\text{ }}\overset{\lower0.2em\hbox{$\smash{\scriptscriptstyle\rightharpoonup}$}} {B}$$. For a perfect alignment of the system, where $$\overset{\lower0.2em\hbox{$\smash{\scriptscriptstyle\rightharpoonup}$}} {F} = {F_z} \cdot {\vec e_z}$$, with ${\vec e_z}$ the local vertical, this equilibrium is described by the relation:
 
@@ -264,7 +192,7 @@ In addition to eliminating two contributions to the uncertainty budget (refracti
 
 A new beam position adjustment system has been designed. This system adjusts the horizontal position of the beam by planar sliding and, consequently, that of the coil relative to the magnetic circuit. The achievable displacement is on the order of a millimeter, with micrometric resolution. Through a kinematic linkage attached to the previously described movable plane, it is also possible to adjust the parallelism of the beam’s central axis (targeting horizontal alignment) with a resolution on the order of tens of microradians (figure [2](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf2)).
 
-![Figure 2](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf2_lr.jpg)
+![Figure 2](acquisition/official-reacquisition-2026-09-19/assets/f93798ad8a0a-metae1dfcf2_hr.jpg)
 
 **Figure 2.** CAD view of the beam and of its adjustement stage.
 
@@ -297,11 +225,11 @@ Finally, these modifications were very beneficial: the spatial profile of ${\tex
 
 One of the characteristics of the balance of the LNE-KB (figures [3](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf3) and [4](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf4)) lies in its dynamic phase where the force comparator (beam of the balance and its suspension) used for the static phase is displaced as a whole in order to avoid the use of the beam as motion generator.
 
-![Figure 3](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf3_lr.jpg)
+![Figure 3](acquisition/official-reacquisition-2026-09-19/assets/56f0b4139f65-metae1dfcf3_hr.jpg)
 
 **Figure 3.** Picture of the LNE Kibble balance. The light trails (made visible by the long exposure time of the photograph) are caused by the Nd:YAG laser (green), used for the metrological measurement of the coil’s vertical velocity, and the laser diode (red) used to measure the coil’s horizontal position.
 
-![Figure 4](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf4_lr.jpg)
+![Figure 4](acquisition/official-reacquisition-2026-09-19/assets/f057e04943f3-metae1dfcf4_hr.jpg)
 
 **Figure 4.** Schematic of the LNE Kibble watt balance. Only the main visible parts are shown. The 1 m platinum iridium bar and the 1 kilogram platinum iridium cylinder are for scale.
 
@@ -327,7 +255,7 @@ The first one, ‘DB1’ is a pure iridium artefact. The second one, ‘W1’ is
 
 The upper graph of figure [5](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf5) shows a typical run of one day with alternating $B{\ell _{{\text{stat}}}}$ and ${\text{ }}B{\ell _{{\text{dyn}}}}$ determinations. The lower graph of figure [5](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf5) shows the relative standard deviations of ${\text{ }}B{\ell _{{\text{stat}}}}$ and ${\text{ }}B{\ell _{{\text{dyn}}}}$. The maximal relative successive differences (ABA, BAB scheme) are respectively below $75 \cdot {10^{ - 9}}{\text{ }}$ and $150 \cdot {10^{ - 9}}$, which is significantly better than the values obtained in 2017.
 
-![Figure 5](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf5_lr.jpg)
+![Figure 5](acquisition/official-reacquisition-2026-09-19/assets/a00e2f1f5540-metae1dfcf5_hr.jpg)
 
 **Figure 5.** Upper graph: A one-day typical run with alternating $B{\ell _{{\text{stat}}}}$ and of ${\text{ }}B{\ell _{{\text{dyn}}}}$ determinations. Lower graph: relative standard deviations of $B{\ell _{{\text{stat}}}}{\text{ }}$ and of ${\text{ }}B{\ell _{{\text{dyn}}}}.$
 
@@ -337,28 +265,35 @@ The DB1 measurement campaign started on 12 June 2024 and ended on 5 September 20
 
 Results for DB1 calibration are presented on figure [6](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf6). The relative Type A standard uncertainty (which is the relative Allan deviation calculated from these data) is $1.6 \times {10^{ - 8}}$. The combined relative uncertainty is $3.1 \times {10^{ - 8}}$. All the contributions are summarized in table [1](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfct1), and the uncertainty budget being detailed in the next section.
 
-![Figure 6](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf6_lr.jpg)
+![Figure 6](acquisition/official-reacquisition-2026-09-19/assets/9f7bceb581e1-metae1dfcf6_hr.jpg)
 
 **Figure 6.** Results of mass campaign determinations. The DB1 measurement campaign (blue) lasted 86 d from 12 June 2024 to 5 September 2024. The W1 measurement campaign (orange) started on 17 September 2024 and ended on 11 November 2024. It lasted 58 d and required 4 helium cylinders producing 1479 individual determinations of mass.
 
-**Table 1.** Main uncertainty contributions to the measurements of DB1 masse (*k* = 1).
+**Table 1.**
 
-| Contributions                 | Relative uncertainty    |
-| ----------------------------- | ----------------------- |
-| Current correction            | $5 \cdot {10^{ - 9}}$   |
-| Beam: parasitic forces        | $1.5 \cdot {10^{ - 9}}$ |
-| Beam: ${\text{z}}$ error      | $8 \cdot {10^{ - 9}}$   |
-| Parasitic watt ratio error    | $8 \cdot {10^{ - 9}}$   |
-| Resistance value              | $5 \cdot {10^{ - 9}}$   |
-| Velocity                      | $1 \cdot {10^{ - 8}}$   |
-| Absolute gravity value        | $5 \cdot {10^{ - 9}}$   |
-| Voltage                       | $1 \cdot {10^{ - 8}}$   |
-| Field gradient                | $1 \cdot {10^{ - 9}}$   |
-| Fit                           | $1.5 \cdot {10^{ - 8}}$ |
-| Others                        | $1 \cdot {10^{ - 8}}$   |
-| Statistical                   | $1.6 \cdot {10^{ - 8}}$ |
-|                               |                         |
-| Combined uncertainty (u(DB1)) | $3.1 \cdot {10^{ - 8}}$ |
+Main uncertainty contributions to the measurements of DB1 masse (*k* = 1).
+
+<table>
+<thead>
+<tr><th scope="col">Contributions</th><th scope="col">Relative uncertainty</th></tr>
+</thead>
+<tbody>
+<tr><td>Current correction</td><td>$5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Beam: parasitic forces</td><td>$1.5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Beam: ${\text{z}}$ error</td><td>$8 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Parasitic watt ratio error</td><td>$8 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Resistance value</td><td>$5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Velocity</td><td>$1 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Absolute gravity value</td><td>$5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Voltage</td><td>$1 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Field gradient</td><td>$1 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Fit</td><td>$1.5 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Others</td><td>$1 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Statistical</td><td>$1.6 \cdot {10^{ - 8}}$</td></tr>
+<tr><td colspan="2"></td></tr>
+<tr><td>Combined uncertainty (u(DB1))</td><td>$3.1 \cdot {10^{ - 8}}$</td></tr>
+</tbody>
+</table>
 
 The mass of the artefact DB1, as calibrated by the LNE-KB is therefore:
 
@@ -384,24 +319,31 @@ The W1 measurement campaign started on 17 September 2024 and ended on 11 Novembe
 
 Results for W1 calibration are presented on figure [6](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf6). The relative Type A standard uncertainty is $2.2 \times {10^{ - 8}}$. The combined relative uncertainty is $3.5 \times {10^{ - 8}}$. All the contributions are summarized in table [2](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfct2), and the uncertainty budget being detailed in the next section.
 
-**Table 2.** Main uncertainty contributions to the measurements of W1 masse (*k* = 1).
+**Table 2.**
 
-| Contributions                | Relative uncertainty    |
-| ---------------------------- | ----------------------- |
-| Current correction           | $5 \cdot {10^{ - 9}}$   |
-| Beam: parasitic forces       | $1.5 \cdot {10^{ - 9}}$ |
-| Beam: ${\text{z}}$ error     | $8 \cdot {10^{ - 9}}$   |
-| Parasitic watt ratio error   | $8 \cdot {10^{ - 9}}$   |
-| Resistance value             | $5 \cdot {10^{ - 9}}$   |
-| Velocity                     | $1 \cdot {10^{ - 8}}$   |
-| Absolute gravity value       | $5 \cdot {10^{ - 9}}$   |
-| Voltage                      | $1 \cdot {10^{ - 8}}$   |
-| Field gradient               | $1 \cdot {10^{ - 9}}$   |
-| Fit                          | $1.5 \cdot {10^{ - 8}}$ |
-| Others                       | $1 \cdot {10^{ - 8}}$   |
-| *Statistical*                | $2.2 \cdot {10^{ - 8}}$ |
-|                              |                         |
-| Combined uncertainty (u(W1)) | $3.5 \cdot {10^{ - 8}}$ |
+Main uncertainty contributions to the measurements of W1 masse (*k* = 1).
+
+<table>
+<thead>
+<tr><th scope="col">Contributions</th><th scope="col">Relative uncertainty</th></tr>
+</thead>
+<tbody>
+<tr><td>Current correction</td><td>$5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Beam: parasitic forces</td><td>$1.5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Beam: ${\text{z}}$ error</td><td>$8 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Parasitic watt ratio error</td><td>$8 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Resistance value</td><td>$5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Velocity</td><td>$1 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Absolute gravity value</td><td>$5 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Voltage</td><td>$1 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Field gradient</td><td>$1 \cdot {10^{ - 9}}$</td></tr>
+<tr><td>Fit</td><td>$1.5 \cdot {10^{ - 8}}$</td></tr>
+<tr><td>Others</td><td>$1 \cdot {10^{ - 8}}$</td></tr>
+<tr><td><em>Statistical</em></td><td>$2.2 \cdot {10^{ - 8}}$</td></tr>
+<tr><td colspan="2"></td></tr>
+<tr><td>Combined uncertainty (u(W1))</td><td>$3.5 \cdot {10^{ - 8}}$</td></tr>
+</tbody>
+</table>
 
 The mass of the artefact W1, as calibrated by the LNE-KB is therefore:
 
@@ -453,7 +395,7 @@ Here, we estimate the Type A uncertainty associated with each mass determination
 
 Ultimately, the Type A uncertainty of DB1 and W1 mass determination is evaluated at $1 \cdot {10^{ - 8}}$ and $1.6 \cdot {10^{ - 8}}{\text{ }}$, see figure [7](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf7). Each of these measurement campaign has lasted several tens of days. Even if it is entirely possible to find within these data 10 d sequences that produce Type A uncertainty estimates on the order of $1 \cdot {10^{ - 8}}$, continuing the measurements over much longer durations allows for the consideration of weekly-scale variations in measured values—regardless of the origin of these variations: external disturbances or the difficulty in maintaining a perfectly stable experimental environment—in order to make the Type A evaluation both robust and meaningful, and to ensure the reliability of the mean value calculated from the dataset.
 
-![Figure 7](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf7_lr.jpg)
+![Figure 7](acquisition/official-reacquisition-2026-09-19/assets/ad803a6b315b-metae1dfcf7_hr.jpg)
 
 **Figure 7.** Experimental standard deviation of the mean estimated by Allan deviation of the data for W1 and DB1 mass measurements. The relative Type A standard uncertainties (which are the value of the relative Allan deviation) are respectively $1.6 \times {10^{ - 8}}$ and ${\text{ }}2.2 \times {10^{ - 8}}$.
 
@@ -476,7 +418,7 @@ The non-linear term $\beta$ has not yet been studied but it is supposed to be ne
 
 A special feature of the LNE Kibble balance is that the force comparator (balance beam and its suspension) can be moved as a single element by means of a translation stage. We use this feature to compensate for the difference in coil position between the two weighing states, which arises from elasticity of the coil suspension. Indeed, the suspension elongates by about ten micrometers when the current is reversed. Figure [8](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf8) shows the difference in coil vertical position during the fifteen static phases which occur in a typical run of one day. The static phases consisting of 5 weighing sessions are separated by dynamic phases. Results show that both measurements mass-on and mass-off take place at the same position to within 30 nm.
 
-![Figure 8](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf8_lr.jpg)
+![Figure 8](acquisition/official-reacquisition-2026-09-19/assets/c368169638db-metae1dfcf8_hr.jpg)
 
 **Figure 8.** Coil vertical position difference from mass on to mass off (${z_{{\text{on}}}} - {z_{{\text{off}}}}){\text{ }}$ during 15 static phases (each phase consists of 5 weighings): average value is 30 nm.
 
@@ -520,7 +462,7 @@ In 2024, this error was estimated by a new method which requires:
 1. The environmental conditions to be stable: the whole balance must have reached, in vacuum, a thermal equilibrium, in particular the magnetic circuit. Four heating resistors driven by a regulation system can maintain the temperature of magnetic circuit at a fraction of millikelvins for days in a row.
 2. The measurement of the vertical position of the coil with respect to the vertical: the directions of the six laser beams monitoring the position of the coil must be aligned with vertical in order to access to its position in frame of reference where the vertical axis $z$ is actually vertical, and the plane $xOy$ is actually horizontal (figure [9](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf9)).
 
-![Figure 9](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf9_lr.jpg)
+![Figure 9](acquisition/official-reacquisition-2026-09-19/assets/7d25d10e1d2c-metae1dfcf9_hr.jpg)
 
 **Figure 9.** Schematic view of the experimental set up for alignment of the pivots of the balance beam. From top to bottom: balance beam, coil suspension, coil immersed in the magnetic circuit.
 
@@ -530,7 +472,7 @@ If the coil is hanging vertically and its sensor’s Gaussian beams are also ver
 
 The beam can be balanced between two mechanical stops spaced 1 mm apart, the lower one being the position reference (0 µm). A current is injected and adjusted in the coil in order to slowly oscillate the beam with 0.8 mm amplitude at it is end. The vertical motor of the translation stage is commanded to move in an opposite way to always nullify the vertical coil motion with respect to the magnet circuit gap. Simultaneously, the three Gaussian beam signals are acquired with an integration time of 10 s and converted to *x* and *y* positions. Figure [10](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf10) shows in its left part, the evolution of the vertical imposed displacement of the beam end versus time; in the right part the blue line represents the corresponding measured horizontal excursion of the coil. As expected, the coil reaches repeatedly (8 times) an extremum. The coil trajectory can be locally and fitted to a parabola (orange line) and finally the horizontal beam position can be extracted (red line), in this case at 455 µm.
 
-![Figure 10](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf10_lr.jpg)
+![Figure 10](acquisition/official-reacquisition-2026-09-19/assets/e3b56b2b5ec5-metae1dfcf10_hr.jpg)
 
 **Figure 10.** (left) Low frequency sinusoidal movement of the beam (right) Vertical beam displacement according to horizontal coil displacement during a horizontality beam determination (blue line), fitted with a circle (orange line). The vertical asymptote of the fitted curve indicates the horizontal position of the beam.
 
@@ -540,7 +482,7 @@ Measurement repeatability is of the order of 10 µm: considering the estimated p
 
 The geometric profile obtained at each dynamic phase (see figure [11](https://iopscience.iop.org/article/10.1088/1681-7575/ae1dfc#metae1dfcf11)) is a table of $Bl$ values indexed by the measurement altitude *z*. To determine the geometric profile value at the weighing point altitude, a polynomial fit is used. Without theoretical model of the geometrical factor, any order can been chose *a priori*. A study of spatial properties of the profile gives a lower limit of the order which is needed for a particular width of the profile. The uncertainty associated to the choice of the couple order/width, from a dozen of such couples, is calculated at 1$.5 \cdot {10^{ - 8}}$.
 
-![Figure 11](https://content.cld.iop.org/journals/0026-1394/62/6/065006/revision3/metae1dfcf11_lr.jpg)
+![Figure 11](acquisition/official-reacquisition-2026-09-19/assets/5f25640d2669-metae1dfcf11_hr.jpg)
 
 **Figure 11.** Typical spatial values of the geometric factor $B{l_{{\text{dyn}}}}$ from 60 up and down trajectories averaged.
 
@@ -568,31 +510,31 @@ Some gravity measurements were carried out with some instruments of the Parc Ins
 
 ## References (22 total, showing 22)
 
-1. Thomas M, Espel P, Ziane D, Pinot P, Juncar P, Santos F P D, Merlet S, Piquemal F, Genevès G 2015 First determination of the Planck constant using the LNE watt balance Metrologia 52 433 doi:10.1088/0026-1394/52/2/433
+1. Thomas M, Espel P, Ziane D, Pinot P, Juncar P, Santos F P D, Merlet S, Piquemal F, Genevès G 2015 First determination of the Planck constant using the LNE watt balance Metrologia 52 433 doi:10.1088/0026-1394/52/2/433 [DOI](https://doi.org/10.1088/0026-1394/52/2/433)
 
 2. Stock M, others 2017 Report on CCM pilot study CCM.R-kg-P1: comparison of future realizations of the kilogram
 
-3. Thomas M, Ziane D, Pinot P, Karcher R, Imanaliev A, Santos F P D, Merlet S, Piquemal F, Espel P 2018 A determination of the Planck constant using the LNE Kibble balance in air Metrologia 54 468 doi:10.1088/1681-7575/aa7882
+3. Thomas M, Ziane D, Pinot P, Karcher R, Imanaliev A, Santos F P D, Merlet S, Piquemal F, Espel P 2018 A determination of the Planck constant using the LNE Kibble balance in air Metrologia 54 468 doi:10.1088/1681-7575/aa7882 [DOI](https://doi.org/10.1088/1681-7575/aa7882)
 
-4. Kibble B P 1975 Atomic Masses and Fundamental Constants Springer vol 5 doi:10.1007/978-1-4684-2682-3_80
+4. Kibble B P 1975 Atomic Masses and Fundamental Constants Springer vol 5 doi:10.1007/978-1-4684-2682-3\_80 [DOI](https://doi.org/10.1007/978-1-4684-2682-3_80)
 
 5. Thomas M, Espel P, Dougdag K, Ziane D Mass measurement noise improvement of the LNE Kibble balance, from 2017 to 2024
 
-6. Haddad D, Juncar P, Pinot P, Genevès G 2007 Absolute position sensor using Gaussian beam propagation properties and their spatial modulation Proc. SPIE 6585 65850U doi:10.1117/12.723033
+6. Haddad D, Juncar P, Pinot P, Genevès G 2007 Absolute position sensor using Gaussian beam propagation properties and their spatial modulation Proc. SPIE 6585 65850U doi:10.1117/12.723033 [DOI](https://doi.org/10.1117/12.723033)
 
-7. Villar F, David J, Genevès G 2011 75 mm stroke flexure stage for the LNE watt balance experiment Precis. Eng 35 693-703 doi:10.1016/j.precisioneng.2011.06.003
+7. Villar F, David J, Genevès G 2011 75 mm stroke flexure stage for the LNE watt balance experiment Precis. Eng 35 693-703 doi:10.1016/j.precisioneng.2011.06.003 [DOI](https://doi.org/10.1016/j.precisioneng.2011.06.003)
 
-8. Pinot P, Espel P, Liu Y, Thomas M, Ziane D, Palacios-Restrepo M-A, Piquemal F 2016 Static phase improvements in the LNE watt balance Rev. Sci. Instrum 87 105113 doi:10.1063/1.4964293
+8. Pinot P, Espel P, Liu Y, Thomas M, Ziane D, Palacios-Restrepo M-A, Piquemal F 2016 Static phase improvements in the LNE watt balance Rev. Sci. Instrum 87 105113 doi:10.1063/1.4964293 [DOI](https://doi.org/10.1063/1.4964293)
 
 9. Genevès G, Gournay P, Hauck C, Djordjevic S, Behr R 2006 Characterisation of a SINIS programmable binary Josephson junction array as a reference for the French watt balance experiment Conf. on Precision Electromagnetic Measurements Digest (2006)
 
-10. Gournay P, Genevès G, Alves F, Besbes M, Villar F, David J 2005 Magnetic circuit design for the BNM Watt balance experiment IEEE Trans. Instrum. Meas 54 742-5 doi:10.1109/TIM.2004.843072
+10. Gournay P, Genevès G, Alves F, Besbes M, Villar F, David J 2005 Magnetic circuit design for the BNM Watt balance experiment IEEE Trans. Instrum. Meas 54 742-5 doi:10.1109/TIM.2004.843072 [DOI](https://doi.org/10.1109/tim.2004.843072)
 
-11. Merlet S, Kopaev A, Diament M, Geneves G, Landragin A, Pereira Dos Santos F 2008 Micro-gravity investigations for the LNE watt balance project Metrologia 45 265 doi:10.1088/0026-1394/45/3/002
+11. Merlet S, Kopaev A, Diament M, Geneves G, Landragin A, Pereira Dos Santos F 2008 Micro-gravity investigations for the LNE watt balance project Metrologia 45 265 doi:10.1088/0026-1394/45/3/002 [DOI](https://doi.org/10.1088/0026-1394/45/3/002)
 
-12. Jiang Z, others 2012 The 8th international comparison of absolute gravimeters 2009: the first key comparison (CCM.G-K1) in the field of absolute gravimetry Metrologia 49 666 doi:10.1088/0026-1394/49/6/666
+12. Jiang Z, others 2012 The 8th international comparison of absolute gravimeters 2009: the first key comparison (CCM.G-K1) in the field of absolute gravimetry Metrologia 49 666 doi:10.1088/0026-1394/49/6/666 [DOI](https://doi.org/10.1088/0026-1394/49/6/666)
 
-13. Robinson I A, Schlamminger S 2016 The watt or Kibble balance: a technique for implementing the new SI definition of the unit of mass Metrologia 53 A46 doi:10.1088/0026-1394/53/5/A46
+13. Robinson I A, Schlamminger S 2016 The watt or Kibble balance: a technique for implementing the new SI definition of the unit of mass Metrologia 53 A46 doi:10.1088/0026-1394/53/5/A46 [DOI](https://doi.org/10.1088/0026-1394/53/5/a46)
 
 14. CCM 2019 Detailed note on the dissemination process after the redefinition of the kilogram (CCM)
 
@@ -600,14 +542,14 @@ Some gravity measurements were carried out with some instruments of the Parc Ins
 
 16. Merlet S, Pereira dos Santos F 2020
 
-17. Merlet S, Gillot P, Cheng B, Karcher R, Imanaliev A, Timmen L, Pereira Dos Santos F 2021 Calibration of a superconducting gravimeter with an absolute atom gravimeter J. Geod. 95 62 doi:10.1007/s00190-021-01516-6
+17. Merlet S, Gillot P, Cheng B, Karcher R, Imanaliev A, Timmen L, Pereira Dos Santos F 2021 Calibration of a superconducting gravimeter with an absolute atom gravimeter J. Geod. 95 62 doi:10.1007/s00190-021-01516-6 [DOI](https://doi.org/10.1007/s00190-021-01516-6)
 
-18. Merlet S, others 2024 French gravimetry organization and its instrumental park IEEE Instrum. Meas. Mag. 27 24-31 doi:10.1109/MIM.2024.10654723
+18. Merlet S, others 2024 French gravimetry organization and its instrumental park IEEE Instrum. Meas. Mag. 27 24-31 doi:10.1109/MIM.2024.10654723 [DOI](https://doi.org/10.1109/mim.2024.10654723)
 
 19. Joint Committee for Guides in Metrology 2008 Evaluation of measurement data—Guide to the expression of uncertainty in measurement JCGM 100 1-116
 
-20. Li S, Bielsa F, Stock M, Kiss A, Fang H 2018 Coil-current effect in Kibble balances: analysis, measurement and optimization Metrologia 55 75 doi:10.1088/1681-7575/aa9a8e
+20. Li S, Bielsa F, Stock M, Kiss A, Fang H 2018 Coil-current effect in Kibble balances: analysis, measurement and optimization Metrologia 55 75 doi:10.1088/1681-7575/aa9a8e [DOI](https://doi.org/10.1088/1681-7575/aa9a8e)
 
-21. Haddad D, Seifert F, Chao L S, Possolo A, Newell D B, Pratt J R, Williams C J, Schlamminger S 2017 Measurement of the Planck constant at the National Institute of Standards and Technology from 2015 to 2017 Metrologia 54 633 doi:10.1088/1681-7575/aa7bf2
+21. Haddad D, Seifert F, Chao L S, Possolo A, Newell D B, Pratt J R, Williams C J, Schlamminger S 2017 Measurement of the Planck constant at the National Institute of Standards and Technology from 2015 to 2017 Metrologia 54 633 doi:10.1088/1681-7575/aa7bf2 [DOI](https://doi.org/10.1088/1681-7575/aa7bf2)
 
-22. Robinson I A, Kibble B 2007 An initial measurement of Planck’s constant using the NPL Mark II watt balance Metrologia 44 427-40 doi:10.1088/0026-1394/44/6/001
+22. Robinson I A, Kibble B 2007 An initial measurement of Planck’s constant using the NPL Mark II watt balance Metrologia 44 427-40 doi:10.1088/0026-1394/44/6/001 [DOI](https://doi.org/10.1088/0026-1394/44/6/001)

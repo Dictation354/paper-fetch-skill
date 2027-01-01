@@ -9,7 +9,7 @@ from bisect import bisect_right
 from collections.abc import Callable, Mapping
 from copy import copy
 from dataclasses import replace
-from html import escape, unescape
+from html import escape
 from pathlib import Path
 from string import ascii_letters, digits
 from typing import Any
@@ -107,9 +107,6 @@ def _asset_field(asset: Any, field: str) -> str | None:
     return normalize_text(getattr(asset, field, None)) or None
 
 
-TABLE_IMAGE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)"')
-
-
 _AssetLookup = dict[str, tuple[str, Asset] | None]
 
 
@@ -205,7 +202,6 @@ def document_image_matches(
     markdown: str,
     *,
     body: Path,
-    html_tables: bool,
     archive_root: Path | None = None,
 ) -> tuple[list[MarkdownImageMatch], dict[int, int | None]]:
     """Disambiguate objects across all sections before changing any destination."""
@@ -233,14 +229,7 @@ def document_image_matches(
         line for line, text in markdown_lines(markdown.split("\n")) if text is None
     }
     images = []
-    candidates = list(iter_markdown_images(markdown))
-    if html_tables:
-        candidates.extend(
-            MarkdownImageMatch(m.start(), m.end(), "", unescape(m[2]), "", "", m[0])
-            for m in TABLE_IMAGE.finditer(markdown)
-        )
-        candidates.sort(key=lambda image: image.start)
-    for image in candidates:
+    for image in iter_markdown_images(markdown):
         line = bisect_right(line_starts, image.start)
         if line in fenced:
             continue
@@ -277,6 +266,33 @@ def rewrite_markdown_asset_links(
     if not markdown:
         return markdown
     cursors = cursors or RenderMap()
+    original = getattr(envelope, "_render_map", None)
+    if (
+        article
+        and article.object_registry is not None
+        and not (original and original.request)
+    ):
+        raise ValueError("A structured document must be rendered with its request")
+    if original and original.request:
+        # Each actual output directory gets its own map. Only destinations emitted
+        # by local objects may be replaced, even when two images share a URL.
+        local_edits = []
+        fragments: list[str] = []
+        previous = 0
+        for destination in original.destinations:
+            relative = relative_asset_link(
+                destination.path, target_path=target_path, archive_root=archive_root
+            )
+            if relative is None:
+                continue
+            if destination.html:
+                relative = escape(relative, quote=True)
+            fragments.extend((markdown[previous : destination.start], relative))
+            local_edits.append((destination.start, destination.end, len(relative)))
+            previous = destination.end
+        fragments.append(markdown[previous:])
+        cursors.apply(local_edits)
+        return "".join(fragments)
     assets = (
         indexed_assets
         if indexed_assets is not None
@@ -286,32 +302,14 @@ def rewrite_markdown_asset_links(
         assets,
         markdown,
         body=target_path,
-        html_tables=envelope.source == "rsc_html",
         archive_root=archive_root,
     )
-    # Unnumbered summary figures have no bold label to index. Bind the
-    # adjacent source caption to the same image before rewriting its URL.
-    if indexed_assets and envelope.source in {"science", "pnas"}:
-        for image in images:
-            if (index := matches.get(image.start)) is None:
-                continue
-            source = indexed_assets[index]
-            caption = source.get("caption")
-            if source["kind"] == "figure" and source.get("heading") is None and caption:
-                start = image.end
-                while start < len(markdown) and markdown[start].isspace():
-                    start += 1
-                if markdown.startswith(caption, start):
-                    cursors.occurrences.append(
-                        (start, start + len(caption), index, "caption")
-                    )
     if article is None:
         for image in images:
             if (index := matches.get(image.start)) is not None:
                 cursors.occurrences.append(
                     (image.start, image.end, index, "inline_media")
                 )
-        cursors.images = [(start, i) for start, i in matches.items() if i is not None]
         return markdown
 
     preserve_pdf = is_pdf_article(article)
@@ -374,19 +372,11 @@ def rewrite_markdown_asset_links(
             else None
         )
         if not path:
-            if is_http_url(destination) and (
-                asset is not None or article.source == "plos_xml"
-            ):
+            if is_http_url(destination) and asset is not None:
                 return image.text
             path, asset = local_image(destination)
             if asset and asset.path and image.start not in matches:
                 matches[image.start] = by_path.get(asset.path)
-        if image.text.startswith("<img"):
-            # Merged table cells retain their HTML and their original alt text.
-            if not path:
-                return image.text
-            prefix = image.text[: image.text.rindex('"', 0, -1) + 1]
-            return f'{prefix}{escape(path, quote=True)}"'
         if not path:
             if preserve_pdf:
                 return image.text
@@ -418,9 +408,6 @@ def rewrite_markdown_asset_links(
         pos = image.end
     parts.append(markdown[pos:])
     markdown = "".join(parts)
-    cursors.images = [
-        (start, i) for start, i in sorted(matches.items()) if i is not None
-    ]
     cursors.apply(edits)
     return cursors.sub(
         re.compile(r"((?<!!)\[[^\]]*\]\()([^)]+)(\))"),
@@ -548,9 +535,10 @@ def build_fetch_envelope(
         diagnostic_artifacts=[dict(item) for item in (diagnostic_artifacts or [])],
     )
     if not is_pdf_article(article):
-        envelope.__dict__["_render_sections"] = cursors.sections
+        envelope.__dict__["_render_map"] = cursors
     if snapshot := getattr(article, "_source_snapshot", None):
         envelope.__dict__["_source_snapshot"] = snapshot
+        envelope.__dict__["_snapshot_digest"] = article.__dict__["_snapshot_digest"]
     if hasattr(article, "_asset_context"):
         envelope.__dict__["_asset_context"] = article._asset_context
     return envelope

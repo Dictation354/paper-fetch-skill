@@ -49,7 +49,15 @@ def test_one_owned_image_downloads_original_then_only_its_preview(tmp_path, mode
     remote_markdown = remote_article.to_ai_markdown(
         asset_profile="body", max_tokens="full_text"
     )
-    assert remote_markdown.count(f"]({original or PREVIEW})") == 1
+    # A private rendition URL remains available to the downloader. Only its
+    # public parameters may survive in the model and reading files.
+    public_url = (
+        "https://oup.silverchair-cdn.com/paper/f1.png?Expires=2"
+        if original
+        else "https://oup.silverchair-cdn.com/paper/m_f1.png?Expires=1"
+    )
+    assert remote_markdown.count(f"]({public_url})") == 1
+    assert "Signature=" not in remote_article.to_json()
     assert remote_markdown.count("Source caption.") == 1
 
     body = png_header(1200, 900) + b"oxford-original"
@@ -78,12 +86,25 @@ def test_one_owned_image_downloads_original_then_only_its_preview(tmp_path, mode
     markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
     assert len(article.assets) == 1
     assert markdown.count("![") == 1
+    assert "Signature=" not in markdown
+    assert "Signature=" not in article.to_json()
     assert markdown.count("**Figure 1.** Source caption.") == 1
     assert "## Figures" not in markdown
     assert markdown.index("![") < markdown.index("After figure.")
     if mode == "failed":
         assert result["assets"] == []
         assert len(result["asset_failures"]) == 1
+        (failure,) = article.quality.asset_failures
+        assert failure["status"] == 404
+        assert (
+            failure["source_url"]
+            == "https://oup.silverchair-cdn.com/paper/m_f1.png?Expires=1"
+        )
+        assert failure["reason"].endswith(failure["source_url"])
+        assert [r["reason"].split("?")[-1] for r in failure["recovery_attempts"]] == [
+            "Expires=2",
+            "Expires=1",
+        ]
         return
     downloaded = result["assets"][0]
     assert Path(downloaded["path"]).read_bytes() == body

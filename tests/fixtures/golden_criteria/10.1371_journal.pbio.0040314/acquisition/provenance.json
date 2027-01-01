@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1371/journal.pbio.0040314",
+      "provider": "plos",
+      "route": "xml",
+      "requested_url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0040314&type=manuscript",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/xml"
+      },
+      "captured_at_utc": "2026-12-31T04:35:15.138639+00:00",
+      "capture_time_basis": "UTC when PlosClient returned the XML response.",
+      "body_file": "acquisition/original.xml",
+      "size": 8617,
+      "sha256": "0fda19fae2d7a7281b6483b1029d2fbe517730e57e6c28db1ec9abc4a5a5ffc2",
+      "source_sha256": "0fda19fae2d7a7281b6483b1029d2fbe517730e57e6c28db1ec9abc4a5a5ffc2",
+      "capture_kind": "http_response_entity",
+      "transport": "PlosClient xml",
+      "access_conditions": "Public PLOS XML under Creative Commons Attribution License (version unspecified in the XML). Only the public request URL is retained. Redirect addresses are omitted.",
+      "security_redactions": []
+    }
+  ]
+}

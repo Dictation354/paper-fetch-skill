@@ -5,13 +5,7 @@ from unittest import mock
 
 from paper_fetch import service as paper_fetch
 from paper_fetch.extraction.html._metadata import parse_html_metadata
-from paper_fetch.extraction.html._runtime import (
-    clean_markdown,
-    extract_article_markdown,
-)
-from paper_fetch.extraction.html.assets import extract_html_assets
 from paper_fetch.http import HttpTransport, RequestFailure
-from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import elsevier as elsevier_provider
 from paper_fetch.providers import (
     pnas as pnas_provider,
@@ -24,7 +18,6 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers import tandf as tandf_provider
 from paper_fetch.providers import wiley as wiley_provider
-from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -126,7 +119,7 @@ NATURE_HTML_SAMPLES = [
             "Behind the paper",
             "From the editor",
         ],
-        "figure_caption_contains": "The effect of ozone depletion on the surface climate",
+        "figure_title_contains": "The effect of ozone depletion on the surface climate",
     },
 ]
 ELSEVIER_SAMPLE = provider_benchmark_sample("elsevier")
@@ -147,31 +140,21 @@ def build_shared_html_fixture_article(
     *,
     fixture_name: str,
     landing_url: str,
-    source: str = "springer_html",
-    metadata: dict[str, object] | None = None,
-    noise_profile: str | None = None,
+    metadata: dict[str, object],
 ):
     html = read_fixture_text(fixture_name)
     merged_metadata = dict(parse_html_metadata(html, landing_url))
     merged_metadata.update(metadata or {})
     merged_metadata["landing_page_url"] = landing_url
 
-    markdown_text = clean_markdown(
-        extract_article_markdown(html, landing_url),
-        noise_profile=noise_profile,
+    client = springer_provider.SpringerClient(
+        FixtureTransport({landing_url: (html.encode(), landing_url)}), {}
     )
-    payload = extract_html_payload(html, landing_url)
-    assets = extract_html_assets(html, landing_url, asset_profile="all")
-
-    return article_from_markdown(
-        source=source,
-        metadata=merged_metadata,
-        doi=str(merged_metadata.get("doi") or "") or None,
-        markdown_text=markdown_text,
-        abstract_sections=payload["abstract_sections"],
-        section_hints=payload["section_hints"],
-        assets=assets,
-    )
+    with RuntimeContext(asset_profile="all") as context:
+        payload = client.fetch_raw_fulltext(
+            str(merged_metadata["doi"]), merged_metadata, context=context
+        )
+        return client.to_article_model(merged_metadata, payload, context=context)
 
 
 class RegressionSampleTests(unittest.TestCase):
@@ -309,6 +292,7 @@ class RegressionSampleTests(unittest.TestCase):
                 body=html.encode("utf-8"),
                 markdown_text=markdown,
                 merged_metadata=metadata,
+                body_sections=info.pop("body_sections"),
                 diagnostics={"extraction": info},
             ),
             trace=[trace_event("fulltext", "wiley_html", "ok")],
@@ -342,6 +326,7 @@ class RegressionSampleTests(unittest.TestCase):
                 body=html.encode("utf-8"),
                 markdown_text=markdown,
                 merged_metadata=metadata,
+                body_sections=info.pop("body_sections"),
                 diagnostics={"extraction": info},
             ),
             trace=[trace_event("fulltext", "tandf_html", "ok")],
@@ -357,7 +342,6 @@ class RegressionSampleTests(unittest.TestCase):
                 "title": "Stagnated Development of Home Language Vocabulary in Japanese–Chinese Bilingual Children at Risk for Autism Spectrum Disorder",
                 "journal_title": "International Journal of Early Childhood",
             },
-            noise_profile="springer_nature",
         )
 
     def _build_elsevier_bilingual_fixture_article(self):
@@ -453,47 +437,35 @@ class RegressionSampleTests(unittest.TestCase):
         rendered = [
             section for section in article.sections if section.kind == "abstract"
         ]
-        # Independent original paragraphs, including the English parallel
-        # abstract. A synthetic fixture previously hid this omission.
-        expected = []
-        for abstract in abstracts:
-            # Each source language is one abstract block. Subsection headings
-            # and all four original paragraphs remain inside that block.
-            heading = abstract.find("section-title", recursive=False)
-            clone = BeautifulSoup(str(abstract), "xml").find("abstract")
-            direct_heading = clone.find("section-title", recursive=False)
-            if direct_heading is not None:
-                direct_heading.decompose()
-            expected.append(
-                (
-                    heading.get_text(" ", strip=True)
-                    if heading
-                    else (
-                        "Resumen"
-                        if abstract.get(
-                            "xml:lang",
-                            abstract.find_parent(attrs={"xml:lang": True}).get(
-                                "xml:lang"
-                            ),
-                        )
-                        == "es"
-                        else "Abstract"
-                    ),
-                    _words(clone.get_text("", strip=False)),
-                )
-            )
+        # Spanish opens with an unheaded paragraph. The other seven sections
+        # have their own native section-title, including English Introduction.
+        parents = [s for s in rendered if not s.parent_id]
+        self.assertEqual([s.heading for s in parents], ["Resumen", "Abstract"])
+        self.assertEqual(len(rendered), 9)
+        output = article.to_ai_markdown(max_tokens="full_text")
+        cursor = 0
+        for abstract, parent in zip(abstracts, parents, strict=True):
+            group = [
+                s for s in rendered if s is parent or s.parent_id == parent.section_id
+            ]
+            children = [s for s in group if s.text]
+            self.assertEqual(len(children), 4)
+            for node, section in zip(
+                abstract.find_all("abstract-sec"), children, strict=True
+            ):
+                heading = node.find("section-title")
+                if heading is None:
+                    self.assertIs(section, parent)
+                else:
+                    self.assertEqual(section.heading, heading.get_text(" ", strip=True))
+                    self.assertEqual(section.level, parent.level + 1)
+                    cursor = output.index("### " + section.heading, cursor)
+                paragraph = node.find("simple-para").get_text()
+                self.assertEqual(_words(section.text), _words(paragraph))
+                cursor = output.index(section.text, cursor) + len(section.text)
         self.assertEqual(
-            [(section.heading, _words(section.text)) for section in rendered], expected
+            _words(article.metadata.abstract), _words(abstracts[0].get_text())
         )
-        for abstract, section in zip(abstracts, rendered, strict=True):
-            for paragraph in abstract.find_all("simple-para"):
-                self.assertEqual(
-                    _words(section.text).count(
-                        _words(paragraph.get_text("", strip=False))
-                    ),
-                    1,
-                )
-        self.assertEqual(_words(article.metadata.abstract), _words(rendered[0].text))
 
     def test_tandf_bilingual_fixture_preserves_parallel_abstract_sections(self) -> None:
         self._assert_bilingual_fixture_case("tandf")
@@ -510,7 +482,6 @@ class RegressionSampleTests(unittest.TestCase):
                         "journal_title": sample["journal"],
                         "authors": sample["authors"],
                     },
-                    noise_profile="springer_nature",
                 )
                 headings = [section.heading for section in article.sections]
                 markdown = article.to_ai_markdown(max_tokens=16000)
@@ -527,13 +498,19 @@ class RegressionSampleTests(unittest.TestCase):
                 )
                 for heading in sample["expected_headings"]:
                     self.assertIn(heading, headings)
-                self.assertTrue(
-                    any(
-                        sample["figure_caption_contains"] in (asset.caption or "")
-                        for asset in article.assets
-                    ),
-                    f"Expected figure caption containing {sample['figure_caption_contains']!r}.",
-                )
+                if title := sample.get("figure_title_contains"):
+                    self.assertTrue(
+                        any(title in (a.title or "") for a in article.assets)
+                    )
+                    self.assertEqual(markdown.count(title), 1)
+                else:
+                    self.assertTrue(
+                        any(
+                            sample["figure_caption_contains"] in (asset.caption or "")
+                            for asset in article.assets
+                        ),
+                        f"Expected figure caption containing {sample['figure_caption_contains']!r}.",
+                    )
                 self.assertNotIn("Similar content being viewed by others", markdown)
                 self.assertNotIn("Get shareable link", markdown)
                 self.assertNotIn("Cookie settings", markdown)
@@ -677,12 +654,6 @@ class RegressionSampleTests(unittest.TestCase):
 
     def test_paper_fetch_uses_science_replay_fixture_for_positive_sample(self) -> None:
         science_html = read_fixture_text(SCIENCE_SAMPLE.fixture_name)
-        markdown_text, _ = extract_atypon_browser_workflow_markdown(
-            science_html,
-            SCIENCE_SAMPLE.landing_url,
-            "science",
-            metadata={"doi": SCIENCE_SAMPLE.doi},
-        )
         metadata = {
             "provider": "crossref",
             "official_provider": False,
@@ -697,24 +668,20 @@ class RegressionSampleTests(unittest.TestCase):
             "fulltext_links": [],
             "references": [],
         }
-        raw_payload = RawFulltextPayload(
-            provider="science",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=SCIENCE_SAMPLE.landing_url,
-                content_type="text/html",
-                body=science_html.encode("utf-8"),
-                markdown_text=markdown_text,
-            ),
-            trace=[trace_event("fulltext", "science_html", "ok")],
+        from tests.support.browser_assets import browser_payload
+
+        client = science_provider.ScienceClient(FixtureTransport({}), {})
+        raw_payload = browser_payload(
+            client, science_html, SCIENCE_SAMPLE.landing_url, metadata
         )
+        raw_payload.trace.append(trace_event("fulltext", "science_html", "ok"))
 
         article = self._fetch_replayed_provider_article(
             sample=SCIENCE_SAMPLE,
             metadata=metadata,
             provider_name="science",
             raw_payload=raw_payload,
-            provider_client=science_provider.ScienceClient(FixtureTransport({}), {}),
+            provider_client=client,
         )
 
         self.assertTrue(
@@ -731,7 +698,16 @@ class RegressionSampleTests(unittest.TestCase):
         )
         markdown = article.to_ai_markdown(max_tokens=16000)
         self.assertIn("![Figure 1](", markdown)
-        self.assertIn("**Figure 1.**", markdown)
+        from bs4 import BeautifulSoup
+
+        source = BeautifulSoup(science_html, "lxml")
+        caption = source.select_one("figure#F1 figcaption .caption")
+        label = caption.select_one(".heading").get_text()
+        self.assertEqual(label, "Fig. 1")
+        self.assertIn(
+            "**" + label + ".** " + caption.get_text().removeprefix(label + ". "),
+            markdown,
+        )
 
     def test_paper_fetch_uses_wiley_html_replay_fixture_for_positive_sample(
         self,
@@ -751,32 +727,20 @@ class RegressionSampleTests(unittest.TestCase):
             "fulltext_links": [],
             "references": [],
         }
-        markdown_text, extraction_info = extract_atypon_browser_workflow_markdown(
-            wiley_html,
-            WILEY_SAMPLE.landing_url,
-            "wiley",
-            metadata={"doi": WILEY_SAMPLE.doi, "title": WILEY_SAMPLE.title},
-        )
-        raw_payload = RawFulltextPayload(
-            provider="wiley",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=WILEY_SAMPLE.landing_url,
-                content_type="text/html",
-                body=wiley_html.encode("utf-8"),
-                markdown_text=markdown_text,
-                merged_metadata=metadata,
-                diagnostics={"extraction": extraction_info},
-            ),
-            trace=[trace_event("fulltext", "wiley_html", "ok")],
-        )
+        from bs4 import BeautifulSoup
 
+        from tests.support.silverchair import build_html_payload
+
+        client = wiley_provider.WileyClient(FixtureTransport({}), {})
+        raw_payload = build_html_payload(
+            client, wiley_html, WILEY_SAMPLE.landing_url, metadata
+        )
         article = self._fetch_replayed_provider_article(
             sample=WILEY_SAMPLE,
             metadata=metadata,
             provider_name="wiley",
             raw_payload=raw_payload,
-            provider_client=wiley_provider.WileyClient(FixtureTransport({}), {}),
+            provider_client=client,
         )
 
         self.assertTrue(
@@ -807,7 +771,10 @@ class RegressionSampleTests(unittest.TestCase):
         self.assertIn("## 4 DISCUSSION", markdown)
         self.assertNotIn("## Abbreviations", markdown)
         self.assertIn("![Figure 1](", markdown)
-        self.assertIn("**Figure 1.**", markdown)
+        figure = BeautifulSoup(wiley_html, "lxml").select_one("figure.figure")
+        label = figure.select_one(".figure__title").get_text(strip=True)
+        self.assertEqual(label, "FIGURE 1")
+        self.assertIn("**" + label + "**", markdown)
 
     def test_wiley_derived_markdown_pdf_assembly_contract(
         self,
@@ -885,32 +852,20 @@ class RegressionSampleTests(unittest.TestCase):
             "fulltext_links": [],
             "references": [],
         }
-        markdown_text, extraction_info = extract_atypon_browser_workflow_markdown(
-            pnas_html,
-            PNAS_SAMPLE.landing_url,
-            "pnas",
-            metadata={"doi": PNAS_SAMPLE.doi, "title": PNAS_SAMPLE.title},
+        from tests.support.browser_assets import browser_payload
+
+        client = pnas_provider.PnasClient(FixtureTransport({}), {})
+        raw_payload = browser_payload(
+            client, pnas_html, PNAS_SAMPLE.landing_url, metadata
         )
-        raw_payload = RawFulltextPayload(
-            provider="pnas",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=PNAS_SAMPLE.landing_url,
-                content_type="text/html",
-                body=pnas_html.encode("utf-8"),
-                markdown_text=markdown_text,
-                merged_metadata=metadata,
-                diagnostics={"extraction": extraction_info},
-            ),
-            trace=[trace_event("fulltext", "pnas_html", "ok")],
-        )
+        raw_payload.trace.append(trace_event("fulltext", "pnas_html", "ok"))
 
         article = self._fetch_replayed_provider_article(
             sample=PNAS_SAMPLE,
             metadata=metadata,
             provider_name="pnas",
             raw_payload=raw_payload,
-            provider_client=pnas_provider.PnasClient(FixtureTransport({}), {}),
+            provider_client=client,
         )
 
         self.assertTrue(
@@ -940,8 +895,12 @@ class RegressionSampleTests(unittest.TestCase):
             if h.get_text(strip=True) == "Data."
         )
         self.assertIn(f"### {heading.get_text(strip=True)}\n", markdown)
-        self.assertIn("**Equation 1.**", markdown)
-        self.assertIn("**Figure 1.**", markdown)
+        number = source.select_one("#eqn1 > .label").get_text(strip=True)
+        self.assertEqual(number, "[1]")
+        self.assertIn(number, markdown)
+        self.assertNotIn("**Equation 1.**", markdown)
+        label = source.select_one("figure#fig01").parent.select_one("header .label")
+        self.assertIn("**" + label.get_text(strip=True) + "**", markdown)
 
     def test_injected_elsevier_failure_falls_back_to_crossref_metadata(
         self,

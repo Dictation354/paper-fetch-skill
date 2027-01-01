@@ -26,6 +26,7 @@ from .markdown import (
     replace_markdown_images,
     strip_markdown_images,
 )
+from .render_map import Fragment, RenderDecision, RenderMap
 from .schema import (
     ArticleModel,
     Asset,
@@ -34,6 +35,7 @@ from .schema import (
     Reference,
     RenderContext,
     RenderedBlock,
+    RenderOptions,
     Section,
     _MarkdownRenderPlan,
 )
@@ -44,6 +46,15 @@ from .sections import (
     renderable_body_sections,
     section_priority,
     split_leading_abstract_context_sections,
+)
+from .segments import (
+    Link,
+    ObjectEmbed,
+    RenderEmbed,
+    literal_segments,
+    render_inline,
+    render_segment,
+    walk_content,
 )
 from .tokens import (
     estimate_normalized_tokens,
@@ -165,7 +176,12 @@ def resolve_supplementary_mode(*, asset_profile: AssetProfile) -> bool:
 
 
 def _build_article_header_block(article: ArticleModel) -> RenderedBlock:
+    from ..markdown.inline_tokens import protect_literal_entities
+
     lines = ["---"]
+    # Structured metadata has already consumed the source's HTML/XML entities.
+    native = article.object_registry is not None and not is_pdf_article(article)
+    display_title = "Untitled Article"
     front_matter_fields = (
         ("title", article.metadata.title),
         (
@@ -176,18 +192,27 @@ def _build_article_header_block(article: ArticleModel) -> RenderedBlock:
         ("doi", article.doi),
     )
     for key, value in front_matter_fields:
-        normalized_value = normalize_inline_html_text(value)
+        normalized_value = (
+            (value or "").strip() if native else normalize_inline_html_text(value)
+        )
         if normalized_value:
-            normalized_value = normalized_value.replace("\\", "\\\\")
-            lines.append(f'{key}: "{normalized_value.replace(chr(34), chr(39))}"')
+            if key == "title":
+                display_title = normalized_value
+            lines.append(f"{key}: {json.dumps(normalized_value, ensure_ascii=False)}")
     if article.metadata.publication_dates:
         lines.append(
             "publication_dates: "
             + json.dumps(article.metadata.publication_dates, ensure_ascii=False)
         )
-    display_title = (
-        normalize_inline_html_text(article.metadata.title) or "Untitled Article"
-    )
+    if native:
+        # Keep scientific inline markup, but protect literal entity spellings
+        # and angle-bracketed text that a Markdown reader would treat as HTML.
+        display_title = re.sub(
+            r"(?<!\\)<(?!/?(?:sub|sup|i|b|em|strong|code|br)\s*/?>)(/?[A-Za-z][^<>]*)>",
+            r"&lt;\1&gt;",
+            protect_literal_entities(display_title),
+            flags=re.I,
+        )
     lines.append(f'source: "{article.source}"')
     if article.acquisition is not None:
         lines.extend(
@@ -212,7 +237,237 @@ def _build_article_header_block(article: ArticleModel) -> RenderedBlock:
             "",
         ]
     )
-    return build_rendered_block(lines)
+    return build_rendered_block(
+        lines, normalized_text="\n".join(lines) if native else None
+    )
+
+
+def render_document(
+    article: ArticleModel,
+    *,
+    include_refs: str | None,
+    asset_profile: AssetProfile,
+    max_tokens: MaxTokensMode,
+    cursors: RenderMap,
+) -> tuple[str, bool]:
+    """Select whole source units, then emit them once in original reading order."""
+    cursors.request = RenderOptions(include_refs, asset_profile, max_tokens)
+    remaining, full = normalize_token_budget(max_tokens)
+    refs = resolve_reference_mode(include_refs, full_text_requested=full)
+    total = len(article.references)
+    limit = resolve_reference_limit(refs, total)
+    registry = article.object_registry
+    assert registry is not None
+    resolve = registry.render
+    selected: dict[str, list[Fragment]] = {}
+    stopped: set[str] = set()
+    headings: dict[str, Fragment] = {}
+    boxes = {
+        obj.section_id: obj for obj in registry.objects.values() if obj.kind == "box"
+    }
+
+    def choose(
+        group: str,
+        source: str,
+        piece: Fragment,
+        cost: int,
+        *,
+        excluded: str = "",
+        heading: str = "",
+    ) -> None:
+        nonlocal remaining
+        if excluded:
+            reason, cost = excluded, 0
+        elif group != "header" and (group in stopped or cost > remaining):
+            reason = "omitted_by_budget"
+            stopped.add(group)
+        else:
+            reason = "selected"
+            remaining -= cost
+            if piece.text or heading or group in headings:
+                blocks = selected.setdefault(group, [])
+                if piece.text:
+                    blocks.append(piece)
+        cursors.record_definition(piece, reason)
+        cursors.decisions.append(
+            RenderDecision(
+                group, source, cost, reason == "selected", reason, piece.text, heading
+            )
+        )
+
+    header = _build_article_header_block(article).lines
+    first = Fragment("\n".join(header[:-1]))
+    choose("header", "article", first, estimate_normalized_tokens(first.text))
+    if article.metadata.abstract and not any(
+        s.kind == "abstract" for s in article.sections
+    ):
+        abstract = Fragment(article.metadata.abstract)
+        choose(
+            "abstract",
+            "abstract/0",
+            abstract,
+            estimate_normalized_tokens("## Abstract\n\n" + abstract.text),
+        )
+    for section in sorted(article.sections, key=section_priority):
+        sid = section.section_id or ""
+        exclude = (
+            "omitted_by_profile"
+            if section.kind == "supplementary" and asset_profile != "all"
+            else ""
+        )
+        size = 0
+        if section.heading or section.rich_heading:
+            heading = (
+                render_inline(section.rich_heading, resolve)
+                if section.rich_heading
+                else Fragment(section.heading)
+            )
+            heading = heading.wrap("#" * section.level + " ", "")
+            if box := boxes.get(sid):
+                rep = box.representation("structured_markdown")
+                heading.mark(box.object_id, "definition", rep.representation_id)
+            size = len(heading.text)
+            if not section.segments:
+                choose(
+                    sid,
+                    sid + "/heading",
+                    heading,
+                    estimate_normalized_tokens(heading.text),
+                    excluded=exclude,
+                )
+            else:
+                headings[sid] = heading
+        billed = 0
+        previous_quote = ""
+        for n, segment in enumerate(section.segments):
+            piece = render_segment(segment, resolve)
+            if piece.text:
+                size += (2 if size else 0) + len(piece.text)
+                if piece.quote_path and piece.quote_path == previous_quote:
+                    size += 1
+                previous_quote = piece.quote_path
+            cost = (size + 3) // 4
+            choose(
+                sid,
+                f"{sid}/{n}",
+                piece,
+                cost - billed,
+                excluded=exclude,
+                heading=headings[sid].text if not n and section.rich_heading else "",
+            )
+            if (not n or sid in boxes) and sid in headings:
+                cursors.record_definition(headings[sid], cursors.decisions[-1].reason)
+            billed = cost
+
+    inline_materials = {
+        item.object_id if isinstance(item, ObjectEmbed) else item.target_object_id
+        for section in article.sections
+        for item in walk_content((*section.rich_heading, *section.segments))
+        if (isinstance(item, ObjectEmbed) and item.role == "attachment")
+        or (isinstance(item, Link) and item.source.role == "attachment")
+    }
+    materials = (
+        obj
+        for obj in registry.objects.values()
+        if obj.kind in {"attachment", "source_data"}
+        and obj.object_id not in inline_materials
+    )
+    for n, material in enumerate(materials):
+        source = material.origins[0].source
+        piece = resolve(ObjectEmbed(source, material.object_id, "attachment")).wrap(
+            "- ", ""
+        )
+        if material.caption:
+            from ..markdown.inline_tokens import escape_markdown_text
+
+            piece = piece.wrap("", ": " + escape_markdown_text(material.caption))
+        cost = estimate_normalized_tokens(piece.text)
+        if not n:
+            cost += estimate_normalized_tokens("## Supplementary Materials")
+        choose(
+            "supplementary",
+            f"supplementary/{n}",
+            piece,
+            cost,
+            excluded="omitted_by_profile" if asset_profile != "all" else "",
+        )
+    for n, reference in enumerate(article.references):
+        piece = _reference_fragment(reference, resolve)
+        cost = estimate_normalized_tokens(piece.text)
+        if not n:
+            cost += estimate_normalized_tokens(
+                f"## References ({total} total, showing {limit})"
+            )
+        choose(
+            "references",
+            f"references/{n}",
+            piece,
+            cost,
+            excluded="omitted_by_request" if n >= limit else "",
+        )
+
+    owners: dict[str, str] = {}
+    title = Section(
+        header[-2][2:], 1, "title", section_id="article", region="front_matter"
+    )
+    cursors.sections.append((len(first.text) - len(header[-2]), title))
+    chunks = [first]
+    offset = len(first.text)
+
+    def emit(section: Section, body: list[Fragment]) -> None:
+        nonlocal offset
+        key = section.section_id or ""
+        source = section.continuation_of or key
+        parent = owners.get(section.parent_id or "")
+        owner = owners.setdefault(source, key)
+        owners[key] = owner
+        block = Fragment.join("\n\n", body)
+        for component in block.components:
+            component.section_id = owner
+        active = replace(
+            section,
+            continuation_of=owner if owner != key else None,
+            parent_id=parent if parent != owner else None,
+        )
+        cursors.sections.append((offset + 2, active))
+        offset += len(block.text) + 2
+        chunks.append(block)
+
+    def generated(kind: str, label: str) -> None:
+        if kind in selected:
+            synthetic = Section(
+                label, 2, kind, section_id="generated-" + kind, region=kind
+            )
+            emit(synthetic, [Fragment("## " + label), *selected[kind]])
+
+    generated("abstract", "Abstract")
+    for section in article.sections:
+        sid = section.section_id or ""
+        if sid in selected:
+            blocks = selected[sid]
+            if sid in headings:
+                blocks.insert(0, headings[sid])
+            emit(section, blocks)
+    generated("supplementary", "Supplementary Materials")
+    generated(
+        "references",
+        f"References ({total} total, showing {len(selected.get('references', ()))})",
+    )
+    document = Fragment.join("\n\n", chunks)
+    cursors.components = document.components
+    cursors.destinations = document.destinations
+    for obj in registry.objects.values():
+        if obj.kind == "figure_panel" and obj.parent_object_id:
+            states = cursors.definitions.get((obj.object_id, None), set())
+            cursors.definitions.setdefault((obj.parent_object_id, None), set()).update(
+                states
+            )
+    from hashlib import sha256
+
+    text = cursors.keep_local_targets(document) + "\n"
+    cursors.frozen_decisions = tuple(cursors.decisions)
+    cursors.body_digest = sha256(text.encode()).digest()
+    return text, bool(stopped)
 
 
 def _build_markdown_render_plan(
@@ -290,8 +545,11 @@ def _build_markdown_render_plan(
                 heading=_rewrite_supplementary_destinations(
                     section.heading, supplementary_targets
                 ),
-                text=_rewrite_supplementary_destinations(
-                    section.text, supplementary_targets
+                segments=literal_segments(
+                    _rewrite_supplementary_destinations(
+                        section.text, supplementary_targets
+                    ),
+                    section.source_selector,
                 ),
             )
         key = (
@@ -309,7 +567,10 @@ def _build_markdown_render_plan(
             index = by_kind[key]
             previous = merged_main[index]
             merged_main[index] = replace(
-                previous, text=previous.text + "\n\n" + section.text
+                previous,
+                segments=literal_segments(
+                    previous.text + "\n\n" + section.text, previous.source_selector
+                ),
             )
         else:
             if key is not None:
@@ -518,7 +779,10 @@ def _append_sections_with_budget(
                 ),
             )
             if truncated_text:
-                truncated_section = replace(section, text=truncated_text)
+                truncated_section = replace(
+                    section,
+                    segments=literal_segments(truncated_text, section.source_selector),
+                )
                 selected_sections.append(
                     (
                         index,
@@ -613,22 +877,10 @@ def _asset_image_markdown(
 def rewrite_markdown_asset_links(
     markdown_text: str,
     assets: Sequence[Asset | Mapping[str, Any]] | None,
-    *,
-    mark_inline: bool = False,
 ) -> str:
-    return rewrite_markdown_asset_blocks(
-        [markdown_text], assets, mark_inline=mark_inline
-    )[0]
-
-
-def rewrite_markdown_asset_blocks(
-    blocks: list[str],
-    assets: Sequence[Asset | Mapping[str, Any]] | None,
-    *,
-    mark_inline: bool = False,
-) -> list[str]:
-    if not assets or not any("![" in block for block in blocks):
-        return blocks
+    """Localize existing Markdown images without inventing definitions."""
+    if not assets or "![" not in markdown_text:
+        return markdown_text
 
     from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
 
@@ -643,15 +895,12 @@ def rewrite_markdown_asset_blocks(
             indexed_assets.append(entry)
 
     if not indexed_assets:
-        return blocks
+        return markdown_text
 
     from .markdown import source_image_matches
 
-    # Match identical destinations over the article's complete sequence of
-    # headings and paragraphs, including objects in different sections.
-    positions = [image for block in blocks for image in iter_markdown_images(block)]
     source_matches = source_image_matches(
-        (replace(image, start=i) for i, image in enumerate(positions)),
+        iter_markdown_images(markdown_text),
         (
             (
                 _asset_link_field(asset, "kind"),
@@ -667,22 +916,13 @@ def rewrite_markdown_asset_blocks(
         ),
     )
 
-    ordinals = iter(range(len(positions)))
-
     def replace_image(image) -> str:
-        ordinal = next(ordinals)
-        if ordinal in source_matches:
-            index = source_matches[ordinal]
+        if image.start in source_matches:
+            index = source_matches[image.start]
             if index is None:
                 return image.text
             asset = assets[index]
             path = _asset_link_field(asset, "path")
-            if (
-                mark_inline
-                and isinstance(asset, Asset)
-                and asset.render_state != "appendix"
-            ):
-                asset.render_state = "inline"
             return (
                 _asset_image_markdown(asset, image_alt=image.alt, replacement_path=path)
                 if path
@@ -698,33 +938,14 @@ def rewrite_markdown_asset_blocks(
             for item in indexed_assets
             if image_references_match(item[2], inline_candidates)
         ]
-        if mark_inline and len(matches) > 1:
-            # A single source URL can be reused for several distinct figures.
-            # Use the inline label only to disambiguate those linked objects.
-            named = [
-                item
-                for item in matches
-                if image.alt
-                and normalize_text(image.alt).casefold()
-                == normalize_text(_asset_link_field(item[0], "heading")).casefold()
-            ]
-            if named:
-                matches = named
         if matches and len({item[1] for item in matches}) == 1:
             asset, replacement_path, _ = matches[0]
-            if (
-                mark_inline
-                and len(matches) == 1
-                and isinstance(asset, Asset)
-                and asset.render_state != "appendix"
-            ):
-                asset.render_state = "inline"
             return _asset_image_markdown(
                 asset, image_alt=image.alt, replacement_path=replacement_path
             )
         return image.text
 
-    return [replace_markdown_images(block, replace_image) for block in blocks]
+    return replace_markdown_images(markdown_text, replace_image)
 
 
 def filter_inline_body_assets(
@@ -914,17 +1135,35 @@ def asset_block_heading(default_heading: str, assets: Sequence[Asset]) -> str:
     return default_heading
 
 
-def _render_reference_line(reference: Reference) -> str:
-    normalized = normalize_reference_raw(reference.raw)
-    doi = normalize_text(reference.doi)
-    comparable = re.sub(r"\\([^\w\s]|_)", r"\1", unquote(normalized)).casefold()
-    if doi and unquote(doi).casefold() not in comparable:
-        normalized += f" https://doi.org/{doi}"
-    if not NUMBERED_REFERENCE_PATTERN.match(normalized):
-        normalized = f"- {normalized}"
+def _reference_fragment(reference: Reference, resolve: RenderEmbed | None) -> Fragment:
+    if reference.segments:
+        from ..publisher_identity import normalize_doi
+
+        body = Fragment.join(
+            "\n\n", (render_segment(item, resolve) for item in reference.segments)
+        )
+        if reference.rendered_target and not any(
+            isinstance(item, Link)
+            and normalize_doi(item.destination) == reference.canonical_doi
+            for item in walk_content(reference.segments)
+        ):
+            body = body.wrap("", f" [DOI]({reference.rendered_target})")
+    else:
+        text = normalize_reference_raw(reference.raw)
+        doi = normalize_text(reference.doi)
+        comparable = re.sub(r"\\([^\w\s]|_)", r"\1", unquote(text)).casefold()
+        if doi and unquote(doi).casefold() not in comparable:
+            text += " " + (reference.rendered_target or f"https://doi.org/{doi}")
+        body = Fragment(text)
+    if not NUMBERED_REFERENCE_PATTERN.match(body.text):
+        body = body.wrap("- ", "")
     if reference.group_intro:
-        return f"{reference.group_intro}\n\n{normalized}"
-    return normalized
+        body = body.wrap(reference.group_intro + "\n\n", "")
+    return body
+
+
+def _render_reference_line(reference: Reference) -> str:
+    return _reference_fragment(reference, None).text
 
 
 def append_reference_block_with_budget(
@@ -1053,10 +1292,37 @@ def render_supplementary_asset_groups(assets: list[Asset]) -> list[RenderedBlock
 
 
 def render_heading(section: Section, *, level_shift: int = 0) -> str:
-    if not normalize_text(section.heading):
+    heading = section.rendered_heading
+    if not normalize_text(heading):
         return ""
     level = max(2, min(section.level - level_shift, 6))
-    return f"{'#' * level} {section.heading}"
+    return f"{'#' * level} {heading}"
+
+
+def render_provider_preview(
+    sections: Sequence[Section],
+    *,
+    title: str | None = None,
+    references: Sequence[Reference] = (),
+    resolve: RenderEmbed | None = None,
+) -> str:
+    """Render a provider preview from the same fragments used for delivery."""
+    blocks = [Fragment("# " + title)] if title else []
+    for section in sections:
+        renderer = resolve or section.__dict__["resolver"]
+        if section.rich_heading:
+            blocks.append(
+                render_inline(section.rich_heading, renderer).wrap(
+                    "#" * section.level + " ", ""
+                )
+            )
+        elif section.heading:
+            blocks.append(Fragment(render_heading(section)))
+        blocks.extend(render_segment(segment, renderer) for segment in section.segments)
+    if references:
+        blocks.append(Fragment("## References"))
+        blocks.extend(_reference_fragment(ref, resolve) for ref in references)
+    return RenderMap().keep_local_targets(Fragment.join("\n\n", blocks))
 
 
 def render_section(section: Section) -> str:

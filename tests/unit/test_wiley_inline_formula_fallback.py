@@ -3,14 +3,25 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models.schema import SemanticLosses
-from paper_fetch.providers._wiley_html import (
-    extract_formula_assets,
-    prepare_source_images,
-)
-from paper_fetch.providers.atypon_browser_workflow.formulas import (
-    _normalize_inline_math_nodes,
-)
+from paper_fetch.providers._wiley_html import prepare_source_images
+from paper_fetch.providers.wiley import WileyClient
+from tests.support.browser_assets import fragment_assets
+
+
+def _extract(fragment):
+    prose = (
+        "We estimated the mean daily temperature and measured the seasonal changes. "
+        * 12
+    )
+    html = f'<article><section class="article-section__full"><p>{prose}</p>{fragment}</section></article>'
+    from tests.support.browser_assets import browser_payload
+
+    client = WileyClient(None, {})
+    metadata = {"title": "Temperature"}
+    raw = browser_payload(client, html, SOURCE, metadata)
+    model = client.to_article_model(metadata, raw)
+    return raw.content.markdown_text, vars(model.quality.semantic_losses)
+
 
 SOURCE = "https://onlinelibrary.wiley.com/doi/full/10.1111/example"
 
@@ -27,8 +38,8 @@ def test_wiley_asset_extraction_prefers_each_adjacent_official_formula_url(rende
             + math
         )
 
-    assets = extract_formula_assets(
-        f"<p>Before {expression(1)} between {expression(2)} after.</p>", SOURCE
+    assets = fragment_assets(
+        "wiley", f"<p>Before {expression(1)} between {expression(2)} after.</p>", SOURCE
     )
     assert [asset["url"] for asset in assets] == [
         f"https://onlinelibrary.wiley.com/cms/asset/{number}/example-math-{number}.png"
@@ -47,10 +58,9 @@ def test_native_math_keeps_structured_content_after_image_preparation():
     assert soup.math["data-altimg"] == (
         "https://onlinelibrary.wiley.com/cms/asset/example-math-0001.png"
     )
-    losses = SemanticLosses()
-    _normalize_inline_math_nodes(soup, losses)
-    assert soup.get_text() == "$x$"
-    assert losses.formula_fallback_count == losses.formula_missing_count == 0
+    markdown, losses = _extract(str(soup))
+    assert markdown.count("$x$") == 1
+    assert losses["formula_fallback_count"] == losses["formula_missing_count"] == 0
 
 
 def test_native_math_does_not_bind_a_different_formula_basename():
@@ -77,15 +87,14 @@ def test_adjacent_wiley_images_bind_to_their_own_inline_math():
         "html.parser",
     )
     prepare_source_images(soup, SOURCE)
-    losses = SemanticLosses()
-    _normalize_inline_math_nodes(soup, losses)
-    text = soup.get_text()
+    markdown, losses = _extract(str(soup))
+    text = markdown
     first = "https://onlinelibrary.wiley.com/cms/asset/first-math-0001.png"
     second = "https://onlinelibrary.wiley.com/cms/asset/second-math-0002.png"
     assert text.index("Before") < text.index(first) < text.index("between")
     assert text.index("between") < text.index(second) < text.index("after.")
-    assert losses.formula_fallback_count == 2
-    assert losses.formula_missing_count == 0
+    assert losses["formula_fallback_count"] == 2
+    assert losses["formula_missing_count"] == 0
 
 
 def test_wiley_image_pair_keeps_structured_math_preferred():
@@ -97,10 +106,9 @@ def test_wiley_image_pair_keeps_structured_math_preferred():
         "html.parser",
     )
     prepare_source_images(soup, SOURCE)
-    losses = SemanticLosses()
-    _normalize_inline_math_nodes(soup, losses)
-    assert soup.get_text() == "$x$"
-    assert losses.formula_fallback_count == 0
+    markdown, losses = _extract(str(soup))
+    assert markdown.count("$x$") == 1
+    assert losses["formula_fallback_count"] == 0
 
 
 def test_wiley_fallback_does_not_cross_prose_or_an_unrelated_wrapper():
@@ -114,10 +122,9 @@ def test_wiley_fallback_does_not_cross_prose_or_an_unrelated_wrapper():
         "html.parser",
     )
     prepare_source_images(soup, SOURCE)
-    losses = SemanticLosses()
-    _normalize_inline_math_nodes(soup, losses)
-    assert soup.get_text().count("[Formula unavailable]") == 2
-    assert losses.formula_missing_count == 2
+    markdown, losses = _extract(str(soup))
+    assert markdown.count("[Formula unavailable]") == 2
+    assert losses["formula_missing_count"] == 2
 
 
 def test_bare_wiley_formula_requires_matching_official_media_key():
@@ -125,7 +132,11 @@ def test_bare_wiley_formula_requires_matching_official_media_key():
     <img alt="urn:x-wiley:13541013:media:gcb16011:gcb16011-math-0001" src="/cms/asset/one/gcb16011-math-0001.png">
     <img alt="urn:x-wiley:13541013:media:gcb16011:gcb16011-math-0002" src="/cms/asset/two/gcb16011-math-0003.png">
     </p>"""
-    assert [a["formula_source"] for a in extract_formula_assets(source, SOURCE)] == [
+    assert [
+        a["formula_source"]
+        for a in fragment_assets("wiley", source, SOURCE)
+        if a["kind"] == "formula"
+    ] == [
         "native_image",
         "unknown_image",
     ]

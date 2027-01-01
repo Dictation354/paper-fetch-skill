@@ -10,11 +10,11 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 27,
+    "sections": 29,
     "abstract_sections": 1,
-    "body_sections": 19,
+    "body_sections": 20,
     "figures": 4,
-    "tables": 0,
+    "tables": 1,
     "references": 80
   },
   "expected_content_kind": "fulltext",

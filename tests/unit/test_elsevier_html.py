@@ -3,14 +3,38 @@
 import pytest
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.html.assets import filter_assets_for_profile
 from paper_fetch.providers import _elsevier_html as html
 from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.elsevier import ElsevierClient
+from tests.support.browser_assets import browser_payload
 
 DOI = "10.1016/example"
 PII = "S016819232400090X"
 URL = f"https://www.sciencedirect.com/science/article/pii/{PII}"
+
+
+@pytest.mark.parametrize("relation", [r"\propto", "=", ""])
+def test_mathml_proportionality_must_match_the_exact_relation(relation):
+    from paper_fetch.models.segments import MathInline, SourceRef
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.formula_fidelity import check_formula
+
+    math = "<math><mi>p</mi><mo>∝</mo><mi>q</mi></math>"
+    dom = BeautifulSoup(f'<span data-paper-fetch-mathml="{math}"></span>', "lxml")
+    ref = SourceRef("primary", "/span[1]", "formula")
+    checks = Checks()
+    check_formula(
+        checks,
+        dom.span,
+        MathInline(ref, f"p {relation} q"),
+        source=ref.node_path,
+        target="body.md",
+    )
+    assert [i.code for i in checks.issues] == (
+        [] if relation == r"\propto" else ["inline_semantics_lost"]
+    )
 
 
 def test_candidates_prefer_known_pii_and_pdf_belongs_to_current_article():
@@ -99,24 +123,48 @@ def test_article_scope_authors_captions_references_and_asset_profiles():
     <aside>Assistant recommendation</aside>'''
     markdown, extraction = html.extract_markdown(source, URL, metadata={"doi": DOI})
     assert extraction["extracted_authors"] == ["Ana García"]
-    assert extraction["abstract_sections"][0]["heading"] == "Resumen"
+    assert extraction["abstract_sections"][0].heading == "Resumen"
     assert extraction["references"][0]["label"] == "7"
     assert extraction["references"][0]["doi"] == "10.1000/test"
     assert (
-        "Author Prior finding [Internet] Journal" in extraction["references"][0]["raw"]
+        r"Author Prior finding \[Internet\] Journal"
+        in extraction["references"][0]["raw"]
     )
     assert (
         "Google Scholar" not in markdown and "Assistant recommendation" not in markdown
     )
     assert "Observed result." in markdown
     assert "Supplementary data" in markdown
-    assert html.extract_assets(source, URL, asset_profile="none") == []
-    body = html.extract_assets(source, URL, asset_profile="body")
-    all_assets = html.extract_assets(source, URL, asset_profile="all")
-    assert any(asset["url"] == URL.rsplit("/", 1)[0] + "/high.jpg" for asset in body)
+    all_assets = extraction["extracted_assets"]
+    assert filter_assets_for_profile(all_assets, asset_profile="none") == []
+    body = filter_assets_for_profile(all_assets, asset_profile="body")
+    assert any(
+        asset.get("url") == URL.rsplit("/", 1)[0] + "/high.jpg" for asset in body
+    )
     assert any(asset.get("section") == "appendix" for asset in body)
     assert not any(asset["kind"] == "supplementary" for asset in body)
     assert sum(asset["kind"] == "supplementary" for asset in all_assets) == 1
+
+
+def test_sciencedirect_component_control_does_not_depend_on_a_file_suffix():
+    from paper_fetch.extraction.attachment_ledger import discover_attachments
+
+    page = BeautifulSoup(
+        """<article><figure><a class="download-link" download href="/large.jpg">Image</a></figure>
+        <span class="e-component">
+          <span class="article-attachment">
+            <a class="download-link" href="/content/attachment">Appendix</a>
+          </span>
+        </span></article>""",
+        "lxml",
+    )
+    (entry,) = discover_attachments(page, provider="elsevier", source_url=URL)
+    assert entry.control is page.select_one(".article-attachment a")
+    assert entry.source.role == "attachment"
+    assert entry.targets == (
+        "https://www.sciencedirect.com/content/attachment",
+        "/content/attachment",
+    )
 
 
 def test_pdf_fallback_uses_resolved_pii_after_page_download_links():
@@ -160,10 +208,14 @@ def test_bilingual_abstract_subsections_are_not_body_or_duplicated():
     <div id="body"><h2>Results</h2><p>{"Scientific observations explain the measurement process. " * 35}</p></div></article>"""
     markdown, extraction = html.extract_markdown(source, URL, metadata={"doi": DOI})
     assert [
-        (a["heading"], a["language"], a["order"])
-        for a in extraction["abstract_sections"]
-    ] == [("Resumen", "es", 0), ("Abstract", "en", 1)]
-    assert "### Propósito" in extraction["abstract_sections"][0]["text"]
+        (s.heading, s.language, s.source_order) for s in extraction["abstract_sections"]
+    ] == [
+        ("Resumen", "es", 0),
+        ("Propósito", "es", 1),
+        ("Abstract", "en", 2),
+        ("Objective", "en", 3),
+    ]
+    assert "### Propósito" in markdown
     raw = build_provider_payload(
         provider="elsevier",
         route_kind="html",
@@ -171,6 +223,7 @@ def test_bilingual_abstract_subsections_are_not_body_or_duplicated():
         content_type="text/html",
         body=source.encode(),
         markdown_text=markdown,
+        body_sections=extraction.pop("body_sections"),
         diagnostics={"extraction": extraction},
     )
     article = ElsevierClient(None, {}).to_article_model(
@@ -189,7 +242,11 @@ def test_reference_plain_doi_keeps_block_boundaries_and_ignores_recommendations(
     <div class="host">Journal (2024) 10.1000/plain</div><div class="ReferenceLinks"><a href="https://scholar.google.com/">Google Scholar</a></div></span></li>
     <li><span class="reference"><div>Printed DOI 10.1000/printed</div><a href="https://doi.org/10.1000/linked">Article</a></span></li>
     </ol></div><aside class="recommended-articles"><div id="references"><ol class="references"><li>10.1000/unrelated</li></ol></div></aside></article>"""
-    refs = html._references(BeautifulSoup(source, "lxml"))
+    from paper_fetch.extraction.source_ledger import mark_paths
+
+    soup = BeautifulSoup(source, "lxml")
+    mark_paths(soup)
+    refs = html._references(soup)
     assert [r["doi"] for r in refs] == ["10.1000/plain", "10.1000/linked"]
     assert "Writer A finding Journal" in refs[0]["raw"]
     assert "Google" not in refs[0]["raw"]
@@ -216,7 +273,7 @@ def test_heading_labels_and_front_highlights_follow_structure():
     <div class="highlights"><h4>Highlights</h4><p>Body finding.</p></div></section></div>
     <div class="highlights"><h2>Later statement</h2><p>Tail finding.</p></div></article>"""
     markdown, extraction = html.extract_markdown(source, URL)
-    roles = {s["text"]: s["kind"] for s in extraction["body_sections"]}
+    roles = {s.text: s.kind for s in extraction["body_sections"]}
     assert roles["Front finding."] == roles["Front bullets."] == "front_matter"
     assert roles["Body finding."] == "body"
     assert "## 3. Results" in markdown and "### 3.1. Observations" in markdown
@@ -243,13 +300,14 @@ def test_reference_numbers_are_shared_by_extraction_and_article_without_year_cou
         content_type="text/html",
         body=source.encode(),
         markdown_text=markdown,
+        body_sections=extraction.pop("body_sections"),
         diagnostics={"extraction": extraction},
     )
     article = ElsevierClient(None, {}).to_article_model({"doi": DOI}, raw)
     expected = [
-        '1. <a id="elsevier-key-one"></a>A. Writer. First finding (2024). [Writer, 2024]',
-        "2. 2023 was the observation year. [2023]",
-        "3. B. Writer. Last finding.",
+        r'<a id="elsevier-key-one"></a>A. Writer. First finding (2024). \[Writer, 2024\]',
+        r"2023 was the observation year. \[2023\]",
+        "7. B. Writer. Last finding.",
     ]
     assert [r["raw"] for r in extraction["references"]] == expected
     assert [r.raw for r in article.references] == expected
@@ -258,24 +316,20 @@ def test_reference_numbers_are_shared_by_extraction_and_article_without_year_cou
 
 @pytest.mark.parametrize("label", ["(1)", "1.", "a)", "•"])
 def test_list_label_first_paragraph_and_nested_blocks(label):
-    from paper_fetch.extraction.markdown_render.sections import (
-        render_container_markdown,
-    )
-    from paper_fetch.models.markdown import normalize_markdown_text
+    from paper_fetch.extraction.markdown_render.sections import render_source_sections
     from tests.support.markdown_lists import ancestor, inline_text, markdown_tree
 
     soup = BeautifulSoup(
         f"""<div><ul><li><span class="list-label">{label}</span><span class="list-content">
     <div></div><p>Dividing observations.</p><p>A separate paragraph.</p>
-    <div class="display-formula" data-paper-fetch-markdown="true">$$\nx=1\n$$</div>
+    <div class="display-formula"><script type="math/tex; mode=display">x=1</script></div>
     <figure><img src="figure.png"><figcaption>Fig. 1. Original caption.</figcaption></figure>
     <ul><li>Nested observation.</li></ul></span></li>
     <li><span class="list-label">•</span><span class="list-content"><p>Following observation.</p></span></li></ul></div>""",
         "lxml",
     )
-    lines = []
-    render_container_markdown(soup.div, lines, level=2)
-    markdown = normalize_markdown_text("\n".join(lines))
+    html._prepare_dom(soup, URL)
+    markdown = render_source_sections(soup.div, source_url=URL)[0].text
     assert "•" not in markdown
     tree = markdown_tree(markdown)
     items = tree.children[0].children
@@ -289,6 +343,39 @@ def test_list_label_first_paragraph_and_nested_blocks(label):
     assert "x=1" in inline_text(items[0])
     images = [n for n in tree.walk() if n.type == "image"]
     assert len(images) == 1 and ancestor(images[0], "list_item") is items[0]
+
+
+def test_article_license_is_distinct_from_a_license_in_the_data_paragraph():
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.verification.source_audit import audit_source
+
+    stated = "http://creativecommons.org/licenses/by/4.0/"
+    data_terms = "https://creativecommons.org/licenses/by-sa/3.0/"
+    source = f"""<div id="article"><div class="content-meta-title-authors">
+    <div class="content-meta"><div class="content-meta-license">
+    <a href="{stated}">Creative Commons</a></div></div>
+    <h1 class="content-title">Example</h1></div></div>
+    <div class="body-area"><section id="body"><section><h2>Methods</h2>
+    <p>Data follow <a href="{data_terms}">these terms</a>.</p>
+    <p>{"Repeated measurements show the same pattern in the second region. " * 20}</p>
+    </section></section></div>"""
+    metadata = {"doi": DOI, "title": "Example"}
+    client = ElsevierClient(None, {})
+    raw = browser_payload(client, source, URL, metadata)
+    result = article_from_payload(client.to_article_model(metadata, raw).to_dict())
+    assert result.metadata.license_urls == [stated]
+    assert result.to_ai_markdown(max_tokens="full_text").count(data_terms) == 1
+
+    def mismatches():
+        return [
+            issue["target"]
+            for issue in audit_source(raw.content, result)["checks"]["issues"]
+            if issue["code"] == "metadata_mismatch"
+        ]
+
+    assert not mismatches()
+    result.metadata.license_urls = [data_terms]
+    assert mismatches() == ["metadata.license_urls"]
 
 
 def test_citation_doi_is_bound_to_the_article_and_conflicts_are_rejected():
@@ -313,8 +400,6 @@ def test_citation_doi_is_bound_to_the_article_and_conflicts_are_rejected():
 
 
 def test_source_sections_keep_mixed_reference_notes_and_parent_continuations():
-    from dataclasses import asdict
-
     from paper_fetch.models.codec import article_from_payload
 
     source = f"""<h1>Example</h1><div class="body-area">
@@ -331,20 +416,11 @@ def test_source_sections_keep_mixed_reference_notes_and_parent_continuations():
     <ol class="references"><li><span class="reference"><div class="title">Permissions and download</div>
     <a class="link" href="https://example.test/report">Original study</a><div class="ReferenceLinks">Find via Scopus</div></span></li></ol>
     <p>Bibliographic history.</p></section></div></div>"""
-    markdown, extraction = html.extract_markdown(source, URL)
-    payload = build_provider_payload(
-        provider="elsevier",
-        route_kind="html",
-        source_url=URL,
-        content_type="text/html",
-        body=source.encode(),
-        markdown_text=markdown,
-        diagnostics={"extraction": extraction},
-    )
-    article = ElsevierClient(None, {}).to_article_model(
-        {"doi": DOI, "title": "Example"}, payload
-    )
-    restored = article_from_payload(asdict(article))
+    client = ElsevierClient(None, {})
+    metadata = {"doi": DOI, "title": "Example"}
+    payload = browser_payload(client, source, URL, metadata)
+    article = client.to_article_model(metadata, payload)
+    restored = article_from_payload(article.to_dict())
     assert restored.sections == article.sections
     assert restored.sections[0].language == "fr"
     sections = restored.sections
@@ -410,7 +486,7 @@ def test_sciencedirect_appendices_and_references_do_not_make_empty_body_sufficie
 
 
 @pytest.mark.parametrize("has_markdown", [True, False])
-def test_legacy_body_markdown_is_selected_after_html_extraction(has_markdown):
+def test_legacy_body_markdown_is_replaced_by_original_html_extraction(has_markdown):
     observations = "Scientific observations explain the measurement process. " * 35
     source = (
         f'<article><div id="body"><h2>Results</h2><p>{observations}</p></div></article>'
@@ -429,5 +505,143 @@ def test_legacy_body_markdown_is_selected_after_html_extraction(has_markdown):
     article = ElsevierClient(None, {}).to_article_model({"doi": DOI}, raw)
     rendered = article.to_ai_markdown(max_tokens="full_text")
     assert "Abstract subsection" not in rendered
-    assert ("Archived results." in rendered) == has_markdown
-    assert ("Scientific observations" in rendered) != has_markdown
+    assert "Archived results." not in rendered
+    assert "Scientific observations" in rendered
+    assert article.object_registry and article.object_registry.discovery_complete
+
+
+@pytest.mark.parametrize("change", ["remove-caption", "label", "sentence"])
+def test_figure_number_belongs_to_the_caption_sentence(change):
+    from dataclasses import replace
+
+    from paper_fetch.models.segments import ObjectEmbed
+    from tests.support.verification.source_audit import audit_source
+
+    client = ElsevierClient(None, {})
+    metadata = {"doi": DOI, "title": "Plot"}
+    source = f"""<meta name="citation_doi" content="{DOI}"><h1>Plot</h1>
+    <div id="body"><section><h2>Results</h2><p>{"The measured result is stable. " * 60}</p>
+    <figure id="f1" class="figure"><img src="plot.png"><span class="captions">
+    <span><p id="fc"><span class="label">Fig. 3</span>. Measurements with <em>n</em> samples.</p></span></span>
+    </figure></section></div>"""
+    raw = browser_payload(client, source, URL, metadata)
+    article = client.to_article_model(metadata, raw)
+
+    def issues():
+        return {
+            (i["gate"], i["code"])
+            for i in audit_source(raw.content, article)["checks"]["issues"]
+        }
+
+    assert not issues()
+    (obj,) = article.object_registry.objects.values()
+    assert obj.label == "Fig. 3"
+    assert "**Fig. 3**. Measurements with *n* samples." in article.to_ai_markdown(
+        max_tokens="full_text"
+    )
+    if change == "remove-caption":
+        for section in article.sections:
+            section.segments = tuple(
+                b
+                for b in section.segments
+                if not (isinstance(b, ObjectEmbed) and b.role == "caption")
+            )
+    elif change == "label":
+        obj.label = "Fig. 1"
+    else:
+        (sentence,) = obj.rich_caption
+        obj.rich_caption = (replace(sentence, content=sentence.content[1:]),)
+    assert ("G4", "figure_label_mismatch") in issues()
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        ("delete", "block_missing"),
+        ("move", "block_order_changed"),
+        ("style", "inline_semantics_lost"),
+        ("text", "inline_semantics_lost"),
+    ],
+)
+def test_inline_runs_between_block_siblings_survive_production(change, code):
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.verification.source_audit import audit_source
+
+    client = ElsevierClient(None, {})
+    metadata = {"doi": DOI, "title": "Plot"}
+    native = f"""<h1>Plot</h1><div id="body"><section><h2>Results</h2>
+    <p>{"The measured result is stable. " * 60}</p>First <span>Menu</span> and <em>p</em>.
+    <p>Between.</p><div>Subscribe to the treatment group.</div>Last.</section></div>"""
+    payload = browser_payload(client, native, URL, metadata)
+    article = article_from_payload(client.to_article_model(metadata, payload).to_dict())
+
+    def issues():
+        return {
+            (i["gate"], i["code"])
+            for i in audit_source(payload.content, article)["checks"]["issues"]
+        }
+
+    assert not issues()
+    md = article.to_ai_markdown(max_tokens="full_text")
+    assert (
+        md.index("First Menu and *p*.")
+        < md.index("Between.")
+        < md.index("Subscribe to the treatment group.")
+        < md.index("Last.")
+    )
+    section = article.sections[-1]
+    intro, first, between, observation, last = section.segments
+    if change == "delete":
+        section.segments = intro, first, between, last
+    elif change == "move":
+        section.segments = intro, between, first, observation, last
+    else:
+        start, label, join, em, end = first.content
+        content = (
+            (start, label, join, *em.children, end)
+            if change == "style"
+            else (start, replace(label, value="Edited"), join, em, end)
+        )
+        section.segments = (
+            intro,
+            replace(first, content=content),
+            between,
+            observation,
+            last,
+        )
+    assert ("G2", code) in issues()
+
+
+def test_pii_only_request_binds_declared_page_doi_before_objects():
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.base import ProviderFailure
+
+    body = f"""<html><head><meta name="citation_doi" content="{DOI}"></head>
+    <body><div id="body"><section><h2>Results</h2><p>{"Measured values agree. " * 90}</p>
+    <figure id="f1" class="figure"><img src="plot.png"><span class="captions">
+    <span><p><span class="label">Fig. 1</span>. Results.</p></span></span>
+    </figure></section></div></body></html>""".encode()
+    client = ElsevierClient(None, {})
+
+    def fetch(metadata):
+        raw = build_provider_payload(
+            provider="elsevier",
+            route_kind="html",
+            source_url=URL,
+            content_type="text/html",
+            body=body,
+        )
+        article = client.to_article_model(metadata, raw)
+        declared = raw.content.source_inputs.sources.registry
+        assert declared.article_id == article.doi == DOI
+        (object_id,) = declared.objects
+        restored = article_from_payload(article.to_dict())
+        assert list(restored.object_registry.objects) == [object_id]
+        return object_id
+
+    assert fetch({"landing_page_url": URL}) == fetch({"doi": DOI})
+    with pytest.raises(ProviderFailure) as exc:
+        fetch({"doi": "10.1016/unrelated"})
+    assert exc.value.code == "identity_mismatch"

@@ -1,14 +1,9 @@
 """Object-scoped assertions against original publisher content."""
 
 import re
-from contextlib import nullcontext
 from dataclasses import dataclass
 
-from tests.support.canonical_content import (
-    comparable_cell,
-    source_cell_text,
-    source_table_grid,
-)
+from tests.support.canonical_content import comparable_cell
 
 
 @dataclass
@@ -19,345 +14,102 @@ class RenderedTable:
 
 
 def rendered_tables(markdown):
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.markdown_evidence import MarkdownEvidence
+
+    evidence = MarkdownEvidence(markdown.encode())
     result = []
-    for match in re.finditer(r"^[ \t]*\|[^\n]*(?:\n[ \t]*\|[^\n]*)*", markdown, re.M):
-        rows = [
-            [
-                comparable_cell(c)
-                for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))
+    previous_byte = previous_char = 0
+    for first, last in sorted(evidence.tables):
+        start = previous_char + len(evidence.raw[previous_byte:first].decode())
+        block = evidence.raw[first:last].decode()
+        previous_char = start
+        previous_byte = first
+        if block.startswith("<table"):
+            table = BeautifulSoup(block, "html.parser").table
+            rows = [
+                [
+                    comparable_cell(cell.get_text(" ", strip=True))
+                    for cell in row.find_all(["th", "td"], recursive=False)
+                ]
+                for row in table.find_all("tr")
+                if row.find_parent("table") is table
             ]
-            for line in match[0].splitlines()
-        ]
-        result.append(RenderedTable(match.start(), match.end(), rows))
+        else:
+            rows = [
+                [comparable_cell(c) for c in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
+                for line in block.splitlines()
+            ]
+        result.append(RenderedTable(start, start + len(block), rows))
     return result
 
 
-def row_matches(actual, expected, cells):
-    if len(actual) < len(expected) or any(actual[len(expected) :]):
-        return False
-    for column, text in enumerate(expected):
-        full_width = cells[column] is not None and all(
-            c is cells[column] for c in cells
-        )
-        if full_width and column and actual[column] == "":
+def table_reading(article):
+    """Run a complete reading once so fault controls can damage only its bytes."""
+    from paper_fetch.models.schema import RenderOptions
+    from paper_fetch.workflow.acceptance.delivery_fidelity import DeliveryInput
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+
+    request = RenderOptions(
+        asset_profile="all", include_refs="all", max_tokens="full_text"
+    )
+    envelope = build_fetch_envelope(
+        article, modes={"article", "markdown"}, render=request
+    )
+    return DeliveryInput(envelope, request)
+
+
+def assert_source_tables(sources, reading, *, markdown=None):
+    """Compare raw source declarations to the registry, then consume the reading in order."""
+    from xml.etree.ElementTree import Element
+
+    from bs4 import Tag
+
+    from tests.support.verification.delivery_fidelity import check_decisions
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.markdown_evidence import (
+        MarkdownEvidence,
+        inspect_body,
+    )
+    from tests.support.verification.observations import (
+        check_tandf_viewers,
+        observe,
+    )
+    from tests.support.verification.source_audit import _native_objects
+    from tests.support.verification.source_coverage import _inspect
+
+    article = reading.envelope.article
+    registry = article.object_registry
+    assert registry is not None
+    checks = Checks(
+        formula_diagnostics=article.quality.semantic_losses.formula_diagnostics
+    )
+    mirrors = (
+        check_tandf_viewers(checks, sources) if registry.provider == "tandf" else {}
+    )
+    for key, resource in sources.resources.items():
+        raw = sources.roots[key]
+        if not isinstance(raw, (Tag, Element)):
             continue
-        if actual[column] != text:
-            return False
-    return True
+        nodes = {path: node for path, _, node in _inspect(raw, resource.kind)}
+        facts = observe(resource, raw, table_mirrors=mirrors)
+        _native_objects(checks, resource, nodes, facts, registry, article)
+    assert not checks.issues, checks.issues[:5]
 
-
-def assert_source_tables(
-    tables, markdown, subtests=None, *, prose_runs=None, provider=None
-):
-    if provider == "rsc":
-        from bs4 import BeautifulSoup
-
-        from tests.support.canonical_content import text_key
-
-        def rows(table):
-            return [
-                (
-                    row.parent.name,
-                    [
-                        (
-                            cell.name,
-                            cell.get("rowspan"),
-                            cell.get("colspan"),
-                            text_key(cell.get_text()),
-                            [
-                                (n.name, text_key(n.get_text()))
-                                for n in cell.select("sup, sub, br")
-                            ],
-                        )
-                        for cell in row.find_all(["th", "td"], recursive=False)
-                    ],
-                )
-                for row in table.select("tr")
-            ]
-
-        rendered = BeautifulSoup(markdown, "lxml").select("table")
-        assert [rows(table) for table in tables] == [rows(table) for table in rendered]
-        return
-    groups = rendered_tables(markdown)
-    # MDPI captures main tables in a trailing gallery, after appendix tables.
-    # The public renderer restores main tables before the appendix.
-    if provider == "mdpi":
-        tables = sorted(
-            tables,
-            key=lambda t: (
-                0 if t.find_parent(id=re.compile(r"^FiguresandTables?$")) else 1
-            ),
-        )
-
-    def cell_text(cell):
-        return source_cell_text(
-            cell,
-            citation_superscript=provider == "science",
-            title_case_headings=provider == "annualreviews",
-            empty_bibr=provider == "copernicus",
-        )
-
-    next_group = 0
-    checked = 0
-    for table_index, table in enumerate(tables, 1):
-        grid = source_table_grid(table)
-        if (
-            provider == "copernicus"
-            and grid
-            and len(grid[0][1]) > 1
-            and len({id(c) for c in grid[0][1]}) == 1
-        ):
-            # A full-width CALS title introduces a field group. Check each
-            # column independently, including the percentages of shared spanners.
-            starts = [
-                i
-                for i, (_, cells) in enumerate(grid)
-                if len({id(c) for c in cells}) == 1
-            ]
-            for begin, limit in zip(starts, [*starts[1:], len(grid)], strict=True):
-                title = comparable_cell(cell_text(grid[begin][1][0]))
-                group = groups[next_group]
-                before = groups[next_group - 1].end if next_group else 0
-                assert title in comparable_cell(markdown[before : group.start])
-                fields = grid[begin + 1][1]
-                headers = [comparable_cell(cell_text(c)) if c else "" for c in fields]
-                data = begin + 2
-                if len({id(c) for c in fields}) < len(fields):
-                    leaves = grid[data][1]
-                    headers = [
-                        a + "/" + comparable_cell(cell_text(b))
-                        if b and cell_text(b).strip()
-                        else a
-                        for a, b in zip(headers, leaves, strict=True)
-                    ]
-                    data += 1
-                assert group.rows[0] == headers
-                expected = [
-                    [comparable_cell(cell_text(c)) if c else "" for c in cells]
-                    for _, cells in grid[data:limit]
-                ]
-                assert group.rows[2:] == expected
-                checked += limit - begin
-                next_group += 1
-            continue
-        if provider == "science":
-            # Source rowspans bind one model's statistics to wrapped covariates.
-            # Keep an independent logical-row expectation from those source cells.
-            from copy import deepcopy
-
-            logical = []
-            for row, cells in grid:
-                if (
-                    logical
-                    and cells[:-1]
-                    and all(
-                        left is right
-                        for left, right in zip(
-                            cells[:-1], logical[-1][1][:-1], strict=True
-                        )
-                    )
-                ):
-                    tail = logical[-1][1][-1]
-                    text = tail.__dict__["_source_text"]
-                    separator = (
-                        ""
-                        if text.rstrip().endswith(
-                            ("LITERALASTERISK", "/", "−", "-", "+")
-                        )
-                        else " "
-                    )
-                    tail.__dict__["_source_text"] = (
-                        text + separator + source_cell_text(cells[-1])
-                    )
-                else:
-                    copied = list(cells)
-                    copied[-1] = deepcopy(copied[-1])
-                    copied[-1].__dict__["_source_text"] = source_cell_text(cells[-1])
-                    logical.append((row, copied))
-            grid = logical
-        is_list = (
-            table.select_one(".list-td") is not None
-            or table.find_parent(class_="list-paired") is not None
-            or table.find_parent(id="html-glossary") is not None
-        )
-        anchors = [
-            (cells, [comparable_cell(cell_text(c)) if c else "" for c in cells])
-            for row, cells in grid
-            if len(cells) > 1
-            and not row.find_parent("thead")
-            and not all(c is not None and c.name == "th" for c in cells)
-            and not all(c is cells[0] for c in cells)
-        ]
-        if not anchors and not is_list:
-            anchors = [
-                (cells, [comparable_cell(cell_text(c)) if c else "" for c in cells])
-                for row, cells in grid
-                if len(cells) > 1 and not row.find_parent("thead")
-            ]
-            if not anchors:
-                anchors = [
-                    (cells, [comparable_cell(cell_text(c)) if c else "" for c in cells])
-                    for _, cells in grid
-                    if len(cells) > 1
-                ]
-        if not is_list and anchors:
-            cells, expected = anchors[0]
-            group_index = next(
-                (
-                    i
-                    for i in range(next_group, len(groups))
-                    if any(row_matches(r, expected, cells) for r in groups[i].rows)
-                ),
-                None,
-            )
-            assert group_index is not None, (
-                table_index,
-                "missing or reused table",
-                expected,
-            )
-            count = max(1, len(table.find_all("tgroup", recursive=False)))
-            owned = groups[group_index : group_index + count]
-            assert len(owned) == count, (table_index, "missing split table")
-            rows = [r for group in owned for r in group.rows]
-            start = groups[group_index - 1].end if group_index else 0
-            end = (
-                groups[group_index + count].start
-                if group_index + count < len(groups)
-                else len(markdown)
-            )
-            scope = markdown[start:end]
-            assert_table_notes(table, markdown[owned[-1].end : end])
-            next_group = group_index + count
-            if prose_runs is not None:
-                if provider == "elsevier" and table.find_parent("floats"):
-                    root = table
-                    while root.parent is not None:
-                        root = root.parent
-                    anchor = root.find("float-anchor", refid=table.get("id"))
-                    callout = (
-                        anchor
-                        if anchor is not None
-                        else root.find("cross-ref", refid=table.get("id"))
-                    )
-                    if callout is not None:
-                        list_node = callout.find_parent("list")
-                        position_node = callout.find_parent("para") or list_node
-                        if position_node is not None:
-                            # A float anchor can precede a nested list within
-                            # this paragraph. Only prose before the anchor is
-                            # a preceding neighbor, not the later list items.
-                            if callout.name == "float-anchor" and position_node.find(
-                                "list"
-                            ):
-                                position_node = callout
-                            assert_object_position(
-                                position_node,
-                                markdown,
-                                owned[0].start,
-                                owned[-1].end,
-                                prose_runs,
-                            )
-                elif not (
-                    table.find_parent(id=re.compile(r"^FiguresandTables?$"))
-                    or (
-                        provider == "mdpi"
-                        and table.find_parent(
-                            class_="html-table_show",
-                            attrs={"data-hidden-media-relocate": "true"},
-                        )
-                    )
-                ):
-                    assert_object_position(
-                        table, markdown, owned[0].start, owned[-1].end, prose_runs
-                    )
-        else:
-            # Semantic lists and one-column tables have no pipe-table contract.
-            # They retain source-order text checks rather than claiming a grid.
-            scope = markdown
-            rows = []
-        comparable_markdown = "".join(
-            comparable_cell(line) for line in scope.splitlines()
-        )
-        cursor = 0
-        for row_index, (row, cells) in enumerate(grid, 1):
-            expected = [comparable_cell(cell_text(c)) if c else "" for c in cells]
-            with (
-                subtests.test(table=table_index, row=row_index)
-                if subtests
-                else nullcontext()
-            ):
-                if is_list:
-                    for cell in row.find_all(["td", "th"], recursive=False):
-                        if "list-td" not in cell.get("class", []):
-                            assert (
-                                comparable_cell(cell_text(cell)) in comparable_markdown
-                            )
-                elif row.find_parent("thead") or all(
-                    c is not None and c.name == "th" for c in cells
-                ):
-                    for text in expected:
-                        assert text in comparable_markdown, (
-                            table_index,
-                            row_index,
-                            text,
-                        )
-                    if len(cells) > 1 and not all(c is cells[0] for c in cells):
-                        column_expected = list(expected)
-                        if provider == "acs" and row.find_parent("thead"):
-                            lifted = {}
-                            for col, cell in enumerate(cells):
-                                if (
-                                    cell is not None
-                                    and int(cell.get("colspan") or 1) > 1
-                                    and "=" in cell_text(cell)
-                                ):
-                                    lifted[id(cell)] = expected[col]
-                                    column_expected[col] = ""
-                            # Model spanners are standalone group prefixes,
-                            # while the following short header row still checks
-                            # every source column. Data row checks stay exact.
-                            prefix = markdown[start : owned[0].start]
-                            prefix_lines = [
-                                comparable_cell(line) for line in prefix.splitlines()
-                            ]
-                            for text in lifted.values():
-                                assert prefix_lines.count(text) == 1, (
-                                    table_index,
-                                    "group model",
-                                    text,
-                                )
-                        assert any(
-                            len(actual) >= len(column_expected)
-                            and all(
-                                text in actual[col]
-                                for col, text in enumerate(column_expected)
-                            )
-                            for actual in rows
-                        ), (table_index, "header columns", column_expected)
-                elif len(cells) == 1:
-                    assert expected[0] in comparable_markdown, (
-                        table_index,
-                        row_index,
-                        expected,
-                    )
-                else:
-                    matched = next(
-                        (
-                            i
-                            for i in range(cursor, len(rows))
-                            if row_matches(rows[i], expected, cells)
-                        ),
-                        None,
-                    )
-                    assert matched is not None, (
-                        table_index,
-                        row_index,
-                        expected,
-                        rows[cursor : cursor + 2],
-                    )
-                    cursor = matched + 1
-                checked += 1
-    return checked
+    # A moved table can preserve every cell. Consume the surrounding blocks too.
+    entries = check_decisions(
+        checks,
+        article=article,
+        request=reading.render,
+        decisions=reading.decisions(),
+        truncated=False,
+    )
+    raw = reading.envelope.markdown if markdown is None else markdown
+    inspect_body(
+        checks, article, entries, MarkdownEvidence(raw.encode()), target="body.md"
+    )
+    assert not checks.issues, checks.issues[:5]
 
 
 def image_matches_source(url, asset, original, provider):

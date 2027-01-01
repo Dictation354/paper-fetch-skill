@@ -100,7 +100,33 @@ def _build_success(**overrides):
     return build_manifest_record(**values)
 
 
-def test_complete_record_derives_identity_acceptance_trace_and_artifacts() -> None:
+@pytest.mark.parametrize(
+    "message", [None, "Unavailable. Authorization: Bearer FAKE_PRIVATE"]
+)
+def test_discovery_failure_uses_the_public_message_or_recorded_reason(message):
+    from tests.support.supplementary import envelope
+
+    result = envelope(complete=False)
+    failure = {"reason": "unsupported_media", "source": "primary:/article[1]/a[1]"}
+    if message:
+        failure["message"] = message
+    result.supplementary.discovery_failures.append(failure)
+    record = _build_success(
+        envelope=result,
+        query=result.doi,
+        request_parameters={"target": "supplementary"},
+        requested_outputs={"markdown"},
+    )
+    assert record.record_status == ManifestRecordStatus.FAILED
+    assert record.error.reason == (
+        "Unavailable. [redacted]" if message else "unsupported_media"
+    )
+    assert "FAKE_PRIVATE" not in record.model_dump_json()
+
+
+def test_completed_record_derives_identity_and_trace_but_hashes_alone_do_not_prove_delivery() -> (
+    None
+):
     primary = "/archive/论文-正文.md"
     saved = "/archive/论文-保存副本.md"
     record = _build_success(
@@ -126,14 +152,16 @@ def test_complete_record_derives_identity_acceptance_trace_and_artifacts() -> No
         ),
     )
 
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 6
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 7
     assert record.record_status == ManifestRecordStatus.COMPLETED
     assert record.request.query == "  DOI:10.1000/ACCEPTANCE — 气候响应  "
     assert record.acceptance.identity.doi == "10.1000/acceptance"
     assert record.acceptance.provenance.source == "elsevier_xml"
     assert record.acceptance.provenance.acquisition is not None
     assert record.acceptance.provenance.acquisition.route == "xml_api"
-    assert record.acceptance.overall == OverallAcceptanceStatus.COMPLETE
+    assert record.acceptance.overall == OverallAcceptanceStatus.DEGRADED
+    assert "delivery_not_verified" in record.acceptance.fidelity.delivery_issue_codes
+    assert "projection_not_verified" in record.acceptance.fidelity.delivery_issue_codes
     assert record.trace[0].stage == "resolve"
     assert record.acceptance.provenance.fallback_codes == ()
     assert record.acceptance.provenance.warning_codes == ()
@@ -235,6 +263,38 @@ def test_failed_record_preserves_structured_error() -> None:
     assert record.error.model_dump(mode="json") == error
 
 
+def test_f17_manifest_diagnostics_preserve_context_without_credentials() -> None:
+    event = trace_event(
+        "fulltext",
+        "provider",
+        "fail",
+        message="Retry token=FAKE_PRIVATE later",
+        target="https://example.org/paper;jsessionid=FAKE_PRIVATE;lang=en/file",
+    )
+    record = build_manifest_record(
+        tool_version="test",
+        run_id=RUN_ID,
+        index=1,
+        attempt=1,
+        query="10.1000/acceptance",
+        request_parameters={},
+        asset_profile="none",
+        error={
+            "status": "error",
+            "reason": "Login needed. Authorization: Basic FAKE_PRIVATE",
+            "details": {"Authorization": "FAKE_PRIVATE", "note": "paper;2"},
+        },
+        trace=[event],
+        warnings=["Request token=FAKE_PRIVATE expired"],
+    )
+    assert "FAKE_PRIVATE" not in record.to_json()
+    assert record.trace[0].target == "https://example.org/paper;lang=en/file"
+    assert record.trace[0].message == "Retry token=[redacted] later"
+    assert record.warnings == ("Request token=[redacted] expired",)
+    assert record.error is not None and record.error.reason.startswith("Login needed.")
+    assert record.error.model_dump()["details"] == {"note": "paper;2"}
+
+
 def test_aborted_record_is_distinct_from_failure() -> None:
     record = build_manifest_record(
         tool_version="3.1.0",
@@ -310,10 +370,10 @@ def test_unicode_round_trip_additive_compatibility_and_stable_fingerprint() -> N
     assert parse_manifest_record(payload) == record
     payload["future_additive_field"] = {"v3_reader": True}
     assert parse_manifest_record(payload) == record
+    assert "reused_from_manifest" not in payload
     payload["reused_from_manifest"] = "/archive/manifest.json"
-    assert (
-        parse_manifest_record(payload).reused_from_manifest == "/archive/manifest.json"
-    )
+    with pytest.raises(ValueError, match="Legacy manifest aliases"):
+        parse_manifest_record(payload)
 
     reordered = {
         "query": record.request.query,
@@ -364,6 +424,21 @@ def test_fixed_clock_uuid_stat_and_hash_make_records_byte_stable() -> None:
     assert first.completed_at == COMPLETED_AT
 
 
+def test_published_v6_schema_remains_the_original_acceptance_v4_contract() -> None:
+    from importlib.resources import files
+
+    packaged = files("paper_fetch.resources.manifest")
+    schema = json.loads(
+        packaged.joinpath("manifest-record-v6.schema.json").read_bytes()
+    )
+    Draft202012Validator.check_schema(schema)
+    assert schema["properties"]["schema_version"]["const"] == 6
+    assert "fidelity_binding" not in schema["properties"]
+    acceptance = schema["$defs"]["FetchAcceptanceReport"]["properties"]
+    assert acceptance["schema_version"]["const"] == 4
+    assert "fidelity" not in acceptance
+
+
 def test_packaged_json_schema_is_current_and_validates_round_trip_payload() -> None:
     record = _build_success()
     schema = manifest_record_json_schema()
@@ -373,7 +448,7 @@ def test_packaged_json_schema_is_current_and_validates_round_trip_payload() -> N
     Draft202012Validator(schema).validate(record.to_dict())
     assert schema["properties"]["index"]["minimum"] == 1
     assert schema["properties"]["attempt"]["minimum"] == 1
-    assert schema["properties"]["schema_version"]["const"] == 6
+    assert schema["properties"]["schema_version"]["const"] == 7
 
 
 @pytest.mark.parametrize("field", ["schema_version", "request_fingerprint"])
@@ -392,7 +467,7 @@ def test_index_and_attempt_are_one_based() -> None:
             _build_success(**overrides)
 
 
-@pytest.mark.parametrize("version", [3, 4, 5])
+@pytest.mark.parametrize("version", [3, 4, 5, 6])
 def test_legacy_manifest_is_not_a_reading_authority(version):
     payload = _build_success().to_dict()
     payload["schema_version"] = version

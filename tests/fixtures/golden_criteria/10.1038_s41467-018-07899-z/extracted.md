@@ -8,12 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16412
+token_estimate: 16376
 ---
 
 # A quasi-integral controller for adaptation of genetic modules to variable ribosome demand
-
-**Yili Qian** · [ORCID: orcid.org/0000-0002-1097-0401](https://orcid.org/0000-0002-1097-0401)
 
 ## Abstract
 
@@ -35,11 +33,11 @@ In this paper, we design a post-TX feedback controller in which alteration of a 
 
 A genetic circuit is commonly viewed as the composition of TX devices, which are systems that take TX regulators as inputs and produce proteins (possibly also TX regulators) as outputs. Modularity, the property according to which the i/o behavior of a system does not change with its context, is required for bottom-up design of synthetic genetic circuits<sup>[33](https://www.nature.com/articles/s41467-018-07899-z#ref-CR33)</sup>. However, the salient properties of a TX device often depend on its context, which includes both direct connectivity to and mere presence of other TX devices<sup>[1](https://www.nature.com/articles/s41467-018-07899-z#ref-CR1),[3](https://www.nature.com/articles/s41467-018-07899-z#ref-CR3)</sup>. While problems of loads due to direct connectivity have been addressed in earlier works<sup>[4](https://www.nature.com/articles/s41467-018-07899-z#ref-CR4),[5](https://www.nature.com/articles/s41467-018-07899-z#ref-CR5)</sup>, the problem of context-dependence due to resource sharing remains largely open<sup>[7](https://www.nature.com/articles/s41467-018-07899-z#ref-CR7),[9](https://www.nature.com/articles/s41467-018-07899-z#ref-CR9),[10](https://www.nature.com/articles/s41467-018-07899-z#ref-CR10),[11](https://www.nature.com/articles/s41467-018-07899-z#ref-CR11),[12](https://www.nature.com/articles/s41467-018-07899-z#ref-CR12)</sup>. Figure [1](https://www.nature.com/articles/s41467-018-07899-z#Fig1) shows a cartoon of this problem along with the solution that we aim to implement in this paper. Specifically, with reference to Fig. [1a](https://www.nature.com/articles/s41467-018-07899-z#Fig1), the demand for ribosomes imparted by one TX device (TX device 2) in response to its regulatory input (*u*<sub>2</sub>) leads to a change *d* in the concentration of available ribosomes. This, in turn, affects the output (*y*<sub>1</sub>) of a different TX device (TX device 1), despite its intended regulatory input (*u*<sub>1</sub>) is unchanged (Fig. [1b](https://www.nature.com/articles/s41467-018-07899-z#Fig1)). As a result, the two TX devices become indirectly connected, breaking modularity, and confounding circuit design.
 
+**Fig. 1**
+
 ![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig1_HTML.png)
 
-**Figure 1.**
-
-The problem of modularity in resource-limited genetic circuits. **a** Each TX device *i* (*i* = 1, 2) takes a TX regulator as input (*u*<sub><em>i</em></sub>) and produces a protein as output (*y*<sub><em>i</em></sub>). Each device can be decomposed into the cascade of key biological processes, here depicted as transcription (TX), post-TX mRNA processing, translation (TL), and post-TL protein processing. The TX (TL) block takes as input a TX regulator’s (mRNA) concentration and gives as output the TX (TL) rate. The post-TX (TL) mRNA (protein) processing block takes TX (TL) rate as input and produces mRNA (protein) concentration as output. These blocks can include processes affecting the stability of molecules (including dilution due to cell growth) or molecule activity (i.e., covalent modification). When multiple TX devices share a pool of limited ribosomes, the demand from one device causes a change *d* in ribosome availability, which affects TL in other devices, creating unintended interactions among TX devices. **b** Example behavior for the two-device circuit depicted in (**a**). The output from TX device 1 (*y*<sub>1</sub>) becomes coupled to the input to TX device 2 (*u*<sub>2</sub>), resulting in a circuit that lacks modularity. **c** Block diagram of an embedded post-TX feedback control design. A post-TX controller senses the TL rate of the GOI, takes as input the TX rate of the GOI, and, based on these two quantities, adjusts the mRNA level by post-TX mRNA processing in order to compensate for the effect of *d*. **d** The desired outcome from a regulated TX device is that despite TX device 2 is increasingly activated, the output of TX device 1 remains unchanged when presented with a constant input *u*<sub>1</sub>
+The problem of modularity in resource-limited genetic circuits. **a** Each TX device *i* (*i* = 1, 2) takes a TX regulator as input (*u*<sub>*i*</sub>) and produces a protein as output (*y*<sub>*i*</sub>). Each device can be decomposed into the cascade of key biological processes, here depicted as transcription (TX), post-TX mRNA processing, translation (TL), and post-TL protein processing. The TX (TL) block takes as input a TX regulator’s (mRNA) concentration and gives as output the TX (TL) rate. The post-TX (TL) mRNA (protein) processing block takes TX (TL) rate as input and produces mRNA (protein) concentration as output. These blocks can include processes affecting the stability of molecules (including dilution due to cell growth) or molecule activity (i.e., covalent modification). When multiple TX devices share a pool of limited ribosomes, the demand from one device causes a change *d* in ribosome availability, which affects TL in other devices, creating unintended interactions among TX devices. **b** Example behavior for the two-device circuit depicted in (**a**). The output from TX device 1 (*y*<sub>1</sub>) becomes coupled to the input to TX device 2 (*u*<sub>2</sub>), resulting in a circuit that lacks modularity. **c** Block diagram of an embedded post-TX feedback control design. A post-TX controller senses the TL rate of the GOI, takes as input the TX rate of the GOI, and, based on these two quantities, adjusts the mRNA level by post-TX mRNA processing in order to compensate for the effect of *d*. **d** The desired outcome from a regulated TX device is that despite TX device 2 is increasingly activated, the output of TX device 1 remains unchanged when presented with a constant input *u*<sub>1</sub>
 
 To restore modularity of TX device 1, we seek to design a post-TX feedback controller embedded in this device with the aim of making the device’s i/o behavior independent of TX device 2. To compensate for a change in the device’s output *y*<sub>1</sub> imparted by a drop or an increase *d* in free ribosome concentration, this post-TX controller senses the TX device 1’s translation (TL) rate, which is proportional to free ribosome concentration, and then appropriately adjust the device’s mRNA level *m*<sub>1</sub> through post-TX mRNA processing (Fig. [1c](https://www.nature.com/articles/s41467-018-07899-z#Fig1)). As a result, under a fixed input *u*<sub>1</sub>, the output *y*<sub>1</sub> of TX device 1 should ideally adapt to changes in ribosome demand by TX device 2 (Fig. [1d](https://www.nature.com/articles/s41467-018-07899-z#Fig1)). Since this feedback design is post-TX, it is orthogonal to the intended regulatory input *u*<sub>1</sub> and output *y*<sub>1</sub> of TX device 1, enabling seamless composition of multiple TX devices through pre-defined TX regulatory interactions.
 
@@ -49,9 +47,9 @@ The problem of making the output of TX device 1 independent of TX device 2’s i
 
 Figure [2a](https://www.nature.com/articles/s41467-018-07899-z#Fig2) illustrates the genetic circuit diagram of the specific post-TX controller that we design in this paper. In order to evaluate the ability of a post-TX controller to make the output of TX device 1 adapt to changing ribosome demand by TX device 2, we assembled a library of test-bed genetic circuits with two TX devices shown in Fig. [2a](https://www.nature.com/articles/s41467-018-07899-z#Fig2). Specifically, since TX device 2 needs to apply a variable demand for ribosomes, we made TX device 2 externally inducible and made red fluorescent protein (RFP) as its output to assess ribosome demand. We embedded a post-TX controller enabled by sRNA silencing in TX device 1. For this device, we chose constitutive promoters since our design needs to demonstrate that the TX device’s output (green fluorescent protein (GFP) level) stays unchanged when its input is kept constant, despite a change in ribosome availability. This is a model system for studying competition for ribosomes as employed in earlier works<sup>[7](https://www.nature.com/articles/s41467-018-07899-z#ref-CR7),[11](https://www.nature.com/articles/s41467-018-07899-z#ref-CR11),[24](https://www.nature.com/articles/s41467-018-07899-z#ref-CR24),[34](https://www.nature.com/articles/s41467-018-07899-z#ref-CR34)</sup>. Specifically, referring to Fig. [2a](https://www.nature.com/articles/s41467-018-07899-z#Fig2), a pLacIQ promoter is used to constitutively express LuxR. In the presence of LuxR’s effector *N*-hexanoyl-l-homoserine lactone (AHL), AHL-bound LuxR (*u*<sub>2</sub>) is formed to activate TX device 2 to produce disturbance output RFP (*y*<sub>2</sub>). These two genes constitute a resource competitor that demands more ribosomes when AHL concentration increases, leading to a decrease in the amount of available ribosomes to translate mRNAs in TX device 1.
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig2_HTML.png)
+**Fig. 2**
 
-**Figure 2.**
+![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig2_HTML.png)
 
 sRNA-mediated post-TX controllers. **a** Circuit diagram of a regulated TX device 1 with inducible TX device 2 functioning as a resource competitor. Upwards arrow with tip rightwards indicate promoters, semicircles represent RBSs, orange box with letter B stands for sRNA-A targeting sequence, and “T” symbols represent terminators. The feedback controller consists of ECF32, co-transcribed with GFP, which is used to sense GFP translation rate and to actuate transcription of sRNA-A. sRNA-A antisenses its targeting sequence on the mRNA for degradation of both RNA molecules. **b** Block diagram representation of the sRNA-mediated post-TX controller. The ratio between ECF32 and GFP TL rates is *k* as defined in panel **a** (see Supplementary Eq. ([9)](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) and Supplementary Note [7](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) for derivation), which we call here the feedback gain. ECF32 TL rate enters the ECF32 post-TL processing block, which produces ECF32 protein (*p*<sub>1</sub>) as output. This, in turn, enters as an input the process that produces sRNA-A *s*<sub>1</sub> (sRNA-A dynamics), which is constituted by sRNA-A TX through pECF32 and sRNA degradation (mRNA coupled and uncoupled). As a last step, sRNA-A enters the mRNA *m*<sub>1</sub> post-TX processing block to silence mRNA *m*<sub>1</sub>. **c** Circuit diagram of an unregulated TX device 1 with inducible TX device 2 functioning as a resource competitor. The pECF32 promoter and sRNA-A in (**a**) are removed
 
@@ -101,7 +99,7 @@ $$
 
 (5)
 
-where, we have defined *e*(*t*) = *TDH*(*u*<sub>1</sub>)/(*kT*<sub>s</sub>) − *y*<sub>1</sub>(*t*). Suppose that the ODE model ([2](https://www.nature.com/articles/s41467-018-07899-z#Equ2)) and ([4](https://www.nature.com/articles/s41467-018-07899-z#Equ4)) is stable, then the time derivative of *z* in ([5](https://www.nature.com/articles/s41467-018-07899-z#Equ5)) reaches 0 at steady state, resulting in the steady state output to be *y*<sub>1</sub> = *TDH*(*u*<sub>1</sub>)/(*kT*<sub>s</sub>), which is independent of the disturbance *d*. This implies that expression of the regulated TX device 1 (*y*<sub>1</sub>) is independent of (i.e., adapts perfectly to) the disturbance *d* and only depends on its own regulatory input *u*<sub>1</sub>. However, due to (i) degradation by RNase and (ii) dilution due to fast growth of bacteria, decay of uncoupled mRNA and sRNA are unavoidable in practice<sup>[37](https://www.nature.com/articles/s41467-018-07899-z#ref-CR37)</sup> (*δ* &gt; 0). As a consequence, the memory variable dynamics become
+where, we have defined *e*(*t*) = *TDH*(*u*<sub>1</sub>)/(*kT*<sub>s</sub>) − *y*<sub>1</sub>(*t*). Suppose that the ODE model ([2](https://www.nature.com/articles/s41467-018-07899-z#Equ2)) and ([4](https://www.nature.com/articles/s41467-018-07899-z#Equ4)) is stable, then the time derivative of *z* in ([5](https://www.nature.com/articles/s41467-018-07899-z#Equ5)) reaches 0 at steady state, resulting in the steady state output to be *y*<sub>1</sub> = *TDH*(*u*<sub>1</sub>)/(*kT*<sub>s</sub>), which is independent of the disturbance *d*. This implies that expression of the regulated TX device 1 (*y*<sub>1</sub>) is independent of (i.e., adapts perfectly to) the disturbance *d* and only depends on its own regulatory input *u*<sub>1</sub>. However, due to (i) degradation by RNase and (ii) dilution due to fast growth of bacteria, decay of uncoupled mRNA and sRNA are unavoidable in practice<sup>[37](https://www.nature.com/articles/s41467-018-07899-z#ref-CR37)</sup> (*δ* > 0). As a consequence, the memory variable dynamics become
 
 $$
 \frac{{\mathrm{d}}}{{{\mathrm{d}}t}}z = kT_{\mathrm{s}}e - \delta z,
@@ -115,9 +113,9 @@ Nevertheless, near perfect adaptation can be achieved by this sRNA-mediated post
 
 These model predictions are confirmed through simulations in Fig. [3a](https://www.nature.com/articles/s41467-018-07899-z#Fig3). While the output of the unregulated TX device 1 changes significantly when ribosome availability drops, the output of the regulated TX device 1 with a high feedback gain (i.e., large *k*) adapts near perfectly to changes in ribosome availability *d*. By contrast, a regulated TX device 1 with a low-feedback gain (i.e., small *k*) behaves similarly to an unregulated device. In Fig. [3b](https://www.nature.com/articles/s41467-018-07899-z#Fig3), we also simulated the temporal response of a high-gain regulated TX device subject to a step decrease in ribosome availability. Due to the fast reactions constituting the controller, the step disturbance does not lead to prolonged transient dynamics. These simulation results confirm that we can construct a modular TX device by embedding in it an sRNA-mediated controller with high feedback gain, which can be tuned by ECF32’s RBS strength.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig3_HTML.png)
+**Fig. 3**
 
-**Figure 3.**
+![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig3_HTML.png)
 
 A regulated TX device with high feedback gain can reach almost perfect adaptation. **a** Simulation results of the steady states of Eqs. ([2](https://www.nature.com/articles/s41467-018-07899-z#Equ2))–([4](https://www.nature.com/articles/s41467-018-07899-z#Equ4)) with different disturbance values *d*. **b** Simulation of the temporal response of the GFP output *y*<sub>1</sub> from the unregulated (circuit in Fig. [2c](https://www.nature.com/articles/s41467-018-07899-z#Fig2)) and regulated (circuit in Fig. [2a](https://www.nature.com/articles/s41467-018-07899-z#Fig2)) TX devices. A step decrease in free ribosome concentration is introduced at *t* = 0 with the value of *d* indicated in the legend. Simulation parameters are listed in Supplementary Table [9](https://www.nature.com/articles/s41467-018-07899-z#MOESM1). Source data are provided as a [Source Data](https://www.nature.com/articles/s41467-018-07899-z#MOESM5) file.
 
@@ -127,9 +125,9 @@ A regulated TX device with high feedback gain can reach almost perfect adaptatio
 
 Before testing the circuits in Fig. [2a, c](https://www.nature.com/articles/s41467-018-07899-z#Fig2), we first verified that activation of ECF32 can lead to enhanced sRNA-A transcription and subsequent inhibition of GFP expression. To this end, we performed a silencing experiment using the circuit in Fig. [4a](https://www.nature.com/articles/s41467-018-07899-z#Fig4) (see plasmid maps in Supplementary Fig. [2](https://www.nature.com/articles/s41467-018-07899-z#MOESM1)). Specifically, the mRNA of *gfp* gene to be silenced has sRNA-A’s targeting sequence (orange B box) located immediately upstream of the gene’s RBS and it is transcribed by a strong constitutive promoter BBa\_J23100 from the BioBrick Registry. sRNA-A is transcribed by pECF32 promoter in the presence of ECF32, whose expression is regulated by TetR repressor and its effector anhydrotetracycline (aTc). We confirmed that increasing the concentration of aTc decreases GFP expression, resulting in complete gene silencing of GFP expression at high aTc concentrations. In contrast, when pECF32 promoter and sRNA-A message were removed, we observed high levels of GFP expression that is independent of aTc concentration (Fig. [4b](https://www.nature.com/articles/s41467-018-07899-z#Fig4)). These results confirm that the sRNA-A can silence GFP expression upon ECF32 activation as desired.
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig4_HTML.png)
+**Fig. 4**
 
-**Figure 4.**
+![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig4_HTML.png)
 
 Confirmation of the sRNA-A silencing and the ECF32 actuating mechanisms. **a** GFP expression is regulated by the sRNA-A silencing and the ECF32 actuating mechanisms. When TetR-regulated ECF32 expression is induced by TetR’s effector aTc, ECF32 binds to its cognate promoter pECF32 to transcribe sRNA-A. sRNA-A then antisenses to its targeting sequence (orange B box) on GFP’s mRNA to silence GFP expression. Experimental results match well with prediction from the sRNA silencing model in Supplementary Note [10](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) and Supplementary Fig. [15](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) (shown in the gray inset box). For \[aTc\] = 0, 10, 30, 100, 300 nM, data represent the mean (±standard deviation) of eight replicates, including two biological replicates each with four technical replicates. For the rest of the aTc concentrations, data represent the mean (±standard deviation) of four replicates, including two biological replicates each with two technical replicates. **b** When pECF32 promoter and sRNA-A message were removed, GFP expression was not affected by aTc induction. Data were acquired with microplate photometer. GFP per OD values in arbitrary unit (A.U.) at least 8 h after induction were used as steady states to obtain the dose response curves in both panels. The error bars indicate standard deviation of four replicates, including two biological replicates, each with two technical replicates. See Supplementary Fig. [6](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) for complete experimental temporal responses of the circuit in panel **a**. Source data are provided as a [Source Data](https://www.nature.com/articles/s41467-018-07899-z#MOESM5) file.
 
@@ -149,9 +147,9 @@ Based on this performance metric, robustness of a modular TX device is 100%. Fro
 
 We first evaluated the robustness and nominal output for all six regulated TX devices (Fig. [5a](https://www.nature.com/articles/s41467-018-07899-z#Fig5)). We find that, independent of the choice of promoter, increasing feedback gain *k* promotes robustness. Specifically, for the circuits with the stronger (weaker) promoter, increasing feedback gain from low-to-high improved robustness from about 60% (50%) to about 90% (75%). As predicted by our model, the regulated devices employing high feedback gain are most robust to resource competitor activation (Fig. [5a](https://www.nature.com/articles/s41467-018-07899-z#Fig5)). By contrast, the low-gain regulated devices are the least robust.
 
-![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig5_HTML.png)
+**Fig. 5**
 
-**Figure 5.**
+![Figure 5](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig5_HTML.png)
 
 Performance of a regulated TX device is determined by its feedback gain. **a** Increasing feedback gain enhances the robustness of a regulated TX device driven by either the stronger Ec-TTL-P109 promoter (a square symbol) or the weaker BBa\_J23116 promoter (a circle symbol). A symbol’s color filling in gray scale from light to dark represents a feedback gain from low to high. Simulation results for model ([2](https://www.nature.com/articles/s41467-018-07899-z#Equ2))–([4](https://www.nature.com/articles/s41467-018-07899-z#Equ4)) with parameters in Supplementary Table [9](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) are in the inset box (see Supplementary Fig. [18](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) for additional simulation results). **b** GFP outputs, growth rates, and RFP outputs for low-gain and high-gain regulated and unregulated TX devices using the Ec-TTL-P109 promoter. GFP per OD values in arbitrary unit (A.U.) were normalized to their respective nominal outputs. All experimental data were obtained with a microplate photometer. Data with error bars represent mean values ± standard deviations. The regulated TX device using Ec-TLL-P109 promoter and high feedback gain has six replicates (three biological replicates each with two technical replicates). Other TX devices have three biological replicates. Specific value of an independent experiment is presented as a black dot. See Supplementary Fig. [10](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) for data for TX devices using BBa\_J23116 promoter and/or medium feedback gain. Supplementary Figs. [7](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) and [8](https://www.nature.com/articles/s41467-018-07899-z#MOESM1) contain complete temporal responses of all 12 circuits. Source data are provided as a [Source Data](https://www.nature.com/articles/s41467-018-07899-z#MOESM5) file.
 
@@ -163,9 +161,9 @@ We then compared the performance of the high-gain and the low-gain regulated TX 
 
 In order to further confirm that the controller performance is independent of GFP level, we performed a detailed comparison between an unregulated device and a regulated device with high-gain and with comparable nominal output. These two devices are represented by the white circle and black square, respectively, in Fig. [6a](https://www.nature.com/articles/s41467-018-07899-z#Fig6). The regulated TX device uses the stronger Ec-TTL-P109 promoter and is embedded with an sRNA-mediated post-TX controller with ECF32 whose RBS TIR is 6474 (i.e., high feedback gain), while the unregulated TX device is only different in that it uses the weaker BBa\_J23116 promoter and removes pECF32 promoter and sRNA-A message. The steady state AHL dose responses of the two circuits are shown in Fig. [6a](https://www.nature.com/articles/s41467-018-07899-z#Fig6). While the nominal output values were comparable in the regulated and unregulated devices (~4.5 × 10<sup>4</sup> for the regulated TX device and ~5.5 × 10<sup>4</sup> for the unregulated TX device), the robustness of the unregulated device was only 50% in contrast to a high robustness of nearly 95% for the regulated device (Fig. [6a](https://www.nature.com/articles/s41467-018-07899-z#Fig6)). The resource competitors in both circuits produced similar levels of RFP and imparted comparable growth retardation, indicating that comparable disturbances were applied to the regulated and unregulated devices (Fig. [6a](https://www.nature.com/articles/s41467-018-07899-z#Fig6)). This is further supported by RT-qPCR measurements, which confirm that when the resource competitor was fully activated, RFP mRNA levels in cells bearing the regulated devices were no less than the RFP mRNA levels found in cells bearing the unregulated devices (Fig. [6b](https://www.nature.com/articles/s41467-018-07899-z#Fig6)).
 
-![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig6_HTML.png)
+**Fig. 6**
 
-**Figure 6.**
+![Figure 6](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41467-018-07899-z/MediaObjects/41467_2018_7899_Fig6_HTML.png)
 
 A regulated TX device is more robust than an unregulated device with comparable output level. **a** AHL dose responses of the regulated (black square in top panel) and unregulated (white circle in top panel) TX devices. The regulated device uses a stronger Ec-TTL-P109 promoter and the unregulated device uses a weaker BBa\_J23116 promoter. For both circuits, the RBS TIRs of ECF32 are 6474, corresponding to high feedback gain. The robustness vs. nominal output chart of Fig. [4b](https://www.nature.com/articles/s41467-018-07899-z#Fig4) is reported here to facilitate comparison. Error bars represent standard deviation from six replicates, including three biological replicates each having two technical replicates. Specific value of an independent experiment is presented as a black dot. **b** The mRNA level of *mRFP1* gene was quantified by RT-qPCR and normalized to the reference gene *cysG* (see Method for details). Data represent mean values (±standard deviation). **c** Temporal responses of the unregulated and the regulated devices were monitored in parallel by microplate photometer. Cells were first grown in multiple batches in the absence of AHL for 8 h till they reach steady state GFP expression. Each batch was diluted every 2 h to maintain exponential cell growth. The resource competitor was then induced at *t* = 0 with the indicated AHL concentrations. Sampling time interval of microplate photometer was 2 min. Mean GFP per OD values in arbitrary unit (A.U.) are normalized to those of samples without AHL induction to reflect relative change in GFP expression. Error bars represent standard deviation from three biological replicates. Temporal data without normalization can be found in Supplementary Fig. [9](https://www.nature.com/articles/s41467-018-07899-z#MOESM1). **d** GFP fluorescence histograms (normalized to the statistical mode) of three biological replicates measured by flow cytometry 6 h after AHL induction. Respective scatter plots of both RFP and GFP and their detailed statistics can be found in Supplementary Note [6](https://www.nature.com/articles/s41467-018-07899-z#MOESM1). Data in **a**–**d** were collected from three independent experiments. Source data are provided as a [Source Data](https://www.nature.com/articles/s41467-018-07899-z#MOESM5) file.
 
@@ -205,7 +203,7 @@ Single-cell fluorescence data of *E. coli* cells after 6-h AHL induction were me
 
 ### RT-qPCR
 
-At the end of the last batch of an experiment (OD<sub>600<em>nm</em></sub> ~0.05), 200 μL *E. coli* cells were lysed with 1150 μL DNA/RNA Shield 2× concentrate solution (Zymo Research R1200-125). Total RNA was extracted with Quick-RNA Microprep Kit (Zymo Research, R1051) and quantified with the nanophotometer (Implen, P330). The Script Flex cDNA Synthesis Kit (Quantabio, Cat. No. 95049-100) was used to synthesize first-strand cDNA with a mixed primer strategy (random primer plus Oligo dT) for the reference *cysG* gene<sup>[63](https://www.nature.com/articles/s41467-018-07899-z#ref-CR63)</sup> and with a gene-specific primer for the target *mRFP1* gene. Quantitative PCR (qPCR) reactions were prepared in 10 μL per reaction with Luna Universal qPCR Master Mix kit (New England Biolabs, M3003L) based on SYBR Green I dye by following the kit’s manual and were amplified in a 384-well plate (Axygen, PCR-384-LC480-W) in the LightCycler480 (Roche). The ΔΔ *C*<sub><em>q</em></sub> method was used for qPCR data analysis from three biological replicates, each with three technical replicates. The RT-qPCR primers are listed in Supplementary Note [3](https://www.nature.com/articles/s41467-018-07899-z#MOESM1).
+At the end of the last batch of an experiment (OD<sub>600<em>nm</em></sub> ~0.05), 200 μL *E. coli* cells were lysed with 1150 μL DNA/RNA Shield 2× concentrate solution (Zymo Research R1200-125). Total RNA was extracted with Quick-RNA Microprep Kit (Zymo Research, R1051) and quantified with the nanophotometer (Implen, P330). The Script Flex cDNA Synthesis Kit (Quantabio, Cat. No. 95049-100) was used to synthesize first-strand cDNA with a mixed primer strategy (random primer plus Oligo dT) for the reference *cysG* gene<sup>[63](https://www.nature.com/articles/s41467-018-07899-z#ref-CR63)</sup> and with a gene-specific primer for the target *mRFP1* gene. Quantitative PCR (qPCR) reactions were prepared in 10 μL per reaction with Luna Universal qPCR Master Mix kit (New England Biolabs, M3003L) based on SYBR Green I dye by following the kit’s manual and were amplified in a 384-well plate (Axygen, PCR-384-LC480-W) in the LightCycler480 (Roche). The ΔΔ *C*<sub>*q*</sub> method was used for qPCR data analysis from three biological replicates, each with three technical replicates. The RT-qPCR primers are listed in Supplementary Note [3](https://www.nature.com/articles/s41467-018-07899-z#MOESM1).
 
 ### Mathematical modeling and simulation
 
@@ -271,128 +269,128 @@ The authors declare no competing interests.
 
 ## References (63 total, showing 63)
 
-1. Cardinale, S. & Arkin, A. P. Contextualizing context for synthetic biology—identifying causes of failure of synthetic biological systems. *Biotechnol. J.* **7**, 856–866 (2012). https://doi.org/10.1002/biot.201200085
+1. Cardinale, S. & Arkin, A. P. Contextualizing context for synthetic biology—identifying causes of failure of synthetic biological systems. *Biotechnol. J.* **7**, 856–866 (2012). [DOI](https://doi.org/10.1002/biot.201200085)
 
-2. Kittleson, J. T., Wu, G. C. & Christopher Anderson, J. Successes and failures in modular genetic engineering. *Curr. Opin. Chem. Biol.* **16**, 329–336 (2012). https://doi.org/10.1016/j.cbpa.2012.06.009
+2. Kittleson, J. T., Wu, G. C. & Christopher Anderson, J. Successes and failures in modular genetic engineering. *Curr. Opin. Chem. Biol.* **16**, 329–336 (2012). [DOI](https://doi.org/10.1016/j.cbpa.2012.06.009)
 
-3. Del Vecchio, D. Modularity, context-dependence, and insulation in engineered biological circuits. *Trends Biotechnol.* **33**, 111–119 (2015). https://doi.org/10.1016/j.tibtech.2014.11.009
+3. Del Vecchio, D. Modularity, context-dependence, and insulation in engineered biological circuits. *Trends Biotechnol.* **33**, 111–119 (2015). [DOI](https://doi.org/10.1016/j.tibtech.2014.11.009)
 
-4. Mishra, D., Rivera, P. M., Lin, A., Del Vecchio, D. & Weiss, R. A load driver device for engineering modularity in biological networks. *Nat. Biotechnol.* **32**, 1268–1275 (2014). https://doi.org/10.1038/nbt.3044
+4. Mishra, D., Rivera, P. M., Lin, A., Del Vecchio, D. & Weiss, R. A load driver device for engineering modularity in biological networks. *Nat. Biotechnol.* **32**, 1268–1275 (2014). [DOI](https://doi.org/10.1038/nbt.3044)
 
-5. Nilgiriwala, K. S., Jiménez, J. I., Rivera, P. M. & Del Vecchio, D. Synthetic tunable amplifying buffer circuit in *E. coli*. *ACS Synth. Biol.* **4**, 577–584 (2015). https://doi.org/10.1021/sb5002533
+5. Nilgiriwala, K. S., Jiménez, J. I., Rivera, P. M. & Del Vecchio, D. Synthetic tunable amplifying buffer circuit in *E. coli*. *ACS Synth. Biol.* **4**, 577–584 (2015). [DOI](https://doi.org/10.1021/sb5002533)
 
-6. Segall-Shapiro, T. H., Sontag, E. D. & Voigt, C. A. Engineered promoters enable constant gene expression at any copy number in bacteria. *Nat. Biotechnol.* **36**, 352–358 (2018). https://doi.org/10.1038/nbt.4111
+6. Segall-Shapiro, T. H., Sontag, E. D. & Voigt, C. A. Engineered promoters enable constant gene expression at any copy number in bacteria. *Nat. Biotechnol.* **36**, 352–358 (2018). [DOI](https://doi.org/10.1038/nbt.4111)
 
-7. Gyorgy, A. et al. Isocost lines describe the cellular economy of genetic circuits. *Biophys. J.* **109**, 639–646 (2015). https://doi.org/10.1016/j.bpj.2015.06.034
+7. Gyorgy, A. et al. Isocost lines describe the cellular economy of genetic circuits. *Biophys. J.* **109**, 639–646 (2015). [DOI](https://doi.org/10.1016/j.bpj.2015.06.034)
 
-8. Ceroni, F., Algar, R., Stan, G.-B. & Ellis, T. Quantifying cellular capacity identifies gene expression designs with reduced burden. *Nat. Methods* **12**, 415–422 (2015). https://doi.org/10.1038/nmeth.3339
+8. Ceroni, F., Algar, R., Stan, G.-B. & Ellis, T. Quantifying cellular capacity identifies gene expression designs with reduced burden. *Nat. Methods* **12**, 415–422 (2015). [DOI](https://doi.org/10.1038/nmeth.3339)
 
-9. Qian, Y., Huang, H.-H., Jiménez, J. I. & Del Vecchio, D. Resource competition shapes the response of genetic circuits. *ACS Synth. Biol.* **6**, 1263–1272 (2017). https://doi.org/10.1021/acssynbio.6b00361
+9. Qian, Y., Huang, H.-H., Jiménez, J. I. & Del Vecchio, D. Resource competition shapes the response of genetic circuits. *ACS Synth. Biol.* **6**, 1263–1272 (2017). [DOI](https://doi.org/10.1021/acssynbio.6b00361)
 
-10. Pasotti, L. et al. Re-using biological devices: a model-aided analysis of interconnected transcriptional cascades designed from the bottom-up. *J. Biol. Eng.* **11**, 50 (2017).
+10. Pasotti, L. et al. Re-using biological devices: a model-aided analysis of interconnected transcriptional cascades designed from the bottom-up. *J. Biol. Eng.* **11**, 50 (2017). [DOI](https://doi.org/10.1186/s13036-017-0090-3)
 
-11. Carbonell-Ballestero, M., Garcia-Ramallo, E., Montañez, R., Rodriguez-Caso, C. & Macía, J. Dealing with the genetic load in bacterial synthetic biology circuits: convergences with the ohm’s law. *Nucleic Acids Res.* **44**, 496–507 (2015). https://doi.org/10.1093/nar/gkv1280
+11. Carbonell-Ballestero, M., Garcia-Ramallo, E., Montañez, R., Rodriguez-Caso, C. & Macía, J. Dealing with the genetic load in bacterial synthetic biology circuits: convergences with the ohm’s law. *Nucleic Acids Res.* **44**, 496–507 (2015). [DOI](https://doi.org/10.1093/nar/gkv1280)
 
-12. Siegal-gaskins, D., Tuza, Z. A., Kim, J., Noireaux, V. & Murray, R. M. Gene circuit performance characterization and resource usage in a cell-free ‘breadboard’. *ACS Synth. Biol.* **3**, 416–425 (2014). https://doi.org/10.1021/sb400203p
+12. Siegal-gaskins, D., Tuza, Z. A., Kim, J., Noireaux, V. & Murray, R. M. Gene circuit performance characterization and resource usage in a cell-free ‘breadboard’. *ACS Synth. Biol.* **3**, 416–425 (2014). [DOI](https://doi.org/10.1021/sb400203p)
 
-13. Vind, J., Sørensen, M. A., Rasmussen, M. D. & Pedersen, S. Synthesis of proteins in *Escherichia coli* is limited by the concentration of free ribosomes: expression from reporter gene does not always reflect functional mRNA levels. *J. Mol. Biol.* **231**, 678–688 (1993). https://doi.org/10.1006/jmbi.1993.1319
+13. Vind, J., Sørensen, M. A., Rasmussen, M. D. & Pedersen, S. Synthesis of proteins in *Escherichia coli* is limited by the concentration of free ribosomes: expression from reporter gene does not always reflect functional mRNA levels. *J. Mol. Biol.* **231**, 678–688 (1993). [DOI](https://doi.org/10.1006/jmbi.1993.1319)
 
-14. Hartwell, L. H., Hopfield, J. J., Leibler, S. & Murray, A. W. From molecular to modular cell biology. *Nature* **402**, C47–C52 (1999). https://doi.org/10.1038/35011540
+14. Hartwell, L. H., Hopfield, J. J., Leibler, S. & Murray, A. W. From molecular to modular cell biology. *Nature* **402**, C47–C52 (1999). [DOI](https://doi.org/10.1038/35011540)
 
-15. Becskei, A. & Serrano, L. Engineering stability in gene networks by autoregulation. *Nature* **405**, 590–593 (2000). https://doi.org/10.1038/35014651
+15. Becskei, A. & Serrano, L. Engineering stability in gene networks by autoregulation. *Nature* **405**, 590–593 (2000). [DOI](https://doi.org/10.1038/35014651)
 
-16. Dublanche, Y., Michalodimitrakis, K., Kümmerer, N., Foglierini, M. & Serrano, L. Noise in transcription negative feedback loops: simulation and experimental analysis. *Mol. Syst. Biol.* **2**, 41 (2006). https://doi.org/10.1038/msb4100081
+16. Dublanche, Y., Michalodimitrakis, K., Kümmerer, N., Foglierini, M. & Serrano, L. Noise in transcription negative feedback loops: simulation and experimental analysis. *Mol. Syst. Biol.* **2**, 41 (2006). [DOI](https://doi.org/10.1038/msb4100081)
 
-17. Nevozhay, D., Adams, R. M., Murphy, K. F., Josić, K. & Balázsi, G. Negative autoregulation linearizes the dose–response and suppresses the heterogeneity of gene expression. *Proc. Natl Acad. Sci. USA* **106**, 5123–5128 (2009). https://doi.org/10.1073/pnas.0809901106
+17. Nevozhay, D., Adams, R. M., Murphy, K. F., Josić, K. & Balázsi, G. Negative autoregulation linearizes the dose–response and suppresses the heterogeneity of gene expression. *Proc. Natl Acad. Sci. USA* **106**, 5123–5128 (2009). [DOI](https://doi.org/10.1073/pnas.0809901106)
 
-18. Folliard, T. et al. A synthetic recombinase-based feedback loop results in robust expression. *ACS Synth. Biol.* **6**, 1663–1671 (2017). https://doi.org/10.1021/acssynbio.7b00131
+18. Folliard, T. et al. A synthetic recombinase-based feedback loop results in robust expression. *ACS Synth. Biol.* **6**, 1663–1671 (2017). [DOI](https://doi.org/10.1021/acssynbio.7b00131)
 
-19. Kelly, C. L. et al. Synthetic negative feedback circuits using engineered small RNAs. *Nucleic Acids Res.* **46**, 9875–9889 (2018). https://doi.org/10.1093/nar/gky828
+19. Kelly, C. L. et al. Synthetic negative feedback circuits using engineered small RNAs. *Nucleic Acids Res.* **46**, 9875–9889 (2018). [DOI](https://doi.org/10.1093/nar/gky828)
 
-20. Rosenfeld, N., Elowitz, M. B. & Alon, U. Negative autoregulation speeds the response times of transcription networks. *J. Mol. Biol.* **323**, 785–793 (2002). https://doi.org/10.1016/s0022-2836(02)00994-4
+20. Rosenfeld, N., Elowitz, M. B. & Alon, U. Negative autoregulation speeds the response times of transcription networks. *J. Mol. Biol.* **323**, 785–793 (2002). [DOI](https://doi.org/10.1016/s0022-2836(02)00994-4)
 
-21. Ceroni, F. et al. Burden-driven feedback control of gene expression. *Nat. Methods* **15**, 387–393 (2018). https://doi.org/10.1038/nmeth.4635
+21. Ceroni, F. et al. Burden-driven feedback control of gene expression. *Nat. Methods* **15**, 387–393 (2018). [DOI](https://doi.org/10.1038/nmeth.4635)
 
-22. Lillacci, G., Benenson, Y. & Khammash, M. Synthetic control systems for high performance gene expression in mammalian cells. *Nucleic Acids Res.* **46**, 9855–9863 (2018). https://doi.org/10.1093/nar/gky795
+22. Lillacci, G., Benenson, Y. & Khammash, M. Synthetic control systems for high performance gene expression in mammalian cells. *Nucleic Acids Res.* **46**, 9855–9863 (2018). [DOI](https://doi.org/10.1093/nar/gky795)
 
 23. Hamadeh, A. & Del Vecchio, D. Mitigation of resource competition in synthetic genetic circuits through feedback regulation. In *Proceedings of the 53rd IEEE Conference on Decision and Control*, 3829–3834 (2014).
 
-24. Shopera, T., He, L., Oyetunde, T., Tang, Y. J. & Moon, T. S. Decoupling resource-coupled gene expression in living cells. *ACS Synth. Biol.* **6**, 1596–1604 (2017). https://doi.org/10.1021/acssynbio.7b00119
+24. Shopera, T., He, L., Oyetunde, T., Tang, Y. J. & Moon, T. S. Decoupling resource-coupled gene expression in living cells. *ACS Synth. Biol.* **6**, 1596–1604 (2017). [DOI](https://doi.org/10.1021/acssynbio.7b00119)
 
-25. Ghodasara, A. & Voigt, C. A. Balancing gene expression without library construction via a reusable sRNA pool. *Nucleic Acids Res.* **45**, 8116–8127 (2017). https://doi.org/10.1093/nar/gkx530
+25. Ghodasara, A. & Voigt, C. A. Balancing gene expression without library construction via a reusable sRNA pool. *Nucleic Acids Res.* **45**, 8116–8127 (2017). [DOI](https://doi.org/10.1093/nar/gkx530)
 
-26. Qian, Y. & Del Vecchio, D. Realizing ‘integral control’ in living cells: how to overcome leaky integration due to dilution? *J. R. Soc. Interface* **15**, 20170902 (2018). https://doi.org/10.1098/rsif.2017.0902
+26. Qian, Y. & Del Vecchio, D. Realizing ‘integral control’ in living cells: how to overcome leaky integration due to dilution? *J. R. Soc. Interface* **15**, 20170902 (2018). [DOI](https://doi.org/10.1098/rsif.2017.0902)
 
-27. Yi, T.-M., Huang, Y., Simon, M. I. & Doyle, J. Robust perfect adaptation in bacterial chemotaxis through integral feedback control. *Proc. Natl Acad. Sci. USA* **97**, 4649–4653 (2000). https://doi.org/10.1073/pnas.97.9.4649
+27. Yi, T.-M., Huang, Y., Simon, M. I. & Doyle, J. Robust perfect adaptation in bacterial chemotaxis through integral feedback control. *Proc. Natl Acad. Sci. USA* **97**, 4649–4653 (2000). [DOI](https://doi.org/10.1073/pnas.97.9.4649)
 
-28. El-Samad, H., Goff, J. P. & Khammash, M. Calcium homeostasis and parturient hypocalcemia: an integral feedback perspective. *J. Theor. Biol.* **214**, 17–29 (2002). https://doi.org/10.1006/jtbi.2001.2422
+28. El-Samad, H., Goff, J. P. & Khammash, M. Calcium homeostasis and parturient hypocalcemia: an integral feedback perspective. *J. Theor. Biol.* **214**, 17–29 (2002). [DOI](https://doi.org/10.1006/jtbi.2001.2422)
 
 29. Åström, K. J. & Murray, R. M. *Feedback Systems: An Introduction for Scientists and Engineers*. (Princeton University Press, Princeton, New Jersey, USA, 2008).
 
-30. Briat, C., Gupta, A. & Khammash, M. Antithetic integral feedback ensures robust perfect adaptation in noisy bimolecular networks. *Cell Syst.* **2**, 15–26 (2016). https://doi.org/10.1016/j.cels.2016.01.004
+30. Briat, C., Gupta, A. & Khammash, M. Antithetic integral feedback ensures robust perfect adaptation in noisy bimolecular networks. *Cell Syst.* **2**, 15–26 (2016). [DOI](https://doi.org/10.1016/j.cels.2016.01.004)
 
-31. Ang, J. & McMillen, D. R. Physical constraints on biological integral control design for homeostasis and sensory adaptation. *Biophys. J.* **104**, 505–515 (2013). https://doi.org/10.1016/j.bpj.2012.12.015
+31. Ang, J. & McMillen, D. R. Physical constraints on biological integral control design for homeostasis and sensory adaptation. *Biophys. J.* **104**, 505–515 (2013). [DOI](https://doi.org/10.1016/j.bpj.2012.12.015)
 
 32. Olsman, N. et al. Hard limits and performance tradeoffs in a class of sequestration feedback systems. *bioRxiv* (2017). Preprint at: [https://www.biorxiv.org/content/early/2018/09/26/222042](https://www.biorxiv.org/content/early/2018/09/26/222042).
 
-33. Purnick, P. E. M. & Weiss, R. The second wave of synthetic biology: from modules to systems. *Nat. Rev. Mol. Cell Biol.* **10**, 410–422 (2009). https://doi.org/10.1038/nrm2698
+33. Purnick, P. E. M. & Weiss, R. The second wave of synthetic biology: from modules to systems. *Nat. Rev. Mol. Cell Biol.* **10**, 410–422 (2009). [DOI](https://doi.org/10.1038/nrm2698)
 
-34. Darlington, A. P. S., Kim, J., Jiménez, J. I. & Bates, D. G. Dynamic allocation of orthogonal ribosomes facilitates uncoupling of co-expressed genes. *Nat. Commun.* **9**, 695 (2018). https://doi.org/10.1038/s41467-018-02898-6
+34. Darlington, A. P. S., Kim, J., Jiménez, J. I. & Bates, D. G. Dynamic allocation of orthogonal ribosomes facilitates uncoupling of co-expressed genes. *Nat. Commun.* **9**, 695 (2018). [DOI](https://doi.org/10.1038/s41467-018-02898-6)
 
-35. Rhodius, V. A. et al. Design of orthogonal genetic switches based on a crosstalk map of <em>σ</em>s, anti-<em>σ</em>s, and promoters. *Mol. Syst. Biol.* **9**, 702–702 (2013). https://doi.org/10.1038/msb.2013.58
+35. Rhodius, V. A. et al. Design of orthogonal genetic switches based on a crosstalk map of <em>σ</em>s, anti-<em>σ</em>s, and promoters. *Mol. Syst. Biol.* **9**, 702–702 (2013). [DOI](https://doi.org/10.1038/msb.2013.58)
 
-36. Kosuri, S. et al. Composability of regulatory sequences controlling transcription and translation in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **110**, 14024–14029 (2013). https://doi.org/10.1073/pnas.1301301110
+36. Kosuri, S. et al. Composability of regulatory sequences controlling transcription and translation in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **110**, 14024–14029 (2013). [DOI](https://doi.org/10.1073/pnas.1301301110)
 
-37. Levine, E., Zhang, Z., Kuhlman, T. & Hwa, T. Quantitative characteristics of gene regulation by small RNA. *PLoS Biol.* **5**, e229 (2007). https://doi.org/10.1371/journal.pbio.0050229
+37. Levine, E., Zhang, Z., Kuhlman, T. & Hwa, T. Quantitative characteristics of gene regulation by small RNA. *PLoS Biol.* **5**, e229 (2007). [DOI](https://doi.org/10.1371/journal.pbio.0050229)
 
-38. Storz, G., Vogel, J. & Wassarman, K. M. Regulation by small RNAs in bacteria: expanding frontiers. *Mol. Cell* **43**, 880–891 (2011). https://doi.org/10.1016/j.molcel.2011.08.022
+38. Storz, G., Vogel, J. & Wassarman, K. M. Regulation by small RNAs in bacteria: expanding frontiers. *Mol. Cell* **43**, 880–891 (2011). [DOI](https://doi.org/10.1016/j.molcel.2011.08.022)
 
-39. Massé, E., Escorcia, F. E. & Gottesman, S. Coupled degradation of a small regulatory RNA and its mRNA targets in *Escherichia coli*. *Genes Dev.* **17**, 2374–2383 (2003). https://doi.org/10.1101/gad.1127103
+39. Massé, E., Escorcia, F. E. & Gottesman, S. Coupled degradation of a small regulatory RNA and its mRNA targets in *Escherichia coli*. *Genes Dev.* **17**, 2374–2383 (2003). [DOI](https://doi.org/10.1101/gad.1127103)
 
-40. Aiba, H. Mechanism of RNA silencing by Hfq-binding small RNAs. *Curr. Opin. Microbiol.* **10**, 134–139 (2007). https://doi.org/10.1016/j.mib.2007.03.010
+40. Aiba, H. Mechanism of RNA silencing by Hfq-binding small RNAs. *Curr. Opin. Microbiol.* **10**, 134–139 (2007). [DOI](https://doi.org/10.1016/j.mib.2007.03.010)
 
-41. Sonnleitner, E. et al. Functional effects of variants of the RNA chaperone Hfq. *Biochem. Biophys. Res. Commun.* **323**, 1017–1023 (2004). https://doi.org/10.1016/j.bbrc.2004.08.190
+41. Sonnleitner, E. et al. Functional effects of variants of the RNA chaperone Hfq. *Biochem. Biophys. Res. Commun.* **323**, 1017–1023 (2004). [DOI](https://doi.org/10.1016/j.bbrc.2004.08.190)
 
-42. Shimoni, Y. et al. Regulation of gene expression by small non-coding RNAs: a quantitative view. *Mol. Syst. Biol.* **3**, 138 (2007). https://doi.org/10.1038/msb4100181
+42. Shimoni, Y. et al. Regulation of gene expression by small non-coding RNAs: a quantitative view. *Mol. Syst. Biol.* **3**, 138 (2007). [DOI](https://doi.org/10.1038/msb4100181)
 
-43. Mehta, P., Goyal, S. & Wingreen, N. S. A quantitative comparison of sRNA-based and protein-based gene regulation. *Mol. Syst. Biol.* **4**, 221 (2008). https://doi.org/10.1038/msb.2008.58
+43. Mehta, P., Goyal, S. & Wingreen, N. S. A quantitative comparison of sRNA-based and protein-based gene regulation. *Mol. Syst. Biol.* **4**, 221 (2008). [DOI](https://doi.org/10.1038/msb.2008.58)
 
-44. Agrawal, D. K. et al. Mathematical modeling of RNA-based architectures for closed loop control of gene expression. *ACS Synth. Biol.* **7**, 1219–1228 (2018). https://doi.org/10.1021/acssynbio.8b00040
+44. Agrawal, D. K. et al. Mathematical modeling of RNA-based architectures for closed loop control of gene expression. *ACS Synth. Biol.* **7**, 1219–1228 (2018). [DOI](https://doi.org/10.1021/acssynbio.8b00040)
 
-45. Salis, H. M., Mirsky, E. A. & Voigt, C. A. Automated design of synthetic ribosome binding sites to control protein expression. *Nat. Biotechnol.* **27**, 946–950 (2009). https://doi.org/10.1038/nbt.1568
+45. Salis, H. M., Mirsky, E. A. & Voigt, C. A. Automated design of synthetic ribosome binding sites to control protein expression. *Nat. Biotechnol.* **27**, 946–950 (2009). [DOI](https://doi.org/10.1038/nbt.1568)
 
-46. Briat, C., Gupta, A. & Khammash, M. Antithetic proportional-integral feedback for reduced variance and improved control performance of stochastic reaction networks. *J. R. Soc. Interface* **15**, 20180079 (2018). https://doi.org/10.1098/rsif.2018.0079
+46. Briat, C., Gupta, A. & Khammash, M. Antithetic proportional-integral feedback for reduced variance and improved control performance of stochastic reaction networks. *J. R. Soc. Interface* **15**, 20180079 (2018). [DOI](https://doi.org/10.1098/rsif.2018.0079)
 
 47. Lillacci, G., Aoki, S. K., Schweingruber, D. & Khammash, M. A synthetic integral feedback controller for robust tunable regulation in bacteria. *bioRxiv* (2017). Preprint at: [https://www.biorxiv.org/content/early/2017/08/01/170951](https://www.biorxiv.org/content/early/2017/08/01/170951).
 
 48. Hsiao, V., de los Santos, E. L. C., Whitaker, W. R., Dueber, J. E. & Murray, R. M. Design and implementation of a biomolecular concentration tracker. *ACS Synth. Biol.* 4, (150–161 (2015).
 
-49. An, W. & Chin, J. W. Synthesis of orthogonal transcription-translation networks. *Proc. Natl Acad. Sci. USA* **106**, 8477–8482 (2009). https://doi.org/10.1073/pnas.0900267106
+49. An, W. & Chin, J. W. Synthesis of orthogonal transcription-translation networks. *Proc. Natl Acad. Sci. USA* **106**, 8477–8482 (2009). [DOI](https://doi.org/10.1073/pnas.0900267106)
 
-50. Venturelli, O. S. et al. Programming mRNA decay to modulate synthetic circuit resource allocation. *Nat. Commun.* **8**, 15128 (2017). https://doi.org/10.1038/ncomms15128
+50. Venturelli, O. S. et al. Programming mRNA decay to modulate synthetic circuit resource allocation. *Nat. Commun.* **8**, 15128 (2017). [DOI](https://doi.org/10.1038/ncomms15128)
 
-51. Ferrell, J. E. Perfect and near-perfect adaptation in cell signaling. *Cell Syst.* **2**, 62–67 (2016). https://doi.org/10.1016/j.cels.2016.02.006
+51. Ferrell, J. E. Perfect and near-perfect adaptation in cell signaling. *Cell Syst.* **2**, 62–67 (2016). [DOI](https://doi.org/10.1016/j.cels.2016.02.006)
 
-52. Thompson, K. M., Rhodius, V. A. & Gottesman, S. Sigma E regulates and is regulated by a small RNA in *Escherichia coli*. *J. Bacteriol.* **189**, 4243–4256 (2007). https://doi.org/10.1128/jb.00020-07
+52. Thompson, K. M., Rhodius, V. A. & Gottesman, S. Sigma E regulates and is regulated by a small RNA in *Escherichia coli*. *J. Bacteriol.* **189**, 4243–4256 (2007). [DOI](https://doi.org/10.1128/jb.00020-07)
 
-53. Mitarai, N., Anderson, A. M. C., Krishna, S., Semsey, S. & Sneppen, K. Efficient degradation and expression prioritization with small RNAs. *Phys. Biol.* **4**, 164–171 (2007). https://doi.org/10.1088/1478-3975/4/3/003
+53. Mitarai, N., Anderson, A. M. C., Krishna, S., Semsey, S. & Sneppen, K. Efficient degradation and expression prioritization with small RNAs. *Phys. Biol.* **4**, 164–171 (2007). [DOI](https://doi.org/10.1088/1478-3975/4/3/003)
 
-54. Semsey, S. et al. Genetic regulation of fluxes: iron homeostasis of *Escherichia coli*. *Nucleic Acids Res.* **34**, 4960–4967 (2006). https://doi.org/10.1093/nar/gkl627
+54. Semsey, S. et al. Genetic regulation of fluxes: iron homeostasis of *Escherichia coli*. *Nucleic Acids Res.* **34**, 4960–4967 (2006). [DOI](https://doi.org/10.1093/nar/gkl627)
 
-55. Massé, E. & Gottesman, S. A small RNA regulates the expression of genes involved in iron metabolism in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **99**, 4620–4625 (2002). https://doi.org/10.1073/pnas.032066599
+55. Massé, E. & Gottesman, S. A small RNA regulates the expression of genes involved in iron metabolism in *Escherichia coli*. *Proc. Natl Acad. Sci. USA* **99**, 4620–4625 (2002). [DOI](https://doi.org/10.1073/pnas.032066599)
 
-56. Tu, K. C., Long, T., Svenningsen, S. L., Wingreen, N. S. & Bassler, B. L. Negative feedback loops involving small regulatory RNAs precisely control the *Vibrio harveyi* quorum-sensing response. *Mol. Cell* **37**, 567–579 (2010). https://doi.org/10.1016/j.molcel.2010.01.022
+56. Tu, K. C., Long, T., Svenningsen, S. L., Wingreen, N. S. & Bassler, B. L. Negative feedback loops involving small regulatory RNAs precisely control the *Vibrio harveyi* quorum-sensing response. *Mol. Cell* **37**, 567–579 (2010). [DOI](https://doi.org/10.1016/j.molcel.2010.01.022)
 
-57. Svenningsen, S. L., Waters, C. M. & Bassler, B. L. A negative feedback loop involving small RNAs accelerates *Vibrio cholerae*’s transition out of quorum-sensing mode. *Genes Dev.* **22**, 226–238 (2008). https://doi.org/10.1101/gad.1629908
+57. Svenningsen, S. L., Waters, C. M. & Bassler, B. L. A negative feedback loop involving small RNAs accelerates *Vibrio cholerae*’s transition out of quorum-sensing mode. *Genes Dev.* **22**, 226–238 (2008). [DOI](https://doi.org/10.1101/gad.1629908)
 
-58. Kalamorz, F., Reichenbach, B., März, W., Rak, B. & Görke, B. Feedback control of glucosamine-6-phosphate synthase GlmS expression depends on the small RNA GlmZ and involves the novel protein YhbJ in *Escherichia coli*. *Mol. Microbiol.* **65**, 1518–1533 (2007). https://doi.org/10.1111/j.1365-2958.2007.05888.x
+58. Kalamorz, F., Reichenbach, B., März, W., Rak, B. & Görke, B. Feedback control of glucosamine-6-phosphate synthase GlmS expression depends on the small RNA GlmZ and involves the novel protein YhbJ in *Escherichia coli*. *Mol. Microbiol.* **65**, 1518–1533 (2007). [DOI](https://doi.org/10.1111/j.1365-2958.2007.05888.x)
 
-59. Görke, B. & Vogel, J.. Noncoding RNA control of the making and breaking of sugars. *Genes Dev.* **22**, 2914–2925 (2008). https://doi.org/10.1101/gad.1717808
+59. Görke, B. & Vogel, J. . Noncoding RNA control of the making and breaking of sugars. *Genes Dev.* **22**, 2914–2925 (2008). [DOI](https://doi.org/10.1101/gad.1717808)
 
-60. Kittleson, J. T., Cheung, S. & Anderson, J. C. Rapid optimization of gene dosage in *E. coli* using DIAL strains. *J. Biol. Eng.* **5**, 10 (2011).
+60. Kittleson, J. T., Cheung, S. & Anderson, J. C. Rapid optimization of gene dosage in *E. coli* using DIAL strains. *J. Biol. Eng.* **5**, 10 (2011). [DOI](https://doi.org/10.1186/1754-1611-5-10)
 
-61. Politi, N. et al. Half-life measurements of chemical inducers for recombinant gene expression. *J. Biol. Eng.* **8**, 5 (2014).
+61. Politi, N. et al. Half-life measurements of chemical inducers for recombinant gene expression. *J. Biol. Eng.* **8**, 5 (2014). [DOI](https://doi.org/10.1186/1754-1611-8-5)
 
-62. Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. *Nat. Methods* **6**, 343–345 (2009). https://doi.org/10.1038/nmeth.1318
+62. Gibson, D. G. et al. Enzymatic assembly of DNA molecules up to several hundred kilobases. *Nat. Methods* **6**, 343–345 (2009). [DOI](https://doi.org/10.1038/nmeth.1318)
 
-63. Zhou, K. et al. Novel reference genes for quantifying transcriptional responses of *Escherichia coli* to protein overexpression by quantitative PCR. *BMC Mol. Biol.* **12**, 18 (2011).
+63. Zhou, K. et al. Novel reference genes for quantifying transcriptional responses of *Escherichia coli* to protein overexpression by quantitative PCR. *BMC Mol. Biol.* **12**, 18 (2011). [DOI](https://doi.org/10.1186/1471-2199-12-18)

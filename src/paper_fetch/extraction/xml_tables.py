@@ -3,249 +3,235 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping
+from dataclasses import replace
+from typing import Any
 
-from ..utils import normalize_text
-from .table_grid import (
-    TableCell,
-    TableConversionReason,
-    TableRow,
+from ..models.objects import ObjectOrigin
+from ..models.segments import (
+    Inline,
+    Link,
+    ObjectEmbed,
+    Paragraph,
+    Segment,
+    SourceRef,
+    Styled,
+    Text,
 )
-
-RenderXmlCellText = Callable[[ET.Element], str]
-
-
-@dataclass(frozen=True)
-class ParsedXmlTable:
-    rows: tuple[TableRow, ...]
-    declared_width: int | None = None
-    reasons: tuple[TableConversionReason, ...] = ()
+from ..publisher_identity import normalize_doi
+from .rich_text import read_blocks, read_container, read_inline, source_ref
+from .source_ledger import local_name
+from .source_objects import object_blocks, read_table_fields
+from .xml_nodes import child_text, first_child, graphic_fields
 
 
-def _local_name(tag: str) -> str:
-    if "}" in tag:
-        return tag.rsplit("}", 1)[-1]
-    if ":" in tag:
-        return tag.rsplit(":", 1)[-1]
-    return tag
+def _representation_nodes(node: ET.Element) -> Iterator[ET.Element]:
+    """Direct renditions, excluding images in captions, notes and cells."""
+    if local_name(node) == "table":
+        yield node
+        return
+    for child in node:
+        if local_name(child) == "alternatives":
+            yield from child
+        elif local_name(child) in {"graphic", "inline-graphic", "media", "table"}:
+            yield child
 
 
-def _unique_reasons(
-    reasons: list[TableConversionReason],
-) -> tuple[TableConversionReason, ...]:
-    return tuple(dict.fromkeys(reasons))
+def _native_id(node: ET.Element) -> str:
+    return node.get("id") or node.get("{http://www.w3.org/XML/1998/namespace}id") or ""
 
 
-def _first_descendant(root: ET.Element, name: str) -> ET.Element | None:
-    for node in root.iter():
-        if isinstance(node.tag, str) and _local_name(node.tag) == name:
-            return node
-    return None
-
-
-def _column_specification(
-    table_root: ET.Element,
-) -> tuple[int | None, dict[str, int], tuple[TableConversionReason, ...]]:
-    tgroup = _first_descendant(table_root, "tgroup")
-    if tgroup is None:
-        return None, {}, ()
-    reasons: list[TableConversionReason] = []
-    declared_width: int | None = None
-    raw_width = normalize_text(tgroup.get("cols"))
-    if raw_width:
-        try:
-            parsed_width = int(raw_width)
-        except ValueError:
-            parsed_width = 0
-        if parsed_width > 0:
-            declared_width = parsed_width
-        else:
-            reasons.append(TableConversionReason.INVALID_DECLARED_WIDTH)
-
-    columns: dict[str, int] = {}
-    next_column = 0
-    for node in list(tgroup):
-        if not isinstance(node.tag, str) or _local_name(node.tag) != "colspec":
+def _title_and_caption(
+    node: ET.Element, source_url: str
+) -> tuple[tuple[Inline, ...], tuple[Segment, ...]]:
+    title: list[Inline] = []
+    caption: list[Segment] = []
+    primary = first_child(node, "caption")
+    for child in node:
+        if local_name(child) != "caption":
             continue
-        raw_colnum = normalize_text(node.get("colnum"))
-        column = next_column
-        if raw_colnum:
-            try:
-                parsed_colnum = int(raw_colnum)
-            except ValueError:
-                parsed_colnum = 0
-            if parsed_colnum > 0:
-                column = parsed_colnum - 1
+        ref = source_ref(child, "caption")
+        # Later (often translated) captions retain their own title and text.
+        heading = first_child(child, "title") if child is primary else None
+        path = source_ref(heading, "title").node_path if heading is not None else ""
+        for block in read_blocks(child, ref, source_url=source_url):
+            if isinstance(block, Paragraph) and block.source.node_path == path:
+                title.extend(block.content)
             else:
-                reasons.append(TableConversionReason.INVALID_COLUMN_SPEC)
-        name = normalize_text(node.get("colname"))
-        if name:
-            if name in columns:
-                reasons.append(TableConversionReason.INVALID_COLUMN_SPEC)
+                caption.append(block)
+    return tuple(title), tuple(caption)
+
+
+def _jats_blocks(
+    node: ET.Element, ref: SourceRef, row: dict[str, Any], url: str
+) -> tuple[Segment, ...]:
+    """Place each field at its native position, including text between grids."""
+    pieces: dict[str, tuple[Segment, ...]] = {}
+    label = first_child(node, "label")
+    number = next(
+        (
+            c
+            for c in node
+            if local_name(c) == "object-id" and c.get("pub-id-type") == "doi"
+        ),
+        None,
+    )
+    identifier = (number.text or "").strip() if number is not None else ""
+    doi = normalize_doi(identifier)
+    title = label if label is not None else first_child(node, "caption")
+    image = next(
+        (
+            c
+            for c in node
+            if local_name(c) in {"alternatives", "graphic", "media", "inline-graphic"}
+        ),
+        None,
+    )
+
+    def add(path: str, block: Segment) -> None:
+        head = path[len(ref.node_path) + 1 :].partition("/")[0]
+        key = ref.node_path + "/" + head
+        pieces[key] = (*pieces.get(key, ()), block)
+
+    for child in node:
+        name = local_name(child)
+        location = source_ref(child, name)
+        if name in {
+            "caption",
+            "label",
+            "object-id",
+            "alt-text",
+            "table-wrap-foot",
+            "fn",
+            "table-footnote",
+            "legend",
+            "graphic",
+            "inline-graphic",
+            "media",
+            "alternatives",
+        }:
+            pieces[location.node_path] = ()
+        elif name in {"long-desc", "attrib"}:
+            pieces[location.node_path] = read_blocks(child, location, source_url=url)
+    if number is not None and doi and label is None:
+        source = source_ref(number, "doi")
+        link = Link(source, "https://doi.org/" + doi, (Text(source, identifier),))
+        add(source.node_path, Paragraph(source, (link,)))
+    for piece in object_blocks(row):
+        if (
+            isinstance(piece, ObjectEmbed)
+            and piece.role == "table"
+            and title is not None
+        ):
+            source = source_ref(title, "label" if label is not None else "title")
+            if label is not None and number is not None and doi:
+                link = Link(
+                    source_ref(number, "doi"),
+                    "https://doi.org/" + doi,
+                    read_inline(label, source, source_url=url),
+                )
+                run: list[Inline] = [Styled(source, "strong", (link,))]
+                if row["rich_title"]:
+                    run.extend(
+                        (
+                            Text(source, " "),
+                            replace(piece, source=replace(source, role="table_title")),
+                        )
+                    )
+                add(source.node_path, Paragraph(source, tuple(run)))
             else:
-                columns[name] = column
-        next_column = max(next_column + 1, column + 1)
-    if columns:
-        inferred_width = max(columns.values()) + 1
-        declared_width = max(declared_width or 0, inferred_width)
-    return declared_width, columns, _unique_reasons(reasons)
+                add(source.node_path, replace(piece, source=source))
+        elif isinstance(piece, ObjectEmbed) and piece.role in {"caption", "note"}:
+            field = "rich_caption" if piece.role == "caption" else "notes"
+            segments = object_blocks(row, f"{piece.role}:0:{len(row[field])}")
+            for segment in segments:
+                add(segment.source.node_path, segment)
+        elif (
+            isinstance(piece, ObjectEmbed)
+            and piece.role == "image"
+            and image is not None
+        ):
+            add(source_ref(image, "image").node_path, piece)
+        else:
+            add(piece.source.node_path, piece)
+    blocks: list[Segment] = []
+    read_container(node, blocks, source=ref, source_url=url, components=pieces)
+    return tuple(blocks)
 
 
-def _row_nodes(root: ET.Element) -> Iterator[tuple[ET.Element, bool]]:
-    def walk(
-        node: ET.Element, *, in_header: bool, is_root: bool
-    ) -> Iterator[tuple[ET.Element, bool]]:
-        if not isinstance(node.tag, str):
-            return
-        name = _local_name(node.tag)
-        if not is_root and name == "table":
-            return
-        next_in_header = in_header or name == "thead"
-        if name in {"row", "tr"}:
-            yield node, next_in_header
-            return
-        for child in list(node):
-            yield from walk(child, in_header=next_in_header, is_root=False)
-
-    yield from walk(root, in_header=False, is_root=True)
-
-
-def _tgroup_nodes(root: ET.Element) -> Iterator[ET.Element]:
-    """Yield top-level CALS groups owned by ``root`` in source order."""
-
-    def walk(node: ET.Element, *, is_root: bool) -> Iterator[ET.Element]:
-        if not isinstance(node.tag, str):
-            return
-        name = _local_name(node.tag)
-        if not is_root and name == "table":
-            return
-        if name == "tgroup":
-            yield node
-            return
-        for child in list(node):
-            yield from walk(child, is_root=False)
-
-    yield from walk(root, is_root=True)
-
-
-def _positive_attribute(
+def read_xml_table(
     node: ET.Element,
-    attribute: str,
     *,
-    increment: int = 0,
-) -> tuple[int, tuple[TableConversionReason, ...]]:
-    raw = node.get(attribute)
-    if raw is None:
-        return 1, ()
-    try:
-        value = int(normalize_text(raw)) + increment
-    except ValueError:
-        return 1, (TableConversionReason.INVALID_SPAN,)
-    if value < 1:
-        return 1, (TableConversionReason.INVALID_SPAN,)
-    return value, ()
-
-
-def _parse_xml_table_root(
-    table_root: ET.Element,
-    *,
-    render_cell_text: RenderXmlCellText,
-) -> ParsedXmlTable:
-    declared_width, columns, table_reasons = _column_specification(table_root)
-    collected_reasons = list(table_reasons)
-    rows: list[TableRow] = []
-    for row_node, explicit_header in _row_nodes(table_root):
-        cells: list[TableCell] = []
-        for cell_node in list(row_node):
-            if not isinstance(cell_node.tag, str):
-                continue
-            name = _local_name(cell_node.tag)
-            if name not in {"entry", "td", "th"}:
-                continue
-            cell_reasons: list[TableConversionReason] = []
-            rowspan, rowspan_reasons = _positive_attribute(cell_node, "rowspan")
-            if (
-                cell_node.get("rowspan") is None
-                and cell_node.get("morerows") is not None
-            ):
-                rowspan, rowspan_reasons = _positive_attribute(
-                    cell_node,
-                    "morerows",
-                    increment=1,
-                )
-            colspan, colspan_reasons = _positive_attribute(cell_node, "colspan")
-            cell_reasons.extend(rowspan_reasons)
-            cell_reasons.extend(colspan_reasons)
-
-            start_column: int | None = None
-            start_name = normalize_text(
-                cell_node.get("namest") or cell_node.get("colname")
+    source_url: str,
+    region: str = "body",
+    asset: Mapping[str, Any] | None = None,
+    note_anchors: Mapping[ET.Element, Link] | None = None,
+) -> tuple[Segment, ...]:
+    """Register one JATS/CALS definition with its native grids and alternative media."""
+    ref = source_ref(node, "table")
+    origins = [ObjectOrigin(ref, region, None, "definition")]
+    aliases = [_native_id(node)]
+    alternatives: list[dict[str, Any]] = []
+    structured = False
+    for child in _representation_nodes(node):
+        if local_name(child) == "table":
+            structured = True
+            aliases.append(_native_id(child))
+            continue
+        if local_name(child) not in {"graphic", "inline-graphic", "media"}:
+            continue
+        if image := graphic_fields(child, source_url, len(alternatives) + 1):
+            origins.append(
+                ObjectOrigin(source_ref(child, "image"), region, None, "image")
             )
-            end_name = normalize_text(cell_node.get("nameend"))
-            if start_name:
-                start_column = columns.get(start_name)
-                if start_column is None:
-                    cell_reasons.append(TableConversionReason.UNKNOWN_COLUMN_NAME)
-            if end_name:
-                end_column = columns.get(end_name)
-                if (
-                    start_column is None
-                    or end_column is None
-                    or end_column < start_column
-                ):
-                    cell_reasons.append(TableConversionReason.UNKNOWN_COLUMN_NAME)
-                else:
-                    colspan = end_column - start_column + 1
-
-            is_header = explicit_header or name == "th"
-            unique_cell_reasons = _unique_reasons(cell_reasons)
-            collected_reasons.extend(unique_cell_reasons)
-            cells.append(
-                TableCell(
-                    text=render_cell_text(cell_node),
-                    rowspan=rowspan,
-                    colspan=colspan,
-                    is_header=is_header,
-                    is_header_candidate=is_header,
-                    column_start=start_column,
-                    reasons=unique_cell_reasons,
-                )
-            )
-        if cells:
-            rows.append(
-                TableRow(
-                    cells=tuple(cells),
-                    role="header" if explicit_header else "body",
-                )
-            )
-    return ParsedXmlTable(
-        rows=tuple(rows),
-        declared_width=declared_width,
-        reasons=_unique_reasons(collected_reasons),
+            alternatives.append(image)
+    ids = tuple(dict.fromkeys(key for key in aliases if key))
+    title, caption = _title_and_caption(node, source_url)
+    notes: list[Segment] = []
+    for child in node:
+        if local_name(child) not in {
+            "table-wrap-foot",
+            "fn",
+            "legend",
+            "table-footnote",
+        }:
+            continue
+        blocks = read_blocks(child, source_ref(child, "note"), source_url=source_url)
+        if (
+            note_anchors
+            and child in note_anchors
+            and blocks
+            and isinstance(first := blocks[0], Paragraph)
+        ):
+            first = replace(first, content=(note_anchors[child], *first.content))
+            blocks = (first, *blocks[1:])
+        notes.extend(blocks)
+    row = dict(asset or {})
+    row.update(
+        kind="table",
+        anchor_key=ids[0] if ids else ref.node_path,
+        reference_targets=ids,
+        section=region,
+        origins=tuple(origins),
+        heading=child_text(node, "label") or None,
+        rich_title=title,
+        rich_caption=caption,
+        notes=tuple(notes),
+        source_alt=child_text(node, "alt-text") or None,
     )
-
-
-def parse_xml_table_groups(
-    table_root: ET.Element,
-    *,
-    render_cell_text: RenderXmlCellText,
-) -> tuple[ParsedXmlTable, ...]:
-    """Parse each CALS ``tgroup`` with its own column specification.
-
-    HTML-like and JATS tables without a ``tgroup`` remain one logical group.
-    Nested tables are excluded from their containing table's group discovery.
-    """
-
-    tgroups = tuple(_tgroup_nodes(table_root))
-    if not tgroups:
-        return (
-            _parse_xml_table_root(
-                table_root,
-                render_cell_text=render_cell_text,
-            ),
+    if alternatives:
+        row.update(
+            alternatives=alternatives, original_url=alternatives[0]["original_url"]
         )
-    return tuple(
-        _parse_xml_table_root(tgroup, render_cell_text=render_cell_text)
-        for tgroup in tgroups
-    )
+    destination = row.get("url") or row.get("download_url") or row.get("source_url")
+    if not destination and alternatives:
+        destination = alternatives[0]["url"]
+    if destination:
+        row.update(url=destination, link=destination, binding_status="bound")
+    if structured or not destination:
+        read_table_fields(node, ref, source_url, row=row)
+    else:
+        row["table_body_status"] = "no_structured_source"
+    if local_name(node) == "table-wrap":
+        return _jats_blocks(node, ref, row, source_url)
+    return object_blocks(row)

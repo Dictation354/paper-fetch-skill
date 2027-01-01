@@ -1,5 +1,76 @@
 {
-  "schema_version": 3,
+  "schema_version": 5,
+  "fidelity": {
+    "status": "passed",
+    "coverage_level": "deep",
+    "global_gate": "passed",
+    "gates": {
+      "G1": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 9529,
+        "checked": 9529,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G2": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 2594,
+        "checked": 2594,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G3": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 88,
+        "checked": 88,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G4": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 2072,
+        "checked": 2072,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G5": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 548,
+        "checked": 548,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G6": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 234,
+        "checked": 234,
+        "issue_codes": [],
+        "reason": null
+      }
+    },
+    "deep_scope": {
+      "status": "passed",
+      "templates": [
+        {
+          "provider": "elsevier",
+          "route": "browser_html",
+          "template": "sciencedirect",
+          "resource_id": "primary",
+          "rule_version": "1",
+          "status": "passed",
+          "issue_codes": []
+        }
+      ]
+    },
+    "issue_codes": [],
+    "snapshot_status": "not_requested"
+  },
   "overall": "degraded",
   "target": "paper",
   "identity": {
@@ -22,7 +93,7 @@
     "status": "fulltext",
     "has_fulltext": true,
     "has_abstract": true,
-    "token_estimate": 11300,
+    "token_estimate": 11614,
     "semantic_losses": {
       "table_fallback_count": 0,
       "table_layout_degraded_count": 0,
@@ -33,7 +104,7 @@
         {
           "node_id": "formula-1",
           "source_tex": "",
-          "final_latex": "R_{n} = SR + TR",
+          "final_latex": "T_{max}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -42,7 +113,7 @@
         {
           "node_id": "formula-2",
           "source_tex": "",
-          "final_latex": "\\begin{array}{r} {\\mathit{EF} = \\hspace{0.33em}\\frac{\\mathit{LE}}{R_{n}}} \\end{array}",
+          "final_latex": "R_{n} = SR + TR",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -51,7 +122,7 @@
         {
           "node_id": "formula-3",
           "source_tex": "",
-          "final_latex": "{\\text{Daily}\\hspace{0.33em}\\text{extreme}\\hspace{0.33em}\\text{index}\\hspace{0.33em} = \\hspace{0.33em}}\\left({\\text{Daily}\\hspace{0.33em}\\mathrm{X} - \\text{mean}\\hspace{0.33em}\\text{daily}\\hspace{0.33em}\\mathrm{X}} \\right)/{\\text{Standard}\\hspace{0.33em}\\text{deviation}}",
+          "final_latex": "\\begin{array}{r} {\\mathit{EF} = \\hspace{0.33em}\\frac{\\mathit{LE}}{R_{n}}} \\end{array}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -60,7 +131,7 @@
         {
           "node_id": "formula-4",
           "source_tex": "",
-          "final_latex": "\\mathrm{Ω} = \\rho\\left({H,T} \\right) - \\rho\\left({H_{P},T} \\right)",
+          "final_latex": "{\\text{Daily}\\hspace{0.33em}\\text{extreme}\\hspace{0.33em}\\text{index}\\hspace{0.33em} = \\hspace{0.33em}}\\left({\\text{Daily}\\hspace{0.33em}\\mathrm{X} - \\text{mean}\\hspace{0.33em}\\text{daily}\\hspace{0.33em}\\mathrm{X}} \\right)/{\\text{Standard}\\hspace{0.33em}\\text{deviation}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -69,7 +140,7 @@
         {
           "node_id": "formula-5",
           "source_tex": "",
-          "final_latex": "\\mathrm{Ω} = \\frac{1}{\\sigma_{T}}\\left({\\frac{Cov\\left({H,T} \\right)}{\\sigma_{H}} - \\frac{Cov\\left({H_{p},T} \\right)}{\\sigma_{H_{p}}}} \\right)",
+          "final_latex": "R_{n}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -78,7 +149,7 @@
         {
           "node_id": "formula-6",
           "source_tex": "",
-          "final_latex": "\\pi_{i} = \\frac{T_{i} - \\overline{T}}{\\sigma_{T}}\\left({\\frac{H_{i} - \\overline{H}}{\\sigma_{H}} - \\frac{H_{p,i} - \\bar{H_{p}}}{\\sigma_{H_{p}}}} \\right)",
+          "final_latex": "\\mathrm{Ω} = \\rho\\left({H,T} \\right) - \\rho\\left({H_{P},T} \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -87,7 +158,7 @@
         {
           "node_id": "formula-7",
           "source_tex": "",
-          "final_latex": "\\pi = {T_{max}}^{{}'} \\times \\mathrm{e}' = {T_{max}}^{{}'}\\left({H' - H_{p}^{{}'}} \\right)",
+          "final_latex": "\\rho",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -96,7 +167,7 @@
         {
           "node_id": "formula-8",
           "source_tex": "",
-          "final_latex": "BIC = nln\\left({RSS/n} \\right) + kln(n)",
+          "final_latex": "H = R_{n} - \\lambda E,\\hspace{0.33em}H_{P} = R_{n} - \\lambda E_{P}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -105,7 +176,7 @@
         {
           "node_id": "formula-9",
           "source_tex": "",
-          "final_latex": "T_{\\max }\\hspace{0.33em}\\left({T_{\\max }}' \\right)",
+          "final_latex": "\\lambda",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -114,7 +185,7 @@
         {
           "node_id": "formula-10",
           "source_tex": "",
-          "final_latex": "H\\hspace{0.33em}\\left(H' \\right)",
+          "final_latex": "E",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -123,7 +194,7 @@
         {
           "node_id": "formula-11",
           "source_tex": "",
-          "final_latex": "H_{p}\\hspace{0.33em}\\left(\\hspace{4pt}{H_{p}}' \\right)",
+          "final_latex": "E_{P}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -132,7 +203,7 @@
         {
           "node_id": "formula-12",
           "source_tex": "",
-          "final_latex": "H' - H_{p}^{{}'}",
+          "final_latex": "\\mathrm{Ω}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -141,7 +212,7 @@
         {
           "node_id": "formula-13",
           "source_tex": "",
-          "final_latex": "T_{max}",
+          "final_latex": "T",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -150,7 +221,7 @@
         {
           "node_id": "formula-14",
           "source_tex": "",
-          "final_latex": "R_{n}",
+          "final_latex": "H_{p}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -159,7 +230,7 @@
         {
           "node_id": "formula-15",
           "source_tex": "",
-          "final_latex": "\\rho",
+          "final_latex": "Cov",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -168,7 +239,7 @@
         {
           "node_id": "formula-16",
           "source_tex": "",
-          "final_latex": "H = R_{n} - \\lambda E,\\hspace{0.33em}H_{P} = R_{n} - \\lambda E_{P}",
+          "final_latex": "\\mathrm{Ω} = \\frac{1}{\\sigma_{T}}\\left({\\frac{Cov\\left({H,T} \\right)}{\\sigma_{H}} - \\frac{Cov\\left({H_{p},T} \\right)}{\\sigma_{H_{p}}}} \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -177,7 +248,7 @@
         {
           "node_id": "formula-17",
           "source_tex": "",
-          "final_latex": "\\lambda",
+          "final_latex": "\\sigma_{T}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -186,7 +257,7 @@
         {
           "node_id": "formula-18",
           "source_tex": "",
-          "final_latex": "E",
+          "final_latex": "\\sigma_{H}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -195,7 +266,7 @@
         {
           "node_id": "formula-19",
           "source_tex": "",
-          "final_latex": "E_{P}",
+          "final_latex": "\\sigma_{H_{p}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -204,7 +275,7 @@
         {
           "node_id": "formula-20",
           "source_tex": "",
-          "final_latex": "\\mathrm{Ω}",
+          "final_latex": "\\pi",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -213,7 +284,7 @@
         {
           "node_id": "formula-21",
           "source_tex": "",
-          "final_latex": "T",
+          "final_latex": "\\pi_{i} = \\frac{T_{i} - \\overline{T}}{\\sigma_{T}}\\left({\\frac{H_{i} - \\overline{H}}{\\sigma_{H}} - \\frac{H_{p,i} - \\bar{H_{p}}}{\\sigma_{H_{p}}}} \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -222,7 +293,7 @@
         {
           "node_id": "formula-22",
           "source_tex": "",
-          "final_latex": "H_{p}",
+          "final_latex": "\\overline{T}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -231,7 +302,7 @@
         {
           "node_id": "formula-23",
           "source_tex": "",
-          "final_latex": "Cov",
+          "final_latex": "\\overline{H}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -240,7 +311,7 @@
         {
           "node_id": "formula-24",
           "source_tex": "",
-          "final_latex": "\\sigma_{T}",
+          "final_latex": "\\bar{H_{p}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -249,7 +320,7 @@
         {
           "node_id": "formula-25",
           "source_tex": "",
-          "final_latex": "\\sigma_{H}",
+          "final_latex": "\\pi = {T_{max}}^{{}'} \\times \\mathrm{e}' = {T_{max}}^{{}'}\\left({H' - H_{p}^{{}'}} \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -258,7 +329,7 @@
         {
           "node_id": "formula-26",
           "source_tex": "",
-          "final_latex": "\\sigma_{H_{p}}",
+          "final_latex": "{T_{max}}^{{}'}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -267,7 +338,7 @@
         {
           "node_id": "formula-27",
           "source_tex": "",
-          "final_latex": "\\pi",
+          "final_latex": "H'",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -276,7 +347,7 @@
         {
           "node_id": "formula-28",
           "source_tex": "",
-          "final_latex": "\\overline{T}",
+          "final_latex": "H_{p}^{{}'}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -285,7 +356,7 @@
         {
           "node_id": "formula-29",
           "source_tex": "",
-          "final_latex": "\\overline{H}",
+          "final_latex": "H",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -294,7 +365,7 @@
         {
           "node_id": "formula-30",
           "source_tex": "",
-          "final_latex": "\\bar{H_{p}}",
+          "final_latex": "\\mathrm{e}'",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -303,7 +374,7 @@
         {
           "node_id": "formula-31",
           "source_tex": "",
-          "final_latex": "{T_{max}}^{{}'}",
+          "final_latex": "H' - H_{p}^{{}'}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -312,7 +383,7 @@
         {
           "node_id": "formula-32",
           "source_tex": "",
-          "final_latex": "H'",
+          "final_latex": "BIC = nln\\left({RSS/n} \\right) + kln(n)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -321,7 +392,7 @@
         {
           "node_id": "formula-33",
           "source_tex": "",
-          "final_latex": "H_{p}^{{}'}",
+          "final_latex": "T_{\\max }\\hspace{0.33em}\\left({T_{\\max }}' \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -330,7 +401,7 @@
         {
           "node_id": "formula-34",
           "source_tex": "",
-          "final_latex": "H",
+          "final_latex": "H\\hspace{0.33em}\\left(H' \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -339,21 +410,35 @@
         {
           "node_id": "formula-35",
           "source_tex": "",
-          "final_latex": "\\mathrm{e}'",
+          "final_latex": "H_{p}\\hspace{0.33em}\\left(\\hspace{4pt}{H_{p}}' \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
           "style_degradations": []
         }
       ]
-    }
+    },
+    "formula_summary": null
   },
   "asset": {
     "requested": false,
     "profile": "none",
+    "observations": [],
+    "object_counts": {
+      "body": {
+        "figure": 6
+      }
+    },
+    "media_obligations": {
+      "body": 0,
+      "supplementary": 0
+    },
+    "media_files": 0,
+    "pdf_exports": {},
     "audited": false,
+    "discovery_status": null,
     "expected": null,
-    "discovered": 0,
+    "discovered": 6,
     "attempted": 0,
     "local": 0,
     "full_size": 0,
@@ -362,8 +447,8 @@
     "failed": 0,
     "placeholder_suspected": 0,
     "not_archived": 0,
-    "remote_link_count": 0,
-    "remote_only_count": 0,
+    "remote_link_count": 6,
+    "remote_only_count": 6,
     "body_assets": {
       "discovered": 0,
       "attempted": 0,

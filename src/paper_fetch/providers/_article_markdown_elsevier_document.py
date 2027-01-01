@@ -1,21 +1,42 @@
-"""Document assembly for Elsevier XML-derived article Markdown."""
+"""Acquire source-bound metadata, references and typed sections from Elsevier XML."""
 
 from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass
-from pathlib import Path
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
-from ..extraction.xml_formulas import FormulaRenderResult
-from ..formula.validation import formula_document
-from ..models.schema import Reference, Section, SemanticLosses
-from ..publisher_identity import extract_doi, normalize_doi
-from ..utils import dedupe_authors, normalize_author_name
-from ..xml_security import XmlParseFailure, parse_xml
+from ..extraction.references import reference_entry
+from ..extraction.rich_text import read_blocks, read_container, read_inline, source_ref
+from ..extraction.source_ledger import DocumentSources, local_name
+from ..models.attribution import (
+    AffiliationRecord,
+    AuthorNoteRecord,
+    AuthorRecord,
+    ContributionRecord,
+    FundingRecord,
+)
+from ..models.schema import Section, SemanticLosses
+from ..models.segments import (
+    CodeBlock,
+    Inline,
+    Link,
+    MathInline,
+    Paragraph,
+    Segment,
+    SourceRef,
+    Text,
+    inline_text,
+    walk_content,
+)
+from ..publication_dates import publication_date
+from ..publisher_identity import doi_in_text, normalize_doi
+from ..source_snapshot import SourceInputs
+from ..utils import normalize_author_name
 from ._article_markdown_common import (
     XLINK_HREF,
     child_text,
@@ -24,50 +45,27 @@ from ._article_markdown_common import (
     iter_children,
     iter_descendants,
     normalize_text,
-    render_inline_text,
-    render_orcid,
-    split_xml_inline_blocks,
+    orcid_identity,
     xml_conversion_diagnostics,
     xml_local_name,
 )
-from ._article_markdown_elsevier import (
-    build_elsevier_asset_lookup,
-    elsevier_figure_registry,
-    elsevier_formula_asset_lookup,
-    elsevier_supplement_entries,
-    elsevier_table_registry,
-    render_elsevier_blocks,
-    render_elsevier_source_sections,
-)
-from ._elsevier_objects import (
-    build_elsevier_object_index,
-    elsevier_formula_locators,
-    extract_elsevier_object_references,
-    resolve_elsevier_formula_locator,
-)
-from ._elsevier_xml_rules import (
-    ELSEVIER_DECLARATION_ELEMENTS,
-    ELSEVIER_IMAGE_ASSET_TYPES,
-    format_elsevier_reference,
-)
+from ._article_markdown_elsevier import read_elsevier_sections
+from ._elsevier_assets import elsevier_materials, extract_elsevier_asset_references
+from ._elsevier_navigation import xml_anchor
+from ._elsevier_xml import elsevier_xml_root_from_payload
+from ._reference_doi import reference_doi, reference_doi_match
 
 
 @dataclass
 class ArticleStructure:
-    title: str
-    authors: list[str]
-    abstract_lines: list[str]
-    figure_entries: list[dict[str, Any]]
-    table_entries: list[dict[str, Any]]
-    supplement_entries: list[dict[str, Any]]
-    conversion_notes: list[str]
-    references: list[Reference]
-    semantic_losses: SemanticLosses
-    used_figure_keys: set[str]
-    used_table_keys: set[str]
-    keywords: list[str]
-    abstract_sections: list[dict[str, Any]]
+    inputs: SourceInputs
+    metadata: dict[str, Any]
+    abstract_sections: list[Section]
     body_sections: list[Section]
+    assets: list[dict[str, Any]]
+    references: list[dict[str, Any]]
+    semantic_losses: SemanticLosses
+    conversion_notes: list[str]
 
 
 def _extract_author_name(author_node: ET.Element) -> str:
@@ -82,85 +80,6 @@ def _extract_author_name(author_node: ET.Element) -> str:
     if indexed_name:
         return indexed_name
     return normalize_text(child_text(author_node, "collaboration"))
-
-
-def author_group_note(group: ET.Element, node: ET.Element) -> tuple[str, str]:
-    """Read the display note and its explicit author references in one group."""
-    name = xml_local_name(node.tag)
-    if name == "author":
-        identifier = render_orcid(node.get("orcid", ""))
-        return (
-            "",
-            f"{_extract_author_name(node)}: {identifier}" if identifier else "",
-        )
-    if name == "affiliation":
-        siblings = list(group)
-        position = siblings.index(node)
-        heading = (
-            ""
-            if position and xml_local_name(siblings[position - 1].tag) == name
-            else "Affiliations"
-        )
-        # textfn is the display address; sa:affiliation and source-text
-        # are alternate representations of that address.
-        detail = render_inline_text(first_child(node, "textfn"))
-        if not detail:
-            detail = render_inline_text(first_child(node, "source-text"))
-    else:
-        heading = "Correspondence"
-        detail = render_inline_text(first_child(node, "text"))
-    detail = detail or render_inline_text(node, skip_local_names={"label"})
-    authors_for_note = [
-        _extract_author_name(author)
-        for author in iter_children(group, "author")
-        if any(
-            node.get("id") in ref.get("refid", "").split()
-            for ref in iter_descendants(author, "cross-ref")
-        )
-    ]
-    text = " ".join(
-        filter(
-            None,
-            (
-                ", ".join(authors_for_note),
-                child_text(node, "label"),
-                detail,
-            ),
-        )
-    )
-    return heading, text
-
-
-def extract_article_authors(root: ET.Element) -> list[str]:
-    authors: list[str] = []
-    parents = {child: parent for parent in root.iter() for child in parent}
-    for author_group in iter_descendants(root, "author-group"):
-        ancestor = parents.get(author_group)
-        editorial_group = False
-        while ancestor is not None:
-            if xml_local_name(ancestor.tag) in {
-                "editors",
-                "title-editors-group",
-                "title-editors-groups",
-            }:
-                editorial_group = True
-                break
-            ancestor = parents.get(ancestor)
-        if editorial_group:
-            continue
-        for child in list(author_group):
-            if not isinstance(child.tag, str):
-                continue
-            local_name = xml_local_name(child.tag)
-            if local_name == "author":
-                author_name = _extract_author_name(child)
-                if author_name:
-                    authors.append(author_name)
-            elif local_name == "collaboration":
-                collaboration_name = normalize_text("".join(child.itertext()))
-                if collaboration_name:
-                    authors.append(collaboration_name)
-    return dedupe_authors(authors)
 
 
 def _child_text(element: ET.Element | None, local_name: str) -> str:
@@ -202,33 +121,35 @@ def _extract_reference_title(contribution: ET.Element | None) -> str:
     )
 
 
-def _formatted_reference_text(node: ET.Element | None, plain: str) -> str:
-    if node is None:
-        return plain
-    if first_descendant(node, "inter-ref") is not None:
-        node = deepcopy(node)
-        for link in iter_descendants(node, "inter-ref"):
-            if href := link.get(XLINK_HREF):
-                bound = f"[{render_inline_text(link)}]({href})"
-                if link is node:
-                    return bound
-                link.set("data-paper-fetch-markdown", "1")
-                link.text = bound
-        return render_inline_text(node)
-    if any(
-        xml_local_name(part.tag) in {"inf", "sub", "sup", "italic", "bold"}
-        for part in node.iter()
-    ):
-        return render_inline_text(node)
-    return plain
+def _xml_reference_source(
+    node: ET.Element,
+) -> tuple[ET.Element | None, str, str, str]:
+    """Read the work identifier from the citation body, never its enclosing article."""
+    reference = first_descendant(node, "reference")
+    label = child_text(node, "label")
+    for field in iter_descendants(node, "doi"):
+        value = "".join(field.itertext()).strip()
+        if doi := reference_doi(value, structured=True):
+            return reference, label, value, doi
+    for field in iter_descendants(node, "inter-ref"):
+        value = field.get(XLINK_HREF) or field.get("href") or ""
+        if doi := reference_doi(value, structured=True):
+            return reference, label, value, doi
+    if match := reference_doi_match(" ".join(node.itertext())):
+        value = doi_in_text(match[0])
+        return reference, label, value, reference_doi(value) or ""
+    return reference, label, "", ""
 
 
-def _extract_reference_source(host: ET.Element | None) -> str:
-    series_node = first_descendant(host, "series")
-    title_node = first_child(series_node, "title")
-    source = _child_text(title_node, "maintitle") or _first_descendant_text(
-        host, "maintitle"
-    )
+def _publication(host: ET.Element, source_url: str) -> list[Inline]:
+    """Keep styles on the native journal or book title, including partial emphasis."""
+    ref = source_ref(host, "publication")
+    fields: list[Inline] = []
+
+    def append(value: str, separator: str = ", ") -> None:
+        if value:
+            fields.append(Text(ref, (separator if fields else "") + value))
+
     book = first_descendant(host, "edited-book")
     if book is None:
         book = first_descendant(host, "book")
@@ -239,426 +160,538 @@ def _extract_reference_source(host: ET.Element | None) -> str:
             if (name := _extract_author_name(editor))
         ]
         if editors:
-            source = ", ".join(editors) + " (eds.), " + source
-        publisher = first_child(book, "publisher")
-        source = ", ".join(
-            part
-            for part in (
-                source,
-                _child_text(book, "edition"),
-                _child_text(publisher, "name"),
-                _child_text(publisher, "location"),
-            )
-            if part
-        )
-    return source
-
-
-def _format_reference_body(
-    *,
-    authors: list[str],
-    title: str,
-    source: str,
-    volume: str,
-    issue: str,
-    year: str,
-    first_page: str,
-    last_page: str,
-    doi: str,
-    source_text: str,
-) -> str:
-    parts: list[str] = []
-    if authors:
-        parts.append(", ".join(authors))
-    if year:
-        parts.append(year)
-    if title:
-        parts.append(title)
-
-    publication = source
-    if volume:
-        publication = f"{publication}, {volume}" if publication else volume
-    if issue:
-        publication = f"{publication}({issue})" if publication else f"({issue})"
-    pages = ""
-    if first_page and last_page:
-        pages = f"{first_page}-{last_page}"
-    elif first_page:
-        pages = first_page
-    if pages:
-        publication = f"{publication}: {pages}" if publication else pages
-    if publication:
-        parts.append(publication)
-    if doi:
-        parts.append(doi)
-
-    body = ". ".join(part.rstrip(".") for part in parts if part).strip()
-    return body or source_text
-
-
-def _raw_reference_text(bib_reference: ET.Element, *, label: str) -> str:
-    text = _formatted_reference_text(
-        bib_reference, normalize_text(" ".join(bib_reference.itertext()))
-    )
-    if not text:
-        return ""
-    if label:
-        label_text = normalize_text(label).strip("[](). ")
-        if label_text:
-            text = normalize_text(
-                re.sub(rf"^\[?\s*{re.escape(label_text)}\s*\]?\.?\s*", "", text)
-            )
-    return text
-
-
-def _reference_body_is_doi_only(body: str, doi: str) -> bool:
-    normalized_body = normalize_text(body).lower().rstrip(".,;")
-    normalized_doi = normalize_doi(doi).lower().rstrip(".,;")
-    if not normalized_body or not normalized_doi:
-        return False
-    return normalized_body in {
-        normalized_doi,
-        f"https://doi.org/{normalized_doi}",
-        f"doi: {normalized_doi}",
-    }
-
-
-def _xml_reference_source(
-    bib_reference: ET.Element,
-) -> tuple[ET.Element | None, str, str, str]:
-    label = _child_text(bib_reference, "label")
-    sb_reference = first_child(bib_reference, "reference")
-    if sb_reference is None:
-        sb_reference = first_descendant(bib_reference, "reference")
-    source_text = _child_text(bib_reference, "source-text")
-    textref = first_child(first_child(bib_reference, "other-ref"), "textref")
-    if textref is not None and first_descendant(textref, "inter-ref") is not None:
-        fallback_text = _formatted_reference_text(textref, "")
+            append(", ".join(editors) + " (eds.)")
+    series = first_descendant(host, "series")
+    title = first_child(first_child(series, "title"), "maintitle")
+    if title is None:
+        title = first_descendant(host, "maintitle")
+    if title is not None:
+        if fields:
+            fields.append(Text(ref, ", "))
+        fields.extend(read_inline(title, source_url=source_url))
     else:
-        fallback_text = source_text or _raw_reference_text(bib_reference, label=label)
-    doi = normalize_doi(_first_descendant_text(sb_reference, "doi")) or (
-        extract_doi(source_text or " ".join(bib_reference.itertext())) or ""
-    )
-    return sb_reference, label, fallback_text, doi
-
-
-def extract_elsevier_references(root: ET.Element) -> list[Reference]:
-    references: list[Reference] = []
-    for index, bib_reference in enumerate(
-        iter_descendants(root, "bib-reference"), start=1
-    ):
-        sb_reference, label, fallback_text, doi = _xml_reference_source(bib_reference)
-        contribution = first_child(sb_reference, "contribution")
-        host = first_child(sb_reference, "host")
-        title_node = first_descendant(contribution, "maintitle")
-        title = _extract_reference_title(contribution)
-        year = _first_descendant_text(host, "date")
-        body = _format_reference_body(
-            authors=_extract_reference_authors(contribution),
-            title=_formatted_reference_text(title_node, title),
-            source=_extract_reference_source(host),
-            volume=_first_descendant_text(host, "volume-nr"),
-            issue=_first_descendant_text(host, "issue-nr"),
-            year=year,
-            first_page=_first_descendant_text(host, "first-page")
-            or _first_descendant_text(host, "article-number"),
-            last_page=_first_descendant_text(host, "last-page"),
-            doi=doi,
-            source_text=fallback_text,
+        append(_child_text(host, "sourcetitle"))
+    if book is not None:
+        publisher = first_child(book, "publisher")
+        append(_child_text(book, "edition"))
+        append(_child_text(publisher, "name"))
+        append(_child_text(publisher, "location"))
+    append(_first_descendant_text(host, "volume-nr"))
+    if issue := _first_descendant_text(host, "issue-nr"):
+        append(f"({issue})", "")
+    pages = "-".join(
+        filter(
+            None,
+            (
+                _first_descendant_text(host, "first-page"),
+                _first_descendant_text(host, "last-page"),
+            ),
         )
-        if fallback_text and _reference_body_is_doi_only(body, doi):
-            body = fallback_text
-        # Preserve source annotations and e-locators that are not represented
-        # by the formatted author/title/journal fields (including web sources).
-        for node in sb_reference.iter() if sb_reference is not None else ():
-            if xml_local_name(node.tag) not in {
-                "comment",
-                "inter-ref",
-                "article-number",
-            }:
+    )
+    append(pages, ": ")
+    return fields
+
+
+def extract_elsevier_references(
+    root: ET.Element, *, source_url: str = ""
+) -> list[dict[str, Any]]:
+    """Retain source labels and identifiers, including all hosts and web links."""
+    references = []
+    for node in iter_descendants(root, "bib-reference"):
+        ref, label, raw_id, doi = _xml_reference_source(node)
+        source = source_ref(node, "reference")
+        contribution = first_child(ref, "contribution")
+        title_node = first_descendant(contribution, "maintitle")
+        year = _first_descendant_text(ref, "date")
+        fields: list[Inline] = []
+
+        def add(*items: Inline, fields=fields, source=source) -> None:
+            if not items:
+                return
+            if fields:
+                ends = isinstance(fields[-1], Text) and fields[-1].value.endswith(".")
+                fields.append(Text(source, " " if ends else ". "))
+            fields.extend(items)
+
+        if authors := _extract_reference_authors(contribution):
+            assert contribution is not None
+            add(Text(source_ref(contribution, "authors"), ", ".join(authors)))
+        if year and ref is not None:
+            add(Text(source_ref(ref, "year"), year))
+        if title_node is not None:
+            add(*read_inline(title_node, source_url=source_url))
+        for host in iter_children(ref):
+            if local_name(host) == "comment":
+                add(*read_inline(host, source_url=source_url))
                 continue
-            note = _formatted_reference_text(
-                node, normalize_text("".join(node.itertext()))
-            )
-            if note and note not in body:
-                body = f"{body.rstrip('.')}. {note}"
-        if not body:
-            body = "[Reference text unavailable]"
-        keys = [bib_reference.get("id")]
-        raw = format_elsevier_reference(index, body, label, doi=doi, keys=keys)
+            if local_name(host) != "host":
+                continue
+            add(*_publication(host, source_url))
+            for title in iter_descendants(host, "article-number"):
+                add(*read_inline(title, source_url=source_url))
+            for link in iter_descendants(host, "inter-ref"):
+                add(*read_inline(link, source_url=source_url))
+        if not fields:
+            fallback = first_descendant(node, "textref")
+            if fallback is None:
+                fallback = first_child(node, "source-text")
+            if fallback is not None:
+                add(*read_inline(fallback, source_url=source_url))
+            else:
+                for child in iter_children(node):
+                    if local_name(child) != "label":
+                        add(*read_inline(child, source_url=source_url))
+                if not fields and (node.text or "").strip():
+                    add(Text(source, (node.text or "").strip()))
+        if doi and doi.casefold() not in inline_text(tuple(fields)).casefold():
+            add(Text(source, raw_id))
+        if not fields:
+            add(Text(source, "[Reference text unavailable]"))
+        anchors = tuple(
+            xml_anchor(target)
+            for target in (node, ref)
+            if target is not None and target.get("id")
+        )
         references.append(
-            Reference(
-                raw=raw,
-                doi=doi or None,
-                title=title or None,
-                year=year or None,
+            reference_entry(
+                (Paragraph(source, (*anchors, *fields)),),
+                source=source,
+                label=label,
+                raw_identifier=raw_id,
+                doi=doi,
+                title=_extract_reference_title(contribution),
+                year=year,
             )
         )
     return references
 
 
-@formula_document(new_document=True)
+def completed_references(
+    references: list[dict[str, Any]], matches: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Append only confirmed, missing DOI fields without re-reading the source XML."""
+    result = list(references)
+    for match in matches:
+        index = match["index"]
+        if not (0 <= index < len(result)) or result[index].get("doi"):
+            continue
+        ref = result[index]
+        doi = match["doi"]
+        block = ref["segments"][0]
+        source = (
+            SourceRef(
+                "subresources/" + match["source_name"],
+                f"/{match['source_index']}/{match['source_field']}",
+                "reference_completion",
+            )
+            if "source_name" in match
+            else replace(block.source, role="reference_completion")
+        )
+        suffix = Text(source, (" " if ref["raw"].endswith(".") else ". ") + doi)
+        updated = replace(block, content=(*block.content, suffix))
+        entry = reference_entry(
+            (updated,),
+            source=source,
+            doi=doi,
+            raw_identifier=match.get("raw_identifier"),
+            title=ref.get("title"),
+            year=ref.get("year"),
+        )
+        result[index] = {**entry, "label": ref.get("label")}
+    return result
+
+
+def _note_text(parts: list[Segment]) -> str:
+    """Keep paragraph boundaries without imposing spaces around inline marks."""
+    words = []
+    for item in walk_content(parts):
+        match item:
+            case Paragraph():
+                words.append(" ")
+            case Text(value=value) | MathInline(latex=value) | CodeBlock(text=value):
+                words.append(value)
+    return normalize_text("".join(words))
+
+
+def _closing_statements(
+    article: ET.Element, authors: list[AuthorRecord]
+) -> dict[ET.Element, str]:
+    """The unnumbered declarations follow numbered sections at the back of the body."""
+    body = iter_children(first_child(article, "body"))
+    group = next((n for n in body if local_name(n) == "sections"), None)
+    sections = iter_children(group)
+    if group is None or not any(child_text(n, "label") for n in sections[:-1]):
+        return {}
+    previous, last = sections[-2:]
+    if local_name(last) != "section" or first_child(last, "label") is not None:
+        return {}
+    following = body[body.index(group) + 1 :]
+    title = child_text(last, "section-title").casefold()
+    previous_title = (
+        child_text(previous, "section-title").casefold()
+        if local_name(previous) == "section" and first_child(previous, "label") is None
+        else ""
+    )
+    if not following:
+        if (
+            previous_title == "funding"
+            and first_descendant(previous, "grant-sponsor") is not None
+            and title == "declarations of competing interest"
+            and first_child(first_child(article, "tail"), "bibliography") is not None
+        ):
+            return {previous: "back_matter", last: "back_matter"}
+        return {}
+    if local_name(following[0]) != "conflict-of-interest":
+        return {}
+    if title == "credit authorship contribution statement":
+        credited = {a.display_name for a in authors if a.contribution_ids}
+        if not any(
+            normalize_text("".join(b.itertext())).removesuffix(":").strip() in credited
+            for b in iter_descendants(last, "bold")
+        ):
+            return {}
+    elif (
+        title != "funding information"
+        or first_descendant(last, "grant-sponsor") is None
+    ):
+        return {}
+    result = {last: "back_matter"}
+    if previous_title == "author contributions":
+        result[previous] = "back_matter"
+    elif (
+        previous_title in {"code availability", "data accessibility statement"}
+        and first_descendant(previous, "inter-ref") is not None
+    ):
+        result[previous] = (
+            "code_availability"
+            if previous_title == "code availability"
+            else "data_availability"
+        )
+    return result
+
+
+def read_front(
+    article: ET.Element, url: str
+) -> tuple[dict[ET.Element, list[Section]], dict[str, Any], dict[ET.Element, str]]:
+    """Use explicit group references for author, institution and note associations."""
+    front: dict[ET.Element, list[Section]] = defaultdict(list)
+    authors: list[AuthorRecord] = []
+    affiliations: list[AffiliationRecord] = []
+    notes: list[AuthorNoteRecord] = []
+    roles: list[ContributionRecord] = []
+    language = "{http://www.w3.org/XML/1998/namespace}lang"
+    head = first_child(article, "head")
+    for owner in iter_children(head if head is not None else article):
+        name = local_name(owner)
+        if name == "author-group":
+            bindings: dict[str, list[AuthorRecord]] = defaultdict(list)
+            for node in owner:
+                if local_name(node) not in {"author", "collaboration"}:
+                    continue
+                display = (
+                    _extract_author_name(node)
+                    if local_name(node) == "author"
+                    else normalize_text("".join(node.itertext()))
+                )
+                if not display:
+                    continue
+                ref = source_ref(node, "author")
+                author = AuthorRecord(
+                    node.get("id") or ref.node_path,
+                    display,
+                    len(authors),
+                    source_selector=ref.node_path,
+                )
+                authors.append(author)
+                for target in iter_descendants(node, "cross-ref"):
+                    for key in target.get("refid", "").split():
+                        if author not in bindings[key]:
+                            bindings[key].append(author)
+                if identifier := node.get("orcid"):
+                    author.identifiers.append(identifier)
+                    if orcid := orcid_identity(identifier):
+                        target_url, bare = orcid
+                        line = Paragraph(
+                            ref,
+                            (
+                                Text(ref, display + ": "),
+                                Link(ref, target_url, (Text(ref, "ORCID " + bare),)),
+                            ),
+                        )
+                        front[owner].append(
+                            Section(
+                                "",
+                                2,
+                                "front_matter",
+                                segments=(line,),
+                                source_selector=ref.node_path,
+                            )
+                        )
+                for role in iter_children(node, "contributor-role"):
+                    loc = source_ref(role, "contribution").node_path
+                    key = role.get("id") or loc
+                    text = normalize_text("".join(role.itertext()))
+                    author.contribution_ids.append(key)
+                    roles.append(
+                        ContributionRecord(
+                            key,
+                            "contributor-role",
+                            [author.author_id],
+                            text,
+                            [role.attrib["role"]]
+                            if role.get("role", "").startswith(("http://", "https://"))
+                            else [],
+                            loc,
+                        )
+                    )
+            for node in owner:
+                kind = local_name(node)
+                if kind not in {"affiliation", "correspondence", "footnote"}:
+                    continue
+                ref = source_ref(node, kind)
+                key = node.get("id") or ref.node_path
+                label = child_text(node, "label")
+                display_label = label
+                associated = bindings[key]
+                parts: list[Segment] = []
+                if kind == "footnote":
+                    title = "Article notes"
+                    marker = first_child(node, "label")
+                    # Consume the complete note. Only the direct label moves
+                    # next to its author names; the label tail stays in place.
+                    read_container(
+                        node,
+                        parts,
+                        source_url=url,
+                        components={source_ref(marker, "label").node_path: ()}
+                        if marker is not None
+                        else None,
+                    )
+                    text = _note_text(parts)
+                else:
+                    if kind == "affiliation":
+                        data = first_child(node, "textfn")
+                        if data is None:
+                            data = first_child(node, "source-text")
+                        title = "Affiliations" if not affiliations else ""
+                    else:
+                        data = first_child(node, "text")
+                        title = "Correspondence"
+                    if data is None:
+                        data = node
+                        display_label = ""
+                    contents = read_inline(data, source_url=url)
+                    text = normalize_text("".join(data.itertext()))
+                    if contents:
+                        parts.append(Paragraph(ref, contents))
+                if kind == "affiliation":
+                    affiliations.append(
+                        AffiliationRecord(key, label or None, text, ref.node_path)
+                    )
+                    for person in associated:
+                        person.affiliation_ids.append(key)
+                else:
+                    notes.append(
+                        AuthorNoteRecord(
+                            key,
+                            kind,
+                            [p.author_id for p in associated],
+                            text,
+                            [
+                                item.destination
+                                for item in walk_content(parts)
+                                if isinstance(item, Link)
+                            ],
+                            ref.node_path,
+                        )
+                    )
+                    for person in associated:
+                        person.note_ids.append(key)
+                prefix = " ".join(
+                    filter(
+                        None,
+                        (
+                            ", ".join(p.display_name for p in associated),
+                            display_label,
+                        ),
+                    )
+                )
+                lead: tuple[Inline, ...] = ()
+                if node.get("id"):
+                    lead = (xml_anchor(node),)
+                if prefix:
+                    lead = (*lead, Text(ref, prefix + " "))
+                if parts and isinstance(parts[0], Paragraph):
+                    parts[0] = replace(parts[0], content=lead + parts[0].content)
+                elif lead:
+                    parts.insert(0, Paragraph(ref, lead))
+                if parts:
+                    front[owner].append(
+                        Section(
+                            title,
+                            2,
+                            "front_matter",
+                            segments=tuple(parts),
+                            source_selector=ref.node_path,
+                        )
+                    )
+        elif name in {
+            "dochead",
+            "alt-title",
+            "miscellaneous",
+        }:
+            title = {
+                "dochead": "Article category",
+                "alt-title": "Translated title",
+            }.get(name, "Article notes")
+            blocks = read_blocks(owner, source_url=url)
+            if blocks:
+                front[owner].append(
+                    Section(
+                        title,
+                        2,
+                        "front_matter",
+                        segments=blocks,
+                        language=owner.get(language),
+                        source_selector=source_ref(owner, "front").node_path,
+                    )
+                )
+    awards: dict[str, list[str]] = defaultdict(list)
+    for grant in iter_descendants(article, "grant-number"):
+        for key in (grant.get("refid") or grant.get("rid", "")).split():
+            awards[key].append(normalize_text("".join(grant.itertext())))
+    funding = []
+    for sponsor in iter_descendants(article, "grant-sponsor"):
+        ref = source_ref(sponsor, "funding")
+        name_text = normalize_text("".join(sponsor.itertext()))
+        funding.append(
+            FundingRecord(
+                sponsor.get("id") or ref.node_path,
+                name_text,
+                awards[sponsor.get("id", "")],
+                [],
+                name_text,
+                ref.node_path,
+            )
+        )
+    statements = _closing_statements(article, authors)
+    for section in statements:
+        if child_text(section, "section-title").casefold() != "author contributions":
+            continue
+        names = Counter(a.display_name for a in authors)
+        for paragraph in iter_children(section, "para"):
+            path = source_ref(paragraph, "contribution").node_path
+            key = paragraph.get("id") or path
+            text = normalize_text("".join(paragraph.itertext()))
+            links = [
+                href
+                for n in paragraph.iter()
+                if (href := n.get(XLINK_HREF) or n.get("href"))
+            ]
+            ids = []
+            for author in authors:
+                name = author.display_name
+                if (
+                    names[name] == 1
+                    and " " in name
+                    and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text)
+                ):
+                    ids.append(author.author_id)
+                    author.contribution_ids.append(key)
+            roles.append(
+                ContributionRecord(key, "contribution", ids, text, links, path)
+            )
+    attribution: dict[str, list[Any]] = dict(
+        author_records=authors,
+        affiliations=affiliations,
+        author_notes=notes,
+        contributions=roles,
+        funding=funding,
+    )
+    return (
+        front,
+        {k: [asdict(row) for row in rows] for k, rows in attribution.items() if rows},
+        statements,
+    )
+
+
 def build_article_structure(
     *,
     metadata: Mapping[str, Any],
     xml_body: bytes,
-    xml_path: Path,
-    assets: list[dict[str, Any]],
+    source_url: str = "",
     xml_root: ET.Element | None = None,
 ) -> ArticleStructure | None:
-    if xml_root is None:
-        try:
-            root = parse_xml(xml_body, source="Elsevier article XML payload")
-        except XmlParseFailure:
-            return None
-    else:
-        root = xml_root
-    root = deepcopy(root)
-    from ._elsevier_navigation import anchor_markup, prepare_xml_navigation
-
-    prepare_xml_navigation(root)
-
-    source_title = first_child(first_descendant(root, "head"), "title")
-    title = (
-        render_inline_text(source_title)
-        or normalize_text(str(metadata.get("title") or ""))
-        or "Untitled Article"
+    original = (
+        xml_root if xml_root is not None else elsevier_xml_root_from_payload(xml_body)
     )
-    authors = extract_article_authors(root)
-    references: list[Reference] = []
-
-    used_figure_keys: set[str] = set()
-    used_table_keys: set[str] = set()
-    formula_renders: list[FormulaRenderResult] = []
-    body_node = first_descendant(root, "body")
-    markdown_path = xml_path.with_suffix(".md")
-    formula_locators = elsevier_formula_locators(root)
-    object_lookup = build_elsevier_object_index(
-        extract_elsevier_object_references(root, formula_locators)
-    )
-    image_assets = build_elsevier_asset_lookup(
-        assets, asset_types=ELSEVIER_IMAGE_ASSET_TYPES
-    )
-    formula_image_lookup = elsevier_formula_asset_lookup(
-        formula_locators, image_assets, object_lookup, markdown_path
-    )
-
-    for inline in iter_descendants(root, "inline-formula"):
-        locator = resolve_elsevier_formula_locator(inline)
-        if (
-            locator in formula_image_lookup
-            and first_descendant(inline, "inline-graphic") is None
-        ):
-            ET.SubElement(inline, "inline-graphic", href=formula_image_lookup[locator])
-    table_lookup, table_entries = elsevier_table_registry(root, assets, markdown_path)
-    figure_lookup, figure_entries = elsevier_figure_registry(
-        root,
-        assets,
-        markdown_path,
-        image_assets=image_assets,
-        formula_locator_keys=formula_locators,
-    )
-    abstract_lines: list[str] = []
-    abstract_sections: list[dict[str, Any]] = []
-    abstracts = iter_descendants(root, "abstract")
-    parents = {child: parent for parent in root.iter() for child in parent}
-
-    def source_selector(node):
-        if node.get("id"):
-            return "#" + node.attrib["id"]
-        path = []
-        while node in parents:
-            parent = parents[node]
-            name = xml_local_name(node.tag)
-            siblings = [child for child in parent if child.tag == node.tag]
-            path.append(f"{name}[{siblings.index(node) + 1}]")
-            node = parent
-        return "/" + "/".join([xml_local_name(node.tag), *reversed(path)])
-
-    front_sections = []
-    head = first_descendant(root, "head")
-    for node in head.iter() if head is not None else ():
-        name = xml_local_name(node.tag)
-        if name == "dochead" and parents[node] is head:
-            heading, text = "Article category", render_inline_text(node)
-        elif name == "alt-title" and parents[node] is head:
-            heading, text = "Translated title", render_inline_text(node)
-        elif name == "miscellaneous" and parents[node] is head:
-            heading, text = "Article notes", render_inline_text(node)
-        elif (
-            name in {"correspondence", "affiliation", "author"}
-            and xml_local_name(parents[node].tag) == "author-group"
-        ):
-            heading, text = author_group_note(parents[node], node)
-        else:
-            continue
-        if text:
-            front_sections.append(
-                Section(
-                    heading,
-                    2,
-                    "front_matter",
-                    text,
-                    source_selector(node),
-                    node.get("{http://www.w3.org/XML/1998/namespace}lang"),
-                )
-            )
-    for abstract_node in abstracts:
-        ancestor: ET.Element | None = abstract_node
-        language = None
-        while ancestor is not None and not language:
-            language = ancestor.get("{http://www.w3.org/XML/1998/namespace}lang")
-            ancestor = parents.get(ancestor)
-        abstract_title = child_text(abstract_node, "section-title")
-        render_node = abstract_node
-        if not abstract_title and abstract_node.get("class") == "graphical":
-            subsection = first_child(abstract_node, "abstract-sec")
-            if subsection is not None and child_text(subsection, "section-title"):
-                abstract_title = child_text(subsection, "section-title")
-                render_node = subsection
-        abstract_title = abstract_title or {"es": "Resumen", "fr": "Résumé"}.get(
-            (language or "").split("-")[0], "Abstract"
+    if original is None:
+        return None
+    root = deepcopy(original)
+    sources = DocumentSources.xml(xml_body, source_url, root, original=original)
+    sources.remember_metadata(metadata)
+    inputs = SourceInputs(primary=xml_body, sources=sources)
+    refs = extract_elsevier_asset_references(xml_body, xml_root=original)
+    article = first_descendant(root, "article")
+    if article is None:
+        article = root
+    head = first_child(article, "head")
+    core = first_descendant(root, "coredata")
+    title = first_child(head, "title")
+    if title is None:
+        title = first_child(core, "title")
+    merged = dict(metadata)
+    doi = normalize_doi(metadata.get("doi") or child_text(core, "doi"))
+    if journal := child_text(core, "publicationName"):
+        merged["journal_title"] = journal
+    if category := child_text(core, "pubType"):
+        merged["article_type"] = category
+    if date := child_text(core, "coverDate"):
+        merged["publication_dates"] = [
+            *publication_date("unspecified", date, "elsevier:prism:coverDate"),
+            *(metadata.get("publication_dates") or []),
+        ]
+    if license_url := child_text(core, "openaccessUserLicense"):
+        merged["license_urls"] = list(
+            dict.fromkeys([*(metadata.get("license_urls") or []), license_url])
         )
-        if len(abstracts) > 1:
-            abstract_lines.extend(
+    with sources.extract("elsevier", doi or source_url, "xml_api") as registry:
+        if title is not None:
+            merged["title"] = inline_text(
+                read_inline(title, source_url=source_url), registry.resolve
+            )
+        front, attribution, statements = read_front(article, source_url)
+        merged.update(attribution)
+        if records := attribution.get("author_records"):
+            merged["authors"] = [r["display_name"] for r in records]
+        if doi:
+            merged["doi"] = doi
+        merged["keywords"] = list(
+            dict.fromkeys(
                 [
-                    "### " + (abstract_title or "Abstract"),
-                    "",
+                    *(metadata.get("keywords") or []),
+                    *(
+                        normalize_text("".join(word.itertext()))
+                        for group in iter_descendants(article, "keywords")
+                        for word in iter_descendants(group, "keyword")
+                        if "".join(word.itertext()).strip()
+                    ),
                 ]
             )
-        rendered_abstract = render_elsevier_blocks(
-            render_node,
-            heading_level=3,
-            formula_image_lookup=formula_image_lookup,
-            formula_renders=formula_renders,
-            figure_lookup=figure_lookup,
-            figure_entries=figure_entries,
-            used_figure_keys=used_figure_keys,
-            table_lookup=table_lookup,
-            used_table_keys=used_table_keys,
         )
-        # In the combined XML document translated abstracts sit below the
-        # Abstract heading. ArticleModel renders each at the top level.
-        abstract_lines.extend(
-            "#" + line if len(abstracts) > 1 and re.match(r"^#{2,5} ", line) else line
-            for line in rendered_abstract
+        materials = elsevier_materials(inputs, refs, include_manuscript=True)
+        sections = read_elsevier_sections(
+            article, sources, refs, materials, front, statements
         )
-        if any(line.strip() for line in rendered_abstract):
-            abstract_sections.append(
-                {
-                    "heading": abstract_title or "Abstract",
-                    "text": "\n".join(rendered_abstract).strip(),
-                    "language": language,
-                    "level": 2,
-                    "source_selector": source_selector(abstract_node),
-                    "order": len(front_sections) + len(abstract_sections),
-                }
-            )
-    if not abstract_lines:
-        fallback_abstract = normalize_text(
-            str(
-                metadata.get("abstract")
-                or child_text(first_descendant(root, "coredata"), "description")
-            )
-        )
-        if fallback_abstract:
-            abstract_lines = [fallback_abstract, ""]
-    # Render the body and declarations in source order. Each selected subtree
-    # is traversed once, including declarations nested inside the body.
-    selected = ET.Element("sections")
-    for node in root.iter():
-        if node is body_node:
-            selected.extend(list(node))
-        elif xml_local_name(node.tag) in ELSEVIER_DECLARATION_ELEMENTS | {
-            "bibliography",
-            "further-reading",
-        }:
-            ancestor = parents.get(node)
-            covered = False
-            while ancestor is not None:
-                if (
-                    ancestor is body_node
-                    or xml_local_name(ancestor.tag) in ELSEVIER_DECLARATION_ELEMENTS
-                ):
-                    covered = True
-                    break
-                ancestor = parents.get(ancestor)
-            if not covered:
-                selected.append(node)
-    body_sections = render_elsevier_source_sections(
-        selected,
-        source_selector=lambda node: source_selector(
-            body_node if node is selected and body_node is not None else node
-        ),
-        heading_level=2,
-        figure_lookup=figure_lookup,
-        figure_entries=figure_entries,
-        used_figure_keys=used_figure_keys,
-        table_lookup=table_lookup,
-        used_table_keys=used_table_keys,
-        formula_image_lookup=formula_image_lookup,
-        formula_renders=formula_renders,
-    )
-    has_notes = False
-    for note in root.iter():
-        if xml_local_name(note.tag) not in {"footnote", "article-footnote"}:
-            continue
-        ancestor = parents.get(note)
-        while ancestor is not None and xml_local_name(ancestor.tag) != "table":
-            ancestor = parents.get(ancestor)
-        if ancestor is not None:
-            continue
-        label = child_text(note, "label")
-        paragraphs = set(iter_descendants(note, "note-para"))
-        text = "\n\n".join(
-            part
-            for block in split_xml_inline_blocks(note, paragraphs)
-            if (part := render_inline_text(block, skip_local_names={"label"}))
-        )
-        if note.get("id"):
-            anchor = anchor_markup(note.attrib["id"])
-            if text.startswith(anchor + "\n\n"):
-                text = anchor + " " + text[len(anchor) + 2 :]
-        if text:
-            body_sections.append(
-                Section(
-                    "" if has_notes else "Article notes",
-                    2,
-                    "back_matter",
-                    (label + " " if label else "") + text,
-                    source_selector(note),
-                )
-            )
-            has_notes = True
-    keywords = list(
-        dict.fromkeys(
-            normalize_text("".join(keyword.itertext()))
-            for group in iter_descendants(root, "keywords")
-            for keyword in iter_descendants(group, "keyword")
-            if normalize_text("".join(keyword.itertext()))
-        )
-    )
-    supplement_entries = elsevier_supplement_entries(
-        root, assets, markdown_path, object_lookup=object_lookup
-    )
-    references = extract_elsevier_references(root)
-
-    semantic_losses, conversion_notes = xml_conversion_diagnostics(
-        table_entries, formula_renders
-    )
+        references = extract_elsevier_references(article, source_url=source_url)
+        semantic_losses, notes = xml_conversion_diagnostics(sources)
     return ArticleStructure(
-        title=title,
-        authors=authors,
-        abstract_lines=abstract_lines,
-        body_sections=[*front_sections, *body_sections],
-        figure_entries=figure_entries,
-        table_entries=table_entries,
-        supplement_entries=supplement_entries,
-        conversion_notes=conversion_notes,
-        references=references,
-        semantic_losses=semantic_losses,
-        used_figure_keys=used_figure_keys,
-        used_table_keys=used_table_keys,
-        keywords=keywords,
-        abstract_sections=abstract_sections,
+        inputs,
+        merged,
+        [s for s in sections if s.kind == "abstract"],
+        [s for s in sections if s.kind != "abstract"],
+        registry.asset_rows(),
+        references,
+        semantic_losses,
+        notes,
     )

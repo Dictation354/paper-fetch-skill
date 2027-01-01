@@ -2,20 +2,15 @@
 
 from __future__ import annotations
 
-from functools import partial
-
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ATYPON_FRONT_MATTER_EXACT_TEXTS,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
-from . import _acs_html
+from . import _acs_html, _silverchair_attachments
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
-from .atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import ProviderBrowserProfile
 
@@ -53,29 +48,21 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 ACS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_acs_html.extract_authors,
     blocked_resource_types=("image", "font", "media"),
 )
 
 
 class AcsClient(BrowserWorkflowClient):
-    extract_asset_html_scopes = staticmethod(
-        partial(
-            extract_browser_workflow_asset_html_scopes,
-            publisher=_PROVIDER_SPEC.name,
-            select_scopes=_acs_html.extract_asset_html_scopes,
-            refine=_acs_html.refine_selected_container,
-        )
-    )
     name = _PROVIDER_SPEC.name
     profile = ACS_BROWSER_PROFILE
-    reuse_asset_inventory = True
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_silverchair_attachments.attachment_role,
+    attachment_alias=_silverchair_attachments.attachment_alias,
     browser_page_policy=BrowserPagePolicy(
+        prepare_article_links=_acs_html.prepare_citation_links,
         extract_source_markdown=_acs_html.extract_source_markdown,
-        scoped_asset_extractor=_acs_html.scoped_asset_extractor,
         body_selectors=(".article-body", ".widget-ArticleFulltext"),
     ),
     browser_asset_policy=BrowserAssetPolicy(
@@ -84,6 +71,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=AcsClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope=".metadata-copyright .acs-combined-copyright-license, .license .license-icon-wrap",
         name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
             site_rule_overrides=ACS_SITE_RULE_OVERRIDES,

@@ -1,6 +1,205 @@
 {
   "version": 2,
   "modules": {
+    "tests/golden/test_targeted_source_routes.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Standalone image queries use the verified document endpoint and preserve original figure, table and representation identities.",
+        "auxiliary": [
+          "snapshot"
+        ],
+        "primary": [
+          "source"
+        ]
+      }
+    },
+    "tests/integration/test_targeted_transfers.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Directed query CLI against a signed image response and controlled redirects, failures and public output"
+      }
+    },
+    "tests/unit/test_targeted_transfers.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Directed asset ownership, representation identity, redirect and local replay checks"
+      }
+    },
+    "tests/integration/test_body_redaction.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "F17 正常 HTML/XML CLI 正文、可见链接、局部口令、凭证阻断及离线回放证据。"
+      }
+    },
+    "tests/unit/test_publisher_attribution.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Check original author cards, statement links, paired affiliations, and adjacent publisher controls through normal browser and direct HTML routes."
+      }
+    },
+    "tests/integration/test_abstract_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "F01/F03 原始导航、编辑导语、结构化与短摘要角色、致谢父节和续段经 CLI、文件、manifest 及 lookup 核对。"
+      }
+    },
+    "tests/unit/test_resource_evidence.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Media entry controls, gallery ownership, manuscript images and contextual icon exclusions."
+      }
+    },
+    "tests/golden/test_ieee_browser_fidelity.py": {
+      "default": {
+        "kind": "content",
+        "scope": "IEEE 浏览器实录的公式、落地页、书目分页、原件故障和交付文件。",
+        "auxiliary": [
+          "snapshot"
+        ],
+        "primary": [
+          "source"
+        ]
+      }
+    },
+    "tests/integration/test_arxiv_layout_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Verify LaTeXML layout roles and native equation numbering through the CLI and archive lookup."
+      }
+    },
+    "tests/integration/test_table_reference_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Keep table locator fields and raw reference numbering tied to unchanged XML through CLI delivery, manifest and lookup."
+      }
+    },
+    "tests/integration/test_attachment_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Offline publisher HTTP and CLI validation of independent controls, attachments, slot ownership and historical replay"
+      }
+    },
+    "tests/integration/test_mirror_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Exercise Oxford HTML mirror equality, distinct grids, source note failure injection and final CLI manifest, receipt, reading bytes and lookup."
+      }
+    },
+    "tests/integration/test_source_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Exercise the public CLI and lookup after isolated source, ownership and table faults on fixed publisher responses."
+      }
+    },
+    "tests/unit/test_tex_evidence.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Check literal TeX spaces, control-word boundaries and percent-comment newlines through PLOS assembly, codec and saved Markdown."
+      }
+    },
+    "tests/unit/test_v11_publisher_regions.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Publisher source fields, table attachment order and directly typeset expressions."
+      }
+    },
+    "tests/unit/test_xml_attribution.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "F04 source-level XML bylines, explicit roles, funding, metadata, and model round trips."
+      }
+    },
+    "tests/golden/test_frozen_artifacts.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Check the original corpus through typed model round trips, frozen G5/G6 artifacts and actual captured response files.",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "asset",
+          "snapshot"
+        ]
+      }
+    },
+    "tests/integration/test_frozen_delivery.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Check frozen CLI artifacts, publication locks and independent historical readback."
+      }
+    },
+    "tests/unit/test_source_audit.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Compare untouched JATS inputs with normal provider assembly, missing ledger regions, altered mixed content, and explicit source relationships."
+      }
+    },
+    "tests/unit/test_v11_xml_tables.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "XML table ownership, fallback diagnostics, nested cells and paired source and artifact corruption."
+      }
+    },
+    "tests/unit/test_markdown_evidence.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Check frozen paragraph styles, formula boundaries, links, list nesting and exact code text against the reviewed IR."
+      }
+    },
+    "tests/unit/test_document_registry.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Round-trip source segments, table representations, acquisition obligations and XML/HTML identity, rejecting dangling associations."
+      }
+    },
+    "tests/unit/test_springer_table_identity.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Keep Springer extended table identities and viewer origins stable across acquisition outcomes."
+      }
+    },
+    "tests/unit/test_attribution_fidelity.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Verify explicit HTML authorship, shared notes, contributions and funding in G4."
+      }
+    },
+    "tests/unit/test_table_fidelity.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Checks independent source coordinates, row-group spans, rich cell semantics and frozen deliveries for F05–F07 and F12."
+      }
+    },
+    "tests/unit/test_source_fidelity.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Independent G1–G4 source observations, deep template execution and aggregation."
+      }
+    },
+    "tests/unit/test_attachment_fidelity.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Attachment source controls, independent discovery, scoped file verification and offline obligations."
+      }
+    },
+    "tests/golden/test_table_evidence.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Source order, table roles, structured groups and alternative images in original captured HTML and XML.",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
+      }
+    },
+    "tests/unit/test_delivery_evidence.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Snapshot security boundaries for credentials and scientific content."
+      }
+    },
     "tests/unit/test_architecture.py": {
       "default": {
         "kind": "infrastructure",
@@ -39,25 +238,31 @@
     "tests/unit/test_innovation_provider.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Official HTML identity, access, local status and inline math contracts.",
+        "scope": "Innovation 官方 HTML 的身份与访问状态、公式布局、声明和关键词、无题注图、图集绑定及附件控件。",
         "reason": "Minimal landing and endpoint responses isolate the HTTP and rendering decisions."
       }
     },
     "tests/golden/test_cambridge_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "Cambridge Core JFM main document and hydrated DOM plus Journal of Child Language browser DOM through retrieval, serialization and Markdown rendering.",
+        "scope": "Cambridge Core JFM responses and rendered DOM, Journal of Child Language and QRD article DOM through retrieval, author and object ownership, ordered equations and lists, serialization and Markdown.",
         "primary": [
           "source"
+        ],
+        "auxiliary": [
+          "snapshot"
         ]
       }
     },
     "tests/golden/test_innovation_html_replay.py": {
       "default": {
         "kind": "content",
-        "scope": "Two complete publisher responses, loaded versus unloaded article scope, source order, object ownership, model round trip and reading indexes.",
+        "scope": "Innovation 七组落地页和官方正文响应的加载边界、署名与许可、三级标题归属、正文顺序、图集与箱图、公式表格、未决附件、模型往返、离线重提取及交付区间。",
         "primary": [
           "source"
+        ],
+        "auxiliary": [
+          "snapshot"
         ]
       }
     },
@@ -205,7 +410,7 @@
     "tests/unit/test_arxiv_provider.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "arxiv provider",
+        "scope": "arXiv 身份与版本、页面就绪条件、LaTeXML 正文和浮动对象、嵌套表与布局区、编号、链接及行内标记。",
         "template_gap": true,
         "template_review": {
           "status": "covered",
@@ -336,7 +541,7 @@
           "scope": "Science 原始 frontmatter、作者、主文与图片落盘回归；删除 datalayer 后的优先级分支保持机制性质。",
           "evidence_tests": [
             "tests/golden/test_atypon_browser_workflow_provider_html.py::AtyponBrowserWorkflowProviderHtmlTests::test_provider_owned_html_signals_populate_final_article_authors",
-            "tests/golden/test_atypon_browser_workflow_provider_html.py::AtyponBrowserWorkflowProviderHtmlTests::test_science_provider_keeps_frontmatter_sections_but_only_one_abstract_in_final_article",
+            "tests/golden/test_atypon_browser_workflow_provider_html.py::AtyponBrowserWorkflowProviderHtmlTests::test_science_provider_keeps_structured_and_brief_abstracts_in_source_order",
             "tests/golden/test_acquired_article_assets.py::test_original_article_figure_candidates_download_and_assembly"
           ],
           "remaining": []
@@ -666,7 +871,7 @@
         "template_gap": true,
         "template_review": {
           "status": "mechanism",
-          "scope": "手写片段验证原始与已选区 HTML 渲染、章节提示、公式下划线和表格引用链接。",
+          "scope": "用选定 HTML 原件片段核对摘要与正文归属、折叠旁注、公式下划线、字面美元符号和表格引用链接。",
           "evidence_tests": [],
           "remaining": []
         }
@@ -786,7 +991,7 @@
     "tests/unit/test_iop_provider.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "iop provider",
+        "scope": "IOP 的正文与授权面板、书目槽位、声明归属、公式与算法缩进、附件索引控件及文件身份。",
         "template_gap": true,
         "template_review": {
           "status": "covered",
@@ -1674,7 +1879,7 @@
     "tests/golden/test_acquired_ieee_inputs.py": {
       "default": {
         "kind": "content",
-        "scope": "Camoufox-acquired IEEE PDF and unmodified, overlapping reference pages.",
+        "scope": "IEEE 原始图像与图注、落地页摘要、REST 正文的编号步骤与嵌套项、重叠书目页和既有 PDF 透传。",
         "primary": [
           "source"
         ],
@@ -1818,7 +2023,7 @@
     "tests/golden/test_acs_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "acs provider",
+        "scope": "ACS 原文的分组表格引文、角度与指数、等贡献注、同一表区中的独立网格及其交付。",
         "primary": [
           "source"
         ],
@@ -1831,7 +2036,7 @@
     "tests/golden/test_aip_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "aip provider",
+        "scope": "AIP 的图注公式与 MathJax 来源、未链接的补充声明、表格弹窗、单元格图像和附录。",
         "primary": [
           "source"
         ],
@@ -1844,7 +2049,7 @@
     "tests/golden/test_ams_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "ams provider",
+        "scope": "AMS 署名和通讯地址、图表弹窗与原位题注、补件控件、无标题勘误、公式快照及附录算法原始缩进。",
         "primary": [
           "source"
         ],
@@ -1892,7 +2097,7 @@
     "tests/golden/test_annualreviews_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "annualreviews provider",
+        "scope": "Annual Reviews 的正文和文件标签页、同一入口的对象身份、作者贡献、图注署名和许可边界。",
         "primary": [
           "source"
         ],
@@ -1939,7 +2144,7 @@
     "tests/golden/test_arxiv_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "arxiv provider",
+        "scope": "arXiv 注册原件中的前置信息、书目控件、LaTeXML 编号公式组间解释行、已转存的 SVG 与未下载外图的逐项交付。",
         "primary": [
           "source"
         ],
@@ -2096,18 +2301,6 @@
             "evidence_tests": [
               "tests/golden/test_arxiv_provider.py::ArxivProviderTests::test_html_route_upgrades_existing_preview_from_official_source_archive"
             ],
-            "remaining": []
-          }
-        },
-        "ArxivProviderTests::test_html_route_unmatched_figure_asset_stays_caption_only_and_can_append_fallback": {
-          "kind": "mechanism",
-          "scope": "人工错配 DOM id/图号隔离未匹配资产的尾部 fallback；最小反例不是出版社内容。",
-          "reason": "人工错配 DOM id/图号隔离未匹配资产的尾部 fallback；最小反例不是出版社内容。",
-          "template_gap": true,
-          "template_review": {
-            "status": "mechanism",
-            "scope": "人工错配 DOM id/图号隔离未匹配资产的尾部 fallback；最小反例不是出版社内容。",
-            "evidence_tests": [],
             "remaining": []
           }
         },
@@ -2275,7 +2468,7 @@
             "remaining": []
           }
         },
-        "ArxivProviderTests::test_arxiv_html_section_hints_are_limited_to_article_dom": {
+        "ArxivProviderTests::test_arxiv_html_sections_are_limited_to_article_dom": {
           "kind": "mechanism",
           "scope": "人工 Metrics 同名冲突覆盖页面 chrome 与主文的选择边界；真实 Metrics 正例已有回归。",
           "reason": "人工 Metrics 同名冲突覆盖页面 chrome 与主文的选择边界；真实 Metrics 正例已有回归。",
@@ -2485,7 +2678,7 @@
     "tests/golden/test_copernicus_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "copernicus provider",
+        "scope": "Copernicus XML 中的混排正文、章节锚点、图注引文、附录图表、页面署名和独立下载框。",
         "primary": [
           "source"
         ],
@@ -2498,7 +2691,7 @@
     "tests/golden/test_elsevier_markdown.py": {
       "default": {
         "kind": "content",
-        "scope": "elsevier markdown",
+        "scope": "Elsevier XML 正文、节前段和续段，问题标签、分图、附录列表和书目格式。",
         "primary": [
           "source"
         ],
@@ -2521,7 +2714,7 @@
     "tests/golden/test_frontiers_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "frontiers provider",
+        "scope": "Frontiers JATS 与 NLM 的摘要和正文、署名关系、表格、图片说明、引文标识及正式补件接口。",
         "primary": [
           "source"
         ],
@@ -2749,7 +2942,7 @@
     "tests/golden/test_ieee_provider_asset_extraction.py": {
       "default": {
         "kind": "content",
-        "scope": "ieee provider asset extraction",
+        "scope": "IEEE RITA 原始多媒体响应、重叠的书目分页、附件绑定与实际交付。",
         "primary": [
           "source"
         ],
@@ -2793,7 +2986,7 @@
     "tests/golden/test_iop_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "iop provider",
+        "scope": "IOP 原文的署名与许可、图表和算法、正文公式、书目、主件与独立附件索引的关联和离线交付。",
         "primary": [
           "source"
         ],
@@ -2844,7 +3037,7 @@
     "tests/golden/test_mdpi_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "mdpi provider",
+        "scope": "MDPI 两种正文模板、公式与表注、补件控件、折叠机构、公开字段的安全快照和离线重提取。",
         "primary": [
           "source"
         ],
@@ -2876,7 +3069,7 @@
     "tests/golden/test_oxfordacademic_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "oxfordacademic provider",
+        "scope": "Oxford Academic 真实文章中的图文摘要、引文弹窗与书目锚、独有表注和交付区间。",
         "primary": [
           "source"
         ],
@@ -2959,7 +3152,7 @@
     "tests/golden/test_plos_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "plos provider",
+        "scope": "PLOS XML 的结构化摘要、图文原位、贡献及学名标记、书目字段和附件子树。",
         "primary": [
           "source"
         ],
@@ -3290,7 +3483,7 @@
     "tests/golden/test_rsc_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "Four captured RSC HTML articles and their persisted Markdown, source order, merged table cells, figure and formula bytes, and supplementary ownership. Existing PDF replay checks identity and converter passthrough.",
+        "scope": "RSC 原文与存档阅读稿、合并单元格、图像和公式字节、补件归属、标题图、图注与注释。既有 PDF 路径只检查身份和原转换结果透传。",
         "primary": [
           "source"
         ],
@@ -3303,7 +3496,7 @@
     "tests/golden/test_royalsocietypublishing_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "royalsocietypublishing provider",
+        "scope": "Royal Society 的箱文、数据声明、附录顺序与图像绑定、编号公式和声明尾文。",
         "primary": [
           "source"
         ],
@@ -3350,7 +3543,7 @@
     "tests/golden/test_springerlink_source_sections.py": {
       "default": {
         "kind": "content",
-        "scope": "SpringerLink captured main entities and table pages, published keyword lists, DOM mutation controls, source roles, local figure rewrites and CLI delivery.",
+        "scope": "SpringerLink 原文和表页，BMC 文后声明、缩略语与原附件，关键词、来源角色、对照片段、本地图像路径和实际交付。",
         "primary": [
           "source"
         ],
@@ -3520,7 +3713,7 @@
     "tests/golden/test_tandf_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "tandf provider",
+        "scope": "Taylor & Francis 的原生列表、viewer 图表及关联表注、文件盒与文末声明、快照重提取和实际交付。",
         "primary": [
           "source"
         ],
@@ -3555,7 +3748,7 @@
     "tests/golden/test_wiley_provider.py": {
       "default": {
         "kind": "content",
-        "scope": "wiley provider",
+        "scope": "Wiley 作者和资助面板、术语表、支持材料、书目字段、手稿链接与徽章边界。",
         "primary": [
           "source"
         ],
@@ -3899,6 +4092,7 @@
           "source"
         ],
         "auxiliary": [
+          "asset",
           "snapshot"
         ]
       }
@@ -4007,8 +4201,8 @@
     "tests/integration/test_arxiv_inline_svg_artifact.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "arXiv LaTeXML graphic nodes, original positions and frontmatter",
-        "reason": "Minimal synthetic nodes and filesystem/budget boundaries; no publisher content or remote availability claim."
+        "scope": "arXiv 内嵌 SVG 的转存、文件预算、论文版本与图号绑定、摘要及归档读回，外部 SVG 的既有获取路径。",
+        "reason": "使用最小构造图形、实际文件和受控传输核对交付契约，不判断线上可用性。"
       }
     },
     "tests/golden/test_arxiv_graphic_nodes.py": {
@@ -4067,7 +4261,7 @@
     "tests/golden/test_xml_affiliations.py": {
       "default": {
         "kind": "content",
-        "scope": "Original JATS and Elsevier XML affiliations, contributor associations and final paragraph order.",
+        "scope": "Original JATS and Elsevier XML affiliations, contributor associations, abstract versions, nested titles and final paragraph order.",
         "primary": ["source"],
         "auxiliary": ["snapshot"]
       }
@@ -4082,6 +4276,19 @@
         "auxiliary": [
           "snapshot"
         ]
+      },
+      "overrides": {
+        "test_jats_attachment_and_body_duplicate_diagnostics": {
+          "kind": "content",
+          "scope": "Two original XML anchors with controlled shared and distinct media locators, using the captured Frontiers WebP and a synthetic PLOS PNG.",
+          "primary": [
+            "source"
+          ],
+          "auxiliary": [
+            "asset",
+            "snapshot"
+          ]
+        }
       }
     },
     "tests/golden/test_jats_problem_fixes.py": {
@@ -4162,10 +4369,22 @@
         "reason": "Minimal boundary inputs; source image fidelity is covered by golden replays."
       }
     },
+    "tests/golden/test_arxiv_latexml_ownership.py": {
+      "default": {
+        "kind": "content",
+        "scope": "arXiv 同版本 HTML 和摘要的署名、扉页说明、跨对象锚点、图组、缩放表及附录的模型和交付回放。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
+      }
+    },
     "tests/golden/test_arxiv_review_regressions.py": {
       "default": {
         "kind": "content",
-        "scope": "Captured HTML raster occurrence counts and algorithm source positions; download completion is injected, no archive byte fidelity claim",
+        "scope": "arXiv 原件中的图像出现次数、算法位置、字体重置与定理标题分隔。下载结果由测试注入，只核对来源和交付关系。",
         "primary": [
           "source"
         ],
@@ -4929,11 +5148,12 @@
     "tests/golden/test_pnas_source_sections.py": {
       "default": {
         "kind": "content",
-        "scope": "PNAS 2406303121 的作者注记、附件和摘要控件，以及 1222477110 的插图、公式与正文位置。",
+        "scope": "PNAS 2406303121 的作者注记、附件和摘要控件，1222477110 的插图和公式，1915921117 的书目编号与同条 DOI，2322622121 的表头、单位和附件归属。",
         "primary": [
           "source"
         ],
         "auxiliary": [
+          "asset",
           "snapshot"
         ]
       }
@@ -4948,12 +5168,13 @@
     "tests/golden/test_science_source_sections.py": {
       "default": {
         "kind": "content",
-        "scope": "Science adp0212 存档中的正式勘误、原位图表与操作控件。",
+        "scope": "Science 原页的正式勘误、两类表题和原位图表、开放许可、读者来信和相邻研究说明。",
         "primary": [
           "source"
         ],
         "auxiliary": [
-          "snapshot"
+          "snapshot",
+          "asset"
         ]
       }
     },

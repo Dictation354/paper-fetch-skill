@@ -7,10 +7,7 @@ from functools import partial
 from typing import Any
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
-from ..extraction.html.provider_rules import (
-    ProviderAssetRules,
-    ProviderHtmlRules,
-)
+from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..mdpi_url import is_mdpi_url, mdpi_landing_url_from_doi
 from ..publisher_identity import normalize_doi
 from ..reason_codes import (
@@ -20,7 +17,7 @@ from ..reason_codes import (
     STRUCTURED_MISSING_BODY_SECTIONS,
 )
 from ..utils import normalize_text
-from . import _mdpi_assets, _mdpi_authors, _mdpi_dom, _mdpi_markdown
+from . import _mdpi_assets, _mdpi_dom, _mdpi_markdown, _mdpi_snapshot
 from ._definitions import PROVIDER_DEFINITIONS
 from ._mdpi_supplement_click import reveal_supplement
 from ._pdf_candidates import extract_pdf_url_from_crossref
@@ -28,7 +25,6 @@ from ._registry import (
     BrowserAssetPolicy,
     BrowserPagePolicy,
     ProviderBundle,
-    ProviderRenderPolicy,
 )
 from .browser_runtime.types import BrowserHtmlReadiness
 from .browser_workflow.client import BrowserWorkflowClient
@@ -42,7 +38,6 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 MDPI_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_mdpi_authors.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
     blocked_resource_types=("image", "font", "media"),
 )
@@ -92,7 +87,6 @@ def _metadata_pdf_urls(metadata: Mapping[str, Any]) -> list[str]:
 
 class MdpiClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
-    supplementary_extractor = staticmethod(_mdpi_assets.extract_supplementary_index)
     profile = MDPI_BROWSER_PROFILE
     article_asset_failure_warning = False
 
@@ -132,11 +126,14 @@ class MdpiClient(BrowserWorkflowClient):
             metadata=metadata,
         )
 
-    page_asset_extractor = staticmethod(_mdpi_assets.extract_scoped_html_assets)
-
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_mdpi_assets.attachment_role,
+    attachment_alias=_mdpi_assets.attachment_alias,
+    material_fields=_mdpi_assets.material_fields,
     browser_page_policy=BrowserPagePolicy(
+        public_article_fields=_mdpi_snapshot.public_article_fields,
+        register_article_inputs=_mdpi_snapshot.register_article_inputs,
         finish_http_review=_finish_html_review,
         body_selectors=(".html-article-content", "#article-contents", ".prose-article"),
     ),
@@ -148,16 +145,12 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=MdpiClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope="#html-copyright",
+        prefer_stated_license=True,
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
-        assets=ProviderAssetRules(
-            supplementary_text_tokens=_mdpi_dom.MDPI_SUPPLEMENTARY_TEXT_TOKENS,
-        ),
         availability=AvailabilityPolicy(
             site_rule_overrides=_mdpi_dom.MDPI_SITE_RULE_OVERRIDES,
         ),
-    ),
-    render_policy=ProviderRenderPolicy(
-        rewrite_asset_links=_mdpi_assets.rewrite_asset_links,
     ),
 )

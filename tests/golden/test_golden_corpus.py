@@ -34,24 +34,9 @@ def test_golden_corpus_expected_summary_matches_current_extractor(
 
     assert actual["expected_content_kind"] == "fulltext"
     assert expected["expected_content_kind"] == "fulltext"
-    # The old section totals encoded removal/classification of declarations.
-    # Check the retained source headings and prose rather than blessing new
-    # extractor totals as an oracle. Stable asset/reference/abstract counters
-    # keep their exact registered expectations.
-    expected_has = dict(expected["has"])
-    if fixture.route_kind == "pdf_fallback":
-        import pymupdf
-
-        with pymupdf.open(fixture.raw_path) as document:
-            info = document.metadata
-        if not expected_has["authors"] and actual["has"]["authors"]:
-            assert info.get("author") and all(
-                name in info["author"] for name in article.metadata.authors
-            )
-            expected_has["authors"] = True
-        assert actual["counts"]["sections"] == expected["counts"]["sections"]
-        assert actual["counts"]["body_sections"] == expected["counts"]["body_sections"]
-    else:
+    assert actual["has"] == expected["has"]
+    assert actual["counts"] == expected["counts"]
+    if fixture.route_kind != "pdf_fallback":
         from tests.support.canonical_content import source_prose_blocks, source_soup
         from tests.support.full_read_assertions import assert_source_declarations
         from tests.support.scientific_content import scientific_text_key as _words
@@ -76,20 +61,6 @@ def test_golden_corpus_expected_summary_matches_current_extractor(
                 index = rendered.find(needle, cursor)
                 assert index >= 0, (fixture.doi, run)
                 cursor = index + len(needle)
-        if actual["has"]["data_availability"] and not expected_has["data_availability"]:
-            assert any(
-                "data availability" in h.get_text(" ", strip=True).casefold()
-                or (
-                    fixture.provider == "royalsocietypublishing"
-                    and "backsection-title" in h.get("class", [])
-                    and h.get_text(strip=True).casefold() == "data accessibility"
-                )
-                for h in source.find_all(["h2", "h3", "title", "section-title"])
-            )
-            expected_has["data_availability"] = True
-    assert actual["has"] == expected_has
-    for count in ("abstract_sections", "figures", "tables", "references"):
-        assert actual["counts"][count] == expected["counts"][count]
     assert actual["counts"]["sections"] == len(article.sections)
     assert actual["counts"]["body_sections"] == sum(
         section.kind == "body" for section in article.sections
@@ -170,6 +141,13 @@ def test_canonical_all_source_reference_text_and_doi(fixture, subtests):
                         assert _words(value) in _words(actual), (key, value, actual)
                 continue
             elif fixture.provider == "elsevier":
+                label = node.find("label", recursive=False)
+                if label is not None:
+                    source_label = " ".join(label.get_text(" ", strip=True).split())
+                    assert reference.label == source_label
+                    if source_label and not source_label.isdecimal():
+                        assert reference.raw.startswith(source_label + " ")
+                        actual = reference.raw[len(source_label) :].lstrip()
                 structured = node.find("reference")
                 if structured is None:
                     structured = node.find("textref") or node.find("source-text")
@@ -205,11 +183,6 @@ def test_canonical_all_source_reference_text_and_doi(fixture, subtests):
                         )
                     continue
                 expected = structured.get_text(" ", strip=True)
-                label = node.find("label")
-                if label is not None:
-                    suffix = "[" + label.get_text(" ", strip=True) + "]"
-                    if actual.endswith(suffix):
-                        actual = actual[: -len(suffix)].rstrip()
             else:
                 if fixture.provider == "copernicus":
                     label = node.find("label")
@@ -323,27 +296,29 @@ def test_canonical_pdf_identity_and_converter_passthrough(fixture):
 
 
 @pytest.mark.parametrize("fixture", SOURCE_FIXTURES, ids=_fixture_id)
-def test_canonical_source_table_cells(fixture, subtests):
-    from tests.support.canonical_content import (
-        source_prose_blocks,
-        source_soup,
-        source_tables,
-    )
-    from tests.support.object_content import assert_source_tables
+def test_canonical_source_table_cells(fixture):
+    from tests.support.object_content import assert_source_tables, table_reading
+    from tests.support.replay import replay_with_content
 
-    article = build_article_from_fixture(fixture)
-    markdown = article.to_ai_markdown(
-        include_refs="all", asset_profile="all", max_tokens="full_text"
-    )
-    soup = source_soup(fixture)
-    prose_runs = [run for _, runs in source_prose_blocks(fixture, soup) for run in runs]
-    assert_source_tables(
-        source_tables(fixture, soup),
-        markdown,
-        subtests,
-        prose_runs=prose_runs,
-        provider=fixture.provider,
-    )
+    content, article = replay_with_content(fixture)
+    original = fixture.raw_path.read_bytes()
+    if content is None:
+        # An archived HTML landing page led to the actual PDF fallback.
+        from bs4 import BeautifulSoup
+
+        from paper_fetch.acquisition import is_pdf_article
+
+        assert (
+            is_pdf_article(article) and fixture.sample["route_kind"] == "pdf_fallback"
+        )
+        body = BeautifulSoup(original, "lxml").select_one(".article-body")
+        assert body and body.select_one(".abstract p")
+        assert body.select("p") == body.select(".abstract p")
+        assert not body.select("table, figure, .article-section")
+        return
+    sources = content.source_inputs.sources
+    assert sources.resources["primary"].body == original
+    assert_source_tables(sources, table_reading(article))
 
 
 @pytest.mark.parametrize("fixture", SOURCE_FIXTURES, ids=_fixture_id)
@@ -624,6 +599,7 @@ def test_canonical_registered_source_counts_and_hash(fixture):
 
     from tests.support.canonical_content import (
         formula_route,
+        historical_table_count,
         source_authors,
         source_figures,
         source_formulas,
@@ -631,9 +607,7 @@ def test_canonical_registered_source_counts_and_hash(fixture):
         source_references,
         source_soup,
         source_statements,
-        source_table_grid,
         source_table_notes,
-        source_tables,
     )
 
     row = fixture.load_expected()["source_review"]
@@ -650,15 +624,7 @@ def test_canonical_registered_source_counts_and_hash(fixture):
         "references": len(source_references(fixture, soup)),
         "prose": len(source_prose_blocks(fixture, soup)),
         "figures": len(source_figures(fixture, soup)),
-        "tables": sum(
-            len(table.select("th, td")) for table in source_tables(fixture, soup)
-        )
-        if fixture.provider == "rsc"
-        else sum(
-            len(cells)
-            for table in source_tables(fixture, soup)
-            for _, cells in source_table_grid(table)
-        ),
+        "tables": historical_table_count(fixture),
         "notes_and_statements": len(source_table_notes(fixture, soup))
         + len(source_statements(fixture, soup)),
     }

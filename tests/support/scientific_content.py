@@ -133,7 +133,10 @@ def assert_mathml_formulas(nodes, markdown, subtests=None):
             row.find("mtd", recursive=False).get_text(strip=True) for row in labeled
         ]
         pattern = r"\s*".join(
-            re.escape(label) + r"\s*\n[ \t]*\$\$\n(.*?)^[ \t]*\$\$" for label in labels
+            r"^[ \t]*\*\*"
+            + re.escape(label)
+            + r"\*\*\s*\n[ \t]*\$\$\n((?:(?!^[ \t]*\$\$).)*)^[ \t]*\$\$"
+            for label in labels
         )
         for match in re.finditer(pattern, markdown, re.M | re.S):
             expression = "".join(

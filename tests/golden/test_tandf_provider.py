@@ -13,9 +13,8 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from paper_fetch.models.codec import article_from_payload
 from paper_fetch.models.schema import FetchEnvelope
-from paper_fetch.providers import _tandf_dom, _tandf_html
+from paper_fetch.providers import _tandf_dom
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
-from paper_fetch.providers._registry import browser_page_policy
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.runtime import RuntimeContext
@@ -78,6 +77,7 @@ def _render_article_markdown(doi: str) -> str:
             content_type="text/html",
             body=html_text.encode("utf-8"),
             markdown_text=markdown,
+            body_sections=extraction.pop("body_sections"),
             diagnostics={
                 "extraction": extraction,
                 "availability_diagnostics": extraction["availability_diagnostics"],
@@ -90,30 +90,14 @@ def _render_article_markdown(doi: str) -> str:
 
 
 def test_tandf_article_assets_keep_body_figures_and_scope_supplement() -> None:
-    html_text = _fixture_path(STRUCTURE_DOI).read_text(encoding="utf-8")
-    source_url = f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}"
-    body_html, supplementary_html = TandfClient.extract_asset_html_scopes(
-        html_text, source_url
-    )
-    extractor = browser_page_policy("tandf").scoped_asset_extractor
-    assert extractor is not None
+    from paper_fetch.extraction.html.assets import filter_assets_for_profile
 
-    body_assets = extractor(
-        body_html,
-        source_url,
-        asset_profile="body",
-        supplementary_html_text=supplementary_html,
-    )
-    all_assets = extractor(
-        body_html,
-        source_url,
-        asset_profile="all",
-        supplementary_html_text=supplementary_html,
-    )
-
+    _, payload = _extract_fixture(STRUCTURE_DOI)
+    all_assets = payload["extracted_assets"]
+    body_assets = filter_assets_for_profile(all_assets, asset_profile="body")
     figures = [asset for asset in body_assets if asset["kind"] == "figure"]
     assert len(figures) == 9
-    assert all(asset.get("preview_accepted") == "true" for asset in figures)
+    assert all(asset.get("preview_accepted") is True for asset in figures)
     assert all(asset.get("full_size_url") != asset["preview_url"] for asset in figures)
     assert all(
         "official_full_size_not_exposed" not in asset.get("provenance", [])
@@ -129,12 +113,46 @@ def test_tandf_article_assets_keep_body_figures_and_scope_supplement() -> None:
     assert len(supplementary) == 1
     assert supplementary[0]["heading"] == "supplementary materials round2"
     assert supplementary[0]["caption"] == "supplementary materials round2."
-    assert "preview_accepted" not in supplementary[0]
+    assert supplementary[0].get("preview_accepted") is None
     assert supplementary[0]["url"].startswith(
         "https://www.tandfonline.com/action/downloadSupplement?"
     )
     assert supplementary[0]["url"].endswith("tgrs_a_2667034_sm1980.docx")
     assert supplementary[0]["filename_hint"] == "tgrs_a_2667034_sm1980.docx"
+
+
+def test_tandf_publication_funding_and_card_credits_are_not_interchangeable():
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture = golden_corpus_fixture_for_doi(STRUCTURE_DOI)
+    source = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    statement = source.select_one("#infos-holder > .funding-statement")
+    content, raw = replay_with_content(fixture, asset_profile="none")
+    article = article_from_payload(raw.to_dict())
+    assert not audit_source(content, article)["checks"]["issues"]
+    (fund,) = article.metadata.funding
+    assert fund.source_text == statement.get_text(" ", strip=True)
+    assert fund.recipient_ids == []
+    people = article.metadata.author_records
+    credits = article.metadata.contributions
+    groups = source.select(".entryAuthor .corr-sec:has(.contrib-roles)")
+    for group, owner, credit in zip(groups, people, credits, strict=True):
+        assert credit.source_text == group.get_text(" ", strip=True)
+        assert credit.author_ids == [owner.author_id]
+        assert owner.contribution_ids == [credit.record_id]
+
+    credits[0].author_ids, credits[1].author_ids = (
+        credits[1].author_ids,
+        credits[0].author_ids,
+    )
+    people[0].contribution_ids, people[1].contribution_ids = (
+        people[1].contribution_ids,
+        people[0].contribution_ids,
+    )
+    faults = audit_source(content, article)["checks"]["issues"]
+    assert {f["code"] for f in faults} == {"attribution_mismatch"}
 
 
 def test_markdown_contract_structure_fixture() -> None:
@@ -156,7 +174,23 @@ def test_markdown_contract_structure_fixture() -> None:
         r"(?m)^\|\s*D\\_LST\s*\|\s*Current weekly daytime maximum LST \(°C\)",
         markdown,
     )
-    assert visible_markdown("Sexes / Both sexes") in visible_markdown(markdown)
+    [header] = BeautifulSoup(markdown, "lxml").select("table > thead")
+    first, second = header.select("tr")
+    assert [(n.text, n.get("colspan", "1")) for n in first.select("th")] == [
+        ("Metric", "1"),
+        ("Sexes", "3"),
+        ("Ages", "4"),
+    ]
+    assert first.th["rowspan"] == "2"
+    assert [n.text for n in second.select("th")] == [
+        "Both sexes",
+        "Men",
+        "Women",
+        "0–14",
+        "14–59",
+        "60–79",
+        "80+",
+    ]
     assert visible_markdown("4340.046") in visible_markdown(markdown)
     # Original listgroup paragraphs retain both italic X and scientific scripts.
     assert visible_markdown("*X*<sup>2</sup>*D_LST_AT2") in visible_markdown(markdown)
@@ -183,10 +217,27 @@ def test_markdown_contract_table_fixture() -> None:
     assert "**Table 1.**" in markdown
     assert "| Materials used | Sample tube (µL) | Control tube (µL) |" in markdown
     assert "| Total volume" in markdown
-    assert re.search(r"\| Compounds\s+\| AChE / IC<sub>50</sub> \(nM\)", markdown)
-    assert "AChE / r<sup>2</sup>" in markdown
-    assert "α-Amylase<sup>a</sup> / IC<sub>50</sub> (nM)" in markdown
-    assert "α-Glycosidase / K<sub>i</sub> (nM)" in markdown
+    header = BeautifulSoup(markdown, "lxml").select("table > thead")[-1]
+    first, second = header.select("tr")
+    assert [
+        (n.decode_contents(), n.get("colspan", "1")) for n in first.select("th")
+    ] == [
+        ("Compounds", "1"),
+        ("AChE", "3"),
+        ("α-Amylase<sup>a</sup>", "2"),
+        ("α-Glycosidase", "3"),
+    ]
+    assert first.th["rowspan"] == "2"
+    assert [n.decode_contents() for n in second.select("th")] == [
+        "IC<sub>50</sub> (nM)",
+        "r<sup>2</sup>",
+        "K<sub>i</sub>",
+        "IC<sub>50</sub> (nM)",
+        "r<sup>2</sup>",
+        "IC<sub>50</sub> (nM)",
+        "r<sup>2</sup>",
+        "K<sub>i</sub> (nM)",
+    ]
     assert "Ki values could not be determined for α-amylase enzyme." in markdown
     assert "determined as µM levels, which taken from literatures" in markdown
     assert (
@@ -226,7 +277,7 @@ def test_markdown_contract_formula_fixture() -> None:
 def test_tandf_formula_containers_preserve_source_mathml_and_punctuation() -> None:
     soup = BeautifulSoup(
         _fixture_path(FORMULA_DOI).read_text(encoding="utf-8"),
-        _tandf_html.choose_parser(),
+        "lxml",
     )
     container = soup.select_one(".hlFld-Fulltext")
     complex_inline = [
@@ -376,7 +427,8 @@ def test_tandf_downloads_merge_by_original_supplement_control(
         expected_filenames.add("tgrs_a_2667034_sm1980_2.docx")
     assert {Path(asset.path).name for asset in supplements} == expected_filenames
     for asset in supplements:
-        assert asset.source_href == supplement_url
+        assert asset.source_href == control["href"]
+        assert urljoin(url, asset.source_href) == supplement_url
         assert asset.caption == "supplementary materials round2."
         assert Path(asset.path).read_bytes() == document.getvalue()
     assert not article.quality.asset_failures
@@ -399,7 +451,14 @@ def test_tandf_downloads_merge_by_original_supplement_control(
         expected_doi=STRUCTURE_DOI,
     )
     assert acceptance.asset.status == "complete", acceptance.asset
-    assert acceptance.asset.local == acceptance.asset.discovered == 9 + len(expected)
+    assert acceptance.asset.local == 9 + len(expected)
+    assert acceptance.asset.discovered == acceptance.asset.local + 2
+    assert acceptance.asset.object_counts["body"] == {"figure": 9, "table": 2}
+    assert all(
+        part.status == "exact"
+        for obj in article.object_registry.objects.values()
+        for part in obj.parts
+    )
 
 
 def test_markdown_contract_references_fixture() -> None:
@@ -435,7 +494,7 @@ def test_tandf_multilingual_fixture_is_authentic_and_keeps_parallel_abstracts() 
         "The affective turn and the management of conservation"
     ) in visible_markdown(markdown)
     assert "Learning analytics summaries across two languages" not in markdown
-    assert [section["heading"] for section in extraction["abstract_sections"]] == [
+    assert [section.heading for section in extraction["abstract_sections"]] == [
         "Abstract",
         "Resumen",
         "الملخص",
@@ -704,3 +763,165 @@ def test_large_viewer_table_delivers_all_rows_and_columns_in_order(tmp_path):
     markdown = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
     for text in ("\n".join(s.text for s in article.sections), markdown):
         assert re.findall(r"Sample\d{4}|Result\d{3}", text) == rows + columns
+
+
+@pytest.mark.parametrize("doi", [FORMULA_DOI, STRUCTURE_DOI])
+def test_tandf_file_boxes_and_article_notice_have_separate_ranges(doi, tmp_path):
+    import json
+    from urllib.parse import parse_qs, urlsplit
+
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    html = fixture.raw_path.read_bytes().decode()
+    source = BeautifulSoup(html, "lxml")
+    boxes = source.select(".supplemental-material-container > .supplement-box")
+    notice = source.select_one(".hlFld-Fulltext > #s0009")
+    assert boxes and notice.h2.get_text(strip=True) == "Supplemental material"
+    standalone, errors = _html_assets(
+        _material_inputs(html, fixture.source_url), "tandf"
+    )
+    assert not errors
+    _, original = replay_with_content(fixture, asset_profile="none")
+    article = article_from_payload(json.loads(original.to_json()))
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues and not checks.publication.issues
+    body = files["body.md"]
+    sections = json.loads(files["sections.json"])["sections"]
+    listing, statement = [s for s in sections if s["kind"] == "supplementary"]
+    assert listing["title"] == statement["title"] == notice.h2.get_text(strip=True)
+    assert listing["section_id"] != statement["section_id"]
+    assert listing["end_byte"] < statement["start_byte"]
+    text = body[statement["start_byte"] : statement["end_byte"]].decode()
+    assert "".join(notice.p.get_text().split()) in "".join(
+        visible_markdown(text).split()
+    )
+    assert "/action/downloadSupplement" not in text
+
+    records = [
+        item
+        for item in json.loads(files["objects.json"])["objects"]
+        if item["kind"] == "attachment"
+    ]
+    attached = {
+        a["object_id"]: a
+        for a in article.object_registry.asset_rows()
+        if a["kind"] == "supplementary"
+    }
+    cursor = listing["start_byte"]
+    for box, asset, record in zip(boxes, standalone, records, strict=True):
+        title = box.h3.get_text(strip=True)
+        caption = box.select_one(".captionText")
+        description = caption.get_text(strip=True) if caption else ""
+        target = urljoin(fixture.source_url, box.a["href"])
+        [name] = parse_qs(urlsplit(target).query)["file"]
+        material = attached[record["object_id"]]
+        assert material["filename_hint"] == asset["filename_hint"] == name
+        assert material["heading"] == asset["heading"] == record["label"] == title
+        assert asset["caption"] == description
+        assert material["caption"] == record["caption"] == (description or None)
+        assert material["url"] == asset["url"] == target
+        [link] = record["occurrences"]
+        assert link["section_id"] == listing["section_id"]
+        assert cursor <= link["start_byte"] < link["end_byte"] <= listing["end_byte"]
+        assert (
+            body[link["start_byte"] : link["end_byte"]].decode()
+            == f"[{title}]({target})"
+        )
+        cursor = link["end_byte"]
+        if description:
+            assert description in body[cursor : listing["end_byte"]].decode()
+
+
+@pytest.mark.parametrize("with_csv", [False, True], ids=["viewer", "constructed-csv"])
+def test_tandf_snapshot_replays_table_notes_from_the_associated_viewer(
+    with_csv, tmp_path
+):
+    """Real article and native viewer, with a constructed CSV preview in one run."""
+    import json
+
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.table_evidence import viewer_tables
+
+    fixture = golden_corpus_fixture_for_doi(TABLE_DOI)
+    original = BeautifulSoup(fixture.raw_path.read_bytes().decode(), "lxml")
+    popup = viewer_tables(original)["t0004"].parent
+    assert popup["id"] == "table-content-t0004"
+    for label in popup.select(".ref-lnk .off-screen"):
+        label.decompose()
+    notes = popup.select(".NLM_table-wrap-foot p")
+    assert len(notes) == 3
+    trigger = original.select_one('#t0004-table-wrapper a[data-id="t0004"]')
+    assert trigger["data-popup-event-type"] == "table"
+    assert not trigger.find_parent(class_="tableView").select_one(
+        ".NLM_table-wrap-foot"
+    )
+
+    content, initial = replay_with_content(fixture, asset_profile="none")
+    if with_csv:
+        content.source_inputs.parameters["table_csv"] = {"t0004": "table-001.csv"}
+        content.source_inputs.resources["table-001.csv"] = (
+            b"Name,Value\nCSV-only preview,5"
+        )
+    metadata = {"doi": TABLE_DOI}
+    snapshot = SourceSnapshotBundle.capture("tandf", TABLE_DOI, metadata, content)
+    assert snapshot.primary and b"tandf.tfviewerdata" not in snapshot.primary
+    fields = json.loads(snapshot.resources["viewer.json"])
+    for kind, action in (("figures", "fig"), ("tables", "table")):
+        controls = original.select(
+            f".hlFld-Fulltext a[data-popup-event-type={action}][data-id]"
+        )
+        assert [i["id"] for i in fields[kind]] == [a["data-id"] for a in controls]
+        assert all(set(i) == {"id", "content"} for i in fields[kind])
+    client = TandfClient(RecordingTransport({}), {})
+    with RuntimeContext(env={}, asset_profile="none") as context:
+        payload = extract_source_payload(client, snapshot, context)
+        replayed = client.to_article_model(metadata, payload, context=context)
+    article = article_from_payload(json.loads(replayed.to_json()))
+    assert article.object_registry == initial.object_registry
+    sources = payload.content.source_inputs.sources
+    if with_csv:
+        csv = sources.resources["subresources/table-001.csv"]
+        control = trigger.parent.select_one('a[href*="/action/downloadTable"]')
+        assert csv.url == urljoin(fixture.source_url, control["href"])
+    table = next(
+        obj
+        for obj in article.object_registry.objects.values()
+        if "t0004" in obj.reference_targets
+    )
+    [part] = table.parts
+    key = "subresources/table-t0004.html"
+    assert part.source.resource_id == key
+    assert all(note.source.resource_id == key for note in table.notes)
+    assert len(table.notes) == len(notes)
+    trigger_ref = next(
+        o.source for o in table.origins if o.source.role == "viewer_entry"
+    )
+    assert sources.resources[key].parent.node_path == trigger_ref.node_path
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues and not checks.publication.issues
+    body = files["body.md"]
+    assert b"CSV-only preview" not in body
+    record = next(
+        o
+        for o in json.loads(files["objects.json"])["objects"]
+        if o["object_id"] == table.object_id
+    )
+    grid, note = [
+        p for p in record["occurrences"] if p["role"] in {"table_body", "note"}
+    ]
+    assert grid["part_id"] == part.part_id
+    assert grid["end_byte"] < note["start_byte"]
+    assert grid["section_id"] == note["section_id"] == table.section_id
+    rendered = body[note["start_byte"] : note["end_byte"]].decode()
+    expected = "".join(node.get_text() for node in notes)
+    assert "".join(visible_markdown(rendered).split()) == "".join(expected.split())

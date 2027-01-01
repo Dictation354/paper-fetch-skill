@@ -129,7 +129,7 @@ def _abstract_nodes(container: Tag) -> list[Tag]:
 
 
 def extract_page_title(soup: BeautifulSoup) -> str | None:
-    from .normalization import _render_non_table_inline_node
+    from ...extraction.markdown_render.sections import render_retained_text_from_html
 
     for selector in ["h1", "meta[property='og:title']", "title"]:
         node = soup.select_one(selector)
@@ -139,8 +139,8 @@ def extract_page_title(soup: BeautifulSoup) -> str | None:
             title = normalize_text(
                 (getattr(node, "attrs", None) or {}).get("content", "")
             )
-        elif node.name == "h1":
-            title = _render_non_table_inline_node(node)
+        elif node.name == "h1" and not node.find("img"):
+            title = render_retained_text_from_html(node)
         else:
             title = normalize_text(node.get_text(" ", strip=True))
         if title:

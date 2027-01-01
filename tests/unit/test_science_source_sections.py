@@ -9,14 +9,18 @@ from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.science import ScienceClient
 
 
-def _article(body, back=""):
-    doi = "10.1126/science.example"
-    url = "https://www.science.org/doi/" + doi
-    html = f"""<article><h1>Source test</h1><div data-core-wrapper="content">
-      <div id="abstracts"><section id="abstract" role="doc-abstract" lang="en"><h2>Abstract</h2><p>First abstract.</p></section>
+def _article_html(body, back="", *, front=""):
+    return f"""<article><h1>Source test</h1><div data-core-wrapper="content">
+      <div id="abstracts">{front}<section id="abstract" role="doc-abstract" lang="en"><h2>Abstract</h2><p>First abstract.</p></section>
       <section role="doc-abstract" lang="es"><h2>Resumen</h2><p>Otro resumen.</p></section></div>
       <section id="bodymatter" property="articleBody"><div class="core-container">{body}</div></section>
       <section id="backmatter"><div class="core-container">{back}</div></section></div></article>"""
+
+
+def _article(body, back="", *, front=""):
+    doi = "10.1126/science.example"
+    url = "https://www.science.org/doi/" + doi
+    html = _article_html(body, back, front=front)
     client = ScienceClient(HttpTransport(), {})
     meta = {"doi": doi, "title": "Source test"}
     md, extraction = client.extract_markdown(html, url, metadata=meta)
@@ -30,6 +34,7 @@ def _article(body, back=""):
                 body=html.encode(),
                 content_type="text/html",
                 markdown_text=md,
+                body_sections=extraction.pop("body_sections"),
                 diagnostics={
                     "extraction": extraction,
                     "availability_diagnostics": extraction["availability_diagnostics"],
@@ -114,8 +119,8 @@ def test_end_matter_cannot_satisfy_missing_primary_body():
         )
     assert caught.value.reason == "abstract_only"
     _, payload = caught.value.partial_extraction
-    assert [s["language"] for s in payload["abstract_sections"]] == ["en", "es"]
-    assert [s["kind"] for s in payload["body_sections"]] == ["supplementary"]
+    assert [s.language for s in payload["abstract_sections"]] == ["en", "es"]
+    assert [s.kind for s in payload["body_sections"]] == ["supplementary"]
 
 
 def test_eletters_keep_same_title_replies_apart_and_cannot_supply_article_text():
@@ -260,3 +265,199 @@ def test_labelled_acknowledgment_paragraphs_keep_original_text_and_links():
         == 1
     )
     assert "a survey." in md and "Competing interests:" in md
+
+
+def test_structured_abstract_keeps_its_children_and_the_separate_brief_abstract():
+    from tests.support.browser_assets import browser_payload
+    from tests.support.verification.source_audit import audit_source
+
+    body = """<section id="conclusion"><h2>Results</h2>
+    <p>This report independently measured the growth of three species in each habitat and
+    followed the community through each sampling period to test the proposed association.</p></section>"""
+    front = """<section id="editor-abstract" property="abstract" role="doc-abstract">
+      <h2>Editor’s summary</h2><div role="paragraph">Publisher perspective.</div>
+    </section><section id="structured-abstract" property="abstract" role="doc-abstract">
+      <h2>Structured Abstract</h2>
+      <section id="abs-sec-1"><h3>INTRODUCTION</h3><div role="paragraph">First abstract.</div></section>
+      <section id="abs-sec-2"><h3>RATIONALE</h3><div role="paragraph">Context.</div></section>
+    </section>"""
+    client = ScienceClient(HttpTransport(), {})
+    doi = "10.1126/science.example"
+    meta = {"doi": doi, "title": "Source test"}
+    page = _article_html(
+        body,
+        '<section id="acknowledgments"><h2>Acknowledgments</h2><p>We thank all participants.</p></section>',
+        front=front,
+    )
+    raw = browser_payload(client, page, "https://www.science.org/doi/" + doi, meta)
+    art = client.to_article_model(meta, raw)
+    restored = article_from_payload(model_to_payload(art))
+    assert restored and restored.to_ai_markdown() == art.to_ai_markdown()
+    roles = [(s.heading, s.kind) for s in restored.sections]
+    assert roles[:6] == [
+        ("Editor’s summary", "back_matter"),
+        ("Structured Abstract", "abstract"),
+        ("INTRODUCTION", "abstract"),
+        ("RATIONALE", "abstract"),
+        ("Abstract", "abstract"),
+        ("Resumen", "abstract"),
+    ]
+    parent = restored.sections[1]
+    assert all(s.parent_id == parent.section_id for s in restored.sections[2:4])
+    assert restored.to_ai_markdown(max_tokens="full_text").count("First abstract.") == 2
+    assert (
+        restored.metadata.abstract
+        == "INTRODUCTION\n\nFirst abstract.\n\nRATIONALE\n\nContext."
+    )
+    assert not audit_source(raw.content, restored)["checks"]["issues"]
+    for corrupted in (
+        "First abstract.",
+        "RATIONALE\n\nContext.\n\nINTRODUCTION\n\nFirst abstract.",
+        "Publisher perspective.",
+    ):
+        restored.metadata.abstract = corrupted
+        assert any(
+            issue["code"] == "metadata_mismatch"
+            and issue["target"] == "metadata.abstract"
+            for issue in audit_source(raw.content, restored)["checks"]["issues"]
+        )
+
+
+@pytest.mark.parametrize(
+    "prefix, extra",
+    [
+        ("", ""),
+        ("", " Independent support was provided by our funders."),
+        ("<i>Support was provided by our funders.</i> ", ""),
+    ],
+)
+@pytest.mark.parametrize("inline_heading", [False, True])
+@pytest.mark.parametrize("host", ["www.science.org", "www.sciencemag.org"])
+def test_publisher_license_is_metadata_only_when_the_paragraph_has_no_author_statement(
+    prefix, extra, inline_heading, host
+):
+    from tests.support.browser_assets import browser_payload
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1126/science.example"
+    license_url = f"https://{host}/about/science-licenses-journal-article-reuse"
+    text = (
+        "Copyright © 2026 the authors, some rights reserved; exclusive licensee American Association "
+        "for the Advancement of Science. No claim to original US government works."
+    )
+    prose = (
+        "At each experimental site we recorded daily changes in the distribution. " * 6
+    )
+    html = f"""<article><h1>Measurements</h1><div data-core-wrapper="content">
+      <section id="bodymatter" property="articleBody"><div class="core-container"><p>{prose}</p></div></section>
+      <section id="backmatter"><div class="core-container"><section id="acknowledgments">
+      <h2>Acknowledgments</h2><p>We thank all field workers.</p>
+      <section data-type="license"><h3>License information:</h3>
+      <div role="paragraph">{prefix}{text} <a href="{license_url}">License</a>.{extra}</div></section>
+      </section></div></section></div></article>"""
+    if inline_heading:
+        html = html.replace(
+            '<section data-type="license"><h3>License information:</h3>\n      <div role="paragraph">',
+            '<div role="paragraph"><b>License information:</b> ',
+        ).replace("</div></section>\n      </section>", "</div>\n      </section>")
+    client = ScienceClient(HttpTransport(), {})
+    meta = {"doi": doi, "title": "Measurements"}
+    raw = browser_payload(client, html, "https://www.science.org/doi/" + doi, meta)
+    article = client.to_article_model(meta, raw)
+    restored = article_from_payload(model_to_payload(article))
+    assert license_url in restored.metadata.license_urls
+    markdown = restored.to_ai_markdown(max_tokens="full_text")
+    assert "We thank all field workers." in markdown
+    assert (text in markdown) == bool(extra or prefix)
+    if prefix:
+        assert "*Support was provided by our funders.*" in markdown
+    if extra:
+        assert extra in markdown and f"[License]({license_url})" in markdown
+    checks = audit_source(raw.content, restored)["checks"]
+    assert not checks["issues"]
+    restored.metadata.license_urls.clear()
+    assert any(
+        issue["code"] == "metadata_mismatch"
+        and issue["target"] == "metadata.license_urls"
+        for issue in audit_source(raw.content, restored)["checks"]["issues"]
+    )
+
+
+def test_copyright_panel_excludes_only_standalone_aaas_notices():
+    from tests.support.browser_assets import browser_payload
+
+    doi = "10.1126/science.example"
+    meta = {"doi": doi, "title": "Source test"}
+    url = "https://www.science.org/content/page/science-licenses-journal-article-reuse"
+    notice = (
+        "Copyright © 2023 The Authors, some rights reserved; exclusive licensee American Association "
+        "for the Advancement of Science. No claim to original U.S. Government Works."
+    )
+    link = f'<a href="{url}">Science Journals Default License</a>'
+    terms = f"This is an article distributed under the terms of the {link}."
+    panel = f"""<div id="core-collateral-info"><div id="tab-information">
+        <section class="core-copyright"><h4>Copyright</h4>
+        <div role="paragraph">{notice}</div>
+        <div role="paragraph">{terms}</div>
+        <div role="paragraph">{notice} Authors retain the accepted manuscript.</div>
+        <div role="paragraph">{terms} Funding for publication was provided separately.</div>
+        </section></div></div>"""
+    page = _article_html(f"<p>{notice}</p><p>{terms}</p>").replace(
+        "</article>", panel + "</article>"
+    )
+    client = ScienceClient(HttpTransport(), {})
+    raw = browser_payload(client, page, "https://www.science.org/doi/" + doi, meta)
+    article = article_from_payload(client.to_article_model(meta, raw).to_dict())
+    [body] = [s for s in article.sections if s.kind == "body"]
+    [rights] = [s for s in article.sections if s.heading == "Copyright"]
+    assert rights.kind == "back_matter"
+    for section in [body, rights]:
+        assert section.text.count(notice) == section.text.count(url) == 1
+    md = article.to_ai_markdown(max_tokens="full_text")
+    assert md.count(notice) == md.count(url) == 2
+    assert md.index("Authors retain the accepted manuscript.") < md.index(
+        "Funding for publication was provided separately."
+    )
+
+
+@pytest.mark.parametrize("alternate_body", [False, True])
+def test_row_group_observations_remain_in_distinct_physical_rows(alternate_body):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.table_grid import Covered
+    from tests.support.browser_assets import browser_payload
+    from tests.support.fidelity_sources import SCIENCE_GROUP
+
+    doi = "10.1126/science.example"
+    meta = {"doi": doi, "title": "Source test"}
+    client = ScienceClient(HttpTransport(), {})
+    caption = '<span class="heading">Table 1</span>. Observations.'
+    if not alternate_body:
+        caption = f'<div class="caption">{caption}</div>'
+    table = f"""<figure id="T1" class="table"><div class="table-wrap">{SCIENCE_GROUP}</div>
+        <figcaption>{caption}</figcaption></figure>"""
+    html = _article_html(
+        "<p>At each experimental site we measured the response of two independent "
+        "populations to atmospheric conditions over two consecutive seasons.</p>"
+        + table
+    )
+    if alternate_body:
+        html = html.replace(' data-core-wrapper="content"', "").replace(
+            'id="bodymatter" property="articleBody"', 'class="article__body"'
+        )
+    raw = browser_payload(client, html, "https://www.science.org/doi/" + doi, meta)
+    art = article_from_payload(client.to_article_model(meta, raw).to_dict())
+    (obj,) = [o for o in art.object_registry.objects.values() if o.kind == "table"]
+    assert obj.label == "Table 1."
+    markdown = art.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count("**Table 1.**\n\nObservations.") == 1
+    (part,) = obj.parts
+    first, second = part.groups[0].rows
+    assert len(first) == 2 and len(second) == 1
+    assert first[0].declared_rowspan == "2"
+    assert part.grid[1][0] == Covered(first[0].cell_id)
+    rendered = BeautifulSoup(markdown, "lxml")
+    assert [
+        [cell.get_text(strip=True) for cell in row.find_all("td")]
+        for row in rendered.select("table tbody tr")
+    ] == [["A", "10"], ["20"]]

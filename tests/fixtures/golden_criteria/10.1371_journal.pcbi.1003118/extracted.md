@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10965
+token_estimate: 12177
 ---
 
 # Software for Computing and Annotating Genomic Ranges
@@ -73,7 +73,7 @@ Data structures should support the storage of per-range metadata, because genomi
 
 These data structures are represented as classes, through which we communicate the formal definition of each data structure to the programming language. One benefit is that we can defer the regulation of data access and the tracking of data integrity to the language. In the case of functional object-oriented languages, there is another benefit: we can implement behaviors as methods on generic functions. A generic function is one that dispatches to a particular implementation, termed a method, based on the classes of passed arguments. This means that the same API will exhibit specialized behavior depending on the input. For example calling `start` on a range data structure would return the starting positions for the ranges, while calling the same function on a base R time-series object would behave differently.
 
-This paper describes the infrastructure in Bioconductor \[1\] for the integrative statistical analysis of range-based genomic data. Main features include scalable data structures for annotated genomic ranges and genome-length vectors, and efficient algorithms for overlap detection and other range operations. The packages that form the core of the infrastructure include *IRanges*, *GenomicRanges* and *GenomicFeatures*. Source code for the packages is included in the supplement, under Software S1, S2, and S3, respectively. The *IRanges* package provides the fundamental range data structures and operations, while *GenomicRanges* builds upon it to add biological semantics to the metadata, including explicit treatment of sequence name and strand. Finally, *GenomicFeatures* enables access to and manipulation of gene models and other annotations. Together, these packages support more than 80 other packages in Bioconductor.
+This paper describes the infrastructure in Bioconductor \[1\] for the integrative statistical analysis of range-based genomic data. Main features include scalable data structures for annotated genomic ranges and genome-length vectors, and efficient algorithms for overlap detection and other range operations. The packages that form the core of the infrastructure include *IRanges*, *GenomicRanges* and *GenomicFeatures*. Source code for the packages is included in the supplement, under [Software S1](https://doi.org/10.1371/journal.pcbi.1003118.s001), [S2](https://doi.org/10.1371/journal.pcbi.1003118.s002), and [S3](https://doi.org/10.1371/journal.pcbi.1003118.s003), respectively. The *IRanges* package provides the fundamental range data structures and operations, while *GenomicRanges* builds upon it to add biological semantics to the metadata, including explicit treatment of sequence name and strand. Finally, *GenomicFeatures* enables access to and manipulation of gene models and other annotations. Together, these packages support more than 80 other packages in Bioconductor.
 
 Other software tools provide facilities for working with genomic ranges, e.g., *bedtools* \[2\] and *cisGenome* \[3\]. Those provide UNIX command-line interfaces and rely on common file formats (which are often incompletely specified) to interoperate with other tools, leading to workflows embodied as: collections of heterogeneous scripts, system dependencies and data files. Such workflows can be difficult to maintain and challenging to reproduce. In contrast, the Bioconductor infrastructure is tightly integrated with other R packages through in-memory data structures, while still supporting interaction with external tools. The Bioconductor package *genomeIntervals* provides data structures for representing genomic ranges and utilities, such as overlap detection, that have much in common with the tools described here, but our tools are more extensive and have been more widely adopted.
 
@@ -81,7 +81,7 @@ Other software tools provide facilities for working with genomic ranges, e.g., *
 
 ### Working with Simple Ranges
 
-We use the term “range” to denote an ordered set of consecutive integers. A range is represented by a pair of integers ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e001&type=thumbnail) satisfying ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e002&type=thumbnail). In Figure 1, ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e003&type=thumbnail) and ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e004&type=thumbnail) correspond to the *start* and *end* columns, respectively. The “width” of a range is given by ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e005&type=thumbnail), so a range for a single integer (modeling, for example, a single nucleotide position) has ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e006&type=thumbnail).
+We use the term “range” to denote an ordered set of consecutive integers. A range is represented by a pair of integers ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e001&type=thumbnail) satisfying ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e002&type=thumbnail). In [Figure 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g001), ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e003&type=thumbnail) and ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e004&type=thumbnail) correspond to the *start* and *end* columns, respectively. The “width” of a range is given by ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e005&type=thumbnail), so a range for a single integer (modeling, for example, a single nucleotide position) has ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e006&type=thumbnail).
 
 **[Figure 1](https://doi.org/10.1371/journal.pcbi.1003118.g001)**
 
@@ -93,11 +93,11 @@ In the table, the columns *seqnames*, *start* and *end* locate the exons in the 
 
 The *IRanges* package, which is designed to be general and thus avoids biology-specific considerations, introduces the *IRanges* class to represent a vector of ranges. The *GenomicRanges* package builds on *IRanges* to include biologically relevant features such as strand and sequence (e.g., chromosome) name.
 
-In Figure 1, we show a table of the exons of the human gene *KRAS*. The *tx\_id* column indicates the transcripts to which each exon belongs. A single *IRanges* object can store those exon ranges, and this model is appropriate for per-exon analyses.
+In [Figure 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g001), we show a table of the exons of the human gene *KRAS*. The *tx\_id* column indicates the transcripts to which each exon belongs. A single *IRanges* object can store those exon ranges, and this model is appropriate for per-exon analyses.
 
 The *IRanges* class supports the basic R vector API, including the length accessor, extraction and subsetting functions like \[\[ and \[ , concatenation with c, etc. This will hold true for all vector-like objects in the range infrastructure.
 
-The available range operations are listed in Table 1. The *IRanges* object supports direct manipulation of the start, end and width of the contained ranges. In applications, many of these operations follow recurrent patterns, and manipulating start and end directly can be needlessly tedious and error-prone. For this reason, *shift*, *resize* and similar frequently useful range operations are provided. Ranges can be simplified and summarized with several functions, including `range`, `reduce` and `disjoin`. Figure 2 illustrates the latter two. It is often appropriate to conceive of an *IRanges* object as a mathematical set of integers, or, in the biological context, a set of nucleotide positions. `gaps` (complement), `union`, `intersect` and `setdiff` support this notion. For example, taking the `union` of two transcripts would yield the ranges covered by any *KRAS* exon. The `flank` function could be used to demarcate putative promoter regions of transcripts.
+The available range operations are listed in [Table 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-t001). The *IRanges* object supports direct manipulation of the start, end and width of the contained ranges. In applications, many of these operations follow recurrent patterns, and manipulating start and end directly can be needlessly tedious and error-prone. For this reason, *shift*, *resize* and similar frequently useful range operations are provided. Ranges can be simplified and summarized with several functions, including `range`, `reduce` and `disjoin`. [Figure 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g002) illustrates the latter two. It is often appropriate to conceive of an *IRanges* object as a mathematical set of integers, or, in the biological context, a set of nucleotide positions. `gaps` (complement), `union`, `intersect` and `setdiff` support this notion. For example, taking the `union` of two transcripts would yield the ranges covered by any *KRAS* exon. The `flank` function could be used to demarcate putative promoter regions of transcripts.
 
 **[Figure 2](https://doi.org/10.1371/journal.pcbi.1003118.g002)**
 
@@ -105,9 +105,7 @@ Illustration of the `reduce` and `disjoin` operations on the last exon from each
 
 ![Figure 2](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g002)
 
-[Table 1](https://doi.org/10.1371/journal.pcbi.1003118.t001)
-
-Summary of the Ranges API.
+**[Table 1](https://doi.org/10.1371/journal.pcbi.1003118.t001)** Summary of the Ranges API.
 
 | Category       | Function                         | Description                                      |
 | -------------- | -------------------------------- | ------------------------------------------------ |
@@ -144,9 +142,11 @@ Summary of the Ranges API.
 | Split, combine | `split`                          | Split ranges by a factor into a *RangesList*     |
 |                | `c`                              | Concatenate two or more range objects            |
 
+![Table 1](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.t001)
+
 Categorized listing and description of the API for range-based objects, such as *IRanges*, *RangesList*, *GRanges* and *GRangesList*.
 
-A recurrent operation is overlap detection; various instances are illustrated in Figure 3. In later sections, we apply overlap counting for finding the percentage of ChIP-seq peaks that overlap a promoter, counting the number of RNA-seq reads for each transcript, and other tasks. The `findOverlaps` function uses an efficient interval tree algorithm \[4\] to detect overlaps between two *IRanges* objects, as well as the more complex range-based data structures introduced later. The algorithm supports several types of overlap, including those defined by Allen's Interval Algebra \[5\]. The one-time cost of constructing the interval tree is ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e007&type=thumbnail), and queries are performed in logarithmic time. In accordance with the vectorized semantics of R, if multiple queries are submitted, they are efficiently processed in batch, without restarting at the root of the tree for each query. The language of implementation is C, which avoids the potentially expensive iteration over the tree in R.
+A recurrent operation is overlap detection; various instances are illustrated in [Figure 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g003). In later sections, we apply overlap counting for finding the percentage of ChIP-seq peaks that overlap a promoter, counting the number of RNA-seq reads for each transcript, and other tasks. The `findOverlaps` function uses an efficient interval tree algorithm \[4\] to detect overlaps between two *IRanges* objects, as well as the more complex range-based data structures introduced later. The algorithm supports several types of overlap, including those defined by Allen's Interval Algebra \[5\]. The one-time cost of constructing the interval tree is ![Formula](https://journals.plos.org/ploscompbiol/article/file?id=10.1371/journal.pcbi.1003118.e007&type=thumbnail), and queries are performed in logarithmic time. In accordance with the vectorized semantics of R, if multiple queries are submitted, they are efficiently processed in batch, without restarting at the root of the tree for each query. The language of implementation is C, which avoids the potentially expensive iteration over the tree in R.
 
 **[Figure 3](https://doi.org/10.1371/journal.pcbi.1003118.g003)**
 
@@ -158,7 +158,7 @@ The *any* mode detects hits with partial or complete overlap, while *within* req
 
 ### Working with Genomic Ranges
 
-The *IRanges* class encodes only the start and end of ranges but not the chromosome, strand nor other information that is important in genomic applications. The *GenomicRanges* package adds biological semantics on top of *IRanges*. At its core is the *GRanges* class. Each element of a *GRanges* instance includes a chromosome identifier and strand designation. Each data set is associated with a particular, versioned reference genome sequence consisting of a discrete set of chromosomes or contigs, along with their lengths, if known. The *GRanges* class thus fully represents the data in Figure 1, and encourages best-practices (e.g., tracking genome build) to minimize book-keeping errors.
+The *IRanges* class encodes only the start and end of ranges but not the chromosome, strand nor other information that is important in genomic applications. The *GenomicRanges* package adds biological semantics on top of *IRanges*. At its core is the *GRanges* class. Each element of a *GRanges* instance includes a chromosome identifier and strand designation. Each data set is associated with a particular, versioned reference genome sequence consisting of a discrete set of chromosomes or contigs, along with their lengths, if known. The *GRanges* class thus fully represents the data in [Figure 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g001), and encourages best-practices (e.g., tracking genome build) to minimize book-keeping errors.
 
 The *GRanges* class supports many of the same range operations as *IRanges* and specializes them for genomic data. We achieved API specialization by implementing methods for both classes on the same generic functions. In general, we believe method specialization is an effective practice for providing the same interface on top of different data structures. Abstracting implementation details leads to user code that is more robust and easier to write and maintain.
 
@@ -166,7 +166,7 @@ The *GRanges* methods give special consideration to the chromosome and, when app
 
 Some types of genomic data, for example gene models or aligned paired-end reads, have a hierarchical structure. To represent this, multiple *GRanges* objects may be combined into a *GRangesList*, where each *GRanges* is considered a compound feature. *GRangesList* groups transcripts by gene, groups exons by transcript, and represents read alignments, where each alignment consists of multiple segments separated by gaps. For example, we group the *KRAS* exons by transcript using a *GRangesList*. A note on performance: although the user interface presents each element of a *GRangesList* as a *GRanges* , internally there is only a single *GRanges*, along with an assoicated partitioning that forms the list elements.
 
-For a *GRangesList*, overlap detection reports a hit at the element level, i.e., when any range within an element overlaps a query range. See Figure 4 for an illustration. This semantic is convenient, for example, when counting the total number of RNA-seq read pairs overlapping the exonic regions of each transcript. In that case, both the reads and the transcripts are *GRangesList* objects.
+For a *GRangesList*, overlap detection reports a hit at the element level, i.e., when any range within an element overlaps a query range. See [Figure 4](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g004) for an illustration. This semantic is convenient, for example, when counting the total number of RNA-seq read pairs overlapping the exonic regions of each transcript. In that case, both the reads and the transcripts are *GRangesList* objects.
 
 **[Figure 4](https://doi.org/10.1371/journal.pcbi.1003118.g004)**
 
@@ -182,7 +182,7 @@ Recalling our *KRAS* gene model example, there are multiple models for represent
 
 The database is represented by the *TranscriptDb* class and stores the range of each exon, the coding range, the transcript ID, the gene ID, and metadata about the source of the transcript information. The *GenomicFeatures* package provides an automated mechanism for constructing a *TranscriptDb* object from tracks defined in the UCSC genome browser, Biomart, or GTF/GFF files. Bioconductor provides pre-built packages for the most widely adopted gene models, like the UCSC *known gene* annotations on hg19. These packages follow a standard naming convention, e.g., *TxDb.Hsapiens.UCSC.hg19.knownGene*.
 
-There are functions for performing common queries that return the exons, coding regions, and transcript boundaries as a *GRanges* object. Transcript and gene-level groupings are preserved by *GRangesList* objects. The ranges in Figure 1 were derived from the *TxDb.Hsapiens.UCSC.hg19.knownGene* package using the following call to the function `exons:`
+There are functions for performing common queries that return the exons, coding regions, and transcript boundaries as a *GRanges* object. Transcript and gene-level groupings are preserved by *GRangesList* objects. The ranges in [Figure 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g001) were derived from the *TxDb.Hsapiens.UCSC.hg19.knownGene* package using the following call to the function `exons:`
 
 ```
 > library(“TxDb.Hsapiens.UCSC.hg19.knownGene”)
@@ -200,25 +200,29 @@ To retrieve the exons corresponding to a particular transcript, such as transcri
 > krasA <- exonsByTx[[“48666”]]
 ```
 
-The contents of krasA are shown in Table 2.
+The contents of krasA are shown in [Table 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-t002).
 
-[Table 2](https://doi.org/10.1371/journal.pcbi.1003118.t002)
+**[Table 2](https://doi.org/10.1371/journal.pcbi.1003118.t002)** Contents of the `krasA` object, representing the exons in isoform A of KRAS.
 
-Contents of the `krasA` object, representing the exons in isoform A of KRAS.
+<table>
+<thead>
+<tr><td colspan="8"><code>GRanges with 5 ranges and 3 metadata columns:</code></td></tr>
+<tr><td></td><td><code>seqnames</code></td><td><code>ranges</code></td><td><code>strand</code></td><td><code>|</code></td><td><code>exon_id</code></td><td><code>exon_name</code></td><td><code>exon_rank</code></td></tr>
+</thead>
+<tbody>
+<tr><td><code>[1]</code></td><td><code>chr13</code></td><td><code>[106118565, 106118681]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>174810</code></td><td><code>&lt;NA&gt;</code></td><td><code>1</code></td></tr>
+<tr><td><code>[2]</code></td><td><code>chr13</code></td><td><code>[106119356, 106119490]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>174811</code></td><td><code>&lt;NA&gt;</code></td><td><code>2</code></td></tr>
+<tr><td><code>[3]</code></td><td><code>chr13</code></td><td><code>[106124887, 106125034]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>174814</code></td><td><code>&lt;NA&gt;</code></td><td><code>3</code></td></tr>
+<tr><td><code>[4]</code></td><td><code>chr13</code></td><td><code>[106142141, 106142541]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>174818</code></td><td><code>&lt;NA&gt;</code></td><td><code>4</code></td></tr>
+<tr><td><code>[5]</code></td><td><code>chr13</code></td><td><code>[106143261, 106143383]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>174820</code></td><td><code>&lt;NA&gt;</code></td><td><code>5</code></td></tr>
+</tbody>
+</table>
 
-`GRanges with 5 ranges and 3 metadata columns:`
-
-|       | `seqnames` | `ranges`                 | `strand` | `\|` | `exon_id` | `exon_name` | `exon_rank` |
-| ----- | ---------- | ------------------------ | -------- | ---- | --------- | ----------- | ----------- |
-| `[1]` | `chr13`    | `[106118565, 106118681]` | `+`      | `\|` | `174810`  | `<NA>`      | `1`         |
-| `[2]` | `chr13`    | `[106119356, 106119490]` | `+`      | `\|` | `174811`  | `<NA>`      | `2`         |
-| `[3]` | `chr13`    | `[106124887, 106125034]` | `+`      | `\|` | `174814`  | `<NA>`      | `3`         |
-| `[4]` | `chr13`    | `[106142141, 106142541]` | `+`      | `\|` | `174818`  | `<NA>`      | `4`         |
-| `[5]` | `chr13`    | `[106143261, 106143383]` | `+`      | `\|` | `174820`  | `<NA>`      | `5`         |
+![Table 2](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.t002)
 
 ### Associating Annotations with Ranges
 
-Figure 1 demonstrates how genomic data consist of both ranges and uni- or multivariate annotations on those ranges. In that table, the annotations are the exon ID and a variable grouping the exons into transcripts. If we had read alignments from an RNA-seq experiment, we might use `countOverlaps` to generate a read count for each exon. Other examples of annotation would include the reference and alternate bases for a single nucleotide variant (SNV) or the position weight matrix (PWM) score for a putative transcription factor binding site.
+[Figure 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g001) demonstrates how genomic data consist of both ranges and uni- or multivariate annotations on those ranges. In that table, the annotations are the exon ID and a variable grouping the exons into transcripts. If we had read alignments from an RNA-seq experiment, we might use `countOverlaps` to generate a read count for each exon. Other examples of annotation would include the reference and alternate bases for a single nucleotide variant (SNV) or the position weight matrix (PWM) score for a putative transcription factor binding site.
 
 Every multi-element data structure in the *IRanges* suite supports the storage of per-element metadata: data about data. In this case, the metadata are the annotations, and the primary data are the ranges being annotated. This includes all of the data structures for storing ranges, such as *IRanges, GRanges* and *GRangesList*. The metadata are stored in a *DataFrame* with as many rows as there are elements in the object. We introduce a *DataFrame* class that behaves similarly to the base R *data.frame*, but supports storage of complex vector-like objects (e.g., a *DNAStringSet*, representing DNA sequences, or a *GRanges*) in columns.
 
@@ -234,19 +238,23 @@ For this example, mouse genomic DNA was cross-linked with DNA-binding proteins, 
 > ctcfReads <- cstest$ctcf
 ```
 
-The `ctcfReads` object, listed in Table 3, is a *GRanges* holding the read alignments from the CTCF sample. The *GRanges* stores the chromosome names, ranges, and strand for each alignment, as well as a list of chromosome names and lengths for the mm9 genome. Tracking the chromosome information guards against errors that could arise, for example, from mixing data across genome assemblies.
+The `ctcfReads` object, listed in [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-t003), is a *GRanges* holding the read alignments from the CTCF sample. The *GRanges* stores the chromosome names, ranges, and strand for each alignment, as well as a list of chromosome names and lengths for the mm9 genome. Tracking the chromosome information guards against errors that could arise, for example, from mixing data across genome assemblies.
 
-[Table 3](https://doi.org/10.1371/journal.pcbi.1003118.t003)
+**[Table 3](https://doi.org/10.1371/journal.pcbi.1003118.t003)** Ranges for the first three reads in the `ctcfReads` object, storing the read alignments for the CTCF sample.
 
-Ranges for the first three reads in the `ctcfReads` object, storing the read alignments for the CTCF sample.
+<table>
+<thead>
+<tr><td colspan="4"><code>GRanges with 3 ranges and 0 metadata columns:</code></td></tr>
+<tr><td></td><td><code>seqnames</code></td><td><code>ranges</code></td><td><code>strand</code></td></tr>
+</thead>
+<tbody>
+<tr><td><code>[1]</code></td><td><code>chr10</code></td><td><code>[3012936, 3012959]</code></td><td><code>+</code></td></tr>
+<tr><td><code>[2]</code></td><td><code>chr10</code></td><td><code>[3012941, 3012964]</code></td><td><code>+</code></td></tr>
+<tr><td><code>[3]</code></td><td><code>chr10</code></td><td><code>[3012944, 3012967]</code></td><td><code>+</code></td></tr>
+</tbody>
+</table>
 
-`GRanges with 3 ranges and 0 metadata columns:`
-
-|       | `seqnames` | `ranges`             | `strand` |
-| ----- | ---------- | -------------------- | -------- |
-| `[1]` | `chr10`    | `[3012936, 3012959]` | `+`      |
-| `[2]` | `chr10`    | `[3012941, 3012964]` | `+`      |
-| `[3]` | `chr10`    | `[3012944, 3012967]` | `+`      |
+![Table 3](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.t003)
 
 Each read represents only 24 nt from one end of a fragment of DNA. Since it was the fragment, but not necessarily the sequenced region, that was cross-linked to CTCF, we need to consider the entire fragment when predicting binding sites. We assume that the fragment length was approximately 120 nt and call `resize` to extend our read ranges to fragment-sized ranges:
 
@@ -273,7 +281,7 @@ Vectors along the genome tend to have many repeated values. For the sake of comp
 > roiCoverage <- ctcfCoverage$chr10[roi]
 ```
 
-The `roiCoverage` vector is plotted in Figure 5 and shows how the coverage relates to the gene context.
+The `roiCoverage` vector is plotted in [Figure 5](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g005) and shows how the coverage relates to the gene context.
 
 **[Figure 5](https://doi.org/10.1371/journal.pcbi.1003118.g005)**
 
@@ -341,30 +349,34 @@ In this section we describe range-based integrative computations related to the 
 
 In the murine ChIP-seq example discussed previously, the ranges infrastructure was used to compute and display variation in read coverage over the mouse genome. In this example, we use tools based on the ranges infrastructure to examine both coverage and content of reads from a larger ChIP-seq experiment on human cell lines. Our basic intent is to show how the infrastructure can be used to evaluate the roles of genotype and genetic diversity in the genomic sequences where CTCF is reported to bind, with an understanding that ultimate inferences on protein binding locations and on base-call distributions over heterozygous loci will need to directly incorporate risks of base calling and read mapping errors, and will need to be followed up with wet-lab validation.
 
-For an investigation of the prevalence of allele-specific protein-DNA binding \[10\], BAM files on 22 ChIP-seq experiments addressing CTCF binding to DNA from immortalized B-cells were collected from the ENCODE project portal. Exclusion of files with aberrant quality score distributions left 16 BAM files corresponding to 12 distinct individuals; two technical replicates were available for each of four individuals. Furthermore, different base-call quality score scales were used for two batches of samples; by subtracting 31 from the reported mean quality scores for one set of samples, approximately identical medians and interquartile ranges were established for mean quality scores for all retained samples. Base calls for reads bound at all genomic locations with positive coverage were tabulated using the *VariantTools* `tallyVariants` function, and reduced to locations exhibiting statistical evidence of allele-dependent CTCF binding using the `callVariants` function. Each of these variant assessment tools makes use of infrastructure derived from GSNAP \[11\] with key results materialized as *GRanges* instances. Table 4 depicts an excerpt from a *callVariants* output.
+For an investigation of the prevalence of allele-specific protein-DNA binding \[10\], BAM files on 22 ChIP-seq experiments addressing CTCF binding to DNA from immortalized B-cells were collected from the ENCODE project portal. Exclusion of files with aberrant quality score distributions left 16 BAM files corresponding to 12 distinct individuals; two technical replicates were available for each of four individuals. Furthermore, different base-call quality score scales were used for two batches of samples; by subtracting 31 from the reported mean quality scores for one set of samples, approximately identical medians and interquartile ranges were established for mean quality scores for all retained samples. Base calls for reads bound at all genomic locations with positive coverage were tabulated using the *VariantTools* `tallyVariants` function, and reduced to locations exhibiting statistical evidence of allele-dependent CTCF binding using the `callVariants` function. Each of these variant assessment tools makes use of infrastructure derived from GSNAP \[11\] with key results materialized as *GRanges* instances. [Table 4](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-t004) depicts an excerpt from a *callVariants* output.
 
-[Table 4](https://doi.org/10.1371/journal.pcbi.1003118.t004)
+**[Table 4](https://doi.org/10.1371/journal.pcbi.1003118.t004)** Partial output of `countVariants` applied to a BAM file from an ENCODE CTCF ChIP-seq experiment.
 
-Partial output of `countVariants` applied to a BAM file from an ENCODE CTCF ChIP-seq experiment.
+<table>
+<thead>
+<tr><td colspan="10"><code>GRanges with 8 ranges and 5 metadata columns:</code></td></tr>
+<tr><td colspan="2"><code>seqnames</code></td><td colspan="2"><code>ranges strand</code></td><td><code>|</code></td><td><code>ref</code></td><td><code>alt</code></td><td><code>ncycles</code></td><td><code>count</code></td><td><code>count.ref</code></td></tr>
+</thead>
+<tbody>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[11391, 11391]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>T</code></td><td><code>A</code></td><td><code>7</code></td><td><code>19</code></td><td><code>5</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[793522, 793522]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>T</code></td><td><code>A</code></td><td><code>1</code></td><td><code>4</code></td><td><code>10</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[825860, 825860]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>G</code></td><td><code>A</code></td><td><code>1</code></td><td><code>4</code></td><td><code>5</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[968600, 968600]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>A</code></td><td><code>C</code></td><td><code>2</code></td><td><code>5</code></td><td><code>6</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[1057713, 1057713]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>A</code></td><td><code>C</code></td><td><code>3</code></td><td><code>4</code></td><td><code>19</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[1376423, 1376423]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>G</code></td><td><code>C</code></td><td><code>5</code></td><td><code>5</code></td><td><code>53</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[1376430, 1376430]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>T</code></td><td><code>C</code></td><td><code>4</code></td><td><code>4</code></td><td><code>51</code></td></tr>
+<tr><td><code>NA06990_2</code></td><td><code>chr1</code></td><td><code>[1610542, 1610542]</code></td><td><code>+</code></td><td><code>|</code></td><td><code>A</code></td><td><code>C</code></td><td><code>4</code></td><td><code>4</code></td><td><code>28</code></td></tr>
+</tbody>
+</table>
 
-`GRanges with 8 ranges and 5 metadata columns:`
-
-| `seqnames`  | `seqnames` | `ranges strand`      | `ranges strand` | `\|` | `ref` | `alt` | `ncycles` | `count` | `count.ref` |
-| ----------- | ---------- | -------------------- | --------------- | ---- | ----- | ----- | --------- | ------- | ----------- |
-| `NA06990_2` | `chr1`     | `[11391, 11391]`     | `+`             | `\|` | `T`   | `A`   | `7`       | `19`    | `5`         |
-| `NA06990_2` | `chr1`     | `[793522, 793522]`   | `+`             | `\|` | `T`   | `A`   | `1`       | `4`     | `10`        |
-| `NA06990_2` | `chr1`     | `[825860, 825860]`   | `+`             | `\|` | `G`   | `A`   | `1`       | `4`     | `5`         |
-| `NA06990_2` | `chr1`     | `[968600, 968600]`   | `+`             | `\|` | `A`   | `C`   | `2`       | `5`     | `6`         |
-| `NA06990_2` | `chr1`     | `[1057713, 1057713]` | `+`             | `\|` | `A`   | `C`   | `3`       | `4`     | `19`        |
-| `NA06990_2` | `chr1`     | `[1376423, 1376423]` | `+`             | `\|` | `G`   | `C`   | `5`       | `5`     | `53`        |
-| `NA06990_2` | `chr1`     | `[1376430, 1376430]` | `+`             | `\|` | `T`   | `C`   | `4`       | `4`     | `51`        |
-| `NA06990_2` | `chr1`     | `[1610542, 1610542]` | `+`             | `\|` | `A`   | `C`   | `4`       | `4`     | `28`        |
+![Table 4](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.t004)
 
 The `GRanges` instance includes location-specific information on 24 attributes of each call, including information on sequencer cycle, base call quality distribution, and other features of BAM-based variant calling as performed by GSNAP [\[11\]](https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1003118#pcbi.1003118-Wu1).
 
 The genome-wide searches for allele-dependent CTCF binding events employed default settings for variant calling by *VariantTools* `callVariants`, which include criteria on minimum coverage, minimum diversity of read cycles at which base is found, and limitation of risk of strand bias. This process yielded a total of 19655 locations with evidence of allele-dependent CTCF binding, corresponding to 50750 events over the 12 individuals. We obtained `GRanges` representations of dbSNP build 137 with the `scanVcf` function of the *VariantAnnotation*. This facilitated distributed computation for partitioning allele-dependent CTCF binding events into 12691 coincident with known polymorphisms and 6964 at locations where no SNP has been reported in dbSNP.
 
-Allelic imbalance in CTCF binding corresponds to departure of the alternate nucleotide proportion (ANP) at a CTCF binding site from 50%. The upper panels of Figure 6 show the distributions of ANP stratified by coincidence of allele-dependent CTCF binding locations with locations of known SNP. The lower panels show identically stratified associations between ANP and mean base-call qualities for pileups over the allele-dependent binding locations. While the off-SNP locations show a proponderance of ANP below 20%, there is also an indication that base-call quality for such binding events is relatively low, implying that these findings would be unlikely to replicate. For example, among on-SNP allele-dependent binding calls with ANP below 20%, 5% had mean quality less than 5; the corresponding frequency for low-quality on-SNP allele-dependent binding locations calls was 41%.
+Allelic imbalance in CTCF binding corresponds to departure of the alternate nucleotide proportion (ANP) at a CTCF binding site from 50%. The upper panels of [Figure 6](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g006) show the distributions of ANP stratified by coincidence of allele-dependent CTCF binding locations with locations of known SNP. The lower panels show identically stratified associations between ANP and mean base-call qualities for pileups over the allele-dependent binding locations. While the off-SNP locations show a proponderance of ANP below 20%, there is also an indication that base-call quality for such binding events is relatively low, implying that these findings would be unlikely to replicate. For example, among on-SNP allele-dependent binding calls with ANP below 20%, 5% had mean quality less than 5; the corresponding frequency for low-quality on-SNP allele-dependent binding locations calls was 41%.
 
 **[Figure 6](https://doi.org/10.1371/journal.pcbi.1003118.g006)**
 
@@ -372,15 +384,13 @@ Top panels: distributions of alternate nucleotide proportions for on- and off-SN
 
 ![Figure 6](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.g006)
 
-Figure 6 was constructed using the packages and features described above with very little programming effort needed to specialize the computations to this example. Most computational biologists and other interested investigators could easily carry out these steps. We can conclude that allelic imbalance in CTCF binding events is frequently detectable but, for the data considered, the apparent imbalances observed are likely a mix of real biology and technical artifacts originating from, e.g., sequencing and read mapping errors. Careful analysis of metadata collected in the variant-calling process may help to disentangle the key factors contributing to allele-dependent CTCF binding.
+[Figure 6](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-g006) was constructed using the packages and features described above with very little programming effort needed to specialize the computations to this example. Most computational biologists and other interested investigators could easily carry out these steps. We can conclude that allelic imbalance in CTCF binding events is frequently detectable but, for the data considered, the apparent imbalances observed are likely a mix of real biology and technical artifacts originating from, e.g., sequencing and read mapping errors. Careful analysis of metadata collected in the variant-calling process may help to disentangle the key factors contributing to allele-dependent CTCF binding.
 
 ### Software Based on the Infrastructure
 
-There is a growing ecosystem of packages based on this infrastructure. By current count, more than 80 packages depend directly on the packages presented here. This includes packages for input and output of ranges ( *rtracklayer* , *Rsamtools* ) \[12\], \[13\], quality assessment ( *ShortRead* ) \[7\], sequence analysis ( *Biostrings* ) \[14\], variant calling ( *VariantTools* ) \[15\], and other tasks. To summarize the different use cases addressed by dependent packages, Table 5 tabulates the descriptive labels chosen from a controlled vocabulary by the package authors.
+There is a growing ecosystem of packages based on this infrastructure. By current count, more than 80 packages depend directly on the packages presented here. This includes packages for input and output of ranges ( *rtracklayer* , *Rsamtools* ) \[12\], \[13\], quality assessment ( *ShortRead* ) \[7\], sequence analysis ( *Biostrings* ) \[14\], variant calling ( *VariantTools* ) \[15\], and other tasks. To summarize the different use cases addressed by dependent packages, [Table 5](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pcbi.1003118/1/pcbi.1003118.xml#pcbi-1003118-t005) tabulates the descriptive labels chosen from a controlled vocabulary by the package authors.
 
-[Table 5](https://doi.org/10.1371/journal.pcbi.1003118.t005)
-
-Selected packages based on the Ranges infrastructure.
+**[Table 5](https://doi.org/10.1371/journal.pcbi.1003118.t005)** Selected packages based on the Ranges infrastructure.
 
 | Term               | Count | Example packages                                |
 | ------------------ | ----- | ----------------------------------------------- |
@@ -401,23 +411,31 @@ Selected packages based on the Ranges infrastructure.
 | ChIPseq            | 2     | chipseq, BayesPeak                              |
 | Other              | 10    | ChromHeatMap, gwascat, ChIPpeakAnno, OTUbase    |
 
+![Table 5](https://journals.plos.org/ploscompbiol/article/figure/image?size=large&id=10.1371/journal.pcbi.1003118.t005)
+
 Categories are biocViews terms. Up to 4 packages were randomly sampled from Bioconductor packages that explicitly declare a dependence on *IRanges*, *GenomicRanges*, or *GenomicFeatures* packages.
 
 ## Availability and Future Directions
 
-All of the packages described, including *IRanges*, *GenomicRanges* and *GenomicFeatures*, form the core infrastructure for sequence analysis in Bioconductor and are available from the project website: [http://bioconductor.org](http://bioconductor.org) (see also Software S1-S3). We aim to continue to support scientists in their drive to further science by asking increasingly complex and integrative questions about increasingly complex and heterogeneous data. For example, we are working towards better support for detecting alternative and novel splicing, measuring isoform-specific expression, annotating sequence variants, mapping between genome, transcript and protein coordinate spaces, and integrating transcript annotations with gene-level metadata. There is also an unmet need in the visualization of genomic ranges. In particular, we need better visualizations for relating RNA-seq coverage and junction counts to transcript structures, and for diagnosing read alignments in the context of variant calling. Finally, as datasets continue to expand in size, we continue to seek more efficient algorithms and data structures, and we are vigilant for opportunities to leverage parallel computing.
+All of the packages described, including *IRanges*, *GenomicRanges* and *GenomicFeatures*, form the core infrastructure for sequence analysis in Bioconductor and are available from the project website: [http://bioconductor.org](http://bioconductor.org) (see also [Software S1](https://doi.org/10.1371/journal.pcbi.1003118.s001)-[S3](https://doi.org/10.1371/journal.pcbi.1003118.s003)). We aim to continue to support scientists in their drive to further science by asking increasingly complex and integrative questions about increasingly complex and heterogeneous data. For example, we are working towards better support for detecting alternative and novel splicing, measuring isoform-specific expression, annotating sequence variants, mapping between genome, transcript and protein coordinate spaces, and integrating transcript annotations with gene-level metadata. There is also an unmet need in the visualization of genomic ranges. In particular, we need better visualizations for relating RNA-seq coverage and junction counts to transcript structures, and for diagnosing read alignments in the context of variant calling. Finally, as datasets continue to expand in size, we continue to seek more efficient algorithms and data structures, and we are vigilant for opportunities to leverage parallel computing.
 
 ## Supporting Information
 
-- [Software S1](https://doi.org/10.1371/journal.pcbi.1003118.s001): **The IRanges package.** The *IRanges* package provides efficient low-level and reusable S4 classes for storing and manipulating ranges of integers and compressed, genome-length vectors.
+[Software S1](https://doi.org/10.1371/journal.pcbi.1003118.s001)
+
+**The IRanges package.** The *IRanges* package provides efficient low-level and reusable S4 classes for storing and manipulating ranges of integers and compressed, genome-length vectors.
 
 (GZ)
 
-- [Software S2](https://doi.org/10.1371/journal.pcbi.1003118.s002): **The GenomicRanges package.** The *GenomicRanges* package defines general purpose containers for storing genomic ranges as well as more specialized containers for storing alignments against a reference genome.
+[Software S2](https://doi.org/10.1371/journal.pcbi.1003118.s002)
+
+**The GenomicRanges package.** The *GenomicRanges* package defines general purpose containers for storing genomic ranges as well as more specialized containers for storing alignments against a reference genome.
 
 (GZ)
 
-- [Software S3](https://doi.org/10.1371/journal.pcbi.1003118.s003): **The GenomicFeatures package.** The *GenomicFeatures* package is a set of tools and methods for making and manipulating transcript-centric annotations.
+[Software S3](https://doi.org/10.1371/journal.pcbi.1003118.s003)
+
+**The GenomicFeatures package.** The *GenomicFeatures* package is a set of tools and methods for making and manipulating transcript-centric annotations.
 
 (GZ)
 

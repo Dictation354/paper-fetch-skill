@@ -1,17 +1,14 @@
 """Provider-owned HTML payload and asset planning for captured signed-image replay."""
 
 from paper_fetch.providers import (
-    _oxfordacademic_html,
     acs,
     aip,
     oxfordacademic,
     royalsocietypublishing,
 )
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
 )
-from paper_fetch.runtime import RuntimeContext
 
 CLIENTS = {
     "acs": acs.AcsClient,
@@ -24,56 +21,29 @@ CLIENTS = {
 def extract_signed_fixture_payload(row, path, transport, output_dir):
     provider = row["provider"]
     client = CLIENTS[provider](transport, {})
-    text = path.read_text()
+    from tests.support.oxford_html import build_oxford_html_payload
+    from tests.support.silverchair import build_html_payload
+
+    text = path.read_bytes().decode()
     metadata = {"doi": row["doi"], "landing_page_url": row["source_url"]}
     if provider == "oxfordacademic":
-        e = _oxfordacademic_html.extract_markdown(
-            text, row["source_url"], metadata=metadata, asset_profile="body"
+        payload = build_oxford_html_payload(
+            text, row["source_url"], row["doi"], metadata=metadata, asset_profile="body"
         )
-        md = e.markdown_text
-        assets = e.extracted_assets
-        metadata = e.metadata
-        diagnostics = {
-            "abstract_sections": e.abstract_sections,
-            "body_sections": e.body_sections,
-            "section_hints": e.section_hints,
-        }
+        assets = payload.content.extracted_assets
         cb = None
     else:
-        md, diagnostics = client.extract_markdown(
-            text, row["source_url"], metadata=metadata
+        payload = build_html_payload(client, text, row["source_url"], metadata)
+        plan = plan_browser_asset_download(
+            article_id=row["doi"],
+            output_dir=output_dir,
+            client=client,
+            asset_profile="body",
+            assets=client.inventory_for_profile(payload.content, "body"),
         )
-        metadata = diagnostics.get("metadata") or metadata
-        with RuntimeContext(env={}, transport=transport) as context:
-            assets = None
-            if diagnostics.get("extracted_assets"):
-                assets = diagnostics["extracted_assets"]
-            plan = plan_browser_asset_download(
-                article_id=row["doi"],
-                output_dir=output_dir,
-                html_text=text,
-                source_url=row["source_url"],
-                client=client,
-                context=context,
-                asset_profile="body",
-                assets=assets,
-            )
         assets = plan.body_assets
         cb = plan.candidate_builder
-    payload = RawFulltextPayload(
-        provider=provider,
-        content=ProviderContent(
-            route_kind="html",
-            source_url=row["source_url"],
-            content_type="text/html",
-            body=text.encode(),
-            markdown_text=md,
-            merged_metadata=metadata,
-            diagnostics={"extraction": diagnostics},
-            extracted_assets=assets,
-        ),
-    )
-    return client, metadata, payload, assets, cb
+    return client, payload.content.merged_metadata or metadata, payload, assets, cb
 
 
 def replay_royal_captured_viewer_assets(output_dir):

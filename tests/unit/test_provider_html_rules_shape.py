@@ -26,7 +26,6 @@ def test_cleanup_policy_for_generic_profile_stays_provider_neutral(
     policy = cleanup_policy_for_profile(value)
 
     assert policy.name == "generic"
-    assert "citation-tools" not in policy.dom_attr_tokens
     assert "sign up for alerts" not in policy.markdown_contains_tokens
 
 

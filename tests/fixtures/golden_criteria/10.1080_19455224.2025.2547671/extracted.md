@@ -1,12 +1,20 @@
 ---
 title: "The affective turn and the management of conservation within the museum"
 authors: "Pip Laurenson"
+journal: "Journal of the Institute of Conservation"
 doi: "10.1080/19455224.2025.2547671"
+publication_dates: [{"kind": "unspecified", "value": "2025-09-02", "source": "dc.date"}]
 source: "tandf_html"
+acquisition:
+  provider: "tandf"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 17968
+token_estimate: 17960
 ---
 
 # The affective turn and the management of conservation within the museum
@@ -19,10 +27,12 @@ token_estimate: 17968
 
 “情感转向与保护管理”
 
-Pip Laurenson
+[Pip Laurenson](https://www.tandfonline.com/authored-by/Laurenson/Pip)
 
 UCL East, London, UK
-Correspondence [p.laurenson@ucl.ac.uk](mailto:p.laurenson@ucl.ac.uk)
+
+Correspondence [p.laurenson@ucl.ac.uk](mailto:p.laurenson@ucl.ac.uk)<br>
+
 [https://orcid.org/0000-0001-7488-4986](https://orcid.org/0000-0001-7488-4986)
 
 ## Abstract
@@ -181,7 +191,7 @@ Pip Laurenson, ACR, FIIC, is Professor of Conservation, UCL. With 30 years of ex
 
 10 Cf. Dan Hicks, *The Brutish Museums: The Benin Bronzes, Colonial Violence and Cultural Restitution* (London: Pluto Press, 2020); Dean Sully, *Decolonising Conservation: Caring for Maori Meeting Houses Outside New Zealand* (Walnut Creek, CA: Left Coast Press/UCL, 2007); Ariella Azoulay, *Potential History: Unlearning Imperialism* (London: Verso, 2019).
 
-11 See Joan C. Tronto, ‘Creating Caring Institutions: Politics, Plurality, and Purpose’, *Ethics and Social Welfare* 4, no. 2 (2010): 158–71, [https://doi.org/10.1080/17496535.2010.484259](https://doi.org/https://doi.org/10.1080/17496535.2010.484259); Nik Winchester et al., ‘Leadership and Care Ethics in the Voluntary Sector: A Tensions Approach’, *Voluntary Sector Review* (2024), [https://doi.org/10.1332/20408056Y2024D000000026](https://doi.org/https://doi.org/10.1332/20408056Y2024D000000026); Katie Barclay and Vivienne Moore, ‘Institutions and Their Failure to Care: Bureaucracy and the Practice of Emotion’, *Thesis Eleven* 183, no. 1 (2024): 69–86, [https://doi.org/10.1177/07255136241285470](https://doi.org/https://doi.org/10.1177/07255136241285470) (both accessed 10 August 2025).
+11 See Joan C. Tronto, ‘Creating Caring Institutions: Politics, Plurality, and Purpose’, *Ethics and Social Welfare* 4, no. 2 (2010): 158–71, [https://doi.org/10.1080/17496535.2010.484259](https://doi.org/10.1080/17496535.2010.484259); Nik Winchester et al., ‘Leadership and Care Ethics in the Voluntary Sector: A Tensions Approach’, *Voluntary Sector Review* (2024), [https://doi.org/10.1332/20408056Y2024D000000026](https://doi.org/10.1332/20408056Y2024D000000026); Katie Barclay and Vivienne Moore, ‘Institutions and Their Failure to Care: Bureaucracy and the Practice of Emotion’, *Thesis Eleven* 183, no. 1 (2024): 69–86, [https://doi.org/10.1177/07255136241285470](https://doi.org/10.1177/07255136241285470) (both accessed 10 August 2025).
 
 12 Yesomi Umolu, ‘On the Limits of Care and Knowledge: 15 Points Museums Must Understand to Dismantle Structural Injustice’, 25 June 2020, [https://news.artnet.com/art-world/limits-of-care-and-knowledge-yesomi-umolu-op-ed-1889739](https://news.artnet.com/art-world/limits-of-care-and-knowledge-yesomi-umolu-op-ed-1889739) (accessed 3 August 2025).
 
@@ -199,13 +209,13 @@ Pip Laurenson, ACR, FIIC, is Professor of Conservation, UCL. With 30 years of ex
 
 19 Ashley K. Hagaman and Amber Wutich, ‘How Many Interviews Are Enough to Identify Metathemes in Multisited and Cross-Cultural Research? Another Perspective on Guest, Bunce, and Johnson’s (2006) Landmark Study’, *Field Methods* 29, no. 1 (1 February 2017): 23–41.
 
-20 Sara Ahmed, *The Cultural Politics of Emotion*, Epub (Edinburgh: Edinburgh University Press, 2014), 208, [https://doi.org/10.4324/9780203700372](https://doi.org/https://doi.org/10.4324/9780203700372) (accessed 10 August 2025). This is in contrast to theorists such as Brian Massumi who view affect as pre-social and physiological; see Brian Massumi, *Parables for the Virtual: Movement, Affect, Sensation*, Post-Contemporary Interventions (Durham, NC: Duke University Press, 2002).
+20 Sara Ahmed, *The Cultural Politics of Emotion*, Epub (Edinburgh: Edinburgh University Press, 2014), 208, [https://doi.org/10.4324/9780203700372](https://doi.org/10.4324/9780203700372) (accessed 10 August 2025). This is in contrast to theorists such as Brian Massumi who view affect as pre-social and physiological; see Brian Massumi, *Parables for the Virtual: Movement, Affect, Sensation*, Post-Contemporary Interventions (Durham, NC: Duke University Press, 2002).
 
 21 Ahmed, *The Cultural Politics of Emotion*.
 
 22 In addition to those conservators cited above, the following references have arisen out of engagement with the conservation of contemporary art: Haidy Geismar, ‘Caring for the Social (in Museums)’, in *Impermanence*, ed. Haidy Geismar, Ton Otto, and Cameron David Warner (London: UCL Press 2022), 205–25; Dekker, ‘Networks of Care’; Jack McConchie, ‘“Nothing Comes Without Its World”: Learning to Love the Unknown in the Conservation of Ima-Abasi Okon’s Artworks’, Tate Papers, Tate, [https://www.tate.org.uk/research/tate-papers/35/learning-to-love-the-unknown-conservation-ima-abasi-okon-artworks](https://www.tate.org.uk/research/tate-papers/35/learning-to-love-the-unknown-conservation-ima-abasi-okon-artworks); Libby Ireland, ‘Learning through the Acquisition and Display of Works by Ima-Abasi Okon: Enacting Radical Hospitality through Deliberate Slowness’, Tate Papers, Tate, [https://www.tate.org.uk/research/tate-papers/35/learning-through-acquisition-display-works-by-ima-abasi-okon-enacting-radical-hospitality-through-deliberate-slowness](https://www.tate.org.uk/research/tate-papers/35/learning-through-acquisition-display-works-by-ima-abasi-okon-enacting-radical-hospitality-through-deliberate-slowness) (both accessed 30 June 2025); Marçal and Gordon, ‘Affirming Future(s)’; Rebecca Gordon, ‘Indigenous Storywork as an Ethical Guide for Caring With Social Practice Artists’, in Owczarek, *Prioritizing People*; Martha Singer, ‘Palliative Care in Contemporary Art—CAN! Contemporary Art Review’, *Contemporary Art Review Vol. 2* 2 (2024): 83–91.
 
-23 Rachael E. Potter et al., ‘Australia’s National Laws for Worker Psychological Health: A Policy Evaluation and Psychosocial Safety Climate Analysis’, *Safety Science* 191 (2025): 106899, [https://doi.org/10.1016/j.ssci.2025.106899](https://doi.org/https://doi.org/10.1016/j.ssci.2025.106899). I was made aware of this shift within Australian policy by Amanda Pagliarino, who is interviewed in this article. Amanda also highlighted how this shift is not without its challenges and tensions and how in Queensland, cultural organisations are ‘uncomfortable’ places of change. The code of practice adopted by the Queensland Government is Workplace Health and Safety Queensland, ‘Managing the Risk of Psychosocial Hazards at Work Code of Practice 2022’, [https://www.worksafe.qld.gov.au/laws-and-compliance/codes-of-practice/managing-the-risk-of-psychosocial-hazards-at-work-code-of-practice-2022](https://www.worksafe.qld.gov.au/laws-and-compliance/codes-of-practice/managing-the-risk-of-psychosocial-hazards-at-work-code-of-practice-2022) (both accessed 8 August 2025).
+23 Rachael E. Potter et al., ‘Australia’s National Laws for Worker Psychological Health: A Policy Evaluation and Psychosocial Safety Climate Analysis’, *Safety Science* 191 (2025): 106899, [https://doi.org/10.1016/j.ssci.2025.106899](https://doi.org/10.1016/j.ssci.2025.106899). I was made aware of this shift within Australian policy by Amanda Pagliarino, who is interviewed in this article. Amanda also highlighted how this shift is not without its challenges and tensions and how in Queensland, cultural organisations are ‘uncomfortable’ places of change. The code of practice adopted by the Queensland Government is Workplace Health and Safety Queensland, ‘Managing the Risk of Psychosocial Hazards at Work Code of Practice 2022’, [https://www.worksafe.qld.gov.au/laws-and-compliance/codes-of-practice/managing-the-risk-of-psychosocial-hazards-at-work-code-of-practice-2022](https://www.worksafe.qld.gov.au/laws-and-compliance/codes-of-practice/managing-the-risk-of-psychosocial-hazards-at-work-code-of-practice-2022) (both accessed 8 August 2025).
 
 24 Interviewee 3.
 
@@ -213,7 +223,7 @@ Pip Laurenson, ACR, FIIC, is Professor of Conservation, UCL. With 30 years of ex
 
 26 Geismar, ‘Caring for the Social (in Museums)’.
 
-27 See, for example, Sascia Bailer, *Caring Infrastructures: Transforming the Arts through Feminist Curating* (Bielefeld: transcript Verlag, 2024), 90, [https://doi.org/10.14361/9783839475454](https://doi.org/https://doi.org/10.14361/9783839475454) (accessed 10 August 2025).
+27 See, for example, Sascia Bailer, *Caring Infrastructures: Transforming the Arts through Feminist Curating* (Bielefeld: transcript Verlag, 2024), 90, [https://doi.org/10.14361/9783839475454](https://doi.org/10.14361/9783839475454) (accessed 10 August 2025).
 
 28 Interviewee 4.
 

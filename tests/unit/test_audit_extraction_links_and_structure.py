@@ -3,10 +3,11 @@
 from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.html.object_links import prepare_retained_object_links
-from paper_fetch.extraction.markdown_render.sections import render_container_markdown
 from paper_fetch.markdown.images import short_image_alt
-from paper_fetch.providers._acs_html import render_acs_table
+from paper_fetch.models.render import render_provider_preview
 from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+from paper_fetch.providers.acs import AcsClient
+from tests.support.html_fragment import render_fragment
 
 
 def test_explicit_footnote_alias_and_unresolved_script_controls():
@@ -49,9 +50,7 @@ def test_source_figure_language_and_roman_table_number():
         "</figure></section>",
         "lxml",
     )
-    lines = []
-    render_container_markdown(soup.section, lines, level=2)
-    markdown = "\n".join(lines)
+    markdown = render_fragment(soup.section)
     assert "![Table II](table.png)" in markdown
     assert markdown.count("Full caption") == 1
 
@@ -61,8 +60,7 @@ def test_blockquote_retains_nested_paragraph_structure():
         "<section><blockquote><p>First <i>quote</i>.</p><p>Second.</p></blockquote></section>",
         "lxml",
     )
-    lines = []
-    render_container_markdown(soup.section, lines, level=2)
+    lines = render_fragment(soup.section).splitlines()
     assert "> First *quote*.\n>\n> Second." in "\n".join(lines)
 
 
@@ -74,26 +72,37 @@ def test_consecutive_pure_code_joins_and_stops_at_prose_list_and_section():
       <sec><title>Next</title><p><monospace>&gt; final()</monospace></p></sec>
     </sec></body></article>"""
     result = parse_jats_xml(source, source_url="https://example.org/paper")
-    assert "```\n> command(\n+   x = 1)\n```" in result.markdown_text
-    assert "```\n> next()\n```" in result.markdown_text
-    assert result.markdown_text.index("Explanation.") < result.markdown_text.index(
-        "## Next"
-    )
+    markdown = render_provider_preview(result.body_sections)
+    assert "```\n> command(\n+   x = 1)\n```" in markdown
+    assert "```\n> next()\n```" in markdown
+    assert markdown.index("Explanation.") < markdown.index("## Next")
 
 
 def test_acs_segments_share_label_and_lift_spanning_model_once():
     soup = BeautifulSoup(
-        """<article><div class="table-wrap"><div>Table 2</div>
+        """<article><div class="article-body">
+      <div class="table-wrap"><div class="table-wrap-title">
+      <span class="label">Table 2</span><div class="caption">Source caption</div></div>
       <table><thead><tr><th></th><th colspan="2">y = a + bx</th></tr>
       <tr><th>no.</th><th>a</th><th>b</th></tr></thead>
       <tbody><tr><td>1</td><td>0.5</td><td>0.7</td></tr></tbody></table>
       <table><tr><th>no.</th><th>a</th><th>b</th></tr><tr><td>2</td><td>0.8</td><td>0.9</td></tr></table>
-    </div></article>""",
+    </div></div></article>""",
         "lxml",
     )
-    assert len(soup.select(".table-wrap")) == 1
-    markdown = render_acs_table(
-        soup.select_one(".table-wrap"), label="Table 2", caption="Source caption"
+    paper = soup.new_tag("p")
+    paper.string = " ".join(
+        f"Run {i} measures the catalyst response at a specific concentration."
+        for i in range(65)
+    )
+    soup.select_one(".article-body").append(paper)
+    markdown, _ = AcsClient(None, {}).extract_markdown(
+        str(soup), "https://pubs.acs.org/article", metadata={"title": "Test"}
+    )
+    assert markdown.count("Source caption") == 1
+    assert (
+        BeautifulSoup(markdown, "lxml").select_one('th[colspan="2"]').text
+        == "y = a + bx"
     )
     assert markdown.count("**Table 2**") == 1
     assert markdown.count("y = a + bx") == 1
@@ -124,7 +133,6 @@ def test_frontiers_shared_entry_preserves_six_filename_identities():
         source="frontiers_xml",
         doi=None,
         metadata={"title": "Paper"},
-        markdown_text=extraction.markdown_text,
         body_sections=extraction.body_sections,
         assets=extraction.assets,
     )
@@ -132,7 +140,7 @@ def test_frontiers_shared_entry_preserves_six_filename_identities():
     assert markdown.count("## Supplementary") == 1
     assert "[Source dataset](https://example.org/data)" in markdown
     for i in range(1, 7):
-        assert markdown.count(f"[Table_{i}.docx]") == 1
+        assert markdown.count(rf"[Table\_{i}.docx]") == 1
 
 
 def test_arxiv_frontmatter_resource_icons_keep_links_and_scientific_images():

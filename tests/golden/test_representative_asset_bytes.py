@@ -20,11 +20,13 @@ from paper_fetch.extraction.html.assets import (
 from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.provider_catalog import SOURCE_PROVIDER_MAP
+from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from paper_fetch.providers.plos import _plos_figure_image_url
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._paper_fetch_support import RecordingTransport, http_response
 from tests.support.acquired_publisher_inputs import _record, _response
 from tests.support.representative_asset_bytes import NEW, OLD
+from tests.support.silverchair import html_inventory
 
 
 def _download_and_render(provider, doi, url, response, tmp_path):
@@ -129,11 +131,12 @@ def test_new_same_paper_image_download_and_final_link(
     from urllib.parse import urlsplit
 
     if provider == "annualreviews":
-        from paper_fetch.providers import _annualreviews_html
-
         # Ingenta's imagePath is relative to /docserver, not the article URL.
-        candidates = _annualreviews_html.extract_scoped_html_assets(
-            source, sample["source_url"], asset_profile="body"
+        candidates = html_inventory(
+            AnnualreviewsClient(None, {}),
+            source,
+            sample["source_url"],
+            asset_profile="body",
         )
         assert any(record["requested_url"] in asset.values() for asset in candidates)
     else:

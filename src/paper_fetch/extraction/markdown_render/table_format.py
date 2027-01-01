@@ -5,16 +5,8 @@ from __future__ import annotations
 import re
 
 from ...markdown.math import normalize_prose_preserving_math
+from ...models.render_map import Fragment
 from ...utils import normalize_text
-
-TABLE_CELL_LINE_BREAK_PATTERN = re.compile(r"\s*\n+\s*")
-
-
-def normalize_table_block_text(text: str) -> str:
-    return normalize_prose_preserving_math(
-        text,
-        lambda prose: normalize_text(TABLE_CELL_LINE_BREAK_PATTERN.sub(" ", prose)),
-    )
 
 
 def normalize_table_cell_markdown_text(text: str) -> str:
@@ -31,33 +23,36 @@ def escape_markdown_table_cell(text: str) -> str:
     )
 
 
-def render_aligned_markdown_table(matrix: list[list[str]]) -> list[str]:
-    if not matrix:
-        return []
+def _escape_cell(cell: Fragment) -> Fragment:
+    original = cell.text
+    # Escapes can shift links and their end boundaries within the same cell.
+    for mark in cell.components:
+        mark.start = len(escape_markdown_table_cell(original[: mark.start])) + int(
+            mark.start > 0 and original[mark.start - 1].isspace()
+        )
+        mark.end = len(escape_markdown_table_cell(original[: mark.end]))
+    cell.text = escape_markdown_table_cell(original)
+    return cell
 
-    width = max(len(row) for row in matrix)
-    if width <= 0:
-        return []
 
-    normalized_rows = [row + [""] * max(0, width - len(row)) for row in matrix]
-    escaped_rows = [
-        [escape_markdown_table_cell(cell) for cell in row] for row in normalized_rows
+def pipe_fragment(matrix: list[list[Fragment]]) -> Fragment:
+    width = max((len(row) for row in matrix), default=0)
+    if not width:
+        return Fragment("")
+    rows = [
+        [_escape_cell(c) for c in row] + [Fragment("") for _ in range(width - len(row))]
+        for row in matrix
     ]
-    column_widths = [
-        max(3, max(len(row[index]) for row in escaped_rows)) for index in range(width)
-    ]
+    widths = [max(3, max(len(row[i].text) for row in rows)) for i in range(width)]
+    rows.insert(1, [Fragment("-" * n) for n in widths])
 
-    def format_row(row: list[str]) -> str:
-        padded = [
-            f" {cell.ljust(column_widths[index])} " for index, cell in enumerate(row)
-        ]
-        return "|" + "|".join(padded) + "|"
+    def line(row: list[Fragment]) -> Fragment:
+        return Fragment.join(
+            " | ",
+            (
+                cell.wrap("", " " * (n - len(cell.text)))
+                for cell, n in zip(row, widths, strict=True)
+            ),
+        ).wrap("| ", " |")
 
-    header = format_row(escaped_rows[0])
-    separator = (
-        "|"
-        + "|".join(f" {'-' * column_widths[index]} " for index in range(width))
-        + "|"
-    )
-    body = [format_row(row) for row in escaped_rows[1:]]
-    return [header, separator, *body]
+    return Fragment.join("\n", (line(row) for row in rows))

@@ -1,0 +1,62 @@
+{
+  "records": [
+    {
+      "doi": "10.1016/j.ssci.2025.106899",
+      "provider": "elsevier",
+      "method": "GET",
+      "route": "xml_api",
+      "requested_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ssci.2025.106899?view=FULL",
+      "final_url": "https://api.elsevier.com/content/article/doi/10.1016%2Fj.ssci.2025.106899?view=FULL",
+      "status": "http_success",
+      "capture_kind": "sanitized_http_response_entity",
+      "captured_at_utc": "2026-12-31T03:51:03.261640+00:00",
+      "transport": "HttpTransport",
+      "body_file": "acquisition/2026-12-31-xml-api/original.xml",
+      "size": 438241,
+      "sha256": "03b0c52819c1eebe0065ae0ba4441fdcaa0afd5a022df1f07d5a8b259452d46d",
+      "content_type": "text/xml",
+      "title": "Australia's national laws for worker psychological health: a policy evaluation and psychosocial safety climate analysis",
+      "authors": [
+        "Rachael E. Potter",
+        "May Young Loh",
+        "Maureen F. Dollard",
+        "Ashira Friebel",
+        "Daniel Neser",
+        "Ali Afsharian",
+        "Sharon K. Parker",
+        "Ross Iles"
+      ],
+      "copyright": "2025 The Author(s)",
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "changes": "Removed OSF view_only parameters in two article notes, including displayed text and href attributes. No other edits.",
+      "input_sha256": "4a2527382dc5a666d1cf54a07ff6447f2c08b98bdf3988e2a1064674860cfb47",
+      "input_size": 438413,
+      "security_redactions": [
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 2006,
+          "ordinal": 0
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 2006,
+          "ordinal": 1
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 2053,
+          "ordinal": 2
+        },
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 2053,
+          "ordinal": 3
+        }
+      ]
+    }
+  ]
+}

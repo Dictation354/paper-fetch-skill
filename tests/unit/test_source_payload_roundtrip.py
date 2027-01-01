@@ -8,11 +8,12 @@ DOI = "10.1000/example"
 def test_serialized_source_sections_retain_languages_order_and_parent_continuation(
     tmp_path,
 ):
-    from paper_fetch.models.schema import FetchEnvelope
+    from paper_fetch.models.schema import RenderOptions
     from paper_fetch.provider_catalog import acquisition_for_provider_route
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.wiley import WileyClient
     from paper_fetch.tracing import fulltext_event, trace_event
+    from paper_fetch.workflow.rendering import build_fetch_envelope
 
     doi = "10.1111/source-cache"
     url = "https://onlinelibrary.wiley.com/doi/full/" + doi
@@ -46,14 +47,11 @@ def test_serialized_source_sections_retain_languages_order_and_parent_continuati
             context=context,
         )
         markdown = article.to_ai_markdown(max_tokens="full_text")
-        envelope = FetchEnvelope(
-            doi=doi,
-            source=article.source,
-            quality=article.quality,
-            article=article,
-            markdown=markdown,
-            trace=article.trace,
-            acquisition=acquisition_for_provider_route("wiley", "browser_html"),
+        article.acquisition = acquisition_for_provider_route("wiley", "browser_html")
+        envelope = build_fetch_envelope(
+            article,
+            modes={"markdown", "article"},
+            render=RenderOptions(max_tokens="full_text"),
         )
     restored = envelope_from_payload(envelope.to_dict())
     assert restored.article.sections == article.sections
@@ -79,7 +77,7 @@ def test_serialized_source_sections_retain_languages_order_and_parent_continuati
     )
 
 
-def test_reference_doi_preserves_a_paired_terminal_parenthesis():
+def test_structured_doi_retains_terminal_punctuation():
     from paper_fetch.models.builders import build_references
 
     envelope = sample_envelope(modes={"article"}, doi=DOI)
@@ -92,12 +90,23 @@ def test_reference_doi_preserves_a_paired_terminal_parenthesis():
     restored = envelope_from_payload(envelope.to_dict())
     assert [r.doi for r in restored.article.references] == [
         "10.1000/a(12)",
-        "10.1000/b",
+        "10.1000/b)",
     ]
     markdown = restored.article.to_ai_markdown(
         include_refs="all", max_tokens="full_text"
     )
     assert "https://doi.org/10.1000/a(12)" in markdown
+    assert "https://doi.org/10.1000/b%29" in markdown
+
+
+def test_resolver_url_strips_only_publisher_path_padding():
+    from paper_fetch.publisher_identity import doi_resolver_target
+
+    root = "https://doi.org/10.1029/2023JD038966"
+    assert doi_resolver_target(root + "%20") == root
+    assert doi_resolver_target(root + "%20?x=%20") == root + "?x=%20"
+    original = "https://example.com/entry%20"
+    assert doi_resolver_target(original) == original
 
 
 def test_serialized_bibliography_introduction_stays_with_its_first_citation():

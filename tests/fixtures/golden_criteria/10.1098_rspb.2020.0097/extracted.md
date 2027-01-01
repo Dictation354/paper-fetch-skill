@@ -3,12 +3,18 @@ title: "Fitness benefits of male dominance behaviours depend on the degree of in
 authors: "Piza-Roca, Carmen, Schoeman, David, Frere, Celine"
 journal: "Proceedings of the Royal Society B: Biological Sciences"
 doi: "10.1098/rspb.2020.0097"
-publication_dates: [{"kind": "unspecified", "value": "2020/05/01", "source": "citation_publication_date"}]
+publication_dates: [{"kind": "unspecified", "value": "2020/05/01", "source": "citation_publication_date"}, {"kind": "unspecified", "value": "2020-05-20", "source": "publish_date"}]
 source: "royalsocietypublishing_html"
+acquisition:
+  provider: "royalsocietypublishing"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12395
+token_estimate: 12839
 ---
 
 # Fitness benefits of male dominance behaviours depend on the degree of individual inbreeding in a polyandrous lizard
@@ -81,15 +87,22 @@ Male dominance was measured using a combination of behavioural and morphological
 
 To obtain a general estimate of dominance from correlated behavioural and morphological measures, we performed a principal component analysis (PCA) with the frequency of dominance behaviours displayed and the three body size measures. All measures loaded similarly in the first PC, which explained 78% of the variance ([table 1](https://royalsocietypublishing.org/rspb/article/287/1927/20200097/85581/Fitness-benefits-of-male-dominance-behaviours#RSPB20200097TB1)). Given that the frequency of dominance displays was strongly correlated to morphological measures (see above), this first PC most likely reflected individuals' body size. The second PC was heavily loaded by the frequency of dominance behaviours displayed, but only weakly negatively loaded by body size measures, and explained 17% of the variance ([table 1](https://royalsocietypublishing.org/rspb/article/287/1927/20200097/85581/Fitness-benefits-of-male-dominance-behaviours#RSPB20200097TB1)). Therefore, we also included this component as it was showing a portion of the variance in the frequency of dominance behaviours displayed that was independent of larger body size. Both the first PC, hereafter called ‘body size’, and the second PC, hereafter called ‘propensity to display dominance behaviours’, were used in our models of male reproductive success.
 
-Table 1: Results from PCA for male dominance, including three body size measures and the frequency of dominance displays of individuals. SNV, snout-to-vent.
+**Table 1**
 
-|                        | PC1   | PC2    |
-| ---------------------- | ----- | ------ |
-| SNV length (cm)        | 0.532 | 0.261  |
-| jaw width (mm)         | 0.535 | 0.210  |
-| weight (g)             | 0.544 | 0.166  |
-| frequency of display   | 0.368 | −0.928 |
-| proportion of variance | 0.784 | 0.167  |
+Results from PCA for male dominance, including three body size measures and the frequency of dominance displays of individuals. SNV, snout-to-vent.
+
+<table>
+<thead>
+<tr><th id="pf-cbffdac62a70efa9-1" scope="col"></th><th id="pf-cbffdac62a70efa9-2" scope="col">PC1</th><th id="pf-cbffdac62a70efa9-3" scope="col">PC2</th></tr>
+</thead>
+<tbody>
+<tr><td headers="pf-cbffdac62a70efa9-1">SNV length (cm)</td><td headers="pf-cbffdac62a70efa9-2">0.532</td><td headers="pf-cbffdac62a70efa9-3">0.261</td></tr>
+<tr><td headers="pf-cbffdac62a70efa9-1">jaw width (mm)</td><td headers="pf-cbffdac62a70efa9-2">0.535</td><td headers="pf-cbffdac62a70efa9-3">0.210</td></tr>
+<tr><td headers="pf-cbffdac62a70efa9-1">weight (g)</td><td headers="pf-cbffdac62a70efa9-2">0.544</td><td headers="pf-cbffdac62a70efa9-3">0.166</td></tr>
+<tr><td headers="pf-cbffdac62a70efa9-1">frequency of display</td><td headers="pf-cbffdac62a70efa9-2">0.368</td><td headers="pf-cbffdac62a70efa9-3">−0.928</td></tr>
+<tr><td headers="pf-cbffdac62a70efa9-1">proportion of variance</td><td headers="pf-cbffdac62a70efa9-2">0.784</td><td headers="pf-cbffdac62a70efa9-3">0.167</td></tr>
+</tbody>
+</table>
 
 ### (f) Fitness benefits of dominance and interactions with inbreeding
 
@@ -107,21 +120,28 @@ We found a significant positive effect of body size on reproductive outcomes (es
 
 ![Figure 1](acquisition/asset-evidence-2026-09-18/40f7ab442bc0e052a4.png)
 
-**Figure 1.** Effect of male body size, represented by a principal component accounting for body size and frequency that they displayed dominance behaviours, on reproductive success (number of survived offspring). The graph shows fitted lines (model predictions, black line) with 95% confidence intervals (shaded area). Observations are solid dots. Dominant males tend to have better reproductive outcomes.
+**Figure 1** Effect of male body size, represented by a principal component accounting for body size and frequency that they displayed dominance behaviours, on reproductive success (number of survived offspring). The graph shows fitted lines (model predictions, black line) with 95% confidence intervals (shaded area). Observations are solid dots. Dominant males tend to have better reproductive outcomes.
 
 ![Figure 2](acquisition/asset-evidence-2026-09-18/84a708a3d8b8c8458f.png)
 
-**Figure 2.** Illustration of the interactive effect of males' propensity to display dominance behaviours and inbreeding (*F*<sup>III</sup>) on reproductive success (number of offspring). The graphs show fitted lines (model predictions, black lines) with 95% confidence intervals (shaded area). Here, when inbreeding is low, males with a lesser propensity to display may have better reproductive outputs. Conversely, males with higher inbreeding may have improved reproductive success when they display to a greater extent. Note that wide confidence intervals can result from small sample sizes of observed data for specific combinations of dominance and *F*<sup>III</sup>.
+**Figure 2** Illustration of the interactive effect of males' propensity to display dominance behaviours and inbreeding (*F*<sup>III</sup>) on reproductive success (number of offspring). The graphs show fitted lines (model predictions, black lines) with 95% confidence intervals (shaded area). Here, when inbreeding is low, males with a lesser propensity to display may have better reproductive outputs. Conversely, males with higher inbreeding may have improved reproductive success when they display to a greater extent. Note that wide confidence intervals can result from small sample sizes of observed data for specific combinations of dominance and *F*<sup>III</sup>.
 
-Table 2: Full model outputs from generalized linear negative binomial model of number of offspring as a function of body size (PC1), propensity to display dominance behaviours (PC2) and inbreeding coefficient (*F*<sup>III</sup>) (*N* = 104). Model formula was <em>number of offspring ∼ body size (PC1)</em><em>+</em><em>propensity to display (PC2)</em><em>+</em><em>inbreeding (F<sup>III</sup>)</em><em>+</em><em>propensity to display (PC2): inbreeding (F<sup>III</sup>)</em><em>+</em><em>offset(log(reproductive time)).</em> All interactions between the terms were initially included, but only the interaction between propensity to display and inbreeding remained after model simplification. Note that the estimates are in logit space. The model explained 24.6% of deviance in the number of offspring per adult male.
+**Table 2**
 
-| parameter              | estimate | s.e.  | *z*-value | Pr(&gt;\|*z*\|) |
-| ---------------------- | -------- | ----- | --------- | --------------- |
-| intercept              | −3.779   | 0.746 | −5.068    | <0.001          |
-| PC1                    | 0.713    | 0.290 | 2.454     | 0.014           |
-| PC2                    | 0.162    | 0.302 | 0.538     | 0.591           |
-| *F*<sup>III</sup>      | −3.372   | 2.176 | −1.550    | 0.121           |
-| PC2: *F*<sup>III</sup> | 6.190    | 2.400 | 2.579     | 0.010           |
+Full model outputs from generalized linear negative binomial model of number of offspring as a function of body size (PC1), propensity to display dominance behaviours (PC2) and inbreeding coefficient (*F*<sup>III</sup>) (*N* = 104). Model formula was <em>number of offspring ∼ body size (PC1)</em><em>+</em><em>propensity to display (PC2)</em><em>+</em><em>inbreeding (F<sup>III</sup>)</em><em>+</em><em>propensity to display (PC2): inbreeding (F<sup>III</sup>)</em><em>+</em>*offset(log(reproductive time)).* All interactions between the terms were initially included, but only the interaction between propensity to display and inbreeding remained after model simplification. Note that the estimates are in logit space. The model explained 24.6% of deviance in the number of offspring per adult male.
+
+<table>
+<thead>
+<tr><th id="pf-7607f2c3ba2331a6-1" scope="col">parameter</th><th id="pf-7607f2c3ba2331a6-2" scope="col">estimate</th><th id="pf-7607f2c3ba2331a6-3" scope="col">s.e.</th><th id="pf-7607f2c3ba2331a6-4" scope="col"><em>z</em>-value</th><th id="pf-7607f2c3ba2331a6-5" scope="col">Pr(&gt;|<em>z</em>|)</th></tr>
+</thead>
+<tbody>
+<tr><td headers="pf-7607f2c3ba2331a6-1">intercept</td><td headers="pf-7607f2c3ba2331a6-2">−3.779</td><td headers="pf-7607f2c3ba2331a6-3">0.746</td><td headers="pf-7607f2c3ba2331a6-4">−5.068</td><td headers="pf-7607f2c3ba2331a6-5">&lt;0.001</td></tr>
+<tr><td headers="pf-7607f2c3ba2331a6-1">PC1</td><td headers="pf-7607f2c3ba2331a6-2">0.713</td><td headers="pf-7607f2c3ba2331a6-3">0.290</td><td headers="pf-7607f2c3ba2331a6-4">2.454</td><td headers="pf-7607f2c3ba2331a6-5">0.014</td></tr>
+<tr><td headers="pf-7607f2c3ba2331a6-1">PC2</td><td headers="pf-7607f2c3ba2331a6-2">0.162</td><td headers="pf-7607f2c3ba2331a6-3">0.302</td><td headers="pf-7607f2c3ba2331a6-4">0.538</td><td headers="pf-7607f2c3ba2331a6-5">0.591</td></tr>
+<tr><td headers="pf-7607f2c3ba2331a6-1"><em>F</em><sup>III</sup></td><td headers="pf-7607f2c3ba2331a6-2">−3.372</td><td headers="pf-7607f2c3ba2331a6-3">2.176</td><td headers="pf-7607f2c3ba2331a6-4">−1.550</td><td headers="pf-7607f2c3ba2331a6-5">0.121</td></tr>
+<tr><td headers="pf-7607f2c3ba2331a6-1">PC2: <em>F</em><sup>III</sup></td><td headers="pf-7607f2c3ba2331a6-2">6.190</td><td headers="pf-7607f2c3ba2331a6-3">2.400</td><td headers="pf-7607f2c3ba2331a6-4">2.579</td><td headers="pf-7607f2c3ba2331a6-5">0.010</td></tr>
+</tbody>
+</table>
 
 ## 4 Discussion
 
@@ -177,7 +197,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 4. Janicke T, Häderer IK, Lajeunesse MJ, Anthes N. 2016 Darwinian sex roles confirmed across the animal kingdom. Sci. Adv., 2, e1500983. ([doi:10.1126/sciadv.1500983](http://dx.doi.org/10.1126/sciadv.1500983))
 
-5. Hedrick AV, Temeles EJ. 1989 The evolution of sexual dimorphism in animals: hypotheses and tests. Trends Ecol. Evol., 4, 136-138. ([doi:10.1016/0169-5347(89)90212-7](http://dx.doi.org/10.1016/0169-5347%2889%2990212-7))
+5. Hedrick AV, Temeles EJ. 1989 The evolution of sexual dimorphism in animals: hypotheses and tests. Trends Ecol. Evol., 4, 136-138. ([doi:10.1016/0169-5347(89)90212-7](http://dx.doi.org/10.1016/0169-5347(89)90212-7))
 
 6. Birkhead TR, Pizzari T. 2002 Evolution of sex: postcopulatory sexual selection. Nat. Rev. Genet., 3, 262-273. ([doi:10.1038/nrg774](http://dx.doi.org/10.1038/nrg774))
 
@@ -191,7 +211,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 11. Andersson M, Simmons LW. 2006 Sexual selection and mate choice. Trends Ecol. Evol., 21, 296-302. ([doi:10.1016/j.tree.2006.03.015](http://dx.doi.org/10.1016/j.tree.2006.03.015))
 
-12. Wedell N, Gage M.JG, Parker GA. 2002 Sperm competition, male prudence and sperm-limited females. Trends Ecol. Evol., 17, 313-320. ([doi:10.1016/S0169-5347(02)02533-8](http://dx.doi.org/10.1016/S0169-5347%2802%2902533-8))
+12. Wedell N, Gage M.JG, Parker GA. 2002 Sperm competition, male prudence and sperm-limited females. Trends Ecol. Evol., 17, 313-320. ([doi:10.1016/S0169-5347(02)02533-8](http://dx.doi.org/10.1016/S0169-5347(02)02533-8))
 
 13. Parker GA. 1990 Sperm competition games: raffles and roles. Proc. R. Soc. Lond. B, 242, 120-126. ([doi:10.1098/rspb.1990.0114](http://dx.doi.org/10.1098/rspb.1990.0114))
 
@@ -205,7 +225,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 18. Blanckenhorn WU. 2005 Behavioral causes and consequences of sexual size dimorphism. Ethology, 111, 977-1016. ([doi:10.1111/j.1439-0310.2005.01147.x](http://dx.doi.org/10.1111/j.1439-0310.2005.01147.x))
 
-19. Ellis L. 1995 Dominance and reproductive success among nonhuman animals: a cross-species comparison. Ethol. Sociobiol., 16, 257-333. ([doi:10.1016/0162-3095(95)00050-U](http://dx.doi.org/10.1016/0162-3095%2895%2900050-U))
+19. Ellis L. 1995 Dominance and reproductive success among nonhuman animals: a cross-species comparison. Ethol. Sociobiol., 16, 257-333. ([doi:10.1016/0162-3095(95)00050-U](http://dx.doi.org/10.1016/0162-3095(95)00050-U))
 
 20. Schuett GW. 1997 Body size and agonistic experience affect dominance and mating success in male copperheads. Anim. Behav., 54, 213-224. ([doi:10.1006/anbe.1996.0417](http://dx.doi.org/10.1006/anbe.1996.0417))
 
@@ -217,7 +237,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 24. Markert JA, Grant PR, Grant BR, Keller LF, Coombs JL, Petren K. 2004 Neutral locus heterozygosity, inbreeding, and survival in Darwin's ground finches (*Geospiza fortis* and *G. scandens*). Heredity, 92, 306-315. ([doi:10.1038/sj.hdy.6800409](http://dx.doi.org/10.1038/sj.hdy.6800409))
 
-25. Keller LF, Waller DM. 2002 Inbreeding effects in wild populations. Trends Ecol. Evol., 17, 230-241. ([doi:10.1016/S0169-5347(02)02489-8](http://dx.doi.org/10.1016/S0169-5347%2802%2902489-8))
+25. Keller LF, Waller DM. 2002 Inbreeding effects in wild populations. Trends Ecol. Evol., 17, 230-241. ([doi:10.1016/S0169-5347(02)02489-8](http://dx.doi.org/10.1016/S0169-5347(02)02489-8))
 
 26. Hoffman JI, Boyd IL, Amos W. 2004 Exploring the relationship between parental relatedness and male reproductive success in the antarctic fur seal *Arctocephalus gazella*. Evolution, 58, 2087-2099. ([doi:10.1111/j.0014-3820.2004.tb00492.x](http://dx.doi.org/10.1111/j.0014-3820.2004.tb00492.x))
 
@@ -291,7 +311,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 61. Purcell S, et al. 2007 PLINK: a tool set for whole-genome association and population-based linkage analyses. Am. J. Hum. Genet., 81, 559-575. ([doi:10.1086/519795](http://dx.doi.org/10.1086/519795))
 
-62. Milligan BG. 2003 Maximum-likelihood estimation of relatedness. Genetics, 163, 1153-1167. https://doi.org/10.1093/genetics/163.3.1153
+62. Milligan BG. 2003 Maximum-likelihood estimation of relatedness. Genetics, 163, 1153-1167. [DOI](https://doi.org/10.1093/genetics/163.3.1153)
 
 63. Wang J. 2010 Coancestry: a program for simulating, estimating and analysing relatedness and inbreeding coefficients. Mol. Ecol. Resour., 11, 141-145. ([doi:10.1111/j.1755-0998.2010.02885.x](http://dx.doi.org/10.1111/j.1755-0998.2010.02885.x))
 
@@ -309,7 +329,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 70. Huisman J, Kruuk LEB, Ellis PA, Clutton-Brock T, Pemberton JM. 2016 Inbreeding depression across the lifespan in a wild mammal population. Proc. Natl Acad. Sci. USA, 113, 3585-3590. ([doi:10.1073/pnas.1518046113](http://dx.doi.org/10.1073/pnas.1518046113))
 
-71. Tokarz RR. 1985 Body size as a factor determining dominance in staged agonistic encounters between male brown anoles (*Anolis sagrei*). Anim. Behav., 33, 746-753. ([doi:10.1016/S0003-3472(85)80006-3](http://dx.doi.org/10.1016/S0003-3472%2885%2980006-3))
+71. Tokarz RR. 1985 Body size as a factor determining dominance in staged agonistic encounters between male brown anoles (*Anolis sagrei*). Anim. Behav., 33, 746-753. ([doi:10.1016/S0003-3472(85)80006-3](http://dx.doi.org/10.1016/S0003-3472(85)80006-3))
 
 72. Carpenter GC. 1995 Modeling dominance: the influence of size, coloration, and experience on dominance relations in tree lizards (*Urosaurus ornatus*). Herpetol. Monogr., 9, 88-101. ([doi:10.2307/1466998](http://dx.doi.org/10.2307/1466998))
 
@@ -321,7 +341,7 @@ We thank all volunteers and students involved in the RSP dragon study as well as
 
 76. Olsson M, Madsen T, Møller A. 1998 Sexual selection and sperm competition in reptiles. In Sperm competition and sexual selection (eds Birkhead TR, Møller AP), pp. 503-577. San Diego, CA: Academic Press.
 
-77. Venables WN, Ripley BD. 2002 Modern applied statistics with S, (4th edn) . New York, NY: Springer. https://doi.org/10.1007/978-0-387-21706-2
+77. Venables WN, Ripley BD. 2002 Modern applied statistics with S, (4th edn) . New York, NY: Springer. [DOI](https://doi.org/10.1007/978-0-387-21706-2)
 
 78. Zeileis A, Kleiber C, Jackman S. 2008 Regression models for count data in R. J. Stat. Softw., 27, 1-25. ([doi:10.18637/jss.v027.i08](http://dx.doi.org/10.18637/jss.v027.i08))
 

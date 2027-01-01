@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from ...asset_budget import AssetBudget, current_asset_budget
 from ...config import DEFAULT_ASSET_DOWNLOAD_CONCURRENCY
+from ...extraction.html.asset_fields import asset_key
 from ...extraction.html.assets import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
@@ -29,7 +30,6 @@ from ...utils import (
     empty_asset_results,
     normalize_text,
 )
-from .._asset_retry import matches_asset_failure
 from .._registry import BrowserAssetPolicy, browser_asset_policy
 from ..browser_runtime.seed import merge_browser_context_seeds
 from ..browser_runtime.types import (
@@ -39,11 +39,9 @@ from ..browser_runtime.types import (
     BrowserRuntimeFailure,
 )
 from .assets import (
-    BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
     _asset_failure_details,
     _assets_matching_download_failures,
     _browser_workflow_image_download_candidates,
-    _cached_browser_workflow_assets,
     _discover_browser_workflow_figure_originals,
     _merge_download_attempt_results,
 )
@@ -85,29 +83,19 @@ class BrowserAssetRecoveryContext:
     def policy(self) -> BrowserAssetPolicy:
         return browser_asset_policy(self.provider)
 
-    @cached_property
-    def body_retry(self):
-        policy = self.policy.retry_for("body", BROWSER_WORKFLOW_ASSET_RETRY_POLICY)
-        assert policy is not None
-        return policy
-
 
 def plan_browser_asset_download(
     *,
     article_id: str,
     output_dir: Path,
-    html_text: str,
-    source_url: str,
     client: BrowserWorkflowClient,
-    context: RuntimeContext,
     asset_profile: AssetProfile,
-    assets: Sequence[Mapping[str, Any]] | None = None,
+    assets: Sequence[Mapping[str, Any]],
 ) -> BrowserAssetDownloadPlan:
-    if assets is None:
-        assets = _cached_browser_workflow_assets(
-            client, html_text, source_url, asset_profile=asset_profile, context=context
-        )
-    body_assets, supplementary_assets = split_body_and_supplementary_assets(assets)
+    body_assets, supplementary_assets = split_body_and_supplementary_assets(
+        [asset for asset in assets if not asset.get("no_binary_required")],
+        asset_profile=asset_profile,
+    )
     policy = browser_asset_policy(client.name)
     candidate_builder = (
         partial(
@@ -142,12 +130,9 @@ def retry_failed_browser_assets(
         plan.body_assets,
         previous["asset_failures"],
         retry_scope="body",
-        policy=recovery.body_retry,
     )
     failed_supplementary_assets = []
-    if supplementary_policy := policy.retry_for(
-        "supplementary", BROWSER_WORKFLOW_ASSET_RETRY_POLICY
-    ):
+    if policy.retry_supplements:
         failed_supplementary_assets = _assets_matching_download_failures(
             plan.supplementary_assets,
             [
@@ -159,7 +144,6 @@ def retry_failed_browser_assets(
                 )
             ],
             retry_scope="supplementary",
-            policy=supplementary_policy,
         )
     if not failed_body_assets and not failed_supplementary_assets:
         return previous
@@ -189,9 +173,7 @@ def retry_failed_browser_assets(
         ),
         deps=deps,
     )
-    return _merge_download_attempt_results(
-        previous, retry_result, policy=recovery.body_retry
-    )
+    return _merge_download_attempt_results(previous, retry_result)
 
 
 def download_browser_backed_related_assets(
@@ -205,14 +187,17 @@ def download_browser_backed_related_assets(
     result = run_browser_asset_download_attempt(plan, recovery, deps=deps)
     if result["asset_failures"]:
         result = retry_failed_browser_assets(plan, result, recovery, deps=deps)
-    key = recovery.body_retry.key_fn
-    source_order: dict[tuple[Any, ...], int] = {}
+    source_order: dict[tuple[str, str], int] = {}
     for index, asset in enumerate([*plan.body_assets, *plan.supplementary_assets]):
-        source_order.setdefault(key(asset), index)
+        if key := asset_key(asset):
+            source_order.setdefault(key, index)
 
     def position(asset: Mapping[str, Any]) -> int:
-        return source_order.get(
-            key(asset), len(plan.body_assets) + len(plan.supplementary_assets)
+        key = asset_key(asset)
+        return (
+            source_order[key]
+            if key and key in source_order
+            else len(plan.body_assets) + len(plan.supplementary_assets)
         )
 
     result["assets"].sort(key=position)
@@ -453,23 +438,15 @@ def _download_body_assets(
     full_failures = merged_result["asset_failures"]
     if not full_failures:
         return merged_result
-    retry_policy = recovery.body_retry
-
-    def original_failure(asset):
-        return next(
-            (
-                failure
-                for failure in full_failures
-                if matches_asset_failure(asset, failure, policy=retry_policy)
-            ),
-            None,
-        )
+    original_failures = {
+        rid: failure for failure in full_failures if (rid := asset_key(failure))
+    }
 
     preview_assets = [
         asset
         for asset in body_assets
         if normalize_text(str(asset.get("preview_url") or asset.get("url") or ""))
-        and original_failure(asset) is not None
+        and asset_key(asset) in original_failures
     ]
     if not preview_assets:
         return merged_result
@@ -485,7 +462,8 @@ def _download_body_assets(
     )
     for key in ("assets", "asset_failures"):
         for record in preview_result[key]:
-            original = original_failure(record)
+            key_pair = asset_key(record)
+            original = original_failures.get(key_pair) if key_pair else None
             if original and (timing := record.get("asset_timing")):
                 for phase, elapsed in (original.get("asset_timing") or {}).items():
                     if phase.endswith("_ms"):
@@ -498,9 +476,7 @@ def _download_body_assets(
                 and original is not None
                 and browser_asset_recovery_allowed(**_asset_failure_details(original)),
             )
-    return _merge_download_attempt_results(
-        merged_result, preview_result, policy=recovery.body_retry
-    )
+    return _merge_download_attempt_results(merged_result, preview_result)
 
 
 def _download_supplementary_assets(

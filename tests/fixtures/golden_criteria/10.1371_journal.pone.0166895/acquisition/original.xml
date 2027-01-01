@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD JATS (Z39.96) Journal Publishing DTD v1.1d3 20150301//EN" "http://jats.nlm.nih.gov/publishing/1.1d3/JATS-journalpublishing1.dtd">
+<article article-type="research-article" dtd-version="1.1d3" xml:lang="en" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink">
+<front>
+<journal-meta>
+<journal-id journal-id-type="nlm-ta">PLoS ONE</journal-id>
+<journal-id journal-id-type="publisher-id">plos</journal-id>
+<journal-id journal-id-type="pmc">plosone</journal-id>
+<journal-title-group>
+<journal-title>PLOS ONE</journal-title>
+</journal-title-group>
+<issn pub-type="epub">1932-6203</issn>
+<publisher>
+<publisher-name>Public Library of Science</publisher-name>
+<publisher-loc>San Francisco, CA USA</publisher-loc>
+</publisher>
+</journal-meta>
+<article-meta>
+<article-id pub-id-type="publisher-id">PONE-D-16-27805</article-id>
+<article-id pub-id-type="doi">10.1371/journal.pone.0166895</article-id>
+<article-categories>
+<subj-group subj-group-type="heading">
+<subject>Research Article</subject>
+</subj-group>
+<subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Natural disasters</subject><subj-group><subject>Tornadoes</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Atmospheric science</subject><subj-group><subject>Meteorology</subject><subj-group><subject>Wind</subject><subj-group><subject>Tornadoes</subject></subj-group></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Atmospheric science</subject><subj-group><subject>Climatology</subject><subj-group><subject>El Ni単o-Southern Oscillation</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Marine and aquatic sciences</subject><subj-group><subject>Oceanography</subject><subj-group><subject>El Ni単o-Southern Oscillation</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Biology and life sciences</subject><subj-group><subject>Population biology</subject><subj-group><subject>Population metrics</subject><subj-group><subject>Population density</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Seasons</subject></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Atmospheric science</subject><subj-group><subject>Climatology</subject></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Physical sciences</subject><subj-group><subject>Mathematics</subject><subj-group><subject>Statistics (mathematics)</subject><subj-group><subject>Statistical models</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Physical sciences</subject><subj-group><subject>Mathematics</subject><subj-group><subject>Probability theory</subject><subj-group><subject>Probability distribution</subject></subj-group></subj-group></subj-group></subj-group><subj-group subj-group-type="Discipline-v3"><subject>Earth sciences</subject><subj-group><subject>Marine and aquatic sciences</subject><subj-group><subject>Bodies of water</subject><subj-group><subject>Gulfs</subject><subj-group><subject>Gulf of Alaska</subject></subj-group></subj-group></subj-group></subj-group></subj-group></article-categories>
+<title-group>
+<article-title>Statistical Models for Tornado Climatology: Long and Short-Term Views</article-title>
+<alt-title alt-title-type="running-head">Statistical Models for Tornado Climatology</alt-title>
+</title-group>
+<contrib-group>
+<contrib contrib-type="author" corresp="yes" xlink:type="simple">
+<contrib-id authenticated="true" contrib-id-type="orcid">http://orcid.org/0000-0001-6805-7431</contrib-id>
+<name name-style="western">
+<surname>Elsner</surname> <given-names>James B.</given-names></name>
+<xref ref-type="corresp" rid="cor001">*</xref>
+<xref ref-type="aff" rid="aff001"/>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<name name-style="western">
+<surname>Jagger</surname> <given-names>Thomas H.</given-names></name>
+<xref ref-type="aff" rid="aff001"/>
+</contrib>
+<contrib contrib-type="author" xlink:type="simple">
+<name name-style="western">
+<surname>Fricker</surname> <given-names>Tyler</given-names></name>
+<xref ref-type="aff" rid="aff001"/>
+</contrib>
+</contrib-group>
+<aff id="aff001">
+<addr-line>Department of Geography, Florida State University, Tallahassee, Florida, United States of America</addr-line>
+</aff>
+<contrib-group>
+<contrib contrib-type="editor" xlink:type="simple">
+<name name-style="western">
+<surname>Añel</surname> <given-names>Juan A.</given-names></name>
+<role>Editor</role>
+<xref ref-type="aff" rid="edit1"/>
+</contrib>
+</contrib-group>
+<aff id="edit1">
+<addr-line>Universidade de Vigo, SPAIN</addr-line>
+</aff>
+<author-notes>
+<fn fn-type="conflict" id="coi001">
+<p>The authors have declared that no competing interests exist.</p>
+</fn>
+<fn fn-type="con">
+<p>
+<list list-type="simple">
+<list-item>
+<p><bold>Conceptualization:</bold> JBE THJ.</p>
+</list-item>
+<list-item>
+<p><bold>Data curation:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Formal analysis:</bold> JBE THJ TF.</p>
+</list-item>
+<list-item>
+<p><bold>Funding acquisition:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Investigation:</bold> JBE THJ TF.</p>
+</list-item>
+<list-item>
+<p><bold>Methodology:</bold> JBE THJ.</p>
+</list-item>
+<list-item>
+<p><bold>Project administration:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Resources:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Software:</bold> JBE THJ TF.</p>
+</list-item>
+<list-item>
+<p><bold>Supervision:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Validation:</bold> JBE THJ TF.</p>
+</list-item>
+<list-item>
+<p><bold>Visualization:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Writing – original draft:</bold> JBE.</p>
+</list-item>
+<list-item>
+<p><bold>Writing – review &amp; editing:</bold> JBE TF.</p>
+</list-item>
+</list>
+</p>
+</fn>
+<corresp id="cor001">* E-mail: <email xlink:type="simple">jelsner@fsu.edu</email></corresp>
+</author-notes>
+<pub-date pub-type="collection">
+<year>2016</year>
+</pub-date>
+<pub-date pub-type="epub">
+<day>22</day>
+<month>11</month>
+<year>2016</year>
+</pub-date>
+<volume>11</volume>
+<issue>11</issue>
+<elocation-id>e0166895</elocation-id>
+<history>
+<date date-type="received">
+<day>13</day>
+<month>7</month>
+<year>2016</year>
+</date>
+<date date-type="accepted">
+<day>4</day>
+<month>11</month>
+<year>2016</year>
+</date>
+</history>
+<permissions>
+<copyright-year>2016</copyright-year>
+<copyright-holder>Elsner et al</copyright-holder>
+<license xlink:href="http://creativecommons.org/licenses/by/4.0/" xlink:type="simple">
+<license-p>This is an open access article distributed under the terms of the <ext-link ext-link-type="uri" xlink:href="http://creativecommons.org/licenses/by/4.0/" xlink:type="simple">Creative Commons Attribution License</ext-link>, which permits unrestricted use, distribution, and reproduction in any medium, provided the original author and source are credited.</license-p>
+</license>
+</permissions>
+<self-uri content-type="pdf" xlink:href="info:doi/10.1371/journal.pone.0166895"/>
+<abstract>
+<p>This paper estimates regional tornado risk from records of past events using statistical models. First, a spatial model is fit to the tornado counts aggregated in counties with terms that control for changes in observational practices over time. Results provide a long-term view of risk that delineates the main tornado corridors in the United States where the expected annual rate exceeds two tornadoes per 10,000 square km. A few counties in the Texas Panhandle and central Kansas have annual rates that exceed four tornadoes per 10,000 square km. Refitting the model after removing the least damaging tornadoes from the data (EF0) produces a similar map but with the greatest tornado risk shifted south and eastward. Second, a space-time model is fit to the counts aggregated in raster cells with terms that control for changes in climate factors. Results provide a short-term view of risk. The short-term view identifies a shift of tornado activity away from the Ohio Valley under El Niño conditions and away from the Southeast under positive North Atlantic oscillation conditions. The combined predictor effects on the local rates is quantified by fitting the model after leaving out the year to be predicted from the data. The models provide state-of-the-art views of tornado risk that can be used by government agencies, the insurance industry, and the general public.</p>
+</abstract>
+<funding-group>
+<award-group id="award001">
+<funding-source>
+<institution>Risk Prediction Initiative</institution>
+</funding-source>
+<principal-award-recipient>
+<contrib-id authenticated="true" contrib-id-type="orcid">http://orcid.org/0000-0001-6805-7431</contrib-id>
+<name name-style="western">
+<surname>Elsner</surname> <given-names>James B.</given-names></name>
+</principal-award-recipient>
+</award-group>
+<funding-statement>This work is supported by the Risk Prediction Initiative of the Bermuda Institute for Ocean Studies (BIOS). The funders had no role in study design, data collection and analysis, decision to publish, or preparation of the manuscript.</funding-statement>
+</funding-group>
+<counts>
+<fig-count count="14"/>
+<table-count count="0"/>
+<page-count count="20"/>
+</counts>
+<custom-meta-group>
+<custom-meta id="data-availability">
+<meta-name>Data Availability</meta-name>
+<meta-value>All data are available from the GitHub repository at the following URL: <ext-link ext-link-type="uri" xlink:href="https://github.com/jelsner/SeasonalPrediction" xlink:type="simple">https://github.com/jelsner/SeasonalPrediction</ext-link>.</meta-value>
+</custom-meta>
+</custom-meta-group>
+</article-meta>
+</front>
+<body>
+<sec id="sec001" sec-type="intro">
+<title>Introduction</title>
+<p>Seasonal climate forecasts are issued routinely. Each spring, for example, weather agencies in nations across the world make predictions for how hot and dry the summer is likely to be. And predictions for hurricane activity along the coast are typically accurate enough to warrant attention by the property insurance industry. Yet there remains no regularly issued forecasts of tornado activity months in advance despite demonstrated useful skill (accuracy above random guess) at predicting tornado activity prior to the start of the season [<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>] and initial forays into public dissemination of a forecast system [<xref ref-type="bibr" rid="pone.0166895.ref002">2</xref>]. The absence of routine seasonal tornado forecasts is due to large gaps in the understanding of how climate affects severe weather and to the limited methods to forecast activity on this time scale.</p>
+<p>Dynamical models are used as guidance to make seasonal forecasts of temperature and precipitation anomalies but tornadoes are too small to be resolved in them. Dynamical guidance on environmental conditions favorable for tornadoes is available out to about two weeks [<xref ref-type="bibr" rid="pone.0166895.ref003">3</xref>] though there is a high false alarm rate on the predictions with increasing lead time. The necessary conditions are not sufficient to completely distinguish between days with and without tornadoes. An alternative approach is to fit statistical models to historical observed data. Climate patterns related to active and inactive tornado seasons provide information to make predictions but population growth and changes to procedures for rating tornadoes result in a heterogeneous database.</p>
+<p>Various methods for dealing with artifacts in the tornado data have been proposed [<xref ref-type="bibr" rid="pone.0166895.ref004">4</xref>–<xref ref-type="bibr" rid="pone.0166895.ref006">6</xref>] with most procedures assuming a uniform region of activity and estimating occurrence rates within a subset of the region likely to be most accurate. For example, tornado reports are often aggregated using kernel smoothing [<xref ref-type="bibr" rid="pone.0166895.ref007">7</xref>–<xref ref-type="bibr" rid="pone.0166895.ref009">9</xref>]. The resulting spatial density maps show regions of higher and lower tornado frequency which is useful for exploratory analysis and hypothesis generation. However, correctly interpreting the patterns is a problem since there is no control for environmental factors. Another drawback is the assumption (implicit) that tornadoes occur randomly (not clustered). This is not generally the case as a single thunderstorm can spawn a family of tornadoes within a relatively compact area [<xref ref-type="bibr" rid="pone.0166895.ref010">10</xref>]. Also, tornado reports tend to be more numerous near cities compared to rural areas confounding attempts to properly assess the risk over large regions [<xref ref-type="bibr" rid="pone.0166895.ref011">11</xref>]. Improvements in observing practices tend to result in more tornado reports, especially reports of weak tornadoes [<xref ref-type="bibr" rid="pone.0166895.ref012">12</xref>, <xref ref-type="bibr" rid="pone.0166895.ref013">13</xref>] and ones occurring over remote areas. Finally, natural climate variations make some seasons more active than others. For instance, variations in sea-surface temperature and atmospheric convection in the tropical Pacific associated with the El Niño/Southern Oscillation (ENSO) modulate global weather and climate patterns including the threat of tornadoes [<xref ref-type="bibr" rid="pone.0166895.ref002">2</xref>, <xref ref-type="bibr" rid="pone.0166895.ref014">14</xref>–<xref ref-type="bibr" rid="pone.0166895.ref017">17</xref>]. In short, a statistical model capable of controlling for these various factors and data artifacts provides a convenient way to ‘smooth’ the tornado risk.</p>
+<p>The purpose of this paper is to describe a strategy for the development of a comprehensive seasonal tornado risk assessment system. It follows the methodology of [<xref ref-type="bibr" rid="pone.0166895.ref018">18</xref>] but significantly expands the scope with a larger spatial domain, more predictors, and more complete validation. Part one fits a climatology model to data aggregated by county in states across the Midwest, Plains, and Southeast (long-term view of risk). The model uses annual population to control for changes in observational practices over time. Results quantify a long-term view of risk independent of climate variability. Part two fits a conditional climatology model to data aggregated in grid cells that predicts how the rates should be adjusted given current (or projected) climate conditions. The model controls for changes in observational practices over time using a trend term. Results quantify a short-term view of risk that depends on current climate conditions. A discussion of the model results and the potential utility of the models follows.</p>
+</sec>
+<sec id="sec002" sec-type="materials|methods">
+<title>Materials and Methods</title>
+<sec id="sec003">
+<title>Data</title>
+<p>A key variable in the long-term model is annual population by county that serves as a proxy for changes in observational practices. These values are available as archives by the U.S. Census Bureau and available from <ext-link ext-link-type="uri" xlink:href="http://www.nber.org/data/census-intercensal-county-population.html" xlink:type="simple">www.nber.org/data/census-intercensal-county-population.html</ext-link>. The latest cleaned population values are available for 2012. Population density is computed by dividing the population by county area and expressing the values in persons per square kilometers. On average, the greater the population density the greater the chance that a tornado gets in the record. Annual population values vary over space and time but we set the population density for each county to be equal to its maximum density over the 46-year period. Other proxies for changes in observational practices are possible (see [<xref ref-type="bibr" rid="pone.0166895.ref019">19</xref>]).</p>
+<p>The U.S. Census Bureau map boundaries are available from <ext-link ext-link-type="uri" xlink:href="http://www.census.gov/geo/maps-data/data/cbf/cbf_counties.html" xlink:type="simple">www.census.gov/geo/maps-data/data/cbf/cbf_counties.html</ext-link>. Here the 5m = 1:5,000,000 scale is used. State boundaries are extracted using the state Federal Information Processing Standard (FIPS). The set of 24 contiguous states including Wyoming, Colorado, New Mexico, North and South Dakota, Nebraska, Kansas, Oklahoma, Texas, Louisiana, Arkansas, Missouri, Iowa, Minnesota, Wisconsin, Michigan, Illinois, Indiana, Ohio, Kentucky, Tennessee, Georgian, Alabama, and Mississippi define the study area. There are 2168 counties across the two dozen states covering 7.6 million square kilometers. Combining the population data with the map boundaries the county-level population for 2012 is mapped in <xref ref-type="fig" rid="pone.0166895.g001">Fig 1</xref>. A north-south region of low population density extends across the western portions of the high Plains.</p>
+<fig id="pone.0166895.g001" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g001</object-id>
+<label>Fig 1</label>
+<caption>
+<title>County population in 2012.</title>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g001" xlink:type="simple"/>
+</fig>
+<p>The tornado data are from NOAA’s Storm Prediction Center (SPC) and available from <ext-link ext-link-type="uri" xlink:href="http://www.spc.noaa.gov/gis/svrgis/zipped/tornado.zip" xlink:type="simple">www.spc.noaa.gov/gis/svrgis/zipped/tornado.zip</ext-link>. The SPC maintains a comprehensive and up-to-date tornado database. Records extend back to 1950 and up through 2015 and include occurrence time, location, magnitude, track length and width, fatalities, and injuries for tornadoes in the United States. The version of the SPC database used in this study is in shapefile format with each tornado represented as a straight-line track in a Lambert conformal conic (LCC) projection centered on 96° W longitude and parallels at 33° and 45° N latitudes. The native coordinates are transformed to a Mercator projection. The data are quality controlled for errors prior to inclusion in the database.</p>
+<p>Tornado tracks are buffered to create damage-path polygons. The buffer is one half the value of the width variable specified in the attribute table. A flat cap on the buffer is used so the damage path is the same length as the track. The polygon paths are laid on top of the domain and a vector is returned indicating either NA (no portion of the damage path is inside the study area) or county numbers indicating which counties where affected. Duplicate paths (1.03% of all paths) are removed by checking for exact matches in width, length, date, time, and start location. For the long-term view all tornadoes starting with 1970 are used to create a 46-year climatology. There are a total of 39,015 tornadoes over this period and region. The annual number of tornadoes are plotted in <xref ref-type="fig" rid="pone.0166895.g002">Fig 2</xref>. There is an upward trend in the annual counts that appears to have leveled out around 2005. A trend term is included in the models.</p>
+<fig id="pone.0166895.g002" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g002</object-id>
+<label>Fig 2</label>
+<caption>
+<title>Annual number of tornadoes (1970–2015) over the states used in the long-term view model.</title>
+<p>The blue line is a 2nd-order local polynomial regression smoother (span = .75) and the gray band is the 95% uncertainty range on the smoother.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g002" xlink:type="simple"/>
+</fig>
+<p>Paths are laid over the county boundaries to get a per-county tornado count. The result is a list with the number of items equal to the number of counties. Each item contains a subset of the track attribute table. Padding with zeros is needed for the 19 counties without tornadoes (less than 1% of all counties). Then for each county the number of tornadoes and tornado days are tabulated and plotted (<xref ref-type="fig" rid="pone.0166895.g003">Fig 3</xref>). The maps show a tendency for larger counties to have more tornadoes and more tornado days. Leading the list is Weld County, Colorado with a total of 219 tornado reports falling on 137 tornado days but spread over more than 18,000 square km. Next is Harris County, Texas with a total of 192 tornadoes falling on 124 days spread over more than 6,000 square km. County areas are included in the model (see next subsection) as a part of the exposure term.</p>
+<fig id="pone.0166895.g003" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g003</object-id>
+<label>Fig 3</label>
+<caption>
+<title>Number of tornadoes 1970–2015 (left) and number of days with at least one tornado.</title>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g003" xlink:type="simple"/>
+</fig>
+<p>A short-term view quantifies how much the tornado risk changes with a unit change in the climate variable (predictor). If the influence varies regionally then quantification is done spatially. To manage spatial variation, the short-term view model uses a raster of grid cells. The raster has uniform size and shape contiguous cells making computations and comparisons easier. Annual tornado occurrences are counted in two degree cells based on track intersections (<xref ref-type="fig" rid="pone.0166895.g004">Fig 4</xref>). To simplify the overlay operation straight-line tracks are used instead of paths. The result is a space-time data set with cell area as a constant-time attribute and tornado count as a variable-time attribute. The study area extends from eastern Colorado to western Virginia and from the Mexican Gulf coast to southern Minnesota. The period of record runs from 1954 to 2015 for a total of 48,200 tornadoes representing 81.7% of all tornadoes and 91.6% of all violent tornadoes (EF4+). Data earlier than 1970 are included in the short-term view since the model has a trend term for the increasing probability of tornado detection with increasing modernization. It is clear that at the cell level there is large variability in counts from one year to the next. Variability across space is also large in some years.</p>
+<fig id="pone.0166895.g004" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g004</object-id>
+<label>Fig 4</label>
+<caption>
+<title>Annual tornado counts over the period 2000–2015 in two degree raster cells.</title>
+<p>A count is added to a cell if a tornado track intersects it.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g004" xlink:type="simple"/>
+</fig>
+<p>Key variables in the short-term view model are the climate predictors. Predictors are chosen based on literature research. They include indexes for ENSO and for the North Atlantic Oscillation (NAO) and sea-surface temperatures (SST) from the Gulf of Alaska and Western Caribbean Sea. The ENSO index, in units of standard deviation, is the bi-variate ENSO time series averaged from March through May. The monthly series combines a standardized Southern Oscillation Index with a standardized Niño3.4 SST series computed from the Hadley Centre’s data [<xref ref-type="bibr" rid="pone.0166895.ref020">20</xref>]. The monthly values from March through May are averaged to obtain the index. Monthly NAO values, in units of standard deviation, are constructed from a rotated principal component analysis of the 500 hPa heights across the Northern Hemisphere. Higher than average heights over the subtropical Atlantic combined with lower than average heights in the vicinity of Iceland result in a strongly positive values of the NAO. Details of the procedure are given in [<xref ref-type="bibr" rid="pone.0166895.ref021">21</xref>]. Monthly values from April through June are averaged to obtain the NAO index. The ENSO and NAO indices are obtained from the Climate Prediction Center.</p>
+<p>The SST regions are selected based on [<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>] showing a tendency for a combination of colder than average ocean waters in the Gulf of Alaska and warmer than average ocean waters in the Western Caribbean Sea to favor tornado activity across the central United States during spring. The monthly SST values are spatially averaged from the NCEP/NCAR reanalysis grids [<xref ref-type="bibr" rid="pone.0166895.ref022">22</xref>]. The Gulf of Alaska (GAK) region is bounded by 60 and 50.4° N latitudes and 136 and 153.6° W longitudes. Following [<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>] the GAK is the spatial average over the region for the month of April. The Western Caribbean Sea (WCA) region is bounded by 25 and 15° N latitudes and 70 and 90° W longitudes. The WCA is the spatial average over the region for the month of February. The indexes and SST data are obtained from the Physical Science Division of the Earth System Research Laboratory. Time series plots (<xref ref-type="fig" rid="pone.0166895.g005">Fig 5</xref>) of the four predictors used in the short-term view model indicate year-to-year variation but no significant upward or downward trends.</p>
+<fig id="pone.0166895.g005" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g005</object-id>
+<label>Fig 5</label>
+<caption>
+<title>Time series (1954–2015) of the four predictors used in the short-term view model.</title>
+<p>The blue line is a 2nd-order local polynomial regression smoother (span = .75) and the gray band is the 95% uncertainty range on the smoother.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g005" xlink:type="simple"/>
+</fig>
+</sec>
+<sec id="sec004">
+<title>Models</title>
+<p>Raw counts are problematic for directly assessing tornado rates because counties vary in size and population. To control for this a statistical model is fit to the counts. The long-term view model includes population density as a fixed effect. To account for improvements in the procedures to rank tornadoes by the amount of damage, the calendar year and an interaction term of year with population are included. Mathematically, the number of tornadoes in each county <italic>s</italic> (<italic>T</italic><sub><italic>s</italic></sub>) is assumed to be described by a negative binomial distribution with parameters probability <italic>p</italic> and size <italic>r</italic> [<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>]. If <italic>X</italic> is a random sample from this distribution, then the probability that <italic>X</italic> = <italic>k</italic> is <inline-formula id="pone.0166895.e001"><alternatives><graphic id="pone.0166895.e001g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e001" xlink:type="simple"/><mml:math display="inline" id="M1"><mml:mrow><mml:mi>P</mml:mi> <mml:mrow><mml:mo>(</mml:mo> <mml:mi>k</mml:mi> <mml:mo>|</mml:mo> <mml:mi>r</mml:mi> <mml:mo>,</mml:mo> <mml:mi>p</mml:mi> <mml:mo>)</mml:mo></mml:mrow> <mml:mo>=</mml:mo> <mml:mo>(</mml:mo> <mml:mfrac linethickness="0pt"><mml:mrow><mml:mi>k</mml:mi> <mml:mo>+</mml:mo> <mml:mi>r</mml:mi> <mml:mo>-</mml:mo> <mml:mn>1</mml:mn></mml:mrow> <mml:mi>k</mml:mi></mml:mfrac> <mml:mo>)</mml:mo> <mml:msup><mml:mrow><mml:mo>(</mml:mo> <mml:mn>1</mml:mn> <mml:mo>-</mml:mo> <mml:mi>p</mml:mi> <mml:mo>)</mml:mo></mml:mrow> <mml:mi>r</mml:mi></mml:msup> <mml:msup><mml:mi>p</mml:mi> <mml:mi>k</mml:mi></mml:msup></mml:mrow></mml:math></alternatives></inline-formula>, for <italic>k</italic> ∈ 0, …, ∞, <italic>p</italic> ∈ (0, 1) and <italic>r</italic> &gt; 0. This relates the probability of observing <italic>k</italic> successes before the <italic>r</italic>-th failure of a series of independent events with probability of success equal to <italic>p</italic>. The distribution is generalized by allowing <italic>r</italic> to be any positive real number and it arises from a Poisson distribution whose rate parameter can be described by a gamma distribution [<xref ref-type="bibr" rid="pone.0166895.ref023">23</xref>].</p>
+<p>The negative binomial distribution is re-formulated using the mean <inline-formula id="pone.0166895.e002"><alternatives><graphic id="pone.0166895.e002g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e002" xlink:type="simple"/><mml:math display="inline" id="M2"><mml:mrow><mml:mi>μ</mml:mi> <mml:mo>=</mml:mo> <mml:mi>r</mml:mi> <mml:mfrac><mml:mi>p</mml:mi> <mml:mrow><mml:mn>1</mml:mn> <mml:mo>-</mml:mo> <mml:mi>p</mml:mi></mml:mrow></mml:mfrac></mml:mrow></mml:math></alternatives></inline-formula> and the size <italic>r</italic>. This separates the mean from the dispersion parameter. The mean <italic>μ</italic><sub><italic>s</italic></sub> is linked to a linear combination of the predictors and random terms, <italic>ν</italic><sub><italic>s</italic></sub> through the exponential function and the area of the cell, <italic>A</italic><sub><italic>s</italic></sub> (exposure). The dispersion is modeled with a scaled size parameter <italic>n</italic> where <italic>n</italic> = <italic>r</italic><sub><italic>s</italic></sub>/<italic>A</italic><sub><italic>s</italic></sub> giving a dispersion of 1/<italic>p</italic><sub><italic>s</italic></sub> = 1 + <italic>μ</italic><sub><italic>s</italic></sub>/<italic>n</italic> = 1 + exp(<italic>v</italic><sub><italic>s</italic></sub>)/<italic>n</italic> that depends only on the tornado rate and <italic>n</italic>. More concisely the model is:
+<disp-formula id="pone.0166895.e003"><alternatives><graphic id="pone.0166895.e003g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e003" xlink:type="simple"/><mml:math display="block" id="M3"><mml:mrow><mml:msub><mml:mi>T</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mrow><mml:mo>|</mml:mo></mml:mrow> <mml:msub><mml:mi>μ</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>,</mml:mo> <mml:msub><mml:mi>r</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>∼</mml:mo> <mml:mtext>NegBin</mml:mtext> <mml:mrow><mml:mo>(</mml:mo> <mml:msub><mml:mi>μ</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>,</mml:mo> <mml:msub><mml:mi>r</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>)</mml:mo></mml:mrow></mml:mrow></mml:math></alternatives> <label>(1)</label></disp-formula> <disp-formula id="pone.0166895.e004"><alternatives><graphic id="pone.0166895.e004g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e004" xlink:type="simple"/><mml:math display="block" id="M4"><mml:mrow><mml:msub><mml:mi>μ</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>=</mml:mo> <mml:msub><mml:mi>A</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo form="prefix">exp</mml:mo> <mml:mrow><mml:mo>(</mml:mo> <mml:msub><mml:mi>ν</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>)</mml:mo></mml:mrow></mml:mrow></mml:math></alternatives> <label>(2)</label></disp-formula> <disp-formula id="pone.0166895.e005"><alternatives><graphic id="pone.0166895.e005g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e005" xlink:type="simple"/><mml:math display="block" id="M5"><mml:mrow><mml:msub><mml:mi>ν</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>=</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mn>0</mml:mn></mml:msub> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mn>1</mml:mn></mml:msub> <mml:mspace width="0.166667em"/><mml:msub><mml:mtext>lpd</mml:mtext> <mml:mi>s</mml:mi></mml:msub> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mn>2</mml:mn></mml:msub> <mml:mspace width="0.166667em"/><mml:mrow><mml:mo>(</mml:mo> <mml:mi>t</mml:mi> <mml:mo>-</mml:mo> <mml:msub><mml:mi>t</mml:mi> <mml:mn>0</mml:mn></mml:msub> <mml:mo>)</mml:mo></mml:mrow> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mn>3</mml:mn></mml:msub> <mml:mspace width="0.277778em"/><mml:msub><mml:mtext>lpd</mml:mtext> <mml:mi>s</mml:mi></mml:msub> <mml:mrow><mml:mo>(</mml:mo> <mml:mi>t</mml:mi> <mml:mo>-</mml:mo> <mml:msub><mml:mi>t</mml:mi> <mml:mn>0</mml:mn></mml:msub> <mml:mo>)</mml:mo></mml:mrow> <mml:mo>+</mml:mo> <mml:msub><mml:mi>u</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>+</mml:mo> <mml:msub><mml:mi>v</mml:mi> <mml:mi>t</mml:mi></mml:msub></mml:mrow></mml:math></alternatives> <label>(3)</label></disp-formula> <disp-formula id="pone.0166895.e006"><alternatives><graphic id="pone.0166895.e006g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e006" xlink:type="simple"/><mml:math display="block" id="M6"><mml:mrow><mml:msub><mml:mi>r</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo>=</mml:mo> <mml:msub><mml:mi>A</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mspace width="0.166667em"/><mml:mi>n</mml:mi></mml:mrow></mml:math></alternatives> <label>(4)</label></disp-formula>
+where NegBin(<italic>μ</italic><sub><italic>s</italic></sub>, <italic>r</italic><sub><italic>s</italic></sub>) indicates that the conditional tornado counts (<italic>T</italic><sub><italic>s</italic></sub>|<italic>μ</italic><sub><italic>s</italic></sub>, <italic>r</italic><sub><italic>s</italic></sub>) are described by negative binomial distributions with mean <italic>μ</italic><sub><italic>s</italic></sub> and size <italic>r</italic><sub><italic>s</italic></sub>, lpd<sub><italic>s</italic></sub> represents the base two logarithm of the maximum population density over the 46-year period for each county, and <italic>t</italic><sub>0</sub> is the base year set to 1991 (middle year of the record). The spatially correlated random term <italic>u</italic><sub><italic>s</italic></sub> follows an intrinsic Besag formula with a sum-to-zero constraint [<xref ref-type="bibr" rid="pone.0166895.ref024">24</xref>].
+<disp-formula id="pone.0166895.e007"><alternatives><graphic id="pone.0166895.e007g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e007" xlink:type="simple"/><mml:math display="block" id="M7"><mml:mrow><mml:msub><mml:mi>u</mml:mi> <mml:mi>i</mml:mi></mml:msub> <mml:mrow><mml:mo>|</mml:mo></mml:mrow> <mml:mrow><mml:mo>{</mml:mo> <mml:msub><mml:mi>u</mml:mi> <mml:mrow><mml:mi>j</mml:mi> <mml:mo>,</mml:mo> <mml:mi>j</mml:mi> <mml:mo>≠</mml:mo> <mml:mi>i</mml:mi></mml:mrow></mml:msub> <mml:mo>,</mml:mo> <mml:mi>τ</mml:mi> <mml:mo>}</mml:mo></mml:mrow> <mml:mo>∼</mml:mo> <mml:mi mathvariant="script">N</mml:mi> <mml:mfenced close=")" open="(" separators=""><mml:mfrac><mml:mn>1</mml:mn> <mml:msub><mml:mi>m</mml:mi> <mml:mi>i</mml:mi></mml:msub></mml:mfrac> <mml:munder><mml:mo>∑</mml:mo> <mml:mrow><mml:mi>i</mml:mi> <mml:mo>∼</mml:mo> <mml:mi>j</mml:mi></mml:mrow></mml:munder> <mml:msub><mml:mi>u</mml:mi> <mml:mi>j</mml:mi></mml:msub> <mml:mo>,</mml:mo> <mml:mfrac><mml:mn>1</mml:mn> <mml:mrow><mml:msub><mml:mi>m</mml:mi> <mml:mi>i</mml:mi></mml:msub> <mml:mi>τ</mml:mi></mml:mrow></mml:mfrac></mml:mfenced> <mml:mo>,</mml:mo></mml:mrow></mml:math></alternatives> <label>(5)</label></disp-formula>
+where <inline-formula id="pone.0166895.e008"><alternatives><graphic id="pone.0166895.e008g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e008" xlink:type="simple"/><mml:math display="inline" id="M8"><mml:mi mathvariant="script">N</mml:mi></mml:math></alternatives></inline-formula> is the normal distribution with mean 1/<italic>m</italic><sub><italic>i</italic></sub> ⋅ ∑<sub><italic>i</italic>∼<italic>j</italic></sub> <italic>u</italic><sub><italic>j</italic></sub> and variance 1/<italic>m</italic><sub><italic>i</italic></sub> ⋅ 1/<italic>τ</italic> where <italic>m</italic><sub><italic>i</italic></sub> is the number of neighbors of cell <italic>i</italic> and <italic>τ</italic> is the precision; <italic>i</italic> ∼ <italic>j</italic> indicates cells <italic>i</italic> and <italic>j</italic> are neighbors. Neighboring cells are determined by contiguity (queen’s rule–eight nearest cells). The annual uncorrelated random term, <italic>v</italic><sub><italic>t</italic></sub>, is modeled as a sequence of normally distributed random variables, with mean zero and variance 1/<italic>τ</italic>′. The prior on the spatial random term is statistically independent from the annual random term.</p>
+<p>The short-term view model extends the long-term view model. Subscripts on parameters and variables indicate a space (<italic>s</italic>) <italic>and</italic> a time (<italic>t</italic>) component. Mathematically, the raw tornado count in grid cell <italic>s</italic> for year <italic>t</italic> is given as:
+<disp-formula id="pone.0166895.e009"><alternatives><graphic id="pone.0166895.e009g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e009" xlink:type="simple"/><mml:math display="block" id="M9"><mml:mrow><mml:msub><mml:mi>T</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mrow><mml:mo>|</mml:mo></mml:mrow> <mml:msub><mml:mi>μ</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>,</mml:mo> <mml:msub><mml:mi>r</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>∼</mml:mo> <mml:mtext>NegBin</mml:mtext> <mml:mrow><mml:mo>(</mml:mo> <mml:msub><mml:mi>μ</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>,</mml:mo> <mml:msub><mml:mi>r</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>)</mml:mo></mml:mrow></mml:mrow></mml:math></alternatives> <label>(6)</label></disp-formula> <disp-formula id="pone.0166895.e010"><alternatives><graphic id="pone.0166895.e010g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e010" xlink:type="simple"/><mml:math display="block" id="M10"><mml:mrow><mml:msub><mml:mi>μ</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>=</mml:mo> <mml:msub><mml:mi>A</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mo form="prefix">exp</mml:mo> <mml:mrow><mml:mo>(</mml:mo> <mml:msub><mml:mi>ν</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>)</mml:mo></mml:mrow></mml:mrow></mml:math></alternatives> <label>(7)</label></disp-formula> <disp-formula id="pone.0166895.e011"><alternatives><graphic id="pone.0166895.e011g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e011" xlink:type="simple"/><mml:math display="block" id="M11"><mml:mrow><mml:mtable><mml:mtr><mml:mtd><mml:msub><mml:mi>ν</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub></mml:mtd> <mml:mtd><mml:mo>=</mml:mo></mml:mtd> <mml:mtd columnalign="left"><mml:msub><mml:mi>β</mml:mi> <mml:mn>1</mml:mn></mml:msub> <mml:mspace width="0.166667em"/><mml:mrow><mml:mo>(</mml:mo> <mml:mi>t</mml:mi> <mml:mo>-</mml:mo> <mml:msub><mml:mi>t</mml:mi> <mml:mn>0</mml:mn></mml:msub> <mml:mo>)</mml:mo></mml:mrow> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mn>2</mml:mn></mml:msub> <mml:mspace width="0.166667em"/><mml:msub><mml:mtext>ID</mml:mtext> <mml:mi>s</mml:mi></mml:msub> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mn>3</mml:mn></mml:msub> <mml:mspace width="0.166667em"/><mml:msub><mml:mtext>GAK</mml:mtext> <mml:mi>t</mml:mi></mml:msub> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mrow><mml:mn>4</mml:mn> <mml:mo>,</mml:mo> <mml:mi>s</mml:mi></mml:mrow></mml:msub> <mml:mspace width="0.277778em"/><mml:msub><mml:mtext>ENSO</mml:mtext> <mml:mi>t</mml:mi></mml:msub></mml:mtd></mml:mtr> <mml:mtr><mml:mtd/> <mml:mtd><mml:mo>+</mml:mo></mml:mtd> <mml:mtd columnalign="left"><mml:msub><mml:mi>β</mml:mi> <mml:mrow><mml:mn>5</mml:mn> <mml:mo>,</mml:mo> <mml:mi>s</mml:mi></mml:mrow></mml:msub> <mml:mspace width="0.277778em"/><mml:msub><mml:mtext>NAO</mml:mtext> <mml:mi>t</mml:mi></mml:msub> <mml:mo>+</mml:mo> <mml:msub><mml:mi>β</mml:mi> <mml:mrow><mml:mn>6</mml:mn> <mml:mo>,</mml:mo> <mml:mi>s</mml:mi></mml:mrow></mml:msub> <mml:mspace width="0.277778em"/><mml:msub><mml:mtext>WCA</mml:mtext> <mml:mi>t</mml:mi></mml:msub></mml:mtd></mml:mtr></mml:mtable></mml:mrow></mml:math></alternatives> <label>(8)</label></disp-formula> <disp-formula id="pone.0166895.e012"><alternatives><graphic id="pone.0166895.e012g" mimetype="image" position="anchor" xlink:href="info:doi/10.1371/journal.pone.0166895.e012" xlink:type="simple"/><mml:math display="block" id="M12"><mml:mrow><mml:msub><mml:mi>r</mml:mi> <mml:mrow><mml:mi>s</mml:mi> <mml:mo>,</mml:mo> <mml:mi>t</mml:mi></mml:mrow></mml:msub> <mml:mo>=</mml:mo> <mml:msub><mml:mi>A</mml:mi> <mml:mi>s</mml:mi></mml:msub> <mml:mspace width="0.166667em"/><mml:mi>n</mml:mi></mml:mrow></mml:math></alternatives> <label>(9)</label></disp-formula>
+where again the conditional tornado count in each cell is described by a negative binomial distribution with mean <italic>μ</italic><sub><italic>s</italic>,<italic>t</italic></sub> and size <italic>r</italic><sub><italic>s</italic>,<italic>t</italic></sub>.</p>
+<p>The annual rate in each cell <italic>μ</italic><sub><italic>s</italic>,<italic>t</italic></sub> is linked to a linear combination of the predictors (<italic>ν</italic><sub><italic>s</italic>,<italic>t</italic></sub>) through the exponential function and the area of the cell, <italic>A</italic><sub><italic>s</italic></sub>. The predictors include the GAK as a spatially-uniform effect and ENSO, NAO, and the WCA as spatially-varying effects. The spatially-varying effects have an intrinsic Besag formula (<xref ref-type="disp-formula" rid="pone.0166895.e007">Eq 5</xref>). Each cell is allowed to have unique variability through the ID term. The cell area times the number of years is the square-meter-years exposed to tornadoes and is normalized to have a mean of one over the domain.</p>
+<p>Gaussian priors with low precision are assigned to the <italic>β</italic>’s. To complete the models, the scaled size (<italic>n</italic>) is assigned a log-gamma prior and the precision parameters (<italic>τ</italic> and <italic>τ</italic>′) are assigned a log-Gaussian prior [<xref ref-type="bibr" rid="pone.0166895.ref023">23</xref>]. Application of Bayes rule using the method of integrated nested Laplace approximation (INLA) [<xref ref-type="bibr" rid="pone.0166895.ref025">25</xref>, <xref ref-type="bibr" rid="pone.0166895.ref026">26</xref>] results in posterior densities for the model parameters.</p>
+</sec>
+</sec>
+<sec id="sec005" sec-type="results">
+<title>Results</title>
+<sec id="sec006">
+<title>Long-Term View</title>
+<sec id="sec007">
+<title>Climatology</title>
+<p>By specifying a ‘future’ year (here 2016) the long-term model predicts a distribution for the counts in each county. The mean value of the predictive distribution is the expected annual occurrence rate conditional on the historical raw counts and the model. Values are standardized by dividing by county area and expressing them as a rate per 100 km square region (<xref ref-type="fig" rid="pone.0166895.g006">Fig 6</xref>). This allows comparisons that are independent of county area. Note that the average county area is approximately 3500 km<sup>2</sup> so the per county rate in many cases is smaller. The color ramp is on a logarithmic scale so that each level of color saturation indicates a doubling of the occurrence rate.</p>
+<fig id="pone.0166895.g006" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g006</object-id>
+<label>Fig 6</label>
+<caption>
+<title>Long-term view.</title>
+<p>Expected annual tornado (EF0+) occurrence rates per 100 square kilometers. The data cover the period from 1970–2015.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g006" xlink:type="simple"/>
+</fig>
+<p>As anticipated the broad-scale pattern matches the well-known tornado climatology. Highest rates are found from the northern High Plains into the Mid South. Lowest rates are found over the Rockies, the Rio Grande Valley, and the northern Great Lakes. Regional features include lower rates over the Appalachian Mountains and a local minimum to the northeast of the Ozark Mountains. Occurrence rates are consistently above two tornadoes per year across the central and southern Great Plains. Rates drop off rapidly moving westward with values generally less than one tornado every eight years across the Rockies. Rates drop off less rapidly moving eastward with most regions exceeding one tornado per year with the exceptions of the northern parts of Minnesota, Wisconsin, and Ohio, and over the Appalachian regions of Ohio and Kentucky. Uncertainty about the predicted risk is metered by the standard deviation of the predictive distribution (<xref ref-type="fig" rid="pone.0166895.g007">Fig 7</xref>). In general, areas with the largest standard errors are found in regions with the highest rates. For most of the study domain the uncertainty amounts to less than .4 tornadoes per 100 square kilometers. Galveston County Texas has the largest uncertainty in excess of.9 tornadoes per 100 square kilometers.</p>
+<fig id="pone.0166895.g007" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g007</object-id>
+<label>Fig 7</label>
+<caption>
+<title>Variation in long-term rates.</title>
+<p>Standard deviation of tornado occurrence per 100 square kilometers.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g007" xlink:type="simple"/>
+</fig>
+</sec>
+<sec id="sec008">
+<title>Model Quality</title>
+<p>Quality of the model is assessed by the cross-validated log score, the correlation between counts and expected rates, and the distribution of probability integral transform values. The log score is equivalent to a mean square error with smaller values indicating better prediction quality [<xref ref-type="bibr" rid="pone.0166895.ref027">27</xref>]. For all tornadoes the log score is .83 and the correlation between observed counts and expected rates is +.24. While the value is small relative to a perfect correlation the observations are counts while the predictions are rates so the upper limit is much less than unity especially given the over-dispersed counts. The distribution of the modified probability integral transform values is nearly uniform (<xref ref-type="fig" rid="pone.0166895.g008">Fig 8</xref>) indicating that the model fits the data well and that there is no model bias.</p>
+<fig id="pone.0166895.g008" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g008</object-id>
+<label>Fig 8</label>
+<caption>
+<title>Distribution of the modified probability integral transform values.</title>
+<p>The values have a distribution that looks uniform.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g008" xlink:type="simple"/>
+</fig>
+<p>A comparison of rates provides additional insight on the quality of the model. The raw rate is the number of tornadoes in the county divided by the number of years and scaled to have units of per 100 km squared area. The correlation between raw and expected rates is +.79. The relationship is shown in <xref ref-type="fig" rid="pone.0166895.g009">Fig 9</xref>. Each point on the graph indicates a county. Note that the raw rate does not control for trends or for the tendency of having fewer reports in less populated counties. Divergence between the raw and expected rates results from the smoothing imposed by the spatially correlated random term. Counties that have been exceptionally unlucky in terms of tornado strikes relative to neighboring counties are smoothed toward the neighborhood average. In the absence of evidence that a county has a unique risk relative to its neighbors, this is how it should be. The influence of multiple tornadoes intersecting a county on a given day is examined by refitting the model to tornado days rather than to tornado counts. The fit results in a correlation between raw and expected tornado-day rates of +.83 indicating a marginal improvement. The improvement is offset by the less intuitive interpretation of the expected rates (tornadoes per area vs tornado days per area).</p>
+<fig id="pone.0166895.g009" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g009</object-id>
+<label>Fig 9</label>
+<caption>
+<title>Raw versus expected tornado rates.</title>
+<p>The best-fit regression line is shown in red.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g009" xlink:type="simple"/>
+</fig>
+<p>A similar model is fit to a subset of data consisting only of tornadoes rated EF1 and higher. Just over two percent of the counties did not experience an EF1+ tornado over the period of record. With this subset of data the interaction term between population and year is not included because it is not statistically significant. Occurrence rates are consistently above one tornado every other year across most of the region (<xref ref-type="fig" rid="pone.0166895.g010">Fig 10</xref>). Highest rates occur across the mid South and central Great Plains. Relative to the model fit on all the data, the log score is improved at .58 but the correlation between observed counts and predicted rates drops to .20 as expected with many counties having no tornadoes in a given year. The distribution of the modified probability integral transform values is again nearly uniform indicating that the model fits the data well and that there is no problem with model bias. The correlation between raw and predicted rates increases to +.84.</p>
+<fig id="pone.0166895.g010" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g010</object-id>
+<label>Fig 10</label>
+<caption>
+<title>Expected annual tornado (EF1+) occurrence rates per 100 square kilometers.</title>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g010" xlink:type="simple"/>
+</fig>
+</sec>
+</sec>
+<sec id="sec009">
+<title>Short-Term View</title>
+<sec id="sec010">
+<title>Diagnostic Mode</title>
+<p>Under the assumption of a stationary climate, long-term rates provide a background climatology from which losses can be projected given additional models for intensity and damages. The risk in a given year for a particular region however might be higher (or lower) than the long-term rate depending on climate factors so it is valuable to have a short-term view of the risk. The model described in Eqs (<xref ref-type="disp-formula" rid="pone.0166895.e009">6</xref>–<xref ref-type="disp-formula" rid="pone.0166895.e012">9</xref>) is fit to the annual tornado counts in raster cells. The predictors are left in native units (standard deviations for the indices and Kelvin for the temperatures) rather than normalized to have common variance. This facilitates physical interpretation of the effects but complicates a comparison of the relative strengths of the effects.</p>
+<p>The linear trend term indicates an average annual increase in tornadoes over the domain of 1.2% [(1.1, 1.3)%, 95% credible interval (CI)] consistent with improvements in observing practices. The posterior mean of the spatially-uniform GAK term (<italic>β</italic><sub>3</sub>) on the short-term view model indicates a 4.3% [(0.6, 7.9)%, 95% CI] reduction in tornadoes across the domain for every one degree increase in SST in this region consistent with an earlier study over the Central Plains ([<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>]). An earlier model found that a spatially varying GAK term did not improve the model performance.</p>
+<p>The posterior mean of the spatial-varying ENSO term (<italic>β</italic><sub>4,<italic>s</italic></sub>) answers the question: what is the geographic pattern of the ENSO effect on tornadoes? Spatially the ENSO effect implies fewer tornadoes over the Mid South and more across the High Plains during El Niño (<xref ref-type="fig" rid="pone.0166895.g011">Fig 11</xref>). The pattern is consistent with earlier results using observed tornado days and environmental conditions [<xref ref-type="bibr" rid="pone.0166895.ref002">2</xref>]. The reduction exceeds 15% over a large part of Tennessee and extends westward to northeastern Texas and southeastern Kansas and northward into eastern Wisconsin and Michigan. The enhancement in tornado activity across the Plains extends from western Texas northward into western South Dakota. The statistical significance of the effect is estimated by dividing the posterior mean by the posterior standard deviation (<xref ref-type="fig" rid="pone.0166895.g012">Fig 12</xref>). Areas of the Mid South centered on Tennessee show the most statistical significance. Areas across the central Great Plains that tend to get somewhat more tornadoes during El Niño have lower significance levels (generally less than 1.5) consistent with earlier results [<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>].</p>
+<fig id="pone.0166895.g011" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g011</object-id>
+<label>Fig 11</label>
+<caption>
+<title>Short-term view.</title>
+<p>ENSO effect on tornadoes. Magnitude of the effect in units of percentage change in tornado rate per standard deviation (s.d.) increase in the springtime (Mar–May) value of the bi-variate ENSO index. Positive values indicate more tornadoes during El Niño.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g011" xlink:type="simple"/>
+</fig>
+<fig id="pone.0166895.g012" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g012</object-id>
+<label>Fig 12</label>
+<caption>
+<title>Significance of the ENSO effect on tornadoes in units of standard deviation.</title>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g012" xlink:type="simple"/>
+</fig>
+<p>The NAO effect is similar to the ENSO effect in magnitude although not as symmetric (many more cells have negative values) with most of the Southeast extending into the Central Plains indicating a decrease in tornado occurrence with a positive NAO index (<xref ref-type="fig" rid="pone.0166895.g013">Fig 13</xref>). Only portions of West Texas indicate an increase in tornado frequency with a positive NAO. A positive NAO is marked by lower heights (or pressures) over Iceland and higher heights over the subtropics. Not surprisingly the magnitude of the effect is most pronounced over Georgia and South Carolina closest to the mean position of the subtropical high pressure area. The statistical significance of the NAO effect is confined to the Southeast. The WCA effect indicates a general increase in the rate of tornado occurrence especially over the normally drier regions of the central and northern Great Plains but the magnitude of the effect is considerably smaller than the ENSO and NAO effects.</p>
+<fig id="pone.0166895.g013" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g013</object-id>
+<label>Fig 13</label>
+<caption>
+<title>NAO and WCA effect on tornadoes.</title>
+<p>(A) Magnitude of the NAO effect in units of percentage change in tornado rate per s.d. increase in the springtime (Apr–Jun) value of the NAO index. Negative values indicate fewer tornadoes with a positive NAO. (B) Magnitude of the WCA effect in units of percentage change in tornado rate per °C increase in February SST in the Western Caribbean Sea.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g013" xlink:type="simple"/>
+</fig>
+</sec>
+<sec id="sec011">
+<title>Predictive Mode</title>
+<p>A short-term view provides a hedge against the long-term rates when climate signals are strong and the effects are aligned. Results from the short-term model run in a diagnostic mode indicate how to adjust rates, on average, during El Niño holding the other climate variables constant. To quantify the <italic>combined</italic> effect of the predictors the short-term view model is run in predictive mode. To predict the rate adjustment for a particular year, the cell counts for that year are left out of the model fit. The prediction is made using spring values of the climate variables but the forecast target is the entire year. Because the approach is Bayesian where all parameters and data are treated as random variables, the fitting procedure estimates the cell rates for the year removed. As an example, early in 2011 a La Niña event was occurring and the springtime NAO index was negative. Together with lower than normal Gulf of Alaska SST the stage was set for an increased threat of tornadoes across the Southeast. Removing the counts for 2011 the model predicts (hindcasts) increased tornado activity across a large part of the region east of 97° W longitude with much of Tennessee expecting rates to be near 150% of the long-term rate (<xref ref-type="fig" rid="pone.0166895.g014">Fig 14</xref>). The straight-line tracks of all tornadoes during 2011 are shown as white lines clearly indicating the predicted preference for the activity across the Southeast. A portion of the 2011 tornadoes occurred before the months used to create the predictor indexes so the map does not represent a true forecast.</p>
+<fig id="pone.0166895.g014" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pone.0166895.g014</object-id>
+<label>Fig 14</label>
+<caption>
+<title>Hindcast of the 2011 tornado year.</title>
+<p>The straight-line tracks of all tornadoes during that year are shown in white.</p>
+</caption>
+<graphic mimetype="image" position="float" xlink:href="info:doi/10.1371/journal.pone.0166895.g014" xlink:type="simple"/>
+</fig>
+</sec>
+</sec>
+</sec>
+<sec id="sec012" sec-type="conclusions">
+<title>Discussion and Conclusion</title>
+<p>This paper demonstrates that regionally specific tornado risk assessments are possible with spatial statistical models. The models are built from data in the historical tornado record. Modern fitting techniques are able to handle clustered and pathological records. The pathology associated with fewer tornado reports in rural area is handled by using population density at the county level. The models produce long- and short-term views of regional tornado risk. The most important predictor examined is ENSO. This finding is consistent with earlier work on this topic [<xref ref-type="bibr" rid="pone.0166895.ref002">2</xref>, <xref ref-type="bibr" rid="pone.0166895.ref014">14</xref>, <xref ref-type="bibr" rid="pone.0166895.ref017">17</xref>]. Accordingly, during spring in a La Niña phase of ENSO a strengthened Inter-American Seas (IAS) low-level jet enhances the spread of moisture across the Southeast United States. Greater instability associated with more moisture is coupled with increased shear from a strengthened upper-level jet setting the stage for more tornadoes. Whether or not tornado activity actually increases above the long-term rate for a particular La Niña depends on additional unknown and unpredictable factors but given these conditions over many cases the data show statistical evidence for elevated risk.</p>
+<p>When the climate exhibits a positive phase of the NAO the chance of tornadoes decreases across a large part of the study area but especially over the Southeast. A positive NAO is associated with a strong subtropical high pressure zone over the North Atlantic that inhibits deep convection across this part of the country, although more research is needed to connect this statistical result with a physical understanding. The Gulf of Alaska SST term indicates fewer tornadoes with a warmer ocean and the Western Caribbean Sea SST term indicates more tornadoes with a warmer ocean consistent with earlier research [<xref ref-type="bibr" rid="pone.0166895.ref001">1</xref>], although the size of this effect is at least an order of magnitude smaller than the size of the ENSO effect. This earlier work also found no statistically significant relationship between the frequency of tornadoes over the central Great Plains and either ENSO or the NAO; a result that is consistent with the weak (statistically insignificant) signals the present model shows for these two factors over this region.</p>
+<p>For the short-term view to be used to make an actual prediction, a forecast of the relevant predictors must be made before the year begins. Seasonal forecasts of mean sea-level pressures and near-surface air temperatures with lead times of up to six months are routinely issued by the European Centre for Medium Range Weather Forecasting based on a global coupled ocean-atmosphere general circulation model to calculate the evolution of the ocean and atmosphere. The output from a post-processing of the raw numerical output can be used to create the relevant predictors.</p>
+<p>The long-term rates can be used by property insurance companies to set policy rates and by emergency managers to allocate resources. The short-term rate adjustments can be used by reinsurance companies and hedge funds looking for ways to adjust a risk portfolio. Future work will focus on fitting the models to the historical database of Grazulis [<xref ref-type="bibr" rid="pone.0166895.ref028">28</xref>]. The additional data will enhance the precision on the long-term rate estimates and will better define the influence climate predictors have on the short-term rates. For example, population density might not be the best way to handle the under-reporting bias in the tornado records and additional variables like distance-to-nearest city [<xref ref-type="bibr" rid="pone.0166895.ref011">11</xref>] and distance-to-nearest roadway might improve the model. Finally, since the predictors in the short-term view model were based on previous studies, future work might focus on a more comprehensive examination of other climate variables. The code for the long-term view model is available at <ext-link ext-link-type="uri" xlink:href="http://rpubs.com/jelsner/tornadoRisk_longTermView" xlink:type="simple">rpubs.com/jelsner/tornadoRisk_longTermView</ext-link> and can be modified to estimate risk in other tornado-prone states and regions. The code for the short-term view model is available at <ext-link ext-link-type="uri" xlink:href="http://rpubs.com/jelsner/tornadoRisk_shortTermView" xlink:type="simple">rpubs.com/jelsner/tornadoRisk_shortTermView</ext-link>.</p>
+</sec>
+</body>
+<back>
+<ack>
+<p>This work is supported by the Risk Prediction Initiative of the Bermuda Institute for Ocean Studies (BIOS) with special thanks to Mark Guishard and John Wardman. The authors declare no competing interests.</p>
+</ack>
+<ref-list>
+<title>References</title>
+<ref id="pone.0166895.ref001">
+<label>1</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Elsner</surname> <given-names>JB</given-names></name>, <name name-style="western"><surname>Widen</surname> <given-names>HM</given-names></name>. <article-title>Predicting spring tornado activity in the central Great Plains by March 1st</article-title>. <source>Mon Wea Rev</source>. <year>2014</year>;<volume>142</volume>:<fpage>259</fpage>–<lpage>267</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref002">
+<label>2</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Allen</surname> <given-names>JT</given-names></name>, <name name-style="western"><surname>Tippett</surname> <given-names>MK</given-names></name>, <name name-style="western"><surname>Sobel</surname> <given-names>AH</given-names></name>. <article-title>Influence of the El Niño/Southern Oscillation on tornado and hail frequency in the United States</article-title>. <source>Nature Geosciences</source>. <year>2015</year>;<volume>8</volume>:<fpage>278</fpage>–<lpage>283</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref003">
+<label>3</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Carbin</surname> <given-names>GW</given-names></name>, <name name-style="western"><surname>Tippett</surname> <given-names>MK</given-names></name>, <name name-style="western"><surname>Lillo</surname> <given-names>SP</given-names></name>, <name name-style="western"><surname>Brooks</surname> <given-names>HE</given-names></name>. <article-title>Visualizing long-range severe thunderstorm environment guidance from CFSv2</article-title>. <source>Bulletin of the American Meteorological Society</source>. <year>2016</year>;<volume>97</volume>:<fpage>1021</fpage>–<lpage>1031</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/BAMS-D-14-00136.1" xlink:type="simple">10.1175/BAMS-D-14-00136.1</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref004">
+<label>4</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>King</surname> <given-names>P</given-names></name>. <article-title>On the absence of population bias in the tornado climatology of southwestern Ontario</article-title>. <source>Weather and Forecasting</source>. <year>1997</year>;<volume>12</volume>:<fpage>939</fpage>–<lpage>946</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/1520-0434(1997)012%3C0939:OTAOPB%3E2.0.CO;2" xlink:type="simple">10.1175/1520-0434(1997)012%3C0939:OTAOPB%3E2.0.CO;2</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref005">
+<label>5</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Ray</surname> <given-names>PS</given-names></name>, <name name-style="western"><surname>Bieringer</surname> <given-names>P</given-names></name>, <name name-style="western"><surname>Niu</surname> <given-names>X</given-names></name>, <name name-style="western"><surname>Whissel</surname> <given-names>B</given-names></name>. <article-title>An improved estimate of tornado occurrence in the central Plains of the United States</article-title>. <source>Monthly Weather Review</source>. <year>2003</year>;<volume>131</volume>:<fpage>1026</fpage>–<lpage>1031</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/1520-0493(2003)131%3C1026:AIEOTO%3E2.0.CO;2" xlink:type="simple">10.1175/1520-0493(2003)131%3C1026:AIEOTO%3E2.0.CO;2</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref006">
+<label>6</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Anderson</surname> <given-names>CJ</given-names></name>, <name name-style="western"><surname>Wikle</surname> <given-names>CK</given-names></name>, <name name-style="western"><surname>Zhou</surname> <given-names>Q</given-names></name>. <article-title>Population influences on tornado reports in the United States</article-title>. <source>Weather and Forecasting</source>. <year>2007</year>;<volume>22</volume>:<fpage>571</fpage>–<lpage>579</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/WAF997.1" xlink:type="simple">10.1175/WAF997.1</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref007">
+<label>7</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Brooks</surname> <given-names>HE</given-names></name>, <name name-style="western"><surname>Doswell</surname> <given-names>CA</given-names></name>, <name name-style="western"><surname>Kay</surname> <given-names>MP</given-names></name>. <article-title>Climatological estimates of local daily tornado probability for the United States</article-title>. <source>Wea Forecasting</source>. <year>2003</year>;<volume>18</volume>:<fpage>626</fpage>–<lpage>640</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/1520-0434(2003)018%3C0626:CEOLDT%3E2.0.CO;2" xlink:type="simple">10.1175/1520-0434(2003)018%3C0626:CEOLDT%3E2.0.CO;2</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref008">
+<label>8</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Dixon</surname> <given-names>PG</given-names></name>, <name name-style="western"><surname>Mercer</surname> <given-names>AE</given-names></name>, <name name-style="western"><surname>Choi</surname> <given-names>J</given-names></name>, <name name-style="western"><surname>Allen</surname> <given-names>JS</given-names></name>. <article-title>Tornado risk analysis: Is Dixie alley an extension of tornado alley?</article-title> <source>Bull Amer Meteor Soc</source>. <year>2011</year>;<volume>92</volume>:<fpage>433</fpage>–<lpage>441</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/2010BAMS3102.1" xlink:type="simple">10.1175/2010BAMS3102.1</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref009">
+<label>9</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Shafer</surname> <given-names>CM</given-names></name>, <name name-style="western"><surname>Doswell</surname> <given-names>CA</given-names></name>. <article-title>Using kernel density estimation to identify, rank, and classify severe weather outbreak events</article-title>. <source>Electronic Journal of Severe Storms Meteorology</source>. <year>2011</year>;<volume>6</volume>:<fpage>1</fpage>–<lpage>28</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref010">
+<label>10</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Doswell</surname> <given-names>CA</given-names></name>, <name name-style="western"><surname>Burgess</surname> <given-names>DW</given-names></name>. <article-title>On some issues of United States tornado climatology</article-title>. <source>Mon Wea Rev</source>. <year>1988</year>;<volume>116</volume>:<fpage>495</fpage>–<lpage>501</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/1520-0493(1988)116%3C0495:OSIOUS%3E2.0.CO;2" xlink:type="simple">10.1175/1520-0493(1988)116%3C0495:OSIOUS%3E2.0.CO;2</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref011">
+<label>11</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Elsner</surname> <given-names>JB</given-names></name>, <name name-style="western"><surname>Michaels</surname> <given-names>LE</given-names></name>, <name name-style="western"><surname>Scheitlin</surname> <given-names>KN</given-names></name>, <name name-style="western"><surname>Elsner</surname> <given-names>IJ</given-names></name>. <article-title>The decreasing population bias in tornado reports</article-title>. <source>Weather, Climate, and Society</source>. <year>2013</year>;<volume>5</volume>:<fpage>221</fpage>–<lpage>232</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref012">
+<label>12</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Doswell</surname> <given-names>CA</given-names></name>, <name name-style="western"><surname>Brooks</surname> <given-names>HE</given-names></name>, <name name-style="western"><surname>Kay</surname> <given-names>MP</given-names></name>. <article-title>Climatological estimates of daily local nontornadic severe thunderstorm probability for the United States</article-title>. <source>Weather and Forecasting</source>. <year>2005</year>;<volume>20</volume>:<fpage>577</fpage>–<lpage>595</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/WAF866.1" xlink:type="simple">10.1175/WAF866.1</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref013">
+<label>13</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Verbout</surname> <given-names>SM</given-names></name>, <name name-style="western"><surname>Brooks</surname> <given-names>HE</given-names></name>, <name name-style="western"><surname>Leslie</surname> <given-names>LM</given-names></name>, <name name-style="western"><surname>Schultz</surname> <given-names>DM</given-names></name>. <article-title>Evolution of the U.S. tornado database: 1954–2003</article-title>. <source>Weather and Forecasting</source>. <year>2006</year>;<volume>21</volume>:<fpage>86</fpage>–<lpage>93</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref014">
+<label>14</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Marzban</surname> <given-names>C</given-names></name>, <name name-style="western"><surname>Schaefer</surname> <given-names>JT</given-names></name>. <article-title>The correlation between US tornadoes and Pacific sea surface temperatures</article-title>. <source>Monthly Weather Review</source>. <year>2001</year>;<volume>129</volume>(<issue>4</issue>):<fpage>884</fpage>–<lpage>895</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref015">
+<label>15</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Cook</surname> <given-names>AR</given-names></name>, <name name-style="western"><surname>Schaefer</surname> <given-names>JT</given-names></name>. <article-title>The relation of El Niño-Southern Oscillation (ENSO) to winter tornado outbreaks</article-title>. <source>Monthly Weather Review</source>. <year>2008</year>;<volume>136</volume>:<fpage>3121</fpage>–<lpage>3137</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref016">
+<label>16</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Muñoz</surname> <given-names>E</given-names></name>, <name name-style="western"><surname>Enfield</surname> <given-names>D</given-names></name>. <article-title>The boreal spring variability of the Intra-Americas low-level jet and its relation with precipitation and tornadoes in the eastern United States</article-title>. <source>Climate Dyn</source>. <year>2011</year>;<volume>36</volume>(<issue>1–2</issue>):<fpage>247</fpage>–<lpage>259</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref017">
+<label>17</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Lee</surname> <given-names>SK</given-names></name>, <name name-style="western"><surname>Atlas</surname> <given-names>R</given-names></name>, <name name-style="western"><surname>Enfield</surname> <given-names>D</given-names></name>, <name name-style="western"><surname>Wang</surname> <given-names>C</given-names></name>, <name name-style="western"><surname>Liu</surname> <given-names>H</given-names></name>. <article-title>Is there an optimal ENSO pattern that enhances large-scale atmospheric processes conducive to tornado outbreaks in the United States?</article-title> <source>Journal of Climate</source>. <year>2013</year>;<volume>26</volume>:<fpage>1626</fpage>–<lpage>1642</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref018">
+<label>18</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Elsner</surname> <given-names>JB</given-names></name>, <name name-style="western"><surname>Fricker</surname> <given-names>T</given-names></name>, <name name-style="western"><surname>Jagger</surname> <given-names>TH</given-names></name>, <name name-style="western"><surname>Mesev</surname> <given-names>V</given-names></name>. <article-title>Statistical models for predicting tornado rates: Case studies from Oklahoma and the Mid South USA</article-title>. <source>International Journal of Safety and Security Engineering</source>. <year>2016</year>;<volume>6</volume>:<fpage>1</fpage>–<lpage>9</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.2495/SAFE-V6-N1-1-9" xlink:type="simple">10.2495/SAFE-V6-N1-1-9</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref019">
+<label>19</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Elsner</surname> <given-names>JB</given-names></name>, <name name-style="western"><surname>Murnane</surname> <given-names>RJ</given-names></name>, <name name-style="western"><surname>Jagger</surname> <given-names>TH</given-names></name>, <name name-style="western"><surname>Widen</surname> <given-names>HM</given-names></name>. <article-title>A spatial point process model for violent tornado occurrence in the U.S. Great Plains</article-title>. <source>Mathematical Geosciences</source>. <year>2013</year>;<volume>45</volume>:<fpage>667</fpage>–<lpage>679</lpage>.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref020">
+<label>20</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Rayner</surname> <given-names>NA</given-names></name>, <name name-style="western"><surname>Parker</surname> <given-names>DE</given-names></name>, <name name-style="western"><surname>Horton</surname> <given-names>EB</given-names></name>, <name name-style="western"><surname>Folland</surname> <given-names>CK</given-names></name>, <name name-style="western"><surname>Alexander</surname> <given-names>LV</given-names></name>, <name name-style="western"><surname>Rowell</surname> <given-names>DP</given-names></name>, <etal>et al</etal>. <article-title>Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late Nineteenth Century</article-title>. <source>Journal of Geophysical Research</source>. <year>2003</year> <month>July</month>;<volume>108</volume>(<issue>D14</issue>):<fpage>4407</fpage>–<lpage>4444</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1029/2002JD002670" xlink:type="simple">10.1029/2002JD002670</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref021">
+<label>21</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Barnston</surname> <given-names>AG</given-names></name>, <name name-style="western"><surname>Livezey</surname> <given-names>RE</given-names></name>. <article-title>Classification, seasonality, and persistence of low-frequency atmospheric circulation patterns</article-title>. <source>Monthly Weather Review</source>. <year>1987</year>;<volume>115</volume>:<fpage>1083</fpage>–<lpage>1126</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/1520-0493(1987)115%3C1083:CSAPOL%3E2.0.CO;2" xlink:type="simple">10.1175/1520-0493(1987)115%3C1083:CSAPOL%3E2.0.CO;2</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref022">
+<label>22</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Kalnay</surname> <given-names>E</given-names></name>, <etal>et al</etal>. <article-title>The NCEP/NCAR 40-year reanalysis project</article-title>. <source>Bulletin of the American Meteorological Society</source>. <year>1996</year>;<volume>77</volume>:<fpage>437</fpage>–<lpage>470</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1175/1520-0477(1996)077%3C0437:TNYRP%3E2.0.CO;2" xlink:type="simple">10.1175/1520-0477(1996)077%3C0437:TNYRP%3E2.0.CO;2</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref023">
+<label>23</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Jagger</surname> <given-names>TH</given-names></name>, <name name-style="western"><surname>Elsner</surname> <given-names>JB</given-names></name>, <name name-style="western"><surname>Widen</surname> <given-names>HM</given-names></name>. <article-title>A statistical model for regional tornado climate studies</article-title>. <source>PLoS ONE</source>. <year>2015</year>;<volume>10</volume>(<issue>8</issue>):<fpage>e0131876</fpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1371/journal.pone.0131876" xlink:type="simple">10.1371/journal.pone.0131876</ext-link></comment> <object-id pub-id-type="pmid">26244881</object-id></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref024">
+<label>24</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Besag</surname> <given-names>J</given-names></name>. <article-title>Statistical analysis of non-lattice data</article-title>. <source>Journal of the Royal Statistical Society: Series D (The Statistician)</source>. <year>1975</year>;<volume>24</volume>:<fpage>179</fpage>–<lpage>195</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.2307/2987782" xlink:type="simple">10.2307/2987782</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref025">
+<label>25</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Rue</surname> <given-names>H</given-names></name>, <name name-style="western"><surname>Martino</surname> <given-names>S</given-names></name>, <name name-style="western"><surname>Chopin</surname> <given-names>N</given-names></name>. <article-title>Approximate Bayesian inference for latent Gaussian models by using integrated nested Laplace approximations</article-title>. <source>Journal of the Royal Statistical Society: Series B (Statistical Methodology)</source>. <year>2009</year>;<volume>71</volume>:<fpage>319</fpage>–<lpage>392</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1111/j.1467-9868.2008.00700.x" xlink:type="simple">10.1111/j.1467-9868.2008.00700.x</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref026">
+<label>26</label>
+<mixed-citation publication-type="other" xlink:type="simple">Rue H, Martino S, Lindgren F, Simpson D, Riebler A, Krainski ET. INLA: Functions which allow to perform full Bayesian analysis of latent Gaussian models using Integrated Nested Laplace Approximaxion; 2014 +0100). R package version 0.0-1417182342.</mixed-citation>
+</ref>
+<ref id="pone.0166895.ref027">
+<label>27</label>
+<mixed-citation publication-type="journal" xlink:type="simple">
+<name name-style="western"><surname>Gneiting</surname> <given-names>T</given-names></name>, <name name-style="western"><surname>Raftery</surname> <given-names>AE</given-names></name>. <article-title>Strictly proper scoring rules, prediction and estimation</article-title>. <source>Journal of the American Statistical Association, Series B</source>. <year>2007</year>;<volume>102</volume>:<fpage>359</fpage>–<lpage>378</lpage>. <comment>doi: <ext-link ext-link-type="uri" xlink:href="http://dx.doi.org/10.1198/016214506000001437" xlink:type="simple">10.1198/016214506000001437</ext-link></comment></mixed-citation>
+</ref>
+<ref id="pone.0166895.ref028">
+<label>28</label>
+<mixed-citation publication-type="other" xlink:type="simple">Grazulis TP. Significant Tornadoes, 1880–1989: Discussion and analysis. Significant Tornadoes, 1880–1989. Environmental Films; 1990. Available from: <ext-link ext-link-type="uri" xlink:href="http://books.google.com/books?id=E8hFAAAAYAAJ" xlink:type="simple">http://books.google.com/books?id=E8hFAAAAYAAJ</ext-link>.</mixed-citation>
+</ref>
+</ref-list>
+</back>
+</article>

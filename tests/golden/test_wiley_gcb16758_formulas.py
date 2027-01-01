@@ -8,11 +8,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
-from paper_fetch.providers.browser_workflow.assets import (
-    _cached_browser_workflow_assets,
-)
 from paper_fetch.providers.wiley import WileyClient
-from paper_fetch.runtime import RuntimeContext
 from tests.paths import REPO_ROOT
 from tests.support.verified_source_inputs import (
     build_verified_source_article,
@@ -87,15 +83,24 @@ def test_gcb16758_asset_pipeline_keeps_all_official_formula_urls(filename, tmp_p
     ]
     assert len(expected) == len(set(expected)) == 26
     client = WileyClient(transport=None, env={})
-    context = RuntimeContext(
-        download_dir=tmp_path, artifact_mode="none", asset_profile="body"
+    from tests.support.browser_assets import browser_payload
+
+    raw = browser_payload(
+        client, body.decode(), source_url, {"doi": "10.1111/gcb.16758"}
     )
-    try:
-        assets = _cached_browser_workflow_assets(
-            client, body.decode(), source_url, asset_profile="body", context=context
-        )
-    finally:
-        context.close()
+    registry = raw.content.source_inputs.sources.registry
+    assets = registry.asset_rows()
+    if filename == "native-mathml-dom.html":
+        paired = [obj for obj in registry.objects.values() if obj.kind == "formula"]
+        assert len(paired) == len(expected)
+        for obj, url in zip(paired, expected, strict=True):
+            expression, bitmap = obj.representations
+            assert (
+                expression.role == "structured_markdown"
+                and expression.acquisition_status == "no_binary_required"
+            )
+            assert bitmap.role == "image" and bitmap.source_locator["url"] == url
+            assert not bitmap.selected and not bitmap.binary_required
     formulas = [asset for asset in assets if asset["kind"] == "formula"]
     assert [asset["url"] for asset in formulas] == expected
     if filename == "002-rendered-dom.html":
@@ -106,7 +111,8 @@ def test_gcb16758_asset_pipeline_keeps_all_official_formula_urls(filename, tmp_p
 def test_wiley_owned_response_restores_only_the_26_matching_expressions():
     from types import SimpleNamespace
 
-    from paper_fetch.providers._wiley_html import recover_document_mathml
+    from paper_fetch.providers._wiley_html import capture_document
+    from paper_fetch.source_snapshot import SourceInputs
 
     folder = (
         REPO_ROOT
@@ -123,32 +129,95 @@ def test_wiley_owned_response_restores_only_the_26_matching_expressions():
     )
     response = SimpleNamespace(url=url, request=request, body=lambda: original)
 
-    def recover():
-        return recover_document_mathml(
+    def capture():
+        inputs = SourceInputs()
+        inputs.record_html(html, url)
+        capture_document(
             html,
+            inputs=inputs,
             response=response,
             page=page,
             source_url=url,
             doi="10.1111/gcb.16758",
             deadline=float("inf"),
         )
+        return inputs
 
+    inputs = capture()
+    assert inputs.primary == html.encode()
+    assert inputs.resources["main-document.html"] == original
     native = BeautifulSoup(original.decode(), "lxml")
     expected = [
         (m["location"], m.get_text(strip=True)) for m in native.find_all("math")
     ]
     assert len(expected) == 26
-    recovered = recover()
-    restored = BeautifulSoup(recovered, "lxml")
+    original_markup = str(inputs.sources.roots["primary"])
+    with inputs.sources.extract(
+        "wiley", "10.1111/gcb.16758", "browser_html"
+    ) as registry:
+        markdown, _ = WileyClient(None, {}).extract_markdown(
+            html, url, metadata={"doi": "10.1111/gcb.16758"}
+        )
+    assert str(inputs.sources.roots["primary"]) == original_markup
+    assert str(inputs.sources.roots["subresources/main-document.html"]) == str(native)
+    formulas = [obj for obj in registry.objects.values() if obj.kind == "formula"]
     assert [
-        (m.get("location"), m.get_text(strip=True)) for m in restored.find_all("math")
-    ] == expected
-    markdown, _ = WileyClient(None, {}).extract_markdown(
-        recovered, url, metadata={"doi": "10.1111/gcb.16758"}
-    )
+        obj.representation("image").source_locator["url"].split("/")[-1]
+        for obj in formulas
+    ] == [loc.split("/")[-1] for loc, _ in expected]
     assert "gcb16758-math-" not in markdown and "[Formula unavailable]" not in markdown
     response.body = lambda: original.replace(b"10.1111/gcb.16758", b"10.1111/gcb.16759")
-    assert recover() == html
+    assert not capture().resources
     request.frame = object()
     response.body = lambda: pytest.fail("foreign response")
-    assert recover() == html
+    assert not capture().resources
+
+
+def test_older_dom_with_empty_mathjax_shells_uses_only_its_own_bitmaps(tmp_path):
+    from dataclasses import replace
+
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    f = golden_corpus_fixture_for_doi("10.1111/gcb.16758")
+    path = f.expected_path.parent / "original.html"
+    fixture = replace(
+        f, sample=dict(f.sample, baseline_input=dict(f.baseline_input, path=str(path)))
+    )
+    dom = BeautifulSoup(path.read_bytes(), "lxml")
+    labels = dom.select(".fallback__mathEquation[data-altimg] + mjx-container")
+    assert len(labels) == 26
+    assert all(not n.math.get_text(strip=True) for n in labels)
+    urls = [
+        urljoin(f.source_url, n.find_previous_sibling()["data-altimg"]) for n in labels
+    ]
+
+    content, article = replay_with_content(fixture, asset_profile="none")
+    assert not audit_source(content, article)["checks"]["issues"]
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "run", "none", root=tmp_path
+    )
+    assert not checks.issues
+    formulas = [
+        o
+        for o in json.loads(files["objects.json"])["objects"]
+        if o["kind"] == "formula"
+    ]
+    for url, obj in zip(urls, formulas, strict=True):
+        (rep,) = obj["representations"]
+        assert rep["role"] == "image" and rep["selected"]
+        (use,) = [u for u in obj["occurrences"] if u["role"] == "inline_media"]
+        assert use["representation_id"] == rep["representation_id"]
+        image = files["body.md"][use["start_byte"] : use["end_byte"]].decode()
+        assert image == f"![Formula]({url})"
+
+    actual = article.object_registry.objects[formulas[0]["object_id"]]
+    actual.representations[0].source_locator["url"] = urls[1]
+    issues = audit_source(content, article)["checks"]["issues"]
+    assert any(
+        i["gate"] == "G4"
+        and i["code"] == "object_binding_unresolved"
+        and i["target"] == actual.object_id
+        for i in issues
+    )

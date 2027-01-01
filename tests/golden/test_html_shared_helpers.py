@@ -4,17 +4,13 @@ import unittest
 
 from bs4 import BeautifulSoup
 
-import paper_fetch.providers._wiley_html as wiley_html
-from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.extraction.html.formula_rules import (
     formula_image_url_from_node,
     is_display_formula_node,
     looks_like_formula_image,
 )
+from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.providers import _springer_markdown
-from paper_fetch.providers.atypon_browser_workflow import (
-    asset_scopes as atypon_browser_workflow_asset_scopes,
-)
 from paper_fetch.providers.pnas import PnasClient
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.providers.wiley import WileyClient
@@ -31,14 +27,12 @@ class SharedHtmlHelperTests(unittest.TestCase):
             "10.1111/gcb.16414", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html = WileyClient.extract_asset_html_scopes(
-            html_text, source_url
+        _, details = WileyClient(None, {}).extract_markdown(
+            html_text, source_url, metadata={"doi": "10.1111/gcb.16414"}
         )
-        assets = wiley_html.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
+        assets = details["extracted_assets"]
+        body_text = "\n".join(
+            s.text for s in details["body_sections"] if s.kind == "body"
         )
         figure_assets = [asset for asset in assets if asset["kind"] == "figure"]
         supplementary_assets = [
@@ -71,7 +65,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
                 for asset in supplementary_assets
             )
         )
-        self.assertNotIn("gcb16414-sup-0001-FigureS1.docx", body_html)
+        self.assertNotIn("gcb16414-sup-0001-FigureS1.docx", body_text)
 
     def test_science_real_fixture_supplementary_comes_only_from_supplementary_section(
         self,
@@ -84,22 +78,23 @@ class SharedHtmlHelperTests(unittest.TestCase):
             errors="ignore",
         )
 
-        body_html, supplementary_html = ScienceClient.extract_asset_html_scopes(
-            html_text, source_url
+        _, details = ScienceClient(None, {}).extract_markdown(
+            html_text, source_url, metadata={"doi": "10.1126/sciadv.adl6155"}
         )
-        assets = atypon_browser_workflow_asset_scopes.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
+        assets = details["extracted_assets"]
+        body_text = "\n".join(
+            s.text for s in details["body_sections"] if s.kind == "body"
+        )
+        supplementary_text = "\n".join(
+            s.text for s in details["body_sections"] if s.kind == "supplementary"
         )
         supplementary_assets = [
             asset for asset in assets if asset["kind"] == "supplementary"
         ]
 
-        self.assertIn("co2_gr_mlo.txt", body_html)
-        self.assertNotIn("co2_gr_mlo.txt", supplementary_html)
-        self.assertIn("sciadv.adl6155_sm.pdf", supplementary_html)
+        self.assertIn("co2_gr_mlo.txt", body_text)
+        self.assertNotIn("co2_gr_mlo.txt", supplementary_text)
+        self.assertIn("sciadv.adl6155_sm.pdf", supplementary_text)
         self.assertEqual(
             [asset["url"] for asset in supplementary_assets],
             [
@@ -153,15 +148,12 @@ class SharedHtmlHelperTests(unittest.TestCase):
             errors="ignore",
         )
 
-        body_html, supplementary_html = PnasClient.extract_asset_html_scopes(
-            html_text, source_url
-        )
-        assets = atypon_browser_workflow_asset_scopes.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-        )
+        with self.assertRaises(HtmlExtractionFailure) as failure:
+            PnasClient(None, {}).extract_markdown(
+                html_text, source_url, metadata={"doi": "10.1073/pnas.2509692123"}
+            )
+        _, details = failure.exception.partial_extraction
+        assets = details["extracted_assets"]
         supplementary_assets = [
             asset for asset in assets if asset["kind"] == "supplementary"
         ]
@@ -172,13 +164,16 @@ class SharedHtmlHelperTests(unittest.TestCase):
                 'nav#article_sections_menu a[href="#supplementary-materials"]'
             )
         )
-        for scope in (body_html, supplementary_html):
-            self.assertIsNone(
-                BeautifulSoup(scope, "lxml").select_one(
-                    'a[href="#supplementary-materials"]'
-                )
+        self.assertFalse(
+            any(a.get("url", "").endswith("#supplementary-materials") for a in assets)
+        )
+        self.assertTrue(
+            any(
+                "pnas.2509692123.sapp.pdf" in s.text
+                for s in details["body_sections"]
+                if s.kind == "supplementary"
             )
-        self.assertIn("pnas.2509692123.sapp.pdf", supplementary_html)
+        )
         self.assertEqual(
             [asset["url"] for asset in supplementary_assets],
             [
@@ -226,23 +221,25 @@ class SharedHtmlHelperTests(unittest.TestCase):
             errors="ignore",
         )
 
-        assets = html_assets.extract_formula_assets(
-            html,
-            "https://www.nature.com/articles/nature12915",
-            noise_profile="springer_nature",
-        )
+        assets = [
+            row
+            for row in _springer_markdown.extract_html_payload(
+                html, "https://www.nature.com/articles/nature12915"
+            )["extracted_assets"]
+            if row["kind"] == "formula"
+        ]
 
         self.assertGreaterEqual(len(assets), 2)
         self.assertTrue(all(asset["kind"] == "formula" for asset in assets))
         self.assertTrue(
             any(
-                asset["heading"] == "Equ1" and "_Equ1_HTML.jpg" in asset["url"]
+                asset.get("heading") == "Equ1" and "_Equ1_HTML.jpg" in asset["url"]
                 for asset in assets
             )
         )
         self.assertTrue(
             any(
-                asset["heading"] == "Equ2" and "_Equ2_HTML.jpg" in asset["url"]
+                asset.get("heading") == "Equ2" and "_Equ2_HTML.jpg" in asset["url"]
                 for asset in assets
             )
         )
@@ -250,10 +247,11 @@ class SharedHtmlHelperTests(unittest.TestCase):
 
 
 def test_shared_renderer_keeps_open_access_note_with_its_source_heading():
-    from paper_fetch.extraction.html.renderer import (
-        render_html_markdown,
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
     )
-    from tests.golden_corpus import golden_corpus_fixture_for_doi
+    from tests.support.html_fragment import render_fragment
 
     fixture = golden_corpus_fixture_for_doi("10.1007/s10584-011-0143-4")
     doc = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
@@ -263,16 +261,12 @@ def test_shared_renderer_keeps_open_access_note_with_its_source_heading():
     navigation = doc.select_one('nav[aria-label="breadcrumbs"]')
     assert heading.get_text(strip=True) == "Open Access"
     assert note and navigation
-    # Exercise the shared fragment and raw-DOM fallback with the archived nodes.
-    selected = render_html_markdown(
-        str(acknowledgments), fixture.source_url, cleaned_html=True
-    )
-    raw = render_html_markdown(
-        f"<article>{navigation}{acknowledgments}</article>",
-        fixture.source_url,
-        trafilatura_backend=None,
-    )
-    for text in (selected, raw):
-        assert text.count("### Open Access\n\n" + note) == 1
+    heading_and_note = "### Open Access\n\n" + note
+    selected = render_fragment(acknowledgments, source_url=fixture.source_url)
+    article = build_article_from_fixture(fixture)
+    full = article.to_ai_markdown(max_tokens="full_text")
+    for text in (selected, full):
+        assert text.count(heading_and_note) == 1
         assert text.index(acknowledgments.p.a["href"]) < text.index(note)
         assert navigation.a.get_text(strip=True) not in text.splitlines()
+    assert full.index("## Acknowledgements") < full.index(heading_and_note)

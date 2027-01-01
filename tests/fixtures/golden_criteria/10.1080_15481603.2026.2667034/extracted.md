@@ -1,84 +1,113 @@
 ---
 title: "Quantifying cumulative heat effects on heat-related mortality using MODIS land surface temperature data"
 authors: "Long Qian, Lifeng Wu, Xingjiao Yu, Guomin Huang, Xin Ma, Xiaogang Liu, Qiliang Yang, Fa Liu, Rangjian Qiu, Jianhua Dong, Yaokui Cui, Sien Li"
+journal: "GIScience & Remote Sensing"
 doi: "10.1080/15481603.2026.2667034"
+publication_dates: [{"kind": "unspecified", "value": "2026-12-31", "source": "dc.date"}]
 source: "tandf_html"
+acquisition:
+  provider: "tandf"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 27927
+token_estimate: 28171
 ---
 
 # Quantifying cumulative heat effects on heat-related mortality using MODIS land surface temperature data
 
-Long Qian
+[Long Qian](https://www.tandfonline.com/authored-by/Qian/Long)
 
 a School of Soil and Water Conservation, Jiangxi University of Water Resources and Electric Power, Nanchang, China;b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+
 [https://orcid.org/0000-0002-0669-8089](https://orcid.org/0000-0002-0669-8089)
-Contribution Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Visualization, Writing – original draft
 
-Lifeng Wu
+Contribution Conceptualization, Data curation, Formal analysis, Investigation, Methodology, Software, Visualization, Writing – original draft<br>
+
+[Lifeng Wu](https://www.tandfonline.com/authored-by/Wu/Lifeng)
 
 a School of Soil and Water Conservation, Jiangxi University of Water Resources and Electric Power, Nanchang, China;b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
-Correspondence [china.sw@163.com](mailto:china.sw@163.com)
-[https://orcid.org/0000-0002-1210-5411](https://orcid.org/0000-0002-1210-5411)
-Contribution Conceptualization, Data curation, Funding acquisition, Investigation, Methodology, Validation
 
-Xingjiao Yu
+Correspondence [china.sw@163.com](mailto:china.sw@163.com)<br>
+
+[https://orcid.org/0000-0002-1210-5411](https://orcid.org/0000-0002-1210-5411)
+
+Contribution Conceptualization, Data curation, Funding acquisition, Investigation, Methodology, Validation<br>
+
+[Xingjiao Yu](https://www.tandfonline.com/authored-by/Yu/Xingjiao)
 
 b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
-[https://orcid.org/0009-0007-1989-877X](https://orcid.org/0009-0007-1989-877X)
-Contribution Formal analysis, Methodology
 
-Guomin Huang
+[https://orcid.org/0009-0007-1989-877X](https://orcid.org/0009-0007-1989-877X)
+
+Contribution Formal analysis, Methodology<br>
+
+[Guomin Huang](https://www.tandfonline.com/authored-by/Huang/Guomin)
 
 a School of Soil and Water Conservation, Jiangxi University of Water Resources and Electric Power, Nanchang, China
-Contribution Methodology, Software
 
-Xin Ma
+Contribution Methodology, Software<br>
+
+[Xin Ma](https://www.tandfonline.com/authored-by/Ma/Xin)
 
 c School of Science, Southwest University of Science and Technology, Mianyang, China
-Contribution Conceptualization, Resources
 
-Xiaogang Liu
+Contribution Conceptualization, Resources<br>
+
+[Xiaogang Liu](https://www.tandfonline.com/authored-by/Liu/Xiaogang)
 
 b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
+
 [https://orcid.org/0000-0002-6004-0712](https://orcid.org/0000-0002-6004-0712)
-Contribution Conceptualization, Funding acquisition
 
-Qiliang Yang
+Contribution Conceptualization, Funding acquisition<br>
+
+[Qiliang Yang](https://www.tandfonline.com/authored-by/Yang/Qiliang)
 
 b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China
-Contribution Project administration, Resources
 
-Fa Liu
+Contribution Project administration, Resources<br>
+
+[Fa Liu](https://www.tandfonline.com/authored-by/Liu/Fa)
 
 d Key Laboratory of Water Cycle and Related Land Surface Processes, Institute of Geographic Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
-Contribution Conceptualization, Methodology, Project administration, Supervision
 
-Rangjian Qiu
+Contribution Conceptualization, Methodology, Project administration, Supervision<br>
+
+[Rangjian Qiu](https://www.tandfonline.com/authored-by/Qiu/Rangjian)
 
 e State Key Laboratory of Water Resources Engineering and Management, Wuhan University, Wuhan, China
-[https://orcid.org/0000-0003-0534-0496](https://orcid.org/0000-0003-0534-0496)
-Contribution Formal analysis, Software
 
-Jianhua Dong
+[https://orcid.org/0000-0003-0534-0496](https://orcid.org/0000-0003-0534-0496)
+
+Contribution Formal analysis, Software<br>
+
+[Jianhua Dong](https://www.tandfonline.com/authored-by/Dong/Jianhua)
 
 b Faculty of Modern Agricultural Engineering, Kunming University of Science and Technology, Kunming, China;e State Key Laboratory of Water Resources Engineering and Management, Wuhan University, Wuhan, China
-[https://orcid.org/0009-0008-3766-4691](https://orcid.org/0009-0008-3766-4691)
-Contribution Software
 
-Yaokui Cui
+[https://orcid.org/0009-0008-3766-4691](https://orcid.org/0009-0008-3766-4691)
+
+Contribution Software<br>
+
+[Yaokui Cui](https://www.tandfonline.com/authored-by/Cui/Yaokui)
 
 f Institute of RS and GIS, School of Earth and Space Sciences, Peking University, Beijing, China
-[https://orcid.org/0000-0003-3113-4610](https://orcid.org/0000-0003-3113-4610)
-Contribution Data curation, Resources
 
-Sien Li
+[https://orcid.org/0000-0003-3113-4610](https://orcid.org/0000-0003-3113-4610)
+
+Contribution Data curation, Resources<br>
+
+[Sien Li](https://www.tandfonline.com/authored-by/Li/Sien)
 
 g Center for Agricultural Water Research in China, China Agricultural University, Beijing, China
+
 [https://orcid.org/0000-0002-9460-7449](https://orcid.org/0000-0002-9460-7449)
-Contribution Methodology
+
+Contribution Methodology<br>
 
 ## Abstract
 
@@ -86,11 +115,11 @@ The increasing persistence of high daytime and nighttime temperatures poses a gr
 
 ## Article highlights
 
-- Cumulative-effect models (R<sup>2</sup> = 0.679) beat single-week models by 75% R<sup>2</sup> boost.
-- The model still performs well in independently validated cities (R<sup>2</sup> = 0.584).
-- Cumulative heat effects impact heat-related mortality for an average of four weeks.
-- Previous week's temperatures contribute up to 70% to current heat-related mortality.
-- Cumulative heat effects last five weeks in Northern Europe, while under three weeks in Southern.
+- • Cumulative-effect models (R<sup>2</sup> = 0.679) beat single-week models by 75% R<sup>2</sup> boost.
+- • The model still performs well in independently validated cities (R<sup>2</sup> = 0.584).
+- • Cumulative heat effects impact heat-related mortality for an average of four weeks.
+- • Previous week's temperatures contribute up to 70% to current heat-related mortality.
+- • Cumulative heat effects last five weeks in Northern Europe, while under three weeks in Southern.
 
 ## 1. Introduction
 
@@ -114,7 +143,7 @@ To address these gaps, we propose an integrated framework that combines an epide
 
 We obtained weekly all-cause mortality data stratified by gender and age group for the warm season (weeks 18–40) from the European Union Statistical Office (https://ec.europa.eu/) for the period from 2000 to 2023. The cumulative heat effects may not be immediately observable and can persist for weeks. Therefore, we used weekly aggregated mortality data to reduce short-term noise (e.g. weekend effects and random daily fluctuations) and better capture these multiweek impacts. The final dataset covers 26 European countries and 122 NUTS-3-level administrative units (basic information can be found in Supplementary Material Table S1), with a total of 7,289,587 death records (3,636,604 women, 3,652,983 men, no personal privacy involved), representing a population of over 164 million ([Figure 1a](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e668)). The study area includes NUTS-3 level administrative units from Albania (2), Austria (3), Belgium (6), Bulgaria (3), Czech Republic (3), Estonia (2), Finland (3), France (12), Greece (3), Hungary (5), Italy (10), Latvia (4), Lithuania (3), Netherlands (8), Norway (4), Poland (9), Portugal (5), Romania (5), Slovakia (4), Spain (12), Sweden (3), Switzerland (3), and the United Kingdom (7), with the sample size for each region indicated in parentheses. These regions are all densely populated and economically developed major cities/regions. We also selected an additional 90 cities as independent verifications to validate the model's generalization ability, representing a population of over 30 million. The specific spatial distribution is shown in Supplementary Material Fig. S1. This approach of using weekly mortality counts is supported by recent methodological research, which demonstrates its utility in obtaining stable estimates of temperature-mortality associations (Ballester et al. [2023](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#cit0004); Wu et al. [2025](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#cit0095)).
 
-**Figure 1.** Study region and data. (a) Spatial distribution of 122 major regions/cities in Europe, with GIS data for administrative boundaries obtained from Eurostat. (b) National climates and seasons, based on satellite-derived LST data from 2000 to 2023.
+**Figure 1.**  Study region and data. (a) Spatial distribution of 122 major regions/cities in Europe, with GIS data for administrative boundaries obtained from Eurostat. (b) National climates and seasons, based on satellite-derived LST data from 2000 to 2023.
 
 The two panel diagram shows European regions with mortality data and climate season with LST data from 2000 to 2023. Panel a displays a map of Europe with major regions and cities. A color scale indicates mortality in deaths per million, ranging from less than 100 (light blue) to greater than 250 (dark red). An inset map shows Europe within a global context. A horizontal scale bar indicates kilometers from 0 to 1200. Panel b shows a vertical bar graph of climate season in Europe. Months from January to November are listed on the vertical axis. A red bar highlights the warm season from May to September, corresponding to weeks 18 to 40. To the right, two stacks of maps represent 504 daytime and 504 nighttime images of Europe, illustrating 2000 to 2023 LST data from MODIS. Below these, two maps of Europe show pixel level maximum LST. The top map shows daytime LST ranging from 12.7 degrees Celsius to 58.3 degrees Celsius. The bottom map shows nighttime LST ranging from 2.3 degrees Celsius to 34.5 degrees Celsius.
 
@@ -153,10 +182,10 @@ In the machine learning model, we did not directly input the past weeks' tempera
 | T<sub>mean</sub>      | Mean of daytime maximum LST and nighttime maximum LST (°C)                |
 | T<sub>Dif</sub>       | The difference between daytime maximum LST and nighttime maximum LST (°C) |
 
-1. When considering only the current week's temperature, D\_LST is input.
-2. When considering the cumulative temperature of the current week and the previous week, D\_LST and *X*\*D\_LST\_AT1 are input.
-3. When considering the cumulative temperature of the current week and the previous two weeks, D\_LST, *X*\*D\_LST\_AT1, and *X*<sup>2</sup>\*D\_LST\_AT2 are used as inputs.
-4. When considering the cumulative temperature of the current week and the previous three weeks, D\_LST, *X*\*D\_LST\_AT1, *X*<sup>2</sup>\*D\_LST\_AT2, and *X*<sup>3</sup>\*D\_LST\_AT3 are used as inputs. Finally, we also included the diurnal temperature range and average temperature as input factors for the machine learning model, resulting in a total of 10 temperature input variables.
+1) When considering only the current week's temperature, D\_LST is input.
+2) When considering the cumulative temperature of the current week and the previous week, D\_LST and *X*\*D\_LST\_AT1 are input.
+3) When considering the cumulative temperature of the current week and the previous two weeks, D\_LST, *X*\*D\_LST\_AT1, and *X*<sup>2</sup>\*D\_LST\_AT2 are used as inputs.
+4) When considering the cumulative temperature of the current week and the previous three weeks, D\_LST, *X*\*D\_LST\_AT1, *X*<sup>2</sup>\*D\_LST\_AT2, and *X*<sup>3</sup>\*D\_LST\_AT3 are used as inputs. Finally, we also included the diurnal temperature range and average temperature as input factors for the machine learning model, resulting in a total of 10 temperature input variables.
 
 ### 2.4 Simulation analysis and scenario design for cumulative heat effects
 
@@ -174,7 +203,7 @@ To account for potential nonclimatic structural changes, including long-term war
 
 Four statistical indicators were used for model evaluation: the coefficient of determination (R<sup>2</sup>), root mean square error (RMSE), relative root mean square error (rRMSE), and mean error (ME). Together, the comparative modeling framework, pre-COVID analysis, and sensitivity tests ensure that the estimated temperature–mortality relationships primarily reflect short-term temperature variability rather than long-term climatic trends, demographic shifts, or pandemic-related fluctuations. The technical workflow of the modeling and comparison scheme is summarized in [Figure 2](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e886), and additional methodological details are provided in the Supplementary Materials.
 
-**Figure 2.** The technical flowchart of this study.
+**Figure 2.**  The technical flowchart of this study.
 
 This flowchart details cumulative heat effects impact modeling across five steps: Data Acquisition, Preprocessing, Feature Extraction, Statistical Modeling, and Result and Analysis. Data acquisition uses MOD11A1 LST, ERA5-Land Temperature, and Eurostat mortality records. Preprocessing handles missing data via linear interpolation, validates imputation, and merges data into a CSV. Feature extraction calculates D\_LST, N\_LST, TDif, Tmean, and Cumulative Index PAT. Statistical modeling adjusts PAT from 100 percent to 0, determines optimal PAT, adjusts weekly data, and determines cumulative days using a random forest model with 5-fold cross validation. Results show spatial distribution at the same temperature range, accumulated temperature enhances model performance, and cumulative heat effects on mortality persist for 4 weeks. No significant difference exists between satellite and reanalysis data. A scatter plot of predicted versus true mortality shows R squared equals 0.623 and RMSE equals 32.147 deaths per million. Key findings: nighttime heat exposure and accumulated heat exposure are important for health risks, previous weeks temperature contributes 70 percent, and the model performs well on 90 independent validation sites.
 
@@ -188,7 +217,7 @@ This flowchart details cumulative heat effects impact modeling across five steps
 
 Between 2000 and 2023, the impact of daytime and nighttime temperature exposure on mortality in Europe showed significant differences. As temperatures deviated from the MMT, the relative risk (RR) of mortality increased. The contrast between daytime and nighttime exposure revealed distinct mortality response patterns ([Figure 3](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e923)). During the daytime, when temperatures exceeded the MMT (31.5 °C), the RR showed a gradual, nonlinear upward trend. The increase in daytime RR was relatively moderate (95% RR = 1.76), suggesting some physiological adaptation to heat exposure under sunlight and activity cycles. In contrast, when nighttime temperatures surpassed the MMT (22.0 °C), mortality risk rose sharply (95% RR = 2.41, about 1.4 times higher than daytime). This suggests that nighttime heat has a more severe impact on mortality (Royé et al. [2025](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#cit0074)). While extreme nighttime heat events were rare, mortality peaked at higher temperatures, indicating that even a few extreme events contributed significantly to overall mortality (Wu et al. [2025](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#cit0098)). The differences in day‒night risk patterns may be linked to physiological disruptions caused by nighttime heat, such as impaired sleep quality and increased cardiovascular strain, which elevate mortality risk, especially among vulnerable populations (He et al. [2022](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#cit0037)). This underscores the public health risks associated with nighttime heat exposure.
 
-**Figure 3.** Temperature-related risk of death during 2000–2023. (a, b) Cumulative relative risk of death (unitless) in Europe for the overall population, women, and men during daytime (a) and nighttime (b), together with their 95% CIs (shadings), and the gray curve represents the frequency distribution of temperature, the bar chart shows the number of deaths. (c, d) Cumulative relative risk of death for age 0–14, 15–59, 60–79, and 80+ during day (c) and night (d), together with their 95% CIs (shadings).
+**Figure 3.**  Temperature-related risk of death during 2000–2023. (a, b) Cumulative relative risk of death (unitless) in Europe for the overall population, women, and men during daytime (a) and nighttime (b), together with their 95% CIs (shadings), and the gray curve represents the frequency distribution of temperature, the bar chart shows the number of deaths. (c, d) Cumulative relative risk of death for age 0–14, 15–59, 60–79, and 80+ during day (c) and night (d), together with their 95% CIs (shadings).
 
 Four-panel graph shows relative risk of death vs. temperature. Panel a: Daytime relative risk for both sexes, men, and women. Risk is highest at low temps, lowest around 30C, then increases. D\_LST frequency peaks around 30C. Deaths increase from 15-40C, then decrease. Panel b: Nighttime relative risk for both sexes, men, and women. Risk is highest at low temps, lowest around 20C, then increases. N\_LST frequency peaks around 20C. Deaths increase from 5-25C, then decrease. Panel c: Daytime relative risk for age groups 0-14, 15-59, 60-79, and 80+. Risk is highest at low temps, lowest around 30C, then increases. 80+ group shows highest risk at both extremes. Deaths increase from 15-40C, then decrease. Panel d: Nighttime relative risk for age groups 0-14, 15-59, 60-79, and 80+. Risk is highest at low temps, lowest around 20C, then increases. 80+ group shows highest risk at both extremes. Deaths increase from 5-25C, then decrease.
 
@@ -212,7 +241,7 @@ Heat-related mortality also exhibited substantial regional heterogeneity across 
 
 The spatial heterogeneity was also evident in the relative risk (RR) patterns under comparable temperature conditions ([Figure 4](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e963); Supplementary Material Figs. S4–S9). Even within similar daytime or nighttime temperature ranges, RR values varied considerably across regions, indicating that heat-related mortality risk is not determined solely by latitude or immediate heat intensity. For example, in Northern European coastal regions, RR was relatively high within daytime temperature ranges of 30 to 35 °C and nighttime temperature ranges above 25 °C compared with Southern European Mediterranean cities (Figs. S4–S9). In contrast, in Central and Eastern European countries such as Hungary and Romania, mortality risk rose sharply when daytime temperatures exceeded 35 °C. Southern European cities generally maintained relatively lower RR values under similar high-temperature ranges, likely reflecting greater multiweek adaptation to warm climates.
 
-**Figure 4.** Relative risk (RR) for both sexes under daytime (a) and nighttime (b) across European cities during the warm season (2000–2023).
+**Figure 4.**  Relative risk (RR) for both sexes under daytime (a) and nighttime (b) across European cities during the warm season (2000–2023).
 
 The two-panel map shows relative risk across European cities. Panel a, labeled Daytime, displays a map of Europe with various regions outlined. A legend on the right indicates relative risk values from 1.00 to 1.10 (lightest shade) up to greater than 2.00 (darkest shade). Regions with higher relative risk are concentrated in Scandinavia, Eastern Europe, and parts of Southern Europe. Insets show magnified views of England, Poland, and Belgium and the Netherlands. Cities like Innlandet, Stockholm, Kurzeme, Klaipeda, London, Walbrzych, Koimbla, Barcelona, Rome, and Athens are labeled. Panel b, labeled Nighttime, shows a similar map of Europe with the same legend. The distribution of relative risk values appears visually similar to panel a, with some regional variations in intensity. Both panels show a general trend of higher relative risk in specific urban and surrounding areas, with the darkest shades indicating risk greater than 2.00.
 
@@ -226,7 +255,7 @@ Regional heterogeneity was further reflected in differences between daytime and 
 
 Instantaneous temperature alone cannot fully explain spatial differences in mortality rates, as prolonged high temperatures pose a continuous health threat. We hypothesize that cumulative heat effects contribute significantly to health risks, and we used machine learning models to validate this hypothesis. Models were developed based on single temperatures (D\_LST or N\_LST), composite temperatures (D\_LST and N\_LST), and cumulative heat (adding temperatures from the previous three weeks as input variables). The results show that the cumulative heat effect typically lasts three weeks. This conclusion is further supported by model performance comparisons across different cumulative exposure windows (0–3 weeks), which show consistent improvement and a plateau at approximately three weeks (Supplementary Materials Fig. S10). The model's performance is best when the proportion of cumulative temperature (PAT) reaches 70% (R<sup>2</sup> = 0.679, rRMSE = 11.21%, [Figure 5a](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e996)). Increasing PAT further reduces predictive accuracy, indicating that the current week's temperature contributes 70% to mortality rate predictions, with subsequent weeks weighted by exponential decay.
 
-**Figure 5.** (a) Model-estimated mortality under different PAT; (b) Importance percentage of various temperature characteristics; (c) Model performance (R<sup>2</sup>) in estimating mortality across 25 typical cities with different input combinations (estimated under PAT = 70%).
+**Figure 5.**  (a) Model-estimated mortality under different PAT; (b) Importance percentage of various temperature characteristics; (c) Model performance (R<sup>2</sup>) in estimating mortality across 25 typical cities with different input combinations (estimated under PAT = 70%).
 
 The 3-panel figure shows model performance. Panel a is a scatter plot with a fitted curve, showing R squared on the vertical axis from 0.62 to 0.69 and Proportion of accumulate temperature, PAT, on the horizontal axis from 0 percent to 100 percent. The curve rises from 0.63 at 0 percent PAT, peaks at 0.679 at 70 percent PAT, then declines to 0.66 at 100 percent PAT. Points are colored by rRMSE, ranging from 11 percent to 15 percent. Panel b is a horizontal bar graph showing Importance rate on the horizontal axis from 0 percent to 20 percent and Feature on the vertical axis. N LST has the highest importance rate at approximately 20 percent, followed by D LST at approximately 18 percent. Other features like N LST AT1, D LST AT1, LST Mean, LST Dif, N LST AT2, D LST AT2, N LST AT3, and D LST AT3 show decreasing importance rates. Panel c is a heatmap with cities on the horizontal axis and Input combination on the vertical axis, including Night3, Night2, Night1, Night0, Day3, Day2, Day1, Day0, Com3, Com2, Com1, Com0, and Average. The heatmap shows varying values from 0.2 to 0.8, with brighter regions indicating higher values.
 
@@ -238,12 +267,18 @@ The day‒night composite temperature model outperforms the single-temperature m
 
 **Table 2.** Performance of the models—R<sup>2</sup>, RMSE (deaths per million), rRMSE (%), and ME (deaths per million)—on the test (hold out) set obtained with bootstrapping using RF (PAT = 70%) (Bold in the table indicates that the statistical indicators of the model perform best in the corresponding age group or gender).
 
-| Metric        | Sexes / Both sexes | Sexes / Men   | Sexes / Women | Ages / 0–14   | Ages / 14–59   | Ages / 60–79  | Ages / 80+           |
-| ------------- | ------------------ | ------------- | ------------- | ------------- | -------------- | ------------- | -------------------- |
-| R<sup>2</sup> | **0.679** ± 0.02   | 0.656 ± 0.02  | 0.687 ± 0.02  | 0.558 ± 0.02  | 0.586 ± 0.02   | 0.649 ± 0.02  | **0.682** ± 0.02     |
-| RMSE          | **26.823** ± 1.02  | 27.681 ± 0.95 | 26.125 ± 0.97 | 29.012 ± 1.02 | 133.198 ± 3.01 | 912.3 ± 8.07  | **4340.046** ± 15.02 |
-| rRMSE         | **11.212** ± 1.03  | 12.711 ± 1.03 | 11.040 ± 1.01 | 42.632 ± 2.01 | 33.102 ± 2.04  | 21.817 ± 1.58 | **16.211** ± 1.01    |
-| ME            | **0.244** ± 0.20   | 0.281 ± 0.20  | 0.213 ± 0.20  | 3.812 ± 0.97  | –2.747 ± 1.02  | 10.512 ± 7.04 | **31.237** ± 17.39   |
+<table>
+<thead>
+<tr><th rowspan="2">Metric</th><th colspan="3">Sexes</th><th colspan="4">Ages</th></tr>
+<tr><th>Both sexes</th><th>Men</th><th>Women</th><th>0–14</th><th>14–59</th><th>60–79</th><th>80+</th></tr>
+</thead>
+<tbody>
+<tr><td>R<sup>2</sup></td><td><strong>0.679</strong> ± 0.02</td><td>0.656 ± 0.02</td><td>0.687 ± 0.02</td><td>0.558 ± 0.02</td><td>0.586 ± 0.02</td><td>0.649 ± 0.02</td><td><strong>0.682</strong> ± 0.02</td></tr>
+<tr><td>RMSE</td><td><strong>26.823</strong> ± 1.02</td><td>27.681 ± 0.95</td><td>26.125 ± 0.97</td><td>29.012 ± 1.02</td><td>133.198 ± 3.01</td><td>912.3 ± 8.07</td><td><strong>4340.046</strong> ± 15.02</td></tr>
+<tr><td>rRMSE</td><td><strong>11.212</strong> ± 1.03</td><td>12.711 ± 1.03</td><td>11.040 ± 1.01</td><td>42.632 ± 2.01</td><td>33.102 ± 2.04</td><td>21.817 ± 1.58</td><td><strong>16.211</strong> ± 1.01</td></tr>
+<tr><td>ME</td><td><strong>0.244</strong> ± 0.20</td><td>0.281 ± 0.20</td><td>0.213 ± 0.20</td><td>3.812 ± 0.97</td><td>–2.747 ± 1.02</td><td>10.512 ± 7.04</td><td><strong>31.237</strong> ± 17.39</td></tr>
+</tbody>
+</table>
 
 To assess whether multi-week or seasonal temporal patterns affected model performance, a detrending analysis was conducted (Supplementary Materials Table S9). The time-only model showed poor accuracy (R<sup>2</sup> = 0.214), while the temperature-only model achieved high accuracy (R<sup>2</sup> = 0.679), comparable to the temperature + time model (R<sup>2</sup> = 0.693). A shuffled temperature-only model yielded slightly lower but similar performance, supporting the stability of the temperature–mortality relationship. Additionally, a pre-COVID model trained using data from 2000–2019 produced nearly identical performance to the full-sample model, suggesting that pandemic years did not bias the results. The age-stratified pattern of increasing accuracy further suggests that the stronger performance in older groups is consistent with their higher observed heat vulnerability, but does not by itself establish a specific physiological mechanism or exclude other age-related factors. Overall, these analyzes confirm that model performance is primarily driven by temperature predictors, and that temporal trends, demographic shifts, and pandemic-related mortality fluctuations have limited influence on the estimated temperature–mortality relationship.
 
@@ -251,7 +286,7 @@ To assess whether multi-week or seasonal temporal patterns affected model perfor
 
 Nighttime LST exerts a significantly greater impact on model accuracy than daytime (Supplementary Materials Fig. S11), indicating that nighttime LST poses a more severe threat to thermal health. When both daytime and nighttime LST are considered simultaneously, the model temperatures increase further ([Figure 6a](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1195)). At the aggregate level, the baseline model without cumulative temperature variables shows moderate performance across the 122 cities, with R<sup>2</sup>generally in the range of 0.40–0.50 and minimum rRMSE values around 13%–15%, indicating that contemporaneous temperature alone explains only part of the mortality variability. Nevertheless, models relying solely on weekly temperatures show limited accuracy and clear regional variability. Northern Europe (e.g. Sweden, Norway), Western Europe (e.g. Belgium, Netherlands), and Southern European coastal cities (e.g. Spain, Portugal) generally exhibit higher R<sup>2</sup> values (often exceeding 0.60 or 0.80), indicating sensitivity to short-term temperature fluctuations. In contrast, some inland and Central Eastern European cities (e.g. Poland, Austria, and the Czech Republic) display lower R<sup>2</sup>(below 0.30), suggesting that single-week temperatures fail to capture cumulative heat impacts. The spatial distribution of rRMSE ([Figure 6b](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1195)) further indicates that low R<sup>2</sup> does not necessarily imply large prediction errors. In several cities, a relatively low R<sup>2</sup> is accompanied by modest rRMSE, likely due to limited variability in the mortality series. Therefore, model performance should be evaluated jointly using both R<sup>2</sup> and rRMSE. [Figure 6c](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1195) illustrates the contribution of different temperature variables. Including both D\_LST and N\_LST improves R<sup>2</sup> and reduces RMSE, highlighting the importance of incorporating both daytime and nighttime temperatures. The corresponding rRMSE patterns support this result, showing reduced prediction errors across many regions, even where R<sup>2</sup> gains are modest. Nighttime temperature contributes slightly more to model accuracy, reinforcing its importance in capturing heat-related effects.
 
-**Figure 6.** Performance of the trained RF models (the cumulative temperature variable was not considered). Spatial distribution of R<sup>2</sup> (a) and rRMSE (b) of the model in different cities using both D\_LST and N\_LST as input. (c) R<sup>2</sup> and RMSE of the model with the above three inputs.
+**Figure 6.**  Performance of the trained RF models (the cumulative temperature variable was not considered). Spatial distribution of R<sup>2</sup> (a) and rRMSE (b) of the model in different cities using both D\_LST and N\_LST as input. (c) R<sup>2</sup> and RMSE of the model with the above three inputs.
 
 The three panel figure shows R squared and rRMSE of mortality estimates across Europe and performance metrics for different inputs. Panel a displays a map of Europe with R squared values for mortality estimates. A legend indicates R squared values from 0.10 to 0.20, 0.20 to 0.30, 0.30 to 0.40, 0.40 to 0.50, 0.50 to 0.60, and greater than 0.60. Insets show magnified views of England, Poland, and Belgium and the Netherlands. Panel b displays a map of Europe with rRMSE percentage values for mortality estimates. A legend indicates rRMSE values from 0.0 to 7.0, 7.0 to 9.0, 9.0 to 11, 11 to 13, 13 to 15, and greater than 15. Insets show magnified views of England, Poland, and Belgium and the Netherlands. Panel c contains two grouped scatter plots. The top plot shows R squared values on the vertical axis from 0.0 to 0.6. The horizontal axis shows three groups: dayLST, nightLST, and dayLST plus nightLST. Each group has subcategories of Total, Man, and Woman. The R squared values generally range from 0.3 to 0.5 across all categories. The bottom plot shows rRMSE percentage values on the vertical axis from 0 to 30. The horizontal axis has the same three groups and subcategories. The rRMSE values generally range from 10 to 20 percent across all categories.
 
@@ -259,7 +294,7 @@ The three panel figure shows R squared and rRMSE of mortality estimates across E
 
 When cumulative temperature variables are included ([Figure 7a](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1225)), model performance improves markedly across most regions. In the full model, R<sup>2</sup> increases to approximately 0.65–0.68, while the minimum rRMSE decreases to about 10%–11%, demonstrating a clear enhancement compared with the baseline model. The gains are most evident in Northern, Central, and some Southern European coastal regions, where R<sup>2</sup> increases substantially, with some cities exceeding 0.80. This pattern reflects the importance of multiweek heat exposure, particularly in regions with lower average temperatures and fewer extreme events. In contrast, improvements are smaller in the UK, parts of Southern Europe (e.g. Spain, Italy), and Eastern Europe (e.g. Romania), likely due to climatic conditions and adaptive capacity. The spatial distribution of rRMSE ([Figure 7b](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1225)) shows an overall reduction in prediction error after incorporating cumulative variables. From a gender perspective (Supplementary material Fig. S12), cumulative heat effects further improve prediction accuracy for female mortality, particularly in Northern and Central Europe, where rRMSE decreases ([Figure 7c](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1225)). Overall, cumulative temperature enhances model performance across most regions, while more limited improvements in some areas likely reflect climate adaptation and lower variability. These results demonstrate that cumulative heat exposure improves both explanatory power and prediction stability, highlighting its importance for heat–health risk assessment and supporting the need for region-specific adaptation strategies.
 
-**Figure 7.** Performance of the trained RF models considering temperature accumulation effects. Spatial distribution of R<sup>2</sup> (a) and rRMSE (b) for models estimating mortality rates for the total population (both sexes). (c) R<sup>2</sup> and RMSE of the model for estimating mortality rates for the total population, man, and woman.
+**Figure 7.**  Performance of the trained RF models considering temperature accumulation effects. Spatial distribution of R<sup>2</sup> (a) and rRMSE (b) for models estimating mortality rates for the total population (both sexes). (c) R<sup>2</sup> and RMSE of the model for estimating mortality rates for the total population, man, and woman.
 
 The two-panel figure shows a map and two scatter plots. Panel a displays a map of Europe with regions shaded by R squared values. The legend indicates R squared values less than 0.40 are light blue, 0.40 to 0.50 are blue, 0.50 to 0.60 are light red, 0.60 to 0.70 are red, 0.70 to 0.80 are dark red, and greater than 0.80 are very dark red. Insets show magnified views for England, Poland, and Belgium and the Netherlands. Panel b contains two scatter plots. The left scatter plot shows R squared on the vertical axis from 0.0 to 1.0, with data points for Total, Man, and Woman categories on the horizontal axis. For all three categories, R squared values range from approximately 0.4 to 0.8, with mean values around 0.6 to 0.7. The right scatter plot shows rRMSE percentage on the vertical axis from 8 to 20, with data points for Total, Man, and Woman categories on the horizontal axis. For all three categories, rRMSE percentage values range from approximately 8 to 20, with mean values around 12 to 14.
 
@@ -273,7 +308,7 @@ Finally, to assess potential uncertainties arising from cloud-induced data gaps 
 
 At the city scale, the duration of cumulative heat effects varies across regions ([Figure 8a](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1259)). Cumulative heat effects are longer in Northern and Southern Europe, with heat exposure lasting four to five weeks in the north and slightly shorter durations in the south. In contrast, Central and Eastern European inland areas (e.g. Poland, Czech Republic, and Austria) experience shorter cumulative effects, typically lasting two to three weeks. The longer duration in the northern and southern regions is largely due to extended periods of extreme heat events, while Central Europe experiences more fluctuating, shorter heat spells. Regions in the north and south, with more extreme seasonal temperature variations, face prolonged heat exposure, while inland areas in Central Europe are exposed to more transient heat events, limiting the persistence of cumulative effects. Additionally, more developed economic development can also help to prolong treatment time. Despite shorter durations, frequent heat exposure still poses significant health risks.
 
-**Figure 8.** (a) Spatial Distribution of cumulative heat exposure weeks in European cities; (b) estimated mortality rate (deaths per million) by replacing 2019 temperature data with 2022 temperature data. Weekly high-temperature data from 2022 was replaced with the corresponding weeks from 2019, and a machine learning model was used to predict mortality based on the modified data (with temperature data from the first three weeks of 2019 and the corresponding weeks from 2022 as inputs). The optimal cumulative heat exposure duration for each city was determined using a stepwise sensitivity analysis, in which lagged temperature windows were progressively extended, and the window yielding the best model performance (R<sup>2</sup> and rRMSE) was selected.
+**Figure 8.**  (a) Spatial Distribution of cumulative heat exposure weeks in European cities; (b) estimated mortality rate (deaths per million) by replacing 2019 temperature data with 2022 temperature data. Weekly high-temperature data from 2022 was replaced with the corresponding weeks from 2019, and a machine learning model was used to predict mortality based on the modified data (with temperature data from the first three weeks of 2019 and the corresponding weeks from 2022 as inputs). The optimal cumulative heat exposure duration for each city was determined using a stepwise sensitivity analysis, in which lagged temperature windows were progressively extended, and the window yielding the best model performance (R<sup>2</sup> and rRMSE) was selected.
 
 The two-panel figure shows a map and a box plot. Panel a is a map of Europe displaying cumulative heat exposure weeks in various cities. A legend indicates shades from 1 Week to 5 Weeks. Insets show magnified views for England, Poland, and Belgium and the Netherlands. Panel b is a box plot with a vertical axis labeled Deaths per million, ranging from 0 to 400. The horizontal axis shows three categories: 2019, 2022, and 2022 replace 2019. The 2019 box plot has a median of 175.8. The 2022 box plot has a median of 194.2. The 2022 replace 2019 box plot has a median of 184.7. The median for 2022 is higher than 2022 replace 2019, which is higher than 2019.
 
@@ -283,7 +318,7 @@ To assess the impact of temperature changes on mortality, we substituted the 202
 
 For model validation, we selected 90 cities across Europe. The RF model performed well with new data, with performance similar to the original cities ([Figure 9a–c](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1291)). However, gender differences were noted. For men, R<sup>2</sup> values exceeded 0.6 only in northern Norway and a few southern cities, while most regions had values around 0.5. The model's accuracy for women was significantly better, with high performance in southern cities, such as in Spain and Italy, and lower R<sup>2</sup> values only in the UK and inland cities. The final model achieved an R<sup>2</sup> of 0.584 in the independent cities, a 14% decrease, with an RMSE of 35.276, a 31.5% increase ([Figure 9d](https://www.tandfonline.com/doi/full/10.1080/15481603.2026.2667034#d1e1291)).
 
-**Figure 9.** Performance of the trained RF models considering temperature accumulation effects at 90 independent validation cities (using MOD11A1 temperature data). Spatial distribution of R<sup>2</sup> for models estimating mortality rates for the total population (a), men (b), and women (c) separately. (d) Scatter plot of predicted mortality and actual mortality using the RF model at 90 independent validation cities.
+**Figure 9.**  Performance of the trained RF models considering temperature accumulation effects at 90 independent validation cities (using MOD11A1 temperature data). Spatial distribution of R<sup>2</sup> for models estimating mortality rates for the total population (a), men (b), and women (c) separately. (d) Scatter plot of predicted mortality and actual mortality using the RF model at 90 independent validation cities.
 
 The four panel figure, arranged two by two, shows R squared spatial distribution for mortality rates and a scatter plot. Panel a, titled Estimation of total mortality rate, displays a map of Europe with regions shaded based on R squared values, ranging from less than 0.40 to greater than 0.80. Inset maps show England and Belgium and Netherlands. Panel b, titled Estimation of men mortality rate, shows a similar map with R squared values for men. Panel c, titled Estimation of women mortality rate, presents another map with R squared values for women. Panel d, titled Performance of estimated mortality rate, is a scatter plot with True mortality on the horizontal axis and Predicted mortality on the vertical axis, both ranging from 0 to 800. The plot shows a dense cluster of points along a diagonal line, indicating a strong correlation. A solid diagonal line represents the ideal prediction, and a dashed line shows the actual trend. The R squared value is 0.584 and RMSE is 35.276 death per million.
 
@@ -337,8 +372,8 @@ Future research can deepen in the following directions: 1) Integrating observati
 
 This study integrates nearly 24 years of warm season mortality data from 7,567,756 deaths across 122 European cities with remote sensing land surface temperature, revealing the differentiated health impacts of daytime and nighttime high-temperature exposure patterns and the spatiotemporal characteristics of cumulative heat effects. Key findings highlight the importance of Earth observation in health monitoring and adaptation planning:
 
-1. Nighttime high temperatures significantly increase mortality risk more than daytime temperatures. When temperatures exceed the MMT (22 °C), the mortality risk increases steeply, with the effect being 1.4 times stronger than that of daytime temperatures at the same increase. Significant population heterogeneity was observed, with women experiencing higher mortality (205 deaths per million, 95% CI = 160–250) compared to men (145 deaths per million, 95% CI = 95–195). Heat-related mortality also increases with age, particularly for individuals over 80 years old, where mortality reaches 26,932 deaths per million (95% CI = 17,774–36,090).
-2. Across Europe, the average duration of cumulative heat effects was about three weeks (up to five in Southern and Northern regions), with model performance peaking when the prior accumulated temperature (PAT = 70%) was considered (R<sup>2</sup> = 0.679, rRMSE = 11.21%). Incorporating cumulative temperature variables improved predictive accuracy by up to 75% compared with models using only current-week temperatures. Critically, detrending analysis confirmed that these cumulative heat effects remained significant after controlling for multiweek mortality trends and seasonality, indicating that the observed associations are robust and not driven by coincidental temporal patterns. Notably, nighttime accumulated temperatures had a much higher weight in the model than daytime temperatures, and predictions using ERA5-Land temperature data were consistent with those from MODIS satellite data (R<sup>2</sup> = 0.623). Spatially, the cumulative heat effects persist longer in the economically more developed northern regions and the hotter southern climates, while the relative risk in most northern cities is higher than in southern under identical temperature conditions. Model validation using 90 additional cities (R<sup>2</sup> = 0.584) confirmed the robustness and generalizability of these results.
+- (1) Nighttime high temperatures significantly increase mortality risk more than daytime temperatures. When temperatures exceed the MMT (22 °C), the mortality risk increases steeply, with the effect being 1.4 times stronger than that of daytime temperatures at the same increase. Significant population heterogeneity was observed, with women experiencing higher mortality (205 deaths per million, 95% CI = 160–250) compared to men (145 deaths per million, 95% CI = 95–195). Heat-related mortality also increases with age, particularly for individuals over 80 years old, where mortality reaches 26,932 deaths per million (95% CI = 17,774–36,090).
+- (2) Across Europe, the average duration of cumulative heat effects was about three weeks (up to five in Southern and Northern regions), with model performance peaking when the prior accumulated temperature (PAT = 70%) was considered (R<sup>2</sup> = 0.679, rRMSE = 11.21%). Incorporating cumulative temperature variables improved predictive accuracy by up to 75% compared with models using only current-week temperatures. Critically, detrending analysis confirmed that these cumulative heat effects remained significant after controlling for multiweek mortality trends and seasonality, indicating that the observed associations are robust and not driven by coincidental temporal patterns. Notably, nighttime accumulated temperatures had a much higher weight in the model than daytime temperatures, and predictions using ERA5-Land temperature data were consistent with those from MODIS satellite data (R<sup>2</sup> = 0.623). Spatially, the cumulative heat effects persist longer in the economically more developed northern regions and the hotter southern climates, while the relative risk in most northern cities is higher than in southern under identical temperature conditions. Model validation using 90 additional cities (R<sup>2</sup> = 0.584) confirmed the robustness and generalizability of these results.
 
 This study highlights the growing value of Earth observation for health monitoring and climate adaptation. By linking satellite-derived land surface temperature with multiweek mortality data, it shows that remote sensing can identify vulnerable populations and reveal cumulative thermal stress patterns overlooked by conventional meteorological records. The findings support heat early warning systems that incorporate cumulative exposure indicators and nighttime temperature monitoring within integrated risk frameworks. In urban settings, Earth observation can guide spatially targeted interventions—such as optimizing green infrastructure, improving building insulation, and enhancing nighttime ventilation—especially in districts with high concentrations of elderly or heat-sensitive residents. Overall, space-based monitoring provides an evidence-driven foundation for strengthening community resilience to escalating heat risks.
 
@@ -368,208 +403,208 @@ This research was supported by the National Natural Science Foundation of China 
 
 ## References (103 total, showing 103)
 
-1. Aldrich, C. 2020. “Process Variable Importance Analysis By Use of Random Forests in a Shapley Regression Framework.” *Minerals* 10 (5): 420. https://doi.org/10.3390/min10050420.
+1. Aldrich, C. 2020. “Process Variable Importance Analysis By Use of Random Forests in a Shapley Regression Framework.” *Minerals* 10 (5): 420. https://doi.org/10.3390/min10050420. [DOI](https://doi.org/10.3390/min10050420)
 
-2. Anderson, B. G., and M. Bell. 2009. “Weather-Related Mortality: How Heat, Cold, and Heat Waves Affect Mortality in the United States.” *Epidemiology (Cambridge, Mass.)* 20: 205–213. https://doi.org/10.1097/EDE.0b013e318190ee08.
+2. Anderson, B. G., and M. Bell. 2009. “Weather-Related Mortality: How Heat, Cold, and Heat Waves Affect Mortality in the United States.” *Epidemiology (Cambridge, Mass.)* 20: 205–213. https://doi.org/10.1097/EDE.0b013e318190ee08. [DOI](https://doi.org/10.1097/ede.0b013e318190ee08)
 
-3. Ballester, J., K. R. van Daalen, Z. Y. Chen, H. Achebak, J. M. Antó, X. Basagaña, J. Robine, et al. 2024. “The Effect of Temporal Data Aggregation to Assess the Impact of Changing Temperatures in Europe: An Epidemiological Modelling Study.” *The Lancet Regional Health-Europe* 36: 100779. https://doi.org/10.1016/j.lanepe.2023.100779.
+3. Ballester, J., K. R. van Daalen, Z. Y. Chen, H. Achebak, J. M. Antó, X. Basagaña, J. Robine, et al. 2024. “The Effect of Temporal Data Aggregation to Assess the Impact of Changing Temperatures in Europe: An Epidemiological Modelling Study.” *The Lancet Regional Health - Europe* 36: 100779. https://doi.org/10.1016/j.lanepe.2023.100779. [DOI](https://doi.org/10.1016/j.lanepe.2023.100779)
 
-4. Ballester, J., M. Quijal-Zamorano, R. F. Méndez Turrubiates, F. Pegenaute, F. R. Herrmann, J. M. Robine, X. Basagaña, C. Tonne, J. M. Antó, and H. Achebak. 2023. “Heat-Related Mortality in Europe during the Summer of 2022.” *Nature Medicine* 29: 1857–1866. https://doi.org/10.1038/s41591-023-02419-z.
+4. Ballester, J., M. Quijal-Zamorano, R. F. Méndez Turrubiates, F. Pegenaute, F. R. Herrmann, J. M. Robine, X. Basagaña, C. Tonne, J. M. Antó, and H. Achebak. 2023. “Heat-Related Mortality in Europe during the Summer of 2022.” *Nature Medicine* 29: 1857–1866. https://doi.org/10.1038/s41591-023-02419-z. [DOI](https://doi.org/10.1038/s41591-023-02419-z)
 
-5. Basagaña, X., and J. Ballester. 2024. “Unbiased Temperature-Related Mortality Estimates Using Weekly and Monthly Health Data: A New Method for Environmental Epidemiology and Climate Impact Studies.” *The Lancet Planetary Health* 8 (10): e766–e777. https://doi.org/10.1016/S2542-5196(24)00212-2.
+5. Basagaña, X., and J. Ballester. 2024. “Unbiased Temperature-Related Mortality Estimates Using Weekly and Monthly Health Data: A New Method for Environmental Epidemiology and Climate Impact Studies.” *The Lancet Planetary Health* 8 (10): e766–e777. https://doi.org/10.1016/S2542-5196(24)00212-2. [DOI](https://doi.org/10.1016/s2542-5196(24)00212-2)
 
-6. Basu, R., and J. M. Samet. 2002. “Relation between Elevated Ambient Temperature and Mortality: A Review of the Epidemiologic Evidence.” *Epidemiologic Reviews* 24 (2): 190–202. https://doi.org/10.1093/epirev/mxf007.
+6. Basu, R., and J. M. Samet. 2002. “Relation between Elevated Ambient Temperature and Mortality: A Review of the Epidemiologic Evidence.” *Epidemiologic Reviews* 24 (2): 190–202. https://doi.org/10.1093/epirev/mxf007. [DOI](https://doi.org/10.1093/epirev/mxf007)
 
-7. Bell, M. L., A. Gasparrini, and G. C. Benjamin. 2024. “Climate Change, Extreme Heat, and Health.” *New England Journal of Medicine* 390: 1793–1801. https://doi.org/10.1056/NEJMra2210769.
+7. Bell, M. L., A. Gasparrini, and G. C. Benjamin. 2024. “Climate Change, Extreme Heat, and Health.” *New England Journal of Medicine* 390: 1793–1801. https://doi.org/10.1056/NEJMra2210769. [DOI](https://doi.org/10.1056/nejmra2210769)
 
-8. Bellavia, A. 2025. Regression-Based Approaches for Mixture-Health Associations. In *Statistical Methods for Environmental Mixtures. Society, Environment and Statistics* 25–41, Cham: Springer. https://doi.org/10.1007/978-3-031-78987-8\_3
+8. Bellavia, A. 2025. Regression-Based Approaches for Mixture-Health Associations. In *Statistical Methods for Environmental Mixtures. Society, Environment and Statistics* 25–41, Cham: Springer. https://doi.org/10.1007/978-3-031-78987-8\_3 [DOI](https://doi.org/10.1007/978-3-031-78987-8_3)
 
-9. Bi, X., C. Y. Wu, Y. Wang, J. X. Li, C. F. Wang, A. Hahs, S. Mavoa, C. H. Song, C. Konrad, and M. Emch. 2023. “Changes in the Associations between Heatwaves and Human Mortality during Two Extreme Hot Summers in Shanghai, China.” *Sustainable Cities and Society* 95: 104581. https://doi.org/10.1016/j.scs.2023.104581.
+9. Bi, X., C. Y. Wu, Y. Wang, J. X. Li, C. F. Wang, A. Hahs, S. Mavoa, C. H. Song, C. Konrad, and M. Emch. 2023. “Changes in the Associations between Heatwaves and Human Mortality during Two Extreme Hot Summers in Shanghai, China.” *Sustainable Cities and Society* 95: 104581. https://doi.org/10.1016/j.scs.2023.104581. [DOI](https://doi.org/10.1016/j.scs.2023.104581)
 
-10. Bora, S. L., J. Das, S. J. Nath, K. Bhuyan, and P. J. Hazarika. 2025. “Harnessing Machine Learning for Climate Prediction: Evaluating the Efficacy of Random Forest and XGBoost Models, *Recent Advancement in Geographical Research*, edited by Das, J., A. Alam, 43–54. Cham: Springer. https://doi.org/10.1007/978-3-031-93335-6\_4.
+10. Bora, S. L., J. Das, S. J. Nath, K. Bhuyan, and P. J. Hazarika. 2025. “Harnessing Machine Learning for Climate Prediction: Evaluating the Efficacy of Random Forest and XGBoost Models, *Recent Advancement in Geographical Research*, edited by Das, J., A. Alam, 43–54. Cham: Springer. https://doi.org/10.1007/978-3-031-93335-6\_4. [DOI](https://doi.org/10.1007/978-3-031-93335-6_4)
 
-11. Boudreault, J., A. Ruf, C. Campagna, and F. Chebana. 2024. “Multi-Region Models Built with Machine and Deep Learning for Predicting Several Heat-Related Health Outcomes.” *Sustainable Cities and Society* 115: 105785. https://doi.org/10.1016/j.scs.2024.105785.
+11. Boudreault, J., A. Ruf, C. Campagna, and F. Chebana. 2024. “Multi-Region Models Built with Machine and Deep Learning for Predicting Several Heat-Related Health Outcomes.” *Sustainable Cities and Society* 115: 105785. https://doi.org/10.1016/j.scs.2024.105785. [DOI](https://doi.org/10.1016/j.scs.2024.105785)
 
-12. Boudreault, J., F. Lamothe, C. Campagna, and F. Chebana. 2025. “Machine Learning for Modelling the Health Impacts of Extreme Heat: A Comprehensive Literature Review.” *Environment International* 206: 109965. https://doi.org/10.1016/j.envint.2025.109965.
+12. Boudreault, J., F. Lamothe, C. Campagna, and F. Chebana. 2025. “Machine Learning for Modelling the Health Impacts of Extreme Heat: A Comprehensive Literature Review.” *Environment International* 206: 109965. https://doi.org/10.1016/j.envint.2025.109965. [DOI](https://doi.org/10.1016/j.envint.2025.109965)
 
-13. Breiman, L. 2001. “Random Forests.” *Machine Learning* 45: 5–32. https://doi.org/10.1023/A:1010933404324.
+13. Breiman, L. 2001. “Random Forests.” *Machine Learning* 45: 5–32. https://doi.org/10.1023/A:1010933404324. [DOI](https://doi.org/10.1023/a:1010933404324)
 
-14. Bryant, P. A., J. Trinder, and N. Curtis. 2004. “Sick and Tired: Does Sleep Have a Vital Role in the Immune System?.” *Nature Reviews Immunology* 4: 457–467. https://doi.org/10.1038/nri1369.
+14. Bryant, P. A., J. Trinder, and N. Curtis. 2004. “Sick and Tired: Does Sleep Have a Vital Role in the Immune System?.” *Nature Reviews Immunology* 4: 457–467. https://doi.org/10.1038/nri1369. [DOI](https://doi.org/10.1038/nri1369)
 
-15. Chen, J., M. Zhou, J. Yang, P. Yin, B. Wang, C. Ou, and Q. Liu, et al. 2020. “The Modifying Effects of Heat and Cold Wave Characteristics on Cardiovascular Mortality in 31 Major Chinese Cities.” *Environmental Research Letters* 15(10): 105009. https://doi.org/10.1088/1748-9326/abaea0.
+15. Chen, J., M. Zhou, J. Yang, P. Yin, B. Wang, C. Ou, and Q. Liu, et al. 2020. “The Modifying Effects of Heat and Cold Wave Characteristics on Cardiovascular Mortality in 31 Major Chinese Cities.” *Environmental Research Letters* 15(10): 105009. https://doi.org/10.1088/1748-9326/abaea0. [DOI](https://doi.org/10.1088/1748-9326/abaea0)
 
-16. Chestnut, L. G., W. S. Breffle, J. B. Smith, and L. S. Kalkstein. 1998. “Analysis of Differences in Hot-Weather-Related Mortality Across 44 US Metropolitan Areas.” *Environmental Science & Policy* 1: 59–70. https://doi.org/10.1016/S1462-9011(98)00015-X.
+16. Chestnut, L. G., W. S. Breffle, J. B. Smith, and L. S. Kalkstein. 1998. “Analysis of Differences in Hot-Weather-Related Mortality Across 44 US Metropolitan Areas.” *Environmental Science & Policy* 1: 59–70. https://doi.org/10.1016/S1462-9011(98)00015-X. [DOI](https://doi.org/10.1016/s1462-9011(98)00015-x)
 
-17. Coffel, E. D., R. M. Horton, and S. C. Sherwood. 2018. The Science of Adaptation to Extreme Heat. In *Resilience: The Science of Adaptation to Climate Change*W. L. Filho and J. Nalau, eds. 89–103. https://doi.org/10.1016/B978-0-12-811891-7.00007-4.
+17. Coffel, E. D., R. M. Horton, and S. C. Sherwood. 2018. The Science of Adaptation to Extreme Heat. In <em>Resilience: The Science of Adaptation to Climate Change</em>W. L. Filho and J. Nalau, eds. 89–103. https://doi.org/10.1016/B978-0-12-811891-7.00007-4. [DOI](https://doi.org/10.1016/b978-0-12-811891-7.00007-4)
 
-18. Conroy, G. 2024. “Global Warming Is on the Cusp of Crucial 1.5 °C Threshold, Suggest Ice-Core Data.” *Nature*. 2024-11-12. https://doi.org/10.1038/d41586-024-03655-0.
+18. Conroy, G. 2024. “Global Warming Is on the Cusp of Crucial 1.5 °C Threshold, Suggest Ice-Core Data.” *Nature*. 2024-11-12. https://doi.org/10.1038/d41586-024-03655-0. [DOI](https://doi.org/10.1038/d41586-024-03655-0)
 
-19. Cui, S. X., Y. C. Gao, Y. Z. Huang, L. L. Shen, Q. M. Zhao, Y. R. Pan, and S. L. Zhuang. 2023. “Advances and Applications of Machine Learning and Deep Learning in Environmental Ecology and Health.” *Environmental Pollution* 355: 122358. https://doi.org/10.1016/j.envpol.2023.122358.
+19. Cui, S. X., Y. C. Gao, Y. Z. Huang, L. L. Shen, Q. M. Zhao, Y. R. Pan, and S. L. Zhuang. 2023. “Advances and Applications of Machine Learning and Deep Learning in Environmental Ecology and Health.” *Environmental Pollution* 355: 122358. https://doi.org/10.1016/j.envpol.2023.122358. [DOI](https://doi.org/10.1016/j.envpol.2023.122358)
 
-20. Dang, T. N., D. Q. Van, H. Kusaka, X. T. Seposo, and Y. Honda. 2018. “Green Space and Deaths Attributable to the Urban Heat Island Effect in Ho Chi Minh City.” *American Journal of Public Health* 108: S137–S143. https://doi.org/10.2105/AJPH.2017.304243.
+20. Dang, T. N., D. Q. Van, H. Kusaka, X. T. Seposo, and Y. Honda. 2018. “Green Space and Deaths Attributable to the Urban Heat Island Effect in Ho Chi Minh City.” *American Journal of Public Health* 108: S137–S143. https://doi.org/10.2105/AJPH.2017.304243. [DOI](https://doi.org/10.2105/ajph.2017.304243)
 
-21. Davis, R. E., D. Hondula, and A. P. Patel. 2016. “Temperature Observation Time and Type Influence Estimates of Heat-Related Mortality in Seven U.S. Cities.” *Environmental Health Perspectives* 124 (6): 795–804. https://doi.org/10.1289/ehp.1509946.
+21. Davis, R. E., D. Hondula, and A. P. Patel. 2016. “Temperature Observation Time and Type Influence Estimates of Heat-Related Mortality in Seven U.S. Cities.” *Environmental Health Perspectives* 124 (6): 795–804. https://doi.org/10.1289/ehp.1509946. [DOI](https://doi.org/10.1289/ehp.1509946)
 
-22. Deryng, D., D. Conway, N. Ramankutty, J. Price, and R. Warren. 2014. “Global Crop Yield Response to Extreme Heat Stress under Multiple Climate Change Futures.” *Environmental Research Letters* 9: 034011. https://doi.org/10.1088/1748-9326/9/3/034011.
+22. Deryng, D., D. Conway, N. Ramankutty, J. Price, and R. Warren. 2014. “Global Crop Yield Response to Extreme Heat Stress under Multiple Climate Change Futures.” *Environmental Research Letters* 9: 034011. https://doi.org/10.1088/1748-9326/9/3/034011. [DOI](https://doi.org/10.1088/1748-9326/9/3/034011)
 
-23. Dowell, M., S. Bernard, C. Kilsedar, M. Gianinetto, O. Speyer, M. Kuffer, R. Grecchi, I. Gliottone, M. Melchiorri, et al. 2025. Earth Observation in Support of EU Policies for Urban Climate AdaptationLuxembourg: Publications Office of the European Union, JRC140369.https://data.europa.eu/doi/10.2760/4619381
+23. Dowell, M., S. Bernard, C. Kilsedar, M. Gianinetto, O. Speyer, M. Kuffer, R. Grecchi, I. Gliottone, M. Melchiorri, et al. 2025. Earth Observation in Support of EU Policies for Urban Climate AdaptationLuxembourg: Publications Office of the European Union, JRC140369.https://data.europa.eu/doi/10.2760/4619381 [DOI](https://doi.org/10.2760/4619381)
 
-24. Ebi, K. L., A. Capon, P. Berry, C. Broderick, R. de Dear, G. Havenith, Y. Honda, et al. 2021. “Hot Weather and Heat Extremes: Health Risks.” *The Lancet* 198 (10301): 698–708. https://doi.org/10.1016/S0140-6736(21)01208-3.
+24. Ebi, K. L., A. Capon, P. Berry, C. Broderick, R. de Dear, G. Havenith, Y. Honda, et al. 2021. “Hot Weather and Heat Extremes: Health Risks.” *The Lancet* 198 (10301): 698–708. https://doi.org/10.1016/S0140-6736(21)01208-3. [DOI](https://doi.org/10.1016/s0140-6736(21)01208-3)
 
-25. Estoque, R. C., S. W. Myint, C. Wang, M. Ooba, X. T. Seposo, T. Togawa, Y. Hijioka, K. Takahashi, and S. Nakamura. 2020. “Heat Health Risk Assessment in Philippine Cities Using Remotely Sensed Data and Social-Ecological Indicators.” *Nature Communications* 11: 1581. https://doi.org/10.1038/s41467-020-15218-8.
+25. Estoque, R. C., S. W. Myint, C. Wang, M. Ooba, X. T. Seposo, T. Togawa, Y. Hijioka, K. Takahashi, and S. Nakamura. 2020. “Heat Health Risk Assessment in Philippine Cities Using Remotely Sensed Data and Social-Ecological Indicators.” *Nature Communications* 11: 1581. https://doi.org/10.1038/s41467-020-15218-8. [DOI](https://doi.org/10.1038/s41467-020-15218-8)
 
-26. Forzieri, G., A. Bianchi, F. B. Silva, M. A. M. Herrera, A. Leblois, C. Lavalle, J. C. J. H. Aerts, and L. Feyen. 2018. “Escalating Impacts of Climate Extremes on Critical Infrastructures in Europe.” *Global Environmental Change* 48: 97–107. https://doi.org/10.1016/j.gloenvcha.2017.11.007.
+26. Forzieri, G., A. Bianchi, F. B. Silva, M. A. M. Herrera, A. Leblois, C. Lavalle, J. C. J. H. Aerts, and L. Feyen. 2018. “Escalating Impacts of Climate Extremes on Critical Infrastructures in Europe.” *Global Environmental Change* 48: 97–107. https://doi.org/10.1016/j.gloenvcha.2017.11.007. [DOI](https://doi.org/10.1016/j.gloenvcha.2017.11.007)
 
-27. Gao, Y., L. Lin, P. Yin, H. Kan, R. Chen, and M. Zhou. 2024. “Heat Exposure and Dementia-Related Mortality in China.” *JAMA Network Open* 7(6): e2419250. https://doi.org/10.1001/jamanetworkopen.2024.19250.
+27. Gao, Y., L. Lin, P. Yin, H. Kan, R. Chen, and M. Zhou. 2024. “Heat Exposure and Dementia-Related Mortality in China.” *JAMA Network Open* 7(6): e2419250. https://doi.org/10.1001/jamanetworkopen.2024.19250. [DOI](https://doi.org/10.1001/jamanetworkopen.2024.19250)
 
-28. Gasparrini, A. 2014. “Modeling Exposure-Lag-Response Associations with Distributed Lag Nonlinear Models.” *Statistical Medicine* 33: 881–899. https://doi.org/10.1002/sim.5963.
+28. Gasparrini, A. 2014. “Modeling Exposure-Lag-Response Associations with Distributed Lag Nonlinear Models.” *Statistical Medicine* 33: 881–899. https://doi.org/10.1002/sim.5963. [DOI](https://doi.org/10.1002/sim.5963)
 
-29. Gasparrini, A. 2021. “The Case Time Series Design.” *Epidemiology (Cambridge, Mass.)* 32 (6): 829–837. https://doi.org/10.1097/ede.0000000000001410.
+29. Gasparrini, A. 2021. “The Case Time Series Design.” *Epidemiology (Cambridge, Mass.)* 32 (6): 829–837. https://doi.org/10.1097/ede.0000000000001410. [DOI](https://doi.org/10.1097/ede.0000000000001410)
 
-30. Gasparrini, A., and B. Armstrong. 2013. “Reducing and Meta-Analysing Estimates from Distributed Lag Nonlinear Models.” *BMC Medical Research Methodology* 13 (1): 1. https://doi.org/10.1186/1471-2288-13-1.
+30. Gasparrini, A., and B. Armstrong. 2013. “Reducing and Meta-Analysing Estimates from Distributed Lag Nonlinear Models.” *BMC Medical Research Methodology* 13 (1): 1. https://doi.org/10.1186/1471-2288-13-1. [DOI](https://doi.org/10.1186/1471-2288-13-1)
 
-31. Gasparrini, A., B. Armstrong, and M. G. Kenward. 2010. “Distributed Lag Non-Linear Models.” *Statistics in Medicine* 29 (21): 2224–2234. https://doi.org/10.1002/sim.3940.
+31. Gasparrini, A., B. Armstrong, and M. G. Kenward. 2010. “Distributed Lag Non-Linear Models.” *Statistics in Medicine* 29 (21): 2224–2234. https://doi.org/10.1002/sim.3940. [DOI](https://doi.org/10.1002/sim.3940)
 
-32. Gasparrini, A., Y. Guo, M. Hashizume, E. Lavigne, A. Zanobetti, J. Schwartz, A. Tobias, et al. 2015. “Mortality Risk Attributable to High and Low Ambient Temperature: A Multicountry Observational Study.” *The Lancet* 386 (9991): 369–375. https://doi.org/10.1016/S0140-6736(14)62114-0.
+32. Gasparrini, A., Y. Guo, M. Hashizume, E. Lavigne, A. Zanobetti, J. Schwartz, A. Tobias, et al. 2015. “Mortality Risk Attributable to High and Low Ambient Temperature: A Multicountry Observational Study.” *The Lancet* 386 (9991): 369–375. https://doi.org/10.1016/S0140-6736(14)62114-0. [DOI](https://doi.org/10.1016/s0140-6736(14)62114-0)
 
-33. Ge, E., H. Feng, N. Grubic, X. Liu, H. Zhang, X. Wei, M. Luo, and L. Chen. 2024. “Long-Term Effects of Coarse Particulate Matter and Modifications By Temperature and Relative Humidity on All-Cause Mortality in an MDR-TB Cohort.” *European Respiratory Journal* 64(suppl 68): PA472. https://doi.org/10.1183/13993003.congress-2024.PA472.
+33. Ge, E., H. Feng, N. Grubic, X. Liu, H. Zhang, X. Wei, M. Luo, and L. Chen. 2024. “Long-Term Effects of Coarse Particulate Matter and Modifications By Temperature and Relative Humidity on All-Cause Mortality in an MDR-TB Cohort.” *European Respiratory Journal* 64(suppl 68): PA472. https://doi.org/10.1183/13993003.congress-2024.PA472. [DOI](https://doi.org/10.1183/13993003.congress-2024.pa472)
 
-34. Green, H., J. Bailey, L. Schwarz, J. Vanos, K. Ebi, and T. Benmarhnia. 2019. “Impact of Heat on Mortality and Morbidity in Low and Middle-Income Countries: A Review of the Epidemiological Evidence and Considerations for Future Research.” *Environmental Research* 171: 80–91. https://doi.org/10.1016/j.envres.2019.01.010.
+34. Green, H., J. Bailey, L. Schwarz, J. Vanos, K. Ebi, and T. Benmarhnia. 2019. “Impact of Heat on Mortality and Morbidity in Low and Middle-Income Countries: A Review of the Epidemiological Evidence and Considerations for Future Research.” *Environmental Research* 171: 80–91. https://doi.org/10.1016/j.envres.2019.01.010. [DOI](https://doi.org/10.1016/j.envres.2019.01.010)
 
-35. Guo, Y., A. Gasparrini, B. G. Armstrong, B. Tawatsupa, A. Tobias, E. Lavigne, MdSZS Coelho, et al. 2017. “Heat Wave and Mortality: A Multicountry, Multicommunity Study.” *Environmental Health Perspectives* 125 (8): 087006. https://doi.org/10.1289/ehp1026.
+35. Guo, Y., A. Gasparrini, B. G. Armstrong, B. Tawatsupa, A. Tobias, E. Lavigne, MdSZS Coelho, et al. 2017. “Heat Wave and Mortality: A Multicountry, Multicommunity Study.” *Environmental Health Perspectives* 125 (8): 087006. https://doi.org/10.1289/ehp1026. [DOI](https://doi.org/10.1289/ehp1026)
 
-36. Hanson, C., J. de Bont, K. S. Annerstedt, MdR Alsina, F. Nobile, N. Roos, P. Waiswa, et al. 2024. “A Time-Stratified, case–crossover Study of Heat Exposure and Perinatal Mortality from 16 Hospitals in Sub-Saharan Africa.” *Nature Medicine* 30: 3106–3113. https://doi.org/10.1038/s41591-024-03245-7.
+36. Hanson, C., J. de Bont, K. S. Annerstedt, MdR Alsina, F. Nobile, N. Roos, P. Waiswa, et al. 2024. “A Time-Stratified, case–crossover Study of Heat Exposure and Perinatal Mortality from 16 Hospitals in Sub-Saharan Africa.” *Nature Medicine* 30: 3106–3113. https://doi.org/10.1038/s41591-024-03245-7. [DOI](https://doi.org/10.1038/s41591-024-03245-7)
 
-37. He, C., H. Kim, M. Hashizume, W. Lee, Y. Honda, P. L. Kinney, A. Schneider, et al. 2022. “The Effects of Night-Time Warming on Mortality Burden under Future Climate Change Scenarios: A Modelling Study.” *Lancet Planet Health* 6 (8): E648–E657. https://doi.org/10.1016/S2542-5196(22)00139-5.
+37. He, C., H. Kim, M. Hashizume, W. Lee, Y. Honda, P. L. Kinney, A. Schneider, et al. 2022. “The Effects of Night-Time Warming on Mortality Burden under Future Climate Change Scenarios: A Modelling Study.” *Lancet Planet Health* 6 (8): E648–E657. https://doi.org/10.1016/S2542-5196(22)00139-5. [DOI](https://doi.org/10.1016/s2542-5196(22)00139-5)
 
-38. Heaviside, C., S. Vardoulakis, and X. M. Cai. 2016. “Attribution of Mortality to the Urban Heat Island during Heatwaves in the West Midlands, UK.” *Environmental Health* 15 (suppl 1): 27. https://doi.org/10.1186/s12940-016-0100-9.
+38. Heaviside, C., S. Vardoulakis, and X. M. Cai. 2016. “Attribution of Mortality to the Urban Heat Island during Heatwaves in the West Midlands, UK.” *Environmental Health* 15 (suppl 1): 27. https://doi.org/10.1186/s12940-016-0100-9. [DOI](https://doi.org/10.1186/s12940-016-0100-9)
 
-39. Heidenreich, A., and A. H. Thieken. 2024. “Individual Heat Adaptation: Analyzing Risk Communication, Warnings, Heat Risk Perception, and Protective Behavior in Three German Cities.” *Risk Analysis* 44: 1788–1808. https://doi.org/10.1111/risa.14278.
+39. Heidenreich, A., and A. H. Thieken. 2024. “Individual Heat Adaptation: Analyzing Risk Communication, Warnings, Heat Risk Perception, and Protective Behavior in Three German Cities.” *Risk Analysis* 44: 1788–1808. https://doi.org/10.1111/risa.14278. [DOI](https://doi.org/10.1111/risa.14278)
 
-40. Hondula, D. M., R. C. Balling, J. K. Vanos, and M. Georgescu. 2015. “Rising Temperatures, Human Health, and the Role of Adaptation.” *Current Climate Change Reports* 1: 144–154. https://doi.org/10.1007/s40641-015-0016-4.
+40. Hondula, D. M., R. C. Balling, J. K. Vanos, and M. Georgescu. 2015. “Rising Temperatures, Human Health, and the Role of Adaptation.” *Current Climate Change Reports* 1: 144–154. https://doi.org/10.1007/s40641-015-0016-4. [DOI](https://doi.org/10.1007/s40641-015-0016-4)
 
-41. Hone, T., V. Saraceni, C. M. Coeli, C. Medina Coeli, A. Trajman, D. Rasella, C. Millett, B. Durovni, and J. Macinko. 2020. “Primary Healthcare Expansion and Mortality in Brazil’S Urban Poor: A Cohort Analysis of 1.2 Million Adults.” *PLOS Medicine* 17: e1003357. https://doi.org/10.1371/journal.pmed.1003357.
+41. Hone, T., V. Saraceni, C. M. Coeli, C. Medina Coeli, A. Trajman, D. Rasella, C. Millett, B. Durovni, and J. Macinko. 2020. “Primary Healthcare Expansion and Mortality in Brazil’S Urban Poor: A Cohort Analysis of 1.2 Million Adults.” *PLOS Medicine* 17: e1003357. https://doi.org/10.1371/journal.pmed.1003357. [DOI](https://doi.org/10.1371/journal.pmed.1003357)
 
-42. Hu, J., Y. Er, X. Deng, T. Liu, F. Zeng, P. Ye, G. He, et al. 2024. “Non-Fatal Injury Burden Attributed to Nighttime Temperature during the 1990s–2010s in China.” *NPJ Climate and Atmospheric Science* 7: 271. https://doi.org/10.1038/s41612-024-00825-9.
+42. Hu, J., Y. Er, X. Deng, T. Liu, F. Zeng, P. Ye, G. He, et al. 2024. “Non-Fatal Injury Burden Attributed to Nighttime Temperature during the 1990s–2010s in China.” *NPJ Climate and Atmospheric Science* 7: 271. https://doi.org/10.1038/s41612-024-00825-9. [DOI](https://doi.org/10.1038/s41612-024-00825-9)
 
-43. Huang, A., R. P. Shen, W. L. Di, and H. M. Han. 2021. “A Methodology to Reconstruct LAI Time Series Data Based on Generative Adversarial Network and Improved Savitzky-Golay Filter.” *International Journal of Applied Earth Observation and Geoinformation* 105: 102633. https://doi.org/10.1016/j.jag.2021.102633.
+43. Huang, A., R. P. Shen, W. L. Di, and H. M. Han. 2021. “A Methodology to Reconstruct LAI Time Series Data Based on Generative Adversarial Network and Improved Savitzky-Golay Filter.” *International Journal of Applied Earth Observation and Geoinformation* 105: 102633. https://doi.org/10.1016/j.jag.2021.102633. [DOI](https://doi.org/10.1016/j.jag.2021.102633)
 
-44. Huang, Y., F. Mao, Y. T. Xu, J. Qi, W. Zhang, C. Li, and M. Zhou. 2025. “Association between Urban Heat Islands and Heat-Related Mortality in 70 Pairs of Adjacent Urban-Rural Counties Among 8 Topographic Regions in China.” *Sustainable Cities and Society* 121: 106182. https://doi.org/10.1016/j.scs.2025.106182.
+44. Huang, Y., F. Mao, Y. T. Xu, J. Qi, W. Zhang, C. Li, and M. Zhou. 2025. “Association between Urban Heat Islands and Heat-Related Mortality in 70 Pairs of Adjacent Urban-Rural Counties Among 8 Topographic Regions in China.” *Sustainable Cities and Society* 121: 106182. https://doi.org/10.1016/j.scs.2025.106182. [DOI](https://doi.org/10.1016/j.scs.2025.106182)
 
-45. Iungman, T., M. C. MSc, F. Marando, M. Cirach, E. Pereira Barboza, S. Khomenko, P. Masselot, et al. 2023. “Cooling Cities through Urban Green Infrastructure: A Health Impact Assessment of European Cities.” *The Lancet* 401: 577–589. https://doi.org/10.1016/S0140-6736(22)02585-5.
+45. Iungman, T., M. C. MSc, F. Marando, M. Cirach, E. Pereira Barboza, S. Khomenko, P. Masselot, et al. 2023. “Cooling Cities through Urban Green Infrastructure: A Health Impact Assessment of European Cities.” *The Lancet* 401: 577–589. https://doi.org/10.1016/S0140-6736(22)02585-5. [DOI](https://doi.org/10.1016/s0140-6736(22)02585-5)
 
-46. Joacim, R., E. Kristie, and F. Bertil. 2011. “Mortality Related to Temperature and Persistent Extreme temperatures—A Study of Cause-Specific and Age-Stratified Mortality.” *Epidemiology (Cambridge, Mass.)* 22 (1): S13. https://doi.org/10.1097/01.ede.0000391695.12070.6a.
+46. Joacim, R., E. Kristie, and F. Bertil. 2011. “Mortality Related to Temperature and Persistent Extreme temperatures—A Study of Cause-Specific and Age-Stratified Mortality.” *Epidemiology (Cambridge, Mass.)* 22 (1): S13. https://doi.org/10.1097/01.ede.0000391695.12070.6a. [DOI](https://doi.org/10.1097/01.ede.0000391695.12070.6a)
 
-47. Kephart, J. L., B. N. Sánchez, J. Moore, L. H. Schinasi, M. Bakhtsiyarava, Y. Ju, N. Gouveia, et al. 2022. “City-Level Impact of Extreme Temperatures and Mortality in Latin America.” *Nature Medicine* 28: 1700–1705. https://doi.org/10.1038/s41591-022-01872-6.
+47. Kephart, J. L., B. N. Sánchez, J. Moore, L. H. Schinasi, M. Bakhtsiyarava, Y. Ju, N. Gouveia, et al. 2022. “City-Level Impact of Extreme Temperatures and Mortality in Latin America.” *Nature Medicine* 28: 1700–1705. https://doi.org/10.1038/s41591-022-01872-6. [DOI](https://doi.org/10.1038/s41591-022-01872-6)
 
-48. Kim, Y., and Y. C. Kim. 2022. “Explainable Heat-Related Mortality with Random Forest and SHapley Additive exPlanations (SHAP) Models.” *Sustainable Cities and Society* 79: 103677. https://doi.org/10.1016/j.scs.2022.103677.
+48. Kim, Y., and Y. C. Kim. 2022. “Explainable Heat-Related Mortality with Random Forest and SHapley Additive exPlanations (SHAP) Models.” *Sustainable Cities and Society* 79: 103677. https://doi.org/10.1016/j.scs.2022.103677. [DOI](https://doi.org/10.1016/j.scs.2022.103677)
 
-49. Kim, D. W., R. C. Deo, S. J. Park, and J. Lee. 2019. “Weekly Heat Wave Death Prediction Model Using Zero-Inflated Regression Approach.” *Theoretical and Applied Climatology* 137: 823–838. https://doi.org/10.1007/s00704-018-2636-9.
+49. Kim, D. W., R. C. Deo, S. J. Park, and J. Lee. 2019. “Weekly Heat Wave Death Prediction Model Using Zero-Inflated Regression Approach.” *Theoretical and Applied Climatology* 137: 823–838. https://doi.org/10.1007/s00704-018-2636-9. [DOI](https://doi.org/10.1007/s00704-018-2636-9)
 
-50. Konstantinoudis, Garyfallos, Anthony Hauser, and Julien Riou. 2018. “Bayesian ensemble mo delling to monitor excess deaths during summer 2022 in Switzerland.” arXiv, 10.48550/arXiv.2308.15251.
+50. Konstantinoudis, Garyfallos, Anthony Hauser, and Julien Riou. 2018. “Bayesian ensemble mo delling to monitor excess deaths during summer 2022 in Switzerland.” arXiv, 10.48550/arXiv.2308.15251. [DOI](https://doi.org/10.48550/arxiv.2308.15251)
 
-51. Lee, K., Y. Kim, H. C. Sung, R. Jang, J. Ryu, and S. W. Jeon. 2020. “Trend Analysis of Urban Heat Island Intensity According to Urban Area Change in Asian Mega Cities.” *Sustainability* 12: 112. https://doi.org/10.3390/su12010112.
+51. Lee, K., Y. Kim, H. C. Sung, R. Jang, J. Ryu, and S. W. Jeon. 2020. “Trend Analysis of Urban Heat Island Intensity According to Urban Area Change in Asian Mega Cities.” *Sustainability* 12: 112. https://doi.org/10.3390/su12010112. [DOI](https://doi.org/10.3390/su12010112)
 
-52. Li, Z., Y. Fan, Z. Xu, H. C. Ho, S. Tong, C. Huang, Z. Bai, et al. 2024. “Exceptional Heatwaves and Mortality in Europe: Greater Impacts Since the Coronavirus Disease 2019 Outbreak.” *Environmental Pollution* 363: 125058. https://doi.org/10.1016/j.envpol.2024.125058.
+52. Li, Z., Y. Fan, Z. Xu, H. C. Ho, S. Tong, C. Huang, Z. Bai, et al. 2024. “Exceptional Heatwaves and Mortality in Europe: Greater Impacts Since the Coronavirus Disease 2019 Outbreak.” *Environmental Pollution* 363: 125058. https://doi.org/10.1016/j.envpol.2024.125058. [DOI](https://doi.org/10.1016/j.envpol.2024.125058)
 
-53. Liu, J. D., Y. Zhang, M. Li, J. Qi, P. Yin, C. He, Y. Gao, et al. 2024. “Rising Cause-Specific Mortality Risk and Burden of Compound Heatwaves Amid Climate Change.” *Nature Climate Change* 14: 1201–1209. https://doi.org/10.1038/s41558-024-02137-5.
+53. Liu, J. D., Y. Zhang, M. Li, J. Qi, P. Yin, C. He, Y. Gao, et al. 2024. “Rising Cause-Specific Mortality Risk and Burden of Compound Heatwaves Amid Climate Change.” *Nature Climate Change* 14: 1201–1209. https://doi.org/10.1038/s41558-024-02137-5. [DOI](https://doi.org/10.1038/s41558-024-02137-5)
 
-54. Liu, J., H. Kim, M. Hashizume, W. Lee, Y. Honda, C. He, H. Kan, and R. Chen. 2025. “Nonlinear Exposure-Response Associations of Daytime, Nighttime, and Day-Night Compound Heatwaves with Mortality Amid Climate Change.” *Nature Communications* 16: 635. https://doi.org/10.1038/s41467-025-56067-7.
+54. Liu, J., H. Kim, M. Hashizume, W. Lee, Y. Honda, C. He, H. Kan, and R. Chen. 2025. “Nonlinear Exposure-Response Associations of Daytime, Nighttime, and Day-Night Compound Heatwaves with Mortality Amid Climate Change.” *Nature Communications* 16: 635. https://doi.org/10.1038/s41467-025-56067-7. [DOI](https://doi.org/10.1038/s41467-025-56067-7)
 
-55. Lüthi, S., C. Fairless, E. M. Fischer, N. Scovronick, B. Armstrong, M. D. Coelho, Y. L. Guo, Y. M. Guo, Y. Honda, V. Huber, J. Kyselý, E. Lavign, D. Royé, N. Ryti, S. Silva, A. Urban, A. Gasparrini, D. N. Bresch, and A. M. Vicedo-Cabrera, et al. 2023. “Rapid Increase in the Risk of Heat-Related Mortality.” *Nature Communications* 14: 4894. https://doi.org/10.1038/s41467-023-40599-x.
+55. Lüthi, S., C. Fairless, E. M. Fischer, N. Scovronick, B. Armstrong, M. D. Coelho, Y. L. Guo, Y. M. Guo, Y. Honda, V. Huber, J. Kyselý, E. Lavign, D. Royé, N. Ryti, S. Silva, A. Urban, A. Gasparrini, D. N. Bresch, and A. M. Vicedo-Cabrera, et al. 2023. “Rapid Increase in the Risk of Heat-Related Mortality.” *Nature Communications* 14: 4894. https://doi.org/10.1038/s41467-023-40599-x. [DOI](https://doi.org/10.1038/s41467-023-40599-x)
 
-56. Meier-Ewert, H. K., P. M. Ridker, N. Rifai, M. M. Regan, N. J. Price, D. F. Dinges, and J. M. Mullington. 2004. “Effect of Sleep Loss on C-reactive Protein, an Inflammatory Marker of Cardiovascular Risk.” *Journal of The American College of Cardiology* 43: 678–683. https://doi.org/10.1016/j.jacc.2003.07.050.
+56. Meier-Ewert, H. K., P. M. Ridker, N. Rifai, M. M. Regan, N. J. Price, D. F. Dinges, and J. M. Mullington. 2004. “Effect of Sleep Loss on C-reactive Protein, an Inflammatory Marker of Cardiovascular Risk.” *Journal of The American College of Cardiology* 43: 678–683. https://doi.org/10.1016/j.jacc.2003.07.050. [DOI](https://doi.org/10.1016/j.jacc.2003.07.050)
 
-57. Mistry, M. N., R. Schneider, P. Masselot, D. Royé, B. Armstrong, J. Kyselý, H. Orru, et al. 2022. “Comparison of Weather Station and Climate Reanalysis Data for Modelling Temperature-Related Mortality.” *Scientific Reports* 12: 5178. https://doi.org/10.1038/s41598-022-09049-4.
+57. Mistry, M. N., R. Schneider, P. Masselot, D. Royé, B. Armstrong, J. Kyselý, H. Orru, et al. 2022. “Comparison of Weather Station and Climate Reanalysis Data for Modelling Temperature-Related Mortality.” *Scientific Reports* 12: 5178. https://doi.org/10.1038/s41598-022-09049-4. [DOI](https://doi.org/10.1038/s41598-022-09049-4)
 
-58. Mitraka, Z., G. Lantzanakis, E. Panagiotakis, N. Chrysoulakis, G. Somarakis, M. Marconcini, C. Feigenwinter, and D. Lauwaet. 2025. “Prototypes for Enhanced Urban Heat Monitoring Leveraging Copernicus Services and Satellite Data.” *Discover Cities* 2: 14. https://doi.org/10.1007/s44327-025-00059-1.
+58. Mitraka, Z., G. Lantzanakis, E. Panagiotakis, N. Chrysoulakis, G. Somarakis, M. Marconcini, C. Feigenwinter, and D. Lauwaet. 2025. “Prototypes for Enhanced Urban Heat Monitoring Leveraging Copernicus Services and Satellite Data.” *Discover Cities* 2: 14. https://doi.org/10.1007/s44327-025-00059-1. [DOI](https://doi.org/10.1007/s44327-025-00059-1)
 
-59. Mora, C., B. Dousset, I. R. Caldwell, F. E. Powell, R. C. Geronimo, C. R. Bielecki, C. W. W. Counsell, et al. 2017. “Global Risk of Deadly Heat.” *Nature Climate Change* 7 (7): 501–506. https://doi.org/10.1038/nclimate3322.
+59. Mora, C., B. Dousset, I. R. Caldwell, F. E. Powell, R. C. Geronimo, C. R. Bielecki, C. W. W. Counsell, et al. 2017. “Global Risk of Deadly Heat.” *Nature Climate Change* 7 (7): 501–506. https://doi.org/10.1038/nclimate3322. [DOI](https://doi.org/10.1038/nclimate3322)
 
-60. Murage, Peninah, Helen L. Macintyre, Clare Heaviside, Sotiris Vardoulakis, Neven Fučkar, Ruksana H. Rimi, and Shakoor Hajat. 2024. “Future temperature-related mortality in the UK under climate change scenarios: Impact of population ageing and bias-corrected climate projections.” Environmental Research 259: 119565. 119565. 10.1016/j.envres.2024.119565.
+60. Murage, Peninah, Helen L. Macintyre, Clare Heaviside, Sotiris Vardoulakis, Neven Fučkar, Ruksana H. Rimi, and Shakoor Hajat. 2024. “Future temperature-related mortality in the UK under climate change scenarios: Impact of population ageing and bias-corrected climate projections.” Environmental Research 259: 119565. 119565. 10.1016/j.envres.2024.119565. [DOI](https://doi.org/10.1016/j.envres.2024.119565)
 
-61. Naserikia, M., M. A. Hart, N. Nazarian, B. Bechtel, M. Lipson, and K. A. Nice. 2023. “Land Surface and Air Temperature Dynamics: The Role of Urban Form and Seasonality.” *Science of The Total Environment* 905: 167306. https://doi.org/10.1016/j.scitotenv.2023.167306.
+61. Naserikia, M., M. A. Hart, N. Nazarian, B. Bechtel, M. Lipson, and K. A. Nice. 2023. “Land Surface and Air Temperature Dynamics: The Role of Urban Form and Seasonality.” *Science of The Total Environment* 905: 167306. https://doi.org/10.1016/j.scitotenv.2023.167306. [DOI](https://doi.org/10.1016/j.scitotenv.2023.167306)
 
-62. Obradovich, N., R. Migliorini, S. C. Mednick, and J. H. Fowler. 2017. “Nighttime Temperature and Human Sleep Loss in a Changing Climate.” *Science Advances* 3(5): e1601555. https://doi.org/10.1126/sciadv.1601555.
+62. Obradovich, N., R. Migliorini, S. C. Mednick, and J. H. Fowler. 2017. “Nighttime Temperature and Human Sleep Loss in a Changing Climate.” *Science Advances* 3(5): e1601555. https://doi.org/10.1126/sciadv.1601555. [DOI](https://doi.org/10.1126/sciadv.1601555)
 
-63. Ostro, B. D., L. A. Roth, R. S. Green, and R. Basu. 2009. “Estimating the Mortality Effect of the July 2006 California Heat Wave.” *Environmental Research* 109 (5): 614–619. https://doi.org/10.1016/j.envres.2009.03.010.
+63. Ostro, B. D., L. A. Roth, R. S. Green, and R. Basu. 2009. “Estimating the Mortality Effect of the July 2006 California Heat Wave.” *Environmental Research* 109 (5): 614–619. https://doi.org/10.1016/j.envres.2009.03.010. [DOI](https://doi.org/10.1016/j.envres.2009.03.010)
 
-64. Pattenden, S., B. Nikiforov, and B. G. Armstrong. 2003. “Mortality and Temperature in Sofia and London.” *Journal of Epidemiology And Community Health* 57: 628–633. https://doi.org/10.1136/jech.57.8.628.
+64. Pattenden, S., B. Nikiforov, and B. G. Armstrong. 2003. “Mortality and Temperature in Sofia and London.” *Journal of Epidemiology And Community Health* 57: 628–633. https://doi.org/10.1136/jech.57.8.628. [DOI](https://doi.org/10.1136/jech.57.8.628)
 
-65. Qian, L. 2025. “Supplementary Data for Quantifying Cumulative Heat Effects on Heat-Related Mortality Using MODIS Land Surface Temperature Data. Figshare.” *Dataset*. https://doi.org/10.6084/m9.figshare.30879479.v2.
+65. Qian, L. 2025. “Supplementary Data for Quantifying Cumulative Heat Effects on Heat-Related Mortality Using MODIS Land Surface Temperature Data. Figshare.” *Dataset*. https://doi.org/10.6084/m9.figshare.30879479.v2. [DOI](https://doi.org/10.6084/m9.figshare.30879479.v2)
 
-66. Qian, L., X. J. Yu, L. F. Wu, Z. Zhang, S. Fan, R. Du, X. Liu, et al. 2024a. “Improving High Uncertainty of Evapotranspiration Products under Extreme Climatic Conditions Based on Deep Learning and ERA5 Reanalysis Data.” *Journal of Hydrology* 641: 131755. https://doi.org/10.1016/j.jhydrol.2024.131755.
+66. Qian, L., X. J. Yu, L. F. Wu, Z. Zhang, S. Fan, R. Du, X. Liu, et al. 2024a. “Improving High Uncertainty of Evapotranspiration Products under Extreme Climatic Conditions Based on Deep Learning and ERA5 Reanalysis Data.” *Journal of Hydrology* 641: 131755. https://doi.org/10.1016/j.jhydrol.2024.131755. [DOI](https://doi.org/10.1016/j.jhydrol.2024.131755)
 
-67. Qian, L., L. F. Wu, Z. T. Zhang, J. Fan, X. Yu, X. Liu, Q. Yang, and Y. Cui. 2024b. “A Gap Filling Method for Daily Evapotranspiration of Global Flux Data Sets Based on Deep Learning.” *Journal of Hydrology* 641: 131787. https://doi.org/10.1016/j.jhydrol.2024.131787.
+67. Qian, L., L. F. Wu, Z. T. Zhang, J. Fan, X. Yu, X. Liu, Q. Yang, and Y. Cui. 2024b. “A Gap Filling Method for Daily Evapotranspiration of Global Flux Data Sets Based on Deep Learning.” *Journal of Hydrology* 641: 131787. https://doi.org/10.1016/j.jhydrol.2024.131787. [DOI](https://doi.org/10.1016/j.jhydrol.2024.131787)
 
-68. Rains, D. R., I. Trigo, E. Dutra, S. Ermida, D. Ghent, P. Hulsman, J. Gómez-Dans, and D. G. Miralles. 2024. “High-Resolution (1 Km) All-Sky Net Radiation over Europe Enabled By the Merging of Land Surface Temperature Retrievals from Geostationary and Polar-Orbiting Satellites.” *Earth System Science Data* 16 (1): 567–593. https://doi.org/10.5194/essd-16-567-2024.
+68. Rains, D. R., I. Trigo, E. Dutra, S. Ermida, D. Ghent, P. Hulsman, J. Gómez-Dans, and D. G. Miralles. 2024. “High-Resolution (1 Km) All-Sky Net Radiation over Europe Enabled By the Merging of Land Surface Temperature Retrievals from Geostationary and Polar-Orbiting Satellites.” *Earth System Science Data* 16 (1): 567–593. https://doi.org/10.5194/essd-16-567-2024. [DOI](https://doi.org/10.5194/essd-16-567-2024)
 
-69. Randazzo, T., E. De Cian, and M. N. Mistry. 2020. “Air Conditioning and Electricity Expenditure: The Role of Climate in Temperate Countries.” *Economic Modelling* 90: 273–287. https://doi.org/10.1016/j.econmod.2020.05.001.
+69. Randazzo, T., E. De Cian, and M. N. Mistry. 2020. “Air Conditioning and Electricity Expenditure: The Role of Climate in Temperate Countries.” *Economic Modelling* 90: 273–287. https://doi.org/10.1016/j.econmod.2020.05.001. [DOI](https://doi.org/10.1016/j.econmod.2020.05.001)
 
-70. Relvas, H., R. Monjo, S. Coelho, and J. Ferreira. 2025. “Rising Temperatures, Rising Risks: Heat-Related Mortality in Europe under Climate Change.” *Earth Systems and Environment* 10: 1583–1594. https://doi.org/10.1007/s41748-025-00692-1.
+70. Relvas, H., R. Monjo, S. Coelho, and J. Ferreira. 2025. “Rising Temperatures, Rising Risks: Heat-Related Mortality in Europe under Climate Change.” *Earth Systems and Environment* 10: 1583–1594. https://doi.org/10.1007/s41748-025-00692-1. [DOI](https://doi.org/10.1007/s41748-025-00692-1)
 
-71. Rippstein, V., E. Schrijver, S. Eckert, and S. M. Vicedo-Cabrera. 2023. “Trends in Tropical Nights and Their Effects on Mortality in Switzerland Across 50 Years.” *PLOS Climate* 2(4): e0000162. https://doi.org/10.1371/journal.pclm.0000162.
+71. Rippstein, V., E. Schrijver, S. Eckert, and S. M. Vicedo-Cabrera. 2023. “Trends in Tropical Nights and Their Effects on Mortality in Switzerland Across 50 Years.” *PLOS Climate* 2(4): e0000162. https://doi.org/10.1371/journal.pclm.0000162. [DOI](https://doi.org/10.1371/journal.pclm.0000162)
 
-72. Robben, J., K. Antonio, and T. Kleinow. 2025. “The Short-Term Association between Environmental Variables and Mortality: Evidence from Europe.” *Journal of the Royal Statistical Society Series A: Statistics in Society* 189: qnaf052. https://doi.org/10.1093/jrsssa/qnaf052.
+72. Robben, J., K. Antonio, and T. Kleinow. 2025. “The Short-Term Association between Environmental Variables and Mortality: Evidence from Europe.” *Journal of the Royal Statistical Society Series A: Statistics in Society* 189: qnaf052. https://doi.org/10.1093/jrsssa/qnaf052. [DOI](https://doi.org/10.1093/jrsssa/qnaf052)
 
-73. Romitti, Y., I. S. Wing, K. R. Spangler, and G. A. Wellenius. 2025. “The Effects of Residential Air Conditioning and Social Vulnerability on Heat-Related Hospitalizations in California.” *Environment International* 202: 109659. https://doi.org/10.1016/j.envint.2025.109659.
+73. Romitti, Y., I. S. Wing, K. R. Spangler, and G. A. Wellenius. 2025. “The Effects of Residential Air Conditioning and Social Vulnerability on Heat-Related Hospitalizations in California.” *Environment International* 202: 109659. https://doi.org/10.1016/j.envint.2025.109659. [DOI](https://doi.org/10.1016/j.envint.2025.109659)
 
-74. Royé, D., F. Sera, A. Tobías, M. Hashizume, Y. Honda, H. Kim, A. M. Vicedo-Cabrera, et al. 2025. “Short-Term Association between Hot Nights and Mortality: A Multicountry Analysis in 178 Locations Considering Hourly Ambient Temperature.” *Environment International* 203: 109719. https://doi.org/10.1016/j.envint.2025.109719.
+74. Royé, D., F. Sera, A. Tobías, M. Hashizume, Y. Honda, H. Kim, A. M. Vicedo-Cabrera, et al. 2025. “Short-Term Association between Hot Nights and Mortality: A Multicountry Analysis in 178 Locations Considering Hourly Ambient Temperature.” *Environment International* 203: 109719. https://doi.org/10.1016/j.envint.2025.109719. [DOI](https://doi.org/10.1016/j.envint.2025.109719)
 
-75. Schinasi, L., M. Bakhtsiyarava, B. N. Sanchez, J. L. Kephart, Y. Ju, S. Arunachalam, N. Gouveia, et al. 2023. “Greenness and Excess Deaths from Heat in 323 Latin American Cities: Do Associations Vary According to Climate Zone or Green Space Configuration?” *Environment International* 180: 108230. https://doi.org/10.1016/j.envint.2023.108230.
+75. Schinasi, L., M. Bakhtsiyarava, B. N. Sanchez, J. L. Kephart, Y. Ju, S. Arunachalam, N. Gouveia, et al. 2023. “Greenness and Excess Deaths from Heat in 323 Latin American Cities: Do Associations Vary According to Climate Zone or Green Space Configuration?” *Environment International* 180: 108230. https://doi.org/10.1016/j.envint.2023.108230. [DOI](https://doi.org/10.1016/j.envint.2023.108230)
 
-76. Schrijver, E. D., C. L. Folly, R. Schneider, E. de Schrijver, D. Royé, O. H. Franco, A. Gasparrini, and A. M. Vicedo‐Cabrera. 2021. “A Comparative Analysis of the Temperature-Mortality Risks Using Different Weather Datasets Across Heterogeneous Regions.” *GeoHealth* 5 (15): e2020GH000363. https://doi.org/10.1029/2020GH000363.
+76. Schrijver, E. D., C. L. Folly, R. Schneider, E. de Schrijver, D. Royé, O. H. Franco, A. Gasparrini, and A. M. Vicedo‐Cabrera. 2021. “A Comparative Analysis of the Temperature-Mortality Risks Using Different Weather Datasets Across Heterogeneous Regions.” *GeoHealth* 5 (15): e2020GH000363. https://doi.org/10.1029/2020GH000363. [DOI](https://doi.org/10.1029/2020gh000363)
 
-77. Semenza, Jan C., Carol H. Rubin, Kenneth H. Falter, Joel D. Selanikio, W. Dana Flanders, Holly L. Howe, and John L. Wilhelm. 1996. “Heat-Related Deaths during the July 1995 Heat Wave in Chicago.” New England Journal of Medicine 335(2): 84–90. 84-90. 10.1056/nejm199607113350203.
+77. Semenza, Jan C., Carol H. Rubin, Kenneth H. Falter, Joel D. Selanikio, W. Dana Flanders, Holly L. Howe, and John L. Wilhelm. 1996. “Heat-Related Deaths during the July 1995 Heat Wave in Chicago.” New England Journal of Medicine 335(2): 84–90. 84-90. 10.1056/nejm199607113350203. [DOI](https://doi.org/10.1056/nejm199607113350203)
 
-78. Sera, F., B. Armstrong, A. Tobias, A. M. Vicedo-Cabrera, C. Åström, M. L. Bell, B. Chen, et al. 2019. “How Urban Characteristics Affect Vulnerability to Heat and Cold: A Multi-Country Analysis.” *International Journal of Epidemiology* 48 (4): 1101–1112. https://doi.org/10.1093/ije/dyz008.
+78. Sera, F., B. Armstrong, A. Tobias, A. M. Vicedo-Cabrera, C. Åström, M. L. Bell, B. Chen, et al. 2019. “How Urban Characteristics Affect Vulnerability to Heat and Cold: A Multi-Country Analysis.” *International Journal of Epidemiology* 48 (4): 1101–1112. https://doi.org/10.1093/ije/dyz008. [DOI](https://doi.org/10.1093/ije/dyz008)
 
-79. Shao, Z. F., M. U. Ahmad, and A. Javed. 2024. “Comparison of Random Forest and XGBoost Classifiers Using Integrated Optical and Sar Features for Mapping Urban Impervious Surface.” *Remote Sensing* 16 (4): 665. https://doi.org/10.3390/rs16040665.
+79. Shao, Z. F., M. U. Ahmad, and A. Javed. 2024. “Comparison of Random Forest and XGBoost Classifiers Using Integrated Optical and Sar Features for Mapping Urban Impervious Surface.” *Remote Sensing* 16 (4): 665. https://doi.org/10.3390/rs16040665. [DOI](https://doi.org/10.3390/rs16040665)
 
-80. Shin, H. H., J. Owen, A. O. Delic, M. Kabasakal, and S. Buteau. 2024. “Modifying Factors and Temporal Trends of Adverse Health Effects of Short-Term Exposure to PM2.5 in Canada (2001–2018).” *Science of The Total Environment* 955: 177046. https://doi.org/10.1016/j.scitotenv.2024.177046.
+80. Shin, H. H., J. Owen, A. O. Delic, M. Kabasakal, and S. Buteau. 2024. “Modifying Factors and Temporal Trends of Adverse Health Effects of Short-Term Exposure to PM2.5 in Canada (2001–2018).” *Science of The Total Environment* 955: 177046. https://doi.org/10.1016/j.scitotenv.2024.177046. [DOI](https://doi.org/10.1016/j.scitotenv.2024.177046)
 
-81. Siegle, M. R., E. B. Taylor, and M. I. O'Connor. 2018. “Prior Heat Accumulation Reduces Survival during Subsequent Experimental Heatwaves.” *Journal of Experimental Marine Biology and Ecology* 501: 109–117. https://doi.org/10.1016/j.jembe.2018.01.012.
+81. Siegle, M. R., E. B. Taylor, and M. I. O'Connor. 2018. “Prior Heat Accumulation Reduces Survival during Subsequent Experimental Heatwaves.” *Journal of Experimental Marine Biology and Ecology* 501: 109–117. https://doi.org/10.1016/j.jembe.2018.01.012. [DOI](https://doi.org/10.1016/j.jembe.2018.01.012)
 
-82. Song, J. L., A. Gasparrini, D. Wei, Y. Lu, K. Hu, T. B. Fischer, and M. Nieuwenhuijsen. 2024. “Do Greenspaces Really Reduce Heat Health Impacts? Evidence for Different Vegetation Types and Distance-Based Greenspace Exposure.” *Environment International* 191: 108950. https://doi.org/10.1016/j.envint.2024.108950.
+82. Song, J. L., A. Gasparrini, D. Wei, Y. Lu, K. Hu, T. B. Fischer, and M. Nieuwenhuijsen. 2024. “Do Greenspaces Really Reduce Heat Health Impacts? Evidence for Different Vegetation Types and Distance-Based Greenspace Exposure.” *Environment International* 191: 108950. https://doi.org/10.1016/j.envint.2024.108950. [DOI](https://doi.org/10.1016/j.envint.2024.108950)
 
-83. Ssebyala, S. N., T. M. Kintu, D. J. Muganzi, C. Dresser, M. R. Demetres, Y. Lai, K. Mercy, et al. 2024. “Use of Machine Learning Tools to Predict Health Risks from Climate-Sensitive Extreme Weather Events: A Scoping Review.” *PLOS Climate* 3(1): e0000338. https://doi.org/10.1371/journal.pclm.0000338.
+83. Ssebyala, S. N., T. M. Kintu, D. J. Muganzi, C. Dresser, M. R. Demetres, Y. Lai, K. Mercy, et al. 2024. “Use of Machine Learning Tools to Predict Health Risks from Climate-Sensitive Extreme Weather Events: A Scoping Review.” *PLOS Climate* 3(1): e0000338. https://doi.org/10.1371/journal.pclm.0000338. [DOI](https://doi.org/10.1371/journal.pclm.0000338)
 
 84. UN. 2018. *World Urbanization Prospects: The 2018 Revision*. United Nations, New York: Department of International Economic and Social Affairs.
 
-85. Vázquez Fernández, L., A. Diz-Lois Palomares, A. M. Vicedo-Cabrera, A. Gasparrini, B. Freiesleben de Blasio, F. Di Ruscio, P. Masselot, T. Wisløff, and S. Rao-Skirbekk. 2025. “Municipality Assessment of Temperature-Related Mortality Risks in Norway.” *Environmental Research* 266: 120614. https://doi.org/10.1016/j.envres.2024.120614.
+85. Vázquez Fernández, L., A. Diz-Lois Palomares, A. M. Vicedo-Cabrera, A. Gasparrini, B. Freiesleben de Blasio, F. Di Ruscio, P. Masselot, T. Wisløff, and S. Rao-Skirbekk. 2025. “Municipality Assessment of Temperature-Related Mortality Risks in Norway.” *Environmental Research* 266: 120614. https://doi.org/10.1016/j.envres.2024.120614. [DOI](https://doi.org/10.1016/j.envres.2024.120614)
 
-86. Vicedo-Cabrera, Ana M., Francesco Sera, Yuming Guo, Yeonseung Chung, Katherine Arbuthnott, Shilu Tong, Aurelio Tobias, Eric Lavigne, Micheline de Sousa Zanotti Stagliorio Coelho, Paulo Hilario Nascimento Saldiva, Patrick G. Goodman, Ariana Zeka, Masahiro Hashizume, Yasushi Honda, Ho Kim, Martina S. Ragettli, Martin Röösli, Antonella Zanobetti, Joel Schwartz, and Antonio Gasparrini. 2018. “A multi-country analysis on potential adaptive mechanisms to cold and heat in a changing climate.” Environment International 111: 239–246. https://doi.org/10.1016/j.envint.2017.11.006.
+86. Vicedo-Cabrera, Ana M., Francesco Sera, Yuming Guo, Yeonseung Chung, Katherine Arbuthnott, Shilu Tong, Aurelio Tobias, Eric Lavigne, Micheline de Sousa Zanotti Stagliorio Coelho, Paulo Hilario Nascimento Saldiva, Patrick G. Goodman, Ariana Zeka, Masahiro Hashizume, Yasushi Honda, Ho Kim, Martina S. Ragettli, Martin Röösli, Antonella Zanobetti, Joel Schwartz, and Antonio Gasparrini. 2018. “A multi-country analysis on potential adaptive mechanisms to cold and heat in a changing climate.” Environment International 111: 239–246. https://doi.org/10.1016/j.envint.2017.11.006. [DOI](https://doi.org/10.1016/j.envint.2017.11.006)
 
-87. Vicedo-Cabrera, A. M., N. Scovronick, F. Sera, D. Royé, R. Schneider, A. Tobias, C. Astrom, et al. 2021. “The Burden of Heat-Related Mortality Attributable to Recent Human-Induced Climate Change.” *Nature Climate Change* 11: 492–500. https://doi.org/10.1038/s41558-021-01058-x.
+87. Vicedo-Cabrera, A. M., N. Scovronick, F. Sera, D. Royé, R. Schneider, A. Tobias, C. Astrom, et al. 2021. “The Burden of Heat-Related Mortality Attributable to Recent Human-Induced Climate Change.” *Nature Climate Change* 11: 492–500. https://doi.org/10.1038/s41558-021-01058-x. [DOI](https://doi.org/10.1038/s41558-021-01058-x)
 
-88. Wang, W. J., X. Guan, X. Y. Peng, Z. Y. Wang, X. Y. Liang, and J. F. Zhu. 2024. “Urban Environmental Monitoring and Health Risk Assessment Introducing a Fuzzy Intelligent Computing Model.” *Frontiers in Public Health* 12: 1357715. https://doi.org/10.3389/fpubh.2024.1357715.
+88. Wang, W. J., X. Guan, X. Y. Peng, Z. Y. Wang, X. Y. Liang, and J. F. Zhu. 2024. “Urban Environmental Monitoring and Health Risk Assessment Introducing a Fuzzy Intelligent Computing Model.” *Frontiers in Public Health* 12: 1357715. https://doi.org/10.3389/fpubh.2024.1357715. [DOI](https://doi.org/10.3389/fpubh.2024.1357715)
 
-89. Waters, F., and R. S. Bucks. 2011. “Neuropsychological Effects of Sleep Loss: Implication for Neuropsychologists.” *Journal of The International Neuropsychological Society* 17: 571–586. https://doi.org/10.1017/s1355617711000610.
+89. Waters, F., and R. S. Bucks. 2011. “Neuropsychological Effects of Sleep Loss: Implication for Neuropsychologists.” *Journal of The International Neuropsychological Society* 17: 571–586. https://doi.org/10.1017/s1355617711000610. [DOI](https://doi.org/10.1017/s1355617711000610)
 
-90. Watkins, R., J. Palmer, and M. Kolokotroni. 2007. “Increased Temperature and Intensification of the Urban Heat Island: Implications for Human Comfort and Urban Design.” *Built Environment* 33: 85–96. https://doi.org/10.2148/benv.33.1.85.
+90. Watkins, R., J. Palmer, and M. Kolokotroni. 2007. “Increased Temperature and Intensification of the Urban Heat Island: Implications for Human Comfort and Urban Design.” *Built Environment* 33: 85–96. https://doi.org/10.2148/benv.33.1.85. [DOI](https://doi.org/10.2148/benv.33.1.85)
 
-91. Weaver, C. G., P. Ravani, M. J. Oliver, P. C. Austin, and R. R. Quinn. 2015. “Limitations of Poisson Regression in Epidemiological Studies.” *Nephrology Dialysis Transplantation* 30: 1244–1249. https://doi.org/10.1093/ndt/gfv071.
+91. Weaver, C. G., P. Ravani, M. J. Oliver, P. C. Austin, and R. R. Quinn. 2015. “Limitations of Poisson Regression in Epidemiological Studies.” *Nephrology Dialysis Transplantation* 30: 1244–1249. https://doi.org/10.1093/ndt/gfv071. [DOI](https://doi.org/10.1093/ndt/gfv071)
 
-92. Weckstein, Taylor Nicole, Steffie Woolhandler, David U. Himmelstein, John Tyler Lambert, Christopher Lijia Cai, Adam Gaffney, and Samuel Lefebvre Dickman. 2025. “Heat-Related Illness Among US Patients Experiencing Homelessness.” JAMA Internal Medicine 185(8): 1034. 1034. 10.1001/jamainternmed.2025.1407.
+92. Weckstein, Taylor Nicole, Steffie Woolhandler, David U. Himmelstein, John Tyler Lambert, Christopher Lijia Cai, Adam Gaffney, and Samuel Lefebvre Dickman. 2025. “Heat-Related Illness Among US Patients Experiencing Homelessness.” JAMA Internal Medicine 185(8): 1034. 1034. 10.1001/jamainternmed.2025.1407. [DOI](https://doi.org/10.1001/jamainternmed.2025.1407)
 
-93. Wellenius, G. A., M. N. Eliot, and K. F. Bush, et al. 2017. “Heat-Related Morbidity and Mortality in New England: Evidence for Local Policy.” *Environmental Research* 156: 845–853. https://doi.org/10.1016/j.envres.2017.02.005
+93. Wellenius, G. A., M. N. Eliot, and K. F. Bush, et al. 2017. “Heat-Related Morbidity and Mortality in New England: Evidence for Local Policy.” *Environmental Research* 156: 845–853. [DOI](https://doi.org/10.1016/j.envres.2017.02.005)
 
-94. Wicki, B., B. Flückiger, D. Vienneau, K. de Hoogh, M. Röösli, and M. S. Ragettli. 2024. “Socio-Environmental Modifiers of Heat-Related Mortality in Eight Swiss Cities: A Case Time Series Analysis.” *Environmental Research* 246: 118116. https://doi.org/10.1016/j.envres.2024.118116.
+94. Wicki, B., B. Flückiger, D. Vienneau, K. de Hoogh, M. Röösli, and M. S. Ragettli. 2024. “Socio-Environmental Modifiers of Heat-Related Mortality in Eight Swiss Cities: A Case Time Series Analysis.” *Environmental Research* 246: 118116. https://doi.org/10.1016/j.envres.2024.118116. [DOI](https://doi.org/10.1016/j.envres.2024.118116)
 
-95. Wu, X., J. Wang, Y. Ge, S. Lai, D. Zhang, and Z. Ren. 2025. “Future Heat-Related Mortality in Europe Driven By Compound Day-Night Heatwaves and Demographic Shifts.” *Nature Communications* 16: 7420. https://doi.org/10.1038/s41467-025-62871-y.
+95. Wu, X., J. Wang, Y. Ge, S. Lai, D. Zhang, and Z. Ren. 2025. “Future Heat-Related Mortality in Europe Driven By Compound Day-Night Heatwaves and Demographic Shifts.” *Nature Communications* 16: 7420. https://doi.org/10.1038/s41467-025-62871-y. [DOI](https://doi.org/10.1038/s41467-025-62871-y)
 
-96. Wu, S., M. Luo, R. Zhao, J. Li, P. Sun, Z. Liu, X. Wang, and H. Zhang. 2023. “Local Mechanisms for Global Daytime, Nighttime, and Compound Heatwaves.” *npj Climate and Atmospheric Science* 6: 36. https://doi.org/10.1038/s41612-023-00365-8.
+96. Wu, S., M. Luo, R. Zhao, J. Li, P. Sun, Z. Liu, X. Wang, and H. Zhang. 2023. “Local Mechanisms for Global Daytime, Nighttime, and Compound Heatwaves.” *npj Climate and Atmospheric Science* 6: 36. https://doi.org/10.1038/s41612-023-00365-8. [DOI](https://doi.org/10.1038/s41612-023-00365-8)
 
-97. Wu, H. Q., X. Zhang, T. Zhang, G. Q. Li, L. B. Xu, Z. Q. Li, Y. X. Ren, Y. Y. Zhao, and F. Pan. 2024. “The Relationship of Short-Term Exposure to Meteorological Factors on Diabetes Mellitus Mortality Risk in Hefei, China: A Time Series Analysis.” *International Archives of Occupational and Environmental Health* 97: 991–1005. https://doi.org/10.1007/s00420-024-02102-x.
+97. Wu, H. Q., X. Zhang, T. Zhang, G. Q. Li, L. B. Xu, Z. Q. Li, Y. X. Ren, Y. Y. Zhao, and F. Pan. 2024. “The Relationship of Short-Term Exposure to Meteorological Factors on Diabetes Mellitus Mortality Risk in Hefei, China: A Time Series Analysis.” *International Archives of Occupational and Environmental Health* 97: 991–1005. https://doi.org/10.1007/s00420-024-02102-x. [DOI](https://doi.org/10.1007/s00420-024-02102-x)
 
-98. Wu, J. J., T. C. Yu, S. Q. Liu, J. Wang, P. Yin, Y. Li, R. Miao, H. Yuan, Y. Lu, and M. Zhou. 2025. “Mortality Risk and Vulnerability to Hot Nights in Mainland China.” *iScience* 18 (10): 113551. https://doi.org/10.1016/j.isci.2025.113551.
+98. Wu, J. J., T. C. Yu, S. Q. Liu, J. Wang, P. Yin, Y. Li, R. Miao, H. Yuan, Y. Lu, and M. Zhou. 2025. “Mortality Risk and Vulnerability to Hot Nights in Mainland China.” *iScience* 18 (10): 113551. https://doi.org/10.1016/j.isci.2025.113551. [DOI](https://doi.org/10.1016/j.isci.2025.113551)
 
-99. Xia, Y., C. Shi, Y. Li, X. Jiang, S. Ruan, X. Gao, Y. Chen, et al. 2023. “Effects of Ambient Temperature on Mortality Among Elderly Residents of Chengdu City in Southwest China, 2016–2020: A Distributed-Lag Non-Linear Time Series Analysis.” *BMC Public Health* 23: 149. https://doi.org/10.1186/s12889-022-14931-x.
+99. Xia, Y., C. Shi, Y. Li, X. Jiang, S. Ruan, X. Gao, Y. Chen, et al. 2023. “Effects of Ambient Temperature on Mortality Among Elderly Residents of Chengdu City in Southwest China, 2016–2020: A Distributed-Lag Non-Linear Time Series Analysis.” *BMC Public Health* 23: 149. https://doi.org/10.1186/s12889-022-14931-x. [DOI](https://doi.org/10.1186/s12889-022-14931-x)
 
-100. Xu, Z., G. FitzGerald, Y. Guo, B. Jalaludin, and S. Tong. 2016. “Impact of Heatwave on Mortality under Different Heatwave Definitions: A Systematic Review and Meta-Analysis.” *Environment International* 89-90: 193–203. https://doi.org/10.1016/j.envint.2016.02.007.
+100. Xu, Z., G. FitzGerald, Y. Guo, B. Jalaludin, and S. Tong. 2016. “Impact of Heatwave on Mortality under Different Heatwave Definitions: A Systematic Review and Meta-Analysis.” *Environment International* 89-90: 193–203. https://doi.org/10.1016/j.envint.2016.02.007. [DOI](https://doi.org/10.1016/j.envint.2016.02.007)
 
-101. Yin, J., P. Gentine, L. Slater, L. Gu, Y. Pokhrel, N. Hanasaki, S. Guo, L. Xiong​​​, and W. Schlenker. 2023. “Future Socio-Ecosystem Productivity Threatened By Compound Drought-Heatwave Events.” *Nature Sustainability* 6: 259–272. https://doi.org/10.1038/s41893-022-01024-1.
+101. Yin, J., P. Gentine, L. Slater, L. Gu, Y. Pokhrel, N. Hanasaki, S. Guo, L. Xiong​​​, and W. Schlenker. 2023. “Future Socio-Ecosystem Productivity Threatened By Compound Drought-Heatwave Events.” *Nature Sustainability* 6: 259–272. https://doi.org/10.1038/s41893-022-01024-1. [DOI](https://doi.org/10.1038/s41893-022-01024-1)
 
-102. Yin, P., R. Chen, L. Wang, C. Liu, Y. Niu, Y. Jiang, J. Qi, J. You, M. Zhou, and H. Kan. 2018. “The Added Effects of Heatwaves on Cause-Specific Mortality: A Nationwide Analysis in 272 Chinese Cities.” *Environmental International* 121: 898–905. https://doi.org/10.1016/j.envint.2018.10.016.
+102. Yin, P., R. Chen, L. Wang, C. Liu, Y. Niu, Y. Jiang, J. Qi, J. You, M. Zhou, and H. Kan. 2018. “The Added Effects of Heatwaves on Cause-Specific Mortality: A Nationwide Analysis in 272 Chinese Cities.” *Environmental International* 121: 898–905. https://doi.org/10.1016/j.envint.2018.10.016. [DOI](https://doi.org/10.1016/j.envint.2018.10.016)
 
-103. Zhu, Z., S. X. Wang, and C. E. Woodcock. 2015. “Improvement and Expansion of the Fmask Algorithm: Cloud, Cloud Shadow, and Snow Detection for Landsats 4-7, 8, and Sentinel 2 Images.” *Remote Sensing of Environment* 159: 269–277. https://doi.org/10.1016/j.rse.2014.12.014.
+103. Zhu, Z., S. X. Wang, and C. E. Woodcock. 2015. “Improvement and Expansion of the Fmask Algorithm: Cloud, Cloud Shadow, and Snow Detection for Landsats 4-7, 8, and Sentinel 2 Images.” *Remote Sensing of Environment* 159: 269–277. https://doi.org/10.1016/j.rse.2014.12.014. [DOI](https://doi.org/10.1016/j.rse.2014.12.014)

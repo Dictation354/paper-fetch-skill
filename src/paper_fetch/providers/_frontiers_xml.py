@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import urllib.parse
 from collections.abc import Mapping
 from dataclasses import asdict
-from pathlib import PurePosixPath
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
+from xml.etree.ElementTree import Element
 
+from ..extraction.source_ledger import DocumentSources
 from ..failure import FailureDiagnostics
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
@@ -21,9 +22,6 @@ from ..http.body import (
 )
 from ..http.headers import header_value
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..models.render import (
-    _rewrite_supplementary_destinations as _replace_markdown_urls,
-)
 from ..provider_catalog import (
     provider_body_text_thresholds,
 )
@@ -33,12 +31,11 @@ from ..source_snapshot import SourceInputs
 from ..tracing import fulltext_event
 from ..utils import normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
-from ._article_markdown_common import XLINK_HREF, XLINK_TITLE, child_text
+from ._article_markdown_common import child_text
 from ._article_markdown_jats import parse_jats_xml
+from ._article_markdown_jats_blocks import _element_id, _href
 from ._frontiers_assets import (
-    _attachment_targets,
     _normalize_frontiers_extracted_assets,
-    _rewrite_section_links,
 )
 from ._frontiers_routes import FrontiersArticleRoutes
 from ._jats_body import JatsExtraction, assess_jats_body_availability
@@ -53,6 +50,89 @@ if TYPE_CHECKING:
     from .frontiers import FrontiersClient
 
 
+def _untyped_section(node: Element, heading: str) -> bool:
+    return (
+        node.tag == "sec"
+        and not node.get("sec-type")
+        and child_text(node, "title").casefold() == heading
+    )
+
+
+def _mark_declarations(root: Element) -> None:
+    body = root.find("body")
+    if body is None or not len(body):
+        return
+    # The untyped NLM 2.3 layout ends the body with a consecutive group of
+    # four declaration sections. Headings elsewhere keep their source role.
+    declarations = (
+        ("Data Availability Statement", "data-availability"),
+        ("Author Contributions", "author-contributions"),
+        ("Funding", "funding-information"),
+        ("Conflict of Interest", "COI-statement"),
+    )
+    if root.get("dtd-version") == "2.3":
+        # Another NLM layout has the declaration and material section in
+        # back. Confirm the explicit link to a section owning actual files.
+        sections = root.findall("back/sec")
+        if len(sections) >= 2:
+            statement, material = sections[0], sections[-1]
+            if (
+                not statement.get("sec-type")
+                and child_text(statement, "title") == "Data Availability Statement"
+                and not material.get("sec-type")
+                and child_text(material, "title") == "Supplementary Material"
+                and (target := _element_id(material))
+                and any(
+                    ref.get("rid") == target
+                    for ref in statement.findall("p/xref[@ref-type='sec']")
+                )
+                and any(_href(n) for n in material.findall("supplementary-material"))
+            ):
+                statement.set("sec-type", "data-availability")
+                material.set("sec-type", "supplementary-material")
+        tail = list(body)[-len(declarations) :]
+        if len(tail) == len(declarations) and all(
+            node.tag == "sec"
+            and not node.get("sec-type")
+            and child_text(node, "title") == heading
+            for node, (heading, _) in zip(tail, declarations, strict=True)
+        ):
+            for node, (_, role) in zip(tail, declarations, strict=True):
+                node.set("sec-type", role)
+    if root.get("dtd-version"):
+        return
+
+    # Credits can appear between two typed declarations.
+    for before, node, after in zip(body, body[1:], body[2:], strict=False):
+        if (
+            before.get("sec-type") == "data-availability"
+            and after.get("sec-type") == "funding-information"
+            and _untyped_section(node, "author contributions")
+        ):
+            node.set("sec-type", "author-contributions")
+
+    # Early issues place the final disclosure before acknowledgments. Credits
+    # can be its preceding sibling or its parent. A conclusion stays in body.
+    if root.find("back/ack") is None:
+        return
+    last = body[-1]
+    if (
+        last.get("sec-type") == "COI-statement"
+        and len(body) > 1
+        and _untyped_section(body[-2], "author contributions")
+    ):
+        body[-2].set("sec-type", "author-contributions")
+    if last.get("sec-type") == "supplementary-material" and len(body) > 1:
+        last = body[-2]
+    if _untyped_section(last, "conflict of interest statement"):
+        last.set("sec-type", "COI-statement")
+    elif len(last) and _untyped_section(last[-1], "conflict of interest statement"):
+        if _untyped_section(last, "author contributions"):
+            last.set("sec-type", "author-contributions")
+        if last.get("sec-type") in {"conclusion", "author-contributions"}:
+            last[-1].set("sec-type", "COI-statement")
+
+
 def parse_frontiers_xml(
     xml_body: bytes, *, source_url: str, base_metadata: Mapping[str, Any] | None = None
 ) -> JatsExtraction | None:
@@ -63,42 +143,35 @@ def parse_frontiers_xml(
     except XmlParseFailure:
         return None
 
-    # The untyped NLM 2.3 layout ends the body with a consecutive group of
-    # four declaration sections. Headings elsewhere keep their source role.
-    declarations = (
-        ("Data Availability Statement", "data-availability"),
-        ("Author Contributions", "author-contributions"),
-        ("Funding", "funding-information"),
-        ("Conflict of Interest", "COI-statement"),
-    )
-    body = root.find("body")
-    if root.get("dtd-version") == "2.3" and body is not None:
-        tail = list(body)[-len(declarations) :]
-        if len(tail) == len(declarations) and all(
-            node.tag == "sec"
-            and not node.get("sec-type")
-            and child_text(node, "title") == heading
-            for node, (heading, _) in zip(tail, declarations, strict=True)
-        ):
-            for node, (_, role) in zip(tail, declarations, strict=True):
-                node.set("sec-type", role)
+    sources = DocumentSources.xml(xml_body, source_url, root)
+    _mark_declarations(root)
+
+    # Early NLM citations print the page range, DOI and PMID without delimiters.
+    for citation in root.findall("back/ref-list/ref/citation"):
+        for field, identifier in pairwise(citation):
+            if identifier.tag == "pub-id" and (
+                (field.tag == "pub-id" and not field.tail)
+                or (field.tag in {"fpage", "lpage"} and field.tail == ".")
+            ):
+                field.tail = (field.tail or "") + " "
 
     for attachment in root.iter("supplementary-material"):
-        href = attachment.get(XLINK_HREF)
+        # A wrapper with just one anonymous table is its cross-reference target.
         if (
-            href
-            and not len(attachment)
-            and not attachment.get(XLINK_TITLE)
-            and not (attachment.text or "").strip()
+            not _href(attachment)
+            and len(attachment) == 1
+            and attachment[0].tag == "table-wrap"
+            and not _element_id(attachment[0])
+            and not any(_element_id(table) for table in attachment[0].iter("table"))
+            and (key := _element_id(attachment))
         ):
-            attachment.set(
-                XLINK_TITLE,
-                PurePosixPath(urllib.parse.urlsplit(href).path).name or href,
-            )
+            attachment[0].set("id", key)
     return parse_jats_xml(
         xml_body,
         source_url=source_url,
         base_metadata=base_metadata,
+        sources=sources,
+        provider="frontiers",
         xml_root=root,
     )
 
@@ -199,15 +272,14 @@ def extract_xml_payload(
 
     merged_metadata = dict(extraction.metadata)
     merged_metadata["landing_page_url"] = landing_url
-    normalized_assets, replacements = _normalize_frontiers_extracted_assets(
+    normalized_assets = _normalize_frontiers_extracted_assets(
         extraction.assets,
         doi=normalize_doi(str(merged_metadata.get("doi") or doi or "")),
         landing_url=landing_url,
     )
-    markdown_text = _replace_markdown_urls(
-        extraction.markdown_text,
-        {**replacements, **_attachment_targets(normalized_assets, final_url)},
-    )
+    registry = extraction.sources.registry
+    assert registry is not None
+    registry.set_media_targets(normalized_assets)
     return build_provider_payload(
         provider=self.name,
         route_kind="xml",
@@ -216,10 +288,10 @@ def extract_xml_payload(
         content_type=content_type,
         body=body,
         source_inputs=SourceInputs(
-            parameters=dict(landing_url=landing_url, discovery_reason=discovery_reason)
+            sources=extraction.sources,
+            parameters=dict(landing_url=landing_url, discovery_reason=discovery_reason),
         ),
-        markdown_text=markdown_text,
-        body_sections=_rewrite_section_links(extraction.body_sections, replacements),
+        body_sections=extraction.body_sections,
         merged_metadata=merged_metadata,
         diagnostics={
             "route_discovery": {
@@ -227,13 +299,7 @@ def extract_xml_payload(
                 "landing_requested": discovery_reason.startswith("landing_"),
             },
             "extraction": {
-                "abstract_sections": [
-                    {
-                        **block,
-                        "text": _replace_markdown_urls(block["text"], replacements),
-                    }
-                    for block in extraction.abstract_sections
-                ],
+                "abstract_sections": extraction.abstract_sections,
                 "quality_flags": []
                 if availability.accepted
                 else [QUALITY_FLAG_RETAINED_SOURCE_SECTIONS],

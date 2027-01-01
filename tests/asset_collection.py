@@ -4,88 +4,100 @@ import json
 from pathlib import Path
 
 import paper_fetch.providers.elsevier as elsevier
-from paper_fetch.providers import (
-    _annualreviews_html,
-    _elsevier_assets,
-    _frontiers_assets,
-    _mdpi_assets,
-    _springer_assets,
-    _springer_markdown,
-)
+from paper_fetch.providers import _springer_markdown
 from tests.golden_criteria import golden_criteria_sample_for_doi
+
+
+def xml_payload(row, client):
+    """The collection exercises the same publisher payload boundary as replay."""
+    from paper_fetch.providers import _frontiers_xml, plos
+    from paper_fetch.providers.base import (
+        PreparedFetchResultPayload,
+        ProviderContent,
+        RawFulltextPayload,
+    )
+
+    doi = row["doi"]
+    url = row["source_url"]
+    meta = {"doi": doi}
+    raw = Path(row["source_input"]).read_bytes()
+    if row["provider"] == "frontiers":
+        landing = golden_criteria_sample_for_doi(doi).get("landing_url", url)
+        return _frontiers_xml.extract_xml_payload(
+            client, doi, meta, raw, url, "text/xml", landing, "canonical"
+        )
+    if row["provider"] == "plos":
+        return client._extract_xml_payload(
+            doi,
+            meta,
+            raw,
+            url,
+            "text/xml",
+            plos._plos_journal_path(doi),
+            "versioned_mapping",
+        )
+    if row["provider"] == "copernicus":
+        return client._extract_xml_payload(doi, meta, raw, url, "text/xml")[0]
+    payload = RawFulltextPayload(
+        provider="elsevier",
+        content=ProviderContent(
+            route_kind="official",
+            route_name="xml_api",
+            source_url=url,
+            content_type="text/xml",
+            body=raw,
+            merged_metadata=meta,
+        ),
+    )
+    client._official_payload_is_usable(
+        meta, PreparedFetchResultPayload(raw_payload=payload)
+    )
+    return payload
 
 
 def discover_assets(row):
     doi = row["doi"]
-    raw = Path(row["source_input"]).read_text()
+    raw = Path(row["source_input"]).read_bytes().decode("utf-8")
     source_url = row["source_url"]
     from paper_fetch.providers import (
         _ieee_html,
         _oxfordacademic_html,
         _royalsocietypublishing_html,
         copernicus,
+        frontiers,
         plos,
     )
-    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
     from paper_fetch.providers.browser_workflow.asset_download import (
         plan_browser_asset_download,
     )
-    from paper_fetch.runtime import RuntimeContext
     from tests.support._paper_fetch_support import FixtureHtmlTransport
     from tests.support.acquired_article_assets import CLIENTS
 
     s = golden_criteria_sample_for_doi(doi)
     provider = row["provider"]
-    if provider == "elsevier":
-        return [
-            dict(
-                a,
-                kind=_elsevier_assets.elsevier_asset_result_kind(a["asset_type"]),
-                url=a["source_url"],
-                section=_elsevier_assets.elsevier_asset_result_section(a["asset_type"]),
-            )
-            for a in _elsevier_assets.extract_elsevier_asset_references(raw.encode())
-        ]
-    if provider in {"plos", "frontiers", "copernicus"}:
-        parser = (
-            copernicus.parse_copernicus_xml
-            if provider == "copernicus"
-            else parse_jats_xml
+    if provider in {"plos", "copernicus", "frontiers", "elsevier"}:
+        cls = {
+            "frontiers": frontiers.FrontiersClient,
+            "plos": plos.PlosClient,
+            "copernicus": copernicus.CopernicusClient,
+            "elsevier": elsevier.ElsevierClient,
+        }[provider]
+        client = cls(
+            FixtureHtmlTransport({}), {"ELSEVIER_API_KEY": "offline-placeholder"}
         )
-        assets = parser(
-            raw.encode(), source_url=source_url, base_metadata={"doi": doi}
-        ).assets
-        if provider == "frontiers":
-            assets = _frontiers_assets._normalize_frontiers_extracted_assets(
-                assets, doi=doi, landing_url=s.get("landing_url", source_url)
-            )[0]
+        payload = xml_payload(row, client)
+        assets = payload.content.extracted_assets
         if provider == "plos":
-            for a in assets:
-                url = a.get("url") or a.get("original_url") or ""
-                aid = plos._doi_asset_id(url)
-                if not aid:
-                    continue
-                if a["kind"] == "supplementary":
-                    a["url"] = plos._plos_supplementary_file_url(aid)
-                elif a["kind"] == "formula":
-                    a["url"] = plos._plos_formula_image_url(aid)
-                elif a["kind"] in {"figure", "table"}:
-                    a["url"] = plos._plos_figure_image_url(aid)
-        for a in assets:
-            if not a.get("url"):
-                a["url"] = a.get("original_url") or a.get("link")
+            for asset in assets:
+                if asset["kind"] == "supplementary" and (
+                    identifier := plos._doi_asset_id(asset.get("original_url") or "")
+                ):
+                    asset["url"] = plos._plos_supplementary_file_url(identifier)
         return assets
-    owner = {
-        "annualreviews": _annualreviews_html,
-        "mdpi": _mdpi_assets,
-        "springer": _springer_assets,
-    }.get(provider)
-    if owner:
-        return (
-            owner.extract_html_assets
-            if provider == "springer"
-            else owner.extract_scoped_html_assets
-        )(raw, source_url, asset_profile="all")
+    if provider == "springer":
+        return _springer_markdown.extract_html_payload(raw, source_url)[
+            "extracted_assets"
+        ]
     if provider == "oxfordacademic":
         return _oxfordacademic_html.extract_markdown(
             raw, source_url, metadata={"doi": doi}, asset_profile="all"
@@ -108,83 +120,40 @@ def discover_assets(row):
                 source_url=source_url,
             )
         return assets
+    if not row["include_body"]:
+        from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+
+        assets, failures = _html_assets(_material_inputs(raw, source_url), provider)
+        assert not failures
+        return assets
     transport = FixtureHtmlTransport({})
     client = CLIENTS[provider](transport, {})
-    with RuntimeContext(env={}, transport=transport) as context:
-        plan = plan_browser_asset_download(
-            article_id=doi,
-            output_dir=Path("."),
-            html_text=raw,
-            source_url=source_url,
-            client=client,
-            context=context,
-            asset_profile="body" if provider == "iop" else "all",
-        )
+    _, extraction = client.extract_markdown(raw, source_url, metadata={"doi": doi})
+    plan = plan_browser_asset_download(
+        article_id=doi,
+        output_dir=Path("."),
+        client=client,
+        asset_profile="body" if provider == "iop" else "all",
+        assets=extraction["extracted_assets"],
+    )
     return plan.body_assets + plan.supplementary_assets
 
 
-def source_markdown(row):
-    """Use real source extraction; do not manufacture an asset-only article."""
-    from paper_fetch.providers import (
-        _frontiers_assets,
-        _frontiers_xml,
-        _ieee_html,
-        _oxfordacademic_html,
-        _royalsocietypublishing_html,
-        copernicus,
-    )
-    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-    from tests.support._paper_fetch_support import FixtureHtmlTransport
-    from tests.support.acquired_article_assets import CLIENTS
+def collection_fixture(row):
+    """Select the exact bytes used to record the downloads, including older HTML."""
+    from dataclasses import replace
 
-    raw = Path(row["source_input"]).read_text()
-    provider, doi, url = row["provider"], row["doi"], row["source_url"]
-    metadata = {
-        "doi": doi,
-        "title": golden_criteria_sample_for_doi(doi).get("title", doi),
+    from tests.golden_corpus import golden_corpus_fixture_for_doi
+
+    fixture = golden_corpus_fixture_for_doi(row["doi"])
+    sample = dict(fixture.sample)
+    sample.pop("captured_source_path", None)
+    route = "xml" if row["source_input"].endswith(".xml") else "html"
+    sample["baseline_input"] = {
+        "path": row["source_input"],
+        "source_url": row["source_url"],
+        "route_kind": route,
+        "content_type": "text/" + route,
+        "acquisition_route": "direct_html" if route == "html" else "xml",
     }
-    if provider == "elsevier":
-        payload = RawFulltextPayload(
-            provider=provider,
-            content=ProviderContent(
-                route_kind="xml",
-                source_url=url,
-                content_type="text/xml",
-                body=raw.encode(),
-                merged_metadata=metadata,
-            ),
-        )
-        article = elsevier.ElsevierClient(
-            FixtureHtmlTransport({}), {}
-        ).to_article_model(metadata, payload)
-        return article.to_ai_markdown(
-            include_refs="none", max_tokens="full_text", asset_profile="all"
-        )
-    if provider in {"plos", "frontiers", "copernicus"}:
-        parser = (
-            copernicus.parse_copernicus_xml
-            if provider == "copernicus"
-            else parse_jats_xml
-        )
-        extraction = parser(raw.encode(), source_url=url, base_metadata=metadata)
-        markdown = extraction.markdown_text
-        if provider == "frontiers":
-            _, replacements = _frontiers_assets._normalize_frontiers_extracted_assets(
-                extraction.assets, doi=doi, landing_url=url
-            )
-            markdown = _frontiers_xml._replace_markdown_urls(markdown, replacements)
-        return markdown
-    if provider == "springer":
-        return _springer_markdown.extract_html_payload(raw, url)["markdown_text"]
-    if provider == "oxfordacademic":
-        return _oxfordacademic_html.extract_markdown(
-            raw, url, metadata=metadata
-        ).markdown_text
-    if provider == "royalsocietypublishing":
-        return _royalsocietypublishing_html.extract_markdown(raw, url).markdown_text
-    if provider == "ieee":
-        return _ieee_html._extract_ieee_html(raw, url, metadata=metadata).markdown_text
-    return CLIENTS[provider](FixtureHtmlTransport({}), {}).extract_markdown(
-        raw, url, metadata=metadata
-    )[0]
+    return replace(fixture, sample=sample)

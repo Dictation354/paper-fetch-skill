@@ -3,13 +3,16 @@
 import re
 import time
 from pathlib import Path
+from urllib.parse import urljoin
 
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.codec import article_from_payload
+from paper_fetch.models.render import render_provider_preview
 from paper_fetch.models.schema import Quality
 from paper_fetch.providers.acs import AcsClient
+from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.replay import build_article_from_fixture
@@ -20,7 +23,6 @@ ROOT = Path(__file__).resolve().parents[1] / "fixtures/golden_criteria"
 
 def test_gan_panel_table_rows_survive_final_rendering():
     fixture = golden_corpus_fixture_for_doi("10.48550/arxiv.1406.2661v1")
-    from paper_fetch.providers._arxiv_html import _extract_arxiv_html_markdown
 
     source = golden_criteria_asset(
         fixture.doi,
@@ -32,13 +34,7 @@ def test_gan_panel_table_rows_survive_final_rendering():
         ),
     ).read_text()
     soup = BeautifulSoup(source, "lxml")
-    extraction = _extract_arxiv_html_markdown(
-        source,
-        "https://arxiv.org/html/1406.2661v1",
-        metadata={"title": fixture.title, "arxiv_id": "1406.2661v1"},
-    )
     from paper_fetch.providers.arxiv import ArxivClient
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from tests.support._paper_fetch_support import FixtureHtmlTransport
 
     atom = BeautifulSoup(
@@ -55,16 +51,11 @@ def test_gan_panel_table_rows_survive_final_rendering():
     assert len(authors) == 8
     client = ArxivClient(FixtureHtmlTransport({}), {})
     payload = client._payload_with_abstract_metadata(
-        RawFulltextPayload(
-            provider="arxiv",
-            content=ProviderContent(
-                route_kind="html",
-                content_type="text/html",
-                body=source.encode(),
-                source_url="https://arxiv.org/html/1406.2661v1",
-                markdown_text=extraction.markdown_text,
-                merged_metadata=extraction.merged_metadata,
-            ),
+        client._extract_html_payload(
+            {"title": fixture.title, "arxiv_id": "1406.2661v1"},
+            source.encode(),
+            "https://arxiv.org/html/1406.2661v1",
+            "text/html",
         ),
         derived_metadata={"arxiv_id": "1406.2661v1"},
         abstract_metadata={"authors": authors},
@@ -72,30 +63,48 @@ def test_gan_panel_table_rows_survive_final_rendering():
     )
     enriched_article = client.to_article_model({"doi": fixture.doi}, payload)
     assert enriched_article.metadata.authors == authors
-    article = article_from_markdown(
-        doi=fixture.doi,
-        source="arxiv_html",
-        metadata={"title": fixture.title},
-        markdown_text=extraction.markdown_text,
+    article = article_from_payload(enriched_article.to_dict())
+    cards = article.metadata.author_records
+    assert [a.display_name for a in cards] == authors
+    continued = soup.select_one(".ltx_role_affiliation .ltx_font_bold")
+    assert [n.strip() for n in continued.get_text(strip=True).split(",")] == authors[5:]
+    assert all(
+        soup.select_one(a.source_selector) is continued.parent for a in cards[5:]
     )
+    assert [a.text for a in article.metadata.affiliations] == [
+        "Département d’informatique et de recherche opérationnelle",
+        "Université de Montréal",
+        "Montréal, QC H3C 3J7",
+    ]
+    for note in article.metadata.author_notes:
+        owner = next(
+            a for a in cards if note.source_text.startswith(a.display_name + " ")
+        )
+        assert note.author_ids == [owner.author_id] and owner.note_ids == [
+            note.record_id
+        ]
     md = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    objects = list(article.object_registry.objects.values())
+    cursor = 0
     for figure_id in ["S3.F1", "S5.F2"]:
         figure = soup.find(id=figure_id)
-        for row in figure.select("table tr"):
-            labels = [
-                c.get_text(" ", strip=True) for c in row.find_all("td", recursive=False)
-            ]
-            labels = [label for label in labels if label]
-            if labels:
-                assert any(
-                    all(label in line for label in labels)
-                    for line in md.splitlines()
-                    if line.startswith("|")
-                )
+        (owner,) = (o for o in objects if figure_id in o.reference_targets)
+        assert owner.kind == "figure" and not owner.parts
+        panels = [o for o in objects if o.parent_object_id == owner.object_id]
+        assert len(panels) == len(figure.select("table td img, table td object")) == 4
+        assert all(p.kind == "figure_panel" for p in panels)
+        for n, row in enumerate(figure.select("table tr"), 1):
+            for m, cell in enumerate(row.find_all("td", recursive=False), 1):
+                if media := cell.select_one("img,object"):
+                    url = media.get("src") or media["data"]
+                    panel = panels.pop(0)
+                    assert f"/tr[{n}]/td[{m}]/" in panel.origins[0].source.node_path
+                    assert md.count(url) == 1
+                    cursor = md.index(url, cursor) + len(url)
+                elif label := cell.get_text(" ", strip=True):
+                    cursor = md.index("\n" + label + "\n", cursor) + len(label) + 1
+        assert not panels
     assert not any(line.strip() == "|" for line in md.splitlines())
-    assert any(
-        line.count("![") >= 4 for line in md.splitlines() if line.startswith("|")
-    )
 
 
 def test_forest_body_order_and_extended_table_entry_match_source():
@@ -114,37 +123,26 @@ def test_forest_body_order_and_extended_table_entry_match_source():
     assert caption in re.sub(r"\.\*\*|\*\*", "", md)
     assert "https://www.nature.com/articles/s41586-020-1941-5/tables/1" in md
 
-    from paper_fetch.providers._springer_markdown import extract_html_payload
-    from paper_fetch.providers.springer import SpringerClient
-    from paper_fetch.runtime import RuntimeContext
-    from tests.support._paper_fetch_support import FixtureHtmlTransport
+    from dataclasses import replace
 
-    transport = FixtureHtmlTransport({})
-    with RuntimeContext(env={}, transport=transport) as context:
-        prepared, warnings, assets = SpringerClient(
-            transport, {}
-        )._prepare_html_with_inline_tables(
-            str(soup),
-            fixture.source_url,
-            context=context,
-            asset_profile="body",
-        )
-    assert not warnings and not assets
-    extraction = extract_html_payload(prepared, fixture.source_url)
-    prepared_article = article_from_markdown(
-        doi=fixture.doi,
-        source="springer_html",
-        metadata={"title": fixture.title},
-        markdown_text=extraction["markdown_text"],
-        body_sections=extraction.get("body_sections"),
-        abstract_sections=extraction["abstract_sections"],
-        section_hints=extraction["section_hints"],
+    from tests.golden_corpus import replay_springer_direct_html
+
+    article, payload = replay_springer_direct_html(
+        replace(fixture, asset_profile="body")
     )
-    prepared_md = prepared_article.to_ai_markdown(
-        asset_profile="all", max_tokens="full_text"
+    source_url = "https://www.nature.com/articles/s41586-020-1941-5/tables/1"
+    assert payload.content.source_inputs.parameters["tables"] == [
+        {"url": source_url, "status": "excluded_by_profile"}
+    ]
+    [table] = [o for o in article.object_registry.objects.values() if o.kind == "table"]
+    assert table.region == "supplementary"
+    [viewer] = table.representations
+    assert (
+        viewer.role == "viewer_entry" and viewer.acquisition_status == "not_requested"
     )
-    assert caption in prepared_md
-    assert "https://www.nature.com/articles/s41586-020-1941-5/tables/1" in prepared_md
+    prepared_md = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    assert caption in prepared_md.replace("**", "")
+    assert source_url in prepared_md
 
 
 @pytest.mark.parametrize(
@@ -153,7 +151,6 @@ def test_forest_body_order_and_extended_table_entry_match_source():
 def test_multiline_publisher_title_forms_one_complete_h1(doi):
     from markdown_it import MarkdownIt
 
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.royalsocietypublishing import (
         RoyalsocietypublishingClient,
     )
@@ -183,6 +180,7 @@ def test_multiline_publisher_title_forms_one_complete_h1(doi):
                 source_url=fixture.source_url,
                 markdown_text=markdown,
                 merged_metadata=metadata,
+                body_sections=extraction.pop("body_sections"),
                 diagnostics={"extraction": extraction},
             ),
         ),
@@ -204,7 +202,6 @@ def test_multiline_publisher_title_forms_one_complete_h1(doi):
 def test_acs_original_multiline_section_is_one_final_heading(doi, prefix):
     from markdown_it import MarkdownIt
 
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from tests.support._paper_fetch_support import FixtureHtmlTransport
 
     fixture = golden_corpus_fixture_for_doi(doi)
@@ -237,6 +234,7 @@ def test_acs_original_multiline_section_is_one_final_heading(doi, prefix):
                 body=source.encode(),
                 markdown_text=markdown,
                 merged_metadata=metadata,
+                body_sections=extraction.pop("body_sections"),
                 diagnostics={"extraction": extraction},
             ),
         ),
@@ -267,9 +265,11 @@ def test_wiley_references_have_one_number_per_citation(doi):
         )
     )
     original = BeautifulSoup(source, "lxml").select("li[data-bib-id]")
-    assert len(references) == len(original)
-    for index, reference in enumerate(references, 1):
-        assert reference.raw.startswith(f"{index}. ")
+    assert original
+    for row, reference in zip(original, references, strict=True):
+        label = row.find("span", class_="bullet", recursive=False).get_text(strip=True)
+        assert reference.label == label
+        assert reference.raw.startswith(f"{label}. ")
         assert not re.match(r"^\d+\.\s+\d+\s", reference.raw)
 
 
@@ -352,12 +352,13 @@ def test_copernicus_empty_xrefs_match_original_target_labels():
     source = fixture.raw_path.read_bytes()
     soup = BeautifulSoup(source, "xml")
     result = parse_copernicus_xml(source, source_url=fixture.source_url)
-    assert "(Fig.)" not in result.markdown_text
-    assert "(Table)" not in result.markdown_text
-    assert "(Fig. Figure" not in result.markdown_text
-    assert "(Table Table" not in result.markdown_text
-    assert "(Fig. 1)" in result.markdown_text
-    assert "(Table 1)" in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert "(Fig.)" not in markdown
+    assert "(Table)" not in markdown
+    assert "(Fig. Figure" not in markdown
+    assert "(Table Table" not in markdown
+    assert "(Fig. 1)" in markdown
+    assert "(Table 1)" in markdown
     xrefs = [
         n
         for n in soup.select('xref[ref-type="fig"], xref[ref-type="table"]')
@@ -366,7 +367,7 @@ def test_copernicus_empty_xrefs_match_original_target_labels():
     assert len(xrefs) >= 11
     for node in xrefs:
         label = soup.find(id=node["rid"]).find("label").get_text(strip=True)
-        assert re.sub(r"^(?:Figure|Table)\s+", "", label) in result.markdown_text
+        assert re.sub(r"^(?:Figure|Table)\s+", "", label) in markdown
 
 
 def test_copernicus_scientific_heading_math_is_retained():
@@ -402,7 +403,7 @@ def test_copernicus_scientific_heading_math_is_retained():
     ],
 )
 def test_oup_final_abstract_contains_content_once(doi):
-    from paper_fetch.providers._oxfordacademic_html import extract_markdown
+    from tests.support.oxford_html import build_oxford_html_article
 
     fixture = golden_corpus_fixture_for_doi(doi)
     path = (
@@ -413,21 +414,18 @@ def test_oup_final_abstract_contains_content_once(doi):
         if doi.endswith("153")
         else fixture.raw_path
     )
-    extraction = extract_markdown(
-        path.read_text(),
-        "https://academic.oup.com/article",
-        metadata={"doi": doi, "title": fixture.title},
-    )
-    article = article_from_markdown(
-        doi=doi,
-        source="oxfordacademic_html",
-        metadata=extraction.metadata,
-        markdown_text=extraction.markdown_text,
-        abstract_sections=extraction.abstract_sections,
-        section_hints=extraction.section_hints,
-    )
+    html = path.read_text()
+    original = BeautifulSoup(html, "lxml").select_one("section.abstract")
+    article = build_oxford_html_article(html, fixture.source_url, doi)
     assert article.metadata.abstract and article.metadata.abstract != "Abstract"
-    assert len([s for s in article.sections if s.kind == "abstract"]) == 1
+    blocks = [s for s in article.sections if s.kind == "abstract"]
+    assert [s.heading for s in blocks] == [
+        "Abstract",
+        *[title.get_text(strip=True) for title in original.select(".sec > .title")],
+    ]
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.splitlines().count("## Abstract") == 1
+    assert len(original.select("p")) == sum(bool(s.text) for s in blocks)
     assert not any(s.text == "Abstract" for s in article.sections)
 
 
@@ -475,55 +473,71 @@ def test_acs_table_graphic_counts_toward_strict_local_acceptance(
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 
     fixture = golden_corpus_fixture_for_doi("10.1021/acsomega.4c03987")
-    from paper_fetch.providers._acs_html import scoped_asset_extractor
-    from paper_fetch.providers.atypon_browser_workflow.markdown import (
-        extract_browser_workflow_markdown,
-    )
+    from tests.support.silverchair import build_html_payload
 
     source = (
         ROOT
         / "10.1021_acsomega.4c03987/acquisition/template-browser-2026-09-16/000-browser_rendered_dom.html"
     ).read_text()
     url = "https://pubs.acs.org/doi/10.1021/acsomega.4c03987"
-    body, _ = AcsClient.extract_asset_html_scopes(source, url)
-    assets = scoped_asset_extractor(body, url, asset_profile="body")
-    markdown, extraction = extract_browser_workflow_markdown(
-        source, url, "acs", metadata={"doi": fixture.doi, "title": fixture.title}
-    )
-    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-    from paper_fetch.providers.browser_workflow.assets import (
-        _merge_download_attempt_results,
-    )
-    from tests.support._paper_fetch_support import FixtureHtmlTransport
-
-    for index, asset in enumerate(assets):
-        if missing_table and "ao4c03987_0009" in str(asset.get("preview_url")):
-            continue
-        asset["path"] = str(tmp_path / f"{index}.png")
-        from tests.support.wiley_page_assets import png_bytes
-
-        Path(asset["path"]).write_bytes(png_bytes(320 + index))
-    merged = _merge_download_attempt_results({"assets": assets}, {"assets": []})
     metadata = {"doi": fixture.doi, "title": fixture.title}
-    article = AcsClient(FixtureHtmlTransport({}), {}).to_article_model(
-        metadata,
-        RawFulltextPayload(
-            provider="acs",
-            content=ProviderContent(
-                route_kind="html",
-                content_type="text/html",
-                body=source.encode(),
-                source_url=url,
-                markdown_text=markdown,
-                merged_metadata=metadata,
-                diagnostics={"extraction": extraction},
-            ),
-        ),
-        downloaded_assets=merged["assets"],
+    client = AcsClient(None, {})
+    payload = build_html_payload(client, source, url, metadata)
+    page = BeautifulSoup(source, "lxml")
+    controls = page.select("img.content-image[data-src]")
+    images = [
+        img["data-src"]
+        for img in controls
+        if not img.find_parent(class_=["fig-modal", "table-modal"])
+    ]
+    assets = [
+        a
+        for a in client.inventory_for_profile(payload.content, "body")
+        if not a.get("no_binary_required")
+    ]
+    assert [a["preview_url"] for a in assets] == images
+    from paper_fetch.extraction.html.assets import (
+        FIGURE_KIND,
+        AssetDownloadOptions,
+        download_assets,
+    )
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.wiley_page_assets import png_bytes
+
+    # As in the original controlled strict-local test, the bitmaps are mock
+    # responses. Exercise actual downloads to retain the request/byte binding.
+    responses = {
+        url: http_response(url, png_bytes(320 + index), "image/png")
+        for index, url in enumerate(images)
+        if not (missing_table and "ao4c03987_0009" in url)
+    }
+    result = download_assets(
+        FIGURE_KIND,
+        FixtureHtmlTransport(responses),
+        article_id=fixture.doi,
+        assets=assets,
+        output_dir=tmp_path,
+        user_agent="offline test",
+        asset_profile="body",
+        options=AssetDownloadOptions(asset_download_concurrency=1),
+    )
+    assert len(result["asset_failures"]) == int(missing_table)
+    article = client.to_article_model(
+        metadata, payload, downloaded_assets=result["assets"]
     )
     images = [a for a in article.assets if "ao4c03987_0009" in str(a.original_url)]
     assert len(images) == 1
-    assert len(article.assets) == 11
+    structured = [
+        obj
+        for obj in article.object_registry.objects.values()
+        if obj.kind == "table" and obj.parts
+    ]
+    assert len(structured) == 1
+    (link,) = page.select(".widget-ArticleDataSupplements .dataSuppLink a[href]")
+    (supplement,) = [a for a in article.assets if a.kind == "supplementary"]
+    assert supplement.original_url == urljoin(url, link["href"])
+    assert not supplement.path
+    assert len(article.assets) == len(assets) + len(structured) + 1 == 13
     rendered = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
     if not missing_table:
         assert "silverchair-cdn.com" not in rendered
@@ -541,7 +555,13 @@ def test_acs_table_graphic_counts_toward_strict_local_acceptance(
         asset_profile="body",
         require_local_body_assets=True,
     )
-    assert acceptance.asset.discovered == 11
+    # The complete inventory includes one structural table and an attachment,
+    # both outside the 11 binary obligations in the requested body profile.
+    assert len(page.select(".table-wrap > .table-modal table")) == 1
+    assert len(article.object_registry.asset_rows()) == 13
+    assert acceptance.asset.discovered == len(assets) + len(structured) == 12
+    assert acceptance.asset.body_assets.discovered == 11
+    assert acceptance.asset.media_obligations["body"] == 11
     assert acceptance.asset.local == (10 if missing_table else 11)
     assert acceptance.asset.local_body_assets_satisfied is (not missing_table)
     if missing_table:
@@ -549,14 +569,16 @@ def test_acs_table_graphic_counts_toward_strict_local_acceptance(
 
 
 def test_science_complete_captured_bibliography_covers_reference_55():
-    from paper_fetch.providers._science_html import finalize_extraction
+    from paper_fetch.providers.atypon_browser_workflow import (
+        extract_atypon_browser_workflow_markdown,
+    )
 
     source = (
         ROOT
         / "10.1126_science.abo2812/acquisition/template-browser-2026-09-16/000-browser_rendered_dom.html"
     ).read_text()
-    _, extraction = finalize_extraction(
-        source, "https://www.science.org/doi/10.1126/science.abo2812", "", {}
+    _, extraction = extract_atypon_browser_workflow_markdown(
+        source, "https://www.science.org/doi/10.1126/science.abo2812", "science"
     )
     assert len(extraction["references"]) == 100
     assert "Dead Sea" in extraction["references"][54]["raw"]

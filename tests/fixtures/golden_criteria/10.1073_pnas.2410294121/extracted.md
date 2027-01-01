@@ -1,15 +1,23 @@
 ---
-title: "Surging compound drought-heatwaves underrated in global soils"
+title: "Surging compound drought–heatwaves underrated in global soils"
 authors: "Xingwang Fan, Yunlin Zhang, Kun Shi, Jian Peng, Yongwei Liu, Yongqiang Zhou, Yuanbo Liu, Qing Zhu, Chunqiao Song, Rongrong Wan, Xiaosong Zhao, R. Iestyn Woolway"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2410294121"
+publication_dates: [{"kind": "unspecified", "value": "2024/10/15", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/10/07", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2024-10-7", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12649
+token_estimate: 12641
 ---
 
-# Surging compound drought-heatwaves underrated in global soils
+# Surging compound drought–heatwaves underrated in global soils
 
 Edited by Carlos Nobre, Universidade de Sao Paulo, Sao Jose dos Campos, Brazil; received May 23, 2024; accepted August 27, 2024
 
@@ -41,7 +49,7 @@ We observe a progressive increase in the occurrence frequency, duration, peak in
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2410294121/asset/12283f8f-d5a3-43e0-ade7-35c569c33dff/assets/images/large/pnas.2410294121fig01.jpg)
 
-**Figure 1.** Trends (*P* < 0.001) in the global mean (*A*) occurrence frequency, (*B*) duration, (*C*) peak intensity, and (*D*) severity of CDHWs and SCDHWs, respectively, during the period from 1980 to 2023. The SCDHW results are presented as mean values with SD based on the nine combinations of soil moisture and temperature data from ERA5, GLDAS, and MERRA2. The CDHW results are presented as mean values with SD based on ERA5 2-m temperature data along with soil moisture data from ERA5, GLDAS, and MERRA2.
+**Fig. 1.** Trends (*P* < 0.001) in the global mean (*A*) occurrence frequency, (*B*) duration, (*C*) peak intensity, and (*D*) severity of CDHWs and SCDHWs, respectively, during the period from 1980 to 2023. The SCDHW results are presented as mean values with SD based on the nine combinations of soil moisture and temperature data from ERA5, GLDAS, and MERRA2. The CDHW results are presented as mean values with SD based on ERA5 2-m temperature data along with soil moisture data from ERA5, GLDAS, and MERRA2.
 
 The strength of SCDHWs is enhanced during El Niño, further amplified by global warming. Specifically, compared to non-El Niño years in the 1980s, 1990s, 2010s, and 2020s, the strong El Niño years of 1983, 1998, 2015, and 2023 experience a significantly higher SCDHW occurrence frequency by 31.6%, 28.4%, 15.9%, and 12.5% as well as an extended SCDHW duration by 63.2%, 62.4%, 30.9%, and 31.3%. During this century, the strength of SCDHWs has increased while the relative contribution of El Niño has decreased. Sustained global warming fuels major SCDHWs in non-El Niño years, for instance, the unprecedented heatwaves in 2010 that swept across the Northern Hemisphere, including in Europe ([36](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r36)) and Southwestern China ([37](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r37)). Consequently, the global average duration and severity of SCDHWs in 2010 surpass those observed during the El Niño year of 2015 ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig01)). The escalation of SCDHWs persisted even during the occurrence of a triple-dip La Niña in 2020–2022.
 
@@ -49,7 +57,7 @@ We observe a rapid expansion of global land affected by SCDHWs since the 2000s, 
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2410294121/asset/ff7ab3e3-7abc-4eab-975d-c6312b73979f/assets/images/large/pnas.2410294121fig02.jpg)
 
-**Figure 2.** Total global and continental land areas affected by soil extreme events during the period from 1980 to 2023. (*A*) Global land areas affected by soil moisture droughts and soil heatwaves lasting more than one week each, as well as SCDHWs lasting more than one, two, and four weeks, respectively. (*B*) Continental land areas of (*B1*) North America, (*B2*) South America, (*B3*) Europe, (*B4*) Africa, (*B5*) Asia, as well as (*B6*) Oceania affected by SCDHWs lasting more than one, two, and four weeks, respectively. (*C*) Global SCDHW severity from 2019 to 2023 in (*C1*−*C5*).
+**Fig. 2.** Total global and continental land areas affected by soil extreme events during the period from 1980 to 2023. (*A*) Global land areas affected by soil moisture droughts and soil heatwaves lasting more than one week each, as well as SCDHWs lasting more than one, two, and four weeks, respectively. (*B*) Continental land areas of (*B1*) North America, (*B2*) South America, (*B3*) Europe, (*B4*) Africa, (*B5*) Asia, as well as (*B6*) Oceania affected by SCDHWs lasting more than one, two, and four weeks, respectively. (*C*) Global SCDHW severity from 2019 to 2023 in (*C1*−*C5*).
 
 ### Soils Suffer More than the Air.
 
@@ -57,7 +65,7 @@ From 1980 to 2023, global SCDHWs consistently exhibit higher frequencies, longer
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2410294121/asset/09a91a02-f6b3-433f-b6ab-79e35ccda0c2/assets/images/large/pnas.2410294121fig03.jpg)
 
-**Figure 3.** Differences in annual mean and the trend of duration (*A* and *B*) and severity (*C* and *D*) between SCDHWs and CDHWs during the period from 1980 to 2023.
+**Fig. 3.** Differences in annual mean and the trend of duration (*A* and *B*) and severity (*C* and *D*) between SCDHWs and CDHWs during the period from 1980 to 2023.
 
 Over the past few decades, there has been a faster increase in the occurrence frequency (0.02 events dec<sup>–1</sup>), duration (0.71 d dec<sup>–1</sup>), peak intensity (0.1 °C dec<sup>–1</sup>), and severity (3.09 d °C dec<sup>–1</sup>) of global SCDHWs compared to CDHWs ([Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig01)). Summertime SCDHWs contribute more than 50% of the increase in duration and about two-thirds of the increase in severity ([*SI Appendix*, Fig. S1](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). The peak intensity of global SCDHWs (CDHWs) has increased more than double (~1.5 times) the rate of global warming since 1980 ([38](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r38)). Hotter soils have become more extreme compared to hotter air. Although the mean metrics of CDHWs and SCDHWs exhibit similar spatial patterns ([*SI Appendix*, Fig. S4](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)), their trends differ across the globe ([*SI Appendix*, Fig. S2](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)). Trends in the CDHW metrics only explain approximately 37%, 42%, 22%, and 25% of the spatial variability in the trends of SCDHW metrics for the occurrence frequency, duration, peak intensity, and severity, respectively. The discrepancies in these trends highlight the long-term differences in CDHWs and SCDHWs and demonstrate the independence of SCDHW from CDHW as an independent metric. Notably, northern South America and Siberia have emerged as hotspots for the accelerated growth of SCDHWs ([Fig. 3](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#fig03) and [*SI Appendix*, Fig. S3](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)).
 
@@ -71,7 +79,7 @@ Forestlands have lower SCDHW intensities and severities compared to savannas, gr
 
 ![Figure 4](https://www.pnas.org/cms/10.1073/pnas.2410294121/asset/5481e3ce-9ce4-42e3-92fd-81ab182412c2/assets/images/large/pnas.2410294121fig04.jpg)
 
-**Figure 4.** Differences in annual mean SCDHW (*A*) peak intensity and (*B*) severity between shrublands, grasslands, and croplands as a whole and the adjacent forestlands. The mean differences in occurrence frequency (*C1*), duration (*C2*), peak intensity (*C3*), and severity (*C4*) are shown along the latitudinal direction, and the land use/land cover dependence of SCDHW severity are shown in (*D*) based on in situ data. Forests include evergreen needleleaf forests, evergreen broadleaf forests, deciduous needleleaf forests, deciduous broadleaf forests, and mixed forests.
+**Fig. 4.** Differences in annual mean SCDHW (*A*) peak intensity and (*B*) severity between shrublands, grasslands, and croplands as a whole and the adjacent forestlands. The mean differences in occurrence frequency (*C1*), duration (*C2*), peak intensity (*C3*), and severity (*C4*) are shown along the latitudinal direction, and the land use/land cover dependence of SCDHW severity are shown in (*D*) based on in situ data. Forests include evergreen needleleaf forests, evergreen broadleaf forests, deciduous needleleaf forests, deciduous broadleaf forests, and mixed forests.
 
 ### Intensifying and Persistent SCDHWs in the Future.
 
@@ -83,7 +91,7 @@ The future occurrence of SCDHWs is projected to be more prolonged and severe com
 
 ![Figure 5](https://www.pnas.org/cms/10.1073/pnas.2410294121/asset/db20f5b5-57fe-4d11-afdf-2c5f5b573d6f/assets/images/large/pnas.2410294121fig05.jpg)
 
-**Figure 5.** Global mean differences in (*A*) occurrence frequency, (*B*) duration, (*C*) peak intensity, and (*D*) severity between SCDHWs and CDHWs under varying emission scenarios during the period from 1980 to 2100. The results are presented as mean values with SD based on the CMIP6 EC-Earth3, MIROC6, MPI-ESM1.2-LR, and NorSM2-LM data.
+**Fig. 5.** Global mean differences in (*A*) occurrence frequency, (*B*) duration, (*C*) peak intensity, and (*D*) severity between SCDHWs and CDHWs under varying emission scenarios during the period from 1980 to 2100. The results are presented as mean values with SD based on the CMIP6 EC-Earth3, MIROC6, MPI-ESM1.2-LR, and NorSM2-LM data.
 
 ## Discussion and Implications
 
@@ -95,7 +103,7 @@ SCDHWs are more destructive than CDHWs due to the contrasting heat storage and t
 
 Escalating SCDHWs pose significant threats to terrestrial ecosystems, particularly agricultural systems. Transforming natural ecosystems to croplands is likely to exacerbate SCDHW intensity, making agricultural production increasingly vulnerable to global warming. First, hot soil temperatures are expected to regularly exceed hot air temperatures and persist longer, as net radiation primarily heat soils in dry and warm conditions ([12](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r12)), leading to more intense and severe SCDHWs. These events are predominantly concentrated during the summer growing seasons. Second, the mean duration of individual SCDHWs is projected to increase substantially, reducing recovery periods for soil biota and plant root systems from extreme water and heat stresses. These developments represent serious challenges to global food security.
 
-Northern high latitudes will face continuous threats from more intensive and severe summertime SCDHWs. In summer, soils have a lower mean temperature ([26](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r26)) and lower daily 90th percentile temperature thresholds ([*SI Appendix*, Figs. S7](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials) and [S11 <em>A–</em><em>E</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)) than the air in northern high latitudes. As soil heat extremes escalate at a faster rate than air temperature extremes, positive anomalies in soil temperature will surpass those in air temperature, exerting significant pressures on soil biota and plant root systems that have long adapted to cooler soil environments. The soil temperature thresholds are higher than or close to the air temperature thresholds in northern low-middle latitudes and the Southern Hemisphere ([*SI Appendix*, Fig. S11 <em>F–</em><em>O</em>](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)) where prolonged droughts might have a greater impact.
+Northern high latitudes will face continuous threats from more intensive and severe summertime SCDHWs. In summer, soils have a lower mean temperature ([26](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r26)) and lower daily 90th percentile temperature thresholds ([*SI Appendix*, Figs. S7](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials) and [S11 <em>A–</em>*E*](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)) than the air in northern high latitudes. As soil heat extremes escalate at a faster rate than air temperature extremes, positive anomalies in soil temperature will surpass those in air temperature, exerting significant pressures on soil biota and plant root systems that have long adapted to cooler soil environments. The soil temperature thresholds are higher than or close to the air temperature thresholds in northern low-middle latitudes and the Southern Hemisphere ([*SI Appendix*, Fig. S11 <em>F–</em>*O*](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials)) where prolonged droughts might have a greater impact.
 
 Soil temperature will play an important role in soil moisture–atmosphere feedback mechanisms, amplifying droughts, heatwaves, and CDHWs. With ongoing global warming, intensified SCDHWs in the Southern Hemisphere will present major challenges for underdeveloped countries working to achieve food security. The El Niño phenomenon exacerbates this issue by inducing an uneven distribution of record-breaking SCDHW events. Even in non-El Niño years, regional mega SCDHWs can arise from unforeseen atmospheric circulation anomalies. It is imperative that we prepare for increasingly stronger SCDHWs.
 
@@ -105,7 +113,7 @@ Soil temperature will play an important role in soil moisture–atmosphere feedb
 
 We utilize three reanalysis datasets (1980–2023) to quantify historical soil moisture droughts, soil heatwaves, CDHWs, and SCDHWs. The datasets comprise the European Centre for Medium-Range Weather Forecasts Reanalysis v5 (ERA5) ([34](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r34)), the Global Land Data Assimilation System (GLDAS) Noah v2.0/2.1 ([44](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r44)), and the Modern-Era Retrospective analysis for Research and Applications v2 (MERRA2) ([45](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r45)). We extract the ERA5 2-m air temperature data, and the shallowest (0 to 7 cm for ERA5, 0 to 10 cm for GLDAS, and 0 to 9.88 cm for MERRA2) soil moisture and temperature data from all reanalysis datasets. All data are averaged to daily values and are resampled onto the GLDAS 0.25° × 0.25° grids using a nearest neighboring method. These data remain unadjusted for differences in soil layers, as they do not impact the identification of soil extreme events based on relative magnitudes of data series.
 
-We integrate the GLDAS Noah v2.0 (1980–2014) and v2.1 (2000–2023) datasets by aligning the common data from 2000 to 2014. To address biases in soil temperature, we utilize the grid-by-grid quadratic regression method, while for biases in soil moisture, we utilize the cumulative distribution function (CDF) matching method ([46](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r46)). Specifically, quintic polynomials are employed to match the CDFs of unfrozen (soil temperature &gt; 273.15 K) soil moisture data between the v2.0 and v2.1 datasets. By transforming the v2.0 data from 1980 to 1999, we generate temporally compatible soil temperature and soil moisture data spanning from 1980 to 2023. Please refer to [*SI Appendix*, Fig. S12](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials) for the calibration results.
+We integrate the GLDAS Noah v2.0 (1980–2014) and v2.1 (2000–2023) datasets by aligning the common data from 2000 to 2014. To address biases in soil temperature, we utilize the grid-by-grid quadratic regression method, while for biases in soil moisture, we utilize the cumulative distribution function (CDF) matching method ([46](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r46)). Specifically, quintic polynomials are employed to match the CDFs of unfrozen (soil temperature > 273.15 K) soil moisture data between the v2.0 and v2.1 datasets. By transforming the v2.0 data from 1980 to 1999, we generate temporally compatible soil temperature and soil moisture data spanning from 1980 to 2023. Please refer to [*SI Appendix*, Fig. S12](https://www.pnas.org/lookup/doi/10.1073/pnas.2410294121#supplementary-materials) for the calibration results.
 
 We utilize four Coupled Model Intercomparison Project Phase 6 (CMIP6) Earth System Model (ESM) datasets (1980–2100) ([47](https://www.pnas.org/doi/full/10.1073/pnas.2410294121#r47)) to quantify future CDHWs and SCDHWs. The ESMs encompass the European Community Earth-System Model v3 (EC-Earth3), the Model for Interdisciplinary Research on Climate v6 (MIROC6), the lower-resolved version of the Max Planck Institute for Meteorology Earth System Model v1.2 (MPI-ESM1.2-LR), and the low atmosphere-medium ocean resolution version of the Norwegian Earth System Model v2 (NorESM2-LM). All datasets are derived from the initial ensemble simulation (r1i1p1f1), with at least daily temporal resolutions, covering a full range of shared socioeconomic pathways (SSPs) including SSP1-2.6, SSP2-4.5, SSP3-7.0, and SSP5-8.5. The 2-m air temperature as well as soil temperature and moisture data within the upper portion (0 to 10 cm) are extracted and, if necessary, averaged to obtain daily values.
 
@@ -282,108 +290,108 @@ School of Ocean Sciences, Bangor University, Menai Bridge, Anglesey LL59 5AB, Wa
 
 ## References (53 total, showing 53)
 
-1. A. AghaKouchak, L. Y. Cheng, O. Mazdiyasni, A. Farahmand, Global warming and changes in risk of concurrent climate extremes: Insights from the 2014 California drought. *Geophys. Res. Lett.* **41**, 8847–8852 (2014). https://doi.org/10.1002/2014gl062308
+1. A. AghaKouchak, L. Y. Cheng, O. Mazdiyasni, A. Farahmand, Global warming and changes in risk of concurrent climate extremes: Insights from the 2014 California drought. *Geophys. Res. Lett.* **41**, 8847–8852 (2014). [DOI](https://doi.org/10.1002/2014gl062308)
 
-2. O. Mazdiyasni, A. AghaKouchak, Substantial increase in concurrent droughts and heatwaves in the United States. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 11484–11489 (2015).
+2. O. Mazdiyasni, A. AghaKouchak, Substantial increase in concurrent droughts and heatwaves in the United States. *Proc. Natl. Acad. Sci. U.S.A.* **112**, 11484–11489 (2015). [DOI](https://doi.org/10.1073/pnas.1422945112)
 
-3. Z. C. Hao et al., Compound droughts and hot extremes: Characteristics, drivers, changes, and impacts. *Earth-Sci. Rev.* **235**, 104241 (2022). https://doi.org/10.1016/j.earscirev.2022.104241
+3. Z. C. Hao et al., Compound droughts and hot extremes: Characteristics, drivers, changes, and impacts. *Earth-Sci. Rev.* **235**, 104241 (2022). [DOI](https://doi.org/10.1016/j.earscirev.2022.104241)
 
-4. K. P. Tripathy, S. Mukherjee, A. K. Mishra, M. E. Mann, A. P. Williams, Climate change will accelerate the high-end risk of compound drought and heatwave events. *Proc. Natl. Acad. Sci. U.S.A.* **120**, e2219825120 (2023).
+4. K. P. Tripathy, S. Mukherjee, A. K. Mishra, M. E. Mann, A. P. Williams, Climate change will accelerate the high-end risk of compound drought and heatwave events. *Proc. Natl. Acad. Sci. U.S.A.* **120**, e2219825120 (2023). [DOI](https://doi.org/10.1073/pnas.2219825120)
 
-5. Z. C. Hao, F. H. Hao, V. P. Singh, X. Zhang, Changes in the severity of compound drought and hot extremes over global land areas. *Environ. Res. Lett.* **13**, 124022 (2018). https://doi.org/10.1088/1748-9326/aaee96
+5. Z. C. Hao, F. H. Hao, V. P. Singh, X. Zhang, Changes in the severity of compound drought and hot extremes over global land areas. *Environ. Res. Lett.* **13**, 124022 (2018). [DOI](https://doi.org/10.1088/1748-9326/aaee96)
 
-6. S. Mukherjee, A. K. Mishra, Increase in compound drought and heatwaves in a warming world. *Geophys. Res. Lett.* **48**, e2020GL090617 (2021). https://doi.org/10.1029/2020gl090617
+6. S. Mukherjee, A. K. Mishra, Increase in compound drought and heatwaves in a warming world. *Geophys. Res. Lett.* **48**, e2020GL090617 (2021). [DOI](https://doi.org/10.1029/2020gl090617)
 
-7. R. Y. Pan, W. Li, Q. R. Wang, A. Ailiyaer, Detectable anthropogenic intensification of the summer compound hot and dry Events over global land areas. *Earths Future* **11**, e2022EF003254 (2023). https://doi.org/10.1029/2022ef003254
+7. R. Y. Pan, W. Li, Q. R. Wang, A. Ailiyaer, Detectable anthropogenic intensification of the summer compound hot and dry Events over global land areas. *Earths Future* **11**, e2022EF003254 (2023). [DOI](https://doi.org/10.1029/2022ef003254)
 
-8. F. Ma, X. Yuan, When will the unprecedented 2022 summer heat waves in Yangtze River Basin become normal in a warming climate? *Geophys. Res. Lett.* **50**, e2022GL101946 (2023). https://doi.org/10.1029/2022gl101946
+8. F. Ma, X. Yuan, When will the unprecedented 2022 summer heat waves in Yangtze River Basin become normal in a warming climate? *Geophys. Res. Lett.* **50**, e2022GL101946 (2023). [DOI](https://doi.org/10.1029/2022gl101946)
 
-9. K. P. Tripathy, A. K. Mishra, How unusual Is the 2022 European compound drought and heatwave event? *Geophys. Res. Lett.* **50**, e2023GL10545 (2023). https://doi.org/10.1029/2023gl105453
+9. K. P. Tripathy, A. K. Mishra, How unusual Is the 2022 European compound drought and heatwave event? *Geophys. Res. Lett.* **50**, e2023GL10545 (2023). [DOI](https://doi.org/10.1029/2023gl105453)
 
-10. S. Perkins-Kirkpatrick et al., Extreme terrestrial heat in 2023. *Nat. Rev. Earth Environ.* **5**, 244–246 (2024). https://doi.org/10.1038/s43017-024-00536-y
+10. S. Perkins-Kirkpatrick et al., Extreme terrestrial heat in 2023. *Nat. Rev. Earth Environ.* **5**, 244–246 (2024). [DOI](https://doi.org/10.1038/s43017-024-00536-y)
 
-11. S. I. Seneviratne et al., Investigating soil moisture-climate interactions in a changing climate: A review. *Earth-Sci. Rev.* **99**, 125–161 (2010). https://doi.org/10.1016/j.earscirev.2010.02.004
+11. S. I. Seneviratne et al., Investigating soil moisture-climate interactions in a changing climate: A review. *Earth-Sci. Rev.* **99**, 125–161 (2010). [DOI](https://doi.org/10.1016/j.earscirev.2010.02.004)
 
-12. A. García-García et al., Soil heat extremes can outpace air temperature extremes. *Nat. Clim. Change* **13**, 1237–1241 (2023). https://doi.org/10.1038/s41558-023-01812-3
+12. A. García-García et al., Soil heat extremes can outpace air temperature extremes. *Nat. Clim. Change* **13**, 1237–1241 (2023). [DOI](https://doi.org/10.1038/s41558-023-01812-3)
 
-13. K. Li, J. Y. Zhang, L. Y. Wu, K. Yang, S. S. Li, The role of soil temperature feedbacks for summer air temperature variability under climate change over East Asia. *Earths Future* **10**, e2021EF002377 (2022). https://doi.org/10.1029/2021ef002377
+13. K. Li, J. Y. Zhang, L. Y. Wu, K. Yang, S. S. Li, The role of soil temperature feedbacks for summer air temperature variability under climate change over East Asia. *Earths Future* **10**, e2021EF002377 (2022). [DOI](https://doi.org/10.1029/2021ef002377)
 
-14. Y. Deng et al., Responses of vegetation greenness and carbon cycle to extreme droughts in China. *Agr. Forest Meteorol.* **298–299**, 108307 (2021). https://doi.org/10.1016/j.agrformet.2020.108307
+14. Y. Deng et al., Responses of vegetation greenness and carbon cycle to extreme droughts in China. *Agr. Forest Meteorol.* **298–299**, 108307 (2021). [DOI](https://doi.org/10.1016/j.agrformet.2020.108307)
 
-15. G. Y. Leng, J. Hall, Crop yield sensitivity of global major agricultural countries to droughts and the projected changes in the future. *Sci. Total Environ.* **654**, 811–821 (2019). https://doi.org/10.1016/j.scitotenv.2018.10.434
+15. G. Y. Leng, J. Hall, Crop yield sensitivity of global major agricultural countries to droughts and the projected changes in the future. *Sci. Total Environ.* **654**, 811–821 (2019). [DOI](https://doi.org/10.1016/j.scitotenv.2018.10.434)
 
-16. B. Choat et al., Triggers of tree mortality under drought. *Nature* **558**, 531–539 (2018). https://doi.org/10.1038/s41586-018-0240-x
+16. B. Choat et al., Triggers of tree mortality under drought. *Nature* **558**, 531–539 (2018). [DOI](https://doi.org/10.1038/s41586-018-0240-x)
 
-17. J. S. Littell, D. L. Peterson, K. L. Riley, Y. Q. Liu, C. H. Luce, A review of the relationships between drought and forest fire in the United States. *Global Change Biol.* **22**, 2353–2369 (2016). https://doi.org/10.1111/gcb.13275
+17. J. S. Littell, D. L. Peterson, K. L. Riley, Y. Q. Liu, C. H. Luce, A review of the relationships between drought and forest fire in the United States. *Global Change Biol.* **22**, 2353–2369 (2016). [DOI](https://doi.org/10.1111/gcb.13275)
 
-18. D. I. V. Domeisen et al., Prediction and projection of heatwaves. *Nat. Rev. Earth Env.* **4**, 36–50 (2023). https://doi.org/10.1038/s43017-022-00371-z
+18. D. I. V. Domeisen et al., Prediction and projection of heatwaves. *Nat. Rev. Earth Env.* **4**, 36–50 (2023). [DOI](https://doi.org/10.1038/s43017-022-00371-z)
 
-19. S. E. Perkins-Kirkpatrick, S. C. Lewis, Increasing trends in regional heatwaves. *Nat. Commun.* **11**, 3357 (2020). https://doi.org/10.1038/s41467-020-16970-7
+19. S. E. Perkins-Kirkpatrick, S. C. Lewis, Increasing trends in regional heatwaves. *Nat. Commun.* **11**, 3357 (2020). [DOI](https://doi.org/10.1038/s41467-020-16970-7)
 
-20. T. L. Frolicher, E. M. Fischer, N. Gruber, Marine heatwaves under global warming. *Nature* **560**, 360–364 (2018). https://doi.org/10.1038/s41586-018-0383-9
+20. T. L. Frolicher, E. M. Fischer, N. Gruber, Marine heatwaves under global warming. *Nature* **560**, 360–364 (2018). [DOI](https://doi.org/10.1038/s41586-018-0383-9)
 
-21. W. F. Chen et al., Glacier surface heatwaves over the Tibetan Plateau. *Geophys. Res. Lett.* **50**, e2022GL101115 (2023). https://doi.org/10.1029/2022gl101115
+21. W. F. Chen et al., Glacier surface heatwaves over the Tibetan Plateau. *Geophys. Res. Lett.* **50**, e2022GL101115 (2023). [DOI](https://doi.org/10.1029/2022gl101115)
 
-22. X. Wang et al., Climate change drives rapid warming and increasing heatwaves of lakes. *Sci. Bull* **68**, 1574–1584 (2023). https://doi.org/10.1016/j.scib.2023.06.028
+22. X. Wang et al., Climate change drives rapid warming and increasing heatwaves of lakes. *Sci. Bull* **68**, 1574–1584 (2023). [DOI](https://doi.org/10.1016/j.scib.2023.06.028)
 
-23. K. von Schuckmann et al., Heat stored in the Earth system 1960–2020: Where does the energy go? *Earth Syst. Sci. Data* **15**, 1675–1709 (2023). https://doi.org/10.5194/essd-15-1675-2023
+23. K. von Schuckmann et al., Heat stored in the Earth system 1960–2020: Where does the energy go? *Earth Syst. Sci. Data* **15**, 1675–1709 (2023). [DOI](https://doi.org/10.5194/essd-15-1675-2023)
 
-24. J. M. Melillo et al., Long-term pattern and magnitude of soil carbon feedback to the climate system in a warming world. *Science* **358**, 101–104 (2017). https://doi.org/10.1126/science.aan2874
+24. J. M. Melillo et al., Long-term pattern and magnitude of soil carbon feedback to the climate system in a warming world. *Science* **358**, 101–104 (2017). [DOI](https://doi.org/10.1126/science.aan2874)
 
-25. A. T. Nottingham, P. Meir, E. Velasquez, B. L. Turner, Soil carbon loss by experimental warming in a tropical forest. *Nature* **584**, 234–237 (2020). https://doi.org/10.1038/s41586-020-2566-4
+25. A. T. Nottingham, P. Meir, E. Velasquez, B. L. Turner, Soil carbon loss by experimental warming in a tropical forest. *Nature* **584**, 234–237 (2020). [DOI](https://doi.org/10.1038/s41586-020-2566-4)
 
-26. J. J. Lembrechts et al., Global maps of soil temperature. *Global Change Biol.* **28**, 3110–3144 (2022). https://doi.org/10.1111/gcb.16060
+26. J. J. Lembrechts et al., Global maps of soil temperature. *Global Change Biol.* **28**, 3110–3144 (2022). [DOI](https://doi.org/10.1111/gcb.16060)
 
-27. J. L. Soong, C. L. Phillips, C. Ledna, C. D. Koven, M. S. Torn, CMIP5 models predict rapid and deep soil warming over the 21st century. *J. Geophys. Res.-Biogeo.* **125**, e2019JG005266 (2020). https://doi.org/10.1029/2019jg005266
+27. J. L. Soong, C. L. Phillips, C. Ledna, C. D. Koven, M. S. Torn, CMIP5 models predict rapid and deep soil warming over the 21st century. *J. Geophys. Res.-Biogeo.* **125**, e2019JG005266 (2020). [DOI](https://doi.org/10.1029/2019jg005266)
 
-28. Y. W. Liu, Y. B. Liu, W. Wang, Inter-comparison of satellite-retrieved and Global Land Data Assimilation System-simulated soil moisture datasets for global drought analysis. *Remote Sens. Environ.* **220**, 1–18 (2019). https://doi.org/10.1016/j.rse.2018.10.026
+28. Y. W. Liu, Y. B. Liu, W. Wang, Inter-comparison of satellite-retrieved and Global Land Data Assimilation System-simulated soil moisture datasets for global drought analysis. *Remote Sens. Environ.* **220**, 1–18 (2019). [DOI](https://doi.org/10.1016/j.rse.2018.10.026)
 
-29. L. Samaniego et al., Anthropogenic warming exacerbates European soil moisture droughts. *Nat. Clim. Change* **8**, 421–426 (2018). https://doi.org/10.1038/s41558-018-0138-5
+29. L. Samaniego et al., Anthropogenic warming exacerbates European soil moisture droughts. *Nat. Clim. Change* **8**, 421–426 (2018). [DOI](https://doi.org/10.1038/s41558-018-0138-5)
 
-30. W. Dorigo et al., ESA CCI Soil Moisture for improved earth system understanding: State-of-the art and future directions. *Remote Sens. Environ.* **203**, 185–215 (2017). https://doi.org/10.1016/j.rse.2017.07.001
+30. W. Dorigo et al., ESA CCI Soil Moisture for improved earth system understanding: State-of-the art and future directions. *Remote Sens. Environ.* **203**, 185–215 (2017). [DOI](https://doi.org/10.1016/j.rse.2017.07.001)
 
-31. R. Libonati et al., Assessing the role of compound drought and heatwave events on unprecedented 2020 wildfires in the Pantanal. *Environ. Res. Lett.* **17**, 015005 (2022). https://doi.org/10.1088/1748-9326/ac462e
+31. R. Libonati et al., Assessing the role of compound drought and heatwave events on unprecedented 2020 wildfires in the Pantanal. *Environ. Res. Lett.* **17**, 015005 (2022). [DOI](https://doi.org/10.1088/1748-9326/ac462e)
 
-32. X. Yuan et al., A global transition to flash droughts under climate change. *Science* **380**, 187–191 (2023). https://doi.org/10.1126/science.abn6301
+32. X. Yuan et al., A global transition to flash droughts under climate change. *Science* **380**, 187–191 (2023). [DOI](https://doi.org/10.1126/science.abn6301)
 
-33. S. K. Ahmad et al., Flash drought onset and development mechanisms captured with soil moisture and vegetation data assimilation. *Water Resour. Res.* **58**, e2022WR032894 (2022). https://doi.org/10.1029/2022wr032894
+33. S. K. Ahmad et al., Flash drought onset and development mechanisms captured with soil moisture and vegetation data assimilation. *Water Resour. Res.* **58**, e2022WR032894 (2022). [DOI](https://doi.org/10.1029/2022wr032894)
 
-34. H. Hersbach et al., The ERA5 global reanalysis. *Q. J. Roy. Meteor. Soc.* **146**, 1999–2049 (2020). https://doi.org/10.1002/qj.3803
+34. H. Hersbach et al., The ERA5 global reanalysis. *Q. J. Roy. Meteor. Soc.* **146**, 1999–2049 (2020). [DOI](https://doi.org/10.1002/qj.3803)
 
-35. J. Muñoz-Sabater et al., ERA5-Land: A state-of-the-art global reanalysis dataset for land applications. *Earth Syst. Sci. Data* **13**, 4349–4383 (2021). https://doi.org/10.5194/essd-13-4349-2021
+35. J. Muñoz-Sabater et al., ERA5-Land: A state-of-the-art global reanalysis dataset for land applications. *Earth Syst. Sci. Data* **13**, 4349–4383 (2021). [DOI](https://doi.org/10.5194/essd-13-4349-2021)
 
-36. D. Barriopedro, E. M. Fischer, J. Luterbacher, R. M. Trigo, R. García-Herrera, The hot summer of 2010: Redrawing the temperature record map of Europe. *Science* **332**, 220–224 (2011). https://doi.org/10.1126/science.1201224
+36. D. Barriopedro, E. M. Fischer, J. Luterbacher, R. M. Trigo, R. García-Herrera, The hot summer of 2010: Redrawing the temperature record map of Europe. *Science* **332**, 220–224 (2011). [DOI](https://doi.org/10.1126/science.1201224)
 
-37. X. Li et al., The impact of the 2009/2010 drought on vegetation growth and terrestrial carbon balance in Southwest China. *Agr. Forest Meteorol.* **269**, 239–248 (2019). https://doi.org/10.1016/j.agrformet.2019.01.036
+37. X. Li et al., The impact of the 2009/2010 drought on vegetation growth and terrestrial carbon balance in Southwest China. *Agr. Forest Meteorol.* **269**, 239–248 (2019). [DOI](https://doi.org/10.1016/j.agrformet.2019.01.036)
 
-38. B. H. Sam et al., Steady global surface warming from 1973 to 2022 but increased warming rate after 1990. *Commun. Earth Environ.* **4**, 400 (2023). https://doi.org/10.1038/s43247-023-01061-4
+38. B. H. Sam et al., Steady global surface warming from 1973 to 2022 but increased warming rate after 1990. *Commun. Earth Environ.* **4**, 400 (2023). [DOI](https://doi.org/10.1038/s43247-023-01061-4)
 
-39. R. P. Allan, B. J. Soden, Atmospheric warming and the amplification of precipitation extremes. *Science* **321**, 1481–1484 (2008). https://doi.org/10.1126/science.1160787
+39. R. P. Allan, B. J. Soden, Atmospheric warming and the amplification of precipitation extremes. *Science* **321**, 1481–1484 (2008). [DOI](https://doi.org/10.1126/science.1160787)
 
-40. E. M. Fischer, R. Knutti, Observed heavy precipitation increase confirms theory and early models. *Nat. Clim. Change* **6**, 986–991 (2016). https://doi.org/10.1038/nclimate3110
+40. E. M. Fischer, R. Knutti, Observed heavy precipitation increase confirms theory and early models. *Nat. Clim. Change* **6**, 986–991 (2016). [DOI](https://doi.org/10.1038/nclimate3110)
 
-41. M. H. Afshar, B. Bulut, E. Duzenli, M. Amjad, M. Yilmaz, Global spatiotemporal consistency between meteorological and soil moisture drought indices. *Agr. Forest Meteorol.* **316**, 108848 (2022). https://doi.org/10.1016/j.agrformet.2022.108848
+41. M. H. Afshar, B. Bulut, E. Duzenli, M. Amjad, M. Yilmaz, Global spatiotemporal consistency between meteorological and soil moisture drought indices. *Agr. Forest Meteorol.* **316**, 108848 (2022). [DOI](https://doi.org/10.1016/j.agrformet.2022.108848)
 
-42. Y. Zhu, Y. Liu, W. Wang, V. P. Singh, L. Ren, A global perspective on the probability of propagation of drought: From meteorological to soil moisture. *J. Hydrol.* **603**, 126907 (2021). https://doi.org/10.1016/j.jhydrol.2021.126907
+42. Y. Zhu, Y. Liu, W. Wang, V. P. Singh, L. Ren, A global perspective on the probability of propagation of drought: From meteorological to soil moisture. *J. Hydrol.* **603**, 126907 (2021). [DOI](https://doi.org/10.1016/j.jhydrol.2021.126907)
 
-43. Y. M. Song, A. N. Huang, H. S. Chen, The persistence and reemergence of atmospheric anomaly signals in soil temperature. *J. Geophys. Res.-Atmos.* **127**, e2022JD037218 (2022). https://doi.org/10.1029/2022jd037218
+43. Y. M. Song, A. N. Huang, H. S. Chen, The persistence and reemergence of atmospheric anomaly signals in soil temperature. *J. Geophys. Res.-Atmos.* **127**, e2022JD037218 (2022). [DOI](https://doi.org/10.1029/2022jd037218)
 
-44. M. Rodell et al., The Global Land Data Assimilation System. *Bull. Amer. Meteor. Soc.* **85**, 381–394 (2004). https://doi.org/10.1175/bams-85-3-381
+44. M. Rodell et al., The Global Land Data Assimilation System. *Bull. Amer. Meteor. Soc.* **85**, 381–394 (2004). [DOI](https://doi.org/10.1175/bams-85-3-381)
 
-45. R. Gelaro et al., The modern-era retrospective analysis for research and applications, version 2 (MERRA-2). *J. Climate* **30**, 5419–5454 (2017). https://doi.org/10.1175/jcli-d-16-0758.1
+45. R. Gelaro et al., The modern-era retrospective analysis for research and applications, version 2 (MERRA-2). *J. Climate* **30**, 5419–5454 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0758.1)
 
-46. R. H. Reichle, R. D. Koster, Bias reduction in short records of satellite soil moisture. *Geophys. Res. Lett.* **31**, L19501 (2004). https://doi.org/10.1029/2004gl020938
+46. R. H. Reichle, R. D. Koster, Bias reduction in short records of satellite soil moisture. *Geophys. Res. Lett.* **31**, L19501 (2004). [DOI](https://doi.org/10.1029/2004gl020938)
 
-47. V. Eyring et al., Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Mod. Dev.* **9**, 1937–1958 (2016). https://doi.org/10.5194/gmd-9-1937-2016
+47. V. Eyring et al., Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Mod. Dev.* **9**, 1937–1958 (2016). [DOI](https://doi.org/10.5194/gmd-9-1937-2016)
 
-48. W. A. Dorigo et al., The international soil moisture network: A data hosting facility for global in situ soil moisture measurements. *Hydrol. Earth Syst. Sc.* **15**, 1675–1698 (2011). https://doi.org/10.5194/hess-15-1675-2011
+48. W. A. Dorigo et al., The international soil moisture network: A data hosting facility for global in situ soil moisture measurements. *Hydrol. Earth Syst. Sc.* **15**, 1675–1698 (2011). [DOI](https://doi.org/10.5194/hess-15-1675-2011)
 
-49. G. Pastorello et al., The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 225 (2020). https://doi.org/10.1038/s41597-020-0534-3
+49. G. Pastorello et al., The FLUXNET2015 dataset and the ONEFlux processing pipeline for eddy covariance data. *Sci. Data* **7**, 225 (2020). [DOI](https://doi.org/10.1038/s41597-020-0534-3)
 
 50. Warm Winter 2020 Team, & ICOS Ecosystem Thematic Centre, Warm Winter 2020 ecosystem eddy covariance flux product for 73 stations in FLUXNET-Archive format—release 2022-1 (Version 1.0). [https://www.icos-cp.eu/data-products/2G60-ZHAK](https://www.icos-cp.eu/data-products/2G60-ZHAK). Accessed 1 March 2024.
 
 51. ICOS RI et al. Ecosystem final quality (L2) product in ETC-Archive format—INTERIM release 2023-2. [https://meta.icos-cp.eu/collections/J2BoK\_yyL\_sJ5RKKiKrOa4sa](https://meta.icos-cp.eu/collections/J2BoK_yyL_sJ5RKKiKrOa4sa). Accessed 1 March 2024.
 
-52. A. J. Hobday et al., A hierarchical approach to defining marine heatwaves. *Prog. Oceanogr.* **141**, 227–238 (2016). https://doi.org/10.1016/j.pocean.2015.12.014
+52. A. J. Hobday et al., A hierarchical approach to defining marine heatwaves. *Prog. Oceanogr.* **141**, 227–238 (2016). [DOI](https://doi.org/10.1016/j.pocean.2015.12.014)
 
-53. M. A. Friedl et al., Global land cover mapping from MODIS: Algorithms and early results. *Remote Sens. Environ.* **83**, 287–302 (2002). https://doi.org/10.1016/s0034-4257(02)00078-0
+53. M. A. Friedl et al., Global land cover mapping from MODIS: Algorithms and early results. *Remote Sens. Environ.* **83**, 287–302 (2002). [DOI](https://doi.org/10.1016/s0034-4257(02)00078-0)

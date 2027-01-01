@@ -1,29 +1,24 @@
 from __future__ import annotations
 
+from hashlib import sha256
+from pathlib import Path
 from urllib.parse import urljoin
 
 import pytest
 
-from paper_fetch.delivery.receipts import save_reading_artifacts
-from paper_fetch.manifest import build_manifest_record
-from paper_fetch.manifest_writer import write_manifest_record
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.markdown import iter_markdown_images
-from paper_fetch.models.schema import RenderOptions
-from paper_fetch.providers import _mdpi_assets, _mdpi_markdown
+from paper_fetch.providers import _mdpi_markdown
 from paper_fetch.providers.mdpi import MdpiClient
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.targeted_assets import context_from_manifest, fetch_selected_assets
 from paper_fetch.tracing import trace_event
-from paper_fetch.version import __version__
-from paper_fetch.workflow.rendering import build_fetch_envelope
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
     AtyponBrowserWorkflowProviderTestCase,
     _typed_raw_payload,
-    png_header,
 )
 from tests.support._paper_fetch_support import http_response
 from tests.support.canonical_content import (
@@ -34,6 +29,7 @@ from tests.support.canonical_content import (
 from tests.support.object_content import rendered_tables
 from tests.support.scientific_content import scientific_text_key
 from tests.support.test_evidence import evidence_cache as cache
+from tests.support.wiley_page_assets import png_bytes
 
 MDPI_STRUCTURE_DOI = "10.3390/membranes15030093"
 MDPI_TABLE_DOI = "10.3390/su12072826"
@@ -131,36 +127,38 @@ def test_mdpi_manifest_indexes_body_figures_before_download(
     client = MdpiClient(None, {})
     monkeypatch.setattr(client, "fetch_raw_fulltext", lambda *args, **kwargs: raw)
     article = client.fetch_result(doi, _fixture_metadata(doi), None).article
-    envelope = build_fetch_envelope(
-        article,
-        modes={"article", "markdown"},
-        render=RenderOptions(asset_profile="none"),
+    from tests.support.fetch_fixtures import published_reading
+
+    record, manifest = published_reading(
+        tmp_path, article, profile="none", content=raw.content
     )
-    record = build_manifest_record(
-        tool_version=__version__,
-        index=1,
-        attempt=1,
-        query=doi,
-        request_parameters={},
-        asset_profile="none",
-        envelope=envelope,
-        output_artifacts=save_reading_artifacts(tmp_path, envelope=envelope),
-    )
-    state = context_from_manifest(
-        write_manifest_record(tmp_path / "manifest.json", record)
-    )
+    assert not record.acceptance.fidelity.delivery_issue_codes
+    state = context_from_manifest(manifest)
     assert state.discovery_complete
-    assert [(asset["anchor_key"], asset["url"]) for asset in state.assets] == expected
-    lines = (tmp_path / "body.md").read_text().splitlines()
-    for asset in state.assets:
+    figures = [
+        a for a in state.assets if a["kind"] == "figure" and not a.get("parent_role")
+    ]
+    assert [(asset["anchor_key"], asset["url"]) for asset in figures] == expected
+    tables = [a for a in state.assets if a["kind"] == "table"]
+    source = source_soup(fixture)
+    assert len(tables) == len(source.select(".html-table-wrap[id]:not([id^=media_])"))
+    assert all(a["no_binary_required"] for a in tables)
+    for entry in tables:
+        obj = article.object_registry.objects[entry["asset_id"]]
+        assert obj.parts and obj.table_body_status in {"exact", "normalized"}
+    lines = (manifest.parent / "body.md").read_text().splitlines()
+    for asset in figures:
         (pos,) = asset["body_positions"]
         line = lines[pos["line"] - 1][pos["column"] - 1 :]
         assert next(iter_markdown_images(line)).url == asset["url"]
 
-    second = state.assets[1]
+    second = figures[1]
     target = second.get("download_url") or second["url"]
+    # The source page supplies the identity and URL. Supply a complete controlled
+    # response so the same file verification runs as on a targeted transfer.
+    image = png_bytes(640, 480)
     transport = AssetTransport(
-        {("GET", target): http_response(target, png_header(640, 480), "image/png")}
+        {("GET", target): http_response(target, image, "image/png")}
     )
     with RuntimeContext(
         env={}, transport=transport, clients={"mdpi": MdpiClient(transport, {})}
@@ -174,6 +172,8 @@ def test_mdpi_manifest_indexes_body_figures_before_download(
     (selected,) = result["results"]
     assert selected["asset_id"] == second["asset_id"] and selected["status"] == "ok"
     assert selected["body_positions"] == second["body_positions"]
+    assert selected["sha256"] == sha256(image).hexdigest()
+    assert Path(selected["path"]).read_bytes() == image
     assert [call["url"] for call in transport.calls] == [target]
 
 
@@ -243,8 +243,10 @@ def test_mdpi_new_template_replays_inline_images_and_relocated_tables(
             for note in popup.select(".html-table_foot")
             for run in source_caption_runs(note)
         )
-        table_images = iter_markdown_images(markdown[group.start : group.end])
-        rendered_table_urls = {image.url for image in table_images}
+        from tests.support.verification.markdown_evidence import MarkdownEvidence
+
+        table_images = MarkdownEvidence(markdown[group.start : group.end].encode())
+        rendered_table_urls = set(table_images.images.values())
         for image in popup.select("table img"):
             source = image.get("data-original") or image["src"]
             assert urljoin(fixture.source_url, source) in rendered_table_urls
@@ -322,12 +324,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
     def test_mdpi_figure_fixture_markdown_and_assets(self) -> None:
         markdown, _ = _extract_fixture_markdown(MDPI_FIGURE_DOI)
-        assets = _mdpi_assets.extract_scoped_html_assets(
-            _fixture_html(MDPI_FIGURE_DOI),
-            _fixture_source_url(MDPI_FIGURE_DOI),
-            asset_profile="body",
-        )
-
+        assets = _extract_fixture_markdown(MDPI_FIGURE_DOI)[1]["extracted_assets"]
         self.assertIn("Figure 1", markdown)
         self.assertRegex(
             markdown,
@@ -412,17 +409,12 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
     def test_mdpi_supplementary_fixture_markdown_and_all_assets(self) -> None:
         markdown, _ = _extract_fixture_markdown(MDPI_SUPPLEMENTARY_DOI)
-        body_assets = _mdpi_assets.extract_scoped_html_assets(
-            _fixture_html(MDPI_SUPPLEMENTARY_DOI),
-            _fixture_source_url(MDPI_SUPPLEMENTARY_DOI),
-            asset_profile="body",
-        )
-        all_assets = _mdpi_assets.extract_scoped_html_assets(
-            _fixture_html(MDPI_SUPPLEMENTARY_DOI),
-            _fixture_source_url(MDPI_SUPPLEMENTARY_DOI),
-            asset_profile="all",
-        )
+        from paper_fetch.extraction.html.assets import filter_assets_for_profile
 
+        all_assets = _extract_fixture_markdown(MDPI_SUPPLEMENTARY_DOI)[1][
+            "extracted_assets"
+        ]
+        body_assets = filter_assets_for_profile(all_assets, asset_profile="body")
         self.assertIn("Supplementary Spreadsheet", markdown)
         self.assertFalse(
             any(asset.get("kind") == "supplementary" for asset in body_assets)
@@ -491,7 +483,9 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
                 self.assertIn("## Abstract", markdown)
                 self.assertGreater(len(markdown), 5000)
-                self.assertGreaterEqual(len(extraction["section_hints"]), 5)
+                self.assertGreaterEqual(
+                    sum(bool(s.heading) for s in extraction["body_sections"]), 5
+                )
                 self.assertNotIn("Submit to this Journal", markdown)
 
     def test_mdpi_html_fixtures_to_article_model_are_fulltext(self) -> None:
@@ -570,12 +564,236 @@ def test_mdpi_labeled_data_list_has_three_nested_decisions_in_source_order(histo
     assert "Click here to enlarge" not in final
 
 
-def test_mdpi_closed_affiliation_panel_preserves_all_published_addresses_and_correspondence():
+def _check_sensors_material(fixture, root, paths, article, files):
     import json
+
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+
+    paragraph = root.select_one("#app1-sensors-23-00001 > .html-p")
+    control = paragraph.a
+    modal = root.select_one("#supplementaryModal li > p > a[href]")
+    href = control["href"]
+    assert href == f"https://www.mdpi.com/article/{fixture.doi}/s1"
+    expected = [("definition", paths[id(control)]), ("caption", paths[id(paragraph)])]
+    if modal:
+        assert modal.find_parent("li").find("a", attrs={"name": "supplementary_file1"})
+        expected.append(("reference", paths[id(modal)]))
+    (attachment,) = [
+        o for o in article.object_registry.objects.values() if o.kind == "attachment"
+    ]
+    (section,) = [s for s in article.sections if s.kind == "supplementary"]
+    assert attachment.section_id == section.section_id
+    assert [(o.role, o.source.node_path) for o in attachment.origins] == expected
+    assert attachment.caption == paragraph.get_text(" ", strip=True)
+    rows, unsupported = _html_assets(
+        _material_inputs(fixture.raw_path.read_text(), fixture.source_url), "mdpi"
+    )
+    assert not unsupported
+    (standalone,) = rows
+    (embedded,) = [
+        a for a in article.object_registry.asset_rows() if a["kind"] == "supplementary"
+    ]
+    for row in (standalone, embedded):
+        assert row["url"] == href
+        assert row["source_href"] == (modal["href"] if modal else href)
+        assert row["caption"] == attachment.caption
+        assert [
+            (o["role"], o["source"]["node_path"]) for o in row["origins"]
+        ] == expected
+    (record,) = [
+        o
+        for o in json.loads(files["objects.json"])["objects"]
+        if o["kind"] == "attachment"
+    ]
+    assert record["object_id"] == attachment.object_id
+    (occurrence,) = record["occurrences"]
+    assert occurrence["section_id"] == section.section_id
+    markdown = f"[{control.get_text(strip=True)}]({href})".encode()
+    assert (
+        files["body.md"][occurrence["start_byte"] : occurrence["end_byte"]] == markdown
+    )
+    assert files["body.md"].count(markdown) == 1
+    assert markdown + paragraph.a.next_sibling.strip().encode() in files["body.md"]
+
+
+@pytest.mark.parametrize(
+    "doi, legacy",
+    [
+        ("10.3390/ijerph18094484", False),
+        (MDPI_FIGURE_DOI, False),
+        (MDPI_SUPPLEMENTARY_DOI, False),
+        (MDPI_SUPPLEMENTARY_DOI, True),
+        (MDPI_REFERENCES_DOI, False),
+        ("10.3390/foods10081757", False),
+    ],
+)
+def test_mdpi_snapshot_keeps_original_controls_in_model_and_reading_bytes(
+    doi, legacy, tmp_path
+):
+    import json
+    import os
+    from dataclasses import replace
 
     from bs4 import BeautifulSoup
 
-    from tests.support.replay import build_article_from_fixture
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import MathInline, walk_content
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from paper_fetch.workflow.acceptance.source_audit import audit_source as acceptance
+    from tests.support.acquired_publisher_inputs import CapturedSourceFixture, _record
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+    from tests.support.verification.source_coverage import source_elements
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    if legacy:
+        capture = "acquisition/assets-2026-09-15/mdpi-headless-002-browser_dom.html"
+        record, original = _record(doi, capture)
+        sample = golden_criteria_sample_for_doi(doi)
+        fixture = CapturedSourceFixture(
+            sample["sample_id"],
+            dict(sample, captured_source_path=sample["assets"][capture]),
+        )
+        assert fixture.source_url == record["final_url"]
+        assert fixture.raw_path.read_bytes() == original
+    root = BeautifulSoup(fixture.raw_path.read_text(), "lxml")
+    paths = {id(node): path for path, node in source_elements(root)}
+    content, captured = replay_with_content(fixture, asset_profile="none")
+    assert content.source_inputs.primary == fixture.raw_path.read_bytes()
+    original = article_from_payload(json.loads(captured.to_json()))
+    snapshot = SourceSnapshotBundle.capture("mdpi", doi, {"doi": doi}, content)
+    assert snapshot.primary and b"__NUXT_DATA__" not in snapshot.primary
+    fields = json.loads(snapshot.resources.get("article-fields.json", b"{}"))
+    if fields:
+        assert fields["doi"] == doi and "contents" not in fields
+    tools = ("PAPER_FETCH_FORMULA_TOOLS_DIR", "MATHML_TO_LATEX_NODE_BIN")
+    env = {k: os.environ[k] for k in tools if k in os.environ}
+    client = MdpiClient(None, env)
+
+    def replay(bundle):
+        with RuntimeContext(env=env, asset_profile="none") as context:
+            payload = extract_source_payload(client, bundle, context)
+            result = client.to_article_model(bundle.metadata, payload, context=context)
+            return payload.content, article_from_payload(json.loads(result.to_json()))
+
+    offline, restored = replay(snapshot)
+    rendered = []
+    for index, (source, article) in enumerate(
+        ((content, original), (offline, restored))
+    ):
+        assert not acceptance(source, article)["checks"]["issues"]
+        assert not audit_source(source, article)["checks"]["issues"]
+        files, checks = freeze_reading_artifacts(
+            article, tmp_path / str(index), "all", root=tmp_path, operation="index"
+        )
+        assert not checks.issues and not checks.publication.issues
+        rendered.append(files["body.md"])
+        if doi == MDPI_SUPPLEMENTARY_DOI:
+            _check_sensors_material(fixture, root, paths, article, files)
+        if legacy:
+            assert set(fields["frames"]) == {
+                "MathJax-Element-1-Frame",
+                "MathJax-Element-2-Frame",
+                "MathJax-Element-7-Frame",
+            }
+            formula = root.select_one("#FD1-sensors-23-00001 .MathJax_Preview math")
+            assert any(
+                block.source.node_path == paths[id(formula)]
+                for s in article.sections
+                for block in s.segments
+            )
+        if slots := root.select("#article-contents mjx-container > mjx-math"):
+            expected = (
+                [
+                    r"\mathcal{R}",
+                    r"\mathcal{R}_{\mathrm{eff}}",
+                    "X(t)",
+                    r"\mathcal{R}(t)",
+                    r"\mathcal{R}_{\mathrm{eff}}(t)",
+                    "S(t)",
+                ]
+                if doi == "10.3390/ijerph18094484"
+                else [r"CO_{2}", r"CO_{2}"]
+            )
+            section = next(
+                s for s in article.sections if s.heading == "1. Introduction"
+            )
+            formulae = [
+                v for v in walk_content(section.segments) if isinstance(v, MathInline)
+            ]
+            assert [(t.source.node_path, t.latex) for t in formulae[: len(slots)]] == [
+                (paths[id(slot.parent)], value)
+                for slot, value in zip(slots, expected, strict=True)
+            ]
+            assert all(not v.display and not v.degraded for v in formulae[: len(slots)])
+            cursor = 0
+            for formula in expected:
+                expression = f"${formula}$".encode()
+                cursor = files["body.md"].index(expression, cursor) + len(expression)
+    assert rendered[0] == rendered[1]
+    if doi == MDPI_REFERENCES_DOI:
+        assert [row[0] for row in fields["affiliations"]] == [
+            *map(str, range(1, 10)),
+            "*",
+        ]
+        assert len(restored.metadata.affiliations) == 9
+        assert len(restored.metadata.author_notes) == 1
+        button = root.select_one("[data-testid=article-affiliations-section] > button")
+        assert [
+            b.source.node_path
+            for s in restored.sections
+            for b in s.segments
+            if "#/" in b.source.node_path
+        ] == [
+            f"{paths[id(button)]}#/{number}/{field}"
+            for _, _, number in fields["affiliations"][4:]
+            for field in ("identifier", "name")
+        ]
+    if not fields:
+        assert doi == "10.3390/foods10081757" and not snapshot.resources
+    elif not legacy:
+        # A constructed older archive has no companion file. Empty controls
+        # still identify a concrete loss even when the article body is readable.
+        missing, partial = replay(replace(snapshot, resources={}))
+        issues = acceptance(missing, partial)["checks"]["issues"]
+        if doi == MDPI_REFERENCES_DOI:
+            assert len(partial.metadata.affiliations) == 4
+            assert [i["code"] for i in issues] == ["attribution_mismatch"]
+            assert issues[0]["source"] == "primary" + paths[id(button)]
+        else:
+            assert partial.quality.semantic_losses.formula_missing_count == len(
+                root.select("mjx-lazy")
+            )
+            assert [i["code"] for i in issues] == ["formula_degraded"]
+            if doi in {"10.3390/ijerph18094484", MDPI_FIGURE_DOI}:
+                from collections import Counter
+
+                problems = audit_source(missing, partial)["checks"]["issues"]
+                slots = len(root.select("mjx-lazy"))
+                assert Counter(item["code"] for item in problems) == {
+                    "formula_degraded": slots
+                }
+                files, checks = freeze_reading_artifacts(
+                    partial,
+                    tmp_path / "without-fields",
+                    "all",
+                    root=tmp_path,
+                    operation="index",
+                )
+                assert not checks.issues and not checks.publication.issues
+                assert files["body.md"].count(b"[Formula unavailable]") == slots
+
+
+def test_mdpi_closed_affiliation_panel_preserves_all_published_addresses_and_correspondence():
+    import json
+    from dataclasses import replace
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.replay import replay_with_content
+    from tests.support.verification.source_audit import audit_source
 
     fixture = golden_corpus_fixture_for_doi(MDPI_REFERENCES_DOI)
     soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
@@ -592,12 +810,54 @@ def test_mdpi_closed_affiliation_panel_preserves_all_published_addresses_and_cor
     assert state[state[record["reference"]]["doi"]] == fixture.doi
     rows = [state[i] for i in state[record["affiliations"]]]
     assert [state[r["identifier"]] for r in rows] == [*map(str, range(1, 10)), "*"]
-    final = build_article_from_fixture(fixture).to_ai_markdown(max_tokens="full_text")
+    content, article = replay_with_content(fixture, asset_profile="none")
+    article = article_from_payload(article.to_dict())
+    assert not audit_source(content, article)["checks"]["issues"]
+    final = article.to_ai_markdown(max_tokens="full_text")
     addresses = [state[r["name"]] for r in rows]
     at = [final.index(address) for address in addresses]
     assert at == sorted(at) and at[-1] < final.index("## Abstract")
     assert addresses[-1] == "Author to whom correspondence should be addressed."
     assert "Show more" not in final
+    declarations = {
+        heading.get_text(strip=True): heading.find_next_sibling(class_="html-p")
+        for heading in soup.select("section.html-notes > h2")
+    }
+    (credit,) = article.metadata.contributions
+    (fund,) = article.metadata.funding
+    assert credit.source_text == declarations["Author Contributions"].get_text(
+        " ", strip=True
+    )
+    assert fund.source_text == declarations["Funding"].get_text(" ", strip=True)
+    assert not credit.author_ids and not fund.recipient_ids
+    fund.recipient_ids.append(article.metadata.author_records[0].author_id)
+    assert any(
+        item["code"] == "attribution_mismatch"
+        for item in audit_source(content, article)["checks"]["issues"]
+    )
+    fund.recipient_ids.clear()
+    indices = state[record["affiliations"]][4:]
+    fields = [
+        (s, i, b)
+        for s in article.sections
+        for i, b in enumerate(s.segments)
+        if "#/" in b.source.node_path
+    ]
+    assert [b.source.node_path.split("#/")[1] for _, _, b in fields] == [
+        f"{index}/{key}" for index in indices for key in ("identifier", "name")
+    ]
+    owner, at_name, block = fields[1]
+    original = owner.segments
+    shifted = fields[3][2].source
+    for fault in (
+        replace(
+            block, source=shifted, content=(replace(block.content[0], source=shifted),)
+        ),
+        replace(block, content=(replace(block.content[0], value=addresses[5]),)),
+    ):
+        owner.segments = (*original[:at_name], fault, *original[at_name + 1 :])
+        issues = audit_source(content, article)["checks"]["issues"]
+        assert any(item["code"] == "attribution_mismatch" for item in issues)
 
 
 @pytest.mark.parametrize("historical", [False, True], ids=["current", "legacy"])
@@ -948,3 +1208,170 @@ def test_byline_retains_author_affiliation_markers_and_contact_links(historical)
         < final.index("## Abstract")
     )
     assert "SciProfiles" not in final
+
+
+def test_popup_table_note_is_verified_as_a_table_field_after_codec():
+    from dataclasses import replace
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Text, segment_text
+    from tests.support.replay import replay_with_content
+    from tests.support.verification.source_audit import audit_source
+
+    fixture = golden_corpus_fixture_for_doi("10.3390/foods10081757")
+    (source_note,) = source_soup(fixture).select(
+        ".html-table_show .html-table_foot.html-p > .html-p"
+    )
+    viewer = source_note.find_parent(class_="html-table_show")
+    anchor = "#" + viewer["id"].removeprefix("table_body_display_")
+    expected = scientific_text_key(source_note.get_text(" ", strip=True))
+
+    content, article = replay_with_content(fixture, asset_profile="none")
+    article = article_from_payload(article.to_dict())
+    registry = article.object_registry
+    (table,) = [obj for obj in registry.objects.values() if obj.source_anchor == anchor]
+    (note,) = table.notes
+    assert expected == scientific_text_key(segment_text(note, registry.resolve))
+    assert scientific_text_key(article.to_ai_markdown()).count(expected) == 1
+    assert not audit_source(content, article)["checks"]["issues"]
+
+    # Alter only the note on the object, preserving its source and the table grid.
+    table.notes = (replace(note, content=(Text(note.source, "Changed note."),)),)
+    issues = audit_source(content, article)["checks"]["issues"]
+    assert any(
+        issue["gate"] == "G2"
+        and issue["code"] == "inline_semantics_lost"
+        and issue["target"] == table.object_id + ".notes"
+        for issue in issues
+    )
+
+
+@pytest.mark.parametrize(
+    "doi, targets",
+    [
+        (
+            MDPI_STRUCTURE_DOI,
+            (
+                (".html-body a.html-fig", "membranes-15-00093-f001"),
+                (".html-body a.html-table", "membranes-15-00093-t001"),
+            ),
+        ),
+        (
+            "10.3390/ijerph18094484",
+            ((".html-fig_description a.html-fig", "ijerph-18-04484-f002"),),
+        ),
+        (MDPI_FIGURE_DOI, ((".html-body a.html-fig", "remotesensing-16-00010-f001"),)),
+    ],
+)
+def test_browser_dialog_links_bind_to_visible_objects(doi, targets, tmp_path):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import Link, MathInline, walk_content
+    from tests.support.acquired_publisher_inputs import CapturedSourceFixture, _record
+    from tests.support.replay import freeze_reading_artifacts, replay_with_content
+    from tests.support.verification.source_audit import audit_source
+    from tests.support.verification.source_coverage import source_elements
+
+    capture = "acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html"
+    record, raw = _record(doi, capture)
+    sample = golden_criteria_sample_for_doi(doi)
+    fixture = CapturedSourceFixture(
+        sample["sample_id"],
+        dict(sample, captured_source_path=sample["assets"][capture]),
+    )
+    assert fixture.source_url == record["final_url"]
+    page = BeautifulSoup(raw, "lxml")
+    paths = {id(node): path for path, node in source_elements(page)}
+
+    content, source_article = replay_with_content(fixture, asset_profile="none")
+    assert content.source_inputs.sources.resources["primary"].body == raw
+    article = article_from_payload(source_article.to_dict())
+    assert not audit_source(content, article)["checks"]["issues"]
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "read", "none", root=tmp_path
+    )
+    assert not checks.issues
+    objects = {o.source_anchor: o for o in article.object_registry.objects.values()}
+    # Both the in-place figure and the unprocessed popup carry the same
+    # MathML. The model must use each source occurrence exactly once.
+    formulas = 0
+    for wrapper in page.select(".html-fig-wrap[id]"):
+        visible = wrapper.select(".html-fig_description math")
+        opener = wrapper.select_one(".html-figpopup-link[href]")
+        mirror = page.find(id=opener["href"][1:]).select(".html-caption math")
+        assert visible == mirror
+        obj = objects["#" + wrapper["id"]]
+        assert [
+            item.source.node_path
+            for item in walk_content(obj.rich_caption)
+            if isinstance(item, MathInline)
+        ] == [paths[id(n)] for n in visible]
+        formulas += len(visible)
+    assert (
+        formulas
+        == {MDPI_STRUCTURE_DOI: 0, MDPI_FIGURE_DOI: 11, "10.3390/ijerph18094484": 37}[
+            doi
+        ]
+    )
+    fields = [s.segments for s in article.sections]
+    fields.extend(items for o in objects.values() for _, items in o.content_fields())
+    links = {
+        t.source.node_path: t
+        for field in fields
+        for t in walk_content(field)
+        if isinstance(t, Link)
+    }
+    for selector, key in targets:
+        call = page.select_one(selector)
+        owner = page.find(id=key)
+        control = owner.select_one(
+            ".html-figpopup-link[href], .html-tablepopup-link[href]"
+        )
+        assert control["href"] == call["href"]
+        dialog = page.find(id=call["href"][1:])
+        assert "mfp-hide" in dialog["class"]
+        obj = objects["#" + key]
+        if obj.kind == "figure":
+            zoom = dialog.select_one(".html-img a.html-img-zoom")
+            assert (
+                zoom["href"]
+                == zoom.img["data-original"]
+                == control.img["data-original"]
+            )
+            assert obj.representation("image").source_locator["url"] == urljoin(
+                fixture.source_url, zoom["href"]
+            )
+        link = links[paths[id(call)]]
+        assert link.target_object_id == obj.object_id
+        assert link.target_ids == (key,)
+        assert link.destination == fixture.source_url + "#" + key
+        assert (
+            f"[{call.get_text(strip=True)}]({link.destination})".encode()
+            in files["body.md"]
+        )
+        assert (fixture.source_url + call["href"]).encode() not in files["body.md"]
+
+    if doi == MDPI_STRUCTURE_DOI:
+        first, second = page.select(".html-fig-wrap[id]")[:2]
+        original = objects["#" + first["id"]].representation("image")
+        other = objects["#" + second["id"]].representation("image")
+        popup = page.find(id=first.select_one(".html-figpopup-link")["href"][1:])
+        expected = (
+            "primary" + paths[id(popup.select_one(".html-img a.html-img-zoom > img"))]
+        )
+        locator = original.source_locator
+        original.source_locator = {**other.source_locator, "source": locator["source"]}
+        assert any(
+            i["gate"] == "G1"
+            and i["code"] == "source_unclaimed"
+            and i["source"] == expected
+            for i in audit_source(content, article)["checks"]["issues"]
+        )
+        original.source_locator = locator
+    # Change only the last reading link. The opener in the source is unchanged.
+    object.__setattr__(link, "destination", fixture.source_url + call["href"])
+    assert any(
+        i["gate"] == "G4" and i["code"] == "reference_target_mismatch"
+        for i in audit_source(content, article)["checks"]["issues"]
+    )

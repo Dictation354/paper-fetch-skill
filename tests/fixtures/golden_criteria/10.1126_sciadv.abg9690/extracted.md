@@ -1,12 +1,20 @@
 ---
 title: "Greenhouse warming intensifies north tropical Atlantic climate variability"
 authors: "Yun Yang, Lixin Wu, Ying Guo, Bolan Gan, Wenju Cai, Gang Huang, Xichen Li, Tao Geng, Zhao Jing, Shujun Li, Xi Liang, Shang-Ping Xie"
+journal: "Science Advances"
 doi: "10.1126/sciadv.abg9690"
+publication_dates: [{"kind": "unspecified", "value": "2021-08", "source": "dc.date"}]
 source: "science"
+acquisition:
+  provider: "science"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9750
+token_estimate: 9904
 ---
 
 # Greenhouse warming intensifies north tropical Atlantic climate variability
@@ -33,7 +41,9 @@ As the leading mode in boreal spring, the observed NTA accounts for 64% of the t
 
 ![Figure 1](https://www.science.org/cms/10.1126/sciadv.abg9690/asset/8d9b1f8a-57f6-412b-a22a-2afcc427c2c0/assets/images/large/sciadv.abg9690-f1.jpg)
 
-**Figure 1.** NTA connections with ENSO and the NAO in observation and CMIP6 models. (**A**) Response of MAM1 SST (°C, color shading) and FMA1 wind (meters per second, vector) to observed Niño3.4 over the period of 1951 to 2014, calculated by regressing SST and wind anomalies onto Niño3.4 index and then multiplying the regression coefficients by 1 SD value of Niño3.4 index. (**B**) Same as (A) except for partial regression against an NAO index (reversed sign) by removing variability associated with Niño3.4 index (see the “Partial regression” and “EOF analysis” sections in Materials and Methods for NTA, NAO, and Niño3.4 indices). (**C**) Correlation coefficients between the NTA and Niño3.4 (*x* axis) and partial correlation coefficients between the NTA and the NAO (*y* axis; see the “Partial correlation” section in Materials and Methods). The large red-filled star indicates the observed value. In seven models, marked by circles, two generate an NTA-ENSO correlation and six produce an NTA-NAO correlation that are smaller than 50% in amplitude of the observations. These are referred as nonselected models. The remaining 16 models in blue quadrant are selected models. The dashed lines represent 50% of the observed values. (**D** and **E**) Same as (A) and (B) but for an ensemble mean of 16 selected models. (**F** and **G**) Same as (A) and (B) but for an average of the two models that produce a too-weak connection between the NTA and ENSO (correlation coefficients lower than 50% of the observed) (F) and for an ensemble mean of the six models that fail to generate the connection with the NAO (G). The boxes represent the NTA center (10°N to 25°N and 60°W to 20°W).
+**Fig. 1.** NTA connections with ENSO and the NAO in observation and CMIP6 models.
+
+(**A**) Response of MAM1 SST (°C, color shading) and FMA1 wind (meters per second, vector) to observed Niño3.4 over the period of 1951 to 2014, calculated by regressing SST and wind anomalies onto Niño3.4 index and then multiplying the regression coefficients by 1 SD value of Niño3.4 index. (**B**) Same as (A) except for partial regression against an NAO index (reversed sign) by removing variability associated with Niño3.4 index (see the “Partial regression” and “EOF analysis” sections in Materials and Methods for NTA, NAO, and Niño3.4 indices). (**C**) Correlation coefficients between the NTA and Niño3.4 (*x* axis) and partial correlation coefficients between the NTA and the NAO (*y* axis; see the “Partial correlation” section in Materials and Methods). The large red-filled star indicates the observed value. In seven models, marked by circles, two generate an NTA-ENSO correlation and six produce an NTA-NAO correlation that are smaller than 50% in amplitude of the observations. These are referred as nonselected models. The remaining 16 models in blue quadrant are selected models. The dashed lines represent 50% of the observed values. (**D** and **E**) Same as (A) and (B) but for an ensemble mean of 16 selected models. (**F** and **G**) Same as (A) and (B) but for an average of the two models that produce a too-weak connection between the NTA and ENSO (correlation coefficients lower than 50% of the observed) (F) and for an ensemble mean of the six models that fail to generate the connection with the NAO (G). The boxes represent the NTA center (10°N to 25°N and 60°W to 20°W).
 
 ### Model selection
 
@@ -45,7 +55,9 @@ We performed EOF analysis to quadratically detrended MAM1 SST anomalies over the
 
 ![Figure 2](https://www.science.org/cms/10.1126/sciadv.abg9690/asset/79b83b6d-922f-4a1c-80d0-cbe821e3b590/assets/images/large/sciadv.abg9690-f2.jpg)
 
-**Figure 2.** Projected increase in NTA variability and occurrences of extreme NTA events. (**A**) Comparison of the NTA SD over the present (1900 to 1999, blue-edged bars) and future (2000 to 2099, red-edged bars) periods in the 16 selected models. (**B**) Same as (A), but for the number of extreme events (PC &gt; 1.75 SD). The multimodel ensemble means over the present and future periods are shown in blue-filled and red-filled bars, respectively; error bars are calculated as 1 SD of a total of 10,000 inter-realizations of a bootstrap method (see the “Bootstrap test” section in Materials and Methods); models that simulate a reduction are grayed out. Variability of the NTA and the frequency of extreme NTA events are projected to increase under greenhouse warming.
+**Fig. 2.** Projected increase in NTA variability and occurrences of extreme NTA events.
+
+(**A**) Comparison of the NTA SD over the present (1900 to 1999, blue-edged bars) and future (2000 to 2099, red-edged bars) periods in the 16 selected models. (**B**) Same as (A), but for the number of extreme events (PC > 1.75 SD). The multimodel ensemble means over the present and future periods are shown in blue-filled and red-filled bars, respectively; error bars are calculated as 1 SD of a total of 10,000 inter-realizations of a bootstrap method (see the “Bootstrap test” section in Materials and Methods); models that simulate a reduction are grayed out. Variability of the NTA and the frequency of extreme NTA events are projected to increase under greenhouse warming.
 
 In association, occurrences of extreme NTA events, defined as PC greater than 1.75 SD, become more frequent under greenhouse warming ([Fig. 2B](https://www.science.org/doi/10.1126/sciadv.abg9690#F2)). Aggregated over the 16 models, the frequency increases by 38%, from 1 event every 14.7 years (109 events in 1600 years) in the present period to 1 event every 10.7 years (150 events in 1600 years) in the future period. This increase in frequency enjoys a strong intermodel consensus ([Fig. 2B](https://www.science.org/doi/10.1126/sciadv.abg9690#F2)) and an ensemble mean increase significant above the 95% confidence level (fig. S2B). In addition, the frequency of extreme events increases by 21 or 57%, when using threshold values of 1.5 or 2.0 SD, respectively, further supporting our result.
 
@@ -59,7 +71,9 @@ To describe ENSO, we use Niño3.4 index normalized by the SD over the full 200 y
 
 ![Figure 3](https://www.science.org/cms/10.1126/sciadv.abg9690/asset/bdbdd823-8742-41a6-b3fd-7bd6bbe374a6/assets/images/large/sciadv.abg9690-f3.jpg)
 
-**Figure 3.** Change in NTA response to ENSO forcing and the projected increase in NTA variability. (**A**) Comparison of NTA response to ENSO forcing (SD) over the present (1900 to 1999, blue-edged bars) and future (2000 to 2099, red-edged bars) periods in the 16 selected models. The multimodel ensemble means over the present and future periods are shown in blue-filled and red-filled bars, respectively; error bars are calculated as 1 SD of a total of 10,000 inter-realizations of a bootstrap method (see the “Bootstrap test” section in Materials and Methods); models that simulate a reduction are grayed out. (**B**) Histograms of 10,000 realizations of a bootstrap method for NTA response to ENSO forcing in the present (1900 to 1999, blue) and future (2000 to 2099, red) climate. The blue and red lines indicate the mean values of the 10,000 realizations for the present and future periods, respectively. The gray shaded areas refer to the respective 1 SD of the 10,000 realizations. (**C** and **D**) Response of MAM1 SST (°C, color shading) and FMA1 surface winds to ENSO (meters per second, vector), in the present climate (C) and their projected changes (future minus present) (D). Green boxes (10°N to 25°N, 60°W to 20°W) represent the NTA center. (**E**) Intermodel relationship between the change in NTA response to ENSO (SD) and in NTA variability (SD). To enhance intermodel comparability, we scale the changes by an increase in global mean SST of each model. Linear fit (black solid line) is shown together with the correlation coefficient *R*, slope, and *P* value from the regression. The NTA response to ENSO forcing is projected to increase, contributing to enhanced NTA variability.
+**Fig. 3.** Change in NTA response to ENSO forcing and the projected increase in NTA variability.
+
+(**A**) Comparison of NTA response to ENSO forcing (SD) over the present (1900 to 1999, blue-edged bars) and future (2000 to 2099, red-edged bars) periods in the 16 selected models. The multimodel ensemble means over the present and future periods are shown in blue-filled and red-filled bars, respectively; error bars are calculated as 1 SD of a total of 10,000 inter-realizations of a bootstrap method (see the “Bootstrap test” section in Materials and Methods); models that simulate a reduction are grayed out. (**B**) Histograms of 10,000 realizations of a bootstrap method for NTA response to ENSO forcing in the present (1900 to 1999, blue) and future (2000 to 2099, red) climate. The blue and red lines indicate the mean values of the 10,000 realizations for the present and future periods, respectively. The gray shaded areas refer to the respective 1 SD of the 10,000 realizations. (**C** and **D**) Response of MAM1 SST (°C, color shading) and FMA1 surface winds to ENSO (meters per second, vector), in the present climate (C) and their projected changes (future minus present) (D). Green boxes (10°N to 25°N, 60°W to 20°W) represent the NTA center. (**E**) Intermodel relationship between the change in NTA response to ENSO (SD) and in NTA variability (SD). To enhance intermodel comparability, we scale the changes by an increase in global mean SST of each model. Linear fit (black solid line) is shown together with the correlation coefficient *R*, slope, and *P* value from the regression. The NTA response to ENSO forcing is projected to increase, contributing to enhanced NTA variability.
 
 #### *An eastward intensification of ENSO teleconnection*
 
@@ -67,7 +81,9 @@ The enhanced NTA response to ENSO forcing is, in part, induced by an eastward sh
 
 ![Figure 4](https://www.science.org/cms/10.1126/sciadv.abg9690/asset/8060c8b9-c004-4176-9b85-1399b7909fd5/assets/images/large/sciadv.abg9690-f4.jpg)
 
-**Figure 4.** Strengthening of PNA teleconnection. (**A** and **B**) Intermodel relationships between change in NTA response to ENSO (SD) and in FMA1 precipitation response to ENSO (millimeters per day) averaged over the central to eastern equatorial Pacific \[blue boxes in (C) and (D)\] (A) and in Niño3.4 variability (SD) (B). To enhance intermodel comparability, we scale the changes by an increase in global mean SST of each model. Linear fits (black solid line) are shown together with the correlation coefficients *R*, slopes, and *P* values from the regression. (**C** and **D**) Multimodel ensemble mean of the D0JF1 200-hPa geopotential height response to ENSO (meters), in the present (1900 to 1999) (C) and future (2000 to 2099) (D) climate. Only values exceeding 1 SD of intermodel spread are shown in color shading. Black and blue boxes represent the PNA center over the southeast United States (30°N to 40°N, 110°W to 70°W) and the central to eastern equatorial Pacific (4°S to 4°N, 160°W to 110°W), respectively. (**E**) Comparison of the D0JF1 200-hPa geopotential height response to ENSO (meters), averaged over the southeast United States \[black boxes in (C) and (D)\], in the present (1900 to 1999, blue-edged bars) and future (2000 to 2099, red-edged bars) periods in the 16 selected models. The multimodel ensemble means over the present and future periods are shown in blue-filled and red-filled bars, respectively; error bars are calculated as 1 SD of a total of 10,000 inter-realizations of a bootstrap method (see the “Bootstrap test” section in Materials and Methods); models that simulate a reduction are grayed out. The ENSO-induced PNA teleconnection is projected to increase, due to an increase in ENSO variability and an eastward shift of ENSO-induced equatorial Pacific convection.
+**Fig. 4.** Strengthening of PNA teleconnection.
+
+(**A** and **B**) Intermodel relationships between change in NTA response to ENSO (SD) and in FMA1 precipitation response to ENSO (millimeters per day) averaged over the central to eastern equatorial Pacific \[blue boxes in (C) and (D)\] (A) and in Niño3.4 variability (SD) (B). To enhance intermodel comparability, we scale the changes by an increase in global mean SST of each model. Linear fits (black solid line) are shown together with the correlation coefficients *R*, slopes, and *P* values from the regression. (**C** and **D**) Multimodel ensemble mean of the D0JF1 200-hPa geopotential height response to ENSO (meters), in the present (1900 to 1999) (C) and future (2000 to 2099) (D) climate. Only values exceeding 1 SD of intermodel spread are shown in color shading. Black and blue boxes represent the PNA center over the southeast United States (30°N to 40°N, 110°W to 70°W) and the central to eastern equatorial Pacific (4°S to 4°N, 160°W to 110°W), respectively. (**E**) Comparison of the D0JF1 200-hPa geopotential height response to ENSO (meters), averaged over the southeast United States \[black boxes in (C) and (D)\], in the present (1900 to 1999, blue-edged bars) and future (2000 to 2099, red-edged bars) periods in the 16 selected models. The multimodel ensemble means over the present and future periods are shown in blue-filled and red-filled bars, respectively; error bars are calculated as 1 SD of a total of 10,000 inter-realizations of a bootstrap method (see the “Bootstrap test” section in Materials and Methods); models that simulate a reduction are grayed out. The ENSO-induced PNA teleconnection is projected to increase, due to an increase in ENSO variability and an eastward shift of ENSO-induced equatorial Pacific convection.
 
 #### *Increased ENSO variability*
 
@@ -79,7 +95,9 @@ As a result of the intensification of the PNA pattern, ENSO-forced response in w
 
 ![Figure 5](https://www.science.org/cms/10.1126/sciadv.abg9690/asset/3737a720-ed7c-473f-8e62-c892d31380f9/assets/images/large/sciadv.abg9690-f5.jpg)
 
-**Figure 5.** Mechanism for the projected increase in NTA response to ENSO forcing. Intermodel relationships between change in NTA response to ENSO (SD) and in FMA1 wind speed response to ENSO (meters per second) averaged over the NTA center (**A**) and in tropospheric temperature response to ENSO (°C) averaged over the NTA center (**B**). To enhance intermodel comparability, we scale the changes by an increase in global mean SST of each model. Linear fits (black solid line) are shown together with the correlation coefficients *R*, slopes, and *P* values from the regression. The projected increase in NTA response to ENSO is primarily due to increased ENSO-induced wind speed variability and considerably due to increased ENSO-induced tropospheric temperature variability.
+**Fig. 5.** Mechanism for the projected increase in NTA response to ENSO forcing.
+
+Intermodel relationships between change in NTA response to ENSO (SD) and in FMA1 wind speed response to ENSO (meters per second) averaged over the NTA center (**A**) and in tropospheric temperature response to ENSO (°C) averaged over the NTA center (**B**). To enhance intermodel comparability, we scale the changes by an increase in global mean SST of each model. Linear fits (black solid line) are shown together with the correlation coefficients *R*, slopes, and *P* values from the regression. The projected increase in NTA response to ENSO is primarily due to increased ENSO-induced wind speed variability and considerably due to increased ENSO-induced tropospheric temperature variability.
 
 In addition, SST of the NTA center becomes more sensitive to wind forcing, as seen in MAM1 SST anomalies regressed onto unnormalized February, March, April (FMA1) wind speed anomalies (fig. S11A), which measures the sensitivity of SST to 1 m/s of wind speed change. In a warming climate, the ocean mixed layer depth shoals over the northern tropical Atlantic, a robust feature among all models (using all models with available outputs; fig. S11B). This shoaling arises from an intensification of oceanic stratification ([*46*](https://www.science.org/doi/10.1126/sciadv.abg9690#R46)–[*48*](https://www.science.org/doi/10.1126/sciadv.abg9690#R48)) and from a weakening of climatological northeasterly trades (using all models with available outputs; fig. S11, C and D). As a result of the shallower mixed layer, SST response to a given wind forcing increases in most of the models. However, its contribution to the NTA response to ENSO forcing is not statistically significant and therefore plays a minor role (fig. S11E).
 
@@ -91,7 +109,9 @@ ENSO-forced responses in PNA teleconnection and tropospheric temperature are imp
 
 ![Figure 6](https://www.science.org/cms/10.1126/sciadv.abg9690/asset/7673221b-0323-4b7f-a295-d4b0f67c9db5/assets/images/large/sciadv.abg9690-f6.jpg)
 
-**Figure 6.** Schematic diagram of the physical mechanisms responsible for increased NTA variability. ENSO-induced MAM1 SST (color shading), wind (vectors), tropospheric temperature (red contour), convection (cloud) anomalies, and the associated PNA (high/low-pressure anomalies) teleconnection seen in the present-day climate (**A**) intensify and undergo an eastward shift (marked by the gray arrow) as greenhouse warming proceeds into the future climate (**B**), leading to increased NTA variability in the future climate. H, high; L, low.
+**Fig. 6.** Schematic diagram of the physical mechanisms responsible for increased NTA variability.
+
+ENSO-induced MAM1 SST (color shading), wind (vectors), tropospheric temperature (red contour), convection (cloud) anomalies, and the associated PNA (high/low-pressure anomalies) teleconnection seen in the present-day climate (**A**) intensify and undergo an eastward shift (marked by the gray arrow) as greenhouse warming proceeds into the future climate (**B**), leading to increased NTA variability in the future climate. H, high; L, low.
 
 We note that most of the models simulate an overly weak relationship between NTA and NAO variability. Although the weak relationship might represent a source of uncertainty, there is no intermodel consensus on a simulated increase in NAO variability ([*39*](https://www.science.org/doi/10.1126/sciadv.abg9690#R39)), indicating an inconsequential impact from NAO variability on the increase in NTA variability. This result could change if there is a forced NAO signal that is currently underestimated ([*50*](https://www.science.org/doi/10.1126/sciadv.abg9690#R50)). Other biases are found over the tropical Atlantic and the Pacific, for example, a bias of a double intertropical convergence zone over the Atlantic and a weaker-than-observed influence of the tropical Atlantic on ENSO ([*51*](https://www.science.org/doi/10.1126/sciadv.abg9690#R51)–[*53*](https://www.science.org/doi/10.1126/sciadv.abg9690#R53)). Hence, interactions between NTA variability and ENSO, and ENSO properties, may be affected by model biases. However, the nature of impacts from tropical biases on the change of tropical Atlantic SST variability is not clear, and there is no evidence that these biases may affect the strengthening of ENSO-forced responses in PNA teleconnection and tropospheric temperature, the main factors that force the increase in NTA variability.
 
@@ -119,25 +139,25 @@ Bootstrap test ([*60*](https://www.science.org/doi/10.1126/sciadv.abg9690#R60)) 
 
 To exclude ENSO influence and achieve the “pure” relationship between the NAO and NTA, a partial correlation analysis is applied
 
-**Equation 1.**
+**(1)**
 
 $$
 R_{Y(B \mid A)} = \frac{R_{\mathit{YB}} - R_{\mathit{YA}}*R_{\mathit{AB}}}{\sqrt{1 - {R_{\mathit{YA}}}^{2}}*\sqrt{1 - {R_{\mathit{AB}}}^{2}}}
 $$
 
-where *Y*, *B*, and *A* represent the variables (such as the NTA), the NAO index, and Niño3.4 index, respectively. *R* denotes the correlation coefficient, and *R*<sub><em>Y</em>(<em>B</em>∣<em>A</em>)</sub> for partial correlation coefficient between the variable *Y* and NAO index (*B*), after the influence of ENSO (*A*) is removed from NAO (*B*).
+where *Y*, *B*, and *A* represent the variables (such as the NTA), the NAO index, and Niño3.4 index, respectively. *R* denotes the correlation coefficient, and *R*<sub>*Y*(*B*∣*A*)</sub> for partial correlation coefficient between the variable *Y* and NAO index (*B*), after the influence of ENSO (*A*) is removed from NAO (*B*).
 
 ### Partial regression
 
 To obtain the “pure” influence of NAO, a partial regression analysis is applied to exclude the ENSO influence. The partial regression coefficient is as
 
-**Equation 2.**
+**(2)**
 
 $$
 C_{Y(B \mid A)} = \frac{R_{\mathit{YB}} - R_{\mathit{YA}}*R_{\mathit{AB}}}{\sqrt{1 - {R_{\mathit{AB}}}^{2}}}*\frac{S_{Y}}{S_{B \mid A}}
 $$
 
-where *C*<sub><em>Y</em>(<em>B</em>∣<em>A</em>)</sub> is the partial regression coefficient between the target variable *Y* and NAO index (*B*), after the influence of ENSO (*A*) is removed from NAO (*B*). *S<sub>Y</sub>* and *S*<sub><em>B</em>∣<em>A</em></sub> represent the SD of variable *Y* and NAO (*B*) after removing the factor Niño3.4 (*A*).
+where *C*<sub>*Y*(*B*∣*A*)</sub> is the partial regression coefficient between the target variable *Y* and NAO index (*B*), after the influence of ENSO (*A*) is removed from NAO (*B*). *S<sub>Y</sub>* and *S*<sub>*B*∣*A*</sub> represent the SD of variable *Y* and NAO (*B*) after removing the factor Niño3.4 (*A*).
 
 ## Acknowledgments
 
@@ -155,7 +175,15 @@ Figs. S1 to S12
 
 Table S1
 
-[sciadv.abg9690\_sm.pdf, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
+[Download, PDF (3.39 MB)](https://www.science.org/doi/suppl/10.1126/sciadv.abg9690/suppl_file/sciadv.abg9690_sm.pdf)
+
+#### Copyright
+
+Copyright © 2021 The Authors, some rights reserved; exclusive licensee American Association for the Advancement of Science. No claim to original U.S. Government Works. Distributed under a Creative Commons Attribution NonCommercial License 4.0 (CC BY-NC).
+
+[https://creativecommons.org/licenses/by-nc/4.0/](https://creativecommons.org/licenses/by-nc/4.0/)
+
+This is an open-access article distributed under the terms of the [Creative Commons Attribution-NonCommercial license](https://creativecommons.org/licenses/by-nc/4.0/), which permits use, distribution, and reproduction in any medium, so long as the resultant use is **not** for commercial advantage and provided the original work is properly cited.
 
 **Yun Yang** [https://orcid.org/0000-0001-5031-3273](https://orcid.org/0000-0001-5031-3273)
 
@@ -271,107 +299,107 @@ Centre for Southern Hemisphere Oceans Research, a joint research centre between 
 
 1. B. Huang, P. S. Schopf, J. Shukla, Coupled ocean–atmosphere variability in the tropical Atlantic Ocean, in *CLIVAR Exchanges*, Vol. 7, No. 3/4 (International CLIVAR Project Office, Southampton, United Kingdom, 2002), pp. 24–27.
 
-2. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, ENSO forced and local variability of North Tropical Atlantic SST: Model simulations and biases. *Climate Dynam.* **51**, 4511–4524 (2018). https://doi.org/10.1007/s00382-017-3679-9
+2. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, ENSO forced and local variability of North Tropical Atlantic SST: Model simulations and biases. *Climate Dynam.* **51**, 4511–4524 (2018). [DOI](https://doi.org/10.1007/s00382-017-3679-9)
 
 3. S.-P. Xie, J. A. Carton, Tropical Atlantic variability: Patterns, mechanisms, and Impacts, in *Earth’s climate* (American Geophysical Union, 2004).
 
-4. S. Hastenrath, Exploring the climate problems of Brazil’s Nordeste: A review. *Clim. Change* **112**, 243–251 (2012). https://doi.org/10.1007/s10584-011-0227-1
+4. S. Hastenrath, Exploring the climate problems of Brazil’s Nordeste: A review. *Clim. Change* **112**, 243–251 (2012). [DOI](https://doi.org/10.1007/s10584-011-0227-1)
 
 5. A. Giannini, R. Saravanan, P. Chang, Oceanic forcing of Sahel rainfall on interannual to interdecadal time scales. *Science* **302**, 1027–1030 (2003).
 
-6. W. Cai, M. J. McPhaden, A. M. Grimm, R. R. Rodrigues, A. S. Taschetto, R. D. Garreaud, B. Dewitte, G. Poveda, Y.-G. Ham, A. Santoso, B. Ng, W. Anderson, G. Wang, T. Geng, H.-S. Jo, J. A. Marengo, L. M. Alves, M. Osman, S. Li, L. Wu, C. Karamperidou, K. Takahashi, C. Vera, Climate impacts of the El Niño–Southern Oscillation on South America. *Nat. Rev. Earth Environ.* **1**, 215–231 (2020). https://doi.org/10.1038/s43017-020-0040-3
+6. W. Cai, M. J. McPhaden, A. M. Grimm, R. R. Rodrigues, A. S. Taschetto, R. D. Garreaud, B. Dewitte, G. Poveda, Y.-G. Ham, A. Santoso, B. Ng, W. Anderson, G. Wang, T. Geng, H.-S. Jo, J. A. Marengo, L. M. Alves, M. Osman, S. Li, L. Wu, C. Karamperidou, K. Takahashi, C. Vera, Climate impacts of the El Niño–Southern Oscillation on South America. *Nat. Rev. Earth Environ.* **1**, 215–231 (2020). [DOI](https://doi.org/10.1038/s43017-020-0040-3)
 
-7. J. A. Marengo, R. R. Torres, L. M. Alves, Drought in Northeast Brazil—Past, present, and future. *Theor. Appl. Climatol.* **129**, 1189–1200 (2017). https://doi.org/10.1007/s00704-016-1840-8
+7. J. A. Marengo, R. R. Torres, L. M. Alves, Drought in Northeast Brazil—Past, present, and future. *Theor. Appl. Climatol.* **129**, 1189–1200 (2017). [DOI](https://doi.org/10.1007/s00704-016-1840-8)
 
-8. J. A. Marengo, L. M. Alves, R. C. S. Alvala, A. P. Cunha, S. Brito, O. L. L. Moraes, Climatic characteristics of the 2010-2016 drought in the semiarid Northeast Brazil region. *An. Acad. Bras. Cienc.* **90**, 1973–1985 (2018). https://doi.org/10.1590/0001-3765201720170206
+8. J. A. Marengo, L. M. Alves, R. C. S. Alvala, A. P. Cunha, S. Brito, O. L. L. Moraes, Climatic characteristics of the 2010-2016 drought in the semiarid Northeast Brazil region. *An. Acad. Bras. Cienc.* **90**, 1973–1985 (2018). [DOI](https://doi.org/10.1590/0001-3765201720170206)
 
-9. L. Xie, T. Yan, L. J. Pietrafesa, J. M. Morrison, T. Karl, Climatology and interannual variability of North Atlantic hurricane tracks. *J. Climate* **18**, 5370–5381 (2005). https://doi.org/10.1175/jcli3560.1
+9. L. Xie, T. Yan, L. J. Pietrafesa, J. M. Morrison, T. Karl, Climatology and interannual variability of North Atlantic hurricane tracks. *J. Climate* **18**, 5370–5381 (2005). [DOI](https://doi.org/10.1175/jcli3560.1)
 
-10. D. J. Vimont, J. P. Kossin, The Atlantic meridional mode and hurricane activity. *Geophys. Res. Lett.* **34**, L07709 (2007). https://doi.org/10.1029/2007gl029683
+10. D. J. Vimont, J. P. Kossin, The Atlantic meridional mode and hurricane activity. *Geophys. Res. Lett.* **34**, L07709 (2007). [DOI](https://doi.org/10.1029/2007gl029683)
 
-11. G. A. Vecchi, B. J. Soden, Effect of remote sea surface temperature change on tropical cyclone potential intensity. *Nature* **450**, 1066–1070 (2007). https://doi.org/10.1038/nature06423
+11. G. A. Vecchi, B. J. Soden, Effect of remote sea surface temperature change on tropical cyclone potential intensity. *Nature* **450**, 1066–1070 (2007). [DOI](https://doi.org/10.1038/nature06423)
 
 12. H. Murakami, E. Levin, T. L. Delworth, R. Gudgel, P.-C. Hsu, Dominant effect of relative tropical Atlantic warming on major hurricane occurrence. *Science* **362**, 794–799 (2018).
 
-13. T. Doi, T. Tozuka, T. Yamagata, Interannual variability of the Guinea Dome and its possible link with the Atlantic Meridional Mode. *Climate Dynam.* **33**, 985–998 (2009). https://doi.org/10.1007/s00382-009-0574-z
+13. T. Doi, T. Tozuka, T. Yamagata, Interannual variability of the Guinea Dome and its possible link with the Atlantic Meridional Mode. *Climate Dynam.* **33**, 985–998 (2009). [DOI](https://doi.org/10.1007/s00382-009-0574-z)
 
-14. S. R. Signorini, R. G. Murtugudde, C. R. McClain, J. R. Christian, J. Picaut, A. J. Busalacchi, Biological and physical signatures in the tropical and subtropical Atlantic. *J. Geophys. Res.* **104**, 18367–18382 (1999). https://doi.org/10.1029/1999jc900134
+14. S. R. Signorini, R. G. Murtugudde, C. R. McClain, J. R. Christian, J. Picaut, A. J. Busalacchi, Biological and physical signatures in the tropical and subtropical Atlantic. *J. Geophys. Res.* **104**, 18367–18382 (1999). [DOI](https://doi.org/10.1029/1999jc900134)
 
-15. Y. Pradhan, S. J. Lavender, N. J. Hardman-Mountford, J. Aiken, Seasonal and inter-annual variability of chlorophyll-*a* concentration in the Mauritanian upwelling: Observation of an anomalous event during 1998–1999. *Deep Sea Res. Part II Top Stud. Oceanogr.* **53**, 1548–1559 (2006). https://doi.org/10.1016/j.dsr2.2006.05.016
+15. Y. Pradhan, S. J. Lavender, N. J. Hardman-Mountford, J. Aiken, Seasonal and inter-annual variability of chlorophyll-*a* concentration in the Mauritanian upwelling: Observation of an anomalous event during 1998–1999. *Deep Sea Res. Part II Top Stud. Oceanogr.* **53**, 1548–1559 (2006). [DOI](https://doi.org/10.1016/j.dsr2.2006.05.016)
 
-16. Y. G. Ham, J. S. Kug, J. Y. Park, F.-F. Jin, Sea surface temperature in the North Tropical Atlantic as a trigger for El Niño/Southern Oscillation events. *Nat. Geosci.* **6**, 112–116 (2013). https://doi.org/10.1038/ngeo1686
+16. Y. G. Ham, J. S. Kug, J. Y. Park, F.-F. Jin, Sea surface temperature in the North Tropical Atlantic as a trigger for El Niño/Southern Oscillation events. *Nat. Geosci.* **6**, 112–116 (2013). [DOI](https://doi.org/10.1038/ngeo1686)
 
-17. X. Li, D. M. Holland, E. P. Gerber, C. Yoo, Impacts of the north and tropical Atlantic Ocean on the Antarctic Peninsula and sea ice. *Nature* **505**, 538–542 (2014). https://doi.org/10.1038/nature12945
+17. X. Li, D. M. Holland, E. P. Gerber, C. Yoo, Impacts of the north and tropical Atlantic Ocean on the Antarctic Peninsula and sea ice. *Nature* **505**, 538–542 (2014). [DOI](https://doi.org/10.1038/nature12945)
 
-18. X. Li, S.-P. Xie, S. T. Gille, C. Yoo, Atlantic-induced pan-tropical climate change over the past three decades. *Nat. Clim. Change* **6**, 275–279 (2016). https://doi.org/10.1038/nclimate2840
+18. X. Li, S.-P. Xie, S. T. Gille, C. Yoo, Atlantic-induced pan-tropical climate change over the past three decades. *Nat. Clim. Change* **6**, 275–279 (2016). [DOI](https://doi.org/10.1038/nclimate2840)
 
-19. G. R. Foltz, M. J. McPhaden, R. Lumpkin, A strong Atlantic Meridional Mode event in 2009: The role of mixed layer dynamics. *J. Climate* **25**, 363–380 (2012). https://doi.org/10.1175/jcli-d-11-00150.1
+19. G. R. Foltz, M. J. McPhaden, R. Lumpkin, A strong Atlantic Meridional Mode event in 2009: The role of mixed layer dynamics. *J. Climate* **25**, 363–380 (2012). [DOI](https://doi.org/10.1175/jcli-d-11-00150.1)
 
-20. L. Jiang, T. Li, Relative roles of El Niño-induced extratropical and tropical forcing in generating Tropical North Atlantic (TNA) SST anomaly. *Climate Dynam.* **53**, 3791–3804 (2019). https://doi.org/10.1007/s00382-019-04748-7
+20. L. Jiang, T. Li, Relative roles of El Niño-induced extratropical and tropical forcing in generating Tropical North Atlantic (TNA) SST anomaly. *Climate Dynam.* **53**, 3791–3804 (2019). [DOI](https://doi.org/10.1007/s00382-019-04748-7)
 
-21. J.-H. Park, T. Li, Interdecadal modulation of El Niño–tropical North Atlantic teleconnection by the Atlantic multi-decadal oscillation. *Climate Dynam.* **52**, 5345–5360 (2019). https://doi.org/10.1007/s00382-018-4452-4
+21. J.-H. Park, T. Li, Interdecadal modulation of El Niño–tropical North Atlantic teleconnection by the Atlantic multi-decadal oscillation. *Climate Dynam.* **52**, 5345–5360 (2019). [DOI](https://doi.org/10.1007/s00382-018-4452-4)
 
-22. S.-P. Xie, S. G. H. Philander, A coupled ocean–atmosphere model of relevance to the ITCZ in the eastern Pacific. *Tellus* **46**, 340–350 (1994). https://doi.org/10.3402/tellusa.v46i4.15484
+22. S.-P. Xie, S. G. H. Philander, A coupled ocean–atmosphere model of relevance to the ITCZ in the eastern Pacific. *Tellus* **46**, 340–350 (1994). [DOI](https://doi.org/10.3402/tellusa.v46i4.15484)
 
-23. P. Chang, L. Ji, H. Li, A decadal climate variation in the tropical Atlantic Ocean from thermodynamic air–sea interactions. *Nature* **385**, 516–518 (1997). https://doi.org/10.1038/385516a0
+23. P. Chang, L. Ji, H. Li, A decadal climate variation in the tropical Atlantic Ocean from thermodynamic air–sea interactions. *Nature* **385**, 516–518 (1997). [DOI](https://doi.org/10.1038/385516a0)
 
 24. L. Wu, Q. Zhang, Z. Liu, Toward understanding tropical Atlantic variability using coupled modeling surgery, in *Earth Climate: The Ocean–Atmosphere Interaction*, vol. 147 (Geophysical monograph series, American Geophysical Union, 2004), pp. 157–170.
 
-25. J. C. H. Chiang, Y. Kushnir, A. Giannini, Deconstructing Atlantic Intertropical Convergence Zone variability: Influence of the local cross-equatorial sea surface temperature gradient, and remote forcing from the eastern equatorial Pacific. *J. Geophys. Res.* **107**, 4004 (2002). https://doi.org/10.1029/2000jd000307
+25. J. C. H. Chiang, Y. Kushnir, A. Giannini, Deconstructing Atlantic Intertropical Convergence Zone variability: Influence of the local cross-equatorial sea surface temperature gradient, and remote forcing from the eastern equatorial Pacific. *J. Geophys. Res.* **107**, 4004 (2002). [DOI](https://doi.org/10.1029/2000jd000307)
 
-26. D. J. Amaya, M. J. DeFlorio, A. J. Miller, S.-P. Xie, WES feedback and the Atlantic Meridional Mode: Observations and CMIP5 comparisons. *Climate Dynam.* **49**, 1665–1679 (2017). https://doi.org/10.1007/s00382-016-3411-1
+26. D. J. Amaya, M. J. DeFlorio, A. J. Miller, S.-P. Xie, WES feedback and the Atlantic Meridional Mode: Observations and CMIP5 comparisons. *Climate Dynam.* **49**, 1665–1679 (2017). [DOI](https://doi.org/10.1007/s00382-016-3411-1)
 
-27. A. Czaja, P. van der Vaart, J. Marshall, A diagnostic study of the role of remote forcing in tropical Atlantic variability. *J. Climate* **15**, 3280–3290 (2002). https://doi.org/10.1175/1520-0442(2002)015<3280:adsotr>2.0.co;2
+27. A. Czaja, P. van der Vaart, J. Marshall, A diagnostic study of the role of remote forcing in tropical Atlantic variability. *J. Climate* **15**, 3280–3290 (2002). [DOI](https://doi.org/10.1175/1520-0442(2002)015%3C3280:adsotr%3E2.0.co;2)
 
 28. M. Visbeck, E. P. Chassignet, R. G. Curry, T. Delworth, G. Krahmann, The ocean's response to North Atlantic Oscillation variability, in *The North Atlantic Oscillation: Climate Significance and Environmental Impact*, J. W. Hurrell, Y. Kushnir, G. Ottersen, M. Visbeck, Eds. (Amer. Geophys. Union, 2003), pp. 113–146.
 
-29. R. Saravanan, P. Chang, Interaction between tropical Atlantic variability and El Niño-Southern oscillation. *J. Climate* **13**, 2177–2194 (2000). https://doi.org/10.1175/1520-0442(2000)013<2177:ibtava>2.0.co;2
+29. R. Saravanan, P. Chang, Interaction between tropical Atlantic variability and El Niño-Southern oscillation. *J. Climate* **13**, 2177–2194 (2000). [DOI](https://doi.org/10.1175/1520-0442(2000)013%3C2177:ibtava%3E2.0.co;2)
 
-30. A. S. Taschetto, R. R. Rodrigues, G. A. Meehl, S. McGregor, M. H. England, How sensitive are the Pacific–tropical North Atlantic teleconnections to the position and intensity of El Niño-related warming? *Climate Dynam.* **46**, 1841–1860 (2016). https://doi.org/10.1007/s00382-015-2679-x
+30. A. S. Taschetto, R. R. Rodrigues, G. A. Meehl, S. McGregor, M. H. England, How sensitive are the Pacific–tropical North Atlantic teleconnections to the position and intensity of El Niño-related warming? *Climate Dynam.* **46**, 1841–1860 (2016). [DOI](https://doi.org/10.1007/s00382-015-2679-x)
 
-31. P. Chang, Y. Fang, R. Saravanan, L. Ji, H. Seidel, The cause of the fragile relationship between the Pacific El Niño and the Atlantic Niño. *Nature* **443**, 324–328 (2006). https://doi.org/10.1038/nature05053
+31. P. Chang, Y. Fang, R. Saravanan, L. Ji, H. Seidel, The cause of the fragile relationship between the Pacific El Niño and the Atlantic Niño. *Nature* **443**, 324–328 (2006). [DOI](https://doi.org/10.1038/nature05053)
 
-32. D. B. Enfield, D. A. Mayer, Tropical Atlantic sea surface temperature variability and its relation to El Niño-Southern Oscillation. *J. Geophys. Res.* **102**, 929–945 (1997). https://doi.org/10.1029/96jc03296
+32. D. B. Enfield, D. A. Mayer, Tropical Atlantic sea surface temperature variability and its relation to El Niño-Southern Oscillation. *J. Geophys. Res.* **102**, 929–945 (1997). [DOI](https://doi.org/10.1029/96jc03296)
 
 33. C. Wang, ENSO, Atlantic climate variability, and the Walker and Hadley circulations, in *The Hadley Circulation: Present, Past and Future* (Springer, 2004), pp. 173–202.
 
-34. J. García-Serrano, C. Cassou, H. Douville, A. Giannini, F. J. Doblas-Feyes, Revisiting the ENSO teleconnection to the tropical North Atlantic. *J. Climate* **30**, 6945–6957 (2017). https://doi.org/10.1175/jcli-d-16-0641.1
+34. J. García-Serrano, C. Cassou, H. Douville, A. Giannini, F. J. Doblas-Feyes, Revisiting the ENSO teleconnection to the tropical North Atlantic. *J. Climate* **30**, 6945–6957 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0641.1)
 
-35. C. Cassou, L. Terray, Dual influence of Atlantic and Pacific SST anomalies on the North Atlantic/Europe winter climate. *Geophys. Res. Lett.* **28**, 3195–3198 (2001). https://doi.org/10.1029/2000gl012510
+35. C. Cassou, L. Terray, Dual influence of Atlantic and Pacific SST anomalies on the North Atlantic/Europe winter climate. *Geophys. Res. Lett.* **28**, 3195–3198 (2001). [DOI](https://doi.org/10.1029/2000gl012510)
 
-36. D. R. Fereday, R. Chadwick, J. R. Knight, A. A. Scaife, Tropical rainfall linked to stronger future ENSO-NAO teleconnection in CMIP5 models. *Geophys. Res. Lett.* **47**, e2020GL088664 (2020). https://doi.org/10.1029/2020gl088664
+36. D. R. Fereday, R. Chadwick, J. R. Knight, A. A. Scaife, Tropical rainfall linked to stronger future ENSO-NAO teleconnection in CMIP5 models. *Geophys. Res. Lett.* **47**, e2020GL088664 (2020). [DOI](https://doi.org/10.1029/2020gl088664)
 
-37. N.-C. Lau, M. J. Nath, Impact of ENSO on the variability of the Asian–Australian monsoons as simulated in GCM experiments. *J. Climate* **13**, 4287–4309 (2000). https://doi.org/10.1175/1520-0442(2000)013<4287:ioeotv>2.0.co;2
+37. N.-C. Lau, M. J. Nath, Impact of ENSO on the variability of the Asian–Australian monsoons as simulated in GCM experiments. *J. Climate* **13**, 4287–4309 (2000). [DOI](https://doi.org/10.1175/1520-0442(2000)013%3C4287:ioeotv%3E2.0.co;2)
 
-38. N.-C. Lau, M. J. Nath, Atmosphere–ocean variations in the Indo-Pacific sector during ENSO episodes. *J. Climate* **16**, 3–20 (2003). https://doi.org/10.1175/1520-0442(2003)016<0003:aoviti>2.0.co;2
+38. N.-C. Lau, M. J. Nath, Atmosphere–ocean variations in the Indo-Pacific sector during ENSO episodes. *J. Climate* **16**, 3–20 (2003). [DOI](https://doi.org/10.1175/1520-0442(2003)016%3C0003:aoviti%3E2.0.co;2)
 
-39. L. Ning, R. S. Bradley, NAO and PNA influences on winter temperature and precipitation over the eastern United States in CMIP5 GCMs. *Climate Dynam.* **46**, 1257–1276 (2016). https://doi.org/10.1007/s00382-015-2643-9
+39. L. Ning, R. S. Bradley, NAO and PNA influences on winter temperature and precipitation over the eastern United States in CMIP5 GCMs. *Climate Dynam.* **46**, 1257–1276 (2016). [DOI](https://doi.org/10.1007/s00382-015-2643-9)
 
-40. Z. Q. Zhou, S.-P. Xie, X. T. Zheng, Q. Liu, H. Wang, Global warming–induced changes in El Niño teleconnections over the North Pacific and North America. *J. Climate* **27**, 9050–9064 (2014). https://doi.org/10.1175/jcli-d-14-00254.1
+40. Z. Q. Zhou, S.-P. Xie, X. T. Zheng, Q. Liu, H. Wang, Global warming–induced changes in El Niño teleconnections over the North Pacific and North America. *J. Climate* **27**, 9050–9064 (2014). [DOI](https://doi.org/10.1175/jcli-d-14-00254.1)
 
-41. P. Huang, S. P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015). https://doi.org/10.1038/ngeo2571
+41. P. Huang, S. P. Xie, Mechanisms of change in ENSO-induced tropical Pacific rainfall variability in a warming climate. *Nat. Geosci.* **8**, 922–926 (2015). [DOI](https://doi.org/10.1038/ngeo2571)
 
-42. W. Cai, S. Borlace, M. Lengaigne, P. Van Rensch, M. Collins, G. Vecchi, A. Timmermann, A. Santoso, M. J. McPhaden, L. Wu, M. H. England, G. Wang, E. Guilyardi, F.-F. Jin, Increasing frequency of extreme El Niño events due to greenhouse warming. *Nat. Clim. Change* **4**, 111–116 (2014). https://doi.org/10.1038/nclimate2100
+42. W. Cai, S. Borlace, M. Lengaigne, P. Van Rensch, M. Collins, G. Vecchi, A. Timmermann, A. Santoso, M. J. McPhaden, L. Wu, M. H. England, G. Wang, E. Guilyardi, F.-F. Jin, Increasing frequency of extreme El Niño events due to greenhouse warming. *Nat. Clim. Change* **4**, 111–116 (2014). [DOI](https://doi.org/10.1038/nclimate2100)
 
-43. S. B. Power, F. Delage, C. T. Chung, G. Kociuba, K. Keay, Robust twenty-first century projections of El Nino and related precipitation variability. *Nature* **502**, 541–547 (2014). https://doi.org/10.1038/nature12580
+43. S. B. Power, F. Delage, C. T. Chung, G. Kociuba, K. Keay, Robust twenty-first century projections of El Nino and related precipitation variability. *Nature* **502**, 541–547 (2014). [DOI](https://doi.org/10.1038/nature12580)
 
 44. Z. Yan, B. Wu, T. Li, M. Collins, R. Clark, T. Zhou, J. Murphy, G. Tan, Eastward shift and extension of ENSO-induced tropical precipitation anomalies under global warming. *Sci. Adv.* **6**, eaax4177 (2019).
 
-45. W. Cai, G. Wang, B. Dewitte, L. Wu, A. Santoso, K. Takahashi, Y. Yang, A. Carreric, M. McPhaden, Increased variability of Eastern Pacific El Niño under greenhouse warming. *Nature* **564**, 201–206 (2018). https://doi.org/10.1038/s41586-018-0776-9
+45. W. Cai, G. Wang, B. Dewitte, L. Wu, A. Santoso, K. Takahashi, Y. Yang, A. Carreric, M. McPhaden, Increased variability of Eastern Pacific El Niño under greenhouse warming. *Nature* **564**, 201–206 (2018). [DOI](https://doi.org/10.1038/s41586-018-0776-9)
 
-46. Y. Yang, L. Wu, C. Fang, Will global warming suppress North Atlantic Tripole decadal variability? *J. Climate* **25**, 2040–2055 (2012). https://doi.org/10.1175/jcli-d-11-00164.1
+46. Y. Yang, L. Wu, C. Fang, Will global warming suppress North Atlantic Tripole decadal variability? *J. Climate* **25**, 2040–2055 (2012). [DOI](https://doi.org/10.1175/jcli-d-11-00164.1)
 
-47. T. Geng, Y. Yang, L. Wu, On the mechanisms of Pacific Decadal Oscillation Modulation in a warming climate. *J. Climate* **32**, 1443–1459 (2019). https://doi.org/10.1175/jcli-d-18-0337.1
+47. T. Geng, Y. Yang, L. Wu, On the mechanisms of Pacific Decadal Oscillation Modulation in a warming climate. *J. Climate* **32**, 1443–1459 (2019). [DOI](https://doi.org/10.1175/jcli-d-18-0337.1)
 
-48. S. Li, L. Wu, Y. Yang, T. Geng, W. Cai, B. Gan, Z. Chen, Z. Jing, G. Wang, X. Ma, The Pacific Decadal Oscillation less predictable under greenhouse warming. *Nat. Clim. Change* **10**, 30–34 (2020). https://doi.org/10.1038/s41558-019-0663-x
+48. S. Li, L. Wu, Y. Yang, T. Geng, W. Cai, B. Gan, Z. Chen, Z. Jing, G. Wang, X. Ma, The Pacific Decadal Oscillation less predictable under greenhouse warming. *Nat. Clim. Change* **10**, 30–34 (2020). [DOI](https://doi.org/10.1038/s41558-019-0663-x)
 
-49. K. Hu, G. Huang, P. Huang, Y. Kosaka, S.-P. Xie, Intensification of El Niño-induced atmospheric anomalies under greenhouse warming. *Nat. Geosci.* **14**, 377–382 (2021). https://doi.org/10.1038/s41561-021-00730-3
+49. K. Hu, G. Huang, P. Huang, Y. Kosaka, S.-P. Xie, Intensification of El Niño-induced atmospheric anomalies under greenhouse warming. *Nat. Geosci.* **14**, 377–382 (2021). [DOI](https://doi.org/10.1038/s41561-021-00730-3)
 
-50. D. M. Smith, A. A. Scaife, R. Eade, P. Athanasiadis, A. Bellucci, I. Bethke, R. Bilbao, L. F. Borchert, L.-P. Caron, F. Counillon, G. Danabasoglu, T. Delworth, F. J. Doblas-Reyes, N. J. Dunstone, V. Estella-Perez, S. Flavoni, L. Hermanson, N. Keenlyside, V. Kharin, M. Kimoto, W. J. Merryfield, J. Mignot, T. Mochizuki, K. Modali, P.-A. Monerie, W. A. Müller, D. Nicolí, P. Ortega, K. Pankatz, H. Pohlmann, J. Robson, P. Ruggieri, R. Sospedra-Alfonso, D. Swingedouw, Y. Wang, S. Wild, S. Yeager, X. Yang, L. Zhang, North Atlantic climate far more predictable than models imply. *Nature* **583**, 796–800 (2020). https://doi.org/10.1038/s41586-020-2525-0
+50. D. M. Smith, A. A. Scaife, R. Eade, P. Athanasiadis, A. Bellucci, I. Bethke, R. Bilbao, L. F. Borchert, L.-P. Caron, F. Counillon, G. Danabasoglu, T. Delworth, F. J. Doblas-Reyes, N. J. Dunstone, V. Estella-Perez, S. Flavoni, L. Hermanson, N. Keenlyside, V. Kharin, M. Kimoto, W. J. Merryfield, J. Mignot, T. Mochizuki, K. Modali, P.-A. Monerie, W. A. Müller, D. Nicolí, P. Ortega, K. Pankatz, H. Pohlmann, J. Robson, P. Ruggieri, R. Sospedra-Alfonso, D. Swingedouw, Y. Wang, S. Wild, S. Yeager, X. Yang, L. Zhang, North Atlantic climate far more predictable than models imply. *Nature* **583**, 796–800 (2020). [DOI](https://doi.org/10.1038/s41586-020-2525-0)
 
-51. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, Causes of enhanced SST variability over the equatorial Atlantic and its relationship to the Atlantic zonal mode in CMIP5. *J. Climate* **30**, 6171–6182 (2017). https://doi.org/10.1175/jcli-d-16-0866.1
+51. Y. Yang, S.-P. Xie, L. Wu, Y. Kosaka, J. Li, Causes of enhanced SST variability over the equatorial Atlantic and its relationship to the Atlantic zonal mode in CMIP5. *J. Climate* **30**, 6171–6182 (2017). [DOI](https://doi.org/10.1175/jcli-d-16-0866.1)
 
-52. I. Richter, S.-P. Xie, S. K. Behera, T. Doi, Y. Masumoto, Equatorial Atlantic variability and its relation to mean state biases in CMIP5. *Climate Dyn.* **42**, 171–188 (2014). https://doi.org/10.1007/s00382-012-1624-5
+52. I. Richter, S.-P. Xie, S. K. Behera, T. Doi, Y. Masumoto, Equatorial Atlantic variability and its relation to mean state biases in CMIP5. *Climate Dyn.* **42**, 171–188 (2014). [DOI](https://doi.org/10.1007/s00382-012-1624-5)
 
 53. F. Jia, W. Cai, L. Wu, B. Gan, G. Wang, F. Kucharski, P. Chang, N. Keenlyside, Weakening Atlantic Niño–Pacific connection under greenhouse warming. *Sci. Adv.* **5**, eaax4111 (2019).
 
@@ -379,12 +407,12 @@ Centre for Southern Hemisphere Oceans Research, a joint research centre between 
 
 55. J. A. Marengo, A. P. Cunha, W. R. Soares, R. R. Torres, L. M. Alves, S. S. B. Brito, L. A. Cuartas, K. Leal, N. G. Ribeiro, R. C. S. Alvalá, A. R. Magalhaes, Increase risk of drought in the semiarid lands of Northeast Brazil due to regional warming above 4 °C, in *Climate Change Risks in Brazil*, C. A. Nobre, J. A. Marengo, W. R. Soares, Eds. (Springer, 2019), pp. 181–200.
 
-56. N. A. Rayner, D. E. Parker, E. B. Horton, C. K. Folland, L. V. Alexander, D. P. Rowell, E. C. Kent, A. Kaplan, Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. *J. Geophys. Res.* **108**, 4407 (2003). https://doi.org/10.1029/2002jd002670
+56. N. A. Rayner, D. E. Parker, E. B. Horton, C. K. Folland, L. V. Alexander, D. P. Rowell, E. C. Kent, A. Kaplan, Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. *J. Geophys. Res.* **108**, 4407 (2003). [DOI](https://doi.org/10.1029/2002jd002670)
 
-57. E. Kalnay, M. Kanamitsu, R. Kistler, W. Collins, D. Deaven, L. Gandin, M. Iredell, S. Saha, G. White, J. Woollen, Y. Zhu, M. Chelliah, W. Ebisuzaki, W. Higgins, J. Janowiak, K. C. Mo, C. Ropelewski, J. Wang, A. Leetmaa, R. Reynolds, R. Jenne, D. Joseph, The NCEP/NCAR 40-year reanalysis project. *Bull. Am. Meteorol. Soc.* **77**, 437–472 (1996). https://doi.org/10.1175/1520-0477(1996)077<0437:tnyrp>2.0.co;2
+57. E. Kalnay, M. Kanamitsu, R. Kistler, W. Collins, D. Deaven, L. Gandin, M. Iredell, S. Saha, G. White, J. Woollen, Y. Zhu, M. Chelliah, W. Ebisuzaki, W. Higgins, J. Janowiak, K. C. Mo, C. Ropelewski, J. Wang, A. Leetmaa, R. Reynolds, R. Jenne, D. Joseph, The NCEP/NCAR 40-year reanalysis project. *Bull. Am. Meteorol. Soc.* **77**, 437–472 (1996). [DOI](https://doi.org/10.1175/1520-0477(1996)077%3C0437:tnyrp%3E2.0.co;2)
 
-58. V. Eyring, S. Bony, G. A. Meehl, C. A. Senior, B. Stevens, R. J. Stouffer, K. E. Taylor, Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016). https://doi.org/10.5194/gmd-9-1937-2016
+58. V. Eyring, S. Bony, G. A. Meehl, C. A. Senior, B. Stevens, R. J. Stouffer, K. E. Taylor, Overview of the Coupled Model Intercomparison Project Phase 6 (CMIP6) experimental design and organization. *Geosci. Model Dev.* **9**, 1937–1958 (2016). [DOI](https://doi.org/10.5194/gmd-9-1937-2016)
 
 59. E. N. Lorenz, Empirical Orthogonal Functions and Statistical Weather Prediction, in *Statistical Forecast Project Report 1* (MIT Department of Meteorology, 1956).
 
-60. P. C. Austin, J. V. Tu, Bootstrap methods for developing predictive models. *Am. Stat.* **58**, 131–137 (2004). https://doi.org/10.1198/0003130043277
+60. P. C. Austin, J. V. Tu, Bootstrap methods for developing predictive models. *Am. Stat.* **58**, 131–137 (2004). [DOI](https://doi.org/10.1198/0003130043277)

@@ -3,10 +3,13 @@
 import pytest
 
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
+from paper_fetch.http import HttpTransport
+from paper_fetch.models.codec import article_from_payload, model_to_payload
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
 )
 from paper_fetch.providers.pnas import PnasClient
+from tests.support.browser_assets import browser_payload, fragment_assets
 
 
 def extract(body):
@@ -16,6 +19,19 @@ def extract(body):
         "pnas",
         metadata={"doi": "10.1073/example"},
     )
+
+
+def test_original_keyword_spacing_across_superscript_and_subscript():
+    _, payload = extract(
+        '<section id="bodymatter"><h2>Methods</h2><p>'
+        + "We observed isotopes in ice cores across the four seasons. " * 8
+        + '</p></section><div id="tab-information"><section property="keywords"><ol>'
+        '<li><a alt="Search on this keyword"><sup>13</sup>CH<sub>4</sub></a></li>'
+        '<li><a alt="Search on this keyword">CH<sub>3</sub>D</a></li>'
+        '<li><a alt="Search on this keyword">methane source budget</a></li>'
+        "</ol></section></div>"
+    )
+    assert payload["keywords"] == ["13CH4", "CH3D", "methane source budget"]
 
 
 def test_scoped_ui_nested_sections_and_duplicate_references():
@@ -48,12 +64,56 @@ def test_scoped_ui_nested_sections_and_duplicate_references():
         < md.index("Closing source line")
     )
     assert md.index("Closing source line") < md.index("Independent note.")
-    assert [a["raw"] for a in payload["references"]] == ["Download metrics (2001)."] * 2
-    assert [s["language"] for s in payload["abstract_sections"]] == ["es"]
+    assert [a["raw"] for a in payload["references"]] == [
+        "1. Download metrics (2001)."
+    ] * 2
+    assert [s.language for s in payload["abstract_sections"]] == ["es"]
     assert any(
-        s["kind"] == "body" and prose.strip() in s["text"]
-        for s in payload["body_sections"]
+        s.kind == "body" and prose.strip() in s.text for s in payload["body_sections"]
     )
+
+
+def test_references_take_only_their_own_unambiguous_scholar_doi():
+    # 1915921117 r48 has the printed label 49. The adjacent citation,
+    # duplicate fields and conflicting explicit targets are variants.
+    def entry(label, text, query, resolver=""):
+        return f"""
+        <div class="biblioentry"><div class="label">{label}</div>
+          <div class="citations" id="r{label - 1}"><div class="citation">
+            <div class="citation-content">{text}</div><div class="external-links">
+              <a href="/servlet/linkout?doi=10.1073/example">Crossref</a>{resolver}
+              <div class="core-xlink-google-scholar">
+                <a href="https://scholar.google.com/scholar_lookup?{query}">Scholar</a>
+              </div>
+            </div></div></div></div>"""
+
+    controls = (
+        entry(49, "Source title.", "doi=10.1073%2Fpnas.1421533112")
+        + entry(50, "Other paper.", "title=Other")
+        + entry(51, "Several candidates.", "doi=10.1234/a&amp;doi=10.1234/b")
+        + entry(52, "Printed DOI 10.1234/print.", "doi=10.1234/other")
+        + entry(
+            53,
+            "Resolver.",
+            "doi=10.1234/other",
+            '<a href="https://doi.org/10.1234/link">Crossref</a>',
+        )
+    )
+    _, info = extract(
+        '<section id="bodymatter"><p>'
+        + "The protocol records one observation for each sample. " * 8
+        + f'</p></section><section id="bibliography">{controls}</section>'
+    )
+    refs = info["references"]
+    assert refs[0]["raw"] == "49. Source title."
+    assert refs[0]["raw_identifier"] == "10.1073/pnas.1421533112"
+    assert [entry["doi"] for entry in refs] == [
+        "10.1073/pnas.1421533112",
+        None,
+        None,
+        "10.1234/print",
+        "10.1234/link",
+    ]
 
 
 def test_supplement_and_notes_cannot_supply_main_body():
@@ -72,7 +132,6 @@ def test_supplement_and_notes_cannot_supply_main_body():
 
 
 def test_asset_discovery_uses_raw_content_and_attachment_regions():
-    from bs4 import BeautifulSoup
 
     html = """
     <article><section id="bodymatter"><p>Text.</p>
@@ -82,15 +141,69 @@ def test_asset_discovery_uses_raw_content_and_attachment_regions():
     <div class="core-link"><a href="/appendix.pdf" download>Download</a></div></section></section>
     <aside><a href="/unrelated.pdf">Similar article</a></aside></article>
     """
-    body, supplements = PnasClient.extract_asset_html_scopes(
-        html, "https://www.pnas.org/doi/full/example"
+    rows = fragment_assets(
+        "pnas", html, "https://www.pnas.org/doi/full/example", asset_profile="all"
     )
-    assert [i["src"] for i in BeautifulSoup(body, "lxml").select("img")] == [
-        "/plot.jpg"
+    assert [(r["kind"], r["url"]) for r in rows] == [
+        ("figure", "https://www.pnas.org/plot.jpg"),
+        ("supplementary", "https://www.pnas.org/appendix.pdf"),
     ]
-    assert [a["href"] for a in BeautifulSoup(supplements, "lxml").select("a")] == [
-        "/appendix.pdf"
-    ]
+
+
+def test_material_labels_follow_the_local_description_and_preserve_download_text():
+    # 2629360123 has nested movie controls. The second link here deliberately
+    # points at a description in a different attachment.
+    md, info = extract(
+        '<section id="bodymatter"><p>'
+        + "The wind speed was recorded daily throughout March. " * 10
+        + """</p></section>
+        <section id="supplementary-materials"><h2>Supporting Information</h2>
+          <div class="core-supplementary-material"><div class="core-details">
+            <div class="core-description" id="movie"><div class="heading">Movie S1.</div>
+              <div>Velocity (m s<sup>−1</sup>).</div></div>
+            <div class="core-link"><a download="waves.mp4" aria-describedby="movie"
+              href="/waves.mp4"><span class="core-text">Download</span></a></div>
+          </div></div>
+          <div class="core-supplementary-material">
+            <div class="core-description" id="data"><div>Field observations</div></div>
+            <div class="core-link"><a download="data.csv" aria-describedby="movie"
+              href="/data.csv"><span class="core-text">Download</span></a>
+              <a download="data.csv" aria-describedby="data"
+              href="/data.csv"><span class="core-text">Source data</span></a></div>
+          </div>
+        </section>"""
+    )
+    movie, missing, data = info["extracted_assets"]
+    assert movie["heading"] == "Movie S1."
+    assert movie["caption"] == "Velocity (m s<sup>−1</sup>)."
+    assert missing["heading"] == "Download" and not missing["caption"]
+    assert data["heading"] == "Source data" and not data["caption"]
+    assert (
+        md.index("Movie S1.") < md.index("[waves.mp4]") < md.index("Field observations")
+    )
+    assert "[Source data]" in md
+
+
+def test_older_material_list_cannot_assign_one_description_to_two_files():
+    cards = """
+      <div class="core-supplementary-material">
+        <div class="core-description"><div>Field observations</div></div>
+        <div class="core-link"><ul>
+          <li><a download="first.csv" href="/first.csv">Download</a></li>
+          <li><a download="other.csv" href="/other.csv">Download</a></li>
+        </ul></div>
+      </div>"""
+    md, info = extract(
+        '<section id="bodymatter"><p>'
+        + "The observations were collected at nearby field stations. " * 10
+        + f'</p></section><section id="supplementary-materials">{cards}</section>'
+    )
+    assert [a["heading"] for a in info["extracted_assets"]] == ["Download", "Download"]
+    assert (
+        md.index("Field observations")
+        < md.index("[first.csv]")
+        < md.index("[other.csv]")
+    )
 
 
 def test_distinct_figure_sources_can_share_a_heading_caption_and_image():
@@ -109,10 +222,17 @@ def test_distinct_figure_sources_can_share_a_heading_caption_and_image():
         + figure.format(identity="fig02")
         + "</section></div><p>Conclusion.</p></div></section>"
     )
-    assert [item["dom_id"] for item in info["rendered_figure_captions"]] == [
-        "fig01",
-        "fig02",
+    from paper_fetch.models.segments import ObjectEmbed, walk_content
+
+    entries = [
+        node
+        for section in info["body_sections"]
+        for node in walk_content(section.segments)
+        if isinstance(node, ObjectEmbed) and node.role == "caption"
     ]
+    assert len(entries) == 2
+    assert entries[0].object_id != entries[1].object_id
+    assert entries[0].source.node_path != entries[1].source.node_path
     assert (
         md.count("### Metrics")
         == md.count("A repeated caption.")
@@ -129,13 +249,12 @@ def test_legacy_abstract_section_is_retained_for_fallback():
     with pytest.raises(HtmlExtractionFailure) as error:
         extract("<section><h2>Abstract</h2><p>Source summary.</p></section>")
     _, info = error.value.partial_extraction
-    assert info["abstract_sections"][0]["text"] == "Source summary."
+    assert info["abstract_sections"][0].text == "Source summary."
     assert not info["body_sections"]
 
 
 @pytest.mark.parametrize("body_scope", [True, False])
 def test_table_asset_requires_an_owned_table_and_keeps_real_images(body_scope):
-    from paper_fetch.providers._pnas_html import scoped_asset_extractor
 
     url = "https://www.pnas.org/doi/full/example"
     figures = """
@@ -147,12 +266,15 @@ def test_table_asset_requires_an_owned_table_and_keeps_real_images(body_scope):
     <figure class="table" id="caption"><figcaption>Caption only</figcaption></figure>
     """
     body = f'<section id="bodymatter">{figures}</section>' if body_scope else figures
-    scope, _ = PnasClient.extract_asset_html_scopes(f"<article>{body}</article>", url)
-    assets = scoped_asset_extractor(scope, url, asset_profile="body")
-    assert [(a["dom_id"], a["url"]) for a in assets] == [
-        ("tab2", "https://www.pnas.org/cell.png"),
-        ("image", "https://www.pnas.org/positive.png"),
-        ("caption", ""),
+    rows = fragment_assets("pnas", f"<article>{body}</article>", url)
+    assert [r["url"] for r in rows if r.get("url")] == [
+        "https://www.pnas.org/cell.png",
+        "https://www.pnas.org/positive.png",
+    ]
+    assert [r["anchor_key"] for r in rows if r.get("no_binary_required")] == [
+        "#tab",
+        "#tab2",
+        "#caption",
     ]
     md, _ = extract(
         '<section id="bodymatter"><p>'
@@ -171,12 +293,15 @@ _PAGE = "https://www.pnas.org/doi/full/10.1073/pnas.1222477110"
 
 
 def _body_images(fragment, page=_PAGE):
-    from paper_fetch.providers import _pnas_html
-
-    body, _ = PnasClient.extract_asset_html_scopes(
-        f'<article><section id="bodymatter">{fragment}</section></article>', page
-    )
-    return _pnas_html.scoped_asset_extractor(body, page, asset_profile="body")
+    return [
+        r
+        for r in fragment_assets(
+            "pnas",
+            f'<article><section id="bodymatter">{fragment}</section></article>',
+            page,
+        )
+        if r.get("url")
+    ]
 
 
 @pytest.mark.parametrize("host", ["pnas.org", "www.pnas.org"])
@@ -235,7 +360,6 @@ def test_legacy_figure_preserves_original_viewer_and_body_scope():
 def test_movie_controls_and_timeline_do_not_own_the_caption_or_article(body):
     # Reduced variants of 2513381122 and 2505421122, with an author note
     # inside the player wrapper and a normal figure sharing the thumbnail URL.
-    from paper_fetch.providers import _pnas_html
 
     prose = (
         "The instrument recorded wave heights for individual satellite tracks. " * 12
@@ -259,10 +383,11 @@ def test_movie_controls_and_timeline_do_not_own_the_caption_or_article(body):
         and "Seek" not in md
         and "timeline.jpg" not in md
     )
-    scope, _ = PnasClient.extract_asset_html_scopes(
-        "<article>" + page + "</article>", _PAGE
-    )
-    images = _pnas_html.scoped_asset_extractor(scope, _PAGE, asset_profile="body")
+    images = [
+        r
+        for r in fragment_assets("pnas", "<article>" + page + "</article>", _PAGE)
+        if r.get("url")
+    ]
     assert [(a["anchor_key"], a["url"]) for a in images] == [
         ("#fig1", "https://www.pnas.org/sample.jpg")
     ]
@@ -304,7 +429,7 @@ def test_bitmap_and_collapsible_table_have_separate_source_objects(tmp_path):
     import json
 
     from paper_fetch.delivery.receipts import save_reading_artifacts
-    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.codec import article_from_payload
     from paper_fetch.models.schema import RenderOptions
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.runtime import RuntimeContext
@@ -343,17 +468,15 @@ def test_bitmap_and_collapsible_table_have_separate_source_objects(tmp_path):
             RawFulltextPayload(provider="pnas", content=content),
             context=context,
         )
-        capture_asset_context(
-            article, content, provider="pnas", client=client, context=context
-        )
+        capture_asset_context(article, content, provider="pnas")
+        restored = article_from_payload(article.to_dict())
+        assert restored is not None
         envelope = build_fetch_envelope(
-            article,
+            restored,
             modes={"article", "markdown"},
             render=RenderOptions(asset_profile="body"),
         )
-        save_reading_artifacts(
-            tmp_path, envelope=envelope_from_payload(envelope.to_dict())
-        )
+        save_reading_artifacts(tmp_path, envelope=envelope)
     md = (tmp_path / "body.md").read_bytes()
     rows = json.loads((tmp_path / "objects.json").read_text())["objects"]
     assert [row["kind"] for row in rows] == [
@@ -386,9 +509,8 @@ def test_bitmap_and_collapsible_table_have_separate_source_objects(tmp_path):
 def test_nested_mathjax_replaces_one_presentation_per_formula():
     from bs4 import BeautifulSoup
 
-    from paper_fetch.providers.atypon_browser_workflow.formulas import (
-        _inline_math_replacement_target,
-    )
+    from paper_fetch.extraction.rich_text import read_blocks
+    from paper_fetch.models.segments import MathInline, SourceRef, segment_text
 
     formula = """<span class="core-math"><mjx-container>
     <mjx-math><mjx-utext>μ</mjx-utext></mjx-math>
@@ -397,9 +519,11 @@ def test_nested_mathjax_replaces_one_presentation_per_formula():
     </mjx-assistive-mml></mjx-container></mjx-assistive-mml>
     </mjx-container></span>"""
     source = BeautifulSoup(f"<p>μ{formula}m {formula}s</p>", "lxml")
-    for node in source.select("math"):
-        _inline_math_replacement_target(node).replace_with("$μ$")
-    assert source.p.get_text() == "μ$μ$m $μ$s"
+    [paragraph] = read_blocks(source.body, SourceRef("primary", "/body[1]", "body"))
+    assert segment_text(paragraph) == r"μ$\mu$m $\mu$s"
+    math = [item for item in paragraph.content if isinstance(item, MathInline)]
+    assert [item.latex for item in math] == [r"\mu", r"\mu"]
+    assert math[0].source != math[1].source
 
 
 def test_table_layout_graphic_requires_sole_content_and_explicit_label():
@@ -420,7 +544,9 @@ def test_table_layout_graphic_requires_sole_content_and_explicit_label():
 
 
 def test_box_alone_keeps_body_scope_and_source_anchor():
+    from paper_fetch.extraction.source_ledger import Resource
     from paper_fetch.providers.base import ProviderContent
+    from paper_fetch.source_snapshot import SourceInputs
     from paper_fetch.targeted_assets import discover_content_images
 
     prose = (
@@ -431,21 +557,27 @@ def test_box_alone_keeps_body_scope_and_source_anchor():
     <div class="figure-wrap"><header><div class="label">Box 1. Framework</div></header>
     <figure class="boxed-text" data-type="boxed-text" id="core-id-generated">
     <p>Inside box.</p></figure></div><p>After box.</p></section></section>"""
-    md, payload = extract(body)
+    html = f"<article><h1>Source boundaries</h1>{body}</article>".encode()
+    inputs = SourceInputs(primary=html)
+    url = "https://www.pnas.org/doi/full/10.1073/example"
+    inputs.sources.add(Resource("primary", "html", html, url))
+    with inputs.sources.extract("pnas", "10.1073/example", "browser_html"):
+        md, payload = extract(body)
     assert md.count("Box 1. Framework") == 1
     parent, box, after = payload["body_sections"][-3:]
-    assert box["kind"] == "floating_box" and box["source_heading_level"] is None
-    assert box["parent_id"] == after["continuation_of"] == parent["section_id"]
-    assert box["text"] == "Inside box." and after["text"] == "After box."
+    assert box.kind == "floating_box" and box.source_heading_level is None
+    assert box.parent_id == after.continuation_of == parent.section_id
+    assert box.text == "Inside box." and after.text == "After box."
     content = ProviderContent(
         route_kind="html",
-        source_url=_PAGE,
+        source_url=url,
         content_type="text/html",
-        body=f"<article>{body}</article>".encode(),
+        body=html,
+        source_inputs=inputs,
     )
     [obj] = discover_content_images(content, provider="pnas")
     assert obj["kind"] == "box" and obj["no_binary_required"]
-    assert obj["source_anchor"] == box["source_selector"]
+    assert obj["source_anchor"] == box.source_selector
     assert (obj["heading"], obj["title"]) == ("Box 1", "Framework")
 
 
@@ -470,6 +602,136 @@ def test_pnas_display_label_precedes_dom_sequence_and_preserves_links():
         f'<section id="bodymatter"><p>{prose}<a href="#eqn7">5a</a></p>'
         f"{formulas}</section>"
     )
-    assert re.findall(r"\*\*Equation (.+?)\.\*\*", md) == ["5a", "R2", "9"]
+    # Only the first two display formulas carry a visible publisher label.
+    from markdown_it import MarkdownIt
+
+    labels = [
+        item.content
+        for line in MarkdownIt().parse(md)
+        for item in line.children or ()
+        if item.type == "text" and re.fullmatch(r"\[(?:5a|R2|1|9)\]", item.content)
+    ]
+    assert labels == ["[5a]", "[R2]"]
+    assert "Equation 9" not in md and "Equation 1" not in md
     assert md.count("https://www.pnas.org/x.gif") == 4
     assert "[5a](https://www.pnas.org/doi/full/10.1073/example#eqn7)" in md
+
+
+def test_collateral_only_deduplicates_the_same_statement_and_target():
+    prose = (
+        "Methods were evaluated for each group after measuring the relative concentrations in each observational period. "
+        * 5
+    )
+    raw = f"""<section id="bodymatter"><h2>Methods</h2><p>{prose}</p></section>
+    <section id="acknowledgments"><h3>Acknowledgments</h3>
+        <p>We thank the reviewers.</p><p>Data in <a href="/primary">Project</a>.</p></section>
+    <section id="data-availability-1" class="core-data-availability">
+        <h3>Data Availability</h3><p>First database.</p></section>
+    <section id="data-availability-2" class="core-data-availability">
+        <h3>Data Availability</h3><p>Second database.</p></section>
+    <aside id="core-collateral-info" class="core-collateral"><section id="tab-information">
+        <section class="core-data-availability"><h4>Data Availability</h4><p>First database.</p></section>
+        <section class="core-data-availability"><h4>Data Availability</h4><p>Second database.</p>
+        <p>Independent entry.</p></section>
+        <section class="core-acknowledgments"><h4>Acknowledgments</h4><p>We thank the reviewers.</p>
+        <p>Data in <a href="/independent">Project</a>.</p><p>Original contribution.</p></section>
+        <section class="core-copyright"><p>Authors released the measurements under a <a href="/terms">custom license</a>.</p></section>
+    </section></aside>"""
+    md, payload = extract(raw)
+    assert md.count("We thank the reviewers.") == 1
+    assert md.count("First database.") == md.count("Second database.") == 1
+    assert md.count("Independent entry.") == 1
+    assert md.count("Original contribution.") == 1
+    assert md.index("https://www.pnas.org/primary") < md.index(
+        "https://www.pnas.org/independent"
+    )
+    assert "[custom license](https://www.pnas.org/terms)" in md
+    assert any(
+        s.kind == "back_matter" and "Original contribution." in s.text
+        for s in payload["body_sections"]
+    )
+
+
+def test_pnas_copyright_notice_requires_the_publisher_panel_and_license_link():
+    notice = (
+        "Copyright © 2023 the Author(s). Published by PNAS. This open access article is distributed under "
+        '<a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution License 4.0 (CC BY)</a>.'
+    )
+    other = notice.replace("https://creativecommons.org/licenses/by/4.0/", "/terms")
+    md, info = extract(
+        f'<section id="bodymatter"><p>{notice}</p><p>'
+        + "We compared the license statements posted by the authors. " * 8
+        + f"""</p></section>
+          <aside id="core-collateral-info" class="core-collateral"><section id="tab-information">
+            <section class="core-copyright"><p>{notice}</p><p>{other}</p></section>
+          </section></aside>"""
+    )
+    assert md.count("Copyright © 2023") == 2
+    assert [
+        s.kind for s in info["body_sections"] if "creativecommons.org" in s.text
+    ] == ["body"]
+    assert [s.kind for s in info["body_sections"] if "pnas.org/terms" in s.text] == [
+        "back_matter"
+    ]
+
+
+def test_visible_and_citation_title_keep_their_agreed_punctuation_over_the_resolver():
+    url = "https://www.pnas.org/doi/full/10.1073/example"
+    title = "A north–south gradient"
+    metadata = {"title": "A north-south gradient", "doi": "10.1073/example"}
+    prose = (
+        "The full distribution was mapped year by year for all monitoring stations. "
+        * 7
+    )
+    html = f"""<meta name="citation_title" content="{title}">
+    <article><h1 property="name">{title}</h1>
+    <section id="bodymatter"><h2>Results</h2><p>{prose}</p></section></article>"""
+    client = PnasClient(HttpTransport(), {})
+    raw = browser_payload(client, html, url, dict(metadata))
+    article = client.to_article_model(dict(metadata), raw)
+    restored = article_from_payload(model_to_payload(article))
+    assert restored.metadata.title == title
+    assert title in restored.to_ai_markdown(max_tokens="full_text")
+    [conflict] = restored.metadata.field_conflicts
+    assert conflict["selected"] == title and "h1" in conflict["selected_source"]
+    assert (conflict["alternative"], conflict["alternative_source"]) == (
+        metadata["title"],
+        "resolver.title",
+    )
+
+
+def test_legacy_download_list_evidence_checks_the_file_and_its_own_destination():
+    """Constructed controls and counterexamples from the legacy PNAS list layout."""
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import check_content, source_events
+
+    source_url = "https://www.pnas.org/doi/full/10.1073/example"
+    target = "/doi/suppl/10.1073/example/suppl_file/a.pdf"
+    raw = (
+        '<section id="supplementary-materials"><div class="core-supplementary-material">'
+        '<div class="core-link"><ul><li>'
+        f'<a href="{target}" download="a.pdf">Download</a>'
+        "</li></ul></div></div></section>"
+    )
+    url = "https://www.pnas.org" + target
+
+    def verify(source, label="a.pdf", link=url):
+        original = BeautifulSoup(source, "lxml").li
+        checks = Checks()
+        check_content(
+            checks,
+            "li",
+            "list[0]",
+            source_events(original, source_url),
+            [("a", link), ("text", label), ("/a", "")],
+        )
+        return checks.issues
+
+    assert not verify(raw)
+    assert verify(raw, label="b.pdf")
+    assert verify(raw, link=url.replace("a.pdf", "b.pdf"))
+    assert verify(raw.replace('download="a.pdf"', 'download="b.pdf"'))
+    assert not verify(raw.replace("Download", "Study protocol"), label="Study protocol")
+    assert not verify(raw.replace("core-link", "description"), label="Download")

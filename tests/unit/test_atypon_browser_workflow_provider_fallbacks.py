@@ -313,15 +313,31 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         doi = "10.1111/gcb.16998"
         title = "Wiley Abstract Only Example"
         landing_url = f"https://onlinelibrary.wiley.com/doi/full/{doi}"
-        html_payload = _typed_raw_payload(
+        from paper_fetch.models.schema import Section
+        from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+
+        # Simulate a successful HTML fetch whose assembled content stops at
+        # the abstract, before the browser fallback has been attempted.
+        html_payload = RawFulltextPayload(
             provider="wiley",
-            source_url=landing_url,
-            content_type="text/html",
-            body=b"<html></html>",
-            route="html",
-            markdown_text=f"# {title}\n\n## Abstract\n\nWiley abstract only.",
-            events=[trace_event("fulltext", "wiley_html", "ok")],
-            browser_context_seed={
+            content=ProviderContent(
+                route_kind="html",
+                source_url=landing_url,
+                content_type="text/html",
+                body=b'<article><section class="article-section__abstract"><h2>Abstract</h2><p>Wiley abstract only.</p></section></article>',
+                body_sections=[],
+                diagnostics={
+                    "extraction": {
+                        "abstract_sections": [
+                            Section("Abstract", 2, "abstract", "Wiley abstract only.")
+                        ]
+                    }
+                },
+            ),
+            trace=[trace_event("fulltext", "wiley_html", "ok")],
+        )
+        html_payload.content.browser_context_seed.update(
+            {
                 "browser_cookies": [
                     {
                         "name": "cf_clearance",
@@ -336,7 +352,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "wiley", doi)
-            self.enterContext(
+            fallback = self.enterContext(
                 mock.patch(
                     "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
                     mock.Mock(
@@ -361,6 +377,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 )
 
         self.assertEqual(result.article.source, "wiley_browser")
+        fallback.assert_called_once()
         self.assertEqual(result.article.quality.content_kind, "abstract_only")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_html", "ok")),

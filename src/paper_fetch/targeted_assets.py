@@ -5,16 +5,14 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import os
 import shutil
 import tempfile
 import threading
 from collections import defaultdict
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
-from urllib.parse import urljoin
+from typing import TYPE_CHECKING, Any
 
 from .acquisition import is_pdf_article
 from .artifacts import ArtifactStore
@@ -24,14 +22,17 @@ from .extraction.html.assets import (
     FIGURE_KIND,
     AssetDownloadOptions,
     download_assets,
-    extract_scoped_html_assets,
 )
-from .extraction.html.shared import ordered_image_scope
 from .http import RequestFailure
+from .models.objects import missing_table_body
 from .providers.base import ProviderContent, ProviderFailure, RawFulltextPayload
-from .reason_codes import AUTH_REQUIRED
+from .reason_codes import AUTH_REQUIRED, AWS_WAF_CHALLENGE, CLOUDFLARE_CHALLENGE
 from .runtime import RuntimeContext
-from .utils import normalize_text
+from .source_snapshot import public_data
+
+if TYPE_CHECKING:
+    from .models.objects import ObjectRegistry
+
 
 URL_FIELDS = (
     "url",
@@ -57,100 +58,20 @@ def asset_urls(asset: Mapping[str, Any]) -> set[str]:
     return {str(asset[key]) for key in URL_FIELDS if asset.get(key)}
 
 
-def image_index(
-    assets: Sequence[Mapping[str, Any]],
-    *,
-    article_identity: str = "",
-    pdf: bool = False,
-    provider: str = "",
-) -> list[dict[str, Any]]:
-    """Index source objects and attach uniquely identifiable model/file records."""
-    from .models.objects import identity as make_id
-    from .models.objects import source_kind
+def _pdf_images(article, article_id: str, provider: str) -> list[dict[str, Any]]:
+    """Identify the converter's opaque exports without interpreting the body."""
+    from .models.objects import identity
 
-    result: list[dict[str, Any]] = []
-    keyed: dict[tuple[str, str], int] = {}
-    by_url: dict[tuple[str, str], set[int]] = defaultdict(set)
-    for raw in assets:
-        asset = dict(raw)
-        if not asset.get("url") and asset.get("link"):
-            asset["url"] = asset["link"]
-        kind = str(asset.get("kind") or asset.get("asset_type") or "").lower()
-        urls = {str(asset["url"])} if pdf and asset.get("url") else asset_urls(asset)
-        if kind not in IMAGE_KINDS or (
-            kind != "table"
-            and not asset.get("no_binary_required")
-            and not urls
-            and not asset.get("path")
-        ):
+    images = []
+    for asset in article.assets:
+        if asset.kind != "pdf_extracted_image":
             continue
-        asset["kind"] = kind
-        if kind == "table" and not urls and not asset.get("path"):
-            asset["no_binary_required"] = True
-        anchor = (
-            (str(asset.get("export_order") or asset.get("url")))
-            if pdf
-            else asset.get("anchor_key")
-            or asset.get("key")
-            or asset.get("dom_id")
-            or asset.get("source_anchor")
-        )
-        index = keyed.get((kind, anchor)) if anchor else None
-        if not anchor and ("render_state" in asset or asset.get("path")):
-            candidates = [by_url[kind, url] for url in urls if (kind, url) in by_url]
-            if candidates:
-                matches = set.intersection(*candidates)
-                if len(matches) != 1:
-                    continue
-                index = matches.pop()
-        if index is None:
-            index = len(result)
-            source_anchor = anchor or asset.get("source_anchor") or f"source-{index}"
-            asset["source_anchor"] = source_anchor
-            asset["asset_id"] = asset["object_id"] = make_id(
-                article_identity, provider, source_kind(asset), source_anchor
-            )
-            result.append(asset)
-        else:
-            existing = result[index]
-            existing.update(
-                {
-                    key: value
-                    for key, value in asset.items()
-                    if value
-                    and not existing.get(key)
-                    and not (key == "heading" and existing.get(key, "") is None)
-                }
-            )
-        if anchor:
-            keyed[kind, anchor] = index
-        for url in urls:
-            by_url[kind, url].add(index)
-    parents = {a["source_anchor"]: a for a in result}
-    ordered_result = []
-    for asset in result:
-        if parent := asset.get("parent_anchor"):
-            if parent not in parents and asset.get("parent_role") in {
-                "panel",
-                "table_cell",
-            }:
-                parent_kind = "figure" if asset["parent_role"] == "panel" else "table"
-                oid = make_id(article_identity, provider, parent_kind, parent)
-                parents[parent] = dict(
-                    anchor_key=parent,
-                    source_anchor=parent,
-                    asset_id=oid,
-                    object_id=oid,
-                    kind=parent_kind,
-                    heading=asset.get("heading"),
-                    section=asset.get("section"),
-                    no_binary_required=True,
-                )
-                ordered_result.append(parents[parent])
-            if parent in parents:
-                asset["parent_object_id"] = parents[parent]["asset_id"]
-        ordered_result.append(asset)
-    return ordered_result
+        row = asdict(asset)
+        anchor = str(asset.export_order or asset.url)
+        oid = identity(article_id, provider, asset.kind, anchor)
+        row.update(source_anchor=anchor, object_id=oid, asset_id=oid)
+        images.append(row)
+    return images
 
 
 @dataclass
@@ -175,12 +96,40 @@ class AssetContext:
     cleanup_temporary: bool = True
     _temporary: Path | None = field(default=None, repr=False)
 
+    request_urls: dict[tuple[str, str], dict[str, str]] = field(
+        default_factory=dict, repr=False
+    )
+
+    def remember_requests(self, rows) -> None:
+        """Keep expiring URLs for this run only, separate from public image rows."""
+        for row in rows:
+            private = {
+                name: value
+                for name in (*URL_FIELDS, "figure_page_url", "source_href")
+                if (value := row.get(name)) and value != public_data(value)
+            }
+            if private:
+                key = row["object_id"], row.get("representation_id") or ""
+                self.request_urls[key] = private
+
+    def request_asset(self, asset: Mapping[str, Any]) -> dict[str, Any]:
+        key = (
+            asset.get("object_id") or asset.get("asset_id") or "",
+            asset.get("representation_id") or "",
+        )
+        request = dict(asset)
+        for field_name, url in self.request_urls.get(key, {}).items():
+            if public_data(url) == asset.get(field_name):
+                request[field_name] = url
+        return request
+
     def fork(self):
         return AssetContext(
             doi=self.doi,
             provider=self.provider,
             source_url=self.source_url,
             assets=copy.deepcopy(self.assets),
+            request_urls=copy.deepcopy(self.request_urls),
             discovery_complete=self.discovery_complete,
             metadata=copy.deepcopy(self.metadata),
             browser_context_seed=copy.deepcopy(self.browser_context_seed),
@@ -206,6 +155,7 @@ class AssetContext:
                 shutil.rmtree(self._temporary, ignore_errors=True)
                 self._temporary = None
             self.browser_context_seed.clear()
+            self.request_urls.clear()
 
     def __del__(self):
         self.close()
@@ -229,249 +179,76 @@ def discover_content_images(
     client: Any = None,
     context: RuntimeContext | None = None,
 ) -> list[dict[str, Any]]:
-    assets = list(content.extracted_assets)
-    representation = _representation(content)
-    if representation == "xml" and not assets:
-        assets = _xml_image_assets(content.body, content.source_url, provider, context)
-    elif representation == "html" and not assets:
-        html = decode_html(content.body, content_type=content.content_type)
-        if provider == "springer":
-            from .providers._springer_assets import extract_html_assets
+    """Read the same source registry as full-text extraction, without downloading files."""
+    registry: ObjectRegistry | None
+    if content.source_inputs and content.source_inputs.sources.registry is not None:
+        registry = content.source_inputs.sources.registry
+    elif _representation(content) == "xml":
+        from .providers._article_markdown_copernicus import parse_copernicus_xml
+        from .providers._article_markdown_jats import parse_jats_xml
+        from .providers._frontiers_xml import parse_frontiers_xml
+        from .providers.plos import parse_plos_xml
 
-            assets = extract_html_assets(html, content.source_url, asset_profile="body")
-        elif provider == "elsevier":
-            from .providers._elsevier_html import extract_assets
-
-            assets = extract_assets(html, content.source_url, asset_profile="body")
-        elif context is not None and hasattr(
-            client, "_download_browser_backed_related_assets"
-        ):
-            from .providers.browser_workflow.assets import (
-                _cached_browser_workflow_assets,
+        if provider == "elsevier":
+            from .providers._article_markdown_elsevier_document import (
+                build_article_structure,
             )
 
-            inventory = client.inventory_for_profile(
-                content.diagnostics.get("extraction"), "body"
+            document = build_article_structure(
+                metadata=content.merged_metadata or {},
+                xml_body=content.body,
+                source_url=content.source_url,
             )
-            assets = (
-                inventory
-                if inventory is not None
-                else _cached_browser_workflow_assets(
-                    client,
-                    html,
-                    content.source_url,
-                    asset_profile="body",
-                    context=context,
-                )
-            )
+            registry = document.inputs.sources.registry if document else None
         else:
-            assets = extract_scoped_html_assets(
-                ordered_image_scope(html),
-                content.source_url,
-                asset_profile="body",
-                noise_profile=provider,
+            parser = {
+                "plos": parse_plos_xml,
+                "frontiers": parse_frontiers_xml,
+                "copernicus": parse_copernicus_xml,
+            }.get(provider, parse_jats_xml)
+            article = parser(
+                content.body,
+                source_url=content.source_url,
+                base_metadata=content.merged_metadata,
             )
-    if provider == "springer" and representation == "html":
-        extraction = content.diagnostics.get("extraction") or {}
-        for table in extraction.get("inline_table_assets", ()):
-            if not table.get("no_binary_required"):
-                continue
-            pos = len(assets)
-            if "before_image" in table:
-                pos = next(
-                    (
-                        i
-                        for i, asset in enumerate(assets)
-                        if asset.get("section") == "supplementary"
-                        or int(asset.get("source_order", -1)) >= table["before_image"]
-                    ),
-                    pos,
-                )
-            assets.insert(pos, table)
-    if representation == "html" and (
-        b"<table" in content.body
-        or b"c-article-box__container" in content.body
-        or (provider == "pnas" and b"boxed-text" in content.body)
-    ):
-        from bs4 import BeautifulSoup
+            registry = article.sources.registry if article else None
+    elif _representation(content) == "html":
+        from .extraction.html.signals import HtmlExtractionFailure
+        from .extraction.source_ledger import html_document
 
-        from .extraction.html.parsing import choose_parser
-        from .extraction.html.structural_objects import add_structural_objects
-
-        soup = BeautifulSoup(
-            decode_html(content.body, content_type=content.content_type),
-            choose_parser(),
-        )
-        if provider == "pnas":
-            from .providers._pnas_html import register_structural_objects
-
-            register_structural_objects(soup, assets)
-        add_structural_objects(assets, soup, content.source_url)
-    indexed = image_index(
-        assets,
-        article_identity=article_identity or content.source_url,
-        pdf=_representation(content) == "pdf",
-        provider=provider,
-    )
-    if provider in {"science", "pnas"}:
-        extraction = content.diagnostics.get("extraction") or {}
-        captions = extraction.get("rendered_figure_captions") or []
-        by_anchor = {}
-        by_dom_id = defaultdict(list)
-        by_url = defaultdict(list)
-        for asset in indexed:
-            if asset["kind"] == "figure":
-                if asset.get("anchor_key"):
-                    by_anchor[asset["anchor_key"]] = asset
-                if asset.get("dom_id"):
-                    by_dom_id[asset["dom_id"]].append(asset)
-                for url in asset_urls(asset):
-                    by_url[url].append(asset)
-        for caption in captions:
-            matches = by_dom_id.get(caption["dom_id"], [])
-            if caption.get("anchor_key") in by_anchor:
-                matches = [by_anchor[caption["anchor_key"]]]
-            elif not caption["dom_id"] and caption["url"]:
-                matches = by_url.get(urljoin(content.source_url, caption["url"]), [])
-            if len(matches) == 1:
-                for key in ("caption", "heading", "title"):
-                    if key in caption:
-                        matches[0][key] = caption[key]
-    return indexed
-
-
-def _xml_image_assets(
-    body: bytes, source_url: str, provider: str, context: RuntimeContext | None
-) -> list[dict[str, Any]]:
-    from .extraction.xml_formulas import xml_formula_image_source
-    from .providers._article_markdown_common import iter_children, render_inline_text
-    from .providers._article_markdown_jats_blocks import (
-        _figure_entries,
-        _graphic_nodes,
-        _object_text_nodes,
-    )
-    from .xml_security import parse_xml
-
-    if provider == "elsevier":
-        from .providers._elsevier_assets import (
-            elsevier_asset_result_kind,
-            extract_elsevier_asset_references,
-        )
-
-        return [
-            {
-                **item,
-                "kind": item.get("kind")
-                or elsevier_asset_result_kind(item.get("asset_type")),
-                "url": item.get("source_url"),
-                "heading": item.get("source_ref") or "Image",
-            }
-            for item in extract_elsevier_asset_references(
-                body, source_url=source_url, context=context
-            )
-        ]
-
-    root = parse_xml(body, source="image index", allow_external_doctype=True)
-
-    if provider == "copernicus":
-        from .providers._article_markdown_copernicus import _group_copernicus_renditions
-
-        _group_copernicus_renditions(root)
-
-    def local_name(node):
-        return node.tag.rsplit("}", 1)[-1] if isinstance(node.tag, str) else ""
-
-    assets = []
-    parents = {child: parent for parent in root.iter() for child in parent}
-
-    def image_fields(node):
-        fields = {"kind": "figure", "section": "body"}
-        while (node := parents.get(node)) is not None:
-            name = local_name(node)
-            if name in {"disp-formula", "inline-formula"}:
-                fields.update(
-                    kind="formula", formula_source=xml_formula_image_source(node)
-                )
-            if name in {"table-wrap", "table"} and fields["kind"] != "formula":
-                fields["kind"] = "table"
-            if name in {"supplementary-material", "inline-supplementary-material"} or (
-                name == "sec" and node.get("sec-type") == "supplementary-material"
-            ):
-                fields["section"] = "supplementary"
-        return fields
-
-    figure_number = 0
-    represented = set()
-    panels = {}
-    for ordinal, node in enumerate(root.iter()):
-        name = local_name(node)
-        if name == "table-wrap" and any(
-            local_name(child) == "table" for child in node.iter()
-        ):
-            label = next(iter(iter_children(node, "label")), None)
-            caption = next(iter(iter_children(node, "caption")), None)
-            assets.append(
-                dict(
-                    kind="table",
-                    anchor_key=node.get("id")
-                    or next(
-                        child.get("id")
-                        for child in node.iter()
-                        if local_name(child) == "table"
+        html = decode_html(content.body, content_type=content.content_type)
+        with html_document(
+            provider, html, content.source_url, article_id=article_identity
+        ) as inputs:
+            if client is not None and context is not None:
+                try:
+                    client.html_to_markdown(
+                        html,
+                        content.source_url,
+                        metadata={"doi": article_identity},
+                        context=context,
                     )
-                    or f"jats:table:{ordinal}",
-                    heading=render_inline_text(label) if label is not None else "",
-                    caption=render_inline_text(caption) if caption is not None else "",
-                    no_binary_required=True,
-                    section="body",
-                )
-            )
-        if name == "fig":
-            figure_number += 1
-            entries = _figure_entries(
-                node, source_url, fallback_key=f"jats:fig:{figure_number}"
-            )
-            next(iter(entries.values()))["caption"] = normalize_text(
-                "\n\n".join(
-                    render_inline_text(part, source_url=source_url)
-                    for caption in iter_children(node, "caption")
-                    for part in _object_text_nodes(caption)
-                )
-            )
-            for representation, entry in entries.items():
-                if representation is not None:
-                    entry.update(image_fields(node))
-                    panels[representation] = entry
-                    represented.update(_graphic_nodes(representation))
-        elif node in panels:
-            assets.append(panels[node])
-        elif node not in represented and name in {"graphic", "inline-graphic"}:
-            href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href")
-            if not href:
-                continue
-            assets.append(
-                {
-                    **image_fields(node),
-                    "heading": node.get("id") or name,
-                    "anchor_key": node.get("id") or f"jats:{name}:{ordinal}",
-                    "url": urljoin(source_url, href),
-                }
-            )
-    if provider == "plos":
-        from .providers.plos import _normalize_plos_asset_links
-        from .publisher_identity import normalize_doi
+                except HtmlExtractionFailure as exc:
+                    if not exc.partial_extraction:
+                        raise
+            else:
+                from .extraction.rich_text import read_blocks
+                from .extraction.source_ledger import editable_html
 
-        doi = next(
-            (
-                normalize_doi("".join(node.itertext()))
-                for node in root.iter()
-                if local_name(node) == "article-id" and node.get("pub-id-type") == "doi"
-            ),
-            "",
+                soup = editable_html(html)
+                read_blocks(soup.find("article") or soup, source_url=content.source_url)
+                return [
+                    r for r in inputs.ordered_asset_rows() if r["kind"] in IMAGE_KINDS
+                ]
+        registry = inputs.registry
+    else:
+        return []
+    if registry is None:
+        raise ProviderFailure(
+            "asset_index_unavailable",
+            "The article source did not provide an object inventory.",
         )
-        if doi:
-            _normalize_plos_asset_links(assets, doi)
-    return assets
+    return [row for row in registry.asset_rows() if row["kind"] in IMAGE_KINDS]
 
 
 def capture_asset_context(
@@ -479,69 +256,42 @@ def capture_asset_context(
     content: ProviderContent | None,
     *,
     provider: str,
-    client: Any,
-    context: RuntimeContext,
-    asset_failures: Sequence[Mapping[str, Any]] = (),
 ) -> None:
-    if content is None or _representation(content) is None:
+    """Keep the fetch inventory. Loading a source belongs to standalone queries."""
+    if content is None or (route := _representation(content)) is None:
         return
-    from .extraction.html.signals import HtmlExtractionFailure
-    from .xml_security import XmlParseFailure
-
-    complete = True
-    try:
-        assets = discover_content_images(
-            content,
-            provider=provider,
-            article_identity=article.doi,
-            client=client,
-            context=context,
+    registry = article.object_registry
+    if registry is not None:
+        assets = registry.asset_rows()
+        complete = registry.discovery_complete
+    elif route == "pdf":
+        assets = public_data(
+            _pdf_images(article, article.doi or content.source_url, provider)
         )
-    except (HtmlExtractionFailure, XmlParseFailure):
-        assets = image_index(
-            content.extracted_assets,
-            article_identity=article.doi or content.source_url,
-            pdf=_representation(content) == "pdf",
-            provider=provider,
-        )
+        complete = True
+    else:
+        assets = []
         complete = False
-    assets = image_index(
-        [*assets, *(asdict(asset) for asset in article.assets)],
-        article_identity=article.doi or content.source_url,
-        pdf=_representation(content) == "pdf",
-        provider=provider,
-    )
-    reuse = context.get_session_cache(("image-reuse",), copy_value=False)
-    for image in assets:
-        if reuse is not None and image.get("path") in reuse.reused:
-            image["reused_from"] = reuse.reused[image["path"]]
-        failures = [
-            failure
-            for failure in asset_failures or article.quality.asset_failures
-            if failure.get("kind") == image["kind"]
-            and (
-                failure["anchor_key"] == image.get("anchor_key")
-                if failure.get("anchor_key")
-                else asset_urls(failure) & asset_urls(image)
-            )
-        ]
-        if failures:
-            image["failures"] = failures
     state = AssetContext(
         doi=article.doi,
         provider=provider,
-        source_url=content.source_url,
+        source_url=public_data(registry.source_url if registry else content.source_url),
         assets=assets,
         discovery_complete=complete,
         metadata=asdict(article.metadata),
         browser_context_seed=dict(content.browser_context_seed),
-        route_kind=_representation(content) or "html",
+        route_kind=route,
     )
+    if content.source_inputs and (original := content.source_inputs.sources.registry):
+        state.remember_requests(original.transfer_rows())
     article.__dict__["_asset_context"] = state
-    article.diagnostics["image_source_url"] = state.source_url
-    article.diagnostics["image_provider"] = provider
-    article.diagnostics["object_index"] = state.assets
-    article.diagnostics["image_discovery_complete"] = state.discovery_complete
+    if route == "pdf":
+        article.diagnostics.update(
+            image_source_url=state.source_url,
+            image_provider=provider,
+            object_index=state.assets,
+            image_discovery_complete=state.discovery_complete,
+        )
 
 
 def context_from_envelope(envelope: Any) -> AssetContext:
@@ -552,38 +302,59 @@ def context_from_envelope(envelope: Any) -> AssetContext:
 
     metadata = envelope.article.metadata if envelope.article else envelope.metadata
     details = asdict(metadata) if metadata else {}
-    pdf = is_pdf_article(envelope.article or envelope)
-    assets = image_index(
-        [
-            *envelope.diagnostics.get("object_index", []),
-            *(
-                [asdict(asset) for asset in envelope.article.assets]
-                if envelope.article
-                else []
-            ),
-        ],
-        article_identity=envelope.doi
-        or envelope.diagnostics.get("image_source_url", ""),
-        pdf=pdf,
-        provider=envelope.diagnostics.get("image_provider")
-        or provider_for_source(envelope.source)
-        or envelope.source,
+    registry = getattr(
+        envelope.article or envelope.supplementary, "object_registry", None
     )
+    if registry is not None:
+        return AssetContext(
+            doi=envelope.doi,
+            provider=registry.provider,
+            source_url=registry.source_url,
+            metadata=details,
+            route_kind=registry.route_kind,
+            assets=registry.asset_rows(),
+            discovery_complete=registry.discovery_complete,
+        )
+    pdf = is_pdf_article(envelope.article or envelope)
+    route = getattr(envelope.article, "route_kind", None)
+    acquisition = getattr(envelope, "acquisition", None)
+    if acquisition is not None:
+        route = acquisition.representation
+    provider = (
+        envelope.diagnostics.get("image_provider")
+        or provider_for_source(envelope.source)
+        or envelope.source
+    )
+    assets = []
+    if pdf:
+        if envelope.article:
+            assets = _pdf_images(
+                envelope.article,
+                envelope.doi or envelope.diagnostics.get("image_source_url", ""),
+                provider,
+            )
+        else:
+            assets = envelope.diagnostics.get("object_index", [])
+    elif envelope.article:
+        # Explicit legacy reads retain recorded files, never discovery or
+        # ownership inferred from URLs, parents or a cached diagnostic index.
+        assets = [
+            asdict(asset)
+            for asset in envelope.article.assets
+            if asset.kind in IMAGE_KINDS
+        ]
     return AssetContext(
         doi=envelope.doi,
-        provider=envelope.diagnostics.get("image_provider")
-        or provider_for_source(envelope.source)
-        or envelope.source,
+        provider=provider,
         source_url=envelope.diagnostics.get("image_source_url")
         or (assets[0].get("source_url") if pdf and assets else None)
         or details.get("landing_page_url")
         or "",
         metadata=details,
-        route_kind="pdf" if pdf else "html",
+        route_kind="pdf" if pdf else route or "metadata",
         assets=assets,
         discovery_complete=bool(
-            envelope.diagnostics.get("image_discovery_complete")
-            or (pdf and envelope.article and envelope.article.assets)
+            pdf and (envelope.diagnostics.get("image_discovery_complete") or assets)
         ),
     )
 
@@ -602,6 +373,34 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
     require_ams_auth(runtime.env or {}, provider=state.provider)
     client: Any = runtime.get_clients().get(state.provider)
     from .config import build_publisher_user_agent
+
+    # Some publishers serve the actual document at an XML, fragment or browser
+    # endpoint. Read it through the same adapter as the article, without PDF.
+    if state.doi and (load := getattr(client, "fetch_image_source", None)):
+        metadata = {
+            **state.metadata,
+            "doi": state.doi,
+            "landing_page_url": state.source_url,
+        }
+        payload = load(state.doi, metadata, context=runtime)
+        content = client.validate_raw_payload_identity(
+            state.doi, metadata, payload
+        ).content
+        if not content.source_inputs or not (
+            registry := content.source_inputs.sources.registry
+        ):
+            raise ProviderFailure(
+                "asset_index_unavailable",
+                "The article source did not provide an object inventory.",
+            )
+        rows = discover_content_images(content, provider=state.provider)
+        state.remember_requests(rows)
+        state.assets = public_data(rows)
+        state.source_url = public_data(content.source_url)
+        state.browser_context_seed = dict(content.browser_context_seed)
+        state.route_kind = registry.route_kind
+        state.discovery_complete = registry.discovery_complete
+        return
 
     assert runtime.transport is not None
     if state.provider == "ams":
@@ -663,7 +462,22 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
         )
         html, source_url = landing.html_text, landing.final_url
         observed_metadata = landing.metadata
-        if landing.status_code in {401, 403} or "challenge" in html[:10000].lower():
+        from .extraction.html.signals import detect_html_access_signals
+
+        content_type = str(landing.headers.get("content-type") or "text/html")
+        challenge = "html" in content_type.lower() and (
+            observed_metadata.get("lookup_challenge_title")
+            or {AWS_WAF_CHALLENGE, CLOUDFLARE_CHALLENGE}.intersection(
+                detect_html_access_signals(
+                    observed_metadata.get("title") or "",
+                    "",
+                    landing.status_code,
+                    html_text=html,
+                    response_headers=landing.headers,
+                )
+            )
+        )
+        if landing.status_code in {401, 403} or challenge:
             from .providers.browser_runtime.api import (
                 fetch_html_with_browser,
                 load_runtime_config,
@@ -683,13 +497,13 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
             from .extraction.html._metadata import parse_html_metadata
 
             observed_metadata = parse_html_metadata(html, source_url)
+            content_type = "text/html"
             state.browser_context_seed = dict(fetched.browser_context_seed)
         elif landing.status_code >= 400:
             raise ProviderFailure(
                 "asset_index_unavailable",
                 f"Source page returned HTTP {landing.status_code}.",
             )
-        content_type = str(landing.headers.get("content-type") or "text/html")
     raise_for_paywall(
         html,
         metadata={**state.metadata, "doi": state.doi},
@@ -723,21 +537,16 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
         browser_context_seed=state.browser_context_seed,
     )
     state.route_kind = route_kind
-    state.assets = image_index(
-        [
-            *state.assets,
-            *discover_content_images(
-                content,
-                provider=state.provider,
-                article_identity=state.doi or source_url,
-                client=client,
-                context=runtime,
-            ),
-        ],
-        article_identity=state.doi or source_url,
+    state.assets = discover_content_images(
+        content,
         provider=state.provider,
+        article_identity=state.doi or source_url,
+        client=client,
+        context=runtime,
     )
-    state.source_url = source_url
+    state.remember_requests(state.assets)
+    state.assets = public_data(state.assets)
+    state.source_url = public_data(source_url)
     state.discovery_complete = True
 
 
@@ -775,6 +584,7 @@ def _download_selected(
     from .auth import require_ams_auth
 
     require_ams_auth(runtime.env or {}, provider=state.provider)
+    selected = [state.request_asset(a) for a in selected]
     client: Any = runtime.get_clients().get(state.provider)
     content = ProviderContent(
         route_kind=state.route_kind,
@@ -833,7 +643,6 @@ def _download_selected(
         return download_elsevier_related_assets(
             client.transport,
             doi=state.doi or "",
-            xml_body=b"",
             output_dir=output,
             headers=client._base_headers("*/*"),
             context=runtime,
@@ -875,10 +684,17 @@ def _select_assets(
     urls: list[str] | None,
     kind: str | None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    from .manifest import public_diagnostics
+
     lookup = defaultdict(list)
     field = "kind" if kind is not None else "asset_id"
-    for asset in state.assets:
-        keys = asset_urls(asset) if urls is not None else (asset[field],)
+    images = [a for a in state.assets if a["kind"] in IMAGE_KINDS]
+    for asset in images:
+        keys = (
+            asset_urls(asset) | asset_urls(state.request_asset(asset))
+            if urls is not None
+            else (asset[field],)
+        )
         for key in keys:
             lookup[key].append(asset)
     selected = {}
@@ -886,25 +702,37 @@ def _select_assets(
     selectors = [kind] if kind is not None else asset_ids or urls or []
     for selector in dict.fromkeys(selectors):
         match = lookup.get(selector)
+        if match is None and urls is not None:
+            match = lookup.get(public_data(selector))
         if match is None:
             missing.append(
-                {"selector": selector, "status": "failed", "reason": "asset_not_found"}
+                {
+                    "selector": public_diagnostics(selector),
+                    "status": "failed",
+                    "reason": "asset_not_found",
+                }
             )
         else:
             for asset in match:
                 children = [
                     a
-                    for a in state.assets
+                    for a in images
                     if a.get("parent_object_id") == asset["asset_id"]
                     and a.get("parent_role") in {"panel", "table_cell", "table_note"}
                     and a["kind"] != "formula"
                 ]
-                for child in children or [asset]:
+                # A selected whole-table bitmap and an embedded cell graphic
+                # are separate transfers. A structural parent needs no file.
+                if (
+                    not children
+                    or missing_table_body(asset)
+                    or (not asset.get("no_binary_required") and asset_urls(asset))
+                ):
+                    selected[asset["asset_id"]] = asset
+                for child in children:
                     selected[child["asset_id"]] = child
     if urls is not None:
-        return [
-            asset for asset in state.assets if asset["asset_id"] in selected
-        ], missing
+        return [asset for asset in images if asset["asset_id"] in selected], missing
     return list(selected.values()), missing
 
 
@@ -916,19 +744,23 @@ def _local_file(asset: Mapping[str, Any]) -> Path | None:
 def _selected_local_files(state: AssetContext, selected):
     from .extraction.html.assets.identity import concrete_image_file
 
-    shared: dict[tuple[str, str] | None, Path] = {}
+    def identity(asset):
+        return concrete_image_file(state.request_asset(asset), provider=state.provider)
+
+    # Retain the file owner's proof. Sharing a public URL alone does not prove
+    # that the private requests or previously verified bytes were identical.
+    shared = {}
     for asset in state.assets:
-        if asset.get("binding_status") in {"rejected", "ambiguous"} or asset.get(
-            "suspected_reasons"
+        if (
+            asset.get("binding_status") in {"rejected", "ambiguous"}
+            or asset.get("suspected_reasons")
+            or not asset.get("sha256")
         ):
             continue
-        if (key := concrete_image_file(asset, provider=state.provider)) and (
-            local := _local_file(asset)
-        ):
-            shared[key] = local
+        if (key := identity(asset)) and _local_file(asset):
+            shared[key] = asset
     return {
-        asset["asset_id"]: _local_file(asset)
-        or shared.get(concrete_image_file(asset, provider=state.provider))
+        asset["asset_id"]: asset if _local_file(asset) else shared.get(identity(asset))
         for asset in selected
     }
 
@@ -936,38 +768,46 @@ def _selected_local_files(state: AssetContext, selected):
 def _download_missing(
     state: AssetContext, pending: list[dict[str, Any]], runtime: RuntimeContext
 ) -> dict[str, dict[str, Any]]:
+    from .extraction.html.asset_fields import asset_key
     from .providers.browser_runtime.types import BrowserRuntimeFailure
+    from .quality.assets import logical_asset_kind
 
+    # A fresh transfer has its own physical facts. The archive proof continues
+    # to describe the original file, even when it was missing or corrupt.
+    for asset in pending:
+        for name in (
+            "path",
+            "scope",
+            "sha256",
+            "downloaded_bytes",
+            "width",
+            "height",
+            "real_mime",
+        ):
+            asset.pop(name, None)
     by_id = {asset["asset_id"]: asset for asset in pending}
-    by_url = defaultdict(set)
-    for asset in state.assets:
-        for url in asset_urls(asset):
-            by_url[url].add(asset["asset_id"])
+    declared = {pair: key for key, asset in by_id.items() if (pair := asset_key(asset))}
 
     def matched_id(record: Mapping[str, Any]) -> str | None:
-        if record.get("asset_id"):
-            return record["asset_id"] if record["asset_id"] in by_id else None
-        if anchor := record.get("anchor_key"):
-            return next(
-                (
-                    key
-                    for key, asset in by_id.items()
-                    if asset.get("anchor_key") == anchor
-                    and asset["kind"] == record.get("kind")
-                ),
-                None,
-            )
-        matches = {
-            key
-            for url in asset_urls(record)
-            if len(by_url[url]) == 1
-            for key in by_url[url]
-        }
-        if len(matches) == 1:
-            key = next(iter(matches))
-            if key in by_id:
-                return key
+        if key := record.get("asset_id"):
+            return key if key in by_id else None
+        if pair := asset_key(record):
+            return declared.get(pair)
         return None
+
+    def agrees(source, record):
+        return (
+            (
+                not record.get("kind")
+                or logical_asset_kind(source) == logical_asset_kind(record)
+            )
+            and source.get("object_id") == record.get("object_id")
+            and source.get("representation_id") == record.get("representation_id")
+            and all(
+                not record.get(key) or not source.get(key) or record[key] == source[key]
+                for key in ("source_anchor", "anchor_key")
+            )
+        )
 
     failures = {
         key: {
@@ -990,8 +830,9 @@ def _download_missing(
                 else getattr(error, "code", "asset_download_failed")
             )
         return failures
-    for failure in downloaded.get("asset_failures") or []:
-        if key := matched_id(failure):
+    for raw in downloaded.get("asset_failures") or []:
+        failure = public_data(raw)
+        if (key := matched_id(failure)) and agrees(by_id[key], failure):
             failures[key]["failures"].append(failure)
             if failure.get("reason") in {
                 "no_download_candidate",
@@ -1005,10 +846,37 @@ def _download_missing(
                     failures[key]["candidate_reason"] = failure["candidate_reason"]
     from .extraction.html.assets.media import image_binding, image_tier
 
-    for record in downloaded.get("assets") or []:
-        if (key := matched_id(record)) and _local_file(record) is not None:
+    for raw in downloaded.get("assets") or []:
+        record = public_data(raw)
+        if raw.get("path"):
+            record["path"] = raw["path"]
+        key = matched_id(record)
+        if key is None:
+            # An unmatched transfer can explain a failure, never establish ownership.
+            urls = asset_urls(record)
+            for failure in failures.values():
+                if urls & asset_urls(failure):
+                    failure["reason"] = "object_binding_unverified"
+            continue
+        if key in failures and _local_file(record) is not None:
             source = by_id[key]
-            if source["kind"] in {"figure", "figure_panel", "table", "table_graphic"}:
+            if not agrees(source, record):
+                failures[key]["reason"] = "object_binding_unverified"
+                continue
+            if (
+                not Path(record["path"])
+                .absolute()
+                .is_relative_to(state.temporary_dir())
+            ):
+                failures[key]["reason"] = "asset_verification_failed"
+                continue
+            if source["kind"] in {
+                "figure",
+                "figure_panel",
+                "table",
+                "table_graphic",
+                "formula",
+            }:
                 transfer = dict(
                     source,
                     binding_status=record.get("binding_status"),
@@ -1016,10 +884,7 @@ def _download_missing(
                     source_url=record.get("source_url"),
                 )
                 if (
-                    record.get("anchor_key")
-                    and source.get("anchor_key")
-                    and record["anchor_key"] != source["anchor_key"]
-                    or record.get("suspected_reasons")
+                    record.get("suspected_reasons")
                     or image_binding(transfer, state.doi or "") != "verified"
                 ):
                     failures[key]["reason"] = "object_binding_unverified"
@@ -1032,7 +897,7 @@ def _download_missing(
                         transfer, requested, transfer["source_url"] or requested
                     ),
                 )
-            by_id[key].update(
+            source.update(
                 {
                     k: v
                     for k, v in record.items()
@@ -1040,6 +905,7 @@ def _download_missing(
                     not in {
                         "asset_id",
                         "object_id",
+                        "representation_id",
                         "kind",
                         "url",
                         "preview_url",
@@ -1062,32 +928,49 @@ def _download_missing(
 
 
 def _deliver_image(
-    asset: Mapping[str, Any],
-    local: Path,
-    source_page: str,
+    asset: dict[str, Any],
+    local: Mapping[str, Any],
     store: ArtifactStore | None,
     overwrite: bool,
-    state: AssetContext | None = None,
+    state: AssetContext,
 ) -> dict[str, Any]:
-    path = local.absolute()
-    verified = None
-    if state is not None and state.archive_root:
-        from .delivery._scoped_fs import read_scoped_file
+    from ._scoped_fs import inspect_scoped_file
+    from .quality.media import verified_media
 
+    path = Path(local["path"]).expanduser().absolute()
+    evidence: dict[str, Any] = dict(local, path=str(path))
+    error = dict(
+        asset_id=asset["asset_id"],
+        status="failed",
+        reason="asset_verification_failed",
+    )
+    if state._temporary and path.is_relative_to(state._temporary):
+        root = state._temporary
+    elif state.archive_root:
+        root = state.archive_root
         proof = state.archive_files.get(str(path))
-        opened = proof and read_scoped_file(
-            state.archive_root,
+        if not proof:
+            return error
+        evidence.update(downloaded_bytes=proof[0], sha256=proof[1])
+    else:
+        root = path.parent
+    if asset["kind"] == "pdf_extracted_image":
+        file = inspect_scoped_file(
+            root,
             str(path),
-            expected_size=proof[0],
-            expected_sha256=proof[1],
+            expected_size=evidence.get("downloaded_bytes"),
+            expected_sha256=evidence.get("sha256"),
+            collect=store is not None,
         )
-        if opened is None:
-            return {
-                "asset_id": asset["asset_id"],
-                "status": "failed",
-                "reason": "asset_verification_failed",
-            }
-        path, verified = opened
+    else:
+        file = verified_media(root, evidence, collect=store is not None)
+    if file is None or any(
+        target.get("sha256") not in (None, file.sha256)
+        or target.get("downloaded_bytes") not in (None, file.stat.st_size)
+        for target in (asset, local)
+    ):
+        return error
+    asset.update(path=str(path), sha256=file.sha256, downloaded_bytes=file.stat.st_size)
     if store is not None:
         assert store.download_dir is not None
         destination = store.download_dir / f"{asset['asset_id']}{path.suffix}"
@@ -1095,7 +978,7 @@ def _deliver_image(
             try:
                 store.write_bytes_file(
                     destination,
-                    verified if verified is not None else path.read_bytes(),
+                    file.body,
                     overwrite=overwrite,
                 )
             except OSError as exc:
@@ -1113,20 +996,13 @@ def _deliver_image(
                     "path": str(destination),
                 }
         path = destination
-    if verified is not None:
-        digest = hashlib.sha256(verified).hexdigest()
-        size = len(verified)
-    else:
-        with path.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-            size = os.fstat(stream.fileno()).st_size
     return {
         **asset,
         "path": str(path),
         "status": "ok",
-        "source_page": source_page,
-        "size": size,
-        "sha256": digest,
+        "source_page": state.source_url,
+        "size": file.stat.st_size,
+        "sha256": file.sha256,
     }
 
 
@@ -1167,7 +1043,11 @@ def fetch_selected_assets(
             local_files = _selected_local_files(state, selected)
             for asset in selected:
                 local = local_files[asset["asset_id"]]
-                if asset.get("no_binary_required"):
+                if missing_table_body(asset):
+                    by_id[asset["asset_id"]] = dict(
+                        asset, status="failed", reason="table_body_missing"
+                    )
+                elif asset.get("no_binary_required"):
                     by_id[asset["asset_id"]] = dict(asset, status="no_binary_required")
                 elif (
                     asset.get("binding_status") == "rejected"
@@ -1181,7 +1061,7 @@ def fetch_selected_assets(
                     pending.append(asset)
                 else:
                     by_id[asset["asset_id"]] = _deliver_image(
-                        asset, local, state.source_url, store, overwrite, state
+                        asset, local, store, overwrite, state
                     )
             if pending:
                 if before_network is not None:
@@ -1190,12 +1070,22 @@ def fetch_selected_assets(
                 for asset in pending:
                     key = asset["asset_id"]
                     by_id[key] = failures.get(key) or _deliver_image(
-                        asset, Path(asset["path"]), state.source_url, store, overwrite
+                        asset,
+                        asset,
+                        store,
+                        overwrite,
+                        state,
                     )
-            results = [*missing, *(by_id[asset["asset_id"]] for asset in selected)]
-            for item in results:
-                if "asset_id" in item:
-                    item["object_id"] = item["asset_id"]
+            results = list(missing)
+            for asset in selected:
+                result = by_id[asset["asset_id"]]
+                item = public_data(result)
+                if result.get("path"):
+                    item["path"] = result["path"]
+                item.setdefault(
+                    "object_id", asset.get("object_id") or asset["asset_id"]
+                )
+                results.append(item)
             successes = sum(
                 result["status"] in {"ok", "no_binary_required"} for result in results
             )
@@ -1207,7 +1097,7 @@ def fetch_selected_assets(
                 else "error",
                 "doi": state.doi,
                 "provider": state.provider,
-                "source_url": state.source_url,
+                "source_url": public_data(state.source_url),
                 "discovery_complete": state.discovery_complete,
                 "results": results,
                 **(

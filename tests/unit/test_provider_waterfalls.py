@@ -17,9 +17,6 @@ from paper_fetch.providers import (
 from paper_fetch.providers import (
     _springer_dom as springer_dom,
 )
-from paper_fetch.providers import (
-    _springer_markdown as springer_markdown,
-)
 from paper_fetch.providers import elsevier as elsevier_provider
 from paper_fetch.providers import (
     springer as springer_provider,
@@ -406,9 +403,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 mock.patch.object(
                     client, "to_article_model", wraps=client.to_article_model
                 ) as build,
-                mock.patch.object(
-                    springer_provider, "_cached_springer_scoped_assets"
-                ) as assets,
+                mock.patch.object(client, "download_related_assets") as assets,
             ):
                 result = client.fetch_result(doi, metadata, None, asset_profile="none")
 
@@ -569,13 +564,13 @@ class PublisherWaterfallTests(unittest.TestCase):
                 route_kind="html",
                 source_url=landing_url,
                 content_type="text/html",
-                body=b"<html></html>",
-                markdown_text=f"# {title}\n\n" + ("Body text " * 60),
-                diagnostics={
-                    "extraction": {
-                        "extracted_authors": ["Li, Yang", "von Randow, Celso"],
-                    }
-                },
+                body=(
+                    '<html><head><meta name="citation_author" content="Li, Yang">'
+                    '<meta name="citation_author" content="von Randow, Celso"></head>'
+                    "<body><article><h2>Results</h2><p>"
+                    + "Body text " * 60
+                    + "</p></article></body></html>"
+                ).encode(),
             ),
         )
 
@@ -589,7 +584,11 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            article.metadata.authors[:3],
+            raw_payload.content.diagnostics["extraction"]["extracted_authors"],
+            ["Yang Li", "Celso von Randow"],
+        )
+        self.assertEqual(
+            article.metadata.authors,
             ["Yang Li", "Celso von Randow", "Crossref Fallback"],
         )
 
@@ -606,17 +605,14 @@ class PublisherWaterfallTests(unittest.TestCase):
                 route_kind="html",
                 source_url=landing_url,
                 content_type="text/html",
-                body=b"<html></html>",
-                markdown_text=f"# {title}\n\n## Results\n\n" + ("Body text " * 60),
-                extracted_assets=[
-                    {
-                        "kind": "figure",
-                        "heading": "Figure 1",
-                        "caption": "Figure showing a woodland canopy.",
-                        "url": "https://media.springernature.com/full/example-figure-1.png",
-                        "section": "body",
-                    }
-                ],
+                body=(
+                    "<article><h2>Results</h2><p>"
+                    + "Body text " * 60
+                    + '</p><figure id="Fig1">'
+                    '<img src="https://media.springernature.com/full/example-figure-1.png" alt="Figure 1">'
+                    "<figcaption><b>Figure 1</b> Figure showing a woodland canopy.</figcaption>"
+                    "</figure><p>Following paragraph.</p></article>"
+                ).encode(),
             ),
         )
 
@@ -634,8 +630,15 @@ class PublisherWaterfallTests(unittest.TestCase):
         self.assertEqual(article.assets[0].heading, "Figure 1")
         self.assertEqual(article.assets[0].caption, "Figure showing a woodland canopy.")
         self.assertIsNone(article.assets[0].url)
-        self.assertIn("## Figures", markdown)
-        self.assertIn("- Figure 1: Figure showing a woodland canopy.", markdown)
+        (figure_id,) = article.object_registry.objects
+        self.assertEqual(article.assets[0].object_id, figure_id)
+        self.assertNotIn("## Figures", markdown)
+        link = "![Figure 1](https://media.springernature.com/full/example-figure-1.png)"
+        self.assertEqual(markdown.count(link), 1)
+        caption = "Figure showing a woodland canopy."
+        self.assertEqual(markdown.count(caption), 1)
+        self.assertLess(markdown.index(link), markdown.index(caption))
+        self.assertLess(markdown.index(caption), markdown.index("Following paragraph."))
 
     def test_springer_falls_back_to_direct_http_pdf(self) -> None:
         doi = SPRINGER_SAMPLE.doi
@@ -787,7 +790,8 @@ class PublisherWaterfallTests(unittest.TestCase):
                 b"<html><head>"
                 + f'<meta name="citation_title" content="{SPRINGER_SAMPLE.title}" />'.encode()
                 + f'<meta name="citation_doi" content="{SPRINGER_SAMPLE.doi}" />'.encode()
-                + b"</head><body><article></article></body></html>"
+                + b'</head><body><article><section id="Abs1" data-title="Abstract">'
+                b"<h2>Abstract</h2><p>HTML abstract only.</p></section></article></body></html>"
             ),
             "url": landing_url,
         }
@@ -796,23 +800,6 @@ class PublisherWaterfallTests(unittest.TestCase):
         with (
             mock.patch.object(
                 client, "_fetch_html_response", return_value=(response, landing_url)
-            ),
-            mock.patch.object(
-                springer_markdown,
-                "extract_html_payload",
-                return_value={
-                    "asset_scopes": ("", "", ""),
-                    "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\n## Abstract\n\nHTML abstract only.",
-                    "abstract_sections": [
-                        {
-                            "kind": "abstract",
-                            "heading": "Abstract",
-                            "text": "HTML abstract only.",
-                        }
-                    ],
-                    "section_hints": [],
-                    "extracted_authors": [],
-                },
             ),
             mock.patch.object(
                 springer_provider,
@@ -920,17 +907,6 @@ class PublisherWaterfallTests(unittest.TestCase):
                 client, "_fetch_html_response", return_value=(response, landing_url)
             ),
             mock.patch.object(
-                springer_markdown,
-                "extract_html_payload",
-                return_value={
-                    "asset_scopes": ("", "", ""),
-                    "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\nAccess restricted.",
-                    "abstract_sections": [],
-                    "section_hints": [],
-                    "extracted_authors": [],
-                },
-            ),
-            mock.patch.object(
                 springer_provider,
                 "fetch_pdf_over_http",
                 side_effect=springer_provider.PdfFetchFailure(
@@ -964,7 +940,8 @@ class PublisherWaterfallTests(unittest.TestCase):
                 b"<html><head>"
                 + f'<meta name="citation_title" content="{SPRINGER_SAMPLE.title}" />'.encode()
                 + f'<meta name="citation_doi" content="{SPRINGER_SAMPLE.doi}" />'.encode()
-                + b"</head><body><article></article></body></html>"
+                + b'</head><body><article><section id="Abs1" data-title="Abstract">'
+                b"<h2>Abstract</h2><p>HTML abstract only.</p></section></article></body></html>"
             ),
             "url": landing_url,
         }
@@ -973,23 +950,6 @@ class PublisherWaterfallTests(unittest.TestCase):
         with (
             mock.patch.object(
                 client, "_fetch_html_response", return_value=(response, landing_url)
-            ),
-            mock.patch.object(
-                springer_markdown,
-                "extract_html_payload",
-                return_value={
-                    "asset_scopes": ("", "", ""),
-                    "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\n## Abstract\n\nHTML abstract only.",
-                    "abstract_sections": [
-                        {
-                            "kind": "abstract",
-                            "heading": "Abstract",
-                            "text": "HTML abstract only.",
-                        }
-                    ],
-                    "section_hints": [],
-                    "extracted_authors": [],
-                },
             ),
             mock.patch.object(
                 springer_provider,
@@ -1036,7 +996,8 @@ class PublisherWaterfallTests(unittest.TestCase):
                 b"<html><head>"
                 + f'<meta name="citation_title" content="{SPRINGER_SAMPLE.title}" />'.encode()
                 + f'<meta name="citation_doi" content="{SPRINGER_SAMPLE.doi}" />'.encode()
-                + b"</head><body><article><section><h2>Abstract</h2><p>HTML abstract only.</p></section></article></body></html>"
+                + b'</head><body><article><section id="Abs1" data-title="Abstract">'
+                b"<h2>Abstract</h2><p>HTML abstract only.</p></section></article></body></html>"
             ),
             "url": landing_url,
         }
@@ -1045,29 +1006,6 @@ class PublisherWaterfallTests(unittest.TestCase):
         with (
             mock.patch.object(
                 client, "_fetch_html_response", return_value=(response, landing_url)
-            ),
-            mock.patch.object(
-                springer_markdown,
-                "extract_html_payload",
-                return_value={
-                    "asset_scopes": ("", "", ""),
-                    "markdown_text": f"# {SPRINGER_SAMPLE.title}\n\n## Abstract\n\nHTML abstract only.",
-                    "abstract_sections": [
-                        {
-                            "kind": "abstract",
-                            "heading": "Abstract",
-                            "text": "HTML abstract only.",
-                        }
-                    ],
-                    "section_hints": [
-                        {
-                            "kind": "body",
-                            "heading": "Results",
-                            "text": "Publisher structure signal.",
-                        }
-                    ],
-                    "extracted_authors": [],
-                },
             ),
             mock.patch.object(
                 _springer_html,

@@ -28,7 +28,6 @@ class CambridgeClient(BrowserWorkflowClient):
     name = _DEFINITION.catalog.name
     profile = ProviderBrowserProfile(
         catalog=_DEFINITION.catalog,
-        fallback_author_extractor=None,
         html_readiness=BrowserHtmlReadiness(
             wait_for_article_body=False,
             selector=f"{_cambridge_html.BODY} p, #article-tab .article-abstract .no-content",
@@ -63,8 +62,6 @@ class CambridgeClient(BrowserWorkflowClient):
 
     pdf_candidates_from_html = staticmethod(_cambridge_html.pdf_candidates_from_html)
     extract_markdown = staticmethod(_cambridge_html.extract_markdown)
-    page_asset_extractor = staticmethod(_cambridge_html.extract_assets)
-    supplementary_extractor = staticmethod(_cambridge_html.extract_supplementary)
 
 
 def _show_materials(capture, link, raw_href):
@@ -79,9 +76,12 @@ def _show_materials(capture, link, raw_href):
 PROVIDER_BUNDLE = ProviderBundle(
     catalog=_DEFINITION.catalog,
     client_factory=CambridgeClient,
+    attachment_role=_cambridge_html.attachment_role,
+    material_fields=_cambridge_html.material_fields,
     browser_pdf_mode="browser",
     browser_page_policy=BrowserPagePolicy(
-        restore_document=_cambridge_html.restore_tex,
+        capture_document=_cambridge_html.capture_document,
+        include_article_details=_cambridge_html.include_details,
     ),
     browser_asset_policy=BrowserAssetPolicy(
         click_supplements="serial",
@@ -90,6 +90,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     ),
     html_rules=ProviderHtmlRules(
         name=_DEFINITION.rules_name,
+        license_scope="#article-tab .article-details .creative-commons__description",
         availability=AvailabilityPolicy(
             site_rule_overrides={"candidate_selectors": [_cambridge_html.BODY]},
             paywall_abstract_selector=(

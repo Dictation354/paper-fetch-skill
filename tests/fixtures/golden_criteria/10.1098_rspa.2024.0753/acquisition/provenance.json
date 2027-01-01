@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1098/rspa.2024.0753",
+      "provider": "royalsocietypublishing",
+      "route": "browser_html",
+      "requested_url": "https://royalsocietypublishing.org/doi/10.1098/rspa.2024.0753",
+      "final_url": "https://royalsocietypublishing.org/rspa/article/481/2312/20240753/235259/The-role-of-edge-states-for-early-warning-of",
+      "acquisition_status": "acquired",
+      "status_code": null,
+      "content_type": "text/html",
+      "captured_at_utc": "2026-12-31T05:33:54.462863+00:00",
+      "capture_time_basis": "UTC after the managed browser returned the ready article DOM. The capture did not record an HTTP status.",
+      "body_file": "acquisition/original.html",
+      "size": 740451,
+      "sha256": "d520aea7735cf76c74a3e78089ceb74b02cf7d0aea39b0e792f0db2932ad2d0b",
+      "source_sha256": "4f615980f9191d60438c38b78f49bc58ba3dc65bc39a9bfbe613efbfe52c8055",
+      "capture_kind": "browser_rendered_dom",
+      "transport": "RoyalsocietypublishingClient managed browser public DOI route",
+      "access_conditions": "Public open access under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. © 2025 The Authors. Published by the Royal Society.",
+      "redactions": "SourceSnapshotBundle removed sensitive request fields and active content from the rendered DOM. Article text and structural markup are retained. Images and supplementary files were not downloaded."
+    }
+  ]
+}

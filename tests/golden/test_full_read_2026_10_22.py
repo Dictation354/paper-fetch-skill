@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+from collections import Counter
 from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import pytest
@@ -93,8 +94,8 @@ def assert_source_links(source, rendered, fixture):
                 "data-target",
             ]
         ]
-        if fixture.provider == "science" and a.get("data-xml-rid"):
-            # Science's citation target names the actual bibliography entry;
+        if fixture.provider in {"pnas", "science"} and a.get("data-xml-rid"):
+            # The citation target names the actual bibliography entry;
             # the collateral href can instead point at a duplicated widget.
             candidates.insert(0, str(a["data-xml-rid"]))
         if href.startswith("#"):
@@ -295,7 +296,7 @@ def test_source_driven_fix(case):
     elif kind == "equation_rows":
         from tests.support.full_read_assertions import assert_equation_rows
 
-        assert_equation_rows(source, markdown)
+        assert_equation_rows(source, article, markdown)
     elif kind in {"email"}:
         payloads = re.findall(
             r'data-cfemail="([0-9a-f]+)"',
@@ -452,8 +453,14 @@ def test_source_driven_fix(case):
                 for n in source.select("math[alttext]")
                 if re.fullmatch(r"\\\$[0-9.,]+", n["alttext"])
             ]
-            assert values and all(value in markdown for value in values)
-            assert not re.search(r"\$\$\\\$[0-9]", markdown)
+            from tests.support.verification.inline_fidelity import markdown_events
+
+            actual = Counter(
+                value
+                for kind, value in markdown_events(markdown)
+                if kind == "math" and re.fullmatch(r"\\\$[0-9.,]+", value)
+            )
+            assert values and actual == Counter(values)
         else:
             nodes = (source.select_one("#bodymatter") or source).select(
                 'math[display="inline"]'
@@ -486,13 +493,11 @@ def test_source_driven_fix(case):
         base = (REPO_ROOT / case["path"]).parent
         assert all((base / unquote(n["src"])).is_file() for n in local)
     elif kind == "equation_label":
-        labels = [
-            n.get_text(strip=True).strip("()")
-            for n in source.select("div.formula > label")
-        ]
+        labels = [n.get_text(strip=True) for n in source.select("div.formula > label")]
         assert labels
-        for label in labels:
-            assert "**Equation " + label + ".**" in markdown
+        assert (
+            re.findall(r"^\*\*(\([^()\n]+\))\*\*\n\n\$\$\n", markdown, re.M) == labels
+        )
     elif kind == "pseudocode":
         original = [p for p in source.select("p") if p.get_text().startswith("\u2003")]
         assert original
@@ -530,10 +535,18 @@ def test_source_driven_fix(case):
                     if link.startswith("info:doi/")
                     else urljoin(fixture.source_url, link)
                 )
-                assert actual.count(target) == 1, target
                 label = node.find("label")
+                calls = [
+                    key(x.get_text()) for x in source.find_all("xref", rid=node["id"])
+                ]
+                assert actual.count(target) == len(calls) + 1, target
                 if label:
-                    assert key(label.get_text()) in key(rendered.get_text())
+                    labels = [
+                        key(a.get_text())
+                        for a in rendered.select("a[href]")
+                        if unquote(a["href"]) == target
+                    ]
+                    assert labels == [*calls, key(label.get_text())]
     elif kind == "citation_punctuation":
         assert_source_links(source, rendered, fixture)
         visible = " ".join(rendered.get_text().split())

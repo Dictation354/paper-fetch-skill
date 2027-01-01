@@ -6,19 +6,23 @@ import json
 from pathlib import Path
 from uuid import UUID
 
+from .._scoped_fs import read_scoped_file
 from ..manifest import (
     ManifestBuilderDependencies,
     ManifestOutputArtifact,
     ManifestRecord,
     ManifestRequest,
     build_manifest_request_fingerprint,
+    eligible_record,
+    update_delivery,
 )
 from ..quality.assets import is_full_size
 from ..workflow.acceptance import OverallAcceptanceStatus
+from ..workflow.acceptance.delivery_fidelity import check_reassessment
 from ..workflow.acceptance.evaluate import reassess_body_requirements
-from ._scoped_fs import read_scoped_file
+from ..workflow.acceptance.fidelity import Checks
 from .archive_reader import (
-    asset_file_evidence,
+    asset_checks,
     bound_record,
     read_artifact,
     verified_json,
@@ -36,6 +40,8 @@ def load_resumable_record(
     index: int,
     fingerprint: str,
     deps: ManifestBuilderDependencies,
+    *,
+    delivery: dict | None = None,
 ) -> ManifestRecord | None:
     manifest = run_receipt_directory(root, run_id) / str(index) / "manifest.json"
     opened = read_scoped_file(root, str(manifest))
@@ -47,7 +53,13 @@ def load_resumable_record(
             record.run_id != run_id
             or record.index != index
             or record.request_fingerprint != fingerprint
-            or record.reused_from_manifest is not None
+            or not eligible_record(record)
+            or (
+                delivery is not None
+                and any(
+                    record.delivery_binding.get(k) != v for k, v in delivery.items()
+                )
+            )
             or record.acceptance.overall == OverallAcceptanceStatus.ACTION_REQUIRED
             or not target_satisfied(record)
         ):
@@ -71,6 +83,8 @@ def evaluate_reuse_eligibility(
     record: ManifestRecord, parameters: dict, *, output_format: str = "markdown"
 ) -> ManifestRecord | None:
     """Re-evaluate a paper before ranking it. File verification is still required."""
+    if not eligible_record(record):
+        return None
     # A reading snapshot can deliver Markdown. Structured exports require the file.
     if output_format != "markdown" and not any(
         a.scope == "archive" and a.kind == f"primary_{output_format}"
@@ -95,17 +109,19 @@ def evaluate_reuse_eligibility(
         require_local=strategy["require_local_body_assets"],
         require_full_size=strategy["require_full_size_body_assets"],
     )
+    checks = Checks()
+    check_reassessment(checks, old=record.acceptance.fidelity, current=report.fidelity)
     if (
-        not report.asset.local_body_assets_satisfied
+        checks.issues
+        or not report.asset.local_body_assets_satisfied
         or not report.asset.full_size_body_assets_satisfied
     ):
         return None
-    return record.model_copy(
-        update={
-            "request": request,
-            "request_fingerprint": build_manifest_request_fingerprint(request),
-            "acceptance": report,
-        }
+    return update_delivery(
+        record,
+        request=request,
+        request_fingerprint=build_manifest_request_fingerprint(request),
+        acceptance=report,
     )
 
 
@@ -139,7 +155,10 @@ def verify_record_outputs(
             a.kind
             for a in record.output_artifacts
             if a.scope == "archive"
-            and (a.kind.startswith("primary_") or a.kind == "saved_markdown")
+            and (
+                a.kind.startswith("primary_")
+                or a.kind in {"saved_markdown", "saved_output"}
+            )
         )
         local_assets = [
             a
@@ -148,16 +167,21 @@ def verify_record_outputs(
         ]
         if record.acceptance.target == "paper" and asset.supplementary is not None:
             required.add("supplementary_index")
+        if record.fidelity_binding is not None:
+            required.add("diagnostic")
         index = next(
             (a for a in record.output_artifacts if a.kind == "object_index"), None
         )
         if index is None:
             return None
         inventory = verified_json(root, record, index)
-        evidence = asset_file_evidence(record, inventory)
-        if any(not size or not digest for size, digest in evidence.values()):
-            return None
-        if asset.media_files != len(evidence):
+        checks = asset_checks(root, record, inventory=inventory)
+        if (
+            asset.media_files != len(checks)
+            or {row.get("path") for row in checks}
+            != {str(root / a.path) for a in local_assets}
+            or any(row["status"] != "verified" for row in checks)
+        ):
             return None
         kinds = {
             artifact.kind
@@ -165,7 +189,7 @@ def verify_record_outputs(
             if artifact.scope == "archive"
         }
         snapshot_deps = deps.for_snapshot()
-        verify_kinds = (required - {"object_index"}) | {"local_asset"}
+        verify_kinds = required - {"object_index"}
         if not required <= kinds or any(
             verify_artifact(root, artifact, snapshot_deps) is None
             for artifact in record.output_artifacts
@@ -205,12 +229,11 @@ def verify_record_outputs(
                 return None
         if all(a.scope == "archive" for a in record.output_artifacts):
             return record
-        return record.model_copy(
-            update={
-                "output_artifacts": tuple(
-                    a for a in record.output_artifacts if a.scope == "archive"
-                )
-            }
+        return update_delivery(
+            record,
+            output_artifacts=tuple(
+                a for a in record.output_artifacts if a.scope == "archive"
+            ),
         )
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None

@@ -626,14 +626,10 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         from paper_fetch.providers.science import ScienceClient
 
-        context = self.enterContext(RuntimeContext(env={}))
         plan = plan_browser_asset_download(
             article_id="10.5555/example",
             output_dir=Path("/tmp/browser-assets"),
-            html_text="<html></html>",
-            source_url="https://example.test/article",
             client=ScienceClient(None, {}),
-            context=context,
             asset_profile="all",
             assets=[figure_asset, supplementary_asset],
         )
@@ -1197,6 +1193,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         asset = {
             "kind": "figure",
             "heading": "Figure 1",
+            "object_id": "obj_1",
+            "representation_id": "rep_1",
             "url": "https://example.test/figure.png",
             "section": "body",
         }
@@ -1208,6 +1206,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     {
                         "kind": "figure",
                         "heading": "Figure 1",
+                        "object_id": "obj_1",
+                        "representation_id": "rep_1",
                         "source_url": "https://example.test/figure.png",
                         "section": "body",
                         "status": 404,
@@ -1225,6 +1225,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     {
                         "kind": "figure",
                         "heading": "Figure 1",
+                        "object_id": "obj_1",
+                        "representation_id": "rep_1",
                         "source_url": "https://example.test/figure.png",
                         "section": "body",
                         "status": 404,
@@ -1242,6 +1244,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     {
                         "kind": "figure",
                         "heading": "Figure 1",
+                        "object_id": "obj_1",
+                        "representation_id": "rep_1",
                         "source_url": "https://example.test/figure.png",
                         "section": "body",
                         "reason": "non_image_response",
@@ -1258,6 +1262,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         asset = {
             "kind": "figure",
             "heading": "Figure 1",
+            "object_id": "obj_1",
+            "representation_id": "rep_1",
             "url": "https://example.test/figure.png",
             "section": "body",
         }
@@ -1269,6 +1275,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     {
                         "kind": "figure",
                         "heading": "Figure 1",
+                        "object_id": "obj_1",
+                        "representation_id": "rep_1",
                         "source_url": "https://example.test/figure.png",
                         "section": "body",
                         "reason": "image_fetch_timeout",
@@ -1285,6 +1293,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     {
                         "kind": "figure",
                         "heading": "Figure 1",
+                        "object_id": "obj_1",
+                        "representation_id": "rep_1",
                         "source_url": "https://example.test/figure.png",
                         "section": "body",
                         "status": 403,
@@ -1302,6 +1312,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     {
                         "kind": "figure",
                         "heading": "Figure 1",
+                        "object_id": "obj_1",
+                        "representation_id": "rep_1",
                         "source_url": "https://example.test/figure.png",
                         "section": "body",
                         "status": 403,
@@ -1323,18 +1335,24 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         failed_figure = {
             "kind": "figure",
             "heading": "Figure 1",
+            "object_id": "obj_1",
+            "representation_id": "rep_1",
             "url": "https://example.test/figure1.png",
             "section": "body",
         }
         saved_figure = {
             "kind": "figure",
             "heading": "Figure 2",
+            "object_id": "obj_2",
+            "representation_id": "rep_2",
             "url": "https://example.test/figure2.png",
             "section": "body",
         }
         supplementary_asset = {
             "kind": "supplementary",
             "heading": "Supplement",
+            "object_id": "obj_3",
+            "representation_id": "rep_3",
             "source_url": "https://example.test/supplement.pdf",
             "section": "supplementary",
         }
@@ -1350,12 +1368,16 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 {
                     "kind": "figure",
                     "heading": "Figure 2",
+                    "object_id": "obj_2",
+                    "representation_id": "rep_2",
                     "download_url": "https://example.test/figure2.png",
                     "section": "body",
                 },
                 {
                     "kind": "supplementary",
                     "heading": "Supplement",
+                    "object_id": "obj_3",
+                    "representation_id": "rep_3",
                     "download_url": "https://example.test/supplement.pdf",
                     "section": "supplementary",
                 },
@@ -1364,6 +1386,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
+                    "object_id": "obj_1",
+                    "representation_id": "rep_1",
                     "source_url": "https://example.test/figure1.png",
                     "section": "body",
                     "reason": "cloudflare_challenge",
@@ -1399,6 +1423,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
+                    "object_id": "obj_1",
+                    "representation_id": "rep_1",
                     "download_url": "https://example.test/figure1.png",
                     "section": "body",
                 }
@@ -1548,6 +1574,8 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
     preview = "https://example.test/preview.png"
     redirected = "https://example.test/preview.png?Signature=fresh"
     figure = {
+        "object_id": "obj_1",
+        "representation_id": "rep_1",
         "kind": "figure",
         "heading": "Figure 1",
         "url": preview,
@@ -1912,15 +1940,20 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
 
 
 def test_ieee_merge_resolves_only_matching_image_failure():
-    from paper_fetch.providers.ieee import IEEE_ASSET_RETRY_POLICY
-
     first = {
+        "object_id": "obj_1",
+        "representation_id": "rep_1",
         "kind": "figure",
         "heading": "-",
         "caption": "-",
         "url": "https://ieeexplore.ieee.org/mediastore/IEEE/content/media/1/2/3/fig1-small.gif",
     }
-    second = {**first, "url": first["url"].replace("fig1", "fig2")}
+    second = {
+        **first,
+        "object_id": "obj_2",
+        "representation_id": "rep_2",
+        "url": first["url"].replace("fig1", "fig2"),
+    }
     result = browser_workflow_assets._merge_download_attempt_results(
         {"assets": [], "asset_failures": [first, second]},
         {
@@ -1932,7 +1965,6 @@ def test_ieee_merge_resolves_only_matching_image_failure():
                 }
             ]
         },
-        policy=IEEE_ASSET_RETRY_POLICY,
     )
     assert result["asset_failures"] == [second]
 
@@ -2046,6 +2078,8 @@ def test_ieee_same_heading_only_failed_original_enters_preview_and_refresh(
             "kind": "figure",
             "heading": "Figure 1",
             "url": f"{base}/{i}-small.png",
+            "object_id": f"obj_{i}",
+            "representation_id": f"rep_{i}",
             "full_size_url": f"{base}/{i}-large.png",
         }
         for i in range(3)

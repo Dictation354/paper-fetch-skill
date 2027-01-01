@@ -293,9 +293,9 @@ def test_springerlink_bilingual_preview_receipt(route, heading, monkeypatch, tmp
         ] == [("Abstract", abstract_en.strip()), ("摘要", abstract_zh)]
         diagnostics = result.content.diagnostics
         assert not any(
-            h["kind"] == "body"
-            and h["heading"] in {"摘要", "PDF preview", "Article Highlights"}
-            for h in diagnostics["extraction"]["section_hints"]
+            section.kind == "body"
+            and section.heading in {"摘要", "PDF preview", "Article Highlights"}
+            for section in result.content.body_sections
         )
         metrics = diagnostics["availability_diagnostics"]["body_metrics"]
         if route == "abstract_only":

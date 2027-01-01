@@ -1,7 +1,9 @@
 ---
 title: "Photocatalytic upcycling of PET into methane, hydrogen and high-value liquid products"
 authors: "Weisweiller, Madeline, Ertl, Adrian, von Baeckmann, Cornelia, Sihag, Anil Kumar, Pichler, Christian M., Kleitz, Freddy, Eder, Dominik, Cherevan, Alexey"
+journal: "Green Chemistry"
 doi: "10.1039/d5gc03562g"
+publication_dates: [{"kind": "unspecified", "value": "2026/01/05", "source": "citation_publication_date"}, {"kind": "unspecified", "value": "2025-11-12", "source": "publish_date"}]
 source: "rsc_html"
 acquisition:
   provider: "rsc"
@@ -12,58 +14,79 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 10772
+token_estimate: 10821
 ---
 
 # Photocatalytic upcycling of PET into methane, hydrogen and high-value liquid products
 
 Madeline Weisweiller
 
-<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+<sup>*a*</sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
 
 [0009-0001-6101-4735](https://orcid.org/0009-0001-6101-4735)
 
 Adrian Ertl
 
-<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+<sup>*a*</sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
 
 Cornelia von Baeckmann
 
-<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+<sup>*a*</sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
 
 Anil Kumar Sihag
 
-<sup><em>b</em></sup> CEST – Centre for Electrochemistry and Surface Technology, Wr. Neustadt, Viktor-Kaplan-Straße 2 2700 Wiener Neustadt, Austria.
+<sup>*b*</sup> CEST – Centre for Electrochemistry and Surface Technology, Wr. Neustadt, Viktor-Kaplan-Straße 2 2700 Wiener Neustadt, Austria.
 
-<sup><em>c</em></sup> Institute of Applied Physics, TU Wien, Wiedner Hauptstraße 8, 1040, Vienna, Austria.
+<sup>*c*</sup> Institute of Applied Physics, TU Wien, Wiedner Hauptstraße 8, 1040, Vienna, Austria.
 
 Christian M. Pichler
 
-<sup><em>b</em></sup> CEST – Centre for Electrochemistry and Surface Technology, Wr. Neustadt, Viktor-Kaplan-Straße 2 2700 Wiener Neustadt, Austria.
+<sup>*b*</sup> CEST – Centre for Electrochemistry and Surface Technology, Wr. Neustadt, Viktor-Kaplan-Straße 2 2700 Wiener Neustadt, Austria.
 
-<sup><em>c</em></sup> Institute of Applied Physics, TU Wien, Wiedner Hauptstraße 8, 1040, Vienna, Austria.
+<sup>*c*</sup> Institute of Applied Physics, TU Wien, Wiedner Hauptstraße 8, 1040, Vienna, Austria.
 
 [0000-0001-7686-7215](https://orcid.org/0000-0001-7686-7215)
 
 Freddy Kleitz
 
-<sup><em>d</em></sup> Department of Functional Materials and Catalysis, Faculty of Chemistry, University of Vienna, Währinger Straße 42, 1090 Vienna, Austria.
+<sup>*d*</sup> Department of Functional Materials and Catalysis, Faculty of Chemistry, University of Vienna, Währinger Straße 42, 1090 Vienna, Austria.
 
 [0000-0001-6769-4180](https://orcid.org/0000-0001-6769-4180)
 
 Dominik Eder
 
-<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+<sup>*a*</sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
 
 [0000-0002-5395-564X](https://orcid.org/0000-0002-5395-564X)
 
 Alexey Cherevan
 
-<sup><em>a</em></sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
+<sup>*a*</sup> Institute of Materials Chemistry, TU Wien, Getreidemarkt 9/BC/02, 1060, Vienna, Austria.
 
 **Correspondence** Email: [alexey.cherevan@tuwien.ac.at](mailto:alexey.cherevan@tuwien.ac.at).
 
 [0000-0001-8934-6371](https://orcid.org/0000-0001-8934-6371)
+
+Funding
+
+**Funding Group:**
+
+- **Award Group:**
+
+  - **Funder(s):**
+
+    Gesellschaft für Forschungsförderung Niederösterreich
+  - **Award Id(s):**
+
+    FTI21-I-004
+- **Award Group:**
+
+  - **Funder(s):**
+
+    Austrian Science Fund
+  - **Award Id(s):**
+
+    10.55776/COE5
 
 ## Abstract
 
@@ -71,7 +94,7 @@ The harmful effects of daily plastic use are increasingly evident, with most was
 
 ## Visual Abstract
 
-![Figure](body_assets/m_d5gc03562g-ga.png)
+![Visual Abstract](body_assets/m_d5gc03562g-ga.png)
 
 We systematically study the key process parameters of polyethylene terephthalate (PET) microplastic photoreforming. We uncover that not only hydrogen (H<sub>2</sub>) but also methane (CH<sub>4</sub>) is generated and provide valuable mechanistic insights into the process.
 
@@ -97,11 +120,9 @@ While the majority of studies in this field of plastic photoreforming rather dev
 
 The P25-Pt photocatalyst was obtained by photodeposition of commercial P25 powder with H<sub>2</sub>PtCl<sub>6</sub> solution, aiming at 1 wt% of the noble metal loading (details in Experimental). After successful photodeposition, noticeable from a colour change from white to grey, the elemental composition of the photocatalyst was characterised *via* total X-ray fluorescence (TXRF) ([Fig. 1a](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig1)), revealing a Pt loading of 0.998 wt% with respect to TiO<sub>2</sub>. Scanning electron microscopy (SEM) (Fig. S3) and transmission electron microscopy (TEM) ([Fig. 1d and e](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig1)) analyses further demonstrate the prime particle size of TiO<sub>2</sub> nanoparticles to be ∼24.9 nm and confirm the homogeneous distribution of Pt nanoclusters with an average size of 4.05 nm – typically expected from the photodeposition process from \[PtCl<sub>4</sub>\]<sup>2−</sup> – on the titania surface.<sup>[48](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit48)</sup> Diffuse reflectance spectroscopy (DRS) measurements and subsequent Kubelka–Munk (KM) analysis *via* the Tauc function<sup>[49](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit49)</sup> ([Fig. 1b and c](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig1)) illustrate the expected absorption profile of P25, from which two band gap values of 3.08 and 3.18 eV – characteristic of the rutile–anatase mixed phase TiO<sub>2</sub> – can be extracted. Loading of P25 with Pt nanoparticles results in continuous increase of its absorption profile throughout the UV-Vis region; however, virtually unchanged band gap values (3.13 and 3.19 eV, respectively) can be derived using a modified Tauc method, suggesting that the deposition did not affect the structure or optoelectronic properties of the supporting TiO<sub>2</sub>.<sup>[50](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit50)</sup> The crystallinity of neat P25 and P25-Pt samples was investigated *via* powder X-ray diffraction (XRD) analysis ([Fig. 1f](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig1)). The diffractograms show virtually identical characteristic peaks of both anatase and rutile phases (89.3 : 10.7% for P25 and 90 : 10% for P25-Pt), whereas no additional peak related to Pt is visible in the pattern of P25-Pt expected from its low mass loading. We further note that Pt deposition on TiO<sub>2</sub> leads to expected photoluminescence (PL) quenching (Fig. S2), which is commonly attributed to the created heterojunction at which the metallic Pt extracts photoexcited charges from the semiconducting support.
 
-**Fig. 1**
-
 ![Figure 1](body_assets/m_d5gc03562g-f1.png)
 
-Characterisation of the prepared photocatalysts: (a) TXRF spectrum of P25-Pt confirming successful deposition of 1 wt% Pt onto P25, depicting the characteristic peaks for Pt (L<sub>α</sub>: 9.44; L<sub>β</sub>: 11.07) and Ti (K<sub>α</sub>: 4.51; K<sub>β</sub>: 4.93), (b) UV-vis DRS and (c) KM analysis of neat P25 and P25 with 1 wt% Pt as the co-catalyst, (d and e) TEM images of P25-Pt, and (f) XRD patterns of the P25 powder before and after Pt photodeposition.
+**Fig. 1** Characterisation of the prepared photocatalysts: (a) TXRF spectrum of P25-Pt confirming successful deposition of 1 wt% Pt onto P25, depicting the characteristic peaks for Pt (L<sub>α</sub>: 9.44; L<sub>β</sub>: 11.07) and Ti (K<sub>α</sub>: 4.51; K<sub>β</sub>: 4.93), (b) UV-vis DRS and (c) KM analysis of neat P25 and P25 with 1 wt% Pt as the co-catalyst, (d and e) TEM images of P25-Pt, and (f) XRD patterns of the P25 powder before and after Pt photodeposition.
 
 ### Photoreforming experiments
 
@@ -111,11 +132,9 @@ The photocatalytic studies were carried out using P25 or P25-Pt as the photocata
 
 We observed quite low H<sub>2</sub> production rates of 0.001 µmol h<sup>−1</sup> when photoreforming PET using neat P25. The use of an elevated temperature (70 °C) boosted the hydrogen evolution reaction (HER) significantly, by a factor of ∼63 ([Fig. 2a](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig2) and Fig. S6a), leading to 0.071 µmol h<sup>−1</sup> of H<sub>2</sub> generated. Interestingly, in our reference experiments, we observed similar values for the HER and a similar effect of temperature when no PET was present in the reaction medium (Table S2). This result suggests that in the absence of a suitable co-catalyst, H<sub>2</sub> evolution is not affected by the presence of PET and the prime source for H<sub>2</sub> originates from the overall water splitting reaction. This is possible as the use of basic pH during the photoreforming favours water oxidation which often becomes the bottleneck of water splitting. We note, however, that the process runs with an unpractically low AQY of 0.00003% (Table S3).
 
-**Fig. 2**
-
 ![Figure 2](body_assets/m_d5gc03562g-f2.png)
 
-Gas phase analysis: schematic illustration of the relative amounts of solar fuels generated as a function of the catalyst and temperature depicting (a) H<sub>2</sub> from P25, (b) H<sub>2</sub> from P25-Pt, (c) CH<sub>4</sub> from P25 and (d) CH<sub>4</sub> from P25-Pt. Production values in µmol h<sup>−1</sup> are presented in Table S2. Alternative bar graph view is shown in Fig. S6.
+**Fig. 2** Gas phase analysis: schematic illustration of the relative amounts of solar fuels generated as a function of the catalyst and temperature depicting (a) H<sub>2</sub> from P25, (b) H<sub>2</sub> from P25-Pt, (c) CH<sub>4</sub> from P25 and (d) CH<sub>4</sub> from P25-Pt. Production values in µmol h<sup>−1</sup> are presented in Table S2. Alternative bar graph view is shown in Fig. S6.
 
 As schematically shown in [Fig. 2b](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig2), the presence of Pt on the TiO<sub>2</sub> surface boosted the HER of neat TiO<sub>2</sub> by 4 orders of magnitude, resulting in 2.87 µmol h<sup>−1</sup> of H<sub>2</sub> generated (AQY of 0.08%). This high H<sub>2</sub> amount corresponds to approximately 20% of the PET being up-converted (Table S11 and SI Note 7) and indicates a very important role of Pt in realising efficient conversion of H<sup>+</sup> into H<sub>2</sub>. This role is likely dual: it provides suitable proton adsorption and catalytic sites as well as strongly facilitates charge extraction, resulting in more efficient charge utilisation. Analysis of liquid-phase photoreforming products that will be discussed later further emphasises this favourable effect of Pt on the efficiency of hole utilisation, as it appears to promote the generation of AA from EG. For the P25-Pt photosystem (at RT), only a minor part of the generated H<sub>2</sub> (∼40%) is produced in the absence of PET, suggesting that PET is essential for this high HER rate (Table S2). Besides this, similar to the effect of temperature on the HER performance of neat P25, we observed a further substantial increase of the H<sub>2</sub> generation rate of P25-Pt at 70 °C, reaching as high as 15.35 µmol h<sup>−1</sup> ([Fig. 2b](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig2)), corresponding to outstanding AQY values up to 0.45%.
 
@@ -129,11 +148,9 @@ Since only a few early works have reported CH<sub>4</sub> evolution from PET pho
 
 While the generation of solar fuels, H<sub>2</sub> and CH<sub>4</sub>, constitutes an important milestone in the photoreforming process, elucidation of the liquid phase products provides complementary mechanistic insights and can further reveal the potential of the process to generate high-value compounds. The formation of PET photoreforming products in liquid phase was thus followed by high pressure liquid chromatography (HPLC) ([Fig. 3a, d and e](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig3) and Table S8) analysis and nuclear magnetic resonance (NMR) measurements ([Fig. 3b](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig3)). In addition, the accumulation of gaseous CO<sub>2</sub> production in the reactor headspace was quantified by means of GC; however, we note that at high pH levels, CO<sub>2</sub> is predominantly present in its mineralised forms as HCO<sub>3</sub><sup>−</sup> and CO<sub>3</sub><sup>2−</sup>, which is in line with the low amounts of gaseous CO<sub>2</sub> detected in our experiments<sup>[24](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit24)</sup> (Table S9).
 
-**Fig. 3**
-
 ![Figure 3](body_assets/m_d5gc03562g-f3.png)
 
-Liquid phase analysis: (a) HPLC analysis of OA, (b) <sup>1</sup>H NMR spectrum of P25-Pt at 70 °C (inert, under a UV lamp), measured in D<sub>2</sub>O and 1 M NaOH (1 : 5), without water suppression, (c) suggested pathways of EG conversion into the detected products: (1) OA pathway and (2) AA pathway, including HPLC results from samples obtained under air and under inert conditions, and (d and e) obtained yields of EG and AA *via* HPLC analysis.
+**Fig. 3** Liquid phase analysis: (a) HPLC analysis of OA, (b) <sup>1</sup>H NMR spectrum of P25-Pt at 70 °C (inert, under a UV lamp), measured in D<sub>2</sub>O and 1 M NaOH (1 : 5), without water suppression, (c) suggested pathways of EG conversion into the detected products: (1) OA pathway and (2) AA pathway, including HPLC results from samples obtained under air and under inert conditions, and (d and e) obtained yields of EG and AA *via* HPLC analysis.
 
 A key component of the PET photoreforming reaction is the alkaline media employed to facilitate the hydrolysis of PET to its monomers TP and EG. Whilst TP is generally regarded as inactive towards the following photocatalytic conversion,<sup>[60](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit60)</sup> EG can be readily photoconverted, forming liquid products such as AA, FA, ethanol, OA, glyoxal and others ([Fig. 3c](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig3)).<sup>19–21,23,61</sup> Our HPLC results indicate that a range of these compounds (along with unconverted TP) were found in our PET photoreforming experiments; however, the exact mixture composition depended strongly on the catalyst and conditions used. Interestingly, we observed that the temperature of the photoreforming has a strong effect on the relative EG accumulation (from PET hydrolysis) and consumption (from its photoconversion) rates. As such, EG was predominantly detected in the P25 sample at 70 °C, while it was more readily transformed into OA at RT ([Fig. 3a](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig3)). We also observed that higher temperatures generally facilitate the dehydroxylation pathway of EG ([Fig. 3c](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig3), pathway 2). The presence of the Pt co-catalyst, on the other hand, only affected the mechanism of the EG conversion at 70 °C, which is reflected in the accumulation of OA under these conditions ([Fig. 3a and c](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig3), pathway 1). In the absence of Pt, OA got converted into other (C<sub>1</sub>) compounds, with no detectable generation of FA for samples irradiated at 365 nm (Table S8), suggesting that OA gets fully oxidized to CO<sub>2</sub>/CO<sub>3</sub><sup>2−</sup> under these photoreforming conditions.<sup>[24](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit24)</sup>
 
@@ -147,11 +164,9 @@ The possibility of employing sunlight for PET photoreforming was explored by con
 
 SEM images of the neat and photoreformed PET powders are shown in [Fig. 4](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig4). The unmodified PET ([Fig. 4d](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig4)) depicts a smooth surface with well-defined edges characteristic of soft matter, whereas micrographs of PET particles after reaction ([Fig. 4e and f](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig4)) illustrate a less distinct structure and reveal sharp edges indicating that some form of decay and physical degradation has taken place upon irradiation. SEM images also indicate that a close contact between TiO<sub>2</sub> particles and PET particles is established during the photoreforming process, although zeta potential measurements (Fig. S11 and Table S17) revealed that both the powders (photocatalyst and microplastic) exposed to alkali medium show negative charge values well below −20 mV. This suggests that van der Waals attraction between PET and TiO<sub>2</sub> still dominates in the solution,<sup>[62](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#cit62)</sup> leading to the close interface between the two. Photoluminescence spectroscopy studies employing ˙OH scavengers were conducted to elaborate on the contributions of indirect and direct oxidation pathways towards the PET degradation process with P25-Pt (details in SI Note 10).<sup>20,63,64</sup> The results in [Fig. 4c](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig4) indicate that the generation of ˙OH is impeded in the presence of PET, thus confirming that direct hole transfer through the TiO<sub>2</sub>/PET interface established in the reaction suspension plays an important role in the process of PET particle activation and conversion. Besides this, we also conducted photocatalytic experiments in the presence of radical quenchers (SI Note 10) capable of selectively trapping various reactive oxygen species. Fig. S13 shows that only benzoquinone resulted in a strong activity drop (99.7% less H<sub>2</sub> and 94.3% less CH<sub>4</sub> was produced in its presence), which hints to the importance of superoxide radicals in the process of PET oxidation.
 
-**Fig. 4**
-
 ![Figure 4](body_assets/m_d5gc03562g-f4.png)
 
-Mechanism, long-term stability and microplastic degradation: generated H<sub>2</sub> (a) and CH<sub>4</sub> (b) in the course of 32 h (1 mg mL<sup>−1</sup> PET, 0.5 mg mL<sup>−1</sup> P25-Pt (1 wt%), 100 mL of 1 M NaOH, RT); (c) PL emission spectrum of P25-Pt (1 wt%) with and without PET, under He and at RT; SEM images of (d) unmodified PET, (e) PET particles after irradiation with P25 (at RT), and (f) after irradiation with P25-Pt (at 70 °C).
+**Fig. 4** Mechanism, long-term stability and microplastic degradation: generated H<sub>2</sub> (a) and CH<sub>4</sub> (b) in the course of 32 h (1 mg mL<sup>−1</sup> PET, 0.5 mg mL<sup>−1</sup> P25-Pt (1 wt%), 100 mL of 1 M NaOH, RT); (c) PL emission spectrum of P25-Pt (1 wt%) with and without PET, under He and at RT; SEM images of (d) unmodified PET, (e) PET particles after irradiation with P25 (at RT), and (f) after irradiation with P25-Pt (at 70 °C).
 
 Long-term performance stability was next evaluated over the course of 32 hours of irradiation and *via* a large-scale implementation by around 5-fold (SI Note 11). [Fig. 4a and b](https://pubs.rsc.org/gc/article/28/1/309/894100/Photocatalytic-upcycling-of-PET-into-methane#fig4) show the rates of H<sub>2</sub> and CH<sub>4</sub> generation as a function of time. While we observed strong hour-to-hour fluctuations in activity, which might be related to bubble evolution dynamics, an overall stable generation of both solar fuels can be concluded. Selected catalytic suspensions were further recovered by filtration and analysed using XRD. The obtained XRD pattern of the recovered solid (Fig. S14) shows the characteristic peaks of rutile and anatase phases of P25 (suggesting the catalyst's stability), along with additional peaks corresponding to unprocessed PET. No morphological or phase change has been observed, which is in line with the stable catalytic performance of the P25-Pt photocatalyst.
 
@@ -201,130 +216,130 @@ This research was funded in part by the Austrian Science Fund (FWF) \[10.55776/C
 
 ## References (64 total, showing 64)
 
-1. R. Siddique, J. Khatib and I. Kaur, *Waste Manage.*, 2008, 28, 1835–1852. https://doi.org/10.1016/j.wasman.2007.09.011
+1. R. Siddique, J. Khatib and I. Kaur, *Waste Manage.*, 2008, 28, 1835–1852. [DOI](https://doi.org/10.1016/j.wasman.2007.09.011)
 
-2. R. H. Faraj, H. F. Hama Ali, A. F. H. Sherwani, B. R. Hassan and H. Karim, *J. Build. Eng.*, 2020, 30, 101283. https://doi.org/10.1016/j.jobe.2020.101283
+2. R. H. Faraj, H. F. Hama Ali, A. F. H. Sherwani, B. R. Hassan and H. Karim, *J. Build. Eng.*, 2020, 30, 101283. [DOI](https://doi.org/10.1016/j.jobe.2020.101283)
 
-3. G. Wu, J. Li and Z. Xu, *Waste Manage.*, 2013, 33, 585–597. https://doi.org/10.1016/j.wasman.2012.10.014
+3. G. Wu, J. Li and Z. Xu, *Waste Manage.*, 2013, 33, 585–597. [DOI](https://doi.org/10.1016/j.wasman.2012.10.014)
 
-4. R. Tiwari, N. Azad, D. Dutta, B. R. Yadav and S. Kumar, *Sci. Total Environ.*, 2023, 881, 163433. https://doi.org/10.1016/j.scitotenv.2023.163433
+4. R. Tiwari, N. Azad, D. Dutta, B. R. Yadav and S. Kumar, *Sci. Total Environ.*, 2023, 881, 163433. [DOI](https://doi.org/10.1016/j.scitotenv.2023.163433)
 
-5. R. C. Hale, M. E. Seeley, M. J. La Guardia, L. Mai and E. Y. Zeng, *J. Geophys. Res.:Oceans*, 2020, 125, e2018JC014719. https://doi.org/10.1029/2018jc014719
+5. R. C. Hale, M. E. Seeley, M. J. La Guardia, L. Mai and E. Y. Zeng, *J. Geophys. Res.:Oceans*, 2020, 125, e2018JC014719. [DOI](https://doi.org/10.1029/2018jc014719)
 
-6. C. H. Ng, M. A. Mistoh, S. H. Teo, A. Galassi, A. Ibrahim, C. S. Sipaut, J. Foo, J. Seay, Y. H. Taufiq-Yap and J. Janaun, *Front. Environ. Sci.*, 2023, 11, 1142071. https://doi.org/10.3389/fenvs.2023.1142071
+6. C. H. Ng, M. A. Mistoh, S. H. Teo, A. Galassi, A. Ibrahim, C. S. Sipaut, J. Foo, J. Seay, Y. H. Taufiq-Yap and J. Janaun, *Front. Environ. Sci.*, 2023, 11, 1142071. [DOI](https://doi.org/10.3389/fenvs.2023.1142071)
 
 7. O. A. Alabi, K. Ologbonjaye, O. Awosolu, O. Alalade, O. A. Alabi, K. I. Ologbonjaye and O. E. Alalade, *J. Toxicol. Risk Assess.*, 2019, 5, 21.
 
-8. M. Aljohani, H. Daly, L. Lan, A. Mavridis, M. Lindley, S. J. Haigh, C. D′agostino, X. Fan and C. Hardacre, *ChemPlusChem*, 2024, 89, e202300411. https://doi.org/10.1002/cplu.v89.2
+8. M. Aljohani, H. Daly, L. Lan, A. Mavridis, M. Lindley, S. J. Haigh, C. D′agostino, X. Fan and C. Hardacre, *ChemPlusChem*, 2024, 89, e202300411. [DOI](https://doi.org/10.1002/cplu.v89.2)
 
-9. P. Miao, J. Zhao, P. Wang, R. Shi and T. Zhang, *ACS Materials Lett.*, 2024, 6, 590–597. https://doi.org/10.1021/acsmaterialslett.3c01573
+9. P. Miao, J. Zhao, P. Wang, R. Shi and T. Zhang, *ACS Materials Lett.*, 2024, 6, 590–597. [DOI](https://doi.org/10.1021/acsmaterialslett.3c01573)
 
-10. T. Kawai and T. Sakata, *Chem. Lett.*, 1981, 10, 81–84. https://doi.org/10.1246/cl.1981.81
+10. T. Kawai and T. Sakata, *Chem. Lett.*, 1981, 10, 81–84. [DOI](https://doi.org/10.1246/cl.1981.81)
 
-11. T. Kawai and T. Sakata, *Nature*, 1980, 286, 474–476. https://doi.org/10.1038/286474a0
+11. T. Kawai and T. Sakata, *Nature*, 1980, 286, 474–476. [DOI](https://doi.org/10.1038/286474a0)
 
-12. T. Sakata and T. Kawai, *J. Synth. Org. Chem., Jpn.*, 1981, 39, 589–602. https://doi.org/10.5059/yukigoseikyokaishi.39.589
+12. T. Sakata and T. Kawai, *J. Synth. Org. Chem., Jpn.*, 1981, 39, 589–602. [DOI](https://doi.org/10.5059/yukigoseikyokaishi.39.589)
 
-13. S. Chu, B. Zhang, X. Zhao, H. S. Soo, F. Wang, R. Xiao and H. Zhang, *Adv. Energy Mater.*, 2022, 12, 2200435. https://doi.org/10.1002/aenm.v12.22
+13. S. Chu, B. Zhang, X. Zhao, H. S. Soo, F. Wang, R. Xiao and H. Zhang, *Adv. Energy Mater.*, 2022, 12, 2200435. [DOI](https://doi.org/10.1002/aenm.v12.22)
 
-14. D. W. Wakerley, M. F. Kuehnel, K. L. Orchard, K. H. Ly, T. E. Rosser and E. Reisner, *Nat. Energy*, 2017, 2, 17021. https://doi.org/10.1038/nenergy.2017.21
+14. D. W. Wakerley, M. F. Kuehnel, K. L. Orchard, K. H. Ly, T. E. Rosser and E. Reisner, *Nat. Energy*, 2017, 2, 17021. [DOI](https://doi.org/10.1038/nenergy.2017.21)
 
-15. H. Kasap, D. S. Achilleos, A. Huang and E. Reisner, *J. Am. Chem. Soc.*, 2018, 140, 11604–11607. https://doi.org/10.1021/jacs.8b07853
+15. H. Kasap, D. S. Achilleos, A. Huang and E. Reisner, *J. Am. Chem. Soc.*, 2018, 140, 11604–11607. [DOI](https://doi.org/10.1021/jacs.8b07853)
 
-16. D. S. Achilleos, W. Yang, H. Kasap, A. Savateev, Y. Markushyna, J. R. Durrant and E. Reisner, *Angew. Chem., Int. Ed.*, 2020, 59, 18184–18188. https://doi.org/10.1002/anie.v59.41
+16. D. S. Achilleos, W. Yang, H. Kasap, A. Savateev, Y. Markushyna, J. R. Durrant and E. Reisner, *Angew. Chem., Int. Ed.*, 2020, 59, 18184–18188. [DOI](https://doi.org/10.1002/anie.v59.41)
 
-17. E. Lam and E. Reisner, *Angew. Chem., Int. Ed.*, 2021, 60, 23306–23312. https://doi.org/10.1002/anie.v60.43
+17. E. Lam and E. Reisner, *Angew. Chem., Int. Ed.*, 2021, 60, 23306–23312. [DOI](https://doi.org/10.1002/anie.v60.43)
 
-18. S. Batool, M. Y. S. Ibrahim, F. Ehrlich-Sommer, S. N. Myakala, S. Naghdi and A. Cherevan, *Sustainable Energy Fuels*, 2025, 9, 555–564. https://doi.org/10.1039/d4se01239a
+18. S. Batool, M. Y. S. Ibrahim, F. Ehrlich-Sommer, S. N. Myakala, S. Naghdi and A. Cherevan, *Sustainable Energy Fuels*, 2025, 9, 555–564. [DOI](https://doi.org/10.1039/d4se01239a)
 
-19. T. Uekert, M. F. Kuehnel, D. W. Wakerley and E. Reisner, *Energy Environ. Sci.*, 2018, 11, 2853–2857. https://doi.org/10.1039/c8ee01408f
+19. T. Uekert, M. F. Kuehnel, D. W. Wakerley and E. Reisner, *Energy Environ. Sci.*, 2018, 11, 2853–2857. [DOI](https://doi.org/10.1039/c8ee01408f)
 
-20. T. Uekert, H. Kasap and E. Reisner, *J. Am. Chem. Soc.*, 2019, 141, 15201–15210. https://doi.org/10.1021/jacs.9b06872
+20. T. Uekert, H. Kasap and E. Reisner, *J. Am. Chem. Soc.*, 2019, 141, 15201–15210. [DOI](https://doi.org/10.1021/jacs.9b06872)
 
-21. M. Du, Y. Zhang, S. Kang, X. Guo, Y. Ma, M. Xing, Y. Zhu, Y. Chai and B. Qiu, *ACS Catal.*, 2022, 12, 12823–12832. https://doi.org/10.1021/acscatal.2c03605
+21. M. Du, Y. Zhang, S. Kang, X. Guo, Y. Ma, M. Xing, Y. Zhu, Y. Chai and B. Qiu, *ACS Catal.*, 2022, 12, 12823–12832. [DOI](https://doi.org/10.1021/acscatal.2c03605)
 
-22. T. Uekert, M. A. Bajada, T. Schubert, C. M. Pichler and E. Reisner, *ChemSusChem*, 2021, 14, 4190–4197. https://doi.org/10.1002/cssc.v14.19
+22. T. Uekert, M. A. Bajada, T. Schubert, C. M. Pichler and E. Reisner, *ChemSusChem*, 2021, 14, 4190–4197. [DOI](https://doi.org/10.1002/cssc.v14.19)
 
-23. M. Han, S. Zhu, C. Xia and B. Yang, *Appl. Catal. B*, 2022, 316, 121662. https://doi.org/10.1016/j.apcatb.2022.121662
+23. M. Han, S. Zhu, C. Xia and B. Yang, *Appl. Catal. B*, 2022, 316, 121662. [DOI](https://doi.org/10.1016/j.apcatb.2022.121662)
 
-24. S. Linley and E. Reisner, *Adv. Sci.*, 2023, 10, 2207314. https://doi.org/10.1002/advs.v10.21
+24. S. Linley and E. Reisner, *Adv. Sci.*, 2023, 10, 2207314. [DOI](https://doi.org/10.1002/advs.v10.21)
 
-25. M. Han, M. Han, J. Ma, M. Du, Q. Zhu and B. Qiu, *Electron*, 2025, 3, e70005. https://doi.org/10.1002/elt2.v3.2
+25. M. Han, M. Han, J. Ma, M. Du, Q. Zhu and B. Qiu, *Electron*, 2025, 3, e70005. [DOI](https://doi.org/10.1002/elt2.v3.2)
 
-26. E. M. N. T. Edirisooriya, P. S. Senanayake, P. Xu and H. Wang, *Catalysts*, 2025, 15, 334. https://doi.org/10.3390/catal15040334
+26. E. M. N. T. Edirisooriya, P. S. Senanayake, P. Xu and H. Wang, *Catalysts*, 2025, 15, 334. [DOI](https://doi.org/10.3390/catal15040334)
 
-27. Z. Li, Y. Yang, C. Zhang, W. Fan, G. Li, J. Fang and L. Lu, *Chem Catal.*, 2024, 4(3), [https://doi.org/10.1016/j.checat.2024.100902](https://doi.org/10.1016/j.checat.2024.100902).
+27. Z. Li, Y. Yang, C. Zhang, W. Fan, G. Li, J. Fang and L. Lu, *Chem Catal.*, 2024, 4(3), [ https://doi.org/10.1016/j.checat.2024.100902](https://doi.org/10.1016/j.checat.2024.100902).
 
-28. T. T. Nguyen and K. Edalati, *Chemosphere*, 2024, 355, 141785. https://doi.org/10.1016/j.chemosphere.2024.141785
+28. T. T. Nguyen and K. Edalati, *Chemosphere*, 2024, 355, 141785. [DOI](https://doi.org/10.1016/j.chemosphere.2024.141785)
 
-29. T. Uekert, C. M. Pichler, T. Schubert and E. Reisner, *Nat. Sustain.*, 2021, 4, 383–391. https://doi.org/10.1038/s41893-020-00650-x
+29. T. Uekert, C. M. Pichler, T. Schubert and E. Reisner, *Nat. Sustain.*, 2021, 4, 383–391. [DOI](https://doi.org/10.1038/s41893-020-00650-x)
 
-30. Y. Miao, Y. Zhao, J. Gao, J. Wang and T. Zhang, *J. Am. Chem. Soc.*, 2024, 146, 4842–4850. https://doi.org/10.1021/jacs.3c13000
+30. Y. Miao, Y. Zhao, J. Gao, J. Wang and T. Zhang, *J. Am. Chem. Soc.*, 2024, 146, 4842–4850. [DOI](https://doi.org/10.1021/jacs.3c13000)
 
-31. K. Hu, W. Tian, Y. Yang, G. Nie, P. Zhou, Y. Wang, X. Duan and S. Wang, *Water Res.*, 2021, 198, 117144. https://doi.org/10.1016/j.watres.2021.117144
+31. K. Hu, W. Tian, Y. Yang, G. Nie, P. Zhou, Y. Wang, X. Duan and S. Wang, *Water Res.*, 2021, 198, 117144. [DOI](https://doi.org/10.1016/j.watres.2021.117144)
 
-32. S. Guo, Y. Huang, D. Li, Z. Xie, Y. Jia, X. Wu, D. Xu and W. Shi, *Chem. Commun.*, 2023, 59, 7791. https://doi.org/10.1039/d3cc02012f
+32. S. Guo, Y. Huang, D. Li, Z. Xie, Y. Jia, X. Wu, D. Xu and W. Shi, *Chem. Commun.*, 2023, 59, 7791. [DOI](https://doi.org/10.1039/d3cc02012f)
 
-33. X. Gong, F. Tong, F. Ma, Y. Zhang, P. Zhou, Z. Wang, Y. Liu, P. Wang, H. Cheng, Y. Dai, Z. Zheng and B. Huang, *Appl. Catal. B*, 2022, 307, 121143. https://doi.org/10.1016/j.apcatb.2022.121143
+33. X. Gong, F. Tong, F. Ma, Y. Zhang, P. Zhou, Z. Wang, Y. Liu, P. Wang, H. Cheng, Y. Dai, Z. Zheng and B. Huang, *Appl. Catal. B*, 2022, 307, 121143. [DOI](https://doi.org/10.1016/j.apcatb.2022.121143)
 
-34. S. Zhang, H. Li, L. Wang, J. Liu, G. Liang, K. Davey, J. Ran and S. Z. Qiao, *J. Am. Chem. Soc.*, 2023, 145, 6410–6419. https://doi.org/10.1021/jacs.2c13590
+34. S. Zhang, H. Li, L. Wang, J. Liu, G. Liang, K. Davey, J. Ran and S. Z. Qiao, *J. Am. Chem. Soc.*, 2023, 145, 6410–6419. [DOI](https://doi.org/10.1021/jacs.2c13590)
 
-35. T. T. Nguyen, J. Hidalgo-Jiménez, X. Sauvage, K. Saito, Q. Guo and K. Edalati, *Chem. Eng. J.*, 2025, 504, 158730. https://doi.org/10.1016/j.cej.2024.158730
+35. T. T. Nguyen, J. Hidalgo-Jiménez, X. Sauvage, K. Saito, Q. Guo and K. Edalati, *Chem. Eng. J.*, 2025, 504, 158730. [DOI](https://doi.org/10.1016/j.cej.2024.158730)
 
 36. H. Truong, N. Hai, T. T. Nguyen, M. Nishibori, T. Ishihara and K. Edalati, *Appl. Catal., B*, 2025, 365, 124968.
 
-37. J. Wang, H. Zhao, L. Chen, J. Björk, J. Rosen, P. Kumar, L. Jing, J. Chen, G. Kibria and J. Hu, *Appl. Catal. B*, 2024, 344, 123665. https://doi.org/10.1016/j.apcatb.2023.123665
+37. J. Wang, H. Zhao, L. Chen, J. Björk, J. Rosen, P. Kumar, L. Jing, J. Chen, G. Kibria and J. Hu, *Appl. Catal. B*, 2024, 344, 123665. [DOI](https://doi.org/10.1016/j.apcatb.2023.123665)
 
-38. A. Fujishima and K. Honda, *Nature*, 1972, 238, 37–38. https://doi.org/10.1038/238037a0
+38. A. Fujishima and K. Honda, *Nature*, 1972, 238, 37–38. [DOI](https://doi.org/10.1038/238037a0)
 
-39. G. R. Bamwenda, S. Tsubota, T. Nakamura and M. Haruta, *J. Photochem. Photobiol., A*, 1995, 89, 177–189. https://doi.org/10.1016/1010-6030(95)04039-i
+39. G. R. Bamwenda, S. Tsubota, T. Nakamura and M. Haruta, *J. Photochem. Photobiol., A*, 1995, 89, 177–189. [DOI](https://doi.org/10.1016/1010-6030(95)04039-i)
 
-40. J. J. Velázquez, R. Fernández-González, L. Díaz, E. Pulido Melián, V. D. Rodríguez and P. Núñez, *J. Alloys Compd.*, 2017, 721, 405–410. https://doi.org/10.1016/j.jallcom.2017.05.314
+40. J. J. Velázquez, R. Fernández-González, L. Díaz, E. Pulido Melián, V. D. Rodríguez and P. Núñez, *J. Alloys Compd.*, 2017, 721, 405–410. [DOI](https://doi.org/10.1016/j.jallcom.2017.05.314)
 
 41. E. Pulido Meliá, C. R. López, A. Ortega Méndez, O. González Díaz, M. Nereida Suárez, J. M. Doña Rodríguez, J. A. Navío and D. Fernández Hevia, *Int. J. Hydrogen*, 2013, 38, 11737–11748.
 
-42. J. S. Schubert, E. Doloszeski, P. Ayala, S. N. Myakala, J. Rath, B. Fickl, A. Giesriegl, D. H. Apaydin, B. C. Bayer, S. Kashiwaya, A. Cherevan and D. Eder, *Adv. Mater. Interfaces*, 2024, 11, 2300695. https://doi.org/10.1002/admi.v11.3
+42. J. S. Schubert, E. Doloszeski, P. Ayala, S. N. Myakala, J. Rath, B. Fickl, A. Giesriegl, D. H. Apaydin, B. C. Bayer, S. Kashiwaya, A. Cherevan and D. Eder, *Adv. Mater. Interfaces*, 2024, 11, 2300695. [DOI](https://doi.org/10.1002/admi.v11.3)
 
-43. J. S. Schubert, L. Kalantari, A. Lechner, A. Giesriegl, S. P. Nandan, P. Alaya, S. Kashiwaya, M. Sauer, A. Foelske, J. Rosen, P. Blaha, A. Cherevan and D. Eder, *J. Mater. Chem. A*, 2021, 9, 21958–21971. https://doi.org/10.1039/d1ta05561e
+43. J. S. Schubert, L. Kalantari, A. Lechner, A. Giesriegl, S. P. Nandan, P. Alaya, S. Kashiwaya, M. Sauer, A. Foelske, J. Rosen, P. Blaha, A. Cherevan and D. Eder, *J. Mater. Chem. A*, 2021, 9, 21958–21971. [DOI](https://doi.org/10.1039/d1ta05561e)
 
-44. P. Ayala, A. Giesriegl, S. P. Nandan, S. N. Myakala, P. Wobrauschek and A. Cherevan, *Catalysts*, 2021, 11, 417. https://doi.org/10.3390/catal11040417
+44. P. Ayala, A. Giesriegl, S. P. Nandan, S. N. Myakala, P. Wobrauschek and A. Cherevan, *Catalysts*, 2021, 11, 417. [DOI](https://doi.org/10.3390/catal11040417)
 
-45. S. Cao, C.-J. Wang, W.-F. Fu, Y. Chen and C.-H. Tung, *ChemSusChem*, 2017, 10, 4306–4323. https://doi.org/10.1002/cssc.v10.22
+45. S. Cao, C.-J. Wang, W.-F. Fu, Y. Chen and C.-H. Tung, *ChemSusChem*, 2017, 10, 4306–4323. [DOI](https://doi.org/10.1002/cssc.v10.22)
 
-46. M. Ni, M. K. H. Leung, D. Y. C. Leung and K. Sumathy, *Renewable Sustainable Energy Rev.*, 2007, 11, 401–425. https://doi.org/10.1016/j.rser.2005.01.009
+46. M. Ni, M. K. H. Leung, D. Y. C. Leung and K. Sumathy, *Renewable Sustainable Energy Rev.*, 2007, 11, 401–425. [DOI](https://doi.org/10.1016/j.rser.2005.01.009)
 
-47. H. Nagakawa and M. Nagata, *ACS Appl. Mater. Interfaces*, 2021, 13, 47511–47519. https://doi.org/10.1021/acsami.1c11888
+47. H. Nagakawa and M. Nagata, *ACS Appl. Mater. Interfaces*, 2021, 13, 47511–47519. [DOI](https://doi.org/10.1021/acsami.1c11888)
 
-48. G. M. Haselmann and D. Eder, *ACS Catal.*, 2017, 7, 4668–4675. https://doi.org/10.1021/acscatal.7b00845
+48. G. M. Haselmann and D. Eder, *ACS Catal.*, 2017, 7, 4668–4675. [DOI](https://doi.org/10.1021/acscatal.7b00845)
 
-49. J. Tauc, R. Grigorovici and A. Vancu, *Phys. Status Solidi*, 1966, 15, 627. https://doi.org/10.1002/pssb.v15:2
+49. J. Tauc, R. Grigorovici and A. Vancu, *Phys. Status Solidi*, 1966, 15, 627. [DOI](https://doi.org/10.1002/pssb.v15:2)
 
-50. P. Makuła, M. Pacia and W. Macyk, *J. Phys. Chem. Lett.*, 2018, 9, 6814–6817. https://doi.org/10.1021/acs.jpclett.8b02892
+50. P. Makuła, M. Pacia and W. Macyk, *J. Phys. Chem. Lett.*, 2018, 9, 6814–6817. [DOI](https://doi.org/10.1021/acs.jpclett.8b02892)
 
-51. S. Kampouri and K. C. Stylianou, *ACS Catal.*, 2019, 9, 4247–4270. https://doi.org/10.1021/acscatal.9b00332
+51. S. Kampouri and K. C. Stylianou, *ACS Catal.*, 2019, 9, 4247–4270. [DOI](https://doi.org/10.1021/acscatal.9b00332)
 
-52. Methane Market Report 2024-Methane Market Growth, Segments And Drivers, [https://www.thebusinessresearchcompany.com/report/methane-global-market-report](https://www.thebusinessresearchcompany.com/report/methane-global-market-report), (accessed 15 November 2024)
+52. Methane Market Report 2024 - Methane Market Growth, Segments And Drivers, [https://www.thebusinessresearchcompany.com/report/methane-global-market-report](https://www.thebusinessresearchcompany.com/report/methane-global-market-report), (accessed 15 November 2024)
 
 53. Biomethane produced in Europe today is 30% cheaper than natural gas|Bioenergy Insight Magazine, [https://www.bioenergy-news.com/news/biomethane-produced-in-europe-today-is-30-cheaper-than-natural-gas/](https://www.bioenergy-news.com/news/biomethane-produced-in-europe-today-is-30-cheaper-than-natural-gas/), (accessed 18 November 2024)
 
-54. S. Furfari and A. Clerici, *Eur. Phys. J. Plus*, 2021, 136, 509. https://doi.org/10.1140/epjp/s13360-021-01445-5
+54. S. Furfari and A. Clerici, *Eur. Phys. J. Plus*, 2021, 136, 509. [DOI](https://doi.org/10.1140/epjp/s13360-021-01445-5)
 
-55. R. Tichler and A. Zauner, *RELP*, 2018, 8, 42–48. https://doi.org/10.4337/relp.2018.8.issue-4
+55. R. Tichler and A. Zauner, *RELP*, 2018, 8, 42–48. [DOI](https://doi.org/10.4337/relp.2018.8.issue-4)
 
-56. A. Ongen, *Clean Technol. Environ. Policy*, 2016, 18, 915–924. https://doi.org/10.1007/s10098-015-1071-1
+56. A. Ongen, *Clean Technol. Environ. Policy*, 2016, 18, 915–924. [DOI](https://doi.org/10.1007/s10098-015-1071-1)
 
-57. A. Banerjee and M. W. Kanan, *ACS Cent. Sci.*, 2018, 4, 606–613. https://doi.org/10.1021/acscentsci.8b00108
+57. A. Banerjee and M. W. Kanan, *ACS Cent. Sci.*, 2018, 4, 606–613. [DOI](https://doi.org/10.1021/acscentsci.8b00108)
 
-58. Z. Xie, Z. Sun, B. Shao, Y. Zhu, R. Ma, S. Li, J. Li, Y. Chen, H. Liu and J. Hu, *Chem. Eng. J.*, 2024, 495, 153465. https://doi.org/10.1016/j.cej.2024.153465
+58. Z. Xie, Z. Sun, B. Shao, Y. Zhu, R. Ma, S. Li, J. Li, Y. Chen, H. Liu and J. Hu, *Chem. Eng. J.*, 2024, 495, 153465. [DOI](https://doi.org/10.1016/j.cej.2024.153465)
 
-59. N. A. Fiore, A. J. Kohtz, D. N. Miller, S. Antony-Babu, D. Pan, C. Lahey, X. Huang, Y. Lu, N. R. Buan and K. A. Weber, *Commun. Earth Environ.*, 2025, 6, 85. https://doi.org/10.1038/s43247-025-02057-y
+59. N. A. Fiore, A. J. Kohtz, D. N. Miller, S. Antony-Babu, D. Pan, C. Lahey, X. Huang, Y. Lu, N. R. Buan and K. A. Weber, *Commun. Earth Environ.*, 2025, 6, 85. [DOI](https://doi.org/10.1038/s43247-025-02057-y)
 
-60. T. T. Nguyen and K. Edalati, *J. Catal.*, 2024, 440, 115808. https://doi.org/10.1016/j.jcat.2024.115808
+60. T. T. Nguyen and K. Edalati, *J. Catal.*, 2024, 440, 115808. [DOI](https://doi.org/10.1016/j.jcat.2024.115808)
 
-61. M. Li and S. Zhang, *ACS Catal.*, 2024, 14, 2949–2958. https://doi.org/10.1021/acscatal.3c05535
+61. M. Li and S. Zhang, *ACS Catal.*, 2024, 14, 2949–2958. [DOI](https://doi.org/10.1021/acscatal.3c05535)
 
-62. S. Bhattacharjee, *J. Controlled Release*, 2016, 235, 337–351. https://doi.org/10.1016/j.jconrel.2016.06.017
+62. S. Bhattacharjee, *J. Controlled Release*, 2016, 235, 337–351. [DOI](https://doi.org/10.1016/j.jconrel.2016.06.017)
 
-63. S. Batool, J. S. Schubert, P. Ayala, H. Saito, M. J. Sampaio, E. S. Da Silva, C. G. Silva, J. L. Faria, D. Eder and A. Cherevan, *Sustainable Energy Fuels*, 2024, 8, 1225–1235. https://doi.org/10.1039/d3se01658g
+63. S. Batool, J. S. Schubert, P. Ayala, H. Saito, M. J. Sampaio, E. S. Da Silva, C. G. Silva, J. L. Faria, D. Eder and A. Cherevan, *Sustainable Energy Fuels*, 2024, 8, 1225–1235. [DOI](https://doi.org/10.1039/d3se01658g)
 
-64. S. P. Nandan, N. I. Gumerova, J. S. Schubert, H. Saito, A. Rompel, A. Cherevan and D. Eder, *ACS Mater. Au*, 2022, 2, 505–515. https://doi.org/10.1021/acsmaterialsau.2c00025
+64. S. P. Nandan, N. I. Gumerova, J. S. Schubert, H. Saito, A. Rompel, A. Cherevan and D. Eder, *ACS Mater. Au*, 2022, 2, 505–515. [DOI](https://doi.org/10.1021/acsmaterialsau.2c00025)

@@ -33,6 +33,7 @@ class CrossrefLookupClient:
         self.transport = transport
         self.user_agent = build_user_agent(env)
         self.mailto = env.get("CROSSREF_MAILTO", "").strip()
+        self.retain_candidates = False
 
     def headers(self) -> dict[str, str]:
         return {
@@ -137,11 +138,15 @@ class CrossrefLookupClient:
         items = message.get("items", [])
         if not items:
             return []
-        return [
-            self.normalize_message(item, source_url)
-            for item in items
-            if isinstance(item, dict)
-        ]
+        candidates = []
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            record = self.normalize_message(item, source_url)
+            if self.retain_candidates:
+                record["_bibliography"].update(response=items, position=index)
+            candidates.append(record)
+        return candidates
 
     def normalize_message(
         self, message: Mapping[str, Any], source_url: str
@@ -269,11 +274,7 @@ class CrossrefLookupClient:
             "license_urls": licenses,
             "fulltext_links": links,
             "references": references,
-            "_reference_records": [
-                dict(item)
-                for item in message.get("reference", []) or []
-                if isinstance(item, dict)
-            ],
+            "_reference_records": list(message.get("reference") or []),
             "_bibliography": {
                 "first_author": next(
                     (

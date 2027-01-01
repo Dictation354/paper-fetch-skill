@@ -1,25 +1,41 @@
 ---
 title: "A Bayesian Framework for the Probabilistic Interpretation of Radar Observations and Severe Hailstorm Reports"
 authors: "Isabelle C. Greco, Steven C. Sherwood, Timothy H. Raupach, Gab Abramowitz"
+journal: "Weather and Forecasting"
 doi: "10.1175/waf-d-24-0019.1"
+publication_dates: [{"kind": "unspecified", "value": "2024/12/18", "source": "citation_publication_date"}, {"kind": "published", "value": "2024-12-18", "source": "article:published_time"}]
 source: "ams_html"
+acquisition:
+  provider: "ams"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18534
+token_estimate: 18521
 ---
 
 # A Bayesian Framework for the Probabilistic Interpretation of Radar Observations and Severe Hailstorm Reports
 
-**Isabelle C. Greco** Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
+**Isabelle C. Greco**
+
+Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia<br> Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
 
 [https://orcid.org/0000-0003-1604-6639](https://orcid.org/0000-0003-1604-6639)
 
-**Steven C. Sherwood** Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
+**Steven C. Sherwood**
 
-**Timothy H. Raupach** UNSW Institute for Climate Risk and Response, University of New South Wales, Sydney, New South Wales, Australia Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
+Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia<br> Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
 
-**Gab Abramowitz** Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
+**Timothy H. Raupach**
+
+UNSW Institute for Climate Risk and Response, University of New South Wales, Sydney, New South Wales, Australia<br> Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia<br> Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
+
+**Gab Abramowitz**
+
+Climate Change Research Centre, University of New South Wales, Sydney, New South Wales, Australia<br> Australian Research Council Centre of Excellence for Climate Extremes, Sydney, New South Wales, Australia
 
 ## Abstract
 
@@ -51,13 +67,15 @@ We fitted our model to radar, population density, and surface hail observations 
 
 ![Figure 1](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f1.jpg)
 
-**Figure 1.** Map of the study area in southeast Queensland and northeast New South Wales. The study area (red) encompasses the Queensland state capital (Brisbane) as well as several smaller urban areas indicated in the map by points sized according to their relative population ([Australian Bureau of Statistics 2021](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib7)). The location of the Mount Stapylton radar is also highlighted (blue triangle) along with its 135-km range ring (blue) and its cone of silence (blue; 16 km as per [Soderholm et al. 2017](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib69)).
+Fig. 1.
+
+Map of the study area in southeast Queensland and northeast New South Wales. The study area (red) encompasses the Queensland state capital (Brisbane) as well as several smaller urban areas indicated in the map by points sized according to their relative population ([Australian Bureau of Statistics 2021](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib7)). The location of the Mount Stapylton radar is also highlighted (blue triangle) along with its 135-km range ring (blue) and its cone of silence (blue; 16 km as per [Soderholm et al. 2017](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib69)).
 
 #### 1) Radar observations
 
 The Mount Stapylton radar is an S-band radar situated on an isolated hill southeast of Central Brisbane ([Bureau of Meteorology 2024](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib21)). The native data resolution of the severe hail index (SHI) was a 1-km, 6-min Cartesian grid. We calculated MESH following [Witt et al. (1998)](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib90):
 
-**Equation 1.**
+**(1)**
 
 $$
 \text{MESH} = 2.54\sqrt{\text{SHI}}.
@@ -87,7 +105,7 @@ This section outlines the Bayesian framework to estimate the probability of seve
 
 We assume that when MESH is not recorded in some grid cell, the probability of severe surface hail is zero, as MESH is only recorded when there is sufficiently high reflectivity measured above the environmental melting level (derived from ERA5 reanalysis, [Hersbach et al. 2020](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib37); [Soderholm et al. 2022](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib71)) to suggest the presence of hail. This assumption is imperfect: radar malfunction, beam blocking, and beam broadening can cause false absences of MESH observations ([Stržinar and Skok 2018](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib74)). Further, extreme size sorting can result in large hailstones at the surface despite only moderate reflectivity aloft ([Snyder et al. 2014](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib67); [Witt et al. 2018](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib91)). Nonetheless, this assumption is supported by the presence of a corresponding MESH measurement for all severe hail reports. Suppose that *R* and *H* are binary random variables indicating that a report was made and severe hail reached the surface, respectively. Then, when MESH is observed, our assumption implies
 
-**Equation 2.**
+**(2)**
 
 $$
 P{({R = 1})} = P{({H = 0})}P{({\left. {R = 1} \right|H = 0})} + P{({H = 1})}P{({\left. {R = 1} \right|H = 1})},
@@ -101,7 +119,7 @@ $$
 
 Hence, [(2)](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#E2) becomes
 
-**Equation 3.**
+**(3)**
 
 $$
 P{({R = 1})} = P{({H = 1})}P{({\left. {R = 1} \right|H = 1})},
@@ -117,7 +135,7 @@ for real *x*. The inverse logit function maps the real numbers to the open inter
 
 Hence, we model the probability of hail as a function of MESH:
 
-**Equation 4.**
+**(4)**
 
 $$
 P{({H = 1})} = \text{logit}^{- 1}{\lbrack{\alpha_{1} + \alpha_{2}\text{YJ}^{*}{({m;\alpha_{3}})}}\rbrack}
@@ -125,7 +143,7 @@ $$
 
 for MESH measurement *m* ≥ 0 (mm), where $\text{YJ}^{*}$ is a standardized Yeo–Johnson transform defined below and *α*<sub>1</sub>, *α*<sub>2</sub>, and *α*<sub>3</sub> are the tunable parameters. We model the reporting rate of severe surface hail using the population density:
 
-**Equation 5.**
+**(5)**
 
 $$
 P{({\left. {R = 1} \right|H = 1})} = \text{logit}^{- 1}{\lbrack{\beta_{1} + \beta_{2}\text{YJ}^{*}{({d;\beta_{3}})}}\rbrack}
@@ -135,7 +153,9 @@ for population density in *d* ≥ 0 (people km<sup>−2</sup>) and parameters *�
 
 ![Figure 2](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f2.jpg)
 
-**Figure 2.** Map showing the (left) population density and (right) number of reports in the study area and surrounds. Note the similarity between the regions of high population density and high numbers of reports.
+Fig. 2.
+
+Map showing the (left) population density and (right) number of reports in the study area and surrounds. Note the similarity between the regions of high population density and high numbers of reports.
 
 Both MESH and population density are transformed using the Yeo–Johnson transform, a smooth extension of the Box–Cox transform, given by
 
@@ -159,7 +179,7 @@ Bayesian models consist of two components: the likelihood function and the prior
 
 Equations [(3)](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#E3)–[(5)](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#E5) form the basis of the likelihood function. To model all reports, we specify how these probabilities play out across the spatiotemporal grid. We assume conditional independence between cells: once we have observed MESH and the population density of a given cell, we assume that the surrounding cells provide no further information. This assumption simplifies the model (important when data are sparse) and also reflects our belief that MESH and population density provide sufficient information about the hail and reporting processes. Further, the scale of our grid cells, both spatially and temporally, reduces the pertinence of adjacent information. Future work could indirectly relax this assumption by including extra predictors or random terms that capture spatial or temporal dependence (e.g., [Cheng et al. 2013](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib23)) or by creating a hierarchical structure (e.g., [Potvin et al. 2019](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib53)).
 
-Setting priors is challenging as we have limited knowledge of hail and reporting functions themselves, let alone the parameters which define them. However, the hail and reporting functions should be increasing (e.g., [Witt et al. 1998](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib90); [Allen and Allen 2016](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib4); [Barras et al. 2019](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib10)). Therefore, we require *α*<sub>2</sub> &gt; 0 and *β*<sub>2</sub> &gt; 0. We also explored the impacts of including prior information on the total number of hail events expected or the probability of hail at certain MESH values. Exact parameterizations of the priors trialed are given in [appendix B](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#app2).
+Setting priors is challenging as we have limited knowledge of hail and reporting functions themselves, let alone the parameters which define them. However, the hail and reporting functions should be increasing (e.g., [Witt et al. 1998](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib90); [Allen and Allen 2016](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib4); [Barras et al. 2019](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib10)). Therefore, we require *α*<sub>2</sub> > 0 and *β*<sub>2</sub> > 0. We also explored the impacts of including prior information on the total number of hail events expected or the probability of hail at certain MESH values. Exact parameterizations of the priors trialed are given in [appendix B](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#app2).
 
 ### c. Model fitting and evaluation
 
@@ -191,9 +211,9 @@ The Bayesian *p* value was calculated for each of the 47 subsets created by part
 - Seven days of the week.
 - Weekend indicator.
 - Two hours of the day.
-- MESH &gt; 22 mm.
-- MESH &gt; 32 mm.
-- MESH &gt; 44 mm.
+- MESH > 22 mm.
+- MESH > 32 mm.
+- MESH > 44 mm.
 
 We verified there were sufficient reports in each subset to enable robust evaluation.
 
@@ -224,15 +244,19 @@ The distribution of the hail and reporting functions estimated from one syntheti
 
 ![Figure 3](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f3.jpg)
 
-**Figure 3.** Hail and reporting functions estimated by each of the three experiments on one synthetic dataset. The functions used to generate the data are given by the black dashed line and the 50% and 95% credible intervals are shaded. The corresponding values of the LOOCV ELPD estimate are given in each figure.
+Fig. 3.
+
+Hail and reporting functions estimated by each of the three experiments on one synthetic dataset. The functions used to generate the data are given by the black dashed line and the 50% and 95% credible intervals are shaded. The corresponding values of the LOOCV ELPD estimate are given in each figure.
 
 ![Figure 4](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f4.jpg)
 
-**Figure 4.** The prior (dashed) and posterior (solid) distributions of the four parameters of one LHHR simulation experiment. (top) Two parameters of the hail function and (bottom) those of the reporting function in this simulation. Note the different scales in each panel.
+Fig. 4.
+
+The prior (dashed) and posterior (solid) distributions of the four parameters of one LHHR simulation experiment. (top) Two parameters of the hail function and (bottom) those of the reporting function in this simulation. Note the different scales in each panel.
 
 ### b. Parametric misalignment
 
-Such exact alignment between the data-generating process and the likelihood as tested in [section 3a](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#s3a) is unrealistic. Hence, we also tested performance when inverse logit functions were not utilized to generate the data, seeking indicators that the model was inappropriate for these data. We used combinations of linear (*α*<sub>1</sub>+ *α*<sub>2</sub>*x*), quadratic (*α*<sub>1</sub>+ *α*<sub>2</sub>*x*<sup>2</sup>), and exponential ($1 - e^{- \alpha_{1}x}$) functions of simulated and observed MESH and population density to generate synthetic reports.
+Such exact alignment between the data-generating process and the likelihood as tested in [section 3a](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#s3a) is unrealistic. Hence, we also tested performance when inverse logit functions were not utilized to generate the data, seeking indicators that the model was inappropriate for these data. We used combinations of linear (*α*<sub>1</sub> + *α*<sub>2</sub>*x*), quadratic (*α*<sub>1</sub> + *α*<sub>2</sub>*x*<sup>2</sup>), and exponential ($1 - e^{- \alpha_{1}x}$) functions of simulated and observed MESH and population density to generate synthetic reports.
 
 In the least successful cases, the degraded model performance was obvious, revealing itself in non-Gaussian bivariate posterior distributions and in numerical warnings of divergent transitions and of low effective sample size. In others, model–data mismatch manifested as poor estimation of the overall reporting probability \[*P*(*R* = 1)\] and so was detectable using the evaluation metrics. However, compensating errors in the hail and reporting functions that still produced good estimates of the overall reporting probability were challenging to detect. Hence, where possible, it is important to also verify model results against information dependent on only one of the hail or reporting functions. For our observational models, we could compare our results with the existing interpretations of MESH, estimates of the total number of hail days in the region, and local climatologies. It is more challenging to evaluate the reporting function as there is minimal quantification of underreporting in the SSA.
 
@@ -248,7 +272,9 @@ The best-fitting posterior relationship between MESH and the probability of seve
 
 ![Figure 5](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f5.jpg)
 
-**Figure 5.** (top) The hail function for the best-performing model as determined by the ELPD. (bottom) The distribution of the value of MESH at which severe hail becomes more likely than not with the different prior perturbations. The dashed line indicates a 30-mm MESH threshold. References to strength in the prior names refer to the informativeness of the prior (e.g., weakly informative, strongly informative, etc.). The models in which information about this quantity is included are not shown.
+Fig. 5.
+
+(top) The hail function for the best-performing model as determined by the ELPD. (bottom) The distribution of the value of MESH at which severe hail becomes more likely than not with the different prior perturbations. The dashed line indicates a 30-mm MESH threshold. References to strength in the prior names refer to the informativeness of the prior (e.g., weakly informative, strongly informative, etc.). The models in which information about this quantity is included are not shown.
 
 ### b. Understanding the hail reporting rate
 
@@ -256,7 +282,9 @@ The best-fitting posterior relationship between MESH and the probability of seve
 
 ![Figure 6](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f6.jpg)
 
-**Figure 6.** (left) The posterior mean reporting rate across the region. Coastlines and the New South Wales–Queensland state border are shown in red. (right) The reporting function from the best-fitting model to illustrate the uncertainty and possibility of a plateau.
+Fig. 6.
+
+(left) The posterior mean reporting rate across the region. Coastlines and the New South Wales–Queensland state border are shown in red. (right) The reporting function from the best-fitting model to illustrate the uncertainty and possibility of a plateau.
 
 [Figure 6](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#fig6) also suggests that beyond a population density of, for example, 100 people km<sup>−2</sup>, the reporting rate may plateau at a value less than one. This limiting value could be as low as 0.53 (95% credible interval). This conclusion is reasonable since we know of numerous severe events in populated areas that do not appear in the SSA (e.g., the severe hail event in Chinchilla, Queensland, on 28 November 2015; [Courier Mail 2015](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib25)).
 
@@ -266,7 +294,9 @@ Exact comparisons between our (short) climatology of the expected number of hail
 
 ![Figure 7](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-f7.jpg)
 
-**Figure 7.** The posterior mean estimate of the average number of annual hail days over the region with a 95% credible interval, in comparison with three threshold-based estimates of the same quantity. Coastlines and the state border are shown in red with three regional centers referenced in other regional climatologies marked in white.
+Fig. 7.
+
+The posterior mean estimate of the average number of annual hail days over the region with a 95% credible interval, in comparison with three threshold-based estimates of the same quantity. Coastlines and the state border are shown in red with three regional centers referenced in other regional climatologies marked in white.
 
 Experimentation with additional predictors in the hail function also supported the existing process-based understanding of this climatology. When testing the inclusion of MESH in adjacent grid cells to incorporate spatial structure into our estimates, the ELPD, calibration on weekends, and urban Brisbane calibration improved the most when the eastward MESH observation was incorporated. The general west-to-east motion of storms in the region ([Soderholm et al. 2016](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib68)) and the eastward offset of the regions of most frequent hail development from the regions of most frequent hailstorm initiation ([Soderholm et al. 2017](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib69)) support the importance of the eastward predictor over the northward and southward predictors. It is unclear why the westward predictor was not equally important given the coarse time scales considered. While further work and different data (e.g., Doppler winds, [Brook et al. 2021](https://journals.ametsoc.org/view/journals/wefo/39/12/WAF-D-24-0019.1.xml#bib15)) are required to understand this connection and explore the role of storm motion and hail advection, this insight highlights the potential of our model to include or elucidate physical processes.
 
@@ -390,45 +420,49 @@ The predictors added to the reporting function with their associated prior. The 
 
 ![Table B5](https://journals.ametsoc.org/view/journals/wefo/39/12/full-WAF-D-24-0019.1-tB5.jpg)
 
+## Supplementary Materials
+
+- [Supplemental Materials (PDF 10.470 MB)](https://journals.ametsoc.org/supplemental//journals/wefo/39/12/WAF-D-24-0019.1.xml/10.1175_WAF-D-24-0019.s1.pdf)
+
 ## References (92 total, showing 92)
 
-- Ackermann, L., J. Soderholm, A. Protat, R. Whitley, L. Ye, and N. Ridder, 2024: Radar and environment-based hail damage estimates using machine learning. <em>Atmos. Meas. Tech.</em>, **17**, 407–422, [https://doi.org/10.5194/amt-17-407-2024](https://doi.org/10.5194/amt-17-407-2024).
+- Ackermann, L., J. Soderholm, A. Protat, R. Whitley, L. Ye, and N. Ridder, 2024: Radar and environment-based hail damage estimates using machine learning. <em>*Atmos. Meas. Tech.*</em>, **17**, 407–422, [https://doi.org/10.5194/amt-17-407-2024](https://doi.org/10.5194/amt-17-407-2024).
 
-- Allen, J. T., and D. J. Karoly, 2014: A climatology of Australian severe thunderstorm environments 1979–2011: Inter-annual variability and ENSO influence. <em>Int. J. Climatol.</em>, **34**, 81–97, [https://doi.org/10.1002/joc.3667](https://doi.org/10.1002/joc.3667).
+- Allen, J. T., and D. J. Karoly, 2014: A climatology of Australian severe thunderstorm environments 1979–2011: Inter-annual variability and ENSO influence. <em>*Int. J. Climatol.*</em>, **34**, 81–97, [https://doi.org/10.1002/joc.3667](https://doi.org/10.1002/joc.3667).
 
-- Allen, J. T., and M. K. Tippett, 2015: The characteristics of United States hail reports: 1955–2014. <em>Electron. J. Severe Storms Meteor.</em>, **10** (3), [https://ejssm.com/ojs/index.php/site/article/view/60/59](https://ejssm.com/ojs/index.php/site/article/view/60/59).
+- Allen, J. T., and M. K. Tippett, 2015: The characteristics of United States hail reports: 1955–2014. <em>*Electron. J. Severe Storms Meteor.*</em>, **10** (3), [https://ejssm.com/ojs/index.php/site/article/view/60/59](https://ejssm.com/ojs/index.php/site/article/view/60/59).
 
-- Allen, J. T., and E. R. Allen, 2016: A review of severe thunderstorms in Australia. <em>Atmos. Res.</em>, **178–179**, 347–366, [https://doi.org/10.1016/j.atmosres.2016.03.011](https://doi.org/10.1016/j.atmosres.2016.03.011).
+- Allen, J. T., and E. R. Allen, 2016: A review of severe thunderstorms in Australia. <em>*Atmos. Res.*</em>, **178–179**, 347–366, [https://doi.org/10.1016/j.atmosres.2016.03.011](https://doi.org/10.1016/j.atmosres.2016.03.011).
 
-- Allen, J. T., D. J. Karoly, and G. A. Mills, 2011: A severe thunderstorm climatology for Australia and associated thunderstorm environments. <em>Aust. Meteor. Oceanogr. J.</em>, **61**, 143–158, [https://doi.org/10.22499/2.6103.001](https://doi.org/10.22499/2.6103.001).
+- Allen, J. T., D. J. Karoly, and G. A. Mills, 2011: A severe thunderstorm climatology for Australia and associated thunderstorm environments. <em>*Aust. Meteor. Oceanogr. J.*</em>, **61**, 143–158, [https://doi.org/10.22499/2.6103.001](https://doi.org/10.22499/2.6103.001).
 
-- Anderson, C. J., C. K. Wikle, Q. Zhou, and J. A. Royle, 2007: Population influences on tornado reports in the United States. <em>Wea. Forecasting</em>, **22**, 571–579, [https://doi.org/10.1175/WAF997.1](https://doi.org/10.1175/WAF997.1).
+- Anderson, C. J., C. K. Wikle, Q. Zhou, and J. A. Royle, 2007: Population influences on tornado reports in the United States. <em>*Wea. Forecasting*</em>, **22**, 571–579, [https://doi.org/10.1175/WAF997.1](https://doi.org/10.1175/WAF997.1).
 
 - Australian Bureau of Statistics, 2021: Statistical area level 2. Australian Bureau of Statistics, accessed 15 January 2024, [https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/main-structure-and-greater-capital-city-statistical-areas/statistical-area-level-2](https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs-edition-3/jul2021-jun2026/main-structure-and-greater-capital-city-statistical-areas/statistical-area-level-2).
 
 - Australian Bureau of Statistics, 2022: Australian population grid in ESRI grid format, 2016 to 2021. Australian Bureau of Statistics, accessed 7 February 2023, [https://www.abs.gov.au/statistics/people/population/regional-population/2021#data-download](https://www.abs.gov.au/statistics/people/population/regional-population/2021#data-download).
 
-- Azzalini, A., 1985: A class of distributions which includes the normal ones. <em>Scand. J. Stat.</em>, **12**, 171–178.
+- Azzalini, A., 1985: A class of distributions which includes the normal ones. <em>*Scand. J. Stat.*</em>, **12**, 171–178.
 
-- Barras, H., A. Hering, A. Martynov, P.-A. Noti, U. Germann, and O. Martius, 2019: Experiences with &gt;50,000 crowdsourced hail reports in Switzerland. <em>Bull. Amer. Meteor. Soc.</em>, **100**, 1429–1440, [https://doi.org/10.1175/BAMS-D-18-0090.1](https://doi.org/10.1175/BAMS-D-18-0090.1).
+- Barras, H., A. Hering, A. Martynov, P.-A. Noti, U. Germann, and O. Martius, 2019: Experiences with &gt;50,000 crowdsourced hail reports in Switzerland. <em>*Bull. Amer. Meteor. Soc.*</em>, **100**, 1429–1440, [https://doi.org/10.1175/BAMS-D-18-0090.1](https://doi.org/10.1175/BAMS-D-18-0090.1).
 
-- Barras, H., O. Martius, L. Nisi, K. Schroeer, A. Hering, and U. Germann, 2021: Multi-day hail clusters and isolated hail days in Switzerland—large-scale flow conditions and precursors. <em>Wea. Climate Dyn.</em>, **2**, 1167–1185, [https://doi.org/10.5194/wcd-2-1167-2021](https://doi.org/10.5194/wcd-2-1167-2021).
+- Barras, H., O. Martius, L. Nisi, K. Schroeer, A. Hering, and U. Germann, 2021: Multi-day hail clusters and isolated hail days in Switzerland—large-scale flow conditions and precursors. <em>*Wea. Climate Dyn.*</em>, **2**, 1167–1185, [https://doi.org/10.5194/wcd-2-1167-2021](https://doi.org/10.5194/wcd-2-1167-2021).
 
 - Betancourt, M., 2017: A conceptual introduction to Hamiltonian Monte Carlo. arXiv, 1701.02434v2, [https://doi.org/10.48550/arXiv.1701.02434](https://doi.org/10.48550/arXiv.1701.02434).
 
-- Blair, S. F., D. R. Deroche, J. M. Boustead, J. W. Leighton, B. L. Barjenbruch, and W. P. Gargan, 2011: A radar-based assessment of the detectability of giant hail. <em>Electron. J. Severe Storms Meteor.</em>, **6** (7), [https://ejssm.com/ojs/index.php/site/article/view/34](https://ejssm.com/ojs/index.php/site/article/view/34).
+- Blair, S. F., D. R. Deroche, J. M. Boustead, J. W. Leighton, B. L. Barjenbruch, and W. P. Gargan, 2011: A radar-based assessment of the detectability of giant hail. <em>*Electron. J. Severe Storms Meteor.*</em>, **6** (7), [https://ejssm.com/ojs/index.php/site/article/view/34](https://ejssm.com/ojs/index.php/site/article/view/34).
 
 - Brimelow, J. C., and N. Taylor, 2017: Verification of the MESH product over the Canadian prairies using a high-quality surface hail report dataset sourced from social media. *38th Conf. on Rediative Meteorology*, Chicago, IL, Amer. Meteor. Soc., 240, [https://ams.confex.com/ams/38RADAR/webprogram/Paper321272.html](https://ams.confex.com/ams/38RADAR/webprogram/Paper321272.html).
 
-- Brook, J. P., A. Protat, J. Soderholm, J. T. Carlin, H. McGowan, and R. A. Warren, 2021: Hailtrack—Improving radar-based hailfall estimates by modeling hail trajectories. <em>J. Appl. Meteor. Climatol.</em>, **60**, 237–254, [https://doi.org/10.1175/JAMC-D-20-0087.1](https://doi.org/10.1175/JAMC-D-20-0087.1).
+- Brook, J. P., A. Protat, J. Soderholm, J. T. Carlin, H. McGowan, and R. A. Warren, 2021: Hailtrack—Improving radar-based hailfall estimates by modeling hail trajectories. <em>*J. Appl. Meteor. Climatol.*</em>, **60**, 237–254, [https://doi.org/10.1175/JAMC-D-20-0087.1](https://doi.org/10.1175/JAMC-D-20-0087.1).
 
-- Brook, J. P., J. S. Soderholm, A. Protat, H. McGowan, and R. A. Warren, 2024: A radar-based hail climatology of Australia. <em>Mon. Wea. Rev.</em>, **152**, 607–628, [https://doi.org/10.1175/MWR-D-23-0130.1](https://doi.org/10.1175/MWR-D-23-0130.1).
+- Brook, J. P., J. S. Soderholm, A. Protat, H. McGowan, and R. A. Warren, 2024: A radar-based hail climatology of Australia. <em>*Mon. Wea. Rev.*</em>, **152**, 607–628, [https://doi.org/10.1175/MWR-D-23-0130.1](https://doi.org/10.1175/MWR-D-23-0130.1).
 
-- Brooks, H. E., 2013: Severe thunderstorms and climate change. <em>Atmos. Res.</em>, **123**, 129–138, [https://doi.org/10.1016/j.atmosres.2012.04.002](https://doi.org/10.1016/j.atmosres.2012.04.002).
+- Brooks, H. E., 2013: Severe thunderstorms and climate change. <em>*Atmos. Res.*</em>, **123**, 129–138, [https://doi.org/10.1016/j.atmosres.2012.04.002](https://doi.org/10.1016/j.atmosres.2012.04.002).
 
-- Brooks, H. E., J. W. Lee, and J. P. Craven, 2003: The spatial distribution of severe thunderstorm and tornado environments from global reanalysis data. <em>Atmos. Res.</em>, **67**–**68**, 73–94, [https://doi.org/10.1016/S0169-8095(03)00045-0](https://doi.org/10.1016/S0169-8095%2803%2900045-0).
+- Brooks, H. E., J. W. Lee, and J. P. Craven, 2003: The spatial distribution of severe thunderstorm and tornado environments from global reanalysis data. <em>*Atmos. Res.*</em>, **67**–**68**, 73–94, [https://doi.org/10.1016/S0169-8095(03)00045-0](https://doi.org/10.1016/S0169-8095(03)00045-0).
 
-- Bunkers, M. J., and P. L. Smith, 2013: Comments on “An objective high-resolution hail climatology of the contiguous United States”. <em>Wea. Forecasting</em>, **28**, 915–917, [https://doi.org/10.1175/WAF-D-13-00020.1](https://doi.org/10.1175/WAF-D-13-00020.1).
+- Bunkers, M. J., and P. L. Smith, 2013: Comments on “An objective high-resolution hail climatology of the contiguous United States”. <em>*Wea. Forecasting*</em>, **28**, 915–917, [https://doi.org/10.1175/WAF-D-13-00020.1](https://doi.org/10.1175/WAF-D-13-00020.1).
 
 - Bureau of Meteorology, 2022: Severe storms archive. Bureau of Meteorology, accessed 6 March 2023, [http://www.bom.gov.au/australia/stormarchive/](http://www.bom.gov.au/australia/stormarchive/).
 
@@ -436,25 +470,25 @@ The predictors added to the reporting function with their associated prior. The 
 
 - Bürkner, P.-C., J. Gabry, M. Kay, and A. Vehtari, 2023: Posterior: Tools for working with posterior distributions, version 1.4.1. R package, [https://mc-stan.org/posterior/](https://mc-stan.org/posterior/).
 
-- Cheng, V. Y. S., G. B. Arhonditsis, D. M. L. Sills, H. Auld, M. W. Shephard, W. A. Gough, and J. Klaassen, 2013: Probability of tornado occurrence across Canada. <em>J. Climate</em>, **26**, 9415–9428, [https://doi.org/10.1175/JCLI-D-13-00093.1](https://doi.org/10.1175/JCLI-D-13-00093.1).
+- Cheng, V. Y. S., G. B. Arhonditsis, D. M. L. Sills, H. Auld, M. W. Shephard, W. A. Gough, and J. Klaassen, 2013: Probability of tornado occurrence across Canada. <em>*J. Climate*</em>, **26**, 9415–9428, [https://doi.org/10.1175/JCLI-D-13-00093.1](https://doi.org/10.1175/JCLI-D-13-00093.1).
 
-- Cintineo, J. L., T. M. Smith, V. Lakshmanan, H. E. Brooks, and K. L. Ortega, 2012: An objective high-resolution hail climatology of the contiguous United States. <em>Wea. Forecasting</em>, **27**, 1235–1248, [https://doi.org/10.1175/WAF-D-11-00151.1](https://doi.org/10.1175/WAF-D-11-00151.1).
+- Cintineo, J. L., T. M. Smith, V. Lakshmanan, H. E. Brooks, and K. L. Ortega, 2012: An objective high-resolution hail climatology of the contiguous United States. <em>*Wea. Forecasting*</em>, **27**, 1235–1248, [https://doi.org/10.1175/WAF-D-11-00151.1](https://doi.org/10.1175/WAF-D-11-00151.1).
 
-- Courier Mail, 2015: Hailstones across the downs. *The Courier Mail*, 28 November, [https://www.couriermail.com.au/news/queensland/chinchilla/hailstones-across-the-downs/image-gallery/1928e5efeb5e6674d5da277ef01b0867](https://www.couriermail.com.au/news/queensland/chinchilla/hailstones-across-the-downs/image-gallery/1928e5efeb5e6674d5da277ef01b0867).
+- Courier Mail, 2015: Hailstones across the downs<em>. The Courier Mail</em>, 28 November, [https://www.couriermail.com.au/news/queensland/chinchilla/hailstones-across-the-downs/image-gallery/1928e5efeb5e6674d5da277ef01b0867](https://www.couriermail.com.au/news/queensland/chinchilla/hailstones-across-the-downs/image-gallery/1928e5efeb5e6674d5da277ef01b0867).
 
 - Crameri, F., 2023: Scientific colour maps version 8.0.1. Zenedo, [https://doi.org/10.5281/zenodo.1243862](https://doi.org/10.5281/zenodo.1243862).
 
-- Crameri, F., G. E. Shephard, and P. J. Heron, 2020: The misuse of colour in science communication. <em>Nat. Commun.</em>, **11**, 5444, [https://doi.org/10.1038/s41467-020-19160-7](https://doi.org/10.1038/s41467-020-19160-7).
+- Crameri, F., G. E. Shephard, and P. J. Heron, 2020: The misuse of colour in science communication. <em>*Nat. Commun.*</em>, **11**, 5444, [https://doi.org/10.1038/s41467-020-19160-7](https://doi.org/10.1038/s41467-020-19160-7).
 
-- Doswell, C. A., III, H. E. Brooks, and M. P. Kay, 2005: Climatological estimates of daily local nontornadic severe thunderstorm probability for the United States. <em>Wea. Forecasting</em>, **20**, 577–595, [https://doi.org/10.1175/WAF866.1](https://doi.org/10.1175/WAF866.1).
+- Doswell, C. A., III, H. E. Brooks, and M. P. Kay, 2005: Climatological estimates of daily local nontornadic severe thunderstorm probability for the United States. <em>*Wea. Forecasting*</em>, **20**, 577–595, [https://doi.org/10.1175/WAF866.1](https://doi.org/10.1175/WAF866.1).
 
-- Dowdy, A. J., J. Soderholm, J. Brook, A. Brown, and H. McGowan, 2020: Quantifying hail and lightning risk factors using long-term observations around Australia. <em>J. Geophys. Res. Atmos.</em>, **125**, 2020JD033101, [https://doi.org/10.1029/2020JD033101](https://doi.org/10.1029/2020JD033101).
+- Dowdy, A. J., J. Soderholm, J. Brook, A. Brown, and H. McGowan, 2020: Quantifying hail and lightning risk factors using long-term observations around Australia. <em>*J. Geophys. Res. Atmos.*</em>, **125**, 2020JD033101, [https://doi.org/10.1029/2020JD033101](https://doi.org/10.1029/2020JD033101).
 
-- Elsner, J. B., T. H. Jagger, and T. Fricker, 2016a: Statistical models for tornado climatology: Long and short-term views. <em>PLOS ONE</em>, **11**, e0166895, [https://doi.org/10.1371/journal.pone.0166895](https://doi.org/10.1371/journal.pone.0166895).
+- Elsner, J. B., T. H. Jagger, and T. Fricker, 2016a: Statistical models for tornado climatology: Long and short-term views. <em>*PLOS ONE*</em>, **11**, e0166895, [https://doi.org/10.1371/journal.pone.0166895](https://doi.org/10.1371/journal.pone.0166895).
 
-- Elsner, J. B., and Coauthors, 2016b: The relationship between elevation roughness and tornado activity: A spatial statistical model fit to data from the central Great Plains. <em>J. Appl. Meteor. Climatol.</em>, **55**, 849–859, [https://doi.org/10.1175/JAMC-D-15-0225.1](https://doi.org/10.1175/JAMC-D-15-0225.1).
+- Elsner, J. B., and Coauthors, 2016b: The relationship between elevation roughness and tornado activity: A spatial statistical model fit to data from the central Great Plains. <em>*J. Appl. Meteor. Climatol.*</em>, **55**, 849–859, [https://doi.org/10.1175/JAMC-D-15-0225.1](https://doi.org/10.1175/JAMC-D-15-0225.1).
 
-- Farnell, C., T. Rigo, and N. Pineda, 2017: Lightning jump as a nowcast predictor: Application to severe weather events in Catalonia. <em>Atmos. Res.</em>, **183**, 130–141, [https://doi.org/10.1016/j.atmosres.2016.08.021](https://doi.org/10.1016/j.atmosres.2016.08.021).
+- Farnell, C., T. Rigo, and N. Pineda, 2017: Lightning jump as a nowcast predictor: Application to severe weather events in Catalonia. <em>*Atmos. Res.*</em>, **183**, 130–141, [https://doi.org/10.1016/j.atmosres.2016.08.021](https://doi.org/10.1016/j.atmosres.2016.08.021).
 
 - Gabry, J., and T. Mahr, 2022: Bayesplot: Plotting for Bayesian models, version 1.10.0. R package, [https://mc-stan.org/bayesplot/](https://mc-stan.org/bayesplot/).
 
@@ -462,75 +496,75 @@ The predictors added to the reporting function with their associated prior. The 
 
 - Gelman, A., J. B. Carlin, H. S. Stern, and D. B. Rubin, 2004: *Bayesian Data Analysis*. 2nd ed. Texts in Statistical Science, Chapman and Hall/CRC, 668 pp.
 
-- Hand, W. H., and G. Cappelluti, 2011: A global hail climatology using the UK Met Office Convection Diagnosis Procedure (CDP) and model analyses. <em>Meteor. Appl.</em>, **18**, 446–458, [https://doi.org/10.1002/met.236](https://doi.org/10.1002/met.236).
+- Hand, W. H., and G. Cappelluti, 2011: A global hail climatology using the UK Met Office Convection Diagnosis Procedure (CDP) and model analyses. <em>*Meteor. Appl.*</em>, **18**, 446–458, [https://doi.org/10.1002/met.236](https://doi.org/10.1002/met.236).
 
-- Hersbach, H., and Coauthors, 2020: The ERA5 global reanalysis. <em>Quart. J. Roy. Meteor. Soc.</em>, **146**, 1999–2049, [https://doi.org/10.1002/qj.3803](https://doi.org/10.1002/qj.3803).
+- Hersbach, H., and Coauthors, 2020: The ERA5 global reanalysis. <em>*Quart. J. Roy. Meteor. Soc.*</em>, **146**, 1999–2049, [https://doi.org/10.1002/qj.3803](https://doi.org/10.1002/qj.3803).
 
-- Hong, Y., 2013: On computing the distribution function for the Poisson binomial distribution. <em>Comput. Stat. Data Anal.</em>, **59**, 41–51, [https://doi.org/10.1016/j.csda.2012.10.006](https://doi.org/10.1016/j.csda.2012.10.006).
+- Hong, Y., 2013: On computing the distribution function for the Poisson binomial distribution. <em>*Comput. Stat. Data Anal.*</em>, **59**, 41–51, [https://doi.org/10.1016/j.csda.2012.10.006](https://doi.org/10.1016/j.csda.2012.10.006).
 
 - Insurance Council of Australia, 2022: Insurance Catastrophe Resilience Report 2021–22. Catastrophe Rep., Insurance Council of Australia, 24 pp., [https://insurancecouncil.com.au/wp-content/uploads/2022/09/20683\_ICA\_Final\_WebOptimised.pdf](https://insurancecouncil.com.au/wp-content/uploads/2022/09/20683_ICA_Final_WebOptimised.pdf).
 
-- Jullum, M., A. Løland, R. B. Huseby, G. Ånonsen, and J. Lorentzen, 2020: Detecting money laundering transactions with machine learning. <em>J. Money Laundering Control</em>, **23**, 173–186, [https://doi.org/10.1108/JMLC-07-2019-0055](https://doi.org/10.1108/JMLC-07-2019-0055).
+- Jullum, M., A. Løland, R. B. Huseby, G. Ånonsen, and J. Lorentzen, 2020: Detecting money laundering transactions with machine learning. <em>*J. Money Laundering Control*</em>, **23**, 173–186, [https://doi.org/10.1108/JMLC-07-2019-0055](https://doi.org/10.1108/JMLC-07-2019-0055).
 
-- Kelly, D. L., J. T. Schaefer, and C. A. Doswell III, 1985: Climatology of nontornadic severe thunderstorm events in the United States. <em>Mon. Wea. Rev.</em>, **113**, 1997–2014, [https://doi.org/10.1175/1520-0493(1985)113<1997:CONSTE&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493%281985%29113%3C1997:CONSTE%3E2.0.CO;2).
+- Kelly, D. L., J. T. Schaefer, and C. A. Doswell III, 1985: Climatology of nontornadic severe thunderstorm events in the United States. <em>*Mon. Wea. Rev.*</em>, **113**, 1997–2014, [https://doi.org/10.1175/1520-0493(1985)113&lt;1997:CONSTE&gt;2.0.CO;2](https://doi.org/10.1175/1520-0493(1985)113%3C1997:CONSTE%3E2.0.CO;2).
 
-- Knight, C. A., and N. C. Knight, 2001: Hailstorms. *Severe Convective Storms*, *Meteor. Monogr.*, No. 50, Amer. Meteor. Soc., 223–254, [https://link.springer.com/chapter/10.1007/978-1-935704-06-5\_6](https://link.springer.com/chapter/10.1007/978-1-935704-06-5_6).
+- Knight, C. A., and N. C. Knight, 2001: Hailstorms. *Severe Convective Storms*, *Meteor. Monogr.*, No. 50, Amer. Meteor. Soc., 223–254, [https://link.springer.com/chapter/10.1007/978-1-935704-06-5\_6](https://link.springer.com/chapter/10.1007/978-1-935704-06-5_6). [DOI](https://doi.org/10.1007/978-1-935704-06-5_6)
 
-- Kopp, J., A. Hering, U. Germann, and O. Martius, 2024: Verification of weather-radar-based hail metrics with crowdsourced observations from Switzerland. <em>Atmos. Meas. Tech.</em>, **17**, 4529–4552, [https://doi.org/10.5194/amt-17-4529-2024](https://doi.org/10.5194/amt-17-4529-2024).
+- Kopp, J., A. Hering, U. Germann, and O. Martius, 2024: Verification of weather-radar-based hail metrics with crowdsourced observations from Switzerland. <em>*Atmos. Meas. Tech.*</em>, **17**, 4529–4552, [https://doi.org/10.5194/amt-17-4529-2024](https://doi.org/10.5194/amt-17-4529-2024).
 
-- Kumjian, M. R., Z. J. Lebo, and A. M. Ward, 2019: Storms producing large accumulations of small hail. <em>J. Appl. Meteor. Climatol.</em>, **58**, 341–364, [https://doi.org/10.1175/JAMC-D-18-0073.1](https://doi.org/10.1175/JAMC-D-18-0073.1).
+- Kumjian, M. R., Z. J. Lebo, and A. M. Ward, 2019: Storms producing large accumulations of small hail. <em>*J. Appl. Meteor. Climatol.*</em>, **58**, 341–364, [https://doi.org/10.1175/JAMC-D-18-0073.1](https://doi.org/10.1175/JAMC-D-18-0073.1).
 
-- Leslie, L. M., M. Leplastrier, and B. W. Buckley, 2008: Estimating future trends in severe hailstorms over the Sydney Basin: A climate modelling study. <em>Atmos. Res.</em>, **87**, 37–51, [https://doi.org/10.1016/j.atmosres.2007.06.006](https://doi.org/10.1016/j.atmosres.2007.06.006).
+- Leslie, L. M., M. Leplastrier, and B. W. Buckley, 2008: Estimating future trends in severe hailstorms over the Sydney Basin: A climate modelling study. <em>*Atmos. Res.*</em>, **87**, 37–51, [https://doi.org/10.1016/j.atmosres.2007.06.006](https://doi.org/10.1016/j.atmosres.2007.06.006).
 
-- Madonna, E., D. Ginsbourger, and O. Martius, 2018: A Poisson regression approach to model monthly hail occurrence in northern Switzerland using large-scale environmental variables. <em>Atmos. Res.</em>, **203**, 261–274, [https://doi.org/10.1016/j.atmosres.2017.11.024](https://doi.org/10.1016/j.atmosres.2017.11.024).
+- Madonna, E., D. Ginsbourger, and O. Martius, 2018: A Poisson regression approach to model monthly hail occurrence in northern Switzerland using large-scale environmental variables. <em>*Atmos. Res.*</em>, **203**, 261–274, [https://doi.org/10.1016/j.atmosres.2017.11.024](https://doi.org/10.1016/j.atmosres.2017.11.024).
 
-- Mahoney, K., M. A. Alexander, G. Thompson, J. J. Barsugli, and J. D. Scott, 2012: Changes in hail and flood risk in high-resolution simulations over Colorado’s mountains. <em>Nat. Climate Change</em>, **2**, 125–131, [https://doi.org/10.1038/nclimate1344](https://doi.org/10.1038/nclimate1344).
+- Mahoney, K., M. A. Alexander, G. Thompson, J. J. Barsugli, and J. D. Scott, 2012: Changes in hail and flood risk in high-resolution simulations over Colorado’s mountains. <em>*Nat. Climate Change*</em>, **2**, 125–131, [https://doi.org/10.1038/nclimate1344](https://doi.org/10.1038/nclimate1344).
 
-- McAneney, J., B. Sandercock, R. Crompton, T. Mortlock, R. Musulin, R. Pielke Jr., and A. Gissing, 2019: Normalised insurance losses from Australian natural disasters: 1966–2017. <em>Environ. Hazards</em>, **18**, 414–433, [https://doi.org/10.1080/17477891.2019.1609406](https://doi.org/10.1080/17477891.2019.1609406).
+- McAneney, J., B. Sandercock, R. Crompton, T. Mortlock, R. Musulin, R. Pielke Jr., and A. Gissing, 2019: Normalised insurance losses from Australian natural disasters: 1966–2017. <em>*Environ. Hazards*</em>, **18**, 414–433, [https://doi.org/10.1080/17477891.2019.1609406](https://doi.org/10.1080/17477891.2019.1609406).
 
-- Murillo, E. M., and C. R. Homeyer, 2019: Severe hail fall and hailstorm detection using remote sensing observations. <em>J. Appl. Meteor. Climatol.</em>, **58**, 947–970, [https://doi.org/10.1175/JAMC-D-18-0247.1](https://doi.org/10.1175/JAMC-D-18-0247.1).
+- Murillo, E. M., and C. R. Homeyer, 2019: Severe hail fall and hailstorm detection using remote sensing observations. <em>*J. Appl. Meteor. Climatol.*</em>, **58**, 947–970, [https://doi.org/10.1175/JAMC-D-18-0247.1](https://doi.org/10.1175/JAMC-D-18-0247.1).
 
-- Nisi, L., O. Martius, A. Hering, M. Kunz, and U. Germann, 2016: Spatial and temporal distribution of hailstorms in the Alpine region: A long-term, high resolution, radar-based analysis. <em>Quart. J. Roy. Meteor. Soc.</em>, **142**, 1590–1604, [https://doi.org/10.1002/qj.2771](https://doi.org/10.1002/qj.2771).
+- Nisi, L., O. Martius, A. Hering, M. Kunz, and U. Germann, 2016: Spatial and temporal distribution of hailstorms in the Alpine region: A long-term, high resolution, radar-based analysis. <em>*Quart. J. Roy. Meteor. Soc.*</em>, **142**, 1590–1604, [https://doi.org/10.1002/qj.2771](https://doi.org/10.1002/qj.2771).
 
-- Nouri, N., N. Devineni, V. Were, and R. Khanbilvardi, 2021: Explaining the trends and variability in the United States tornado records using climate teleconnections and shifts in observational practices. <em>Sci. Rep.</em>, **11**, 1741, [https://doi.org/10.1038/s41598-021-81143-5](https://doi.org/10.1038/s41598-021-81143-5).
+- Nouri, N., N. Devineni, V. Were, and R. Khanbilvardi, 2021: Explaining the trends and variability in the United States tornado records using climate teleconnections and shifts in observational practices. <em>*Sci. Rep.*</em>, **11**, 1741, [https://doi.org/10.1038/s41598-021-81143-5](https://doi.org/10.1038/s41598-021-81143-5).
 
-- Ortega, K. L., 2018: Evaluating multi-radar, multi-sensor products for surface hailfall diagnosis. <em>Electron. J. Severe Storms Meteor.</em>, **13** (1), [https://ejssm.com/ojs/index.php/site/article/view/69](https://ejssm.com/ojs/index.php/site/article/view/69).
+- Ortega, K. L., 2018: Evaluating multi-radar, multi-sensor products for surface hailfall diagnosis. <em>*Electron. J. Severe Storms Meteor.*</em>, **13** (1), [https://ejssm.com/ojs/index.php/site/article/view/69](https://ejssm.com/ojs/index.php/site/article/view/69).
 
-- Potvin, C. K., C. Broyles, P. S. Skinner, H. E. Brooks, and E. Rasmussen, 2019: A Bayesian hierarchical modeling framework for correcting reporting bias in the U.S. tornado database. <em>Wea. Forecasting</em>, **34**, 15–30, [https://doi.org/10.1175/WAF-D-18-0137.1](https://doi.org/10.1175/WAF-D-18-0137.1).
+- Potvin, C. K., C. Broyles, P. S. Skinner, H. E. Brooks, and E. Rasmussen, 2019: A Bayesian hierarchical modeling framework for correcting reporting bias in the U.S. tornado database. <em>*Wea. Forecasting*</em>, **34**, 15–30, [https://doi.org/10.1175/WAF-D-18-0137.1](https://doi.org/10.1175/WAF-D-18-0137.1).
 
-- Potvin, C. K., C. Broyles, P. S. Skinner, and H. E. Brooks, 2022: Improving estimates of U.S. tornado frequency by accounting for unreported and underrated tornadoes. <em>J. Appl. Meteor. Climatol.</em>, **61**, 909–930, [https://doi.org/10.1175/JAMC-D-21-0225.1](https://doi.org/10.1175/JAMC-D-21-0225.1).
+- Potvin, C. K., C. Broyles, P. S. Skinner, and H. E. Brooks, 2022: Improving estimates of U.S. tornado frequency by accounting for unreported and underrated tornadoes. <em>*J. Appl. Meteor. Climatol.*</em>, **61**, 909–930, [https://doi.org/10.1175/JAMC-D-21-0225.1](https://doi.org/10.1175/JAMC-D-21-0225.1).
 
-- Prein, A. F., and G. J. Holland, 2018: Global estimates of damaging hail hazard. <em>Wea. Climate Extremes</em>, **22**, 10–23, [https://doi.org/10.1016/j.wace.2018.10.004](https://doi.org/10.1016/j.wace.2018.10.004).
+- Prein, A. F., and G. J. Holland, 2018: Global estimates of damaging hail hazard. <em>*Wea. Climate Extremes*</em>, **22**, 10–23, [https://doi.org/10.1016/j.wace.2018.10.004](https://doi.org/10.1016/j.wace.2018.10.004).
 
-- Púčik, T., C. Castellano, P. Groenemeijer, T. Kühne, A. T. Rädler, B. Antonescu, and E. Faust, 2019: Large hail incidence and its economic and societal impacts across Europe. <em>Mon. Wea. Rev.</em>, **147**, 3901–3916, [https://doi.org/10.1175/MWR-D-19-0204.1](https://doi.org/10.1175/MWR-D-19-0204.1).
+- Púčik, T., C. Castellano, P. Groenemeijer, T. Kühne, A. T. Rädler, B. Antonescu, and E. Faust, 2019: Large hail incidence and its economic and societal impacts across Europe. <em>*Mon. Wea. Rev.*</em>, **147**, 3901–3916, [https://doi.org/10.1175/MWR-D-19-0204.1](https://doi.org/10.1175/MWR-D-19-0204.1).
 
 - QGIS Development Team, 2022: GQIS geographical information system version 3.26. QGIS Association, [https://www.qgis.org/project/visual-changelogs/visualchangelog326/](https://www.qgis.org/project/visual-changelogs/visualchangelog326/).
 
-- Rasuly, A. A., K. K. W. Cheung, and B. McBurney, 2015: Hail events across the Greater Metropolitan Severe Thunderstorm Warning Area. <em>Nat. Hazards Earth Syst. Sci.</em>, **15**, 973–984, [https://doi.org/10.5194/nhess-15-973-2015](https://doi.org/10.5194/nhess-15-973-2015).
+- Rasuly, A. A., K. K. W. Cheung, and B. McBurney, 2015: Hail events across the Greater Metropolitan Severe Thunderstorm Warning Area. <em>*Nat. Hazards Earth Syst. Sci.*</em>, **15**, 973–984, [https://doi.org/10.5194/nhess-15-973-2015](https://doi.org/10.5194/nhess-15-973-2015).
 
-- Raupach, T. H., and Coauthors, 2021: The effects of climate change on hailstorms. <em>Nat. Rev. Earth Environ.</em>, **2**, 213–226, [https://doi.org/10.1038/s43017-020-00133-9](https://doi.org/10.1038/s43017-020-00133-9).
+- Raupach, T. H., and Coauthors, 2021: The effects of climate change on hailstorms. <em>*Nat. Rev. Earth Environ.*</em>, **2**, 213–226, [https://doi.org/10.1038/s43017-020-00133-9](https://doi.org/10.1038/s43017-020-00133-9).
 
-- Raupach, T. H., J. Soderholm, A. Protat, and S. C. Sherwood, 2023a: An improved instability–shear hail proxy for Australia. <em>Mon. Wea. Rev.</em>, **151**, 545–567, [https://doi.org/10.1175/MWR-D-22-0127.1](https://doi.org/10.1175/MWR-D-22-0127.1).
+- Raupach, T. H., J. Soderholm, A. Protat, and S. C. Sherwood, 2023a: An improved instability–shear hail proxy for Australia. <em>*Mon. Wea. Rev.*</em>, **151**, 545–567, [https://doi.org/10.1175/MWR-D-22-0127.1](https://doi.org/10.1175/MWR-D-22-0127.1).
 
-- Raupach, T. H., J. S. Soderholm, R. A. Warren, and S. C. Sherwood, 2023b: Changes in hail hazard across Australia: 1979–2021. <em>npj Climate Atmos. Sci.</em>, **6**, 143, [https://doi.org/10.1038/s41612-023-00454-8](https://doi.org/10.1038/s41612-023-00454-8).
+- Raupach, T. H., J. S. Soderholm, R. A. Warren, and S. C. Sherwood, 2023b: Changes in hail hazard across Australia: 1979–2021. <em>*npj Climate Atmos. Sci.*</em>, **6**, 143, [https://doi.org/10.1038/s41612-023-00454-8](https://doi.org/10.1038/s41612-023-00454-8).
 
 - R Core Team, 2022: R: A language and environment for statistical computing version 4.2.2. R package, [https://www.r-project.org/](https://www.r-project.org/).
 
-- Saltikoff, E., J.-P. Tuovinen, J. Kotro, T. Kuitunen, and H. Hohti, 2010: A climatological comparison of radar and ground observations of hail in Finland. <em>J. Appl. Meteor. Climatol.</em>, **49**, 101–114, [https://doi.org/10.1175/2009JAMC2116.1](https://doi.org/10.1175/2009JAMC2116.1).
+- Saltikoff, E., J.-P. Tuovinen, J. Kotro, T. Kuitunen, and H. Hohti, 2010: A climatological comparison of radar and ground observations of hail in Finland. <em>*J. Appl. Meteor. Climatol.*</em>, **49**, 101–114, [https://doi.org/10.1175/2009JAMC2116.1](https://doi.org/10.1175/2009JAMC2116.1).
 
-- Schuster, S. S., R. J. Blong, and M. S. Speer, 2005: A hail climatology of the greater Sydney area and New South Wales, Australia. <em>Int. J. Climatol.</em>, **25**, 1633–1650, [https://doi.org/10.1002/joc.1199](https://doi.org/10.1002/joc.1199).
+- Schuster, S. S., R. J. Blong, and M. S. Speer, 2005: A hail climatology of the greater Sydney area and New South Wales, Australia. <em>*Int. J. Climatol.*</em>, **25**, 1633–1650, [https://doi.org/10.1002/joc.1199](https://doi.org/10.1002/joc.1199).
 
-- Schuster, S. S., R. J. Blong, and K. J. McAneney, 2006: Relationship between radar-derived hail kinetic energy and damage to insured buildings for severe hailstorms in Eastern Australia. <em>Atmos. Res.</em>, **81**, 215–235, [https://doi.org/10.1016/j.atmosres.2005.12.003](https://doi.org/10.1016/j.atmosres.2005.12.003).
+- Schuster, S. S., R. J. Blong, and K. J. McAneney, 2006: Relationship between radar-derived hail kinetic energy and damage to insured buildings for severe hailstorms in Eastern Australia. <em>*Atmos. Res.*</em>, **81**, 215–235, [https://doi.org/10.1016/j.atmosres.2005.12.003](https://doi.org/10.1016/j.atmosres.2005.12.003).
 
-- Skripniková, K., and D. Řezáčová, 2014: Radar-based hail detection. <em>Atmos. Res.</em>, **144**, 175–185, [https://doi.org/10.1016/j.atmosres.2013.06.002](https://doi.org/10.1016/j.atmosres.2013.06.002).
+- Skripniková, K., and D. Řezáčová, 2014: Radar-based hail detection. <em>*Atmos. Res.*</em>, **144**, 175–185, [https://doi.org/10.1016/j.atmosres.2013.06.002](https://doi.org/10.1016/j.atmosres.2013.06.002).
 
 - Snyder, J. C., A. V. Ryzhkov, H. B. Bluestein, and S. F. Blair, 2014: Polarimetric analysis of two giant-hail-producing supercells observed by X-band and S-band radars. *27th Conf. on Severe Local Storms*, Madison, WI, Amer. Meteor. Soc., 166, [https://ams.confex.com/ams/27SLS/webprogram/Paper255455.html](https://ams.confex.com/ams/27SLS/webprogram/Paper255455.html).
 
-- Soderholm, J., H. McGowan, H. Richter, K. Walsh, T. Weckwerth, and M. Coleman, 2016: The Coastal Convective Interactions Experiment (CCIE): Understanding the role of sea breezes for hailstorm hotspots in eastern Australia. <em>Bull. Amer. Meteor. Soc.</em>, **97**, 1687–1698, [https://doi.org/10.1175/BAMS-D-14-00212.1](https://doi.org/10.1175/BAMS-D-14-00212.1).
+- Soderholm, J., H. McGowan, H. Richter, K. Walsh, T. Weckwerth, and M. Coleman, 2016: The Coastal Convective Interactions Experiment (CCIE): Understanding the role of sea breezes for hailstorm hotspots in eastern Australia. <em>*Bull. Amer. Meteor. Soc.*</em>, **97**, 1687–1698, [https://doi.org/10.1175/BAMS-D-14-00212.1](https://doi.org/10.1175/BAMS-D-14-00212.1).
 
-- Soderholm, J., H. McGowan, H. Richter, K. Walsh, T. Weckwerth, and M. Coleman, 2017: An 18-year climatology of hailstorm trends and related drivers across southeast Queensland, Australia. <em>Quart. J. Roy. Meteor. Soc.</em>, **143**, 1123–1135, [https://doi.org/10.1002/qj.2995](https://doi.org/10.1002/qj.2995).
+- Soderholm, J., H. McGowan, H. Richter, K. Walsh, T. Weckwerth, and M. Coleman, 2017: An 18-year climatology of hailstorm trends and related drivers across southeast Queensland, Australia. <em>*Quart. J. Roy. Meteor. Soc.*</em>, **143**, 1123–1135, [https://doi.org/10.1002/qj.2995](https://doi.org/10.1002/qj.2995).
 
-- Soderholm, J. S., K. I. Turner, J. P. Brook, T. Wedd, and J. Callaghan, 2019: High-impact thunderstorms of the Brisbane Metropolitan Area. <em>J. South. Hemisphere Earth Syst. Sci.</em>, **69**, 239–251, [https://doi.org/10.1071/ES19017](https://doi.org/10.1071/ES19017).
+- Soderholm, J. S., K. I. Turner, J. P. Brook, T. Wedd, and J. Callaghan, 2019: High-impact thunderstorms of the Brisbane Metropolitan Area. <em>*J. South. Hemisphere Earth Syst. Sci.*</em>, **69**, 239–251, [https://doi.org/10.1071/ES19017](https://doi.org/10.1071/ES19017).
 
 - Soderholm, J. S., V. Louf, J. Brook, A. Protat, and R. Warren, 2022: AURA—Operational radar network level 2 archive. Accessed 25 January 2023, [https://doi.org/10.25914/JJWZ-0F13](https://doi.org/10.25914/JJWZ-0F13).
 
@@ -538,40 +572,40 @@ The predictors added to the reporting function with their associated prior. The 
 
 - Stan Development Team, 2022b: Stan modeling language users guide and reference manual. Stan Development Team, accessed 26 January 2023, [https://www.mc-stan.org](https://www.mc-stan.org).
 
-- Stržinar, G., and G. Skok, 2018: Comparison and optimization of radar-based hail detection algorithms in Slovenia. <em>Atmos. Res.</em>, **203**, 275–285, [https://doi.org/10.1016/j.atmosres.2018.01.005](https://doi.org/10.1016/j.atmosres.2018.01.005).
+- Stržinar, G., and G. Skok, 2018: Comparison and optimization of radar-based hail detection algorithms in Slovenia. <em>*Atmos. Res.*</em>, **203**, 275–285, [https://doi.org/10.1016/j.atmosres.2018.01.005](https://doi.org/10.1016/j.atmosres.2018.01.005).
 
-- Taszarek, M., J. T. Allen, P. Groenemeijer, R. Edwards, H. E. Brooks, V. Chmielewski, and S.-E. Enno, 2020: Severe convective storms across Europe and the United States. Part I: Climatology of lightning, large hail, severe wind, and tornadoes. <em>J. Climate</em>, **33**, 10 239–10 261, [https://doi.org/10.1175/JCLI-D-20-0345.1](https://doi.org/10.1175/JCLI-D-20-0345.1).
+- Taszarek, M., J. T. Allen, P. Groenemeijer, R. Edwards, H. E. Brooks, V. Chmielewski, and S.-E. Enno, 2020: Severe convective storms across Europe and the United States. Part I: Climatology of lightning, large hail, severe wind, and tornadoes. <em>*J. Climate*</em>, **33**, 10 239–10 261, [https://doi.org/10.1175/JCLI-D-20-0345.1](https://doi.org/10.1175/JCLI-D-20-0345.1).
 
-- Trapp, R. J., D. M. Wheatley, N. T. Atkins, R. W. Przybylinski, and R. Wolf, 2006: Buyer beware: Some words of caution on the use of severe wind reports in postevent assessment and research. <em>Wea. Forecasting</em>, **21**, 408–415, [https://doi.org/10.1175/WAF925.1](https://doi.org/10.1175/WAF925.1).
+- Trapp, R. J., D. M. Wheatley, N. T. Atkins, R. W. Przybylinski, and R. Wolf, 2006: Buyer beware: Some words of caution on the use of severe wind reports in postevent assessment and research. <em>*Wea. Forecasting*</em>, **21**, 408–415, [https://doi.org/10.1175/WAF925.1](https://doi.org/10.1175/WAF925.1).
 
-- Tuovinen, J.-P., A.-J. Punkka, J. Rauhala, H. Hohti, and D. M. Schultz, 2009: Climatology of severe hail in Finland: 1930–2006. <em>Mon. Wea. Rev.</em>, **137**, 2238–2249, [https://doi.org/10.1175/2008MWR2707.1](https://doi.org/10.1175/2008MWR2707.1).
+- Tuovinen, J.-P., A.-J. Punkka, J. Rauhala, H. Hohti, and D. M. Schultz, 2009: Climatology of severe hail in Finland: 1930–2006. <em>*Mon. Wea. Rev.*</em>, **137**, 2238–2249, [https://doi.org/10.1175/2008MWR2707.1](https://doi.org/10.1175/2008MWR2707.1).
 
-- Tuovinen, J.-P., J. Rauhala, and D. M. Schultz, 2015: Significant-hail-producing storms in Finland: Convective-storm environment and mode. <em>Wea. Forecasting</em>, **30**, 1064–1076, [https://doi.org/10.1175/WAF-D-14-00159.1](https://doi.org/10.1175/WAF-D-14-00159.1).
+- Tuovinen, J.-P., J. Rauhala, and D. M. Schultz, 2015: Significant-hail-producing storms in Finland: Convective-storm environment and mode. <em>*Wea. Forecasting*</em>, **30**, 1064–1076, [https://doi.org/10.1175/WAF-D-14-00159.1](https://doi.org/10.1175/WAF-D-14-00159.1).
 
-- Vakayil, A., and V. R. Joseph, 2022: Data twinning. <em>Stat. Anal. Data Min.</em>, **15**, 598–610, [https://doi.org/10.1002/sam.11574](https://doi.org/10.1002/sam.11574).
+- Vakayil, A., and V. R. Joseph, 2022: Data twinning. <em>*Stat. Anal. Data Min.*</em>, **15**, 598–610, [https://doi.org/10.1002/sam.11574](https://doi.org/10.1002/sam.11574).
 
-- Vehtari, A., A. Gelman, and J. Gabry, 2017: Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. <em>Stat. Comput.</em>, **27**, 1413–1432, [https://doi.org/10.1007/s11222-016-9696-4](https://doi.org/10.1007/s11222-016-9696-4).
+- Vehtari, A., A. Gelman, and J. Gabry, 2017: Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC. <em>*Stat. Comput.*</em>, **27**, 1413–1432, [https://doi.org/10.1007/s11222-016-9696-4](https://doi.org/10.1007/s11222-016-9696-4).
 
-- Vehtari, A., A. Gelman, D. Simpson, B. Carpenter, and P.-C. Bürkner, 2021: Rank-normalization, folding, and localization: An improved R ^ for assessing convergence of MCMC. <em>Bayesian Anal.</em>, **16**, 695–702, [https://doi.org/10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
+- Vehtari, A., A. Gelman, D. Simpson, B. Carpenter, and P.-C. Bürkner, 2021: Rank-normalization, folding, and localization: An improved R ^ for assessing convergence of MCMC. <em>*Bayesian Anal.*</em>, **16**, 695–702, [https://doi.org/10.1214/20-BA1221](https://doi.org/10.1214/20-BA1221).
 
 - Vehtari, A., J. Gabry, M. Magnusson, Y. Yao, P.-C. Bürkner, T. Paananen, and A. Gelman, 2023: Efficient LOO-CV and WAIC for Bayesian models, version 2.6.0. R package, [https://mc-stan.org/loo/reference/loo-package.html](https://mc-stan.org/loo/reference/loo-package.html).
 
-- Waldvogel, A., B. Federer, and P. Grimm, 1979: Criteria for the detection of hail cells. <em>J. Appl. Meteor.</em>, **18**, 1521–1525, [https://doi.org/10.1175/1520-0450(1979)018<1521:CFTDOH&gt;2.0.CO;2](https://doi.org/10.1175/1520-0450%281979%29018%3C1521:CFTDOH%3E2.0.CO;2).
+- Waldvogel, A., B. Federer, and P. Grimm, 1979: Criteria for the detection of hail cells. <em>*J. Appl. Meteor.*</em>, **18**, 1521–1525, [https://doi.org/10.1175/1520-0450(1979)018&lt;1521:CFTDOH&gt;2.0.CO;2](https://doi.org/10.1175/1520-0450(1979)018%3C1521:CFTDOH%3E2.0.CO;2).
 
-- Warren, R. A., H. A. Ramsay, S. T. Siems, M. J. Manton, J. R. Peter, A. Protat, and A. Pillalamarri, 2020: Radar-based climatology of damaging hailstorms in Brisbane and Sydney, Australia. <em>Quart. J. Roy. Meteor. Soc.</em>, **146**, 505–530, [https://doi.org/10.1002/qj.3693](https://doi.org/10.1002/qj.3693).
+- Warren, R. A., H. A. Ramsay, S. T. Siems, M. J. Manton, J. R. Peter, A. Protat, and A. Pillalamarri, 2020: Radar-based climatology of damaging hailstorms in Brisbane and Sydney, Australia. <em>*Quart. J. Roy. Meteor. Soc.*</em>, **146**, 505–530, [https://doi.org/10.1002/qj.3693](https://doi.org/10.1002/qj.3693).
 
-- Wendt, N. A., and I. L. Jirak, 2021: An hourly climatology of operational MRMS MESH-diagnosed severe and significant hail with comparisons to *storm data* hail reports. <em>Wea. Forecasting</em>, **36**, 645–659, [https://doi.org/10.1175/WAF-D-20-0158.1](https://doi.org/10.1175/WAF-D-20-0158.1).
+- Wendt, N. A., and I. L. Jirak, 2021: An hourly climatology of operational MRMS MESH-diagnosed severe and significant hail with comparisons to *storm data* hail reports. <em>*Wea. Forecasting*</em>, **36**, 645–659, [https://doi.org/10.1175/WAF-D-20-0158.1](https://doi.org/10.1175/WAF-D-20-0158.1).
 
-- Wickham, H., and Coauthors, 2019: Welcome to the tidyverse. <em>J. Open Source Software</em>, **4**, 1686, [https://doi.org/10.21105/joss.01686](https://doi.org/10.21105/joss.01686).
+- Wickham, H., and Coauthors, 2019: Welcome to the tidyverse. <em>*J. Open Source Software*</em>, **4**, 1686, [https://doi.org/10.21105/joss.01686](https://doi.org/10.21105/joss.01686).
 
 - Wilks, D. S., 2011: *Statistical Methods in the Atmospheric Sciences*. 3rd ed. Elsevier, 676 pp.
 
-- Williams, E., and Coauthors, 1999: The behavior of total lightning activity in severe Florida thunderstorms. <em>Atmos. Res.</em>, **51**, 245–265, [https://doi.org/10.1016/S0169-8095(99)00011-3](https://doi.org/10.1016/S0169-8095%2899%2900011-3).
+- Williams, E., and Coauthors, 1999: The behavior of total lightning activity in severe Florida thunderstorms. <em>*Atmos. Res.*</em>, **51**, 245–265, [https://doi.org/10.1016/S0169-8095(99)00011-3](https://doi.org/10.1016/S0169-8095(99)00011-3).
 
 - Wilson, C. J., K. Ortega, and V. Lakshmanan, 2009: Evaluating multi-radar, multi-sensor hail diagnosis with high resolution hail reports. *25th Conf. on Interactive Information Processing Systems*, Phoeniz, AZ, Amer. Meteor. Soc., P2.9, [https://ams.confex.com/ams/pdfpapers/146206.pdf](https://ams.confex.com/ams/pdfpapers/146206.pdf).
 
-- Witt, A., M. D. Eilts, G. J. Stumpf, J. T. Johnson, E. D. W. Mitchell, and K. W. Thomas, 1998: An enhanced hail detection algorithm for the WSR-88D. <em>Wea. Forecasting</em>, **13**, 286–303, [https://doi.org/10.1175/1520-0434(1998)013<0286:AEHDAF&gt;2.0.CO;2](https://doi.org/10.1175/1520-0434%281998%29013%3C0286:AEHDAF%3E2.0.CO;2).
+- Witt, A., M. D. Eilts, G. J. Stumpf, J. T. Johnson, E. D. W. Mitchell, and K. W. Thomas, 1998: An enhanced hail detection algorithm for the WSR-88D. <em>*Wea. Forecasting*</em>, **13**, 286–303, [https://doi.org/10.1175/1520-0434(1998)013&lt;0286:AEHDAF&gt;2.0.CO;2](https://doi.org/10.1175/1520-0434(1998)013%3C0286:AEHDAF%3E2.0.CO;2).
 
-- Witt, A., D. W. Burgess, A. Seimon, J. T. Allen, J. C. Snyder, and H. B. Bluestein, 2018: Rapid-scan radar observations of an Oklahoma tornadic hailstorm producing giant hail. <em>Wea. Forecasting</em>, **33**, 1263–1282, [https://doi.org/10.1175/WAF-D-18-0003.1](https://doi.org/10.1175/WAF-D-18-0003.1).
+- Witt, A., D. W. Burgess, A. Seimon, J. T. Allen, J. C. Snyder, and H. B. Bluestein, 2018: Rapid-scan radar observations of an Oklahoma tornadic hailstorm producing giant hail. <em>*Wea. Forecasting*</em>, **33**, 1263–1282, [https://doi.org/10.1175/WAF-D-18-0003.1](https://doi.org/10.1175/WAF-D-18-0003.1).
 
-- Yeo, I.-K., and R. A. Johnson, 2000: A new family of power transformations to improve normality or symmetry. <em>Biometrika</em>, **87**, 954–959, [https://doi.org/10.1093/biomet/87.4.954](https://doi.org/10.1093/biomet/87.4.954).
+- Yeo, I.-K., and R. A. Johnson, 2000: A new family of power transformations to improve normality or symmetry. <em>*Biometrika*</em>, **87**, 954–959, [https://doi.org/10.1093/biomet/87.4.954](https://doi.org/10.1093/biomet/87.4.954).

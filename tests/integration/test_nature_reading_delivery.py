@@ -61,9 +61,10 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
     parsed = []
     parse_metadata = _springer_dom.parse_html_metadata
 
-    def record_parse(text, url):
+    def record_parse(text, url, original):
+        assert original.h1.get_text(strip=True) == TITLE
         parsed.append(url)
-        return parse_metadata(text, url)
+        return parse_metadata(text, url, original)
 
     monkeypatch.setattr(_springer_dom, "parse_html_metadata", record_parse)
 
@@ -137,7 +138,7 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
         manifest = json.loads(
             Path(receipt["manifest_path"]).read_text(encoding="utf-8")
         )
-        assert manifest["schema_version"] == 6
+        assert manifest["schema_version"] == 7
         section_artifact = next(
             a for a in manifest["output_artifacts"] if a["kind"] == "section_index"
         )

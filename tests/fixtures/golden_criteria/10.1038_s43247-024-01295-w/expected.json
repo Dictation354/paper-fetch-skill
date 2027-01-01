@@ -1,11 +1,11 @@
 {
   "counts": {
     "abstract_sections": 1,
-    "body_sections": 17,
+    "body_sections": 13,
     "figures": 5,
     "references": 72,
     "sections": 27,
-    "tables": 0
+    "tables": 1
   },
   "expected_content_kind": "fulltext",
   "has": {

@@ -63,7 +63,10 @@ def test_paywalled_index_discovers_material_without_body_or_archival(
     forbidden.assert_not_called()
 
 
-def test_index_uses_panel_signature_and_excludes_body_and_unrelated_assets():
+@pytest.mark.parametrize("download", [False, True])
+def test_index_uses_panel_signature_and_excludes_body_and_unrelated_assets(
+    monkeypatch, tmp_path, download
+):
     cdn = "https://oup.silverchair-cdn.com/oup/backfile/data.pdf"
     links = f'''<a href="{cdn}?part=1&amp;Signature=old">Supplementary data</a>
     <div class="dataSuppLink"><a href="{cdn}?part=1&amp;Signature=new&amp;Expires=123">File 1</a></div>
@@ -73,14 +76,27 @@ def test_index_uses_panel_signature_and_excludes_body_and_unrelated_assets():
     <img src="/figure.png"><a href="https://example.org/reference.pdf">Reference</a>
     <a href="javascript:;">Supplementary Data</a>'''
     transport = index_transport(html_page(DOI, links=links))
-    with RuntimeContext(env={}, transport=transport) as context:
-        result, _ = OxfordAcademicClient(transport, {}).fetch_supplementary(
-            DOI, META, None, context=context
+    client = OxfordAcademicClient(transport, {})
+    downloader = mock.Mock(return_value={"assets": [], "asset_failures": []})
+    monkeypatch.setattr(client, "download_related_assets", downloader)
+    with RuntimeContext(env={}, transport=transport, asset_profile="all") as context:
+        result, _ = client.fetch_supplementary(
+            DOI, META, tmp_path if download else None, context=context
         )
+    if download:
+        downloader.assert_called_once()
+        raw = downloader.call_args.args[2]
+        assert [item["url"] for item in raw.content.extracted_assets] == [
+            cdn + "?part=1&Signature=new&Expires=123",
+            cdn + "?part=2&Signature=second",
+        ]
+    else:
+        downloader.assert_not_called()
     assert [asset["url"] for asset in result.assets] == [
-        cdn + "?part=1&Signature=new&Expires=123",
-        cdn + "?part=2&Signature=second",
+        cdn + "?part=1&Expires=123",
+        cdn + "?part=2",
     ]
+    assert "Signature=" not in repr(result.assets)
 
 
 @pytest.mark.parametrize(
@@ -129,6 +145,7 @@ def test_partial_download_preserves_failed_item_and_provider_diagnostics(
     def download(doi, metadata, raw, output_dir, *, asset_profile, context):
         assert doi == DOI and output_dir == tmp_path and asset_profile == "all"
         assert raw.provider == "oxfordacademic" and raw.content.route_kind == "html"
+        (tmp_path / "data.csv").write_text("x,y\n1,2\n")
         assert [asset["kind"] for asset in raw.content.extracted_assets] == [
             "supplementary"
         ] * 2

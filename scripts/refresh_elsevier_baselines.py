@@ -26,73 +26,90 @@ def json_bytes(value):
 
 def refresh_html(path):
     from tests.support.formula_runtime import captured_formula_environment
+    from tests.support.replay import freeze_request_artifacts
 
+    from paper_fetch.delivery.output import serialize_envelope
     from paper_fetch.formula.convert import formula_runtime_env
-    from paper_fetch.models.schema import FetchEnvelope, coerce_acquisition_provenance
-    from paper_fetch.providers import _elsevier_html
+    from paper_fetch.models.schema import RenderOptions, coerce_acquisition_provenance
     from paper_fetch.providers._payloads import build_provider_payload
     from paper_fetch.providers.elsevier import ElsevierClient
+    from paper_fetch.runtime import RuntimeContext
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+    from paper_fetch.workflow.acceptance.delivery_fidelity import (
+        DeliveryInput,
+        check_export,
+    )
+    from paper_fetch.workflow.acceptance.source_audit import verify_article_sources
+    from paper_fetch.workflow.rendering import build_fetch_envelope
 
     path = Path(path)
-    source = path.with_name("original.html")
     provenance_path = path.with_name("provenance.json")
     provenance = json.loads(provenance_path.read_text())
     article_path = path.with_name("article.json")
-    old = json.loads(article_path.read_text()) if article_path.exists() else None
-    # Archived article metadata preserves the original request, including an
-    # absent DOI. The page supplies its independently observed citation DOI.
-    metadata = dict(old["metadata"]) if old else {"doi": provenance.get("doi")}
     url = provenance["final_url"]
-    body = source.read_bytes()
-    with formula_runtime_env(captured_formula_environment()):
-        markdown, extraction = _elsevier_html.extract_markdown(
-            body.decode(), url, metadata=metadata
-        )
-        outputs = {path: markdown.encode()}
-        if old is not None:
-            metadata.update(title=extraction["title"])
-            payload = build_provider_payload(
-                provider="elsevier",
-                route_kind="html",
-                source_url=url,
-                content_type="text/html",
-                body=body,
-                markdown_text=markdown,
-                merged_metadata=metadata,
-                diagnostics={"extraction": extraction},
-                warnings=old["quality"]["warnings"],
-                trace_events=[fulltext_event("elsevier", "ok", route="html")],
-            )
-            # These thirteen captures requested no assets; do not discover or
-            # download new assets while refreshing derived text.
-            assert not old["assets"]
-            profile = old["quality"]["asset_summary"]["profile"]
-            article = ElsevierClient(None, {}).to_article_model(metadata, payload)
+    body = path.with_name("original.html").read_bytes()
+    assert hashlib.sha256(body).hexdigest() == provenance["sha256"]
+    # Recover the DOI and fields from the page, without feeding back a previous extraction.
+    metadata = {"landing_page_url": url}
+    client = ElsevierClient(None, {})
+    payload = build_provider_payload(
+        provider="elsevier",
+        route_kind="html",
+        route_name="browser_html",
+        source_url=url,
+        content_type="text/html; charset=utf-8",
+        body=body,
+        trace_events=[fulltext_event("elsevier", "ok", route="html")],
+    )
+    with (
+        formula_runtime_env(captured_formula_environment()),
+        RuntimeContext(asset_profile="none") as context,
+    ):
+        client.ensure_html_markdown(payload, metadata, context=context)
+        assert payload.content.body_sections and payload.content.markdown_text
+        outputs = {path: (payload.content.markdown_text + "\n").encode()}
+        if article_path.exists():
+            old = json.loads(article_path.read_text())
+            assert old["quality"]["asset_summary"]["profile"] == "none"
+            article = client.to_article_model(metadata, payload, context=context)
             article.acquisition = coerce_acquisition_provenance(old["acquisition"])
-            outputs[article_path] = json_bytes(article.to_dict())
-            final = article.to_ai_markdown(
-                include_refs="all",
-                max_tokens="full_text",
-                asset_profile=profile,
+            verify_article_sources(payload.content, article)
+            render = RenderOptions(
+                include_refs="all", max_tokens="full_text", asset_profile="none"
             )
-            outputs[path.with_name("article.md")] = final.encode()
-            envelope = FetchEnvelope(
-                doi=article.doi,
-                source=article.source,
-                article=article,
-                markdown=final,
-                quality=article.quality,
-                trace=article.trace,
-                acquisition=article.acquisition,
-            )
+            modes = {"article", "markdown"}
+            envelope = build_fetch_envelope(article, modes=modes, render=render)
+            request = DeliveryInput(envelope, render)
+            with tempfile.TemporaryDirectory() as tmp:
+                _, checks = freeze_request_artifacts(
+                    request, Path(tmp) / "read", root=Path(tmp)
+                )
+            for kind, target in (
+                ("json", article_path),
+                ("markdown", path.with_name("article.md")),
+            ):
+                data = serialize_envelope(envelope, output_format=kind).encode()
+                if kind == "json":
+                    data += b"\n"
+                outputs[target] = data
+                check_export(
+                    checks,
+                    request=request,
+                    payload=data,
+                    output_format=kind,
+                    target=target.name,
+                    target_path=target,
+                )
             acceptance = evaluate_fetch_acceptance(
                 envelope,
-                asset_profile=profile,
+                asset_profile="none",
                 expected_doi=provenance["doi"],
-                requested_outputs={"article", "markdown"},
-            ).model_dump(mode="json")
-            outputs[path.with_name("acceptance.json")] = json_bytes(acceptance)
+                requested_outputs=modes,
+                delivery_checks=checks,
+            )
+            outputs[path.with_name("acceptance.json")] = json_bytes(
+                acceptance.model_dump(mode="json")
+            )
     for record in provenance.get("outputs", []):
         target = ROOT / record["path"]
         if target in {path, path.with_name("article.md")}:

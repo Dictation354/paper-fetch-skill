@@ -4,35 +4,35 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import asdict, replace
+from html.entities import html5
 from typing import Any
-from urllib.parse import quote, unquote, urljoin, urlparse
+from urllib.parse import SplitResult, quote, unquote, urljoin, urlparse, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
+from ..extraction.attachment_ledger import MATERIAL_HEADINGS, discover_attachments
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
-from ..extraction.html.assets.figures import _figure_assets_from_soup_node
-from ..extraction.html.formula_rules import (
-    is_display_formula_node,
-    is_tex_formula_script_node,
-)
+from ..extraction.html.assets.supplementary import attachment_assets
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import COMMON_ACCESS_BLOCK_TOKENS
 from ..extraction.html.signals import HtmlExtractionFailure
-from ..extraction.markdown_render.formulas import (
-    html_formula_latex_from_node,
-)
 from ..extraction.markdown_render.sections import (
+    BodyEvidence,
     mark_source_selectors,
-    render_clean_text_from_html,
     render_source_sections,
-    render_source_table_cell,
     source_section_payload,
     source_selector,
 )
-from ..formula.validation import capture_formula_diagnostics
-from ..markdown.math import render_inline_latex_markdown
-from ..models.schema import Section, SemanticLosses
+from ..extraction.source_objects import prepare_table
+from ..http import redact_url_for_cache
+from ..models.attribution import (
+    AffiliationRecord,
+    AuthorNoteRecord,
+    AuthorRecord,
+    ContributionRecord,
+    FundingRecord,
+)
+from ..models.schema import Section
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
 from ..quality.html_availability import (
@@ -41,15 +41,9 @@ from ..quality.html_availability import (
 )
 from ..quality.html_signals import TextMarkerRule, TextMarkerSignalSet
 from ..utils import extend_unique, normalize_text
-from ._html_references import (
-    _reference_doi,
-    _reference_year,
-)
-from .atypon_browser_workflow.formulas import (
-    _normalize_display_formula_blocks,
-    _normalize_inline_formula_image_nodes,
-    _structured_latex_from_math_node,
-)
+from ._attribution import append_statement, byline_payload
+from ._html_references import citation_meta_fields, html_citation
+from ._silverchair_references import meta_reference
 
 # SITE_UI_COPY_REGRESSION_MARKER: IOPScience article chrome selectors and labels.
 IOP_SITE_RULE_OVERRIDES: dict[str, object] = {
@@ -87,7 +81,6 @@ IOP_SITE_RULE_OVERRIDES: dict[str, object] = {
 
 IOP_EXTRACTION_CLEANUP_SELECTORS = (
     ".article-abstract > #articleId.hide",
-    ".article-abstract > .export-options",
     ".linked-articles--issue-nav",
     ".article-content > .wd-jnl-art-license > img.jnl-art-license__logo",
     ".references .article-references__title > button.reveal-trigger.article-references[aria-controls='references-wrapper']",
@@ -112,12 +105,6 @@ IOP_ACCEPTED_FIGURE_PREVIEW_URL_TOKENS = ("_online.",)
 IOP_HIGH_RESOLUTION_FIGURE_URL_PATTERN = re.compile(
     r"(?P<stem>.+)_(?:lr|online)(?P<suffix>\.(?:jpe?g|png|gif|webp))(?:[?#].*)?$",
     re.IGNORECASE,
-)
-IOP_SUPPLEMENTARY_ATTACHMENT_ID_PATTERN = re.compile(r"^(?:SM|supp)\d+$", re.IGNORECASE)
-IOP_SUPPLEMENTARY_TEXT_TOKENS = (
-    "supplementary material",
-    "supporting information",
-    "supplementary data",
 )
 IOP_ACCESS_BLOCK_TEXT_TOKENS = (
     *COMMON_ACCESS_BLOCK_TOKENS,
@@ -241,53 +228,22 @@ def pdf_candidate_urls(
     return candidates
 
 
-def extract_authors(html_text: str) -> list[str]:
-    return list(parse_html_metadata(html_text, "").get("authors") or [])
-
-
-def _extract_references_from_metadata(
-    metadata: Mapping[str, Any],
-) -> list[dict[str, str | None]]:
-    parsed: list[dict[str, str | None]] = []
-    raw_meta = metadata.get("raw_meta")
-    values = []
-    if isinstance(raw_meta, Mapping):
-        raw_values = raw_meta.get("citation_reference") or []
-        values = raw_values if isinstance(raw_values, list) else [raw_values]
-    for index, value in enumerate(values, 1):
-        reference = _parse_citation_reference_meta(value)
-        raw = normalize_text(reference.get("raw"))
-        if not raw:
-            continue
-        reference["label"] = f"{index}."
-        parsed.append(reference)
-    return parsed
-
-
 def _parse_citation_reference_meta(value: Any) -> dict[str, str | None]:
     fields: dict[str, list[str]] = {}
-    for chunk in str(value or "").split(";"):
-        key, separator, raw_value = chunk.partition("=")
-        if not separator:
-            continue
-        normalized_key = normalize_text(key).lower()
-        normalized_value = normalize_text(raw_value)
-        if normalized_key and normalized_value:
-            fields.setdefault(normalized_key, []).append(normalized_value)
+    for key, text in citation_meta_fields(str(value or "")):
+        fields.setdefault(key, []).append(text)
 
-    authors = fields.get("citation_author") or []
-    title = normalize_text((fields.get("citation_title") or [""])[0])
-    journal = normalize_text((fields.get("citation_journal_title") or [""])[0])
-    publisher = normalize_text((fields.get("citation_publisher") or [""])[0])
-    conference = normalize_text((fields.get("citation_conference_title") or [""])[0])
-    institution = normalize_text(
-        (fields.get("citation_dissertation_institution") or [""])[0]
-    )
-    year = normalize_text((fields.get("citation_publication_date") or [""])[0])
-    volume = normalize_text((fields.get("citation_volume") or [""])[0])
-    first_page = normalize_text((fields.get("citation_firstpage") or [""])[0])
-    last_page = normalize_text((fields.get("citation_lastpage") or [""])[0])
-    doi = normalize_text((fields.get("citation_doi") or [""])[0]) or None
+    authors = fields.get("author") or []
+    title = normalize_text((fields.get("title") or [""])[0])
+    journal = normalize_text((fields.get("journal_title") or [""])[0])
+    publisher = normalize_text((fields.get("publisher") or [""])[0])
+    conference = normalize_text((fields.get("conference_title") or [""])[0])
+    institution = normalize_text((fields.get("dissertation_institution") or [""])[0])
+    year = normalize_text((fields.get("publication_date") or [""])[0])
+    volume = normalize_text((fields.get("volume") or [""])[0])
+    first_page = normalize_text((fields.get("firstpage") or [""])[0])
+    last_page = normalize_text((fields.get("lastpage") or [""])[0])
+    doi = normalize_text((fields.get("doi") or [""])[0]) or None
     pages = "-".join(part for part in (first_page, last_page) if part)
     parts = [
         ", ".join(authors),
@@ -355,22 +311,17 @@ def _take_references(
         for node in records:
             if node.parent is None or node.find_parent(["li"]) is not None:
                 continue
-            for control in node.select(".reference-links, .ref-links, .citation-links"):
-                control.decompose()
-            for link in node.select("a[href]"):
-                link["href"] = urljoin(source_url, str(link["href"]))
-            raw = render_clean_text_from_html(node)
-            if raw:
-                entries.append(
-                    {
-                        "raw": raw,
-                        "label": str(
-                            node.get("data-counter") or f"{len(entries) + 1}."
-                        ),
-                        "doi": _reference_doi(node),
-                        "year": _reference_year(node, raw),
-                    }
-                )
+            label = node.get("data-counter")
+            if not label and node.name == "li" and node.parent.name == "ol":
+                label = node.get("value") or len(entries) + 1
+            if record := html_citation(
+                [node],
+                source_url=source_url,
+                label=str(label or ""),
+                identifiers=node,
+                controls=".reference-links, .ref-links, .citation-links",
+            ):
+                entries.append(record)
             node.decompose()
         for heading in panel.select(":scope > h2"):
             if (
@@ -379,21 +330,27 @@ def _take_references(
                 and panel.select_one("ol, ul")
             ):
                 heading.decompose()
-    if entries:
-        return entries
-    return _extract_references_from_metadata(
-        {
-            "raw_meta": {
-                "citation_reference": [
-                    str(n.get("content") or "")
-                    for n in soup.select("meta[name='citation_reference']")
-                ]
-            }
+    if not entries:
+        # The browser can leave only the metadata slots and citation links.
+        # Empty slots still consume their original number.
+        numbered = {
+            int(match[1])
+            for anchor in column.select("a[href]")
+            if (link := urlparse(urljoin(source_url, str(anchor["href"]))))
+            and link[:3] == urlparse(source_url)[:3]
+            and (match := re.search(r"bib(\d+)$", link.fragment))
+            and anchor.get_text(strip=True) == match[1]
         }
-    )
+        for index, meta in enumerate(soup.select("meta[name='citation_reference']"), 1):
+            fields = _parse_citation_reference_meta(meta.get("content"))
+            if fields["raw"]:
+                if index in numbered:
+                    fields["label"] = str(index)
+                entries.append(meta_reference(meta, fields))
+    return entries
 
 
-def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
+def _mark_regions(column: Tag, soup: BeautifulSoup, source_url: str) -> dict:
     abstracts = [column] if column.css.match(_ABSTRACT) else column.select(_ABSTRACT)
     for abstract in abstracts:
         if abstract.get("id") == "abstracts" and abstract.select_one(_ABSTRACT):
@@ -410,6 +367,11 @@ def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
                 abstract["lang"] = (
                     language_owner["lang"] if language_owner else declaration["content"]
                 )
+    for notice in column.select(
+        ":scope > .wd-jnl-art-info-bottom.article-text:has(+ .wd-jnl-art-full-text)"
+    ):
+        notice["data-paper-fetch-section-kind"] = "front_matter"
+        notice["data-paper-fetch-source"] = source_selector(notice)
     for fragment in column.select("#supplDataLink"):
         link = (
             fragment
@@ -422,6 +384,7 @@ def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
                 attrs={
                     "data-paper-fetch-section-kind": "supplementary",
                     "data-paper-fetch-source": source_selector(link),
+                    "data-paper-fetch-path": link["data-paper-fetch-path"],
                 },
             )
             link.wrap(wrapper)
@@ -443,18 +406,40 @@ def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
         if ack["id"] in acknowledgments
         for sibling in ack.find_next_siblings("h2", class_="header-anchor")
     }
+    contributions: list[ContributionRecord] = []
+    funding: list[FundingRecord] = []
+    regions = []
     for heading in column.select("h2.header-anchor"):
         following = heading.find_next_sibling()
         if following is None or not following.css.match(".article-text"):
             continue
         owner_id = str(heading.get("id") or "")
         title = heading.get_text(" ", strip=True).casefold()
+        author_statement = id(heading) in author_tail and following.has_attr(
+            "data-mobile-collapse"
+        )
         if owner_id in acknowledgments or (
-            id(heading) in author_tail
-            and following.has_attr("data-mobile-collapse")
-            and title in {"contributions", "funding"}
+            author_statement
+            and title in {"competing interests", "conflict of interest"}
         ):
             role = "back_matter"
+        elif author_statement and title in {
+            "author contributions",
+            "author contributions statement",
+            "contributions",
+            "funding",
+        }:
+            role = "back_matter"
+            for paragraph in following.find_all("p", recursive=False):
+                append_statement(
+                    "funding" if title == "funding" else "contribution",
+                    paragraph,
+                    source_url=source_url,
+                    contributions=contributions,
+                    funding=funding,
+                )
+        elif author_statement and title == "code availability":
+            role = "code_availability"
         elif following.has_attr("data-mobile-collapse") and title in {
             "data availability",
             "data availability statement",
@@ -464,6 +449,9 @@ def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
             role = "back_matter"
         else:
             continue
+        regions.append((heading, following, role))
+    # Preserve the original selectors until all statements have been recorded.
+    for heading, following, role in regions:
         wrapper = soup.new_tag(
             "section",
             attrs={
@@ -473,38 +461,101 @@ def _mark_regions(column: Tag, soup: BeautifulSoup) -> None:
         )
         heading.wrap(wrapper)
         wrapper.append(following.extract())
+    return byline_payload([], [], contributions=contributions, funding=funding)
 
 
-def _author_sections(soup: BeautifulSoup, source_url: str) -> list[Section]:
-    # The same definition list is offered in both the desktop and mobile toolbar.
-    authors = soup.select_one(
+def _author_fields(soup: BeautifulSoup, source_url: str) -> tuple[dict, list[Section]]:
+    # Desktop and mobile toolbars expose the same dt/dd pairs. A contact
+    # address alone does not make the person a corresponding author.
+    directory = soup.select_one(
         "#page-content .article-head #nav-dropdown-authors dl"
     ) or soup.select_one(
         "#page-content .article-head [data-toolbar-container='authors']"
     )
-    if authors is None:
-        return []
-    sections = []
-    for name in authors.select("dt.author-list__name"):
+    if not directory:
+        return {}, []
+    authors: list[AuthorRecord] = []
+    affiliations = []
+    notes = []
+    statements = []
+    for name in directory.select("dt.author-list__name"):
+        author = AuthorRecord(
+            f"author-{len(authors) + 1}",
+            name.get_text(" ", strip=True),
+            len(authors),
+            source_selector=source_selector(name),
+        )
+        authors.append(author)
         details = name.find_next_sibling()
-        if details is None or details.name != "dd":
+        if not details or details.name != "dd":
             continue
-        for label in details.select("h2.author-list__heading"):
-            label.name = "p"
-        for icon in details.select("a[data-ga-event='orcid--text'] svg"):
-            icon.decompose()
-        for section in render_source_sections(
-            details, kind="front_matter", source_url=source_url
-        ):
-            sections.append(
-                replace(
-                    section,
-                    heading=name.get_text(" ", strip=True),
-                    level=3,
-                    source_selector=source_selector(details),
+        author.identifiers = [
+            link["href"]
+            for link in details.select(":scope > p > a[href]")
+            if urlparse(link["href"]).hostname in {"orcid.org", "www.orcid.org"}
+        ]
+        for heading in details.select(":scope > .author-list__heading"):
+            group = heading.find_next_sibling()
+            if not group or group.name != "div":
+                continue
+            field = heading.get_text(strip=True).casefold()
+            for paragraph in group.find_all("p", recursive=False):
+                text = paragraph.get_text(" ", strip=True)
+                key = source_selector(paragraph)
+                links = [
+                    urljoin(source_url, a["href"]) for a in paragraph.select("a[href]")
+                ]
+                if field in {"author notes", "affiliations"} and re.fullmatch(
+                    r"\*?\s*Authors? to whom any correspondence should be addressed\.",
+                    text,
+                ):
+                    role = "correspondence"
+                    author.corresponding = True
+                elif field == "affiliations":
+                    affiliations.append(AffiliationRecord(key, None, text, key))
+                    author.affiliation_ids.append(key)
+                    continue
+                elif field == "email":
+                    role = "contact"
+                else:
+                    role = "author_note"
+                    statements.extend(
+                        render_source_sections(
+                            paragraph, kind="front_matter", source_url=source_url
+                        )
+                    )
+                author.note_ids.append(key)
+                notes.append(
+                    AuthorNoteRecord(key, role, [author.author_id], text, links, key)
                 )
-            )
-    return sections
+    payload = byline_payload(authors, affiliations, notes)
+    if authors:
+        payload["authors"] = [author.display_name for author in authors]
+    return payload, statements
+
+
+def _mark_algorithm_indent(owner: Tag, table: Tag) -> None:
+    # The single column after a proclamation carries the line number and
+    # nesting depth in one text node, before the first keyword or formula.
+    title = owner.find_previous_sibling()
+    if (
+        not title
+        or title.name != "p"
+        or not title.select_one(
+            ":scope > strong:has(> a.proclaim-title[name]) + span.proclaim"
+        )
+    ):
+        return
+    rows = table.select(":scope > tbody > tr")
+    if not rows or not all(row.select_one(":scope > td:only-child") for row in rows):
+        return
+    for row in rows:
+        cell = row.td
+        first = cell.contents[0] if cell.contents else None
+        if isinstance(first, NavigableString) and re.fullmatch(
+            r"\xa0+\d+:\xa0+", first
+        ):
+            cell["data-paper-fetch-indent"] = "true"
 
 
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
@@ -528,38 +579,48 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     title = str(source_metadata.get("title") or title or "")
     meta = {**(metadata or {}), "title": title}
     mark_source_selectors(column)
-    _mark_object_sources(column)
     for region in column.select(f"{_ABSTRACT}, {_REFERENCE_PANEL}"):
         region["data-paper-fetch-source"] = source_selector(region)
-    _mark_regions(column, soup)
+    statements = _mark_regions(column, soup, source_url)
     if heading := column.select_one(":scope > h1"):
         if heading.get_text(" ", strip=True) == title:
             heading.decompose()
     _remove_iop_article_chrome(column)
+    # A baseline entity glyph supplies two independently named HTML entities.
+    # Keep the marked source path and the original src on the working node.
+    for image in column.select('img[align="baseline"][src][alt]'):
+        url = urlparse(urljoin(source_url, str(image["src"])))
+        glyph = re.fullmatch(r"/Entities/(\w+)\.gif", url.path)
+        if url.hostname == "cdn.images.iop.org" and glyph:
+            value = html5.get(glyph[1] + ";")
+            if value and value == html5.get(str(image["alt"]) + ";"):
+                image.name = "span"
+                image.string = value
     references = _take_references(soup, column, source_url)
-    assets = _source_formula_images(column, source_url)
-    losses = SemanticLosses()
-    _normalize_display_formula_blocks(column, losses)
-    iop_before_inline_formula_normalization(column)
-    _normalize_inline_formula_image_nodes(column, losses)
-    assets.extend(_figure_assets(column, source_url))
+    _prepare_figures(column, source_url)
+    for marker in column.select("li.indices-list > .indices-id:first-child"):
+        if marker.find_next_sibling(class_="indices-content"):
+            marker.parent["data-list-item-label"] = marker.get_text(strip=True)
+            marker.decompose()
     for owner in column.select(".boxout[id]"):
         table = owner.select_one(':scope > table[data-toolbar-type="table"]')
         if table is None or owner["id"] != table.get("data-toolbar-link"):
             continue
+        _mark_algorithm_indent(owner, table)
         owner["data-paper-fetch-nonprose"] = "1"
         caption = table.find_previous_sibling("p")
-        assets.append(
-            dict(
-                kind="table",
-                section="body",
-                render_state="inline",
-                anchor_key=source_selector(owner),
-                heading=table.get("data-toolbar-title") or "Table",
-                caption=render_clean_text_from_html(caption) if caption else "",
-            )
+        label = caption.find("b", id=owner["id"] + "-label") if caption else None
+        if label:
+            caption.insert_before(label.extract())
+        prepare_table(
+            owner,
+            source_url,
+            label=label,
+            captions=[caption] if caption else [],
+            notes=[],
+            asset={"anchor_key": source_selector(owner)},
         )
-    evidence: list[Section] = []
+    evidence: list[BodyEvidence] = []
     sections = []
     for notice in soup.select(
         "#page-content .article-head > .linked-articles:not(.linked-articles--issue-nav) > p:has(a[href])"
@@ -567,20 +628,17 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         sections.extend(
             render_source_sections(notice, kind="front_matter", source_url=source_url)
         )
-    sections.extend(_author_sections(soup, source_url))
+    byline, author_notes = _author_fields(soup, source_url)
+    byline.update(statements)
+    sections.extend(author_notes)
     sections.extend(
         render_source_sections(
             column,
             evidence=evidence,
             source_url=source_url,
-            render_table_cell=render_source_table_cell,
         )
     )
     markdown, payload = source_section_payload(sections, title=title)
-    if references:
-        markdown += "\n\n## References\n\n" + "\n\n".join(
-            f"{ref['label']} {ref['raw']}" for ref in references
-        )
     if payload["abstract_text"]:
         meta["abstract"] = payload["abstract_text"]
     diagnostics = assess_html_fulltext_availability(
@@ -592,18 +650,15 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         title=title,
         final_url=source_url,
         container_tag=column.name,
-        section_hints=payload["section_hints"],
     )
-    capture_formula_diagnostics(losses, count_fallbacks=True)
     pdfs = pdf_candidate_urls(metadata or {}, source_url=source_url)
     extend_unique(pdfs, _extract_pdf_candidate_urls_from_soup(soup, source_url))
     payload.update(
         references=references,
-        extracted_assets=assets,
+        attribution=byline,
+        metadata=source_metadata,
         extracted_authors=source_metadata.get("authors") or [],
-        keywords=source_metadata.get("keywords") or [],
         pdf_candidates=pdfs,
-        semantic_losses=asdict(losses),
         availability_diagnostics=diagnostics.to_dict(),
         container_selector=source_selector(column),
         container_tag=column.name,
@@ -613,18 +668,6 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     )
     require_source_html_fulltext(diagnostics, markdown, payload)
     return markdown, payload
-
-
-def _iop_figure_preview_is_accepted(asset: Mapping[str, Any]) -> bool:
-    if normalize_text(str(asset.get("kind") or "")).lower() != "figure":
-        return False
-    urls = [
-        normalize_text(str(asset.get(field) or "")).lower()
-        for field in ("url", "preview_url", "full_size_url", "original_url")
-    ]
-    return any(
-        token in url for url in urls for token in IOP_ACCEPTED_FIGURE_PREVIEW_URL_TOKENS
-    )
 
 
 def _iop_high_resolution_figure_url(value: str | None) -> str:
@@ -641,35 +684,66 @@ def _iop_high_resolution_figure_url(value: str | None) -> str:
     return f"{match.group('stem')}_hr{match.group('suffix')}"
 
 
-def _augment_iop_figure_resolution_candidates(
-    asset: Mapping[str, Any],
-) -> dict[str, Any]:
-    item = dict(asset)
-    if normalize_text(str(item.get("kind") or "")).lower() != "figure":
-        return item
-    if normalize_text(str(item.get("full_size_url") or "")):
-        return item
+def _prefixed_file_matches(link: Tag, source_url: str, target: SplitResult) -> bool:
+    """Match IOP's article-prefixed identifiers to the declared journal file."""
+    page = link.find_parent("html")
+    if not page or not page.head:
+        return False
+    fields = {
+        node["name"]: node["content"]
+        for node in page.head.select('meta[name^="citation_"][content]')
+    }
+    doi = normalize_doi(fields.get("citation_doi"))
+    if not _iop_supplementary_index_url_matches(source_url, doi):
+        return False
+    identifier = str(link["id"])
+    suffix = re.escape(doi.rsplit("/", 1)[-1])
+    if not re.fullmatch(rf"[a-z]+{suffix}supp\d+", identifier, re.I):
+        return False
+    location = [
+        fields.get("citation_" + field)
+        for field in ("issn", "volume", "issue", "firstpage")
+    ]
+    parts = unquote(target.path).split("/")
+    return bool(
+        target.scheme == "https"
+        and target.netloc
+        == "cfn-live-content-bucket-iop-org.s3.eu-west-1.amazonaws.com"
+        and parts[:-2] == ["", "journals", *location]
+        and re.fullmatch(r"revision\d+", parts[-2])
+        and parts[-1].rpartition(".")[0] == identifier
+    )
 
-    for field in ("preview_url", "url", "original_url", "source_url"):
-        high_resolution_url = _iop_high_resolution_figure_url(
-            str(item.get(field) or "")
-        )
-        if high_resolution_url:
-            item["full_size_url"] = high_resolution_url
-            break
-    return item
+
+def attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
+    href = str(link.get("href") or "").strip()
+    target = urlsplit(urljoin(source_url, href))
+    identifier = str(link.get("id") or "")
+    if link.find_parent(id="supplementarydata"):
+        if re.fullmatch(r"(?:SM|supp)\d+", identifier, re.I):
+            return "attachment", "iop.file"
+        if re.fullmatch(r"[a-z0-9]+supp\d+", identifier, re.I) and link.css.match(
+            "#supplementarydata > .reveal-content > p > a"
+        ):
+            if _prefixed_file_matches(link, source_url, target):
+                return "attachment", "iop.file"
+            return "attachment", "iop.unresolved"
+        return None
+    if href and not re.fullmatch(r"/article/.+/data\d*", unquote(target.path)):
+        return None
+    if (
+        identifier == "supplDataLink"
+        or link.find(id="supplDataLink")
+        or (href and link.get_text(" ", strip=True).casefold() in MATERIAL_HEADINGS)
+    ):
+        return "index", "iop.index"
+    return None
 
 
-def _mark_iop_accepted_figure_previews(
-    assets: list[dict[str, Any]],
-) -> list[dict[str, Any]]:
-    marked: list[dict[str, Any]] = []
-    for asset in assets:
-        item = _augment_iop_figure_resolution_candidates(asset)
-        if _iop_figure_preview_is_accepted(item):
-            item["preview_accepted"] = True
-        marked.append(item)
-    return marked
+def attachment_identity(link: Tag, absolute: str, rule: str) -> tuple[str, str] | None:
+    if rule == "iop.file":
+        return str(link["id"]).casefold(), redact_url_for_cache(absolute)
+    return None
 
 
 def _iop_supplementary_index_url_matches(url: str, doi: str) -> bool:
@@ -689,35 +763,26 @@ def extract_supplementary_index_urls(
     source_url: str,
     *,
     doi: str,
+    sources=None,
 ) -> list[str]:
-    """Return bounded IOP `/data` index URLs declared by an article page."""
-
-    normalized_doi = normalize_doi(doi)
-    if not normalized_doi:
-        return []
-    soup = BeautifulSoup(html_text, choose_parser())
-    candidates: list[str] = []
-    seen: set[str] = set()
-    for anchor in soup.find_all("a", href=True):
-        href = normalize_text(str(anchor.get("href") or ""))
-        absolute_url = urljoin(source_url, href)
-        if not _iop_supplementary_index_url_matches(absolute_url, normalized_doi):
-            continue
-        marker = anchor.find(id=re.compile(r"^supplDataLink$", re.IGNORECASE))
-        anchor_id = normalize_text(str(anchor.get("id") or ""))
-        text = normalize_text(anchor.get_text(" ", strip=True)).lower()
-        structurally_declared = bool(marker) or anchor_id.lower() == "suppldatalink"
-        semantically_declared = any(
-            token in text for token in IOP_SUPPLEMENTARY_TEXT_TOKENS
+    """Only follow index controls that identify this IOP article."""
+    if sources and "primary" in sources.resources:
+        entries = sources.attachment_entries("iop")
+    else:
+        entries = discover_attachments(
+            BeautifulSoup(html_text, choose_parser()),
+            provider="iop",
+            source_url=source_url,
         )
-        if not structurally_declared and not semantically_declared:
-            continue
-        key = absolute_url.lower()
-        if key in seen:
-            continue
-        seen.add(key)
-        candidates.append(absolute_url)
-    return candidates
+    return list(
+        dict.fromkeys(
+            e.targets[0]
+            for e in entries
+            if e.source.role == "index"
+            and e.targets
+            and _iop_supplementary_index_url_matches(e.targets[0], doi)
+        )
+    )
 
 
 def _iop_supplementary_filename(anchor: Tag, attachment_url: str) -> str:
@@ -726,6 +791,25 @@ def _iop_supplementary_filename(anchor: Tag, attachment_url: str) -> str:
         return download_name
     path = unquote(urlparse(attachment_url).path).rstrip("/")
     return normalize_text(path.rsplit("/", 1)[-1] if path else "")
+
+
+def _iop_supplementary_caption(anchor: Tag, heading: str, filename: str) -> str:
+    row = anchor.parent
+    caption = normalize_text(row.get_text(" ", strip=True))
+    if caption.casefold().startswith(heading.casefold()):
+        caption = normalize_text(caption[len(heading) :])
+    # The newer panel prints size, format and description in a separate
+    # text-only row. Citation and licence controls follow in their own blocks.
+    if not caption and anchor.css.match(
+        "#supplementarydata > .reveal-content > p > a:only-child"
+    ):
+        following = row.find_next_sibling()
+        if following and following.name == "div" and not following.find():
+            text = normalize_text(following.get_text(" ", strip=True))
+            size = re.match(r"^\(\d+(?:\.\d+)? MB (\w+)\)(?: |$)", text)
+            if size and filename.casefold().endswith("." + size[1].casefold()):
+                return text
+    return caption
 
 
 def _iop_supplementary_page_doi(
@@ -749,8 +833,12 @@ def extract_supplementary_data_assets(
     source_url: str,
     *,
     expected_doi: str | None = None,
+    inputs=None,
+    name=None,
+    request_url="",
+    failures: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Extract real `SM####` / `supp####` attachments from an IOP supplementary data page."""
+    """Bind the numbered file controls to this article's supplementary page."""
 
     soup = BeautifulSoup(html_text, choose_parser())
     scope = soup.select_one("#supplementarydata")
@@ -784,52 +872,52 @@ def extract_supplementary_data_assets(
                 "IOP supplementary data index belongs to a different article DOI.",
             )
 
-    assets: list[dict[str, Any]] = []
-    seen: set[tuple[str, str]] = set()
-    for anchor in scope.find_all("a", href=True):
-        source_ref = normalize_text(str(anchor.get("id") or ""))
-        if not IOP_SUPPLEMENTARY_ATTACHMENT_ID_PATTERN.fullmatch(source_ref):
-            continue
-        href = normalize_text(str(anchor.get("href") or ""))
-        attachment_url = urljoin(source_url, href)
-        parsed = urlparse(attachment_url)
-        if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
-            continue
-        key = (source_ref.lower(), attachment_url)
-        if key in seen:
-            continue
-        seen.add(key)
+    if inputs is not None:
+        from .iop import _retain_data_page
 
+        entries = _retain_data_page(
+            inputs, source_url, html_text, name=name, request_url=request_url, root=soup
+        )
+    else:
+        entries = discover_attachments(soup, provider="iop", source_url=source_url)
+    files = [entry for entry in entries if entry.rule == "iop.file" and entry.targets]
+    unresolved = [
+        entry
+        for entry in entries
+        if entry.source.role == "attachment"
+        and (not entry.targets or entry.rule == "iop.unresolved")
+    ]
+    if unresolved and failures is not None:
+        failures.extend(
+            {
+                "kind": "supplementary",
+                "source_url": source_url,
+                "source_anchor": entry.source.node_path,
+                "reason": "supplementary_url_unresolved",
+            }
+            for entry in unresolved
+        )
+    assets = attachment_assets(files, source_url)
+    controls = {e.source.node_path: e.control for e in entries}
+    for asset in assets:
+        anchor = controls[asset["origins"][0]["source"]["node_path"]]
+        assert isinstance(anchor, Tag)
+        source_ref = str(anchor["id"])
         heading = (
             normalize_text(anchor.get_text(" ", strip=True)) or "Supplementary data"
         )
-        parent_text = normalize_text(
-            anchor.parent.get_text(" ", strip=True)
-            if isinstance(anchor.parent, Tag)
-            else ""
+        filename = _iop_supplementary_filename(anchor, asset["url"])
+        asset.update(
+            heading=heading,
+            caption=_iop_supplementary_caption(anchor, heading, filename),
+            source_ref=source_ref,
+            anchor_key=source_ref,
+            source_kind="iop_supplementary_data_page",
+            referer_url=source_url,
         )
-        caption = parent_text
-        if caption.lower().startswith(heading.lower()):
-            caption = normalize_text(caption[len(heading) :])
-        asset: dict[str, Any] = {
-            "kind": "supplementary",
-            "heading": heading,
-            "caption": caption,
-            "section": "supplementary",
-            "url": attachment_url,
-            "source_ref": source_ref,
-            "anchor_key": source_ref,
-            "source_href": href,
-            "source_kind": "iop_supplementary_data_page",
-            "source_page_url": source_url,
-            "referer_url": source_url,
-        }
-        filename_hint = _iop_supplementary_filename(anchor, attachment_url)
-        if filename_hint:
-            asset["filename_hint"] = filename_hint
-        assets.append(asset)
-
-    if not assets:
+        if filename:
+            asset["filename_hint"] = filename
+    if not assets and not (unresolved and failures is not None):
         raise HtmlExtractionFailure(
             "iop_supplementary_index_empty",
             "IOP supplementary data index declared no SM- or supp-numbered attachments.",
@@ -837,98 +925,37 @@ def extract_supplementary_data_assets(
     return assets
 
 
-def _mark_object_sources(column: Tag) -> None:
-    for node in column.select(
-        "figure, .article-figure, .figure, .inline-eqn img, .display-eqn img"
-    ):
-        node["data-paper-fetch-source"] = source_selector(node)
-
-
-def _source_formula_images(column: Tag, source_url: str) -> list[dict[str, Any]]:
-    assets = []
-    for owner in column.select(".inline-eqn, .display-eqn"):
-        if (
-            owner.find("math") is not None
-            or owner.find(is_tex_formula_script_node) is not None
-        ):
-            continue
-        for image in owner.select(".texImage img, img[role=math]"):
+def _prepare_figures(column: Tag, source_url: str) -> None:
+    # IOP's nested pan/zoom figure is a view of the outer identified object.
+    for node in column.select("figure[data-toolbar-link] > figure:not([id])"):
+        if href := node.get("data-iop-full-size-href"):
+            node.parent["data-iop-full-size-href"] = href
+        node.unwrap()
+    for owner in column.select("figure, .article-figure, .figure"):
+        owner.name = "figure"
+        if title := owner.get("data-toolbar-title"):
+            owner["data-paper-fetch-label"] = title
+        for caption in owner.select(".figure-caption"):
+            caption.name = "figcaption"
+        for controls in owner.select(".panzoom-container > .zoom-tools"):
+            controls.decompose()
+        images = owner.select(".panzoom-parent img, :scope > img")
+        for image in images:
             raw = image.get("data-src") or image.get("src")
             if not raw:
                 continue
-            url = urljoin(source_url, str(raw))
-            image["src"] = image["data-src"] = url
-            assets.append(
-                dict(
-                    kind="formula",
-                    heading=image.get("alt") or "Formula",
-                    url=url,
-                    anchor_key=source_selector(image),
-                    section="body",
-                    render_state="inline",
-                )
-            )
-    return assets
-
-
-def _figure_assets(column: Tag, source_url: str) -> list[dict[str, Any]]:
-    assets = []
-    for node in column.select("figure, .article-figure, .figure"):
-        # In IOP's pan/zoom markup an unnumbered inner figure shares its single
-        # image and caption with the outer source object (data-toolbar-link).
-        owner = node.find_parent("figure")
-        if (
-            owner is not None
-            and owner.has_attr("data-toolbar-link")
-            and not node.get("id")
-        ):
-            continue
-        if node.find("figure", id=True):
-            continue
-        figure_assets = _figure_assets_from_soup_node(node, column, source_url)
-        for index, asset in enumerate(figure_assets):
-            if len(figure_assets) == 1 and (
-                href := node.get("data-iop-full-size-href")
+            preview = urljoin(source_url, str(raw))
+            image["data-paper-fetch-inline-src"] = preview
+            image["data-paper-fetch-preview-url"] = preview
+            if any(
+                token in preview.lower()
+                for token in IOP_ACCEPTED_FIGURE_PREVIEW_URL_TOKENS
             ):
-                asset["full_size_url"] = urljoin(source_url, str(href))
-            if title := node.get("data-toolbar-title"):
-                asset["heading"] = str(title)
-            if caption := node.select_one("figcaption, .figure-caption, .caption"):
-                asset["caption"] = render_clean_text_from_html(caption)
-            asset["anchor_key"] = f"{source_selector(node)}:image-{index + 1}"
-            asset["render_state"] = "inline"
-            assets.append(asset)
-        for image in node.select(".panzoom-parent img, :scope > img"):
-            url = str(image.get("data-src") or image.get("src") or "")
-            if url:
-                image["data-paper-fetch-inline-src"] = urljoin(source_url, url)
-                label = node.get("data-toolbar-title") or image.get("alt") or "Figure"
-                image["data-paper-fetch-inline-alt"] = str(label).rstrip(".")
-    return _mark_iop_accepted_figure_previews(assets)
-
-
-def extract_scoped_html_assets(
-    body_html_text: str,
-    source_url: str,
-    *,
-    asset_profile: str,
-    supplementary_html_text: str | None = None,
-    noise_profile: str | None = None,
-) -> list[dict[str, Any]]:
-    soup = BeautifulSoup(body_html_text, choose_parser())
-    column = _reading_column(soup)
-    assets = []
-    if column is not None and asset_profile != "none":
-        _mark_object_sources(column)
-        _remove_iop_article_chrome(column)
-        assets = _source_formula_images(column, source_url)
-        iop_before_inline_formula_normalization(column)
-        assets.extend(_figure_assets(column, source_url))
-    if asset_profile == "all" and supplementary_html_text:
-        assets.extend(
-            extract_supplementary_data_assets(supplementary_html_text, source_url)
-        )
-    return assets
+                image["data-paper-fetch-preview-accepted"] = "true"
+            if len(images) == 1 and (href := owner.get("data-iop-full-size-href")):
+                image["data-paper-fetch-full-size-url"] = urljoin(source_url, str(href))
+            elif full := _iop_high_resolution_figure_url(preview):
+                image["data-paper-fetch-full-size-url"] = full
 
 
 def _remove_iop_figure_download_controls(container: Tag) -> None:
@@ -955,6 +982,17 @@ def _remove_iop_figure_download_controls(container: Tag) -> None:
 
 def _remove_iop_article_chrome(container: Tag) -> None:
     _remove_iop_figure_download_controls(container)
+    # Older abstracts have the same two export buttons without an outer class.
+    for panel in container.select(".article-abstract > p"):
+        links = panel.select(":scope > .btn-multi-block > a[href]")
+        if (
+            panel.get_text(" ", strip=True) == "Export citation and abstract BibTeX RIS"
+            and len(links) == 2
+            and links[0].css.match(".wd-btn-cit-abs-bib")
+            and links[1].css.match(".wd-btn-cit-abs-ris")
+            and all(urlparse(a["href"]).path == "/export" for a in links)
+        ):
+            panel.decompose()
     attribution = (
         "Any further distribution of this work must maintain attribution to the author(s) "
         "and the title of the work, journal citation and DOI."
@@ -968,18 +1006,21 @@ def _remove_iop_article_chrome(container: Tag) -> None:
             link = p.select_one(":scope > a.webref[href]")
             if link is None:
                 continue
+            license_url = re.fullmatch(
+                r"https?://creativecommons\.org/licenses/by/([34]\.0)/?", link["href"]
+            )
+            license_label = re.fullmatch(
+                r"Creative Commons Attribution ([34]\.0) licen[cs]e",
+                link.get_text(strip=True),
+            )
             before, after = link.previous_sibling, link.next_sibling
             if (
                 isinstance(before, NavigableString)
                 and before.strip()
                 == "Original content from this work may be used under the terms of the"
-                and re.fullmatch(
-                    r"https?://creativecommons\.org/licenses/by/[34]\.0/", link["href"]
-                )
-                and re.fullmatch(
-                    r"Creative Commons Attribution [34]\.0 licen[cs]e",
-                    link.get_text(strip=True),
-                )
+                and license_url
+                and license_label
+                and license_url[1] == license_label[1]
                 and isinstance(after, NavigableString)
                 and after.startswith(".")
             ):
@@ -989,29 +1030,3 @@ def _remove_iop_article_chrome(container: Tag) -> None:
     for node in container.select(", ".join(IOP_EXTRACTION_CLEANUP_SELECTORS)):
         if node.parent is not None:
             node.decompose()
-
-
-def iop_before_inline_formula_normalization(container: Tag) -> None:
-    from .atypon_browser_workflow.formulas import _raw_markdown_node
-    from .atypon_browser_workflow.profile import _dedupe_top_level_nodes
-
-    nodes = _dedupe_top_level_nodes(
-        [node for node in container.select(".inline-eqn") if isinstance(node, Tag)]
-    )
-    for node in nodes:
-        if not isinstance(node, Tag) or node.parent is None:
-            continue
-        if is_display_formula_node(node):
-            continue
-        latex = ""
-        for script in node.find_all("script"):
-            if not isinstance(script, Tag) or not is_tex_formula_script_node(script):
-                continue
-            latex = html_formula_latex_from_node(script)
-            if latex:
-                break
-        if not latex and node.find("math") is not None:
-            latex = _structured_latex_from_math_node(node, display_mode=False)
-        markdown = render_inline_latex_markdown(latex)
-        if markdown:
-            node.replace_with(_raw_markdown_node(markdown))

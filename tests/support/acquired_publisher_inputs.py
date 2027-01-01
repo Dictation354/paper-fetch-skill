@@ -32,6 +32,27 @@ def captured_body(doi, record):
     return body
 
 
+def ieee_reference_pages(fixture):
+    """Use the original bibliography or its separately captured Xplore responses."""
+    path = golden_criteria_asset(fixture.doi, "references.json")
+    if path.exists():
+        return [json.loads(path.read_bytes())]
+    number = str(fixture.sample["article_number"])
+    pages = []
+    for item in capture_records(fixture.doi):
+        endpoint = urlsplit(item.get("requested_url", ""))
+        if (
+            item["status_code"] == 200
+            and endpoint.hostname == "ieeexplore.ieee.org"
+            and endpoint.path == f"/rest/document/{number}/references"
+        ):
+            raw = json.loads(captured_body(fixture.doi, item))
+            assert str(raw["articleNumber"]) == number
+            pages.append(raw)
+    assert pages
+    return pages
+
+
 def _record(doi, filename):
     records = capture_records(doi)
     record = next(

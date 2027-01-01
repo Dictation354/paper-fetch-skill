@@ -7,11 +7,7 @@ from dataclasses import asdict
 from typing import Any
 from urllib.parse import quote, urlsplit
 
-from ..extraction.html.assets import filter_assets_for_profile
-from ..extraction.html.provider_rules import (
-    ProviderAssetRules,
-    ProviderHtmlRules,
-)
+from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..models.schema import AssetProfile
 from ..provider_catalog import provider_domain_matches
 from ..publisher_identity import normalize_doi
@@ -22,6 +18,7 @@ from ..quality.html_availability import (
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, extend_unique, normalize_text
 from . import _royalsocietypublishing_html as royal_html
+from . import _silverchair_attachments
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import build_direct_pdf_candidates
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
@@ -35,7 +32,6 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 ROYAL_SOCIETY_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=royal_html.extract_authors,
     blocked_resource_types=("image", "font", "media"),
 )
 
@@ -99,11 +95,10 @@ class RoyalsocietypublishingClient(BrowserWorkflowClient):
             confirmed_body_sections=extraction.body_evidence,
             title=title,
             final_url=final_url,
-            section_hints=extraction.section_hints,
         )
 
         abstract_text = (
-            normalize_text(str(extraction.abstract_sections[0].get("text") or ""))
+            normalize_text(extraction.abstract_sections[0].text)
             if extraction.abstract_sections
             else None
         )
@@ -113,11 +108,10 @@ class RoyalsocietypublishingClient(BrowserWorkflowClient):
             "metadata": dict(extraction.metadata),
             "abstract_text": abstract_text,
             "abstract_sections": extraction.abstract_sections,
-            "body_sections": [asdict(s) for s in extraction.body_sections],
+            "body_sections": extraction.body_sections,
             "keywords": extraction.metadata.get("keywords") or [],
-            "section_hints": extraction.section_hints,
             "availability_diagnostics": diagnostics.to_dict(),
-            "extracted_authors": royal_html.extract_authors(html_text),
+            "extracted_authors": extraction.extracted_authors,
             "references": references if isinstance(references, list) else [],
             "extracted_assets": extraction.extracted_assets,
             "semantic_losses": asdict(extraction.semantic_losses),
@@ -137,7 +131,9 @@ class RoyalsocietypublishingClient(BrowserWorkflowClient):
         context: RuntimeContext | None = None,
     ):
         effective_metadata = dict(metadata)
-        content = raw_payload.content
+        content = self.ensure_html_markdown(
+            raw_payload, metadata, context=self._runtime_context(context)
+        ).content
         extraction = content.diagnostics.get("extraction")
         extracted_metadata = (
             extraction.get("metadata") if isinstance(extraction, Mapping) else None
@@ -169,18 +165,14 @@ class RoyalsocietypublishingClient(BrowserWorkflowClient):
         if normalize_text(content.route_kind).lower() != "html":
             return empty_asset_results()
 
-        extraction = content.diagnostics.get("extraction")
-        extracted_assets = (
-            extraction.get("extracted_assets")
-            if isinstance(extraction, Mapping)
-            else None
-        )
-        if not isinstance(extracted_assets, list):
-            return empty_asset_results()
-        assets = filter_assets_for_profile(
-            [item for item in extracted_assets if isinstance(item, Mapping)],
-            asset_profile=asset_profile,
-        )
+        content = self.ensure_html_markdown(
+            raw_payload, metadata, context=context
+        ).content
+        assets = [
+            item
+            for item in self.inventory_for_profile(content, asset_profile)
+            if item.get("url") or item.get("figure_page_url")
+        ]
         if not assets:
             return empty_asset_results()
         return self._download_browser_backed_related_assets(
@@ -198,6 +190,8 @@ __all__ = ["RoyalsocietypublishingClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=_silverchair_attachments.attachment_role,
+    attachment_alias=_silverchair_attachments.attachment_alias,
     browser_page_policy=BrowserPagePolicy(
         body_selectors=(
             ".widget-ArticleFulltext .article-body",
@@ -213,9 +207,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=RoyalsocietypublishingClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope=".license .license-p",
         name=_PROVIDER_DEFINITION.rules_name,
-        assets=ProviderAssetRules(
-            supplementary_text_tokens=royal_html.ROYAL_SOCIETY_SUPPLEMENTARY_TEXT_TOKENS,
-        ),
     ),
 )

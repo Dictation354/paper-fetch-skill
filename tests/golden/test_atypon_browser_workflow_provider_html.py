@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from paper_fetch.extraction.html import assets as html_assets
+from bs4 import BeautifulSoup
+
+from paper_fetch.extraction.html.assets import filter_assets_for_profile
 from paper_fetch.providers import pnas as pnas_provider
 from paper_fetch.providers import science as science_provider
 from paper_fetch.providers import wiley as wiley_provider
@@ -97,7 +99,7 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         )
         self.assertNotIn("## Full Text", rendered)
 
-    def test_science_provider_keeps_frontmatter_sections_but_only_one_abstract_in_final_article(
+    def test_science_provider_keeps_structured_and_brief_abstracts_in_source_order(
         self,
     ) -> None:
         client = science_provider.ScienceClient(transport=None, env={})
@@ -117,32 +119,34 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
             ["David M. Lapola", "Patricia Pinho", "Jos Barlow"],
         )
         self.assertGreater(len(article.metadata.authors), 3)
-        self.assertIn("Policies to tackle degradation", article.metadata.abstract or "")
+        source = BeautifulSoup(
+            SCIENCE_FRONTMATTER_REGRESSION_FIXTURE.read_bytes(), "lxml"
+        )
+        headings = [
+            h.get_text(strip=True) for h in source.select("#abstracts :is(h2,h3)")
+        ]
         self.assertEqual(
-            [
-                section.heading
-                for section in article.sections
-                if section.kind == "abstract"
-            ],
-            ["Abstract"],
+            [s.heading for s in article.sections[: len(headings)]], headings
         )
         self.assertEqual(
-            [section.heading for section in article.sections[:8]],
-            [
-                "Losing the Amazon",
-                "Structured Abstract",
-                "BACKGROUND",
-                "ADVANCES",
-                "OUTLOOK",
-                "Graphical summary",
-                "Abstract",
-                "Main Text",
-            ],
+            [s.kind for s in article.sections[: len(headings)]],
+            ["back_matter", *(["abstract"] * (len(headings) - 1))],
         )
-        self.assertEqual(
-            [s.kind for s in article.sections[:8]],
-            ["back_matter"] * 6 + ["abstract", "body"],
-        )
+        parent, *children, brief = [
+            section for section in article.sections if section.kind == "abstract"
+        ]
+        self.assertEqual(parent.heading, "Structured Abstract")
+        self.assertEqual(brief.heading, "Abstract")
+        self.assertTrue(all(s.parent_id == parent.section_id for s in children))
+        for child, node in zip(
+            children, source.select("#structured-abstract > section"), strict=True
+        ):
+            para = node.select_one("[role=paragraph]")
+            self.assertIn(para.get_text(" ", strip=True)[:52], child.text)
+        self.assertTrue(source.select_one("#abs-sec-3 figure"))
+        self.assertIn("![", children[-1].text)
+        self.assertIn("Policies to tackle degradation", brief.text)
+        self.assertEqual(article.sections[len(headings)].heading, "Main Text")
         self.assertEqual(rendered.count("## Abstract"), 1)
         self.assertIn("## Losing the Amazon", rendered)
         self.assertIn("## Structured Abstract", rendered)
@@ -161,8 +165,12 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         )
         metadata.setdefault("landing_page_url", landing_url)
 
-        extracted_assets = html_assets.extract_html_assets(
-            html, landing_url, asset_profile="body"
+        _, _, raw_payload = self._build_browser_html_raw_payload(
+            client, html=html, landing_url=landing_url, extraction_metadata=metadata
+        )
+        extracted_assets = filter_assets_for_profile(
+            raw_payload.content.source_inputs.sources.registry.asset_rows(),
+            asset_profile="body",
         )
         downloaded_assets = self._map_local_assets_by_basename(
             extracted_assets,
@@ -170,12 +178,8 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         )
         self.assertEqual(len(downloaded_assets), len(extracted_assets))
 
-        article, _, _ = self._build_browser_fixture_article(
-            client,
-            html=html,
-            landing_url=landing_url,
-            article_metadata=metadata,
-            downloaded_assets=downloaded_assets,
+        article = client.to_article_model(
+            metadata, raw_payload, downloaded_assets=downloaded_assets
         )
         rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 
@@ -228,8 +232,12 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         )
         metadata.setdefault("landing_page_url", landing_url)
 
-        extracted_assets = html_assets.extract_html_assets(
-            html, landing_url, asset_profile="body"
+        _, _, raw_payload = self._build_browser_html_raw_payload(
+            client, html=html, landing_url=landing_url, extraction_metadata=metadata
+        )
+        extracted_assets = filter_assets_for_profile(
+            raw_payload.content.source_inputs.sources.registry.asset_rows(),
+            asset_profile="body",
         )
         downloaded_assets = self._map_local_assets_by_basename(
             extracted_assets,
@@ -243,12 +251,8 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         ]
         self.assertEqual(len(downloaded_figures), len(extracted_figures))
 
-        article, _, _ = self._build_browser_fixture_article(
-            client,
-            html=html,
-            landing_url=landing_url,
-            article_metadata=metadata,
-            downloaded_assets=downloaded_assets,
+        article = client.to_article_model(
+            metadata, raw_payload, downloaded_assets=downloaded_assets
         )
         rendered = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 

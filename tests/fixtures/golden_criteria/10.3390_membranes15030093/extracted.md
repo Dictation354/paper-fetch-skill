@@ -1,29 +1,37 @@
 ---
 title: "Simulation of Carbon Dioxide Absorption in a Hollow Fiber Membrane Contactor Under Non-Isothermal Conditions"
 authors: "Youkang Jin, Lei Wang, Jinpeng Bi, Wei Zhao, Hui Zhang, Yuexia Lv, Xi Chen"
+journal: "Membranes"
 doi: "10.3390/membranes15030093"
+publication_dates: [{"kind": "unspecified", "value": "2025/3", "source": "citation_publication_date"}, {"kind": "online", "value": "2025/03/14", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2025-03-14", "source": "dc.date"}, {"kind": "unspecified", "value": "2025-03-14", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12278
+token_estimate: 12981
 ---
 
 # Simulation of Carbon Dioxide Absorption in a Hollow Fiber Membrane Contactor Under Non-Isothermal Conditions
 
-Youkang Jin<sup>1,2</sup>
+Youkang Jin <sup>1,2</sup>
 
 Lei Wang<sup>3</sup>
 
-Jinpeng Bi<sup>1,2</sup>
+Jinpeng Bi <sup>1,2</sup>
 
-Wei Zhao<sup>1,2</sup>
+Wei Zhao <sup>1,2</sup>
 
-Hui Zhang<sup>1,2</sup>
+Hui Zhang <sup>1,2</sup>
 
-Yuexia Lv<sup>1,2,\*</sup>
+Yuexia Lv <sup>1,2,\*</sup>
 
-Xi Chen<sup>1,2</sup>
+Xi Chen <sup>1,2</sup>
 
 <sup>1</sup>
 
@@ -74,14 +82,15 @@ The model is developed based on the following assumptions: the CO<sub>2</sub> re
 The specifications for the PVDF hollow fiber membrane contactor used in this study are detailed in [Table 1](https://www.mdpi.com/2077-0375/15/3/93#membranes-15-00093-t001). The simulations were conducted at a temperature of 303.15 K and a pressure of 0.1 MPa.
 
 **Table 1.** Specification of the hollow fiber membrane contactor.
-| Specifications | Value | Unit |
+
+| Specifications                                                               | Value        | Unit     |
 | ---------------------------------------------------------------------------- | ------------ | -------- |
-| Module length (*L*) | 100 | mm |
-| Module inner radius (*R*) | 10 | mm |
+| Module length (*L*)                                                          | 100          | mm       |
+| Module inner radius (*R*)                                                    | 10           | mm       |
 | Fiber inner radius (*r*<sub>1</sub>)<br>Fiber outer radius (*r*<sub>2</sub>) | 0.16<br>0.21 | mm<br>mm |
-| Porosity (*ε*) | 40 | % |
-| Tortuosity (*τ*) | 4 | |
-| Number of fibers (*n*) | 600 | |
+| Porosity (*ε*)                                                               | 40           | %        |
+| Tortuosity (*τ*)                                                             | 4            |          |
+| Number of fibers (*n*)                                                       | 600          |          |
 
 ### 2.2. Governing Equations and Boundary Conditions
 
@@ -214,41 +223,44 @@ where $\lambda_{L,tube}$ is the thermal conductivity of the liquid phase in the 
 According to the research results obtained by Lee et al. \[34\], the effect of temperature on the absorbent performance is negligible in the temperature range of 293.15 K to 323.15 K. In this study, parameter values at 303.15 K are used in the simulation. [Table 2](https://www.mdpi.com/2077-0375/15/3/93#membranes-15-00093-t002), [Table 3](https://www.mdpi.com/2077-0375/15/3/93#membranes-15-00093-t003) and [Table 4](https://www.mdpi.com/2077-0375/15/3/93#membranes-15-00093-t004) provide the corresponding boundary conditions applied in the simulation for the shell side, membrane side, and tube side, respectively. These boundary conditions are crucial for accurately modeling the CO<sub>2</sub> separation process within the hollow fiber membrane contactor. The partition coefficient *m* is defined as the ratio of the CO<sub>2</sub> concentration in the liquid phase to that in the gas phase at the interface. In the simulation, the value of *m* is usually considered as a constant value.
 
 **Table 2.** Absorbent properties.
-| Parameter | Value | Unit | References |
+
+| Parameter                                   | Value                                         | Unit                | References |
 | ------------------------------------------- | --------------------------------------------- | ------------------- | ---------- |
-| *D<sub>CO2-shell</sub>* | 1.8 × 10<sup>−5</sup> | m<sup>2</sup>/s | \[35\] |
-| *D<sub>CO2-MEA</sub>* | 1.51 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[36\] |
-| *D<sub>CO2-PG</sub>* | 1.8 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[37\] |
-| *D<sub>CO2-</sub>*<sub>\[EMIM\]\[Ac\]</sub> | 5.58 × 10<sup>−10</sup> | m<sup>2</sup>/s | \[38\] |
-| *D<sub>MEA-tube</sub>* | 9.32 × 10<sup>−10</sup> | m<sup>2</sup>/s | \[36\] |
-| *D<sub>PG-tube</sub>* | 1.05 × 10<sup>−9</sup> | m<sup>2</sup>/s | \[37\] |
-| *D*<sub>\[EMIM\]\[Ac\]-<em>tube</em></sub> | 8.36 × 10<sup>−11</sup> | m<sup>2</sup>/s | \[38\] |
-| *k<sub>MEA</sub>* | $\frac{10^{(10.99 - 2152/\mathrm{T})}}{1000}$ | mol/m<sup>3</sup>·s | \[36\] |
-| *k<sub>PG</sub>* | 10<sup>16</sup> exp(−8544/T) | mol/m<sup>3</sup>·s | \[37\] |
-| *k*<sub>\[EMIM\]\[Ac\]</sub> | 1545 exp(−1240.9/T) | mol/m<sup>3</sup>·s | \[38\] |
-| *m<sub>CO2-MEA</sub>* | 0.86 | | \[39\] |
-| *m<sub>CO2-PG</sub>* | 0.625 | | \[13\] |
-| *m<sub>CO2-</sub>*<sub>\[EMIM\]\[Ac\]</sub> | 0.529 | | \[38\] |
+| *D<sub>CO2-shell</sub>*                     | 1.8 × 10<sup>−5</sup>                         | m<sup>2</sup>/s     | \[35\]     |
+| *D<sub>CO2-MEA</sub>*                       | 1.51 × 10<sup>−9</sup>                        | m<sup>2</sup>/s     | \[36\]     |
+| *D<sub>CO2-PG</sub>*                        | 1.8 × 10<sup>−9</sup>                         | m<sup>2</sup>/s     | \[37\]     |
+| *D<sub>CO2-</sub>*<sub>\[EMIM\]\[Ac\]</sub> | 5.58 × 10<sup>−10</sup>                       | m<sup>2</sup>/s     | \[38\]     |
+| *D<sub>MEA-tube</sub>*                      | 9.32 × 10<sup>−10</sup>                       | m<sup>2</sup>/s     | \[36\]     |
+| *D<sub>PG-tube</sub>*                       | 1.05 × 10<sup>−9</sup>                        | m<sup>2</sup>/s     | \[37\]     |
+| *D*<sub>\[EMIM\]\[Ac\]-*tube*</sub>         | 8.36 × 10<sup>−11</sup>                       | m<sup>2</sup>/s     | \[38\]     |
+| *k<sub>MEA</sub>*                           | $\frac{10^{(10.99 - 2152/\mathrm{T})}}{1000}$ | mol/m<sup>3</sup>·s | \[36\]     |
+| *k<sub>PG</sub>*                            | 10<sup>16</sup> exp(−8544/T)                  | mol/m<sup>3</sup>·s | \[37\]     |
+| *k*<sub>\[EMIM\]\[Ac\]</sub>                | 1545 exp(−1240.9/T)                           | mol/m<sup>3</sup>·s | \[38\]     |
+| *m<sub>CO2-MEA</sub>*                       | 0.86                                          |                     | \[39\]     |
+| *m<sub>CO2-PG</sub>*                        | 0.625                                         |                     | \[13\]     |
+| *m<sub>CO2-</sub>*<sub>\[EMIM\]\[Ac\]</sub> | 0.529                                         |                     | \[38\]     |
 
 **Table 3.** Boundary conditions of mass transfer equation.
-| Boundary | Tube | Membrane | Shell |
+
+| Boundary              | Tube                                                              | Membrane                                                    | Shell                                                |
 | --------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- |
-| *z* = 0 | $C_{{CO}_{2},tube} = 0$<br>$C_{absorbent,tube}$ *=* $C_{initial}$ | Insulated | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
-| *z* = *L* | | Insulated | $C_{{CO}_{2},,shell}$ *=* $C_{initial}$ |
-| *r* = 0 | $\frac{\partial C_{{CO}_{2},tube}}{\partial r} = 0$ | | |
-| *r* = *r*<sub>1</sub> | $C_{{CO}_{2},tube} = m_{{CO}_{2}}C_{{CO}_{2},mem}$ | $C_{{CO}_{2},mem} = \frac{C_{{CO}_{2},tube}}{m_{{CO}_{2}}}$ | |
-| *r* = *r*<sub>2</sub> | | $C_{{CO}_{2},mem} = C_{{CO}_{2},tube}$ | $C_{{CO}_{2},,shell} = C_{{CO}_{2},mem}$ |
-| *r* = *r*<sub>3</sub> | | | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
+| *z* = 0               | $C_{{CO}_{2},tube} = 0$<br>$C_{absorbent,tube}$ *=* $C_{initial}$ | Insulated                                                   | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
+| *z* = *L*             |                                                                   | Insulated                                                   | $C_{{CO}_{2},,shell}$ *=* $C_{initial}$              |
+| *r* = 0               | $\frac{\partial C_{{CO}_{2},tube}}{\partial r} = 0$               |                                                             |                                                      |
+| *r* = *r*<sub>1</sub> | $C_{{CO}_{2},tube} = m_{{CO}_{2}}C_{{CO}_{2},mem}$                | $C_{{CO}_{2},mem} = \frac{C_{{CO}_{2},tube}}{m_{{CO}_{2}}}$ |                                                      |
+| *r* = *r*<sub>2</sub> |                                                                   | $C_{{CO}_{2},mem} = C_{{CO}_{2},tube}$                      | $C_{{CO}_{2},,shell} = C_{{CO}_{2},mem}$             |
+| *r* = *r*<sub>3</sub> |                                                                   |                                                             | $\frac{\partial C_{{CO}_{2},shell}}{\partial r} = 0$ |
 
 **Table 4.** Boundary condition of energy equations.
-| Boundary | Tube | Membrane | Shell |
+
+| Boundary              | Tube                                                           | Membrane                                           | Shell                                                            |
 | --------------------- | -------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
-| *z* = 0 | $T_{L,tube} = T_{L,tube - in}$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $- \lambda_{g,shell}\frac{\partial T_{g,shell}}{\partial Z} = 0$ |
-| *z* = *L* | $- \lambda_{L,tube}\frac{\partial T_{L,tube}}{\partial Z} = 0$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $T_{g,shell} = T_{g,shell - in}$ |
-| *r* = 0 | $\frac{\partial T_{L,tube}}{\partial r} = 0$ | | |
-| *r* = *r*<sub>1</sub> | $T_{L,tube} = T_{{CO}_{2},mem}$ | $T_{{CO}_{2},mem} = T_{L,tube}$ | |
-| *r* = *r*<sub>2</sub> | | $T_{{CO}_{2},mem} = T_{g,shell}$ | $T_{g,shell} = T_{{CO}_{2},mem}$ |
-| *r* = *r*<sub>3</sub> | | | $\frac{\partial T_{g,shell}}{\partial r} = 0$ |
+| *z* = 0               | $T_{L,tube} = T_{L,tube - in}$                                 | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $- \lambda_{g,shell}\frac{\partial T_{g,shell}}{\partial Z} = 0$ |
+| *z* = *L*             | $- \lambda_{L,tube}\frac{\partial T_{L,tube}}{\partial Z} = 0$ | $\frac{\partial T_{{CO}_{2},mem}}{\partial Z} = 0$ | $T_{g,shell} = T_{g,shell - in}$                                 |
+| *r* = 0               | $\frac{\partial T_{L,tube}}{\partial r} = 0$                   |                                                    |                                                                  |
+| *r* = *r*<sub>1</sub> | $T_{L,tube} = T_{{CO}_{2},mem}$                                | $T_{{CO}_{2},mem} = T_{L,tube}$                    |                                                                  |
+| *r* = *r*<sub>2</sub> |                                                                | $T_{{CO}_{2},mem} = T_{g,shell}$                   | $T_{g,shell} = T_{{CO}_{2},mem}$                                 |
+| *r* = *r*<sub>3</sub> |                                                                |                                                    | $\frac{\partial T_{g,shell}}{\partial r} = 0$                    |
 
 ### 2.3. Reaction Mechanism
 
@@ -416,11 +428,11 @@ It can also be observed form [Figure 11](https://www.mdpi.com/2077-0375/15/3/93#
 
 In this study, the finite element method was applied to numerically investigate the CO<sub>2</sub> separation by three typical absorbents in a PVDF hollow fiber membrane contactor. The performance of the non-isothermal model was compared with that of the isothermal model. The effects of operating parameters on CO<sub>2</sub> removal efficiency were studied. The main conclusion can be drawn as follows:
 
-1. The temperatures along the membrane contactor length for three studied absorbents all show an upward trend, with an increase of 2 to 15 K. This temperature increase intensifies the molecular motion in the absorbent, leading to a higher frequency of molecular collisions. Consequently, the mass transfer of CO<sub>2</sub> is enhanced, allowing it to dissolve more rapidly into the absorption liquid and thereby increasing the CO<sub>2</sub> absorption rate.
-2. As the gas flow rate and CO<sub>2</sub> inlet concentration increase, the CO<sub>2</sub> removal efficiency decreases significantly. When the gas velocity increases from 1m/s to 5m/s, the CO<sub>2</sub> removal efficiency of MEA and PG is decreased by 41.8% and 41.2%, respectively. \[EMIM\]\[Ac\] is more susceptible to the influence of gas velocity, and the corresponding CO<sub>2</sub> removal efficiency is decreased by nearly 47%. When the CO<sub>2</sub> inlet concentration increases from 1 mol/m<sup>3</sup> to 5 mol/m<sup>3</sup>, the CO<sub>2</sub> removal efficiency of three absorption systems are decreased by around 20%.
-3. The increase in liquid velocity and absorbent concentration has a limited positive effect on CO<sub>2</sub> removal. When the liquid velocity increases from 1 m/s to 5 m/s, the CO<sub>2</sub> removal efficiency of MEA, PG, and \[EMIM\]\[Ac\] is only increased by 0.5%, 0.5%, and 1.9%. While the absorbent concentration increased from 500 mol/m<sup>3</sup> to 2500 mol/m<sup>3</sup>, the CO<sub>2</sub> removal rates of MEA, PG, and \[EMIM\]\[Ac\] is increased by 3.8%, 1.9%, and 5%.
-4. When the membrane length increases from 100 mm to 500 mm, the CO<sub>2</sub> removal efficiency of MEA, PG, and \[EMIM\]\[Ac\] is increased from 50% to 95.7%, 95.7%, and 93.2%. When the porosity increases from 0.1 to 0.9, the CO<sub>2</sub> removal efficiency of MEA, PG, and \[EMIM\]\[Ac\] is increased by 85.1%, 88%, and 82% respectively.
-5. In this study, PG exhibits the highest absorption capacity, followed by MEA and \[EMIM\]\[Ac\], and \[EMIM\]\[Ac\] is more sensitive to changes in various parameters compared to the other two absorbents.
+- (1) The temperatures along the membrane contactor length for three studied absorbents all show an upward trend, with an increase of 2 to 15 K. This temperature increase intensifies the molecular motion in the absorbent, leading to a higher frequency of molecular collisions. Consequently, the mass transfer of CO<sub>2</sub> is enhanced, allowing it to dissolve more rapidly into the absorption liquid and thereby increasing the CO<sub>2</sub> absorption rate.
+- (2) As the gas flow rate and CO<sub>2</sub> inlet concentration increase, the CO<sub>2</sub> removal efficiency decreases significantly. When the gas velocity increases from 1m/s to 5m/s, the CO<sub>2</sub> removal efficiency of MEA and PG is decreased by 41.8% and 41.2%, respectively. \[EMIM\]\[Ac\] is more susceptible to the influence of gas velocity, and the corresponding CO<sub>2</sub> removal efficiency is decreased by nearly 47%. When the CO<sub>2</sub> inlet concentration increases from 1 mol/m<sup>3</sup> to 5 mol/m<sup>3</sup>, the CO<sub>2</sub> removal efficiency of three absorption systems are decreased by around 20%.
+- (3) The increase in liquid velocity and absorbent concentration has a limited positive effect on CO<sub>2</sub> removal. When the liquid velocity increases from 1 m/s to 5 m/s, the CO<sub>2</sub> removal efficiency of MEA, PG, and \[EMIM\]\[Ac\] is only increased by 0.5%, 0.5%, and 1.9%. While the absorbent concentration increased from 500 mol/m<sup>3</sup> to 2500 mol/m<sup>3</sup>, the CO<sub>2</sub> removal rates of MEA, PG, and \[EMIM\]\[Ac\] is increased by 3.8%, 1.9%, and 5%.
+- (4) When the membrane length increases from 100 mm to 500 mm, the CO<sub>2</sub> removal efficiency of MEA, PG, and \[EMIM\]\[Ac\] is increased from 50% to 95.7%, 95.7%, and 93.2%. When the porosity increases from 0.1 to 0.9, the CO<sub>2</sub> removal efficiency of MEA, PG, and \[EMIM\]\[Ac\] is increased by 85.1%, 88%, and 82% respectively.
+- (5) In this study, PG exhibits the highest absorption capacity, followed by MEA and \[EMIM\]\[Ac\], and \[EMIM\]\[Ac\] is more sensitive to changes in various parameters compared to the other two absorbents.
 
 ## Author Contributions
 
@@ -444,90 +456,90 @@ The authors declare no conflict of interest.
 
 ## References (44 total, showing 44)
 
-1. Gkotsis, P.; Peleka, E.; Zouboulis, A. Membrane-Based Technologies for Post-Combustion CO<sub>2</sub> Capture from Flue Gases: Recent Progress in Commonly Employed Membrane Materials. Membranes **2023**, 13, 898. https://doi.org/10.3390/membranes13120898
+1. Gkotsis, P.; Peleka, E.; Zouboulis, A. Membrane-Based Technologies for Post-Combustion CO<sub>2</sub> Capture from Flue Gases: Recent Progress in Commonly Employed Membrane Materials. *Membranes* **2023**, *13*, 898. [DOI](https://doi.org/10.3390/membranes13120898)
 
-2. IEA. 2020. Available online: https://www.iea.org/reports/energy-technology-perspectives-2020 (accessed on 15 January 2024).
+2. IEA. 2020. Available online: [https://www.iea.org/reports/energy-technology-perspectives-2020](https://www.iea.org/reports/energy-technology-perspectives-2020) (accessed on 15 January 2024).
 
-3. Li, J.; Zhang, H.D.; Gao, Z.P.; Fu, J.; Ao, W.Y.; Dai, J.J. Experimental and Theoretical Studies on Mass Transfer Performance for CO<sub>2</sub> Absorption into Aqueous N,N-Dimethylethanolamine Solution in the Polytetrafluoroethylene Hollow-Fiber Membrane Contactor. Ind. Eng. Chem. Res. **2018**, 57, 16862–16874.
+3. Li, J.; Zhang, H.D.; Gao, Z.P.; Fu, J.; Ao, W.Y.; Dai, J.J. Experimental and Theoretical Studies on Mass Transfer Performance for CO<sub>2</sub> Absorption into Aqueous N,N-Dimethylethanolamine Solution in the Polytetrafluoroethylene Hollow-Fiber Membrane Contactor. *Ind. Eng. Chem. Res.* **2018**, *57*, 16862–16874.
 
-4. Miroshnichenko, D.; Shalygin, M.; Bazhenov, S. Simulation of the Membrane Process of CO<sub>2</sub> Capture from Flue Gas via Commercial Membranes While Accounting for the Presence of Water Vapor. Membranes **2023**, 13, 692. https://doi.org/10.3390/membranes13080692
+4. Miroshnichenko, D.; Shalygin, M.; Bazhenov, S. Simulation of the Membrane Process of CO<sub>2</sub> Capture from Flue Gas via Commercial Membranes While Accounting for the Presence of Water Vapor. *Membranes* **2023**, *13*, 692. [DOI](https://doi.org/10.3390/membranes13080692)
 
-5. Li, F.; Lv, Y.; Bi, J.; Zhang, H.; Zhao, W.; Su, Y.; Du, T.; Mu, J. Environmental Impact Evaluation of CO<sub>2</sub> Absorption and Desorption Enhancement by Membrane Gas Absorption: A Life Cycle Assessment Study. Energies **2024**, 17, 2371. https://doi.org/10.3390/en17102371
+5. Li, F.; Lv, Y.; Bi, J.; Zhang, H.; Zhao, W.; Su, Y.; Du, T.; Mu, J. Environmental Impact Evaluation of CO<sub>2</sub> Absorption and Desorption Enhancement by Membrane Gas Absorption: A Life Cycle Assessment Study. *Energies* **2024**, *17*, 2371. [DOI](https://doi.org/10.3390/en17102371)
 
-6. Mu, J.; Bi, J.; Lv, Y.; Su, Y.; Zhao, W.; Zhang, H.; Li, F.; Du, T.; Zhou, H. Techno-economic evaluation on solar-assisted post-combustion CO<sub>2</sub> capture in hollow fiber membrane contactors. Energies **2024**, 17, 2139. https://doi.org/10.3390/en17092139
+6. Mu, J.; Bi, J.; Lv, Y.; Su, Y.; Zhao, W.; Zhang, H.; Li, F.; Du, T.; Zhou, H. Techno-economic evaluation on solar-assisted post-combustion CO<sub>2</sub> capture in hollow fiber membrane contactors. *Energies* **2024**, *17*, 2139. [DOI](https://doi.org/10.3390/en17092139)
 
-7. Lu, G.; Wang, Z.; Bhatti, U.H.; Fan, X. Recent progress in carbon dioxide capture technologies: A review. Clean Energy Sci. Technol. **2023**, 1, 32. https://doi.org/10.18686/cest.v1i1.32
+7. Lu, G.; Wang, Z.; Bhatti, U.H.; Fan, X. Recent progress in carbon dioxide capture technologies: A review. *Clean Energy Sci. Technol.* **2023**, *1*, 32. [DOI](https://doi.org/10.18686/cest.v1i1.32)
 
-8. Lv, Y.; Yu, X.; Jia, J.; Tu, S.; Yan, J.; Dahlquist, E. Fabrication and Characterization of Superhydrophobic Polypropylene Hollow Fiber Membranes for Carbon Dioxide Absorption. Appl. Energy **2012**, 1, 167–174. https://doi.org/10.1016/j.apenergy.2010.12.038
+8. Lv, Y.; Yu, X.; Jia, J.; Tu, S.; Yan, J.; Dahlquist, E. Fabrication and Characterization of Superhydrophobic Polypropylene Hollow Fiber Membranes for Carbon Dioxide Absorption. *Appl. Energy* **2012**, *1*, 167–174. [DOI](https://doi.org/10.1016/j.apenergy.2010.12.038)
 
-9. Tran, M.L.; Nguyen, C.H.; Chu, K.-Y.; Juang, R.-S. A Simplified Kinetic Modeling of CO<sub>2</sub> Absorption into Water and Monoethanolamine Solution in Hollow-Fiber Membrane Contactors. Membranes **2023**, 13, 494. https://doi.org/10.3390/membranes13050494
+9. Tran, M.L.; Nguyen, C.H.; Chu, K.-Y.; Juang, R.-S. A Simplified Kinetic Modeling of CO<sub>2</sub> Absorption into Water and Monoethanolamine Solution in Hollow-Fiber Membrane Contactors. *Membranes* **2023**, *13*, 494. [DOI](https://doi.org/10.3390/membranes13050494)
 
-10. Lv, Y.; Yu, X.; Tu, S.; Yan, J.; Dahlquist, E. Experimental studies on simultaneous removal of CO<sub>2</sub> and SO<sub>2</sub> in a polypropylene hollow fiber membrane contactor. Appl. Energy **2012**, 97, 283–288. https://doi.org/10.1016/j.apenergy.2012.01.034
+10. Lv, Y.; Yu, X.; Tu, S.; Yan, J.; Dahlquist, E. Experimental studies on simultaneous removal of CO<sub>2</sub> and SO<sub>2</sub> in a polypropylene hollow fiber membrane contactor. *Appl. Energy* **2012**, *97*, 283–288. [DOI](https://doi.org/10.1016/j.apenergy.2012.01.034)
 
-11. Sumayli, A.; Mahdi, W.A.; Alshahrani, S.M. Numerical evaluation of CO<sub>2</sub> molecular removal from CO<sub>2</sub>/N<sub>2</sub> mixture utilizing eco-friendly \[emim\]\[OAc\] and \[emim\]\[MeSO4\] ionic liquids inside membrane contactor. J. Mol. Liq. **2024**, 396, 123958. https://doi.org/10.1016/j.molliq.2024.123958
+11. Sumayli, A.; Mahdi, W.A.; Alshahrani, S.M. Numerical evaluation of CO<sub>2</sub> molecular removal from CO<sub>2</sub>/N<sub>2</sub> mixture utilizing eco-friendly \[emim\]\[OAc\] and \[emim\]\[MeSO4\] ionic liquids inside membrane contactor. *J. Mol. Liq.* **2024**, *396*, 123958. [DOI](https://doi.org/10.1016/j.molliq.2024.123958)
 
-12. Nakhjiri, A.T.; Heydarinasab, A. Computational simulation and theoretical modeling of CO<sub>2</sub> separation using EDA, PZEA and PS absorbents inside the hollow fiber membrane contactor. J. Ind. Eng. Chem. **2019**, 78, 106–115. https://doi.org/10.1016/j.jiec.2019.06.031
+12. Nakhjiri, A.T.; Heydarinasab, A. Computational simulation and theoretical modeling of CO<sub>2</sub> separation using EDA, PZEA and PS absorbents inside the hollow fiber membrane contactor. *J. Ind. Eng. Chem.* **2019**, *78*, 106–115. [DOI](https://doi.org/10.1016/j.jiec.2019.06.031)
 
-13. Nakhjiri, A.T.; Heydarinasab, A.; Bakhtiari, O.; Mohammadi, T. The effect of membrane pores wettability on CO<sub>2</sub> removal from CO<sub>2</sub>/CH<sub>4</sub> gaseous mixture using NaOH, MEA and TEA liquid absorbents in hollow fiber membrane contactor. Chin. J. Chem. Eng. **2018**, 26, 1845–1861. https://doi.org/10.1016/j.cjche.2017.12.012
+13. Nakhjiri, A.T.; Heydarinasab, A.; Bakhtiari, O.; Mohammadi, T. The effect of membrane pores wettability on CO<sub>2</sub> removal from CO<sub>2</sub>/CH<sub>4</sub> gaseous mixture using NaOH, MEA and TEA liquid absorbents in hollow fiber membrane contactor. *Chin. J. Chem. Eng.* **2018**, *26*, 1845–1861. [DOI](https://doi.org/10.1016/j.cjche.2017.12.012)
 
-14. Nakhjiri, A.T.; Heydarinasab, A. Efficiency evaluation of novel liquid potassium lysinate chemical solution for CO<sub>2</sub> molecular removal inside the hollow fiber membrane contactor: Comprehensive modeling and CFD simulation. J. Mol. Liq. **2020**, 297, 111561. https://doi.org/10.1016/j.molliq.2019.111561
+14. Nakhjiri, A.T.; Heydarinasab, A. Efficiency evaluation of novel liquid potassium lysinate chemical solution for CO<sub>2</sub> molecular removal inside the hollow fiber membrane contactor: Comprehensive modeling and CFD simulation. *J. Mol. Liq.* **2020**, *297*, 111561. [DOI](https://doi.org/10.1016/j.molliq.2019.111561)
 
-15. Nakhjiri, A.T.; Heydarinasab, A.; Bakhtiari, O.; Mohammadi, T. Numerical simulation of CO<sub>2</sub>/H<sub>2</sub>S simultaneous removal from natural gas using potassium carbonate aqueous solution in hollow fiber membrane contactor. J. Environ. Chem. Eng. **2020**, 8, 104130. https://doi.org/10.1016/j.jece.2020.104130
+15. Nakhjiri, A.T.; Heydarinasab, A.; Bakhtiari, O.; Mohammadi, T. Numerical simulation of CO<sub>2</sub>/H<sub>2</sub>S simultaneous removal from natural gas using potassium carbonate aqueous solution in hollow fiber membrane contactor. *J. Environ. Chem. Eng.* **2020**, *8*, 104130. [DOI](https://doi.org/10.1016/j.jece.2020.104130)
 
-16. Ao, D.; Ma, G.; Zang, C.; Qin, Y.; Qi, Y.; Wan, W. A Numerical Study on Removal of CO<sub>2</sub> by 2-(tert-Butylamino) Ethanol in a Hollow Fiber Membrane Contactor. Ind. Eng. Chem. Res. **2022**, 61, 3685–3693. https://doi.org/10.1021/acs.iecr.1c04641
+16. Ao, D.; Ma, G.; Zang, C.; Qin, Y.; Qi, Y.; Wan, W. A Numerical Study on Removal of CO<sub>2</sub> by 2-(tert-Butylamino) Ethanol in a Hollow Fiber Membrane Contactor. *Ind. Eng. Chem. Res.* **2022**, *61*, 3685–3693. [DOI](https://doi.org/10.1021/acs.iecr.1c04641)
 
-17. Hajilary, N.; Rezakazemi, M. CFD modeling of CO<sub>2</sub> capture by water-based nanofluids using hollow fiber membrane contactor. Int. J. Greenh. Gas Control. **2018**, 77, 88–95. https://doi.org/10.1016/j.ijggc.2018.08.002
+17. Hajilary, N.; Rezakazemi, M. CFD modeling of CO<sub>2</sub> capture by water-based nanofluids using hollow fiber membrane contactor. *Int. J. Greenh. Gas Control.* **2018**, *77*, 88–95. [DOI](https://doi.org/10.1016/j.ijggc.2018.08.002)
 
-18. Ansaripour, M.; Haghshenasfard, M.; Moheb, A. Experimental and numerical investigation of CO<sub>2</sub> absorption using nanofluids in a hollow-fiber membrane contactor. Chem. Eng. Technol. **2018**, 41, 367–378. https://doi.org/10.1002/ceat.201700182
+18. Ansaripour, M.; Haghshenasfard, M.; Moheb, A. Experimental and numerical investigation of CO<sub>2</sub> absorption using nanofluids in a hollow-fiber membrane contactor. *Chem. Eng. Technol.* **2018**, *41*, 367–378. [DOI](https://doi.org/10.1002/ceat.201700182)
 
-19. Rezakazemi, M.; Darabi, M.; Soroush, E.; Mesbah, M. CO<sub>2</sub> absorption enhancement by water-based nanofluids of CNT and SiO<sub>2</sub> using hollow-fiber membrane contactor. Sep. Purif. Technol. **2019**, 210, 920–926. https://doi.org/10.1016/j.seppur.2018.09.005
+19. Rezakazemi, M.; Darabi, M.; Soroush, E.; Mesbah, M. CO<sub>2</sub> absorption enhancement by water-based nanofluids of CNT and SiO<sub>2</sub> using hollow-fiber membrane contactor. *Sep. Purif. Technol.* **2019**, *210*, 920–926. [DOI](https://doi.org/10.1016/j.seppur.2018.09.005)
 
-20. Vaezi, M.; Sanaeepur, H.; Amooghin, A.E.; Nakhjiri, A.T. Modeling of CO<sub>2</sub> absorption in a membrane contactor containing 3-diethylaminopropylamine (DEAPA) solvent. Int. J. Greenh. Gas Control. **2023**, 127, 103938. https://doi.org/10.1016/j.ijggc.2023.103938
+20. Vaezi, M.; Sanaeepur, H.; Amooghin, A.E.; Nakhjiri, A.T. Modeling of CO<sub>2</sub> absorption in a membrane contactor containing 3-diethylaminopropylamine (DEAPA) solvent. *Int. J. Greenh. Gas Control.* **2023**, *127*, 103938. [DOI](https://doi.org/10.1016/j.ijggc.2023.103938)
 
-21. Bozonc, A.C.; Cormos, A.M.; Dragan, S.; Dinca, C.; Cormos, C.C. Dynamic Modeling of CO<sub>2</sub> Absorption Process Using Hollow-Fiber Membrane Contactor in MEA Solution. Energies **2022**, 15, 7241. https://doi.org/10.3390/en15197241
+21. Bozonc, A.C.; Cormos, A.M.; Dragan, S.; Dinca, C.; Cormos, C.C. Dynamic Modeling of CO<sub>2</sub> Absorption Process Using Hollow-Fiber Membrane Contactor in MEA Solution. *Energies* **2022**, *15*, 7241. [DOI](https://doi.org/10.3390/en15197241)
 
-22. Xia, J.; Zhang, Z.; Wang, L.; Wang, F.; Miao, H.; Zhang, H.; Xia, L.; Yuan, J. Performance evaluation and optimization of hollow fiber membrane contactors for carbon dioxide absorption: A comparative study of ammonia, ethanolamine, and diethanolamine solvents. J. Environ. Chem. Eng. **2023**, 11, 111354. https://doi.org/10.1016/j.jece.2023.111354
+22. Xia, J.; Zhang, Z.; Wang, L.; Wang, F.; Miao, H.; Zhang, H.; Xia, L.; Yuan, J. Performance evaluation and optimization of hollow fiber membrane contactors for carbon dioxide absorption: A comparative study of ammonia, ethanolamine, and diethanolamine solvents. *J. Environ. Chem. Eng.* **2023**, *11*, 111354. [DOI](https://doi.org/10.1016/j.jece.2023.111354)
 
-23. Bozonc, A.C.; Sandu, V.C.; Cormos, C.C.; Cormos, A.M. 3D-CFD Modeling of Hollow-Fiber Membrane Contactor for CO<sub>2</sub> Absorption Using MEA Solution. Membranes **2024**, 14, 86. https://doi.org/10.3390/membranes14040086
+23. Bozonc, A.C.; Sandu, V.C.; Cormos, C.C.; Cormos, A.M. 3D-CFD Modeling of Hollow-Fiber Membrane Contactor for CO<sub>2</sub> Absorption Using MEA Solution. *Membranes* **2024**, *14*, 86. [DOI](https://doi.org/10.3390/membranes14040086)
 
-24. Sohaib, Q.; Muhammad, A.; Younas, M.; Rezakazemi, M.; Druon-Bocquet, S.; Sanchez-Marcano, J. Rigorous non-isothermal modeling approach for mass and energy transport during CO<sub>2</sub> absorption into aqueous solution of amino acid ionic liquids in hollow fiber membrane contactors. Sep. Purif. Technol. **2021**, 254, 117644. https://doi.org/10.1016/j.seppur.2020.117644
+24. Sohaib, Q.; Muhammad, A.; Younas, M.; Rezakazemi, M.; Druon-Bocquet, S.; Sanchez-Marcano, J. Rigorous non-isothermal modeling approach for mass and energy transport during CO<sub>2</sub> absorption into aqueous solution of amino acid ionic liquids in hollow fiber membrane contactors. *Sep. Purif. Technol.* **2021**, *254*, 117644. [DOI](https://doi.org/10.1016/j.seppur.2020.117644)
 
-25. Zaidiza, D.A.; Wilson, S.G.; Belaissaoui, B.; Rode, S.; Castel, C.; Roizard, D.; Favre, E. Rigorous modelling of adiabatic multicomponent CO<sub>2</sub> post-combustion capture using hollow fibre membrane contactors. Chem. Eng. Sci. **2016**, 145, 45–58. https://doi.org/10.1016/j.ces.2016.01.053
+25. Zaidiza, D.A.; Wilson, S.G.; Belaissaoui, B.; Rode, S.; Castel, C.; Roizard, D.; Favre, E. Rigorous modelling of adiabatic multicomponent CO<sub>2</sub> post-combustion capture using hollow fibre membrane contactors. *Chem. Eng. Sci.* **2016**, *145*, 45–58. [DOI](https://doi.org/10.1016/j.ces.2016.01.053)
 
-26. Happel, J. Viscous flow relative to arrays of cylinders. AIChE J. **1959**, 5, 174–177. https://doi.org/10.1002/aic.690050211
+26. Happel, J. Viscous flow relative to arrays of cylinders. *AIChE J.* **1959**, *5*, 174–177. [DOI](https://doi.org/10.1002/aic.690050211)
 
-27. Faiz, R.; Al-Marzouqi, M. Insights on natural gas purification: Simultaneous absorption of CO<sub>2</sub> and H<sub>2</sub>S using membrane contactors. Sep. Purif. Technol. **2011**, 76, 351–361. https://doi.org/10.1016/j.seppur.2010.11.005
+27. Faiz, R.; Al-Marzouqi, M. Insights on natural gas purification: Simultaneous absorption of CO<sub>2</sub> and H<sub>2</sub>S using membrane contactors. *Sep. Purif. Technol.* **2011**, *76*, 351–361. [DOI](https://doi.org/10.1016/j.seppur.2010.11.005)
 
-28. Al-Marzouqi, M.H.; El-Naas, M.H.; Marzouk, S.A.; Al-Zarooni, M.A.; Abdullatif, N.; Faiz, R. Modeling of CO<sub>2</sub> absorption in membrane contactors. Sep. Purif. Technol. **2008**, 59, 286–293. https://doi.org/10.1016/j.seppur.2007.06.020
+28. Al-Marzouqi, M.H.; El-Naas, M.H.; Marzouk, S.A.; Al-Zarooni, M.A.; Abdullatif, N.; Faiz, R. Modeling of CO<sub>2</sub> absorption in membrane contactors. *Sep. Purif. Technol.* **2008**, *59*, 286–293. [DOI](https://doi.org/10.1016/j.seppur.2007.06.020)
 
-29. Cao, F.; Gao, H.; Ling, H.; Huang, Y.; Liang, Z. Theoretical modeling of the mass transfer performance of CO<sub>2</sub> absorption into DEAB solution in hollow fiber membrane contactor. J. Membr. Sci. **2020**, 593, 117439. https://doi.org/10.1016/j.memsci.2019.117439
+29. Cao, F.; Gao, H.; Ling, H.; Huang, Y.; Liang, Z. Theoretical modeling of the mass transfer performance of CO<sub>2</sub> absorption into DEAB solution in hollow fiber membrane contactor. *J. Membr. Sci.* **2020**, *593*, 117439. [DOI](https://doi.org/10.1016/j.memsci.2019.117439)
 
-30. Faiz, R.; Al-Marzouqi, M. Mathematical modeling for the simultaneous absorption of CO<sub>2</sub> and H<sub>2</sub>S using MEA in hollow fiber membrane contactors. J. Membr. Sci. **2009**, 342, 269–278. https://doi.org/10.1016/j.memsci.2009.06.050
+30. Faiz, R.; Al-Marzouqi, M. Mathematical modeling for the simultaneous absorption of CO<sub>2</sub> and H<sub>2</sub>S using MEA in hollow fiber membrane contactors. *J. Membr. Sci.* **2009**, *342*, 269–278. [DOI](https://doi.org/10.1016/j.memsci.2009.06.050)
 
-31. Nakhjiri, A.T.; Heydarinasab, A.; Bakhtiari, O.; Mohammadi, T. Experimental investigation and mathematical modeling of CO<sub>2</sub> sequestration from CO<sub>2</sub>/CH<sub>4</sub> gaseous mixture using MEA and TEA aqueous absorbents through polypropylene hollow fiber membrane contactor. J. Membr. Sci. **2018**, 565, 1–13. https://doi.org/10.1016/j.memsci.2018.07.095
+31. Nakhjiri, A.T.; Heydarinasab, A.; Bakhtiari, O.; Mohammadi, T. Experimental investigation and mathematical modeling of CO<sub>2</sub> sequestration from CO<sub>2</sub>/CH<sub>4</sub> gaseous mixture using MEA and TEA aqueous absorbents through polypropylene hollow fiber membrane contactor. *J. Membr. Sci.* **2018**, *565*, 1–13. [DOI](https://doi.org/10.1016/j.memsci.2018.07.095)
 
-32. Ghobadi, J.; Ramirez, D.; Khoramfar, S.; Kabir, M.M.; Jerman, R.; Saeed, M. Mathematical modeling of CO<sub>2</sub> separation using different diameter hollow fiber membranes. Int. J. Greenh. Gas Control. **2021**, 104, 103204. https://doi.org/10.1016/j.ijggc.2020.103204
+32. Ghobadi, J.; Ramirez, D.; Khoramfar, S.; Kabir, M.M.; Jerman, R.; Saeed, M. Mathematical modeling of CO<sub>2</sub> separation using different diameter hollow fiber membranes. *Int. J. Greenh. Gas Control.* **2021**, *104*, 103204. [DOI](https://doi.org/10.1016/j.ijggc.2020.103204)
 
-33. Bakhshali, N.; Tahery, R.; Banazadeh, H. Modelling and simulation of mass transfer in tubular gas-liquid membrane contactors for turbulent flow conditions and comparison of results with laminar flow conditions. Middle-East J. Sci. **2013**, 10, 1419–1430.
+33. Bakhshali, N.; Tahery, R.; Banazadeh, H. Modelling and simulation of mass transfer in tubular gas-liquid membrane contactors for turbulent flow conditions and comparison of results with laminar flow conditions. *Middle-East J. Sci.* **2013**, *10*, 1419–1430.
 
-34. Lee, H.J.; Kim, M.K.; Park, J.H.; Magnone, E. Temperature and pressure dependence of the CO<sub>2</sub> absorption through a ceramic hollow fiber membrane contactor module. Chem. Eng. Process. Process Intensif. **2020**, 150, 107871. https://doi.org/10.1016/j.cep.2020.107871
+34. Lee, H.J.; Kim, M.K.; Park, J.H.; Magnone, E. Temperature and pressure dependence of the CO<sub>2</sub> absorption through a ceramic hollow fiber membrane contactor module. *Chem. Eng. Process. Process Intensif.* **2020**, *150*, 107871. [DOI](https://doi.org/10.1016/j.cep.2020.107871)
 
-35. Keshavarz, P.; Fathikalajahi, J.; Ayatollahi, S. Analysis of CO<sub>2</sub> separation and simulation of a partially wetted hollow fiber membrane contactor. J. Hazard. Mater. **2008**, 152, 1237–1247. https://doi.org/10.1016/j.jhazmat.2007.07.115
+35. Keshavarz, P.; Fathikalajahi, J.; Ayatollahi, S. Analysis of CO<sub>2</sub> separation and simulation of a partially wetted hollow fiber membrane contactor. *J. Hazard. Mater.* **2008**, *152*, 1237–1247. [DOI](https://doi.org/10.1016/j.jhazmat.2007.07.115)
 
-36. Paul, S.; Ghoshal, A.K.; Mandal, B. Removal of CO<sub>2</sub> by single and blended aqueous alkanolamine solvents in hollow-fiber membrane contactor: Modeling and simulation. Ind. Eng. Chem. Res. **2007**, 46, 2576–2588. https://doi.org/10.1021/ie061476f
+36. Paul, S.; Ghoshal, A.K.; Mandal, B. Removal of CO<sub>2</sub> by single and blended aqueous alkanolamine solvents in hollow-fiber membrane contactor: Modeling and simulation. *Ind. Eng. Chem. Res.* **2007**, *46*, 2576–2588. [DOI](https://doi.org/10.1021/ie061476f)
 
-37. Park, S.W.; Choi, B.S.; Lee, J.W. Chemical absorption of carbon dioxide with triethanolamine in non-aqueous solutions. Korean J. Chem. Eng. **2006**, 23, 138–143. https://doi.org/10.1007/bf02705705
+37. Park, S.W.; Choi, B.S.; Lee, J.W. Chemical absorption of carbon dioxide with triethanolamine in non-aqueous solutions. *Korean J. Chem. Eng.* **2006**, *23*, 138–143. [DOI](https://doi.org/10.1007/bf02705705)
 
-38. Lv, B.; Xia, Y.; Shi, Y.; Liu, N.; Li, W.; Li, S. A novel hydrophilic amino acid ionic liquid \[C2OHmim\]\[Gly\] as aqueous sorbent for CO<sub>2</sub> capture. Int. J. Greenh. Gas Control. **2016**, 46, 1–6. https://doi.org/10.1016/j.ijggc.2015.12.029
+38. Lv, B.; Xia, Y.; Shi, Y.; Liu, N.; Li, W.; Li, S. A novel hydrophilic amino acid ionic liquid \[C2OHmim\]\[Gly\] as aqueous sorbent for CO<sub>2</sub> capture. *Int. J. Greenh. Gas Control.* **2016**, *46*, 1–6. [DOI](https://doi.org/10.1016/j.ijggc.2015.12.029)
 
-39. Masoumi, S.; Keshavarz, P.; Ayatollahi, S.; Mehdipour, M.; Rastgoo, Z. Enhanced carbon dioxide separation by amine-promoted potassium carbonate solution in a hollow fiber membrane contactor. Energy Fuels **2013**, 27, 5423–5432. https://doi.org/10.1021/ef401228z
+39. Masoumi, S.; Keshavarz, P.; Ayatollahi, S.; Mehdipour, M.; Rastgoo, Z. Enhanced carbon dioxide separation by amine-promoted potassium carbonate solution in a hollow fiber membrane contactor. *Energy Fuels* **2013**, *27*, 5423–5432. [DOI](https://doi.org/10.1021/ef401228z)
 
-40. Zhang, Z.; Yan, Y.; Zhang, L.; Chen, Y.; Ran, J.; Pu, G.; Qin, C. Theoretical study on CO<sub>2</sub> absorption from biogas by membrane contactors: Effect of operating parameters. Ind. Eng. Chem. Res. **2014**, 53, 14075–14083. https://doi.org/10.1021/ie502830k
+40. Zhang, Z.; Yan, Y.; Zhang, L.; Chen, Y.; Ran, J.; Pu, G.; Qin, C. Theoretical study on CO<sub>2</sub> absorption from biogas by membrane contactors: Effect of operating parameters. *Ind. Eng. Chem. Res.* **2014**, *53*, 14075–14083. [DOI](https://doi.org/10.1021/ie502830k)
 
-41. Yan, S.P.; Fang, M.X.; Zhang, W.F.; Wang, S.Y.; Xu, Z.K.; Luo, Z.Y.; Cen, K.F. Experimental study on the separation of CO<sub>2</sub> from flue gas using hollow fiber membrane contactors without wetting. Fuel Process. Technol. **2007**, 88, 501–511. https://doi.org/10.1016/j.fuproc.2006.12.007
+41. Yan, S.P.; Fang, M.X.; Zhang, W.F.; Wang, S.Y.; Xu, Z.K.; Luo, Z.Y.; Cen, K.F. Experimental study on the separation of CO<sub>2</sub> from flue gas using hollow fiber membrane contactors without wetting. *Fuel Process. Technol.* **2007**, *88*, 501–511. [DOI](https://doi.org/10.1016/j.fuproc.2006.12.007)
 
-42. Zareie-kordshouli, F.; Lashani-zadehgan, A.; Darvishi, P. Comparative evaluation of CO<sub>2</sub> capture from flue gas by \[Emim\]\[Ac\] ionic liquid, aqueous potassium carbonate (without activator) and MEA solutions in a packed column. Int. J. Greenh. Gas Control. **2016**, 52, 305–318. https://doi.org/10.1016/j.ijggc.2016.07.014
+42. Zareie-kordshouli, F.; Lashani-zadehgan, A.; Darvishi, P. Comparative evaluation of CO<sub>2</sub> capture from flue gas by \[Emim\]\[Ac\] ionic liquid, aqueous potassium carbonate (without activator) and MEA solutions in a packed column. *Int. J. Greenh. Gas Control.* **2016**, *52*, 305–318. [DOI](https://doi.org/10.1016/j.ijggc.2016.07.014)
 
-43. Yin, Y.; Gao, H.; Liang, Z. Experimental and Numerical Analysis for Improving CO<sub>2</sub> Mass Transfer Performance of Blended Solvents in Hollow Fiber Membrane Contactors. Ind. Eng. Chem. Res. **2023**, 62, 13458–13469. https://doi.org/10.1021/acs.iecr.3c01964
+43. Yin, Y.; Gao, H.; Liang, Z. Experimental and Numerical Analysis for Improving CO<sub>2</sub> Mass Transfer Performance of Blended Solvents in Hollow Fiber Membrane Contactors. *Ind. Eng. Chem. Res.* **2023**, *62*, 13458–13469. [DOI](https://doi.org/10.1021/acs.iecr.3c01964)
 
-44. Shirazian, S.; Taghvaie Nakhjiri, A.; Heydarinasab, A.; Ghadiri, M. Theoretical investigations on the effect of absorbent type on carbon dioxide capture in hollow-fiber membrane contactors. PLoS ONE **2020**, 15, e0236367. https://doi.org/10.1371/journal.pone.0236367
+44. Shirazian, S.; Taghvaie Nakhjiri, A.; Heydarinasab, A.; Ghadiri, M. Theoretical investigations on the effect of absorbent type on carbon dioxide capture in hollow-fiber membrane contactors. *PLoS ONE* **2020**, *15*, e0236367. [DOI](https://doi.org/10.1371/journal.pone.0236367)

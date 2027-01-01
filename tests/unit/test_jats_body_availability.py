@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from paper_fetch.models.render import render_provider_preview
 from paper_fetch.providers._article_markdown_jats import parse_jats_xml
 from paper_fetch.providers._jats_body import assess_jats_body_availability
 from paper_fetch.reason_codes import (
@@ -118,10 +119,9 @@ def test_jats_xml_formatting_newlines_are_spaces_but_explicit_break_is_preserved
     )
 
     assert extraction is not None
-    assert "Rate *r* = 1 and *T<sub>leaf</sub> < T<sub>air</sub>*." in (
-        extraction.markdown_text
-    )
-    assert "First<br>— second." in extraction.markdown_text
+    markdown = render_provider_preview(extraction.body_sections)
+    assert "Rate *r* = 1 and *T<sub>leaf</sub> < T<sub>air</sub>*." in (markdown)
+    assert "First<br>— second." in markdown
 
 
 def test_jats_embedded_blocks_do_not_leak_xml_tail_newlines() -> None:
@@ -139,9 +139,10 @@ def test_jats_embedded_blocks_do_not_leak_xml_tail_newlines() -> None:
     )
 
     assert extraction is not None
-    assert "Before *value*" in extraction.markdown_text
-    assert "- Item" in extraction.markdown_text
-    assert "After **block** = done." in extraction.markdown_text
+    markdown = render_provider_preview(extraction.body_sections)
+    assert "Before *value*" in markdown
+    assert "- Item" in markdown
+    assert "After **block** = done." in markdown
 
 
 def test_jats_cals_tgroups_render_as_independent_ordered_grids() -> None:
@@ -178,14 +179,23 @@ def test_jats_cals_tgroups_render_as_independent_ordered_grids() -> None:
     )
 
     assert extraction is not None
-    markdown = extraction.markdown_text
+    markdown = render_provider_preview(extraction.body_sections)
     assert markdown.count("Table 1") == 1
     assert markdown.count("Grouped measurements.") == 1
     assert markdown.count("Source note.") == 1
-    assert markdown.index("(a) WBGT") < markdown.index("| Day")
-    assert markdown.index("(b) T") < markdown.rindex("| Day")
-    assert "| 1" in markdown
-    assert "| 2" in markdown
+    from bs4 import BeautifulSoup
+
+    first, second = BeautifulSoup(markdown, "html.parser").find_all("table")
+    assert first.thead.th["colspan"] == "2" and second.thead.th["colspan"] == "3"
+    assert [c.text for c in first.thead.find_all("th")] == ["(a) WBGT", "Day", "Risk"]
+    assert [c.text for c in second.thead.find_all("th")] == [
+        "(b) T",
+        "Day",
+        "Min",
+        "Max",
+    ]
+    assert [c.text for c in first.tbody.find_all("td")] == ["1", "Low"]
+    assert [c.text for c in second.tbody.find_all("td")] == ["2", "10", "20"]
     assert extraction.semantic_losses.table_fallback_count == 0
     assert extraction.semantic_losses.table_layout_degraded_count == 0
 
@@ -204,7 +214,8 @@ def test_jats_caption_and_table_notes_follow_owned_source_blocks():
         ),
         source_url="https://example.org/article.xml",
     )
-    formula, figure, table = extraction.assets
+    # The figure starts before the formula nested in its caption.
+    figure, formula, table = extraction.assets
     assert (
         formula["kind"] == "formula"
         and formula["original_url"] == "https://example.org/eq.png"
@@ -217,7 +228,8 @@ def test_jats_caption_and_table_notes_follow_owned_source_blocks():
         "End.",
     ]
     assert table["footnotes"] == ["First.", "Repeated.", "Repeated.", "Last."]
-    assert "\n\n".join(table["footnotes"]) in extraction.markdown_text
+    markdown = render_provider_preview(extraction.body_sections)
+    assert "\n\n".join(table["footnotes"]) in markdown
 
 
 def test_object_paragraphs_nested_inside_a_list_do_not_qualify_as_body():

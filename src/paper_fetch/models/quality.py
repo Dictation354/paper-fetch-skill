@@ -20,8 +20,8 @@ from ..reason_codes import (
     REDIRECTED_TO_ABSTRACT,
     WT_ABSTRACT_PAGE_TYPE,
 )
+from ..source_snapshot import public_data
 from ..utils import normalize_text
-from .markdown import strip_markdown_images
 from .schema import (
     EXTRACTION_REVISION,
     ArticleModel,
@@ -44,6 +44,7 @@ from .sections import (
     combine_abstract_text,
     filtered_body_sections,
     first_abstract_text,
+    iter_body_text,
     renderable_body_sections,
 )
 from .tokens import build_token_estimate_breakdown
@@ -200,7 +201,7 @@ def classify_content(
 ) -> ContentKind:
     if (
         QUALITY_FLAG_RETAINED_SOURCE_SECTIONS not in quality_flags
-        and filtered_body_sections(sections)
+        and next(iter_body_text(sections), None) is not None
     ):
         return "fulltext"
     if normalize_text(abstract_text) or abstract_sections(sections):
@@ -212,17 +213,6 @@ def classify_article_content(article: ArticleModel) -> ContentKind:
     metadata = getattr(article, "metadata", None)
     abstract_text = _normalized_text_field(getattr(metadata, "abstract", None))
     sections = list(getattr(article, "sections", []) or [])
-    if not abstract_text:
-        abstract_text = next(
-            (
-                _normalized_text_field(getattr(section, "text", None))
-                for section in sections
-                if _normalized_text_field(getattr(section, "kind", None)).lower()
-                == "abstract"
-                and _normalized_text_field(getattr(section, "text", None))
-            ),
-            "",
-        )
     return classify_content(
         sections=sections,
         abstract_text=abstract_text,
@@ -316,7 +306,7 @@ def coerce_asset_failure_diagnostics(value: Any) -> list[dict[str, Any]]:
     for item in value:
         if not isinstance(item, Mapping):
             continue
-        normalized = _coerce_diagnostic_value(item)
+        normalized = _coerce_diagnostic_value(public_data(item))
         if isinstance(normalized, dict) and normalized:
             failures.append(normalized)
     return failures
@@ -523,13 +513,8 @@ def _word_count(text: str) -> int:
 
 
 def _article_body_quality_metrics(article: ArticleModel) -> BodyQualityMetrics:
-    body_sections = filtered_body_sections(article.sections)
-    body_chunks = [
-        text
-        for section in body_sections
-        if (text := strip_markdown_images(section.text))
-    ]
-    body_text = normalize_text("\n\n".join(body_chunks))
+    body = list(iter_body_text(article.sections))
+    body_text = normalize_text("\n\n".join(prose for _, prose in body))
     abstract_text = first_abstract_text(
         abstract_text=article.metadata.abstract, sections=article.sections
     )
@@ -551,10 +536,8 @@ def _article_body_quality_metrics(article: ArticleModel) -> BodyQualityMetrics:
     return BodyQualityMetrics(
         char_count=len(body_text),
         word_count=word_count,
-        body_block_count=len(body_sections),
-        body_heading_count=len(
-            [section for section in body_sections if normalize_text(section.heading)]
-        ),
+        body_block_count=len(body),
+        body_heading_count=sum(bool(normalize_text(s.heading)) for s, _ in body),
         body_to_abstract_ratio=body_to_abstract_ratio,
         explicit_body_container=False,
         post_abstract_body_run=False,
@@ -673,11 +656,13 @@ def _refresh_article_quality(
     explicit_content_kind: ContentKind | None = None,
     recompute_tokens: bool = True,
 ) -> None:
-    abstract_text = first_abstract_text(
-        abstract_text=article.metadata.abstract, sections=article.sections
-    )
-    if abstract_text and not normalize_text(article.metadata.abstract):
-        article.metadata.abstract = abstract_text
+    abstract_text = normalize_text(article.metadata.abstract)
+    if not abstract_text:
+        abstract_text = first_abstract_text(
+            abstract_text=None, sections=article.sections
+        )
+        if abstract_text:
+            article.metadata.abstract = abstract_text
     if (
         recompute_tokens
         or article.quality.token_estimate_breakdown == TokenEstimateBreakdown()

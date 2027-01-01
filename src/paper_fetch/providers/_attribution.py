@@ -1,11 +1,14 @@
-"""Publisher bylines, card-scoped addresses and referenced notes."""
+"""Bylines, original statements and their explicit article-local references."""
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from dataclasses import asdict
-from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
+
+from bs4 import Tag
 
 from ..extraction.html.shared import source_selector
 from ..models.attribution import (
@@ -17,148 +20,205 @@ from ..models.attribution import (
 )
 
 
-def html_attribution(article, url):
+def declaration_role(paragraph: Tag) -> str | None:
+    """Read the heading or declared type of an identified statement section."""
+    heading = paragraph.find_previous_sibling(["h2", "h3", "h4"])
+    kind = paragraph.parent.get("data-type") or (
+        heading.get_text(strip=True).strip(":").casefold().replace(" ", "-")
+        if heading
+        else ""
+    )
+    if kind in {"author-contributions", "contributions"}:
+        return "contribution"
+    if kind == "funding":
+        return "funding"
+    return None
+
+
+def cited_article_title(root):
+    node = root.select_one('meta[name="citation_title" i][content]') or root.select_one(
+        'meta[name="dc.title" i][content]'
+    )
+    return " ".join(node["content"].split()) if node else None
+
+
+def published_title(root, heading, metadata, *, formatted=None):
+    """Prefer the heading's confirmed punctuation or spacing and retain both sources."""
+    alternative = (metadata or {}).get("title")
+    if not heading or not alternative:
+        return {}
+    visible = " ".join(heading.get_text().split())
+    if not visible or cited_article_title(root) != visible or visible == alternative:
+        return {}
+    # A resolver can insert whitespace outside emphasis, e.g. ( <i>name</i> ).
+    # Recover those boundaries only when the heading and declaration agree.
+    emphasis = r"</?(?:i|em|strong|b)>"
+    spaced = (
+        formatted
+        and re.sub(emphasis, "", alternative, flags=re.I) != visible
+        and re.sub(rf"\s*{emphasis}\s*", "", alternative, flags=re.I) == visible
+    )
+    if not spaced and visible.translate(str.maketrans("–‐’", "--'")) != alternative:
+        return {}
+    selected = formatted or visible
+    return {
+        "title": selected,
+        "field_conflicts": [
+            *(metadata.get("field_conflicts") or []),
+            {
+                "field": "title",
+                "selected": selected,
+                "selected_source": source_selector(heading),
+                "alternative": alternative,
+                "alternative_source": "resolver.title",
+                "reason": "heading_and_citation_agree",
+            },
+        ],
+    }
+
+
+def append_statement(
+    role: str,
+    node: Tag,
+    *,
+    source_url: str,
+    contributions: list[ContributionRecord],
+    funding: list[FundingRecord],
+    owners: Iterable[AuthorRecord] = (),
+    author_targets: Mapping[str, AuthorRecord] | None = None,
+    content: Tag | None = None,
+) -> None:
+    """Keep article-level declarations even when they identify nobody by reference."""
+    field = content or node
+    key = source_selector(node)
+    text = field.get_text(" ", strip=True)
+    links = [urljoin(source_url, str(a["href"])) for a in field.select("a[href]")]
+    people = {person.author_id: person for person in owners}
+    if author_targets:
+        for link in links:
+            if person := author_targets.get(link):
+                people[person.author_id] = person
+    if role == "funding":
+        agency = field.select_one('a[href*="10.13039/"]')
+        agency_name = agency.get_text(" ", strip=True) if agency else None
+        numbers = [
+            n.get_text(" ", strip=True) for n in field.select("[property=awardNumber]")
+        ]
+        funding.append(
+            FundingRecord(key, agency_name, numbers, list(people), text, key)
+        )
+    else:
+        for person in people.values():
+            person.contribution_ids.append(key)
+        contributions.append(
+            ContributionRecord(key, role, list(people), text, links, key)
+        )
+
+
+def linked_attribution(
+    url: str,
+    author_cards: Iterable[tuple[Tag, Tag, str, list[str]]],
+    fields: Iterable[tuple[str, Tag, Tag]],
+) -> dict:
+    """Bind provider-selected people and fields by ancestry and explicit references."""
     authors: list[AuthorRecord] = []
     affiliations = []
     notes: list[AuthorNoteRecord] = []
-    contributions: list[AuthorNoteRecord] = []
-    funding = []
-    targets = defaultdict(list)
-    card_owners = {}
+    contributions: list[ContributionRecord] = []
+    funding: list[FundingRecord] = []
+    references = defaultdict(list)
+    cards = {}
     author_targets = {}
-    for card in article.select(
-        ".c-article-header [data-test=authors-list] > li:has(> [data-test=author-name]), #tab-contributors .core-authors [property=author]"
-    ):
-        name = card.select_one(":scope > [data-test=author-name]")
-        display = (
-            name.get_text(" ", strip=True)
-            if name
-            else " ".join(
-                n.get_text(strip=True)
-                for n in card.select(
-                    ":scope > .heading [property=givenName],:scope > .heading [property=familyName]"
-                )
-            )
-        )
+    for card, header, display, targets in author_cards:
         if not display:
             continue
         author = AuthorRecord(
             f"author-{len(authors) + 1}",
             display,
             len(authors),
+            identifiers=[
+                a["href"]
+                for a in header.select("a[href]")
+                if urlsplit(a["href"]).hostname in {"orcid.org", "www.orcid.org"}
+            ],
             source_selector=source_selector(card),
         )
         authors.append(author)
-        card_owners[id(card)] = author
+        cards[id(card)] = author
+        for target in targets:
+            references[urljoin(url, target)].append(author)
+        for ref in card.select("sup a[href], a[role=doc-noteref][href]"):
+            references[urljoin(url, ref["href"])].append(author)
         if card.get("id"):
-            author_targets["#" + card["id"]] = author.author_id
-        if name and name.get("data-corresp-id"):
-            targets[urljoin(url, "#corresp-" + name["data-corresp-id"])].append(author)
+            author_targets[urljoin(url, "#" + card["id"])] = author
 
-        author.identifiers = [
-            a["href"]
-            for a in card.select("a.js-orcid[href], .heading a.orcid-id[href]")
+    for role, source, field in fields:
+        owners = {}
+        for parent in source.parents:
+            if owner := cards.get(id(parent)):
+                owners[owner.author_id] = owner
+                break
+        targets = [
+            urljoin(url, "#" + anchor["id"])
+            for anchor in [source, *source.select("[id]")]
+            if anchor.get("id")
         ]
-        for ref in card.select("sup a[href], .heading a[role=doc-noteref][href]"):
-            targets[urljoin(url, ref["href"])].append(author)
-        addresses = card.select(".content > .affiliations")
-        for address in [
-            node
-            for block in addresses
-            for node in (block.select(":scope > [property=affiliation]") or [block])
-        ]:
-            key = source_selector(address)
-            affiliations.append(
-                AffiliationRecord(key, None, address.get_text(" ", strip=True), key)
-            )
-            author.affiliation_ids.append(key)
-    for item in article.select(".c-article-author-affiliation__list > li"):
-        address = item.select_one(".c-article-author-affiliation__address")
-        if not address:
-            continue
-        key = source_selector(item)
-        affiliations.append(
-            AffiliationRecord(key, None, address.get_text(" ", strip=True), key)
-        )
-        for owner in targets[urljoin(url, key)]:
-            owner.affiliation_ids.append(key)
-    for item in article.select(
-        "#tab-contributors .core-authors-notes [role=paragraph], "
-        "#tab-contributors .core-authors .author-notes > [role=paragraph], "
-        "#author-information-content #corresponding-author-list, "
-        "#author-information-content #contributions + p, "
-        "#author-information [data-test=author-contribution], "
-        "#acknowledgments > section[data-type=author-contributions] > [role=paragraph], "
-        '#acknowledgments > [data-paper-fetch-statement="author contributions"], '
-        "#acknowledgments > section > h3 + [role=paragraph]"
-    ):
-        key = source_selector(item)
-        owners = targets[urljoin(url, key)].copy()
-        card = item.find_parent(attrs={"property": "author"})
-        role = "contribution"
-        if card is not None and id(card) in card_owners:
-            owners = [card_owners[id(card)]]
-            role = "author_note"
-        elif item.find_parent(class_="core-authors-notes"):
-            role = "author_note"
-        elif item.get("id") == "corresponding-author-list":
-            role = "correspondence"
-            for ref in item.select("a[id]"):
-                owners.extend(targets[urljoin(url, "#" + ref["id"])])
-        elif (
-            item.parent.name == "section"
-            and not item.has_attr("data-paper-fetch-statement")
-            and item.parent.get("data-type") != "author-contributions"
-        ):
-            heading = item.find_previous_sibling("h3")
-            if (
-                not heading
-                or heading.get_text(strip=True).strip(":").casefold()
-                != "author contributions"
-            ):
-                continue
-        is_note = role != "contribution"
-        linked = {a.author_id: a for a in owners}
-        for owner in linked.values():
-            (owner.note_ids if is_note else owner.contribution_ids).append(key)
-        cls = AuthorNoteRecord if is_note else ContributionRecord
-        (notes if is_note else contributions).append(
-            cls(
-                key,
+        for target in targets:
+            for owner in references.get(target, ()):
+                owners[owner.author_id] = owner
+        if role in {"funding", "contribution"}:
+            append_statement(
                 role,
-                list(linked),
-                item.get_text(" ", strip=True),
-                [urljoin(url, a["href"]) for a in item.select("a[href]")],
-                key,
+                source,
+                source_url=url,
+                contributions=contributions,
+                funding=funding,
+                owners=owners.values(),
+                author_targets=author_targets,
+                content=field,
             )
-        )
-    for row in article.select(
-        ".core-funding > [role=paragraph], section[data-title=Funding] p, "
-        "#acknowledgments > [data-paper-fetch-statement=funding], "
-        "#acknowledgments > section[data-type=funding] > [role=paragraph]"
-    ):
-        agency = row.select_one('a[href*="10.13039/"]')
-        key = source_selector(row)
-        recipients = [
-            author_targets[ref["href"]]
-            for ref in row.select('a[href^="#"]')
-            if ref["href"] in author_targets
-        ]
-        funding.append(
-            FundingRecord(
-                key,
-                agency.get_text(" ", strip=True) if agency else None,
-                [],
-                list(dict.fromkeys(recipients)),
-                row.get_text(" ", strip=True),
-                key,
+            continue
+        key = source_selector(source)
+        text = field.get_text(" ", strip=True)
+        if role == "affiliation":
+            affiliations.append(AffiliationRecord(key, None, text, key))
+            for owner in owners.values():
+                owner.affiliation_ids.append(key)
+        else:
+            anchors = [field] if role == "contact" else field.select("a[href]")
+            links = [urljoin(url, a["href"]) for a in anchors]
+            equal = (
+                role == "author_note"
+                and len(owners) > 1
+                and re.fullmatch(
+                    r"These authors? contributed equally: .+|.+ contributed equally to this work\.",
+                    text,
+                )
             )
+            for owner in owners.values():
+                owner.note_ids.append(key)
+                if role == "correspondence":
+                    owner.corresponding = True
+                if equal:
+                    owner.equal_contribution = True
+            notes.append(AuthorNoteRecord(key, role, list(owners), text, links, key))
+    payload = byline_payload(authors, affiliations, notes, contributions, funding)
+    if authors:
+        payload["authors"] = [author.display_name for author in authors]
+    return payload
+
+
+def byline_payload(
+    authors, affiliations, notes=(), contributions=(), funding=()
+) -> dict:
+    return {
+        name: [asdict(item) for item in rows]
+        for name, rows in (
+            ("author_records", authors),
+            ("affiliations", affiliations),
+            ("author_notes", notes),
+            ("contributions", contributions),
+            ("funding", funding),
         )
-    records: dict[str, Any] = dict(
-        author_records=authors,
-        affiliations=affiliations,
-        author_notes=notes,
-        contributions=contributions,
-        funding=funding,
-    )
-    return {k: [asdict(item) for item in rows] for k, rows in records.items() if rows}
+        if rows
+    }

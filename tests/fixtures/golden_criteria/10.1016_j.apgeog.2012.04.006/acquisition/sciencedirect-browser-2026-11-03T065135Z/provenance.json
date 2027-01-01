@@ -320,13 +320,13 @@
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/acquisition/sciencedirect-browser-2026-11-03T065135Z/extracted.md",
-      "size": 73159,
-      "sha256": "28d5f92c8c839c487757a9c0e9c20db6f8c7c513053aa3f618a5c08b8dd800aa"
+      "size": 70844,
+      "sha256": "86bc06f9dbe074cfcc6f156bc9e7a4ae340054df92b3348db9fbcf5cd54f7955"
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/acquisition/sciencedirect-browser-2026-11-03T065135Z/article.md",
-      "size": 73255,
-      "sha256": "04d1ef66ed1629135df43557b004417c5ba29787422510f01e1e0340d69fe5b0"
+      "size": 71550,
+      "sha256": "687463c4151c069def6e240ca9e053a5cbef106c7fb01a219307cc72beb42eab"
     }
   ]
 }

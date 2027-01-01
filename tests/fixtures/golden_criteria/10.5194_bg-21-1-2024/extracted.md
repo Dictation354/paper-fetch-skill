@@ -8,7 +8,7 @@ source: "copernicus_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9969
+token_estimate: 9524
 ---
 
 # Soil priming effects and involved microbial community along salt gradients
@@ -35,7 +35,7 @@ Kaiyong Wang (wky20@163.com)
 
 ## Abstract
 
-Soil salinity mediates microorganisms and soil processes, like soil organic carbon (SOC) cycling. Yet, how soil salinity affects SOC mineralization via shaping bacterial community diversity and composition remains elusive. Therefore, soils were sampled along a salt gradient (salinity at 0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 %) and incubated for 90 d to investigate (i) SOC mineralization (i.e., soil priming effects induced by cottonseed meal, as substrate) and (ii) the responsible bacteria community by using high-throughput sequencing and natural abundance of ${}^{13}$C isotopes (to partition cottonseed-meal-derived CO${}_{2}$ and soil-derived CO${}_{2}$). We observed a negative priming effect during the first 28 d of incubation that turned to a positive priming effect after day 56. Negative priming at the early stage might be due to the preferential utilization of cottonseed meal. The followed positive priming decreased with the increase in salinity, which might be caused by the decreased $\mathit{α}$ diversity of microbial communities in soil with high salinity. Specifically, soil pH and electrical conductivity (EC) along the salinity gradient were the dominant variables modulating the structure of the microbial community and consequently SOC priming (estimated by distance-based multivariate analysis and path analysis). By adopting two-way orthogonal projections to latent structures (O2PLS), priming effects were linked with specific microbial taxa; e.g., Proteobacteria (*Luteimonas*, *Hoeflea*, and *Stenotrophomonas*) were the core microbial genera that were attributed to the substrate-induced priming effects. Here, we highlight that the increase in salinity reduced the diversity of the microbial community and shifted dominant microorganisms (Actinobacteria and Proteobacteria: *Luteimonas*, *Hoeflea*, and *Stenotrophomonas*) that determined SOC priming effects, which provides a theoretical basis for understanding SOC dynamics and microbial drivers under the salinity gradient.
+Soil salinity mediates microorganisms and soil processes, like soil organic carbon (SOC) cycling. Yet, how soil salinity affects SOC mineralization via shaping bacterial community diversity and composition remains elusive. Therefore, soils were sampled along a salt gradient (salinity at 0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 %) and incubated for 90 d to investigate (i) SOC mineralization (i.e., soil priming effects induced by cottonseed meal, as substrate) and (ii) the responsible bacteria community by using high-throughput sequencing and natural abundance of ${}^{13}$C isotopes (to partition cottonseed-meal-derived CO${}_{2}$ and soil-derived CO${}_{2}$). We observed a negative priming effect during the first 28 d of incubation that turned to a positive priming effect after day 56. Negative priming at the early stage might be due to the preferential utilization of cottonseed meal. The followed positive priming decreased with the increase in salinity, which might be caused by the decreased $\mathit{α}$ diversity of microbial communities in soil with high salinity. Specifically, soil pH and electrical conductivity (EC) along the salinity gradient were the dominant variables modulating the structure of the microbial community and consequently SOC priming (estimated by distance-based multivariate analysis and path analysis). By adopting two-way orthogonal projections to latent structures (O2PLS), priming effects were linked with specific microbial taxa; e.g., Proteobacteria (*Luteimonas*, *Hoeflea*, and *Stenotrophomonas*) were the core microbial genera that were attributed to the substrate-induced priming effects. Here, we highlight that the increase in salinity reduced the diversity of the microbial community and shifted dominant microorganisms (Actinobacteria and Proteobacteria: *Luteimonas*, *Hoeflea*, and *Stenotrophomonas*) that determined SOC priming effects, which provides a theoretical basis for understanding SOC dynamics and microbial drivers under the salinity gradient.
 
 ## Funding
 
@@ -45,61 +45,67 @@ Science and Technology Department of Xinjiang Uyghur Autonomous Region No. 2022B
 
 Soil salinization is an increasing environmental problem caused by natural and human activities in arid and semi-arid areas (Wichern et al., 2006). Salinization is often a major threat to crop productivity in agricultural land. Soil microorganisms suffer from osmotic stress. Soil salinity often causes microbial death or dormancy. It was widely reported that the increased salinity decreases microbial biomass, enzymatic activity, and $\mathit{α}$ diversity of microbial communities (Laura, 1974; Pathak and Rao, 1998; Rietz and Haynes, 2003). Soil salinity is reported to be the major determinant of the composition and activity of microbial communities (Kamble and Bååth, 2014; Ling et al., 2021, 2022). Although salinity is reported to be a vital factor in influencing microorganisms in arid and semi-arid areas, few studies have investigated C processes (e.g., priming effect) driven by microbial communities in saline soils (Sardinha et al., 2003).
 
-Soil organic carbon (SOC) is the largest pool (1500 Pg C) in the terrestrial carbon (C) cycle and contains twice as much C as the atmosphere (Filley and Boutton, 2006; Wiesmeier et al., 2019; Jeewani et al., 2021). The input of substrate C can influence the output (i.e., CO${}_{2}$ release) through a phenomenon called priming effect, which was first discovered by Löhnis (1926). Substrate additions accelerate or decrease soil organic C mineralization, referred to as positive or negative priming effects (Kuzyakov et al., 2000). The intensity of the priming effect affects the turnover of SOC and thus storage pool (Sullivan and Hart, 2012). Soil priming effects are affected by many biotic and abiotic factors (Lavelle et al., 2006; Martin et al., 2019); investigating abiotic and biotic mechanisms underlying SOC priming enhances our strong understanding of SOC cycling.
+Soil organic carbon (SOC) is the largest pool (1500 Pg C) in the terrestrial carbon (C) cycle and contains twice as much C as the atmosphere (Filley and Boutton, 2006; Wiesmeier et al., 2019; Jeewani et al., 2021). The input of substrate C can influence the output (i.e., CO${}_{2}$ release) through a phenomenon called priming effect, which was first discovered by Löhnis (1926). Substrate additions accelerate or decrease soil organic C mineralization, referred to as positive or negative priming effects (Kuzyakov et al., 2000). The intensity of the priming effect affects the turnover of SOC and thus storage pool (Sullivan and Hart, 2012). Soil priming effects are affected by many biotic and abiotic factors (Lavelle et al., 2006; Martin et al., 2019); investigating abiotic and biotic mechanisms underlying SOC priming enhances our strong understanding of SOC cycling.
 
 Soil priming effects are affected by soil animal fauna (Scheu and Parkinson, 1994) and the activities, diversity, and composition of microbial communities (Fontaine et al., 2011). The microbial decomposers are the major player in the decomposition process of added C sources. The addition of substrate, such as composts (Xun et al., 2016), animal sludges (Hartmann et al., 2015), sewage sludges (Su et al., 2017; Wagner and Raquel, 2011), and plant residues (Dai et al., 2017), generally increases soil microbial biomass C and stimulates the microbial activities, thus enhancing the loss of SOC (positive priming effects) (Fontaine et al., 2003; Bird et al., 2011; Li et al., 2018; Ali et al., 2019).
 
 Concerning abiotic factors, the priming effect can be controlled by climate variables (Hagemann, 2008) and soil properties, like pH, electrical conductivity (EC), and total nitrogen (TN) (Blagodatskaya and Kuzyakov, 2008; Luo et al., 2017). To understand how environmental and edaphic factors affect the processes of SOC mineralization, it is important to estimate the terrestrial C pool (Lehmann and Kleber, 2015). Although many studies have tested the effects of soil pH, SOC content, and other edaphic variables on soil priming effects, few studies have investigated soil priming effects in saline soil (Asghar et al., 2012), especially those linked with soil microbial community structure and their functions in C decomposition (Soina et al., 2018).
 
-Thus, we sampled the soils along natural salinity gradients (0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 % total water-soluble salt). Based on these soils, we conducted a 90 d indoor incubation study applying C${}_{3}$ substrate of cottonseed meal ($\mathit{δ}^{13}$C $=$ $- 23.47$ ‰) to C${}_{4}$ soils with salt gradients ($\mathit{δ}^{13}$C) between $- 14.21$ ‰ and $- 16.01$ ‰ to (1) investigate the mineralization rate of cottonseed meal and induced soil priming effects along salt gradients, (2) investigate the diversity of microbial communities in the soils with increased salinity, and (3) identify the bacteria-taxa-associated soil priming. We hypothesized that (i) soil microbial community diversity and composition will be different with the different soil variables, particularly pH and EC along salinity gradients, and (ii) soil C processes like priming effects will be regulated mainly by microbial communities and especially the core microbial species. To clarify the priming effects and involved microbial groups would help us better understanding C sequestration potential and underlying mechanisms in saline soils.
+Thus, we sampled the soils along natural salinity gradients (0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 % total water-soluble salt). Based on these soils, we conducted a 90 d indoor incubation study applying C${}_{3}$ substrate of cottonseed meal ($\mathit{δ}^{13}$C $=$ $- 23.47$ ‰) to C${}_{4}$ soils with salt gradients ($\mathit{δ}^{13}$C) between $- 14.21$ ‰ and $- 16.01$ ‰ to (1) investigate the mineralization rate of cottonseed meal and induced soil priming effects along salt gradients, (2) investigate the diversity of microbial communities in the soils with increased salinity, and (3) identify the bacteria-taxa-associated soil priming. We hypothesized that (i) soil microbial community diversity and composition will be different with the different soil variables, particularly pH and EC along salinity gradients, and (ii) soil C processes like priming effects will be regulated mainly by microbial communities and especially the core microbial species. To clarify the priming effects and involved microbial groups would help us better understanding C sequestration potential and underlying mechanisms in saline soils.
 
 ## 2 Materials and methods
 
 ### 2.1 Soil sampling and cottonseed meal production
 
-The soil type was gray desert soil, which was collected from farmlands (44.96${}^{\circ}$ N, 82.90${}^{\circ}$ E) in the town of Xiao Yinpan, city of Bole, prefecture of Bortala, northern Xinjiang Uygur Autonomous Region, northwest China. The farmland soil is naturally formed original saline-sodic soil with a continuous 30-year planting of maize (C${}_{4}$ crop) and maize straw returning to soil for 7–8 years. In September 2021, we determined the sampling area and used the five-point sampling method to collect non-rhizosphere soil. The soil samples were air-dried indoors, hand-picked to remove visible debris and animal and plant residues, sieved at field moisture ($< 2$ mm), and subsequently adjusted to 40 % water-holding capacity (WHC). Five salinity gradients at 0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 % were determined through soil salinity measurements. Texture was determined by the pipette method without carbonate in all soil samples. They were then incubated at 25 ${}^{\circ}$C for 7 d before starting the experiments to allow any early sampling and sieving effects to subside.
+The soil type was gray desert soil, which was collected from farmlands (44.96${}^{\circ}$ N, 82.90${}^{\circ}$ E) in the town of Xiao Yinpan, city of Bole, prefecture of Bortala, northern Xinjiang Uygur Autonomous Region, northwest China. The farmland soil is naturally formed original saline-sodic soil with a continuous 30-year planting of maize (C${}_{4}$ crop) and maize straw returning to soil for 7–8 years. In September 2021, we determined the sampling area and used the five-point sampling method to collect non-rhizosphere soil. The soil samples were air-dried indoors, hand-picked to remove visible debris and animal and plant residues, sieved at field moisture ($< 2$ mm), and subsequently adjusted to 40 % water-holding capacity (WHC). Five salinity gradients at 0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 % were determined through soil salinity measurements. Texture was determined by the pipette method without carbonate in all soil samples. They were then incubated at 25 ${}^{\circ}$C for 7 d before starting the experiments to allow any early sampling and sieving effects to subside.
 
-Cottonseed meal is a kind of reddish or yellow granular material obtained by pressing and leaching other cottonseed. The cottonseed meal was purchased from the market, dried at 105 ${}^{\circ}$C for 24 h indoor, and then further pulverized by a ball mill and passed through a $< 2$ mm sieve.
+Cottonseed meal is a kind of reddish or yellow granular material obtained by pressing and leaching other cottonseed. The cottonseed meal was purchased from the market, dried at 105 ${}^{\circ}$C for 24 h indoor, and then further pulverized by a ball mill and passed through a $< 2$ mm sieve.
 
 ### 2.2 Soil and substrate analyses
 
-The EC and pH of soil and cottonseed meal were measured at a soil : water ratio of 1 : 5 (weight $/$ weight) (Bao, 2000). Air-dried soil (5 g, $< 2$ mm) and 25 mL of deionized water were shaken together for 1 min and left to settle for 30 min, which was repeated once more before pH was determined with a pH electrode. Soil water-soluble salt was analyzed by being weighted at a soil : water ratio of 1 : 5 (weight $/$ weight). Air-dried soil (5 g, $< 1$ mm) and 25 mL of deionized water were shaken together for 30 min and filtered to obtain a clear filtrate using a thermostat water bath to evaporate and weigh the sample (Bao, 2000). Soil total carbon (TC) and TN were collected to be tested, which were dried and ground through a 0.15 mm screen, and a certain amount of treated soil sample (air-dried, milled $< 150$ $\mathrm{µ}$m) was wrapped in tin foil and placed in an element analyzer for determination by dry combustion (LECO CNS-2000, LECO Corporation, Michigan, USA). Soil microbial biomass C was determined by fumigation extraction (Vance et al., 1987; Wu et al., 1990). The K${}_{2}$SO${}_{4}$ extractable organic C was determined using an organic carbon autoanalyzer (Shimadzu, Analytical Sciences, Kyoto, Japan). Soil microbial biomass C ($B_{\mathrm{C}}$) was calculated from $B_{\mathrm{C}}$ $=$ 2.22 $E_{\mathrm{C}}$, where $E_{\mathrm{C}}$ $=$ ((organic C extracted from fumigated soil) minus (organic C extracted from non-fumigated soil)). The natural $\mathit{δ}^{13}$C (‰) abundance in the soils (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). All measurements are given on an oven dry weight basis (105 ${}^{\circ}$C, 24 h).
+The EC and pH of soil and cottonseed meal were measured at a soil : water ratio of 1 : 5 (weight $/$ weight) (Bao, 2000). Air-dried soil (5 g, $< 2$ mm) and 25 mL of deionized water were shaken together for 1 min and left to settle for 30 min, which was repeated once more before pH was determined with a pH electrode. Soil water-soluble salt was analyzed by being weighted at a soil : water ratio of 1 : 5 (weight $/$ weight). Air-dried soil (5 g, $< 1$ mm) and 25 mL of deionized water were shaken together for 30 min and filtered to obtain a clear filtrate using a thermostat water bath to evaporate and weigh the sample (Bao, 2000). Soil total carbon (TC) and TN were collected to be tested, which were dried and ground through a 0.15 mm screen, and a certain amount of treated soil sample (air-dried, milled $< 150$ $\mathrm{µ}$m) was wrapped in tin foil and placed in an element analyzer for determination by dry combustion (LECO CNS-2000, LECO Corporation, Michigan, USA). Soil microbial biomass C was determined by fumigation extraction (Vance et al., 1987; Wu et al., 1990). The K${}_{2}$SO${}_{4}$ extractable organic C was determined using an organic carbon autoanalyzer (Shimadzu, Analytical Sciences, Kyoto, Japan). Soil microbial biomass C ($B_{\mathrm{C}}$) was calculated from $B_{\mathrm{C}}$ $=$ 2.22 $E_{\mathrm{C}}$, where $E_{\mathrm{C}}$ $=$ ((organic C extracted from fumigated soil) minus (organic C extracted from non-fumigated soil)). The natural $\mathit{δ}^{13}$C (‰) abundance in the soils (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). All measurements are given on an oven dry weight basis (105 ${}^{\circ}$C, 24 h).
 
-The $\mathit{δ}^{13}$C (‰) abundance of the cottonseed meal (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). The main elemental composition of the substrate was determined using elemental analysis (vario EL cube, Hanau, Germany), with the samples combusted at 1200 ${}^{\circ}$C. Natural $\mathit{δ}^{13}$C (‰) abundance, the total carbon, total nitrogen contents, and $\mathrm{C}:\mathrm{N}$ of the cottonseed meal are presented in Table 1.
+The $\mathit{δ}^{13}$C (‰) abundance of the cottonseed meal (air-dried, milled $< 200$ $\mathrm{µ}$m) was determined using an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK). The main elemental composition of the substrate was determined using elemental analysis (vario EL cube, Hanau, Germany), with the samples combusted at 1200 ${}^{\circ}$C. Natural $\mathit{δ}^{13}$C (‰) abundance, the total carbon, total nitrogen contents, and $\mathrm{C}:\mathrm{N}$ of the cottonseed meal are presented in Table 1.
 
-Table 1
+**Table 1**
 
 Soil samples and cottonseed meal properties. Different lowercase letters indicate that there were significant differences among treatments at the level of 0.05 ($p < 0.05$).
 
-|                               | Salinity 1 | Salinity 2 | Salinity 3 | Salinity 4 | Salinity 5 | Cottonseed / meal |
-| ----------------------------- | ---------- | ---------- | ---------- | ---------- | ---------- | ----------------- |
-| Total C (%)                   | 3.38b      | 3.18c      | 3.16c      | 3.57a      | 3.35b      | 42.98             |
-| Total N (%)                   | 0.18d      | 0.19d      | 0.20c      | 0.22b      | 0.26a      | 5.84              |
-| $\mathrm{C}:\mathrm{N}$ ratio | 18.32a     | 16.56b     | 15.71c     | 16.54b     | 12.94d     | 7.38              |
-| $\mathit{δ}^{13}$C value (‰)  | $- 14.21$a | $- 14.79$c | $- 14.60$b | $- 14.55$b | $- 16.01$d | $- 23.47$         |
-| pH (H${}_{2}$O)               | 8.85a      | 8.45c      | 8.58b      | 8.59b      | 8.55b      | 7.63              |
-| EC (dS m${}^{- 1}$)           | 1.06e      | 1.96c      | 1.28d      | 2.64b      | 7.75a      | 2.56              |
-| Salinity (%)                  | 0.25e      | 0.58d      | 0.75c      | 1.00b      | 2.64a      | ND                |
+<table>
+<thead>
+<tr><th></th><th>Salinity 1</th><th>Salinity 2</th><th>Salinity 3</th><th>Salinity 4</th><th>Salinity 5</th><th>Cottonseed</th></tr>
+<tr><th></th><th></th><th></th><th></th><th></th><th></th><th>meal</th></tr>
+</thead>
+<tbody>
+<tr><td>Total C (%)</td><td>3.38b</td><td>3.18c</td><td>3.16c</td><td>3.57a</td><td>3.35b</td><td>42.98</td></tr>
+<tr><td>Total N (%)</td><td>0.18d</td><td>0.19d</td><td>0.20c</td><td>0.22b</td><td>0.26a</td><td>5.84</td></tr>
+<tr><td>$\mathrm{C}:\mathrm{N}$ ratio</td><td>18.32a</td><td>16.56b</td><td>15.71c</td><td>16.54b</td><td>12.94d</td><td>7.38</td></tr>
+<tr><td>$\mathit{δ}^{13}$C value (‰)</td><td>$- 14.21$a</td><td>$- 14.79$c</td><td>$- 14.60$b</td><td>$- 14.55$b</td><td>$- 16.01$d</td><td>$- 23.47$</td></tr>
+<tr><td>pH (H${}_{2}$O)</td><td>8.85a</td><td>8.45c</td><td>8.58b</td><td>8.59b</td><td>8.55b</td><td>7.63</td></tr>
+<tr><td>EC (dS m${}^{- 1}$)</td><td>1.06e</td><td>1.96c</td><td>1.28d</td><td>2.64b</td><td>7.75a</td><td>2.56</td></tr>
+<tr><td>Salinity (%)</td><td>0.25e</td><td>0.58d</td><td>0.75c</td><td>1.00b</td><td>2.64a</td><td>ND</td></tr>
+</tbody>
+</table>
 
 ### 2.3 Experiment design
 
-After pre-incubation, five soils with different salinity gradients (salinity at 0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 %) were thoroughly mixed with cottonseed meal at 20 mg C g${}^{- 1}$ soil (dry weight, d.w., basis) and incubated over 90 d following moisture adjustment to 40 % water-holding capacity (WHC) to investigate the substrate mineralization and priming effects. Each soil sample (40 g d.w. basis) was incubated in a 100 mL beaker inside a 1 L brown glass jar. Three jars with only water and NaOH were set as blanks. All the jars were sealed with a rubber bung and incubated in a randomized block design at 25 ${}^{\circ}$C for the 90 d of incubation. The NaOH vials were changed after 1, 3, 5, 7, 14, 28, 56, and 90 d for the determination of evolved CO${}_{2}$ and ${}^{13}$C–CO${}_{2}$ (‰). Meanwhile, soil biomass C, NH${}_{4}^{+}$, NO${}_{3}^{-}$, pH, EC, TC, TN, and DNA extraction were measured at day 28.
+After pre-incubation, five soils with different salinity gradients (salinity at 0.25 %, 0.58 %, 0.75 %, 1.00 %, and 2.64 %) were thoroughly mixed with cottonseed meal at 20 mg C g${}^{- 1}$ soil (dry weight, d.w., basis) and incubated over 90 d following moisture adjustment to 40 % water-holding capacity (WHC) to investigate the substrate mineralization and priming effects. Each soil sample (40 g d.w. basis) was incubated in a 100 mL beaker inside a 1 L brown glass jar. Three jars with only water and NaOH were set as blanks. All the jars were sealed with a rubber bung and incubated in a randomized block design at 25 ${}^{\circ}$C for the 90 d of incubation. The NaOH vials were changed after 1, 3, 5, 7, 14, 28, 56, and 90 d for the determination of evolved CO${}_{2}$ and ${}^{13}$C–CO${}_{2}$ (‰). Meanwhile, soil biomass C, NH${}_{4}^{+}$, NO${}_{3}^{-}$, pH, EC, TC, TN, and DNA extraction were measured at day 28.
 
 ### 2.4 Soil CO${}_{2}$–C and its isotopic composition
 
-Soil C evolved as CO${}_{2}$–C in jars was measured by trapping CO${}_{2}$ in 1 M NaOH (20 mL) during soil incubation. After the NaOH (20 mL) trapped CO${}_{2}$ at different periods of soil incubation, 5 mL of 1 M NaOH of each sample was mixed with 10 mL deionized water and titrated with 0.05 M standardized HCl by the TIM840 autotitrator (Radiometer Analytical, Villeurbanne Cedex, France). Meanwhile, the $\mathit{δ}^{13}$C (‰) of trapped CO${}_{2}$–C was precipitated with 8 mL of 1 M NaOH (20 mL) mixed with 8 mL of 1.5 M BaCl${}_{2}$ in vials (Aoyama et al., 2000). The BaCO${}_{3}$ precipitate was trapped on the glass fiber of the filter, rinsed with deionized water several times, dried overnight (80 ${}^{\circ}$C), weighed (0.100–0.200 mg) into tin capsules, and analyzed for $\mathit{δ}^{13}$C on an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK).
+Soil C evolved as CO${}_{2}$–C in jars was measured by trapping CO${}_{2}$ in 1 M NaOH (20 mL) during soil incubation. After the NaOH (20 mL) trapped CO${}_{2}$ at different periods of soil incubation, 5 mL of 1 M NaOH of each sample was mixed with 10 mL deionized water and titrated with 0.05 M standardized HCl by the TIM840 autotitrator (Radiometer Analytical, Villeurbanne Cedex, France). Meanwhile, the $\mathit{δ}^{13}$C (‰) of trapped CO${}_{2}$–C was precipitated with 8 mL of 1 M NaOH (20 mL) mixed with 8 mL of 1.5 M BaCl${}_{2}$ in vials (Aoyama et al., 2000). The BaCO${}_{3}$ precipitate was trapped on the glass fiber of the filter, rinsed with deionized water several times, dried overnight (80 ${}^{\circ}$C), weighed (0.100–0.200 mg) into tin capsules, and analyzed for $\mathit{δ}^{13}$C on an elemental analyzer isotope ratio mass spectrometer (Sercon Ltd, Crewe, UK).
 
 ### 2.5 DNA exaction and sequencing
 
-The total soil DNA was extracted from 0.50 g of moist soil using a FastDNA Spin Kit (MP Biomedicals, Santa Ana, CA, USA) according to the manufacturer's protocol. The extracted DNA was dissolved in 50 $\mathrm{µ}$L of TE buffer, quantified using a spectrophotometer, and stored at $- 20$ ${}^{\circ}$C until sequencing.
+The total soil DNA was extracted from 0.50 g of moist soil using a FastDNA Spin Kit (MP Biomedicals, Santa Ana, CA, USA) according to the manufacturer's protocol. The extracted DNA was dissolved in 50 $\mathrm{µ}$L of TE buffer, quantified using a spectrophotometer, and stored at $- 20$ ${}^{\circ}$C until sequencing.
 
-V3–V4 hypervariable regions of the bacterial 16S rRNA gene were amplified with primers 341F (5${}'$-CCTAYGGRBGCASCAG-3${}'$) and 806R (5${}'$-GGACTACHVGGGTWTCTAAT-3${}'$). The PCR reactions were conducted with a thermocycler PCR system (GeneAmp 9700, ABI, USA) by using the following programs: 3 min of denaturation at 95 ${}^{\circ}$C; followed by 27 cycles of 30 s at 95 ${}^{\circ}$C, 30 s at 55 ${}^{\circ}$C, and 45 s at 72 ${}^{\circ}$C; and a final extension at 72 ${}^{\circ}$C for 10 min with a thermocycler PCR system (GeneAmp 9700, ABI, USA). PCR amplicons pooled from the triplicate reactions were purified using a QIAquick PCR purification kit (Qiagen, Shenzhen, China) and quantified using a NanoDrop ND-1000 spectrophotometer (Thermo Scientific, Waltham, MA, USA). The PCR products were purified, mixed, and sent to Majorbio, Inc. (Shanghai, China) for sequencing based on the Illumina MiSeq platform.
+V3–V4 hypervariable regions of the bacterial 16S rRNA gene were amplified with primers 341F (5${}'$-CCTAYGGRBGCASCAG-3${}'$) and 806R (5${}'$-GGACTACHVGGGTWTCTAAT-3${}'$). The PCR reactions were conducted with a thermocycler PCR system (GeneAmp 9700, ABI, USA) by using the following programs: 3 min of denaturation at 95 ${}^{\circ}$C; followed by 27 cycles of 30 s at 95 ${}^{\circ}$C, 30 s at 55 ${}^{\circ}$C, and 45 s at 72 ${}^{\circ}$C; and a final extension at 72 ${}^{\circ}$C for 10 min with a thermocycler PCR system (GeneAmp 9700, ABI, USA). PCR amplicons pooled from the triplicate reactions were purified using a QIAquick PCR purification kit (Qiagen, Shenzhen, China) and quantified using a NanoDrop ND-1000 spectrophotometer (Thermo Scientific, Waltham, MA, USA). The PCR products were purified, mixed, and sent to Majorbio, Inc. (Shanghai, China) for sequencing based on the Illumina MiSeq platform.
 
 ### 2.6 Calculations
 
 The mineralization of cottonseed meal was separated from SOC mineralization according to the change in stable isotopic composition ($\mathit{δ}^{13}$C) with time. The standard equation for determining $\mathit{δ}^{13}$C (‰) is derived with
 
-1
+**1**
 
 $$
 \mathit{δ}^{13}\mathrm{C}\hspace{0.25em}\left(\mathrm{‰} \right) = \left\lbrack \left(R_{\mathrm{sample}}/R_{\mathrm{VPDB}} \right) - 1 \right\rbrack \times 1000,
@@ -107,7 +113,7 @@ $$
 
 where $R_{\mathrm{sample}}$ is the mass ratio of ${}^{13}$C to ${}^{12}$C of each sample, and $R_{\mathrm{VPDB}}$ is the international PDB (Peedee Belemnite) limestone standard. The labeled ${}^{13}$C (%) of cottonseed meal was then estimated with
 
-2
+**2**
 
 $$
 \mathrm{CO}_{2}\text{–}^{13}\mathrm{C}\hspace{0.25em}\left(\mathit{\%} \right) = \left(\mathit{δ}_{\mathrm{treatment}} - \mathit{δ}\mathrm{C}_{4} \right)/\left(\mathit{δ}\mathrm{C}_{3} - \mathit{δ}\mathrm{C}_{4} \right),
@@ -115,7 +121,7 @@ $$
 
 where $\mathrm{CO}_{2}\text{–}^{13}\mathrm{C}$ (%) is the proportion of evolved CO${}_{2}$ from C${}_{3}$ (cottonseed meal) matter, $\mathit{δ}_{\mathrm{treatment}}$ is the $\mathit{δ}^{13}$C (‰) in treatments of soil with cottonseed meal, $\mathit{δ}$C${}_{4}$ is the $\mathit{δ}^{13}$C (‰) in the control soil, and $\mathit{δ}$C${}_{3}$ is the $\mathit{δ}^{13}$C (‰) from cottonseed meal. Thus, the CO${}_{2}$–C produced from cottonseed meal during the incubation was calculated with
 
-3
+**3**
 
 $$
 \begin{aligned} {\mathrm{CO}_{2}\text{–}^{13}\mathrm{C}\hspace{0.25em}\left({\mathrm{µ}\mathrm{g}\hspace{0.125em}\mathrm{g}^{- 1}\hspace{0.125em}\mathrm{soil}} \right)} & {= \mathrm{CO}_{2}\text{–}^{13}\mathrm{C}\hspace{0.25em}\left(\mathit{\%} \right)} \\ & {\times \mathrm{total}\hspace{0.125em}\mathrm{CO}_{2}\text{–C}\hspace{0.25em}\left({\mathrm{µ}\mathrm{g}\hspace{0.125em}\mathrm{g}^{- 1}\hspace{0.125em}\mathrm{soil}} \right)/100.} \end{aligned}
@@ -123,7 +129,7 @@ $$
 
 CO${}_{2}$ from SOC was CO${}_{2}$–${}^{13}$C subtracted from total evolved CO${}_{2}$–C. The absolute soil priming effect (or primed soil CO${}_{2}$–C) with the addition of cottonseed meal was calculated from
 
-4
+**4**
 
 $$
 \begin{aligned} {\mathrm{primed}\hspace{0.25em}\mathrm{soil}\hspace{0.25em}\mathrm{CO}_{2}\text{–C}\hspace{0.25em}\left({\mathrm{µ}\mathrm{g}\hspace{0.125em}\mathrm{C}\hspace{0.125em}\mathrm{g}^{- 1}\hspace{0.125em}\mathrm{soil}} \right)} & {= \mathrm{CO}_{2}\text{–C}_{\mathrm{treatment}}} \\ & {- \mathrm{CO}_{2}\text{–C}_{\mathrm{control}},} \end{aligned}
@@ -133,7 +139,7 @@ where CO${}_{2}$–C${}_{\mathrm{treatment}}$ is the non-isotopically labeled CO
 
 ### 2.7 Statistics
 
-The data of ${}^{16}$S gene sequencing were processed using the Quantitative Insights Into Microbial Ecology (QIIME) 1.9.0 pipeline (Caporaso et al., 2010). In brief, reads with a length less than 200 bp and ambiguous bases were discarded. The sequences were then binned into operational taxonomic units (OTUs) by UCLUST (Edgar, 2010) based on 97 % pairwise identity. Chimeric OTUs identified by USEARCH (Edgar et al., 2011) in QIIME were removed. The most abundant sequence from each OTU was selected to represent that OTU. Taxonomy was assigned to 16S OTUs against a subset of the SILVA 104 database. The representative OTU sequences were aligned using PyNAST (Caporaso et al., 2012). We obtained between 64 425 and 89 989 clean\_reads per sample for all experimental samples.
+The data of ${}^{16}$S gene sequencing were processed using the Quantitative Insights Into Microbial Ecology (QIIME) 1.9.0 pipeline (Caporaso et al., 2010). In brief, reads with a length less than 200 bp and ambiguous bases were discarded. The sequences were then binned into operational taxonomic units (OTUs) by UCLUST (Edgar, 2010) based on 97 % pairwise identity. Chimeric OTUs identified by USEARCH (Edgar et al., 2011) in QIIME were removed. The most abundant sequence from each OTU was selected to represent that OTU. Taxonomy was assigned to 16S OTUs against a subset of the SILVA 104 database. The representative OTU sequences were aligned using PyNAST (Caporaso et al., 2012). We obtained between 64 425 and 89 989 clean\_reads per sample for all experimental samples.
 
 To avoid potential bias caused by sequencing depth, all sample datasets were rarefied for the bacteria $\mathit{α}$-diversity and $\mathit{β}$-diversity analyses. Faith's phylogenetic diversity was calculated to provide an integrated index of the phylogenetic breadth across taxonomic levels (Faith, 1992). To compare $\mathit{β}$ diversity between samples, principal coordinate analyses based on the unweighted and weighted UniFrac (Lozupone et al., 2007) distances were calculated using the function “pcoa” in the R package “Ape”. Additionally, permutational multivariate analysis of variance (PERMANOVA) was carried out using the function “adonis” in the R package “vegan” to measure effect size and significance of $\mathit{β}$ diversity. The variable influence projection (VIP) value was processed using the two-way orthogonal projections to latent structures (O2PLS) analysis by SIMCA P 14 (Version 14.1.0.2047) (Wang et al., 2016). The $y$ matrix was defined as the dataset of environmental factors, and the $x$ matrix was defined as the dataset of the microbial community on genus level.
 
@@ -143,45 +149,45 @@ Data were logarithmically transformed and analyzed by ANOVA. All analyses were p
 
 ### 3.1 Soil physicochemical properties along salt gradients
 
-The major soil physicochemical properties along salt gradients are presented (Table 1), and all of soil physicochemical properties have significant differences ($p < 0.05$). The total soluble salinity content in the soils ranged from 0.25 % to 2.64 %, and soil salt gradients increased gradually from the Salinity 1 samples to the Salinity 5 samples. The pH and EC in soils ranged from 8.45 to 8.85 and from 1.06 to 7.75 dS m${}^{- 1}$. Soil total C and N increased with salinity, ranging from 3.16 % to 3.57 % and from 0.18 % to 0.26 %. The $\mathit{δ}^{13}$C values for soils are between $- 14.21$ % and $- 16.01$ ‰, which were relatively enriched compared to cottonseed meal ($- 23.47$ ‰). This allowed the separation of soil-derived CO${}_{2}$ from total evolved CO${}_{2}$, according to the classic mixed modeling.
+The major soil physicochemical properties along salt gradients are presented (Table 1), and all of soil physicochemical properties have significant differences ($p < 0.05$). The total soluble salinity content in the soils ranged from 0.25 % to 2.64 %, and soil salt gradients increased gradually from the Salinity 1 samples to the Salinity 5 samples. The pH and EC in soils ranged from 8.45 to 8.85 and from 1.06 to 7.75 dS m${}^{- 1}$. Soil total C and N increased with salinity, ranging from 3.16 % to 3.57 % and from 0.18 % to 0.26 %. The $\mathit{δ}^{13}$C values for soils are between $- 14.21$ % and $- 16.01$ ‰, which were relatively enriched compared to cottonseed meal ($- 23.47$ ‰). This allowed the separation of soil-derived CO${}_{2}$ from total evolved CO${}_{2}$, according to the classic mixed modeling.
 
 ### 3.2 Total CO${}_{2}$ evolution
 
-During the whole 90 d of incubation, the cumulative evolved CO${}_{2}$ had similar trends, in which the amount of CO${}_{2}$ increased with the incubation time (Fig. S1 in the Supplement). The cumulative evolved CO${}_{2}$ increased more rapidly with the addition of cottonseed meal before 14 d compared to non-amended soils. At 90 d of incubation, the cumulative evolved CO${}_{2}$ in the soil with the lowest salinity (Salinity 1) gave the lowest CO${}_{2}$ emission (597 $\mathrm{µ}$g C g${}^{- 1}$) in the non-amended soils (Fig. S1, $p < 0.001$).
+During the whole 90 d of incubation, the cumulative evolved CO${}_{2}$ had similar trends, in which the amount of CO${}_{2}$ increased with the incubation time (Fig. S1 in the Supplement). The cumulative evolved CO${}_{2}$ increased more rapidly with the addition of cottonseed meal before 14 d compared to non-amended soils. At 90 d of incubation, the cumulative evolved CO${}_{2}$ in the soil with the lowest salinity (Salinity 1) gave the lowest CO${}_{2}$ emission (597 $\mathrm{µ}$g C g${}^{- 1}$) in the non-amended soils (Fig. S1, $p < 0.001$).
 
 ### 3.3 Cottonseed-derived ${}^{13}$CO${}_{2}$ and soil priming effects
 
-The total cumulative CO${}_{2}$–C was divided into three parts based on the $\mathit{δ}^{13}$C value, including basal-soil-derived CO${}_{2}$, cottonseed-meal-derived CO${}_{2}$, and primed soil CO${}_{2}$ (Fig. 1). The cottonseed-meal-derived CO${}_{2}$ made a significant contribution to the total evolved CO${}_{2}$ during the early incubation period. The cottonseed-meal-derived CO${}_{2}$ was significantly higher in Salinity 1, Salinity 2, and Salinity 3 than in Salinity 4 and Salinity 5 before 28 d incubation. Meanwhile, the soil priming effects was negative in all amended soil treatments before 28 d incubation, and the direction of priming effects in most of the soil samples turned positive after 28 d. During the whole 90 d incubation, there was a negative correlation between cottonseed-meal-derived CO${}_{2}$ and primed soil CO${}_{2}$ (Fig. 2).
+The total cumulative CO${}_{2}$–C was divided into three parts based on the $\mathit{δ}^{13}$C value, including basal-soil-derived CO${}_{2}$, cottonseed-meal-derived CO${}_{2}$, and primed soil CO${}_{2}$ (Fig. 1). The cottonseed-meal-derived CO${}_{2}$ made a significant contribution to the total evolved CO${}_{2}$ during the early incubation period. The cottonseed-meal-derived CO${}_{2}$ was significantly higher in Salinity 1, Salinity 2, and Salinity 3 than in Salinity 4 and Salinity 5 before 28 d incubation. Meanwhile, the soil priming effects was negative in all amended soil treatments before 28 d incubation, and the direction of priming effects in most of the soil samples turned positive after 28 d. During the whole 90 d incubation, there was a negative correlation between cottonseed-meal-derived CO${}_{2}$ and primed soil CO${}_{2}$ (Fig. 2).
 
 **Figure 1**
 
-Partitioning of CO${}_{2}$ evolution after the addition of cottonseed meal to the five saline soils. Cumulative evolved CO${}_{2}$ from saline soil of 0.25 % **(a)**, 0.58 % **(b)**, 0.75 % **(c)**, 1.00 % **(d)**, and 2.64 % **(e)**. Bars represent SD of the mean ($n = 3$).
+Partitioning of CO${}_{2}$ evolution after the addition of cottonseed meal to the five saline soils. Cumulative evolved CO${}_{2}$ from saline soil of 0.25 % **(a)**, 0.58 % **(b)**, 0.75 % **(c)**, 1.00 % **(d)**, and 2.64 % **(e)**. Bars represent SD of the mean ($n = 3$).
 
 ![Figure 1](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f01.png)
 
 ### 3.4 Bacterial diversity and community structure
 
-The number of sequences ranged from 64 425 to 91 261 per sample (average valve of 80 602). About 27 990 OTUs in total were obtained under the five different treatments. Bacterial community diversity was measured by a series of OTU-based analyses of $\mathit{α}$ diversity, including the chao1 estimator and observed\_species in the QIIME pipeline (Fig. 3). The chao1 diversity estimator and observed\_species were significantly different in treatments, being the highest in Salinity 1 and followed by Salinity 3, Salinity 2, Salinity 4, and Salinity 5 ($p < 0.01$). In general, bacterial community diversity decreased with increasing salinity (Fig. 3).
+The number of sequences ranged from 64 425 to 91 261 per sample (average valve of 80 602). About 27 990 OTUs in total were obtained under the five different treatments. Bacterial community diversity was measured by a series of OTU-based analyses of $\mathit{α}$ diversity, including the chao1 estimator and observed\_species in the QIIME pipeline (Fig. 3). The chao1 diversity estimator and observed\_species were significantly different in treatments, being the highest in Salinity 1 and followed by Salinity 3, Salinity 2, Salinity 4, and Salinity 5 ($p < 0.01$). In general, bacterial community diversity decreased with increasing salinity (Fig. 3).
 
 **Figure 2**
 
-Correlation between primed soil mineralization and cottonseed meal mineralization in the five saline soils during the 90 d incubation.
+Correlation between primed soil mineralization and cottonseed meal mineralization in the five saline soils during the 90 d incubation.
 
 ![Figure 2](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f02.png)
 
-The most abundant phylum in the soils and their correlation with salinity are shown in Fig. 4. Among them, Actinobacteria was the dominant taxon in all soils, with the abundance ranging from 50.07 % (Salinity 3) to 68.99 % (Salinity 4). The relative abundance of Bacteroidetes, Firmicutes, and Deinococcus-Thermus increased with the salinity, while Acidobacteria decreased with salinity degree.
+The most abundant phylum in the soils and their correlation with salinity are shown in Fig. 4. Among them, Actinobacteria was the dominant taxon in all soils, with the abundance ranging from 50.07 % (Salinity 3) to 68.99 % (Salinity 4). The relative abundance of Bacteroidetes, Firmicutes, and Deinococcus-Thermus increased with the salinity, while Acidobacteria decreased with salinity degree.
 
 **Figure 3**
 
-Microbial community $\mathit{α}$ diversity (chao1), observed\_species, and $\mathit{β}$ diversity. Within each panel, boxplot data refer to maximum date (top line), 99 % (the second line), mean (the third line), 1 % (the fourth line), and minimum date (bottom line) of the different treatments with statistical significance ($p < 0.05$).
+Microbial community $\mathit{α}$ diversity (chao1), observed\_species, and $\mathit{β}$ diversity. Within each panel, boxplot data refer to maximum date (top line), 99 % (the second line), mean (the third line), 1 % (the fourth line), and minimum date (bottom line) of the different treatments with statistical significance ($p < 0.05$).
 
 ![Figure 3](https://bg.copernicus.org/articles/21/1/2024/bg-21-1-2024-f03.png)
 
 Based on OTUs of five salt-gradient treatments, the principal component analysis (PCA) showed that treatments from Salinity 2 and Salinity 4 clustered together. Meanwhile, soil samples of Salinity 1, Salinity 3, and Salinity 5 were distributed in the first, fourth, and third quadrants, which indicated that these treatments had large environmental heterogeneity (Fig. S4).
 
-In order to visualize the relationship between environmental factors and microbial community, canonical correspondence analysis (CCA) was conducted, showing that NO${}_{3}^{-}$–N, EC, and TC had a more obvious impact than other factors for the microbial community (Fig. 3). Soil EC was positively correlated with pH and NH${}_{4}^{+}$–N and negatively correlated with TN, TC, and microbial biomass carbon (MBC). The Mantel test and distance-based multivariate analysis showed that the contribution rate of different environmental factors accounts for 78 % of the variability in microbial communities (Table 2). The value of pH (31 %) and EC (12 %) had a strong influence on the microbial community.
+In order to visualize the relationship between environmental factors and microbial community, canonical correspondence analysis (CCA) was conducted, showing that NO${}_{3}^{-}$–N, EC, and TC had a more obvious impact than other factors for the microbial community (Fig. 3). Soil EC was positively correlated with pH and NH${}_{4}^{+}$–N and negatively correlated with TN, TC, and microbial biomass carbon (MBC). The Mantel test and distance-based multivariate analysis showed that the contribution rate of different environmental factors accounts for 78 % of the variability in microbial communities (Table 2). The value of pH (31 %) and EC (12 %) had a strong influence on the microbial community.
 
-Table 2
+**Table 2**
 
 Mantel test and distance-based multivariate analysis relevance and contribution rate between soil properties and bacterial community compositions. Note: ${}^{\ast}\hspace{0.25em}p < 0.05$, ${}^{\ast \ast}p < 0.01$.
 
@@ -192,7 +198,7 @@ Mantel test and distance-based multivariate analysis relevance and contribution 
 
 ### 3.5 Relation between soil microbial community and C dynamics
 
-Based on the O2PLS analysis, the variable influence projection (VIP) values of bacterial genera of more than 1.00 % show their contributions to C decomposition of cottonseed-meal-derived C, basal-soil-derived C, and primed soil C (Table 3). There were many microbial taxa positively correlating to primed soil CO${}_{2}$; for instance, genera of *Actinomarinales*, *Luteimonas*, *Nocardioides*, *Hoeflea*, *Intrasporangium*, *Nitrolancea*, *Pseudarthrobacter*, and *Stenotrophomonas* had a positive correlation with primed CO${}_{2}$. The result showed that soil pH and EC made a negative contribution to bacterial diversity, while bacterial diversity had a strong positive influence on the primed soil C (Table 2). For instance, salinity properties of EC had a directly negative influence on the bacterial diversity but positive influence on the primed soil C. Meanwhile, pH was negatively correlated with bacterial diversity and positively correlated with substrate-derived C.
+Based on the O2PLS analysis, the variable influence projection (VIP) values of bacterial genera of more than 1.00 % show their contributions to C decomposition of cottonseed-meal-derived C, basal-soil-derived C, and primed soil C (Table 3). There were many microbial taxa positively correlating to primed soil CO${}_{2}$; for instance, genera of *Actinomarinales*, *Luteimonas*, *Nocardioides*, *Hoeflea*, *Intrasporangium*, *Nitrolancea*, *Pseudarthrobacter*, and *Stenotrophomonas* had a positive correlation with primed CO${}_{2}$. The result showed that soil pH and EC made a negative contribution to bacterial diversity, while bacterial diversity had a strong positive influence on the primed soil C (Table 2). For instance, salinity properties of EC had a directly negative influence on the bacterial diversity but positive influence on the primed soil C. Meanwhile, pH was negatively correlated with bacterial diversity and positively correlated with substrate-derived C.
 
 **Figure 4**
 
@@ -208,35 +214,42 @@ Understanding soil C dynamics along salinity gradients is crucial to predict C s
 
 Here, we found soil priming effects were gradually changed from a negative to a positive priming effect (Fig. 1). The early pattern of the dynamics of the priming effect in this study was similar to other studies showing preferential utilization of labile C substances. The first phase of negative priming effects was likely to be caused by microbial assimilation of substrate. The soil microbes started to use the new added substrate and thus used less of the original SOC. This was attributed to “preferential substrate utilization” (Perelo et al., 2005).
 
-Soil-microbial-biomass-related growth predominating in the first phase was most likely to utilize SOC, leading to a positive priming effect after the substrate largely vanished. The magnitude of priming effects depends on soil microbial biomass size (Schneckenberger et al., 2008). It was found that the amount of easily available organic C added is beyond 50 % of microbial biomass C (Blagodatskaya et al., 2008). Namely, the second phase of positive priming effects (PEs) probably was due to increased biomass size and enhanced demand on SOC. Secondly, C that was assimilated into microbial biomass in the first stage may also be mineralized in the second stage due to the turnover of microbial biomass (Shahbaz et al., 2017; Perelo et al., 2005).
+Soil-microbial-biomass-related growth predominating in the first phase was most likely to utilize SOC, leading to a positive priming effect after the substrate largely vanished. The magnitude of priming effects depends on soil microbial biomass size (Schneckenberger et al., 2008). It was found that the amount of easily available organic C added is beyond 50 % of microbial biomass C (Blagodatskaya et al., 2008). Namely, the second phase of positive priming effects (PEs) probably was due to increased biomass size and enhanced demand on SOC. Secondly, C that was assimilated into microbial biomass in the first stage may also be mineralized in the second stage due to the turnover of microbial biomass (Shahbaz et al., 2017; Perelo et al., 2005).
 
 ### 4.2 Microbial community along salt gradients
 
 Previous studies concerning the impact of salinity on soil microbial communities used different soils with a range of salt levels. In the present study we investigated the influence of soil salinity on microbial communities in soils from the closed area covering a range of salt content. Similarly, Rousk et al. (2011) also used agricultural soils from the same area representing a range of soil salinity. Here, we found microbial diversity ($\mathit{α}$ diversity) decreased with increasing salinity (Fig. 3). The negative impact on microbial diversity can be explained by the accumulation of large amounts of salt in the soil raising the extracellular osmotic concentration (Rath and Rousk, 2015; Oren, 2010). The high osmotic pressures made it difficult for many microorganisms to adapt and thus reduce their biological activity. The changes in soil microbial community structure were also explained by salinity (Herlemann et al., 2011; Campbell and Kirchman, 2012). We found that Bacteroidetes, Firmicutes, Acidobacteria, and Deinococcus-Thermus were dominant in these soils (Fig. 4). These results are supported by previous findings that Firmicutes possess high salinity resistance. Other studies also found that Bacteroidetes is a dominant taxon in alkaline saline soil because of its resistant to salt (Valenzuela-Encinas et al., 2009; Keshri et al., 2013). Other study shows that the dominant phyla are Bacteroidetes and then Proteobacteria in the haloalkaline soil (Keshri et al., 2012). These results are consistent with the estuarine or marine environments despite some studies suggesting that soil salinity is not found to be a decisive factor for bacterial communities and their growth (Rousk et al., 2011).
 
-Table 3
+**Table 3**
 
 The variable influence projection (VIP) value and Spearman's correlation between the relative abundances of genera and C dynamics. Note: ${}^{\ast}p < 0.05$, ${}^{\ast \ast}p < 0.01$.
 
-| Phylum/genus                       | VIP  | Cottonseed / meal CO${}_{2}$–C / ($\mathrm{µ}$g g${}^{- 1}$) | Primed soil / CO${}_{2}$–C / ($\mathrm{µ}$g g${}^{- 1}$) | Basal soil / CO${}_{2}$–C / ($\mathrm{µ}$g g${}^{- 1}$) |
-| ---------------------------------- | ---- | ------------------------------------------------------------ | -------------------------------------------------------- | ------------------------------------------------------- |
-| Actinobacteria/*Actinomarinales*   | 1.36 |                                                              | 0.63${}^{**}$                                            |                                                         |
-| Proteobacteria/*Luteimonas*        | 1.31 |                                                              | 0.80${}^{**}$                                            |                                                         |
-| Actinobacteria/*Nocardioides*      | 1.30 |                                                              | 0.54${}^{*}$                                             |                                                         |
-| Proteobacteria/*Hoeflea*           | 1.29 |                                                              | 0.73${}^{**}$                                            |                                                         |
-| Actinobacteria/*Streptomyces*      | 1.27 |                                                              | $- 0.84^{**}$                                            |                                                         |
-| Actinobacteria/*Glycomyces*        | 1.26 | 0.63${}^{**}$                                                |                                                          |                                                         |
-| Actinobacteria/*Marmoricola*       | 1.26 | $- 0.52$                                                     |                                                          |                                                         |
-| Proteobacteria/*Nitrosospira*      | 1.23 |                                                              | 0.59                                                     |                                                         |
-| Actinobacteria/*Intrasporangium*   | 1.22 |                                                              | 0.60${}^{*}$                                             |                                                         |
-| Actinobacteria/*Agromyces*         | 1.19 |                                                              |                                                          | 0.58${}^{*}$                                            |
-| Proteobacteria/*Sphingomonas*      | 1.18 |                                                              |                                                          | 0.65${}^{**}$                                           |
-| Actinobacteria/*Myceligenerans*    | 1.16 |                                                              |                                                          |                                                         |
-| Chloroflexi/*Nitrolancea*          | 1.15 |                                                              | 0.65${}^{**}$                                            |                                                         |
-| Actinobacteria/*Pseudarthrobacter* | 1.06 |                                                              | 0.62${}^{**}$                                            |                                                         |
-| Proteobacteria/*Stenotrophomonas*  | 1.00 | $- 0.50$                                                     | 0.72${}^{**}$                                            |                                                         |
+<table>
+<thead>
+<tr><th>Phylum/genus</th><th>VIP</th><th>Cottonseed</th><th>Primed soil</th><th>Basal soil</th></tr>
+<tr><th></th><th></th><th>meal CO${}_{2}$–C</th><th>CO${}_{2}$–C</th><th>CO${}_{2}$–C</th></tr>
+<tr><th></th><th></th><th>($\mathrm{µ}$g g${}^{- 1}$)</th><th>($\mathrm{µ}$g g${}^{- 1}$)</th><th>($\mathrm{µ}$g g${}^{- 1}$)</th></tr>
+</thead>
+<tbody>
+<tr><td>Actinobacteria/<em>Actinomarinales</em></td><td>1.36</td><td></td><td>0.63${}^{**}$</td><td></td></tr>
+<tr><td>Proteobacteria/<em>Luteimonas</em></td><td>1.31</td><td></td><td>0.80${}^{**}$</td><td></td></tr>
+<tr><td>Actinobacteria/<em>Nocardioides</em></td><td>1.30</td><td></td><td>0.54${}^{*}$</td><td></td></tr>
+<tr><td>Proteobacteria/<em>Hoeflea</em></td><td>1.29</td><td></td><td>0.73${}^{**}$</td><td></td></tr>
+<tr><td>Actinobacteria/<em>Streptomyces</em></td><td>1.27</td><td></td><td>$- 0.84^{**}$</td><td></td></tr>
+<tr><td>Actinobacteria/<em>Glycomyces</em></td><td>1.26</td><td>0.63${}^{**}$</td><td></td><td></td></tr>
+<tr><td>Actinobacteria/<em>Marmoricola</em></td><td>1.26</td><td>$- 0.52$</td><td></td><td></td></tr>
+<tr><td>Proteobacteria/<em>Nitrosospira</em></td><td>1.23</td><td></td><td>0.59</td><td></td></tr>
+<tr><td>Actinobacteria/<em>Intrasporangium</em></td><td>1.22</td><td></td><td>0.60${}^{*}$</td><td></td></tr>
+<tr><td>Actinobacteria/<em>Agromyces</em></td><td>1.19</td><td></td><td></td><td>0.58${}^{*}$</td></tr>
+<tr><td>Proteobacteria/<em>Sphingomonas</em></td><td>1.18</td><td></td><td></td><td>0.65${}^{**}$</td></tr>
+<tr><td>Actinobacteria/<em>Myceligenerans</em></td><td>1.16</td><td></td><td></td><td></td></tr>
+<tr><td>Chloroflexi/<em>Nitrolancea</em></td><td>1.15</td><td></td><td>0.65${}^{**}$</td><td></td></tr>
+<tr><td>Actinobacteria/<em>Pseudarthrobacter</em></td><td>1.06</td><td></td><td>0.62${}^{**}$</td><td></td></tr>
+<tr><td>Proteobacteria/<em>Stenotrophomonas</em></td><td>1.00</td><td>$- 0.50$</td><td>0.72${}^{**}$</td><td></td></tr>
+</tbody>
+</table>
 
-The difference in microbial community structure is affected by many soil variables, and pH and EC were the most important ones (Fig. 3; Table 2). Our results showed that the value of soil pH and EC would significantly affect the microbial community structure, and the combined contribution rate of these two variables to microbial community was 43 % (Table 2). At high levels of salt and under arid alkaline conditions, soil pH has also been shown to have a very powerful influence on soil bacterial community structures (Bååth and Anderson, 2003; Fierer and Jackson, 2006; Rousk et al., 2010). Meanwhile, as a consequence it is unlikely that soil pH differences between the studied soils obscured the influence of salt (Rousk et al., 2011). Salinity has been identified as one of the most potent environmental factors that determine the assembly of microbiomes. Salinity has been regarded as playing a vital role in shaping microbial communities in different ecosystems. This, despite the clear evidence from aquatic microbial ecology (Lozupone and Knight, 2007), shows a potential for salt to affect soil microbial communities apart from that of pH (Rath and Rousk, 2015).
+The difference in microbial community structure is affected by many soil variables, and pH and EC were the most important ones (Fig. 3; Table 2). Our results showed that the value of soil pH and EC would significantly affect the microbial community structure, and the combined contribution rate of these two variables to microbial community was 43 % (Table 2). At high levels of salt and under arid alkaline conditions, soil pH has also been shown to have a very powerful influence on soil bacterial community structures (Bååth and Anderson, 2003; Fierer and Jackson, 2006; Rousk et al., 2010). Meanwhile, as a consequence it is unlikely that soil pH differences between the studied soils obscured the influence of salt (Rousk et al., 2011). Salinity has been identified as one of the most potent environmental factors that determine the assembly of microbiomes. Salinity has been regarded as playing a vital role in shaping microbial communities in different ecosystems. This, despite the clear evidence from aquatic microbial ecology (Lozupone and Knight, 2007), shows a potential for salt to affect soil microbial communities apart from that of pH (Rath and Rousk, 2015).
 
 ### 4.3 The core microbial taxa regulating C decomposition along salinity gradient
 
@@ -246,7 +259,7 @@ Although some studies suggest soil salinity may not be a vital factor for C deco
 
 ## 5 Conclusion
 
-Cottonseed meal is a kind of organic material with high nitrogen content, and adding cottonseed meal to salinized soil can stimulate and promote the release of soil nutrients. The microorganisms mainly use the organic matter in the cottonseed meal in the pre-culture period, so the soil carbon excitation is negative excitation. The soil priming effect turned from negative to positive at the later stage of incubation (day 28) because microorganisms started to decompose SOC from the labile substrate. With the increase in salinity, the diversity of microbial community decreased. The soil microbial community was mainly controlled by soil pH and EC. By O2PLS, we found that Actinobacteria and Proteobacteria (<em>Luteimonas,</em> *Hoeflea*, and *Stenotrophomonas*), dominant in these soils, were the core microbial taxa that affected the process of organic C mineralization, particularly primed soil CO${}_{2}$.
+Cottonseed meal is a kind of organic material with high nitrogen content, and adding cottonseed meal to salinized soil can stimulate and promote the release of soil nutrients. The microorganisms mainly use the organic matter in the cottonseed meal in the pre-culture period, so the soil carbon excitation is negative excitation. The soil priming effect turned from negative to positive at the later stage of incubation (day 28) because microorganisms started to decompose SOC from the labile substrate. With the increase in salinity, the diversity of microbial community decreased. The soil microbial community was mainly controlled by soil pH and EC. By O2PLS, we found that Actinobacteria and Proteobacteria (*Luteimonas,* *Hoeflea*, and *Stenotrophomonas*), dominant in these soils, were the core microbial taxa that affected the process of organic C mineralization, particularly primed soil CO${}_{2}$.
 
 ## Data availability
 
@@ -254,7 +267,7 @@ The datasets used and analyzed during the current study are available from the c
 
 ## Supplementary Materials
 
-- [pdf](https://doi.org/10.5194/bg-21-1-2024-supplement): The supplement related to this article is available online at: https://doi.org/10.5194/bg-21-1-2024-supplement.
+The supplement related to this article is available online at: [https://doi.org/10.5194/bg-21-1-2024-supplement](https://doi.org/10.5194/bg-21-1-2024-supplement).
 
 ## Author contributions
 
@@ -324,9 +337,9 @@ This paper was edited by Luo Yu and reviewed by two anonymous referees.
 
 23. He, Z., Piceno, Y., Deng, Y., Xu, M., Lu, Z., DeSantis, T., Andersen, G., Hobbie, S. E., Reich, P. B., and Zhou, J.: The phylogenetic composition and structure of soil microbial communities shifts in response to elevated carbon dioxide, ISME J., 6, 259–272, [10.1038/ismej.2011.99](https://doi.org/10.1038/ismej.2011.99), 2012.
 
-24. Herlemann, D. P., Labrenz, M., Jürgens, K., Bertilsson, S., Waniek, J. J., and Andersson, A. F.: Transitions in bacterial communities along the 2000 km salinity gradient of the baltic sea, ISME J., 5, 1571–1579, [10.1038/ismej.2011.41](https://doi.org/10.1038/ismej.2011.41), 2011.
+24. Herlemann, D. P., Labrenz, M., Jürgens, K., Bertilsson, S., Waniek, J. J., and Andersson, A. F.: Transitions in bacterial communities along the 2000 km salinity gradient of the baltic sea, ISME J., 5, 1571–1579, [10.1038/ismej.2011.41](https://doi.org/10.1038/ismej.2011.41), 2011.
 
-25. Kamble, P. N., and Bååth, E.: Induced N-limitation of bacterial growth in soil: Effect of carbon loading and N status in soil, Soil Biol. Biochem., 70, 11–20, https://doi.org/10.1016/j.soilbio.2014.02.015, 2014.
+25. Kamble, P. N., and Bååth, E.: Induced N-limitation of bacterial growth in soil: Effect of carbon loading and N status in soil, Soil Biol. Biochem., 70, 11–20, https://doi.org/10.1016/j.soilbio.2014.02.015, 2014. [DOI](https://doi.org/10.1016/j.soilbio.2014.02.015)
 
 26. Keshri, J., Mody, K., and Jha, B.: Bacterial community structure in a semi-arid haloalkaline soil using culture independent method, Geomicrobiol. J., 30, 517–529, [10.1080/01490451.2012.737092](https://doi.org/10.1080/01490451.2012.737092), 2012.
 
@@ -342,9 +355,9 @@ This paper was edited by Luo Yu and reviewed by two anonymous referees.
 
 32. Li, X., Chen, Q. L., He, C., Shi, Q., Chen, S. C., Reid, B. J., Zhu, Y. G., and Sun, G. X.: Organic Carbon Amendments Affect the Chemodiversity of Soil Dissolved Organic Matter and Its Associations with Soil Microbial Communities, Environ. Sci. Technol., 53, 50–59, [10.1021/acs.est.8b04673](https://doi.org/10.1021/acs.est.8b04673), 2018.
 
-33. Ling, L., Fu, Y. Y., Jeewani, P. H., Tang, C. X., Pan, S. T., Reid, B. J., Gunina, A., Li, Y. F., Li, Y. C., Cai, Y. J., Kuzyakov, Y., Li, Y., Su, W. Q., Singh, B. P., Luo, Y., and Xu, J. M.: Organic matter chemistry and bacterial community structure regulate decomposition processes in post-fire forest soils, Soil Biol. Biochem., 160, 108311, https://doi.org/10.1016/j.soilbio.2021.108311, 2021.
+33. Ling, L., Fu, Y. Y., Jeewani, P. H., Tang, C. X., Pan, S. T., Reid, B. J., Gunina, A., Li, Y. F., Li, Y. C., Cai, Y. J., Kuzyakov, Y., Li, Y., Su, W. Q., Singh, B. P., Luo, Y., and Xu, J. M.: Organic matter chemistry and bacterial community structure regulate decomposition processes in post-fire forest soils, Soil Biol. Biochem., 160, 108311, https://doi.org/10.1016/j.soilbio.2021.108311, 2021. [DOI](https://doi.org/10.1016/j.soilbio.2021.108311)
 
-34. Ling, L., Luo, Y., Jiang, B., Lv, J. T., Meng, C. M., Liao, Y. H., Reid, B. J., Ding, F., Lu, Z. J., Kuzyakov, Y., and Xu, J. M.: Biochar induces mineralization of soil recalcitrant components by activation of biochar responsive bacteria groups, Soil Biol. Biochem., 172, 108778, https://doi.org/10.1016/j.soilbio.2022.108778, 2022.
+34. Ling, L., Luo, Y., Jiang, B., Lv, J. T., Meng, C. M., Liao, Y. H., Reid, B. J., Ding, F., Lu, Z. J., Kuzyakov, Y., and Xu, J. M.: Biochar induces mineralization of soil recalcitrant components by activation of biochar responsive bacteria groups, Soil Biol. Biochem., 172, 108778, https://doi.org/10.1016/j.soilbio.2022.108778, 2022. [DOI](https://doi.org/10.1016/j.soilbio.2022.108778)
 
 35. Löhnis, F.: Nitrogen abailability of green manures, Soil Sci., 22, 253–290, 1926.
 
@@ -352,7 +365,7 @@ This paper was edited by Luo Yu and reviewed by two anonymous referees.
 
 37. Lozupone, C. A., Hamady, M., Kelley, S. T., and Knight, R.: Quantitative and qualitative beta diversity measures lead to different insights into factors that structure microbial communities, Appl. Environ. Microb., 73, 1576–1585, [10.1128/aem.01996-06](https://doi.org/10.1128/aem.01996-06), 2007.
 
-38. Lu, X. H., Li, Y. F., Wang, H. L., Singh, B. P., Hu, S. D., Luo, Y., Li, J. W., Xiao, Y. H., Cai, X. Q., and Li, Y. C.: Responses of soil greenhouse gas emissions to different application rates of biochar in a subtropical Chinese chestnut plantation, Agr. Forest Meteorol., 271, 168–179, https://doi.org/10.1016/j.agrformet.2019.03.001, 2019.
+38. Lu, X. H., Li, Y. F., Wang, H. L., Singh, B. P., Hu, S. D., Luo, Y., Li, J. W., Xiao, Y. H., Cai, X. Q., and Li, Y. C.: Responses of soil greenhouse gas emissions to different application rates of biochar in a subtropical Chinese chestnut plantation, Agr. Forest Meteorol., 271, 168–179, https://doi.org/10.1016/j.agrformet.2019.03.001, 2019. [DOI](https://doi.org/10.1016/j.agrformet.2019.03.001)
 
 39. Luo, Y., Zang, H., Yu, Z., Chen, Z., Gunina, A., Kuzyakov, Y., Xu, J., Zhang, K., and Brookes, P. C.: Priming effects in biochar enriched soils using a three-source-partitioning approach: ${}^{14}$C labelling and ${}^{13}$C natural abundance, Soil Biol. Biochem., 106, 28–35, [10.1016/j.soilbio.2016.12.006](https://doi.org/10.1016/j.soilbio.2016.12.006), 2016.
 
@@ -396,13 +409,13 @@ This paper was edited by Luo Yu and reviewed by two anonymous referees.
 
 59. Su, J. Q., An, X. L., Li, B., Chen, Q. L., Gillings, M. R., and Chen, H.: Metagenomics of urban sewage identifies an extensively shared antibiotic resistome in china, Microbiome, 5, 84–85, [10.1186/s40168-017-0298-y](https://doi.org/10.1186/s40168-017-0298-y), 2017.
 
-60. Sullivan, B. W. and Hart, S. C.: Evaluation of mechanisms controlling the priming of soil carbon along a substrate age gradient, Soil Biol. Biochem., 58, 293–301, https://doi.org/10.1016/j.soilbio.2012.12.007, 2013.
+60. Sullivan, B. W. and Hart, S. C.: Evaluation of mechanisms controlling the priming of soil carbon along a substrate age gradient, Soil Biol. Biochem., 58, 293–301, https://doi.org/10.1016/j.soilbio.2012.12.007, 2013. [DOI](https://doi.org/10.1016/j.soilbio.2012.12.007)
 
-61. Tripathi, S., Chakraborty, A., Chakrabarti, K., and Bandyopadhyay, B, K.: Enzyme activities and microbial biomass in coastal soils of India, Soil Biol. Biochem., 39, 2840–2848, https://doi.org/10.1016/j.soilbio.2007.05.027, 2007.
+61. Tripathi, S., Chakraborty, A., Chakrabarti, K., and Bandyopadhyay, B, K.: Enzyme activities and microbial biomass in coastal soils of India, Soil Biol. Biochem., 39, 2840–2848, https://doi.org/10.1016/j.soilbio.2007.05.027, 2007. [DOI](https://doi.org/10.1016/j.soilbio.2007.05.027)
 
 62. Valenzuela-Encinas, C., Neria-González, I., Alcántara-Hernández, R. J., Estrada-Alvarado, I., Dendooven, L., and Marsch, R.: Changes in the bacterial populations of the highly alkaline saline soil of the former lake Texcoco (Mexico) following flooding, Extremophiles, 13, 609–621, [10.1007/s00792-009-0244-4](https://doi.org/10.1007/s00792-009-0244-4), 2009.
 
-63. Vance, E. D., Brookes, P. C., and Jenkinson, D. S.: An extraction method for measuring soil microbial biomass C, Soil Biol. Biochem., 19, 703–707, https://doi.org/10.1016/0038-0717(87)90052-6, 1987.
+63. Vance, E. D., Brookes, P. C., and Jenkinson, D. S.: An extraction method for measuring soil microbial biomass C, Soil Biol. Biochem., 19, 703–707, https://doi.org/10.1016/0038-0717(87)90052-6, 1987. [DOI](https://doi.org/10.1016/0038-0717(87)90052-6)
 
 64. Wagner, B. and Raquel, G.: Impacts of sewage sludge in tropical soil: a case study in brazil, Applied and Environmental Soil Science, 2011, 212807, [10.1155/2011/212807](https://doi.org/10.1155/2011/212807), 2011.
 
@@ -410,6 +423,6 @@ This paper was edited by Luo Yu and reviewed by two anonymous referees.
 
 66. Wichern, J., Wichern, F., and Joergensen, R. G.: Impact of salinity on soil microbial communities and the decomposition of maize in acidic soils, Geoderma, 137, 100–108, [10.1016/j.geoderma.2006.08.001](https://doi.org/10.1016/j.geoderma.2006.08.001), 2006.
 
-67. Wu, J., Joergensen, R. G., and Pommerening, B.: Measurement of soil microbial biomass C by fumigation-extraction: an automated procedure, Soil Biol. Biochem., 22, 1167–1169, https://doi.org/10.1016/0038-0717(90)90046-3, 1990.
+67. Wu, J., Joergensen, R. G., and Pommerening, B.: Measurement of soil microbial biomass C by fumigation-extraction: an automated procedure, Soil Biol. Biochem., 22, 1167–1169, https://doi.org/10.1016/0038-0717(90)90046-3, 1990. [DOI](https://doi.org/10.1016/0038-0717(90)90046-3)
 
 68. Xun, W., Zhao, J., Xue, C., Zhang, G., Ran, W., Wang, B., Shen, Q., and Zhang, R.: Significant alteration of soil bacterialcommunities and organic carbon decomposition by different longterm fertilization management conditions of extremely lowproductivity arable soil in South China, Environ. Microbiol., 18, 1907–1917, [10.1111/1462-2920.13098](https://doi.org/10.1111/1462-2920.13098), 2016.

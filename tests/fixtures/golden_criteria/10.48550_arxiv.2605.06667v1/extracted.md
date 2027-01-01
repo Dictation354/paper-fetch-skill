@@ -115,9 +115,9 @@ For artistic applications, video generation requires fine-grained control over b
 
 ## 1. Introduction
 
-Driven by the intrinsic ambiguities of natural language, video generation has rapidly progressed from text-guided synthesis to strong conditioned generation pipelines ([Zhang et al., 2023](https://arxiv.org/html/2605.06667v1#bib.bib39); [Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2)), capable of accepting additional signals in the generation process to improve fidelity to the user’s instructions. This has already opened up possibilities for use in content production. For example, in experimental filmmaking ([Juhi Marzia, 2025](https://arxiv.org/html/2605.06667v1#bib.bib34); [Tangermann, 2025](https://arxiv.org/html/2605.06667v1#bib.bib33)), visually appealing, consistent shots of synthetic humans can be seamlessly combined to form a short movie. However, results are still far from perfect, mostly due to the limited control over the stylistic characteristics of the output videos. Among other factors, in cinematography, a compelling shot of an actor is defined not only by what the subject does but also by how the camera moves (trajectory, parallax, viewpoint changes). Yet, the capability of controlling both the subject acting performance and the camera movements remains largely unexplored in the current literature.
+Driven by the intrinsic ambiguities of natural language, video generation has rapidly progressed from text-guided synthesis to strong conditioned generation pipelines ([Zhang et al., 2023](https://arxiv.org/html/2605.06667v1#bib.bib39); [Jiang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib2)), capable of accepting additional signals in the generation process to improve fidelity to the user’s instructions. This has already opened up possibilities for use in content production. For example, in experimental filmmaking ([Juhi Marzia, 2025](https://arxiv.org/html/2605.06667v1#bib.bib34); [Tangermann, 2025](https://arxiv.org/html/2605.06667v1#bib.bib33)), visually appealing, consistent shots of synthetic humans can be seamlessly combined to form a short movie. However, results are still far from perfect, mostly due to the limited control over the stylistic characteristics of the output videos. Among other factors, in cinematography, a compelling shot of an actor is defined not only by what the subject does but also by how the camera moves (trajectory, parallax, viewpoint changes). Yet, the capability of controlling both the subject acting performance and the camera movements remains largely unexplored in the current literature. <br>
 
-To mitigate this problem, a class of motion-control approaches conditions video generation on 2D signals, typically depending on keypoints of human bodies ([Wang et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib32); [Huang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib31)). While effective under mild viewpoint changes, such controls can become ambiguous under moving cameras: the same 2D signal can correspond to multiple 3D motions, and the control signal may no longer remain consistent once the camera rotates or translates. The closest approach enabling acting videos of humans with a moving camera is Uni3C ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)), in which 3D representations of humans in motion are combined with camera information thanks to a custom architecture and ad-hoc finetuning. However, we argue that the necessity of using a specific model for generating videos with acting and camera control is a fundamental limitation: First, because the finetuning procedure can be expensive and limitedly transferable to newer models using different architectures. Second, because using a specialized model for this task, potentially combined with other models for shots in which acting is not necessary, may introduce stylistic inconsistencies in the resulting movie, ultimately harming the quality of the end result. Unlike Uni3C, requiring task-specific training, ActCam operates entirely at inference time and can be applied to any compatible video backbone without modification.
+To mitigate this problem, a class of motion-control approaches conditions video generation on 2D signals, typically depending on keypoints of human bodies ([Wang et al., 2025a](https://arxiv.org/html/2605.06667v1#bib.bib32); [Huang et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib31)). While effective under mild viewpoint changes, such controls can become ambiguous under moving cameras: the same 2D signal can correspond to multiple 3D motions, and the control signal may no longer remain consistent once the camera rotates or translates. The closest approach enabling acting videos of humans with a moving camera is Uni3C ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1)), in which 3D representations of humans in motion are combined with camera information thanks to a custom architecture and ad-hoc finetuning. However, we argue that the necessity of using a specific model for generating videos with acting and camera control is a fundamental limitation: First, because the finetuning procedure can be expensive and limitedly transferable to newer models using different architectures. Second, because using a specialized model for this task, potentially combined with other models for shots in which acting is not necessary, may introduce stylistic inconsistencies in the resulting movie, ultimately harming the quality of the end result. Unlike Uni3C, requiring task-specific training, ActCam operates entirely at inference time and can be applied to any compatible video backbone without modification. <br>
 
 Hence, we introduce *ActCam*, a zero-shot framework exploiting only existing dense 2D conditioning mechanisms, such as depth and human keypoints ([Zhang et al., 2023](https://arxiv.org/html/2605.06667v1#bib.bib39)), to generate videos of acting humans with 3D camera control. We show some compelling results of ActCam in Figure [1](https://arxiv.org/html/2605.06667v1#S0.F1). Assuming as input an acting video and the first frame of the target scenario, ActCam is able to generate multiple scenarios of the same acting, in the target scene, with arbitrary camera movements, using a pre-trained model with no finetuning. Our main intuition is that the main limiting factor for this task is the current lack of a *camera-aligned* conditioning representation for joint motion and camera control. ActCam addresses this by constructing a multi-modal, camera-aligned conditioning signal, including per-frame pose maps that encode acting motion under the desired camera, and per-frame depth maps that provide a coarse scene geometry proxy under the same camera. For controlling human motion, we benefit from 3D reconstruction of the acting video, avoiding inconsistencies related to the 2D keypoints. For camera control, instead, we benefit from depth reprojection, similarly to related approaches ([Cao et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib1); [Ren et al., 2025](https://arxiv.org/html/2605.06667v1#bib.bib42)). However, one core characteristic of ActCam is how these conditioning signals interact. To avoid interference between static (depth) and dynamic (human motion) elements in the scene, *we remove the reference character from the scene geometry* and insert the animated character with a novel geometry-aware placement and depth alignment strategy. Finally, we introduce a *two-phase* conditioning schedule that exploits depth information only in early high-noise steps, while we use only pose information in later steps. This still provides the necessary guidance, removing artifacts due to the over-constraining of the diffusion model with a coarse depth. With both static cameras and dynamic cameras, ActCam outperforms the state-of-the-art under multiple metrics on visual quality and control fidelity. Our contributions are:
 
@@ -380,108 +380,108 @@ We presented ActCam, a zero-shot method for joint camera and motion control in i
 
 ## References (53 total, showing 53)
 
-- Bahmani et al. (2025a) S. Bahmani, I. Skorokhodov, G. Qian, A. Siarohin, W. Menapace, A. Tagliasacchi, D. B. Lindell, and S. Tulyakov Ac3d: analyzing and improving 3d camera control in video diffusion transformers. In CVPR,
+- Bahmaniet al.(2025a) S. Bahmani, I. Skorokhodov, G. Qian, A. Siarohin, W. Menapace, A. Tagliasacchi, D. B. Lindell, and S. Tulyakov  Ac3d: analyzing and improving 3d camera control in video diffusion transformers.  In CVPR,
 
-- Bahmani et al. (2025b) S. Bahmani, I. Skorokhodov, A. Siarohin, W. Menapace, G. Qian, M. Vasilkovsky, H. Lee, C. Wang, J. Zou, A. Tagliasacchi, et al. Vd3d: taming large video diffusion transformers for 3d camera control. In ICLR,
+- Bahmaniet al.(2025b) S. Bahmani, I. Skorokhodov, A. Siarohin, W. Menapace, G. Qian, M. Vasilkovsky, H. Lee, C. Wang, J. Zou, A. Tagliasacchi, et al.  Vd3d: taming large video diffusion transformers for 3d camera control.  In ICLR,
 
-- Burgert et al. (2025) R. Burgert, Y. Xu, W. Xian, O. Pilarski, P. Clausen, M. He, L. Ma, Y. Deng, L. Li, M. Mousavi, et al. Go-with-the-flow: motion-controllable video diffusion models using real-time warped noise. In CVPR,
+- Burgertet al.(2025) R. Burgert, Y. Xu, W. Xian, O. Pilarski, P. Clausen, M. He, L. Ma, Y. Deng, L. Li, M. Mousavi, et al.  Go-with-the-flow: motion-controllable video diffusion models using real-time warped noise.  In CVPR,
 
-- Cao et al. (2025) C. Cao, J. Zhou, S. Li, J. Liang, C. Yu, F. Wang, Y. Fu, and X. Xue Uni3C: unifying precisely 3d-enhanced camera and human motion controls for video generation. arXiv.
+- Caoet al.(2025) C. Cao, J. Zhou, S. Li, J. Liang, C. Yu, F. Wang, Y. Fu, and X. Xue  Uni3C: unifying precisely 3d-enhanced camera and human motion controls for video generation.  arXiv.
 
-- Chen et al. (2025) H. Chen, H. Zhang, T. Pang, C. Du, and M. Lin WorldScore: a unified evaluation benchmark for world generation. In IEEE/CVF International Conference on Computer Vision (ICCV),
+- Chenet al.(2025) H. Chen, H. Zhang, T. Pang, C. Du, and M. Lin  WorldScore: a unified evaluation benchmark for world generation.  In IEEE/CVF International Conference on Computer Vision (ICCV),
 
-- Cheng et al. (2025) G. Cheng, X. Gao, L. Hu, S. Hu, M. Huang, C. Ji, J. Li, D. Meng, J. Qi, P. Qiao, Z. Shen, Y. Song, K. Sun, L. Tian, F. Wang, G. Wang, Q. Wang, Z. Wang, J. Xiao, S. Xu, B. Zhang, P. Zhang, et al. Wan-animate: unified character animation and replacement with holistic replication. arXiv.
+- Chenget al.(2025) G. Cheng, X. Gao, L. Hu, S. Hu, M. Huang, C. Ji, J. Li, D. Meng, J. Qi, P. Qiao, Z. Shen, Y. Song, K. Sun, L. Tian, F. Wang, G. Wang, Q. Wang, Z. Wang, J. Xiao, S. Xu, B. Zhang, P. Zhang, et al.  Wan-animate: unified character animation and replacement with holistic replication.  arXiv.
 
-- Chu et al. (2024) H. Chu et al. GVHMR: human motion recovery via gravity-view coordinates. In SIGGRAPH Asia,
+- Chuet al.(2024) H. Chu et al.  GVHMR: human motion recovery via gravity-view coordinates.  In SIGGRAPH Asia,
 
-- Courant et al. (2026) R. Courant, D. Loiseaux, X. Wang, M. Christie, and V. Kalogeiton Pulp motion: framing-aware multimodal camera and human motion generation. In International Conference on Learning Representations (ICLR),
+- Courantet al.(2026) R. Courant, D. Loiseaux, X. Wang, M. Christie, and V. Kalogeiton  Pulp motion: framing-aware multimodal camera and human motion generation.  In International Conference on Learning Representations (ICLR),
 
-- Gan et al. (2025) Q. Gan, Y. Ren, C. Zhang, Z. Ye, P. Xie, X. Yin, Z. Yuan, B. Peng, and J. Zhu Humandit: pose-guided diffusion transformer for long-form human motion video generation. arXiv.
+- Ganet al.(2025) Q. Gan, Y. Ren, C. Zhang, Z. Ye, P. Xie, X. Yin, Z. Yuan, B. Peng, and J. Zhu  Humandit: pose-guided diffusion transformer for long-form human motion video generation.  arXiv.
 
-- Geng et al. (2025) D. Geng, C. Herrmann, J. Hur, F. Cole, S. Zhang, T. Pfaff, T. Lopez-Guevara, Y. Aytar, M. Rubinstein, C. Sun, et al. Motion prompting: controlling video generation with motion trajectories. In CVPR,
+- Genget al.(2025) D. Geng, C. Herrmann, J. Hur, F. Cole, S. Zhang, T. Pfaff, T. Lopez-Guevara, Y. Aytar, M. Rubinstein, C. Sun, et al.  Motion prompting: controlling video generation with motion trajectories.  In CVPR,
 
-- Guo et al. (2024) X. Guo, M. Zheng, L. Hou, Y. Gao, Y. Deng, P. Wan, D. Zhang, Y. Liu, W. Hu, Z. Zha, et al. I2v-adapter: a general image-to-video adapter for diffusion models. In SIGGRAPH,
+- Guoet al.(2024) X. Guo, M. Zheng, L. Hou, Y. Gao, Y. Deng, P. Wan, D. Zhang, Y. Liu, W. Hu, Z. Zha, et al.  I2v-adapter: a general image-to-video adapter for diffusion models.  In SIGGRAPH,
 
-- Guo et al. (2023) Y. Guo, C. Yang, A. Rao, Z. Liang, Y. Wang, Y. Qiao, M. Agrawala, D. Lin, and B. Dai AnimateDiff: animate your personalized text-to-image diffusion models without specific tuning. In ICLR,
+- Guoet al.(2023) Y. Guo, C. Yang, A. Rao, Z. Liang, Y. Wang, Y. Qiao, M. Agrawala, D. Lin, and B. Dai  AnimateDiff: animate your personalized text-to-image diffusion models without specific tuning.  In ICLR,
 
-- He et al. (2025) H. He, Y. Xu, Y. Guo, G. Wetzstein, B. Dai, H. Li, and C. Yang Cameractrl: enabling camera control for text-to-video generation. In ICLR,
+- Heet al.(2025) H. He, Y. Xu, Y. Guo, G. Wetzstein, B. Dai, H. Li, and C. Yang  Cameractrl: enabling camera control for text-to-video generation.  In ICLR,
 
-- Hou and Chen (2024) C. Hou and Z. Chen Training-free camera control for video generation. arXiv.
+- Hou and Chen (2024) C. Hou and Z. Chen  Training-free camera control for video generation.  arXiv.
 
-- Hu et al. (2024) L. Hu, X. Gao, P. Zhang, K. Sun, B. Zhang, L. Bo, et al. Animate anyone: consistent and controllable image-to-video synthesis for character animation. In CVPR,
+- Huet al.(2024) L. Hu, X. Gao, P. Zhang, K. Sun, B. Zhang, L. Bo, et al.  Animate anyone: consistent and controllable image-to-video synthesis for character animation.  In CVPR,
 
-- Huang et al. (2025) H. Huang, Y. Zhou, J. Wang, D. Liu, F. Liu, M. Yang, and Z. Xu Move-in-2d: 2d-conditioned human motion generation. In CVPR,
+- Huanget al.(2025) H. Huang, Y. Zhou, J. Wang, D. Liu, F. Liu, M. Yang, and Z. Xu  Move-in-2d: 2d-conditioned human motion generation.  In CVPR,
 
-- Huang et al. (2024a) Z. Huang, Y. He, J. Yu, F. Zhang, C. Si, Y. Jiang, Y. Zhang, T. Wu, Q. Jin, N. Chanpaisit, Y. Wang, X. Chen, L. Wang, D. Lin, Y. Qiao, and Z. Liu VBench: comprehensive benchmark suite for video generative models. In CVPR,
+- Huanget al.(2024a) Z. Huang, Y. He, J. Yu, F. Zhang, C. Si, Y. Jiang, Y. Zhang, T. Wu, Q. Jin, N. Chanpaisit, Y. Wang, X. Chen, L. Wang, D. Lin, Y. Qiao, and Z. Liu  VBench: comprehensive benchmark suite for video generative models.  In CVPR,
 
-- Huang et al. (2024b) Z. Huang, F. Zhang, X. Xu, Y. He, J. Yu, Z. Dong, Q. Ma, N. Chanpaisit, C. Si, Y. Jiang, Y. Wang, X. Chen, Y. Chen, L. Wang, D. Lin, Y. Qiao, and Z. Liu VBench++: comprehensive and versatile benchmark suite for video generative models. arXiv.
+- Huanget al.(2024b) Z. Huang, F. Zhang, X. Xu, Y. He, J. Yu, Z. Dong, Q. Ma, N. Chanpaisit, C. Si, Y. Jiang, Y. Wang, X. Chen, Y. Chen, L. Wang, D. Lin, Y. Qiao, and Z. Liu  VBench++: comprehensive and versatile benchmark suite for video generative models.  arXiv.
 
-- Jiang et al. (2025) Z. Jiang, Z. Han, C. Mao, J. Zhang, Y. Pan, Y. Liu, et al. VACE: all-in-one video creation and editing. arXiv.
+- Jianget al.(2025) Z. Jiang, Z. Han, C. Mao, J. Zhang, Y. Pan, Y. Liu, et al.  VACE: all-in-one video creation and editing.  arXiv.
 
-- Juhi Marzia (2025) Juhi Marzia“Only gets better here”: Elon Musk reacts to ai-generated short film Harry Potter set in vietnam war going viral(Website) Sportskeeda. Note: Accessed: 2026-01-22 [Link](https://www.sportskeeda.com/pop-culture/news-only-gets-better-here-elon-musk-reacts-ai-generated-short-film-harry-potter-set-vietnam-war-goes-viral)
+- Juhi Marzia (2025) Juhi Marzia“Only gets better here”: Elon Musk reacts to ai-generated short film Harry Potter set in vietnam war going viral(Website)   Sportskeeda.  Note: Accessed: 2026-01-22  [Link](https://www.sportskeeda.com/pop-culture/news-only-gets-better-here-elon-musk-reacts-ai-generated-short-film-harry-potter-set-vietnam-war-goes-viral)
 
-- Kuang et al. (2024) Z. Kuang, S. Cai, H. He, Y. Xu, H. Li, L. J. Guibas, and G. Wetzstein Collaborative video diffusion: consistent multi-video generation with camera control. NeurIPS.
+- Kuanget al.(2024) Z. Kuang, S. Cai, H. He, Y. Xu, H. Li, L. J. Guibas, and G. Wetzstein  Collaborative video diffusion: consistent multi-video generation with camera control.  NeurIPS.
 
-- Kulal et al. (2023) S. Kulal, T. Brooks, A. Aiken, J. Wu, J. Yang, J. Lu, A. A. Efros, and K. K. Singh Putting people in their place: affordance-aware human insertion into scenes. In IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR),
+- Kulalet al.(2023) S. Kulal, T. Brooks, A. Aiken, J. Wu, J. Yang, J. Lu, A. A. Efros, and K. K. Singh  Putting people in their place: affordance-aware human insertion into scenes.  In IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR),
 
-- Liang et al. (2025) J. Liang, J. Zhou, S. Li, C. Cao, L. Sun, Y. Qian, W. Chen, and F. Wang Realismotion: decomposed human motion control and video generation in the world space. arXiv.
+- Lianget al.(2025) J. Liang, J. Zhou, S. Li, C. Cao, L. Sun, Y. Qian, W. Chen, and F. Wang  Realismotion: decomposed human motion control and video generation in the world space.  arXiv.
 
-- Lin et al. (2024) H. Lin, J. Cho, A. Zala, and M. Bansal Ctrl-adapter: an efficient and versatile framework for adapting diverse controls to any diffusion model. arXiv.
+- Linet al.(2024) H. Lin, J. Cho, A. Zala, and M. Bansal  Ctrl-adapter: an efficient and versatile framework for adapting diverse controls to any diffusion model.  arXiv.
 
-- Ling et al. (2024) P. Ling, J. Bu, P. Zhang, X. Dong, Y. Zang, T. Wu, H. Chen, J. Wang, and Y. Jin Motionclone: training-free motion cloning for controllable video generation. arXiv.
+- Linget al.(2024) P. Ling, J. Bu, P. Zhang, X. Dong, Y. Zang, T. Wu, H. Chen, J. Wang, and Y. Jin  Motionclone: training-free motion cloning for controllable video generation.  arXiv.
 
-- Liu et al. (2024) S. Liu, Z. Zeng, T. Ren, F. Li, H. Zhang, J. Yang, Q. Jiang, C. Li, J. Yang, H. Su, et al. Grounding dino: marrying dino with grounded pre-training for open-set object detection. In ECCV,
+- Liuet al.(2024) S. Liu, Z. Zeng, T. Ren, F. Li, H. Zhang, J. Yang, Q. Jiang, C. Li, J. Yang, H. Su, et al.  Grounding dino: marrying dino with grounded pre-training for open-set object detection.  In ECCV,
 
-- Meng et al. (2025) Y. Meng, Z. Zhu, L. Hui, and J. Hou NVS-solver: video diffusion model as zero-shot novel view synthesizer. In ICLR,
+- Menget al.(2025) Y. Meng, Z. Zhu, L. Hui, and J. Hou  NVS-solver: video diffusion model as zero-shot novel view synthesizer.  In ICLR,
 
-- Mou et al. (2024) C. Mou, M. Cao, X. Wang, Z. Zhang, Y. Shan, and J. Zhang Revideo: remake a video with motion and content control. NeurIPS.
+- Mouet al.(2024) C. Mou, M. Cao, X. Wang, Z. Zhang, Y. Shan, and J. Zhang  Revideo: remake a video with motion and content control.  NeurIPS.
 
-- Pardo et al. (2025) A. Pardo, F. Pizzati, T. Zhang, A. Pondaven, P. Torr, J. C. Perez, and B. Ghanem MatchDiffusion: training-free generation of match-cuts. In ICCV,
+- Pardoet al.(2025) A. Pardo, F. Pizzati, T. Zhang, A. Pondaven, P. Torr, J. C. Perez, and B. Ghanem  MatchDiffusion: training-free generation of match-cuts.  In ICCV,
 
-- Pondaven et al. (2025) A. Pondaven, A. Siarohin, S. Tulyakov, P. Torr, and F. Pizzati Video motion transfer with diffusion transformers. In CVPR,
+- Pondavenet al.(2025) A. Pondaven, A. Siarohin, S. Tulyakov, P. Torr, and F. Pizzati  Video motion transfer with diffusion transformers.  In CVPR,
 
-- Ren et al. (2025) X. Ren, T. Shen, J. Huang, H. Ling, Y. Lu, M. Nimier-David, T. Müller, A. Keller, S. Fidler, and J. Gao GEN3C: 3d-informed world-consistent video generation with precise camera control. In CVPR,
+- Renet al.(2025) X. Ren, T. Shen, J. Huang, H. Ling, Y. Lu, M. Nimier-David, T. Müller, A. Keller, S. Fidler, and J. Gao  GEN3C: 3d-informed world-consistent video generation with precise camera control.  In CVPR,
 
-- Sampson (1982) P. D. Sampson Fitting conic sections to “very scattered” data: an iterative refinement of the bookstein algorithm. Computer graphics and image processing.
+- Sampson (1982) P. D. Sampson  Fitting conic sections to “very scattered” data: an iterative refinement of the bookstein algorithm.  Computer graphics and image processing.
 
-- Tan et al. (2024) S. Tan, B. Gong, X. Wang, S. Zhang, D. Zheng, R. Zheng, K. Zheng, J. Chen, M. Yang, et al. Animate-x: universal character image animation with enhanced motion representation. In ICLR,
+- Tanet al.(2024) S. Tan, B. Gong, X. Wang, S. Zhang, D. Zheng, R. Zheng, K. Zheng, J. Chen, M. Yang, et al.  Animate-x: universal character image animation with enhanced motion representation.  In ICLR,
 
-- Tangermann (2025) V. TangermannOpenAI says it’s making a full hollywood movie using ai(Website) Note: Accessed: 2026-01-22 [Link](https://futurism.com/openai-full-hollywood-movie-using-ai)
+- Tangermann (2025) V. TangermannOpenAI says it’s making a full hollywood movie using ai(Website)  Note: Accessed: 2026-01-22  [Link](https://futurism.com/openai-full-hollywood-movie-using-ai)
 
-- Umeyama (1991) S. Umeyama Least-squares estimation of transformation parameters between two point patterns. IEEE T-PAMI.
+- Umeyama (1991) S. Umeyama  Least-squares estimation of transformation parameters between two point patterns.  IEEE T-PAMI.
 
-- Wang et al. (2025a) B. Wang, X. Wang, C. Ni, G. Zhao, Z. Yang, Z. Zhu, M. Zhang, Y. Zhou, X. Chen, G. Huang, et al. HumanDreamer: generating controllable human-motion videos via decoupled generation. In CVPR,
+- Wanget al.(2025a) B. Wang, X. Wang, C. Ni, G. Zhao, Z. Yang, Z. Zhu, M. Zhang, Y. Zhou, X. Chen, G. Huang, et al.  HumanDreamer: generating controllable human-motion videos via decoupled generation.  In CVPR,
 
-- Wang et al. (2025b) R. Wang, S. Xu, C. Dai, J. Xiang, Y. Deng, X. Tong, J. Yang, et al. MoGe: unlocking accurate monocular geometry estimation for open-domain images with optimal training supervision. In CVPR,
+- Wanget al.(2025b) R. Wang, S. Xu, C. Dai, J. Xiang, Y. Deng, X. Tong, J. Yang, et al.  MoGe: unlocking accurate monocular geometry estimation for open-domain images with optimal training supervision.  In CVPR,
 
-- Wang et al. (2025c) X. Wang, S. Zhang, L. Tang, Y. Zhang, C. Gao, Y. Wang, N. Sang, et al. UniAnimate-dit: human image animation with large-scale video diffusion transformer. arXiv.
+- Wanget al.(2025c) X. Wang, S. Zhang, L. Tang, Y. Zhang, C. Gao, Y. Wang, N. Sang, et al.  UniAnimate-dit: human image animation with large-scale video diffusion transformer.  arXiv.
 
-- Wang et al. (2024) Z. Wang, Y. Li, Y. Zeng, Y. Fang, Y. Guo, W. Liu, J. Tan, K. Chen, T. Xue, B. Dai, D. Lin, et al. HumanVid: demystifying training data for camera-controllable human image animation. In NeurIPS,
+- Wanget al.(2024) Z. Wang, Y. Li, Y. Zeng, Y. Fang, Y. Guo, W. Liu, J. Tan, K. Chen, T. Xue, B. Dai, D. Lin, et al.  HumanVid: demystifying training data for camera-controllable human image animation.  In NeurIPS,
 
-- Wu et al. (2024) W. Wu, Z. Li, Y. Gu, R. Zhao, Y. He, D. J. Zhang, M. Z. Shou, Y. Li, T. Gao, and D. Zhang Draganything: motion control for anything using entity representation. In ECCV,
+- Wuet al.(2024) W. Wu, Z. Li, Y. Gu, R. Zhao, Y. He, D. J. Zhang, M. Z. Shou, Y. Li, T. Gao, and D. Zhang  Draganything: motion control for anything using entity representation.  In ECCV,
 
-- Xiao et al. (2024) Z. Xiao, Y. Zhou, S. Yang, and X. Pan Video diffusion models are training-free motion interpreter and controller. NeurIPS.
+- Xiaoet al.(2024) Z. Xiao, Y. Zhou, S. Yang, and X. Pan  Video diffusion models are training-free motion interpreter and controller.  NeurIPS.
 
-- Xu et al. (2025a) D. Xu, W. Nie, C. Liu, S. Liu, J. Kautz, Z. Wang, and A. Vahdat Camco: camera-controllable 3d-consistent image-to-video generation. In ICLR,
+- Xuet al.(2025a) D. Xu, W. Nie, C. Liu, S. Liu, J. Kautz, Z. Wang, and A. Vahdat  Camco: camera-controllable 3d-consistent image-to-video generation.  In ICLR,
 
-- Xu et al. (2025b) S. Xu, S. Zheng, Z. Wang, H. C. Yu, J. Chen, H. Zhang, B. Li, P. Jiang, et al. HyperMotion: dit-based pose-guided human image animation of complex motions. arXiv.
+- Xuet al.(2025b) S. Xu, S. Zheng, Z. Wang, H. C. Yu, J. Chen, H. Zhang, B. Li, P. Jiang, et al.  HyperMotion: dit-based pose-guided human image animation of complex motions.  arXiv.
 
-- Xu et al. (2024) Z. Xu, J. Zhang, J. H. Liew, H. Yan, J. Liu, C. Zhang, J. Feng, and M. Z. Shou Magicanimate: temporally consistent human image animation using diffusion model. In CVPR,
+- Xuet al.(2024) Z. Xu, J. Zhang, J. H. Liew, H. Yan, J. Liu, C. Zhang, J. Feng, and M. Z. Shou  Magicanimate: temporally consistent human image animation using diffusion model.  In CVPR,
 
-- Yatim et al. (2024) D. Yatim, R. Fridman, O. Bar-Tal, Y. Kasten, and T. Dekel Space-time diffusion features for zero-shot text-driven motion transfer. In CVPR,
+- Yatimet al.(2024) D. Yatim, R. Fridman, O. Bar-Tal, Y. Kasten, and T. Dekel  Space-time diffusion features for zero-shot text-driven motion transfer.  In CVPR,
 
-- Yin et al. (2023) S. Yin, C. Wu, J. Liang, J. Shi, H. Li, G. Ming, and N. Duan Dragnuwa: fine-grained control in video generation by integrating text, image, and trajectory. arXiv.
+- Yinet al.(2023) S. Yin, C. Wu, J. Liang, J. Shi, H. Li, G. Ming, and N. Duan  Dragnuwa: fine-grained control in video generation by integrating text, image, and trajectory.  arXiv.
 
-- Zhang et al. (2025a) J. Zhang, S. Cao, R. Li, X. Zhao, Y. Cui, X. Hou, G. Wu, H. Chen, Y. Xu, L. Wang, K. Ma, et al. SteadyDancer: harmonized and coherent human image animation with first-frame preservation. arXiv.
+- Zhanget al.(2025a) J. Zhang, S. Cao, R. Li, X. Zhao, Y. Cui, X. Hou, G. Wu, H. Chen, Y. Xu, L. Wang, K. Ma, et al.  SteadyDancer: harmonized and coherent human image animation with first-frame preservation.  arXiv.
 
-- Zhang et al. (2023) L. Zhang, A. Rao, and M. Agrawala Adding conditional control to text-to-image diffusion models. In ICCV,
+- Zhanget al.(2023) L. Zhang, A. Rao, and M. Agrawala  Adding conditional control to text-to-image diffusion models.  In ICCV,
 
-- Zhang et al. (2024) Y. Zhang, J. Gu, L. Wang, H. Wang, J. Cheng, Y. Zhu, F. Zou, et al. MimicMotion: high-quality human motion video generation with confidence-aware pose guidance. In ICML,
+- Zhanget al.(2024) Y. Zhang, J. Gu, L. Wang, H. Wang, J. Cheng, Y. Zhu, F. Zou, et al.  MimicMotion: high-quality human motion video generation with confidence-aware pose guidance.  In ICML,
 
-- Zhang et al. (2025b) Z. Zhang, J. Liao, M. Li, Z. Dai, B. Qiu, S. Zhu, L. Qin, and W. Wang Tora: trajectory-oriented diffusion transformer for video generation. In CVPR,
+- Zhanget al.(2025b) Z. Zhang, J. Liao, M. Li, Z. Dai, B. Qiu, S. Zhu, L. Qin, and W. Wang  Tora: trajectory-oriented diffusion transformer for video generation.  In CVPR,
 
-- Zhou et al. (2025a) H. Zhou, C. Wang, R. Nie, J. Liu, D. Yu, Q. Yu, and C. Wang Trackgo: a flexible and efficient method for controllable video generation. In AAAI,
+- Zhouet al.(2025a) H. Zhou, C. Wang, R. Nie, J. Liu, D. Yu, Q. Yu, and C. Wang  Trackgo: a flexible and efficient method for controllable video generation.  In AAAI,
 
-- Zhou et al. (2025b) J. Zhou, Y. Wu, S. Li, M. Wei, C. Fan, W. Chen, W. Jiang, F. Wang, et al. RealisDance-dit: simple yet strong baseline towards controllable character animation in the wild. arXiv.
+- Zhouet al.(2025b) J. Zhou, Y. Wu, S. Li, M. Wei, C. Fan, W. Chen, W. Jiang, F. Wang, et al.  RealisDance-dit: simple yet strong baseline towards controllable character animation in the wild.  arXiv.
 
-- Zhu et al. (2024) S. Zhu, J. L. Chen, Z. Dai, Z. Dong, Y. Xu, X. Cao, Y. Yao, H. Zhu, and S. Zhu Champ: controllable and consistent human image animation with 3d parametric guidance. In ECCV,
+- Zhuet al.(2024) S. Zhu, J. L. Chen, Z. Dai, Z. Dong, Y. Xu, X. Cao, Y. Yao, H. Zhu, and S. Zhu  Champ: controllable and consistent human image animation with 3d parametric guidance.  In ECCV,

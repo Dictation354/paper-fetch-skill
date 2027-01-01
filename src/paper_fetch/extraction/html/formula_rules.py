@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from typing import Any
 
-from bs4 import NavigableString, Tag
+from bs4 import Tag
 
 from ...utils import normalize_text
 from ...xml_security import XmlParseFailure, parse_mathml_fragment
@@ -45,15 +45,6 @@ FORMULA_IMAGE_ATTRS = (
     "location",
 )
 FORMULA_IMAGE_SRCSET_ATTRS = ("srcset", "data-srcset")
-GENERIC_DISPLAY_FORMULA_SELECTORS = (
-    *(
-        f".{token}"
-        for token in GENERIC_FORMULA_CONTAINER_TOKENS
-        if token not in {"inline-eqn", "inline-equation", "inline-formula"}
-    ),
-    "math[display='block']",
-    "div[role='math']",
-)
 GENERIC_DISPLAY_FORMULA_IDENTITY_TOKENS = tuple(
     token
     for token in GENERIC_FORMULA_CONTAINER_TOKENS
@@ -95,17 +86,6 @@ def formula_container_tokens_for_profile(noise_profile: str | None) -> tuple[str
         *GENERIC_FORMULA_CONTAINER_TOKENS,
         *(
             provider_html_rules(noise_profile).formula.container_tokens
-            if noise_profile
-            else ()
-        ),
-    )
-
-
-def display_formula_selectors_for_profile(noise_profile: str | None) -> tuple[str, ...]:
-    return (
-        *GENERIC_DISPLAY_FORMULA_SELECTORS,
-        *(
-            provider_html_rules(noise_profile).formula.display_selectors
             if noise_profile
             else ()
         ),
@@ -235,6 +215,11 @@ def is_formula_container(node: Any, *, noise_profile: str | None = None) -> bool
 def is_display_formula_node(node: Any, *, noise_profile: str | None = None) -> bool:
     if not isinstance(node, Tag) or is_formula_reference(node):
         return False
+    if (
+        node.name == "script"
+        and normalize_formula_script_type(node.get("type")) == "math/tex; mode=display"
+    ):
+        return True
     current: Any = node
     while isinstance(current, Tag):
         if is_formula_reference(current):
@@ -280,17 +265,6 @@ def formula_image_url_from_node(node: Any) -> str:
     tags_to_check: list[Tag] = [node]
     tags_to_check.extend(tag for tag in node.find_all(True) if isinstance(tag, Tag))
 
-    # A Wiley fallback span and the immediately following MathML are a
-    # single representation pair. Never search neighboring paragraphs.
-    if node.name == "math" and not node.get("location"):
-        previous = node.previous_sibling
-        while isinstance(previous, NavigableString) and not previous.strip():
-            previous = previous.previous_sibling
-        if isinstance(previous, Tag) and previous.css.match(
-            ".fallback__mathEquation[data-altimg]"
-        ):
-            tags_to_check.append(previous)
-
     for tag in tags_to_check:
         for candidate in _candidate_urls(tag):
             return candidate
@@ -320,31 +294,15 @@ def looks_like_formula_image(
     ) or _has_formula_container_identity(node, noise_profile=noise_profile)
 
 
-def formula_heading_for_image(
-    node: Any, index: int, *, noise_profile: str | None = None
-) -> str:
-    if not isinstance(node, Tag):
-        return f"Formula {index}"
-    current: Any = node
-    depth = 0
-    while isinstance(current, Tag) and depth < 6:
-        candidate_id = normalize_text(
-            str((getattr(current, "attrs", None) or {}).get("id") or "")
-        )
-        if candidate_id and is_formula_container(current, noise_profile=noise_profile):
-            return candidate_id
-        current = (
-            current.parent
-            if isinstance(getattr(current, "parent", None), Tag)
-            else None
-        )
-        depth += 1
-    return f"Formula {index}"
-
-
 def mathml_element_from_html_node(node: Any) -> ET.Element | None:
     if not isinstance(node, Tag):
         return None
+    if node.name == "script":
+        return (
+            _parse_mathml(str(node.string or ""))
+            if normalize_formula_script_type(node.get("type")) in MATHML_SCRIPT_TYPES
+            else None
+        )
     math_nodes = (
         [node]
         if normalize_text(node.name or "").lower() == "math"
@@ -357,31 +315,19 @@ def mathml_element_from_html_node(node: Any) -> ET.Element | None:
     ]
     if len(math_nodes) + len(scripts) != 1:
         return None
-    math_node = math_nodes[0] if math_nodes else None
-    if isinstance(math_node, Tag):
-        parsed = _parse_mathml(str(math_node))
-        if parsed is not None:
-            return parsed
-    for script in node.find_all("script"):
-        if not isinstance(script, Tag):
-            continue
-        script_type = normalize_formula_script_type(script.get("type"))
-        if script_type not in MATHML_SCRIPT_TYPES:
-            continue
-        raw_mathml = (
-            script.string if script.string is not None else script.decode_contents()
-        )
-        parsed = _parse_mathml(str(raw_mathml or ""))
-        if parsed is not None:
-            return parsed
-    return None
+    if math_nodes:
+        return _parse_mathml(str(math_nodes[0]))
+    script = scripts[0]
+    return _parse_mathml(
+        str(script.string if script.string is not None else script.decode_contents())
+    )
 
 
 def _parse_mathml(raw_mathml: str) -> ET.Element | None:
     raw_mathml = raw_mathml.strip()
     if not raw_mathml:
         return None
-    for candidate in (raw_mathml, raw_mathml.replace("&nbsp;", " ")):
+    for candidate in dict.fromkeys((raw_mathml, raw_mathml.replace("&nbsp;", " "))):
         try:
             return parse_mathml_fragment(candidate)
         except XmlParseFailure:
@@ -389,21 +335,40 @@ def _parse_mathml(raw_mathml: str) -> ET.Element | None:
     return None
 
 
-def display_formula_nodes(
-    container: Any, *, noise_profile: str | None = None
-) -> list[Any]:
-    if not isinstance(container, Tag):
-        return []
-    nodes: list[Any] = []
-    for selector in display_formula_selectors_for_profile(noise_profile):
-        try:
-            matches = container.select(selector)
-        except Exception:
-            continue
-        nodes.extend(match for match in matches if isinstance(match, Tag))
-    unique = {
-        id(node): node
-        for node in nodes
-        if is_display_formula_node(node, noise_profile=noise_profile)
-    }
-    return list(unique.values())
+def formula_image_source(media: Tag, noise_profile: str | None = None) -> str:
+    """Only an explicit formula object can establish a native bitmap."""
+    owner = (
+        next(
+            (
+                parent
+                for parent in media.parents
+                if is_formula_container(parent, noise_profile=noise_profile)
+            ),
+            media,
+        )
+        if media.name == "img"
+        else media
+    )
+    expressions = (
+        [owner]
+        if owner.name == "math"
+        else owner.select(
+            "math, tex-math, script[type^='math/'], .mathjax-tex, [data-paper-fetch-mathml]"
+        )
+    )
+    if expressions:
+        populated = any(
+            n.get_text(strip=True)
+            or n.get("alttext")
+            or n.get("data-paper-fetch-mathml")
+            for n in expressions
+        )
+        return "structured" if populated else "unknown_image"
+    if (
+        media.name == "img"
+        and is_formula_container(owner, noise_profile=noise_profile)
+        and not owner.select_one("mjx-container, .MathJax")
+        and not media.get("data-formula-source")
+    ):
+        return "native_image"
+    return "unknown_image"

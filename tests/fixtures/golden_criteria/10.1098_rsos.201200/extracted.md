@@ -3,12 +3,18 @@ title: "Adaptation of the carbamoyl-phosphate synthetase enzyme in an extremophi
 authors: "White, Lewis J., Sutton, Gemma, Shechonge, Asilatu, Day, Julia J., Dasmahapatra, Kanchon K., Pownall, Mary E."
 journal: "Royal Society Open Science"
 doi: "10.1098/rsos.201200"
-publication_dates: [{"kind": "unspecified", "value": "2020/10/01", "source": "citation_publication_date"}]
+publication_dates: [{"kind": "unspecified", "value": "2020/10/01", "source": "citation_publication_date"}, {"kind": "unspecified", "value": "2020-10-14", "source": "publish_date"}]
 source: "royalsocietypublishing_html"
+acquisition:
+  provider: "royalsocietypublishing"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9674
+token_estimate: 9669
 ---
 
 # Adaptation of the carbamoyl-phosphate synthetase enzyme in an extremophile fish
@@ -63,7 +69,7 @@ Once part of a single palaeolake, Orolonga \[[10](https://royalsocietypublishing
 
 In tetrapods and most fish, the OUC enzymes are largely localized to the liver \[[22](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c22)\], the main urogenic organ \[[23](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c23)\]. *Alcolapia* are different, and the primary site for urea production in these extremophile fishes is the skeletal muscle \[[24](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c24)\]. Notably, glutamine synthase activity is reportedly absent in *Alcolapia* muscle tissue. The kinetic properties of CPS III in *Alcolapia*, therefore, differ from that of other teleosts in that it preferentially uses ammonia as its primary substrate, having maximal enzymatic rates above that of binding glutamine (although it is still capable of doing so) as opposed to in other species where the use of ammonia yields enzymatic rates of around 10% to that of glutamine \[[24](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c24)\]. These rates are similar to ureotelic terrestrial species, where CPS I preferentially binds ammonia and is incapable of using glutamine \[[20](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c20)\].
 
-Here, we report the amino acid sequence of two *Alcolapia* species (*A. alcalica* and *A. grahami*) that reveals a change in CPS III substrate binding site. In addition, we show that the expression of <em>Alcolapia</em><em>CPS III</em> in skeletal muscle arises early in embryonic development where transcripts are restricted to the somites, the source of skeletal muscle in all vertebrates, and migrating myogenic precursors. We discuss changes to the structure of functional domains and modular gene enhancers that probably underpin evolutionary changes in *Alcolapia* CPS III substrate binding and the redirection of gene expression from the hepatogenic to myogenic lineage \[[25](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c25)\]. Our findings point to adaptation in *Alcolapia* including both convergent evolution of CPS function to that of terrestrial vertebrates, as well as changes in development mechanisms redirecting *CPS III* gene expression to the skeletal muscle.
+Here, we report the amino acid sequence of two *Alcolapia* species (*A. alcalica* and *A. grahami*) that reveals a change in CPS III substrate binding site. In addition, we show that the expression of <em>Alcolapia</em>*CPS III* in skeletal muscle arises early in embryonic development where transcripts are restricted to the somites, the source of skeletal muscle in all vertebrates, and migrating myogenic precursors. We discuss changes to the structure of functional domains and modular gene enhancers that probably underpin evolutionary changes in *Alcolapia* CPS III substrate binding and the redirection of gene expression from the hepatogenic to myogenic lineage \[[25](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#rsos201200c25)\]. Our findings point to adaptation in *Alcolapia* including both convergent evolution of CPS function to that of terrestrial vertebrates, as well as changes in development mechanisms redirecting *CPS III* gene expression to the skeletal muscle.
 
 ## 2 Methods
 
@@ -87,17 +93,17 @@ cDNA was produced from the RNA extracted from whole embryos using the above meth
 
 ### 3.1 *CPS III* expression is activated early in the skeletal muscle lineage in *A. alcalica*
 
-Analysis of gene expression of *CPS III* in dissected tissues of three adult *A. alcalica* shows that transcripts were only detected in adult muscle ([figure 1](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#RSOS201200F1)*a*). *In situ* hybridization methods on *A. alcalica* embryos at different stages were carried out to investigate whether this restricted muscle expression was established during development ([figure 1](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#RSOS201200F1)*b–f*). Blue coloration indicates hybridization of the complementary RNA probe and shows the strongest expression in the developing somites along the body axis (black arrows). Expression was also detected in migratory muscle precursors (MMP; black arrowheads), which go on to form the body wall and limb musculature, and in the developing pectoral fin buds (white arrows). All regions of the embryo that show expression of *CPS III* are in the muscle lineage indicating that in <em>A. alcalica</em><em>CPS III</em> expression is restricted to muscle tissues in both adults and the developing embryo.
+Analysis of gene expression of *CPS III* in dissected tissues of three adult *A. alcalica* shows that transcripts were only detected in adult muscle ([figure 1](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#RSOS201200F1)*a*). *In situ* hybridization methods on *A. alcalica* embryos at different stages were carried out to investigate whether this restricted muscle expression was established during development ([figure 1](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#RSOS201200F1)*b–f*). Blue coloration indicates hybridization of the complementary RNA probe and shows the strongest expression in the developing somites along the body axis (black arrows). Expression was also detected in migratory muscle precursors (MMP; black arrowheads), which go on to form the body wall and limb musculature, and in the developing pectoral fin buds (white arrows). All regions of the embryo that show expression of *CPS III* are in the muscle lineage indicating that in <em>A. alcalica</em>*CPS III* expression is restricted to muscle tissues in both adults and the developing embryo.
 
 ![Figure 1](acquisition/asset-evidence-2026-09-18/7a1a58317529528edb.png)
 
-**Figure 1.** Expression analysis of carbamoyl-phosphate synthetase III (*CPS III*) from adult tissues and developing embryos of *Alcolapia alcalica.* (*a*) Reverse transcriptase PCR and gel electrophoresis showing the muscle-specific expression of *CPS III*, EF1<em>α</em> shown as normalization control. (*b*–*f*) Lateral (*c* and *e*) and dorsal (*b*, *d* and *f*) views of *in situ* hybridization for *CPS III* in developing *A. alcalica* embryos at different stages (number of days post fertilization \[dpf\] indicated). The blue colour indicates the detection of mRNA. The black/brown is endogenous pigment apparent in the retina and the chromatophores. Black arrows show somites, black arrowheads indicate region of migrating muscle progenitors (MMP), white arrows show facial muscle (FM) and white arrowheads indicate developing pectoral fin bud (PFB). Black dots around the yolk and on the body are chromatophores (pigment cells).
+**Figure 1** Expression analysis of carbamoyl-phosphate synthetase III (*CPS III*) from adult tissues and developing embryos of *Alcolapia alcalica.* (*a*) Reverse transcriptase PCR and gel electrophoresis showing the muscle-specific expression of *CPS III*, EF1<em>α</em> shown as normalization control. (*b*–*f*) Lateral (*c* and *e*) and dorsal (*b*, *d* and *f*) views of *in situ* hybridization for *CPS III* in developing *A. alcalica* embryos at different stages (number of days post fertilization \[dpf\] indicated). The blue colour indicates the detection of mRNA. The black/brown is endogenous pigment apparent in the retina and the chromatophores. Black arrows show somites, black arrowheads indicate region of migrating muscle progenitors (MMP), white arrows show facial muscle (FM) and white arrowheads indicate developing pectoral fin bud (PFB). Black dots around the yolk and on the body are chromatophores (pigment cells).
 
 Many muscle-specific genes are activated during development by the muscle-specific transcription factor, MyoD. The promoter region of *CPS III* (3.5 kb upstream of the transcriptional start site) in *A. alcalica* was compared to that in *O. niloticus*, *X. tropicalis* and *D. rerio* ([figure 2](https://royalsocietypublishing.org/rsos/article/7/10/201200/95314/Adaptation-of-the-carbamoyl-phosphate-synthetase#RSOS201200F2)). Examination of this region revealed a putative paired E-box MyoD binding site 940–970 bases (CAGGTGACTGTGATTATATAGTTCACAGGTG) upstream of the transcriptional start site of *CPS III* only in *Alcolapia* species. Intriguingly, while no pair of MyoD E-boxes were found in the upstream region of any other species examined, *O. niloticus* does have a single MyoD E-box motif in the same region upstream of *CPS III*, and within 19 bases of this is a CAGGTT motif which a single point mutation would convert into a pair of E-boxes (CAGGTGACTGTGATTATATAGTTCACAGGTT). This suggests that it is possible that MyoD could bind and activate transcription of *CPS III* in the muscle of *Alcolapia* species, but not in the closely related *O. niloticus*.
 
 ![Figure 2](acquisition/asset-evidence-2026-09-18/820b73097b99d9f3cf.png)
 
-**Figure 2.** Sequence comparison of a 3500 bp region upstream of exon 1 of *CPS III*. Presence of generic E-box sites with the consensus motif of CANNTG are annotated by black bars and MyoD preferential E-box motifs of CAG(G/C)TG are represented by blue bars. Insert shows sequence of *Alcolapia alcalica* potential paired E-box, MyoD enhancer (blue nucleotides) compared to *Oreochromis niloticus* which has a single MyoD E-box upstream of a ‘presumptive' MyoD E-box (red nucleotides).
+**Figure 2** Sequence comparison of a 3500 bp region upstream of exon 1 of *CPS III*. Presence of generic E-box sites with the consensus motif of CANNTG are annotated by black bars and MyoD preferential E-box motifs of CAG(G/C)TG are represented by blue bars. Insert shows sequence of *Alcolapia alcalica* potential paired E-box, MyoD enhancer (blue nucleotides) compared to *Oreochromis niloticus* which has a single MyoD E-box upstream of a ‘presumptive' MyoD E-box (red nucleotides).
 
 ### 3.2 Convergent evolution in the adaptive function of CPS III
 
@@ -105,7 +111,7 @@ Sequence analysis of *A. alcalica* and *A. grahami* CPS III revealed a discrepan
 
 ![Figure 3](acquisition/asset-evidence-2026-09-18/8f74f134c4f907cc84.png)
 
-**Figure 3.** Multiple amino acid alignment of residues 278–397 (aligned to *Alcolapia alcalica*) of carbamoyl-phosphate synthetase I and III from a number of tetrapod and teleost species, respectively. Conserved amino acids are shaded in black, amino acids in the catalytic triad are boxed in red and arrowheads indicate residues vital for glutamine utilization of the catalytic triad. The blue asterisk indicates the divergent glutamine binding residue in *Alcolapia* species that probably results in a functional change (inability to bind glutamine).
+**Figure 3** Multiple amino acid alignment of residues 278–397 (aligned to *Alcolapia alcalica*) of carbamoyl-phosphate synthetase I and III from a number of tetrapod and teleost species, respectively. Conserved amino acids are shaded in black, amino acids in the catalytic triad are boxed in red and arrowheads indicate residues vital for glutamine utilization of the catalytic triad. The blue asterisk indicates the divergent glutamine binding residue in *Alcolapia* species that probably results in a functional change (inability to bind glutamine).
 
 ## 4 Discussion
 
@@ -159,17 +165,17 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 ## References (49 total, showing 49)
 
-1. Wright PA. 1995 Nitrogen excretion: three end products, many physiological roles. J. Exp. Biol., 198, 273-281. https://doi.org/10.1242/jeb.198.2.273
+1. Wright PA. 1995 Nitrogen excretion: three end products, many physiological roles. J. Exp. Biol., 198, 273-281. [DOI](https://doi.org/10.1242/jeb.198.2.273)
 
 2. Zimmer AM, Wright PA, Wood CM. 2017 Ammonia and urea handling by early life stages of fishes. J. Exp. Biol., 220, 3843-3855. ([doi:10.1242/jeb.140210](http://dx.doi.org/10.1242/jeb.140210))
 
 3. Barimo JF, Steele SL, Wright PA, Walsh PJ. 2004 Dogmas and controversies in the handling of nitrogenous wastes: ureotely and ammonia tolerance in early life stages of the gulf toadfish, *Opsanus beta*. J. Exp. Biol., 207, 2011-2020. ([doi:10.1242/jeb.00956](http://dx.doi.org/10.1242/jeb.00956))
 
-4. Terjesen BF, Chadwick TD, Verreth JA, Rønnestad I, Wright PA. 2001 Pathways for urea production during early life of an air-breathing teleost, the African catfish *Clarias gariepinus* Burchell. J. Exp. Biol., 204, 2155-2165. https://doi.org/10.1242/jeb.204.12.2155
+4. Terjesen BF, Chadwick TD, Verreth JA, Rønnestad I, Wright PA. 2001 Pathways for urea production during early life of an air-breathing teleost, the African catfish *Clarias gariepinus* Burchell. J. Exp. Biol., 204, 2155-2165. [DOI](https://doi.org/10.1242/jeb.204.12.2155)
 
 5. Handy R, Poxton M. 1993 Nitrogen pollution in mariculture: toxicity and excretion of nitrogenous compounds by marine fish. Rev. Fish Biol. Fish., 3, 205-241. ([doi:10.1007/BF00043929](http://dx.doi.org/10.1007/BF00043929))
 
-6. Wright PA, Wood C. 1985 An analysis of branchial ammonia excretion in the freshwater rainbow trout: effects of environmental pH change and sodium uptake blockade. J. Exp. Biol., 114, 329-353. https://doi.org/10.1242/jeb.114.1.329
+6. Wright PA, Wood C. 1985 An analysis of branchial ammonia excretion in the freshwater rainbow trout: effects of environmental pH change and sodium uptake blockade. J. Exp. Biol., 114, 329-353. [DOI](https://doi.org/10.1242/jeb.114.1.329)
 
 7. Ford AGP, et al. 2019 Molecular phylogeny of Oreochromis (Cichlidae: Oreochromini) reveals mito-nuclear discordance and multiple colonisation of adverse aquatic environments. Mol. Phylogenet. Evol., 136, 215-226. ([doi:10.1016/j.ympev.2019.04.008](http://dx.doi.org/10.1016/j.ympev.2019.04.008))
 
@@ -185,7 +191,7 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 13. Walsh P, Danulat E, Mommsen T. 1990 Variation in urea excretion in the gulf toadfish *Opsanus beta*. Mar. Biol., 106, 323-328. ([doi:10.1007/BF01344308](http://dx.doi.org/10.1007/BF01344308))
 
-14. Wright PA, Iwama GK, Wood CM. 1993 Ammonia and urea excretion in Lahontan cutthroat trout (*Oncorhynchus clarki* henshawi) adapted to the highly alkaline Pyramid Lake (pH 9.4). J. Exp. Biol., 175, 153-172. https://doi.org/10.1242/jeb.175.1.153
+14. Wright PA, Iwama GK, Wood CM. 1993 Ammonia and urea excretion in Lahontan cutthroat trout (*Oncorhynchus clarki* henshawi) adapted to the highly alkaline Pyramid Lake (pH 9.4). J. Exp. Biol., 175, 153-172. [DOI](https://doi.org/10.1242/jeb.175.1.153)
 
 15. Wood CM, Wilson P, Bergman HL, Bergman AN, Laurent P, Otiang'a-Owiti G, Walsh PJ. 2002 Obligatory urea production and the cost of living in the Magadi tilapia revealed by acclimation to reduced salinity and alkalinity. Physiol. Biochem. Zool., 75, 111-122. ([doi:10.1086/340626](http://dx.doi.org/10.1086/340626))
 
@@ -201,7 +207,7 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 21. Saeed-Kothe A, Powers-Lee SG. 2002 Specificity determining residues in ammonia- and glutamine-dependent carbamoyl phosphate synthetases. J. Biol. Chem., 277, 7231-7238. ([doi:10.1074/jbc.M110926200](http://dx.doi.org/10.1074/jbc.M110926200))
 
-22. Ip AY, Chew SF. 2010 Ammonia production, excretion, toxicity, and defense in fish: a review. Front. Physiol., 1, 134. https://doi.org/10.3389/fphys.2010.00134
+22. Ip AY, Chew SF. 2010 Ammonia production, excretion, toxicity, and defense in fish: a review. Front. Physiol., 1, 134. [DOI](https://doi.org/10.3389/fphys.2010.00134)
 
 23. Mommsen TP, Walsh PJ. 1989 Evolution of urea synthesis in vertebrates: the piscine connection. Science, 243, 72-75. ([doi:10.1126/science.2563172](http://dx.doi.org/10.1126/science.2563172))
 
@@ -227,13 +233,13 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 34. Kong H, Edberg DD, Korte JJ, Salo WL, Wright PA, Anderson PM. 1998 Nitrogen excretion and expression of carbamoyl-phosphate synthetase III activity and mRNA in extrahepatic tissues of largemouth bass (*Micropterus salmoides*). Arch. Biochem. Biophys., 350, 157-168. ([doi:10.1006/abbi.1997.0522](http://dx.doi.org/10.1006/abbi.1997.0522))
 
-35. Randall DJ, Tsui T. 2002 Ammonia toxicity in fish. Mar. Pollut. Bull., 45, 17-23. ([doi:10.1016/S0025-326X(02)00227-8](http://dx.doi.org/10.1016/S0025-326X%2802%2900227-8))
+35. Randall DJ, Tsui T. 2002 Ammonia toxicity in fish. Mar. Pollut. Bull., 45, 17-23. ([doi:10.1016/S0025-326X(02)00227-8](http://dx.doi.org/10.1016/S0025-326X(02)00227-8))
 
 36. Mommsen TP, Walsh PJ. 1991 Urea synthesis in fishes: evolutionary and biochemical perspectives. Biochem. Mol. Biol. Fish., 1, 137-163
 
 37. LeMoine CM, Walsh PJ. 2013 Ontogeny of ornithine-urea cycle gene expression in zebrafish (*Danio rerio*). *Am. J. Physiol. Regul*. Integr. Comp. Physiol., 304, R991-R1000. ([doi:10.1152/ajpregu.00411.2012](http://dx.doi.org/10.1152/ajpregu.00411.2012))
 
-38. Steele SL, Chadwick TD, Wright PA. 2001 Ammonia detoxification and localization of urea cycle enzyme activity in embryos of the rainbow trout (*Oncorhynchus mykiss*) in relation to early tolerance to high environmental ammonia levels. J. Exp. Biol., 204, 2145-2154. https://doi.org/10.1242/jeb.204.12.2145
+38. Steele SL, Chadwick TD, Wright PA. 2001 Ammonia detoxification and localization of urea cycle enzyme activity in embryos of the rainbow trout (*Oncorhynchus mykiss*) in relation to early tolerance to high environmental ammonia levels. J. Exp. Biol., 204, 2145-2154. [DOI](https://doi.org/10.1242/jeb.204.12.2145)
 
 39. Fong AP, Yao Z, Zhong JW, Cao Y, Ruzzo WL, Gentleman RC, Tapscott SJ. 2012 Genetic and epigenetic determinants of neurogenesis and myogenesis. Dev. Cell, 22, 721-735. ([doi:10.1016/j.devcel.2012.01.015](http://dx.doi.org/10.1016/j.devcel.2012.01.015))
 
@@ -243,13 +249,13 @@ The authors are grateful to Antonia Ford and George Turner for their help in col
 
 42. Shapiro MD, Marks ME, Peichel CL, Blackman BK, Nereng KS, Jónsson B, Schluter D, Kingsley DM. 2004 Genetic and developmental basis of evolutionary pelvic reduction in threespine sticklebacks. Nature, 428, 717. ([doi:10.1038/nature02415](http://dx.doi.org/10.1038/nature02415))
 
-43. Berkes CA, Bergstrom DA, Penn BH, Seaver KJ, Knoepfler PS, Tapscott SJ. 2004 Pbx marks genes for activation by MyoD indicating a role for a homeodomain protein in establishing myogenic potential. Mol. Cell, 14, 465-477. ([doi:10.1016/S1097-2765(04)00260-6](http://dx.doi.org/10.1016/S1097-2765%2804%2900260-6))
+43. Berkes CA, Bergstrom DA, Penn BH, Seaver KJ, Knoepfler PS, Tapscott SJ. 2004 Pbx marks genes for activation by MyoD indicating a role for a homeodomain protein in establishing myogenic potential. Mol. Cell, 14, 465-477. ([doi:10.1016/S1097-2765(04)00260-6](http://dx.doi.org/10.1016/S1097-2765(04)00260-6))
 
 44. Christoffels VM, Grange T, Kaestner KH, Cole TJ, Darlington GJ, Croniger CM, Lamers WH. 1998 Glucocorticoid receptor, C/EBP, HNF3, and protein kinase A coordinately activate the glucocorticoid response unit of the carbamoylphosphate synthetase I gene. Mol. Cell. Biol., 18, 6305-6315. ([doi:10.1128/MCB.18.11.6305](http://dx.doi.org/10.1128/MCB.18.11.6305))
 
 45. Fagernes CE, Stensløkken K-O, Røhr ÅK, Berenbrink M, Ellefsen S, Nilsson GE. 2017 Extreme anoxia tolerance in crucian carp and goldfish through neofunctionalization of duplicated genes creating a new ethanol-producing pyruvate decarboxylase pathway. Sci. Rep., 7, 7884. ([doi:10.1038/s41598-017-07385-4](http://dx.doi.org/10.1038/s41598-017-07385-4))
 
-46. Johnston IA, Bernard LM. 1983 Utilization of the ethanol pathway in carp following exposure to anoxia. J. Exp. Biol., 104, 73-78. https://doi.org/10.1242/jeb.104.1.73
+46. Johnston IA, Bernard LM. 1983 Utilization of the ethanol pathway in carp following exposure to anoxia. J. Exp. Biol., 104, 73-78. [DOI](https://doi.org/10.1242/jeb.104.1.73)
 
 47. Dhillon RS, Mandic M, Yao L, Cao Z-D, Fu S-J, Brauner CJ, Wang YS, Richards JG. 2018 Ethanol metabolism varies with hypoxia tolerance in ten cyprinid species. J. Comp. Physiol. B, 188, 283-293. ([doi:10.1007/s00360-017-1131-4](http://dx.doi.org/10.1007/s00360-017-1131-4))
 

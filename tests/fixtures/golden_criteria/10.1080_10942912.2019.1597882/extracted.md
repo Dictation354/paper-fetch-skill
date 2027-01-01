@@ -1,20 +1,29 @@
 ---
-title: "Anticholinergic and antidiabetic effects of isoeugenol from clove ( <i>Eugenia caryophylata</i> ) oil"
+title: "Anticholinergic and antidiabetic effects of isoeugenol from clove (*Eugenia caryophylata*) oil"
 authors: "Fevzi Topal"
+journal: "International Journal of Food Properties"
 doi: "10.1080/10942912.2019.1597882"
+publication_dates: [{"kind": "unspecified", "value": "2019-01-01", "source": "dc.date"}]
 source: "tandf_html"
+acquisition:
+  provider: "tandf"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7228
+token_estimate: 7036
 ---
 
-# Anticholinergic and antidiabetic effects of isoeugenol from clove ( <i>Eugenia caryophylata</i> ) oil
+# Anticholinergic and antidiabetic effects of isoeugenol from clove (*Eugenia caryophylata*) oil
 
-Fevzi Topal
+[Fevzi Topal](https://www.tandfonline.com/authored-by/Topal/Fevzi)
 
 Gumushane Vocational School, Department of Chemical and Chemical Processing Technologies, Laboratory Technology Program, Gumushane University, Gumushane, Turkey
-Correspondence [topalfevzi@hotmail.com](mailto:topalfevzi@hotmail.com)
+
+Correspondence [topalfevzi@hotmail.com](mailto:topalfevzi@hotmail.com)<br>
 
 ## ABSTRACT
 
@@ -72,15 +81,20 @@ The inhibitory effect of isoeugenol on AChE activity was performed according to 
 
 **Table 3.** Cuvette content of the study with acetylcholinesterase method
 
-| Materials used                  | Control tube (µL) | Sample tube (µL) |
-| ------------------------------- | ----------------- | ---------------- |
-| Tris-HCl                        | 100               | 100              |
-| Pure water                      | 790               | 780              |
-| Sample                          | -                 | 10               |
-| DTNB                            | 50                | 50               |
-| Enzyme solution                 | 10                | 10               |
-| Incubated at 30ºC for 5 minutes |                   |                  |
-| Acetylcholine thioiodide        | 50                | 50               |
+<table>
+<thead>
+<tr><th>Materials used</th><th>Control tube (µL)</th><th>Sample tube (µL)</th></tr>
+</thead>
+<tbody>
+<tr><td>Tris-HCl</td><td>100</td><td>100</td></tr>
+<tr><td>Pure water</td><td>790</td><td>780</td></tr>
+<tr><td>Sample</td><td>-</td><td>10</td></tr>
+<tr><td>DTNB</td><td>50</td><td>50</td></tr>
+<tr><td>Enzyme solution</td><td>10</td><td>10</td></tr>
+<tr><td colspan="3">Incubated at 30ºC for 5 minutes</td></tr>
+<tr><td>Acetylcholine thioiodide</td><td>50</td><td>50</td></tr>
+</tbody>
+</table>
 
 ## Results and discussion
 
@@ -90,11 +104,17 @@ Evaluation of the effects of the isoeugenol on AChE, α-amylase, and α-glycosid
 
 **Table 4.** The enzyme inhibition results of isoeugenol against α-glycosidase, AChE, and α-Amylase enzymes
 
-| Compounds            | AChE / IC<sub>50</sub> (nM) | AChE / r<sup>2</sup> | AChE / K<sub>i</sub> | α-Amylase<sup>a</sup> / IC<sub>50</sub> (nM) | α-Amylase<sup>a</sup> / r<sup>2</sup> | α-Glycosidase / IC<sub>50</sub> (nM) | α-Glycosidase / r<sup>2</sup> | α-Glycosidase / K<sub>i</sub> (nM) |
-| -------------------- | --------------------------- | -------------------- | -------------------- | -------------------------------------------- | ------------------------------------- | ------------------------------------ | ----------------------------- | ---------------------------------- |
-| Isoeugenol           | 77.00                       | 0.9592               | 16 ± 3               | 411.50                                       | 0.9531                                | 19.25                                | 0.9381                        | 21 ± 9                             |
-| Acarbose<sup>b</sup> | -                           | -                    | -                    | 10000                                        | -                                     | 22800                                | -                             | 12600                              |
-| Tacrine<sup>c</sup>  | 20.38                       | 0.9552               | 9 ± 2                | -                                            | -                                     | -                                    | -                             | -                                  |
+<table>
+<thead>
+<tr><th rowspan="2">Compounds</th><th colspan="3">AChE</th><th colspan="2">α-Amylase<sup>a</sup></th><th colspan="3">α-Glycosidase</th></tr>
+<tr><th>IC<sub>50</sub> (nM)</th><th>r<sup>2</sup></th><th>K<sub>i</sub></th><th>IC<sub>50</sub> (nM)</th><th>r<sup>2</sup></th><th>IC<sub>50</sub> (nM)</th><th>r<sup>2</sup></th><th>K<sub>i</sub> (nM)</th></tr>
+</thead>
+<tbody>
+<tr><td>Isoeugenol</td><td>77.00</td><td>0.9592</td><td>16 ± 3</td><td>411.50</td><td>0.9531</td><td>19.25</td><td>0.9381</td><td>21 ± 9</td></tr>
+<tr><td>Acarbose<sup>b</sup></td><td>-</td><td>-</td><td>-</td><td>10000</td><td>-</td><td>22800</td><td>-</td><td>12600</td></tr>
+<tr><td>Tacrine<sup>c</sup></td><td>20.38</td><td>0.9552</td><td>9 ± 2</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+</tbody>
+</table>
 
 <sup>a</sup> Ki values could not be determined for α-amylase enzyme.
 
@@ -102,13 +122,13 @@ Evaluation of the effects of the isoeugenol on AChE, α-amylase, and α-glycosid
 
 <sup>c</sup> Tacrine was used as a positive control for acetylcholinesterase (AChE) enzyme.
 
-**Figure 1.** Chemical structure of isoeugenol
+**Figure 1.**  Chemical structure of isoeugenol
 
 ![Figure 1](https://www.tandfonline.com/cms/asset/f59c56e3-0f49-45c4-8392-7483a0e4260a/ljfp_a_1597882_f0001_b.jpg)
 
 AD is the most common cause of dementia in aged people and is one of the ten main causes of death in the world loss is clinically defined by irreversible cognitive and rising language impairment and extreme behavioral abnormalities and disorders. AD occurs as a result of malfunctions of different biochemical pathways and is usually seen in older people.<sup>\[[41](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0041),[42](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0042)\]</sup> T2DM is an intense endocrinal functionless that causes postprandial hyperglycemia, leading to challenging long-term disorders such as cardiovascular disease, diabetic neuropathy, diabetic retinopathy, and diabetic nephropathy.<sup>\[[42](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0042)\]</sup> α-Amylase and α-glycosidase for hydrolyzing of polysaccharides are responsible for the final stage of the digestion of glycogen and starch. Inhibitors of both digestive enzymes are drug candidates and potential functional food factors to postpone postprandial absorption of glucose.<sup>\[[43](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0043)\]</sup> α-Amylase, α-glycosidase, and AChE were investigated in the enzyme inhibition stage. The inhibitory effects of the isoeugenol compound against AChE, α-amylase, and α-glycosidase are summarized in [Table 4](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#t0004-table-wrapper). The following results can be clearly observed from the inhibition data. AD causes a decrease in neurotransmitters in the brain.<sup>\[[44](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0044)\]</sup> The neurotransmitter with the highest decrease in this disease is ACh. Also, there is a growing interest and the need to search for newer effective and safe AChE, α-amylase and α-glycosidase inhibitors for the treatment of some metabolic disorder. In this research, IC<sub>50</sub> and K<sub>i</sub> factors of the isoeugenol compound were studied and the results are shown in [Table 4](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#t0004-table-wrapper) and [Figure 2](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#d1e837). In this paper, we investigated the AChE inhibitory potential of the isoeugenol compound. Starch is a polysaccharide. Consequently, it is not possible to adjust the concentration as the substrate since it is not monomeric. Therefore, Ki values could not be calculated for α-amylase enzyme. For this enzyme, the isoeugenol compound had an IC<sub>50</sub> value of 77.00 nM and K<sub>i</sub> value of 16 ± 3 nM ([Table 4](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#t0004-table-wrapper)). IC<sub>50</sub> values of isoeugenol and standard (tacrine) exhibited the following order: Tacrine (20.38 nM) < isoeugenol (77.00 µM). It was reported that plants secondary metabolites with different structural features including sterols, flavonoids, terpenoids, and phenolic compounds have been recognized as AChE inhibitors and promising lead compounds for AD.<sup>\[[45](https://www.tandfonline.com/doi/full/10.1080/10942912.2019.1597882#cit0045)\]</sup>
 
-**Figure 2.** Determination of Lineweaver–Burk graphs for isoeugenol inhibitor of α-glycosidase (a) and achethylcholinesterase (AChE) (b) enzymes for determination of Ki values
+**Figure 2.**  Determination of Lineweaver–Burk graphs for isoeugenol inhibitor of α-glycosidase (a) and achethylcholinesterase (AChE) (b) enzymes for determination of Ki values
 
 ![Figure 2](https://www.tandfonline.com/cms/asset/04b8e2ab-d73e-4481-b7dc-b45e48adea3f/ljfp_a_1597882_f0002_oc.jpg)
 
@@ -124,136 +144,136 @@ Isoeugenol was found to be powerful anticholinergic and antidiabetic effects whe
 
 ## References (67 total, showing 67)
 
-1. Gulcin, I.; Şat, İ. G.; Beydemir, Ş.; Elmastaş, M.; Küfrevioğlu, Ö. İ. Comparison of Antioxidant Activity of Clove (*Eugenia caryophylata* Thunb) Buds and Lavender (*Lavandula Stoechas* L.). *Food. Chem*. 2004, 87, 393–400. DOI: 10.1016/j.foodchem.2003.12.008.
+1. Gulcin, I.; Şat, İ. G.; Beydemir, Ş.; Elmastaş, M.; Küfrevioğlu, Ö. İ. Comparison of Antioxidant Activity of Clove (*Eugenia caryophylata* Thunb) Buds and Lavender (*Lavandula Stoechas* L.). *Food. Chem*. 2004, 87, 393–400. DOI: 10.1016/j.foodchem.2003.12.008. [DOI](https://doi.org/10.1016/j.foodchem.2003.12.008)
 
-2. Lee, K. G.; Shibamoto, T. Antioxidant Property of Aroma Extract Isolated from Clove Buds \[*Syzygium aromaticum* (L.) Merr. Et Perry\]. *Food. Chem*. 2002, 74, 443–448. DOI: 10.1016/S0308-8146(01)00161-3.
+2. Lee, K. G.; Shibamoto, T. Antioxidant Property of Aroma Extract Isolated from Clove Buds \[*Syzygium aromaticum* (L.) Merr. Et Perry\]. *Food. Chem*. 2002, 74, 443–448. DOI: 10.1016/S0308-8146(01)00161-3. [DOI](https://doi.org/10.1016/s0308-8146(01)00161-3)
 
-3. Gulcin, I.; Elmastaş, M.; Aboul-Enein, H. Y. Antioxidant Activity of Clove Oil: A Powerful Antioxidant Source. *Arab. J. Chem*. 2012, 5(4), 489–499. DOI: 10.1016/j.arabjc.2010.09.016.
+3. Gulcin, I.; Elmastaş, M.; Aboul-Enein, H. Y. Antioxidant Activity of Clove Oil: A Powerful Antioxidant Source. *Arab. J. Chem*. 2012, 5(4), 489–499. DOI: 10.1016/j.arabjc.2010.09.016. [DOI](https://doi.org/10.1016/j.arabjc.2010.09.016)
 
-4. Liang-Liang, Z.; Li-Fang, Z.; Jian-Guo, X.; Qing-Ping, H. Comparison Study on Antioxidant, DNA Damage Protective and Antibacterial Activities of Eugenol and Isoeugenol against Several Foodborne Pathogens. *Food Nutr. Res*. 2017, 61(1), 1353356. DOI: 10.1080/16546628.2017.1339555. https://doi.org/10.1080/16546628.2017.1353356
+4. Liang-Liang, Z.; Li-Fang, Z.; Jian-Guo, X.; Qing-Ping, H. Comparison Study on Antioxidant, DNA Damage Protective and Antibacterial Activities of Eugenol and Isoeugenol against Several Foodborne Pathogens. *Food Nutr. Res*. 2017, 61(1), 1353356. DOI: 10.1080/16546628.2017.1339555. [DOI](https://doi.org/10.1080/16546628.2017.1353356)
 
-5. Atsumi, T.; Fujisawa, S.; Tonosaki, K. A Comparative Study of the Antioxidant/Prooxidant Activities of Eugenol and Isoeugenol with Various Concentrations and Oxidation Conditions. *Toxicol. In. Vitro*. 2005, 19, 1025–1033. DOI: 10.1016/j.tiv.2005.04.012.
+5. Atsumi, T.; Fujisawa, S.; Tonosaki, K. A Comparative Study of the Antioxidant/Prooxidant Activities of Eugenol and Isoeugenol with Various Concentrations and Oxidation Conditions. *Toxicol. In. Vitro*. 2005, 19, 1025–1033. DOI: 10.1016/j.tiv.2005.04.012. [DOI](https://doi.org/10.1016/j.tiv.2005.04.012)
 
-6. Gulcin, I. Antioxidant Activity of Eugenol: A Structure and Activity Relationship Study. *J. Med. Food*. 2011, 14(9), 975–985. DOI: 10.1089/jmf.2010.0197.
+6. Gulcin, I. Antioxidant Activity of Eugenol: A Structure and Activity Relationship Study. *J. Med. Food*. 2011, 14(9), 975–985. DOI: 10.1089/jmf.2010.0197. [DOI](https://doi.org/10.1089/jmf.2010.0197)
 
-7. Koksal, E.; Bursal, E.; Gulcin, I.; Korkmaz, M.; Çağlayan, C.; Goren, A. C.; Alwasel, S. H. Antioxidant Activity and Polyphenol Content of Turkish Thyme (*Thymus vulgaris*) Monitored by LC-MS/MS. *Int. J. Food Propert*. 2017, 20(3), 514–525. DOI: 10.1080/10942912.2016.1168438.
+7. Koksal, E.; Bursal, E.; Gulcin, I.; Korkmaz, M.; Çağlayan, C.; Goren, A. C.; Alwasel, S. H. Antioxidant Activity and Polyphenol Content of Turkish Thyme (*Thymus vulgaris*) Monitored by LC-MS/MS. *Int. J. Food Propert*. 2017, 20(3), 514–525. DOI: 10.1080/10942912.2016.1168438. [DOI](https://doi.org/10.1080/10942912.2016.1168438)
 
-8. Gulcin, I.; Beydemir, Ş.; Alici, H. A.; Elmastaş, M.; Büyükokuroğlu, M. E. *In vitro* Antioxidant Properties of Morphine. *Pharmacol. Res*. 2004, 49, 59–66. https://doi.org/10.1016/j.phrs.2003.07.012
+8. Gulcin, I.; Beydemir, Ş.; Alici, H. A.; Elmastaş, M.; Büyükokuroğlu, M. E. *In vitro* Antioxidant Properties of Morphine. *Pharmacol. Res*. 2004, 49, 59–66. [DOI](https://doi.org/10.1016/j.phrs.2003.07.012)
 
 9. Gülçin, İ.; Şat, İ. G.; Beydemir, Ş.; Küfrevioğlu, Ö. İ. Evaluation of the *In Vitro* Antioxidant Properties of Extracts of Broccoli (*Brassica oleracea* L.). *Ital. J. Food Sci*. 2004, 16, 17–30.
 
-10. Oztaskin, N.; ÇEtinkaya, Y.; Taslimi, P.; Göksu, S.; Gulcin, I. Antioxidant and Acetylcholinesterase Inhibition Properties of Novel Bromophenol Derivatives. *Bioorg. Chem*. 2015, 60, 49–57. DOI: 10.1016/j.bioorg.2015.04.006.
+10. Oztaskin, N.; ÇEtinkaya, Y.; Taslimi, P.; Göksu, S.; Gulcin, I. Antioxidant and Acetylcholinesterase Inhibition Properties of Novel Bromophenol Derivatives. *Bioorg. Chem*. 2015, 60, 49–57. DOI: 10.1016/j.bioorg.2015.04.006. [DOI](https://doi.org/10.1016/j.bioorg.2015.04.006)
 
-11. Gulcin, I.; Elias, R.; Gepdiremen, A.; Taoubi, K.; Köksal, E. Antioxidant Secoiridoids from Fringe Tree (Chionanthus Virginicus L.). *Wood Sci. Technol*. 2009, 43(3–4), 195–212. DOI: 10.1007/s00226-008-0234-1.
+11. Gulcin, I.; Elias, R.; Gepdiremen, A.; Taoubi, K.; Köksal, E. Antioxidant Secoiridoids from Fringe Tree (Chionanthus Virginicus L.). *Wood Sci. Technol*. 2009, 43(3–4), 195–212. DOI: 10.1007/s00226-008-0234-1. [DOI](https://doi.org/10.1007/s00226-008-0234-1)
 
-12. Gulcin, I.; Küfrevioğlu, Ö. İ.; Oktay, M.; Büyükokuroğlu, M. E. Antioxidant, Antimicrobial, Antiulcer and Analgesic Activities of Nettle (*Urtica dioica* L.). *J. Ethnopharmacol*. 2004, 90, 205–215. DOI: 10.1016/j.jep.2003.09.028.
+12. Gulcin, I.; Küfrevioğlu, Ö. İ.; Oktay, M.; Büyükokuroğlu, M. E. Antioxidant, Antimicrobial, Antiulcer and Analgesic Activities of Nettle (*Urtica dioica* L.). *J. Ethnopharmacol*. 2004, 90, 205–215. DOI: 10.1016/j.jep.2003.09.028. [DOI](https://doi.org/10.1016/j.jep.2003.09.028)
 
-13. Bulut, N.; Koçyiğit, U. M.; Gecibesler, I. H.; Dastan, T.; Karci, H.; Taslimi, P.; Durna Dastan, S.; Gulcin, I. Cetin, A. Synthesis of Some Novel Pyridine Compounds Containing Bis-1,2,4-Triazole Moiety and Investigation of Their Antioxidant Properties, Carbonic Anhydrase and Acetylcholinesterase Enzymes Inhibition Profiles. *J. Biochem. Mol. Toxicol*. 2018, 32(1), e22006. DOI: 10.1002/jbt.22006.
+13. Bulut, N.; Koçyiğit, U. M.; Gecibesler, I. H.; Dastan, T.; Karci, H.; Taslimi, P.; Durna Dastan, S.; Gulcin, I. Cetin, A. Synthesis of Some Novel Pyridine Compounds Containing Bis-1,2,4-Triazole Moiety and Investigation of Their Antioxidant Properties, Carbonic Anhydrase and Acetylcholinesterase Enzymes Inhibition Profiles. *J. Biochem. Mol. Toxicol*. 2018, 32(1), e22006. DOI: 10.1002/jbt.22006. [DOI](https://doi.org/10.1002/jbt.22006)
 
-14. Turan, B.; Sendil, K.; Sengul, E.; Gultekin, M. S.; Taslimi, P.; Gulcin, I.; Supuran, C. T. The Synthesis of Some β-lactams and Investigation of Their Metal Chelating Activity, Carbonic Anhydrase and Achetylcholinesterase Inhibition Profiles. *J. Enzyme Inhib. Med. Chem*. 2016, 31(S1), 79–88. DOI: 10.3109/14756366.2016.1170014.
+14. Turan, B.; Sendil, K.; Sengul, E.; Gultekin, M. S.; Taslimi, P.; Gulcin, I.; Supuran, C. T. The Synthesis of Some β-lactams and Investigation of Their Metal Chelating Activity, Carbonic Anhydrase and Achetylcholinesterase Inhibition Profiles. *J. Enzyme Inhib. Med. Chem*. 2016, 31(S1), 79–88. DOI: 10.3109/14756366.2016.1170014. [DOI](https://doi.org/10.3109/14756366.2016.1170014)
 
-15. Özbey, F.; Taslimi, P.; Gulcin, I.; Maraş, A.; Goksu, S.; Supuran, C. T. Synthesis, Acetylcholinesterase, Butyrilcholinesterase, Carbonic Anhydrase Inhibitory and Metal Chelating Properties of Some Novel Diaryl Ether. *J. Enzyme Inhib. Med. Chem*. 2016, 31(S2), 79–85. DOI: 10.1080/14756366.2016.1189422.
+15. Özbey, F.; Taslimi, P.; Gulcin, I.; Maraş, A.; Goksu, S.; Supuran, C. T. Synthesis, Acetylcholinesterase, Butyrilcholinesterase, Carbonic Anhydrase Inhibitory and Metal Chelating Properties of Some Novel Diaryl Ether. *J. Enzyme Inhib. Med. Chem*. 2016, 31(S2), 79–85. DOI: 10.1080/14756366.2016.1189422. [DOI](https://doi.org/10.1080/14756366.2016.1189422)
 
-16. Garibov, E.; Taslimi, P.; Sujayev, A.; Bingöl, Z.; Çetinkaya, S.; Gulcin, I.; Beydemir, S.; Farzaliyev, V.; Alwasel, S. H.; Supuran, C. T. Synthesis of 4,5-Disubstituted-2-Thioxo-1,2,3,4-Tetrahydropyrimidines and Investigation of Their Acetylcholinesterase, Butyrylcholinesterase, Carbonicanhydrase I/II Inhibitory and Antioxidant Activities. *J. Enzyme Inhib. Med. Chem*. 2016, 31(S3), 1–9. DOI: 10.1080/14756366.2016.1198901.
+16. Garibov, E.; Taslimi, P.; Sujayev, A.; Bingöl, Z.; Çetinkaya, S.; Gulcin, I.; Beydemir, S.; Farzaliyev, V.; Alwasel, S. H.; Supuran, C. T. Synthesis of 4,5-Disubstituted-2-Thioxo-1,2,3,4-Tetrahydropyrimidines and Investigation of Their Acetylcholinesterase, Butyrylcholinesterase, Carbonicanhydrase I/II Inhibitory and Antioxidant Activities. *J. Enzyme Inhib. Med. Chem*. 2016, 31(S3), 1–9. DOI: 10.1080/14756366.2016.1198901. [DOI](https://doi.org/10.1080/14756366.2016.1198901)
 
-17. Aksu, K.; ÖZgeriş, B.; Taslimi, P.; Naderi, A.; Gulcin, I.; Göksu, S. Antioxidant Activity, Acetylcholinesterase and Carbonic Anhydrase Inhibitory Properties of Novel Ureas Derived from Phenethylamines. *Arch. Pharm*. 2016, 349(12), 944–954. DOI: 10.1002/ardp.201600183.
+17. Aksu, K.; ÖZgeriş, B.; Taslimi, P.; Naderi, A.; Gulcin, I.; Göksu, S. Antioxidant Activity, Acetylcholinesterase and Carbonic Anhydrase Inhibitory Properties of Novel Ureas Derived from Phenethylamines. *Arch. Pharm*. 2016, 349(12), 944–954. DOI: 10.1002/ardp.201600183. [DOI](https://doi.org/10.1002/ardp.201600183)
 
-18. Taslimi, P.; Sujayev, A.; Mamedova, S.; Kalın, P.; Gulcin, I.; Sadeghian, N.; Beydemir, S.; Küfrevioglu, Ö. İ.; Alwasel, S. H.; Farzaliyev, V.; et al. Synthesis and Bioactivity of Several New Hetaryl Sulfonamides. *J. Enzyme Inhib. Med. Chem*. 2017, 32(1), 137–145. DOI: 10.1080/14756366.2016.1238367.
+18. Taslimi, P.; Sujayev, A.; Mamedova, S.; Kalın, P.; Gulcin, I.; Sadeghian, N.; Beydemir, S.; Küfrevioglu, Ö. İ.; Alwasel, S. H.; Farzaliyev, V.; et al. Synthesis and Bioactivity of Several New Hetaryl Sulfonamides. *J. Enzyme Inhib. Med. Chem*. 2017, 32(1), 137–145. DOI: 10.1080/14756366.2016.1238367. [DOI](https://doi.org/10.1080/14756366.2016.1238367)
 
-19. Bayrak, Ç.; Taslimi, P.; Gulcin, I.; Menzek, A. The First Synthesis of 4-Phenylbutenone Derivative Bromophenols Including Natural Products and Their Inhibition Profiles for Carbonic Anhydrase, Acetylcholinesterase and Butyrylcholinesterase Enzymes. *Bioorg. Chem*. 2017, 72, 359–366. DOI: 10.1016/j.bioorg.2017.03.001.
+19. Bayrak, Ç.; Taslimi, P.; Gulcin, I.; Menzek, A. The First Synthesis of 4-Phenylbutenone Derivative Bromophenols Including Natural Products and Their Inhibition Profiles for Carbonic Anhydrase, Acetylcholinesterase and Butyrylcholinesterase Enzymes. *Bioorg. Chem*. 2017, 72, 359–366. DOI: 10.1016/j.bioorg.2017.03.001. [DOI](https://doi.org/10.1016/j.bioorg.2017.03.001)
 
-20. Aktaş, A.; Taslimi, P.; Gulcin, I.; GöK, Y. Novel NHC Precursors: Synthesis, Characterization and Carbonic Anhydrase and Acetylcholinesterase Inhibitory Properties. *Arch. Pharm*. 2017, 350(6), e1700045. DOI: 10.1002/ardp.201700045.
+20. Aktaş, A.; Taslimi, P.; Gulcin, I.; GöK, Y. Novel NHC Precursors: Synthesis, Characterization and Carbonic Anhydrase and Acetylcholinesterase Inhibitory Properties. *Arch. Pharm*. 2017, 350(6), e1700045. DOI: 10.1002/ardp.201700045. [DOI](https://doi.org/10.1002/ardp.201700045)
 
-21. Zengin, M.; Genc, H.; Taslimi, P.; Kestane, A.; Guclu, E.; Ogutlu, A.; Karabay, O.; Gulcin, I. Novel Thymol Bearing Oxypropanolamine Derivatives as Potent Some Metabolic Enzyme inhibitors-Their Antidiabetic, Anticholinergic and Antibacterial Potentials. *Bioorg. Chem*. 2018, 81, 119–126. DOI: 10.1016/j.bioorg.2018.08.003.
+21. Zengin, M.; Genc, H.; Taslimi, P.; Kestane, A.; Guclu, E.; Ogutlu, A.; Karabay, O.; Gulcin, I. Novel Thymol Bearing Oxypropanolamine Derivatives as Potent Some Metabolic Enzyme inhibitors-Their Antidiabetic, Anticholinergic and Antibacterial Potentials. *Bioorg. Chem*. 2018, 81, 119–126. DOI: 10.1016/j.bioorg.2018.08.003. [DOI](https://doi.org/10.1016/j.bioorg.2018.08.003)
 
-22. Huseynova, M.; Taslimi, P.; Medjidov, A.; Farzaliyev, V.; Aliyeva, M.; Gondolova, G.; Şahin, O.; Yalçın, B.; Sujayev, A.; Orman, E. B.; et al. Synthesis, Characterization, Crystal Structure, Electrochemical Studies and Biological Evaluation of Metal Complexes with Thiosemicarbazone of Glyoxylic Acid. *Polyhedron*. 2018, 155, 25–33. DOI: 10.1016/j.poly.2018.08.026.
+22. Huseynova, M.; Taslimi, P.; Medjidov, A.; Farzaliyev, V.; Aliyeva, M.; Gondolova, G.; Şahin, O.; Yalçın, B.; Sujayev, A.; Orman, E. B.; et al. Synthesis, Characterization, Crystal Structure, Electrochemical Studies and Biological Evaluation of Metal Complexes with Thiosemicarbazone of Glyoxylic Acid. *Polyhedron*. 2018, 155, 25–33. DOI: 10.1016/j.poly.2018.08.026. [DOI](https://doi.org/10.1016/j.poly.2018.08.026)
 
-23. Turkan, F.; Cetin, A.; Taslimi, P.; Gulcin, I.; Some Pyrazoles Derivatives: Potent Carbonic Anhydrase, α-glycosidase and Cholinesterase Enzymes Inhibitors. *Arch. Pharm*. 2018, 351(10), e1800200. DOI: 10.1002/ardp.201800200.
+23. Turkan, F.; Cetin, A.; Taslimi, P.; Gulcin, I.; Some Pyrazoles Derivatives: Potent Carbonic Anhydrase, α-glycosidase and Cholinesterase Enzymes Inhibitors. *Arch. Pharm*. 2018, 351(10), e1800200. DOI: 10.1002/ardp.201800200. [DOI](https://doi.org/10.1002/ardp.201800200)
 
-24. Biçer, A.; Taslimi, P.; Yakali, G.; Gulcin, I.; Gültekin, M. S.; Turgut Cin, G. Synthesis, Characterization, Crystal Structure of Novel Bis-Thiomethylcyclohexanone Derivatives and Their Inhibitory Properties against Some Metabolic Enzymes. *Bioorg. Chem*. 2019, 82, 393–404. DOI: 10.1016/j.bioorg.2018.11.001.
+24. Biçer, A.; Taslimi, P.; Yakali, G.; Gulcin, I.; Gültekin, M. S.; Turgut Cin, G. Synthesis, Characterization, Crystal Structure of Novel Bis-Thiomethylcyclohexanone Derivatives and Their Inhibitory Properties against Some Metabolic Enzymes. *Bioorg. Chem*. 2019, 82, 393–404. DOI: 10.1016/j.bioorg.2018.11.001. [DOI](https://doi.org/10.1016/j.bioorg.2018.11.001)
 
-25. Huseynova, M.; Medjidov, A.; Taslimi, P.; Aliyeva, M. Synthesis, Characterization, Crystal Structure of the Coordination Polymer Zn(II) with Thiosemicarbazone of Glyoxalic Acid and Their Inhibitory Properties against Some Metabolic Enzymes. *Bioorg. Chem*. 2019, 83, 55–62. DOI: 10.1016/j.bioorg.2018.10.012.
+25. Huseynova, M.; Medjidov, A.; Taslimi, P.; Aliyeva, M. Synthesis, Characterization, Crystal Structure of the Coordination Polymer Zn(II) with Thiosemicarbazone of Glyoxalic Acid and Their Inhibitory Properties against Some Metabolic Enzymes. *Bioorg. Chem*. 2019, 83, 55–62. DOI: 10.1016/j.bioorg.2018.10.012. [DOI](https://doi.org/10.1016/j.bioorg.2018.10.012)
 
-26. Türker, F.; Barut Celepci, D.; Aktaş, A.; Taslimi, P.; Gök, Y.; Aygün, M.; Gulcin, I.; Meta-Cyanobenzyl Substituted Benzimidazole: Synthesis, Characterization, Crystal Structure and Carbonic Anhydrase, α-glycosidase, Butyrylcholinesterase, Acetylcholinesterase Inhibitory Properties. *Arch. Pharm*. 2018, 351(7), e201800029. DOI: 10.1002/ardp.201800029.
+26. Türker, F.; Barut Celepci, D.; Aktaş, A.; Taslimi, P.; Gök, Y.; Aygün, M.; Gulcin, I.; Meta-Cyanobenzyl Substituted Benzimidazole: Synthesis, Characterization, Crystal Structure and Carbonic Anhydrase, α-glycosidase, Butyrylcholinesterase, Acetylcholinesterase Inhibitory Properties. *Arch. Pharm*. 2018, 351(7), e201800029. DOI: 10.1002/ardp.201800029. [DOI](https://doi.org/10.1002/ardp.201800029)
 
-27. Taslimi, P.; Çağlayan, C.; Farzaliyev, F.; Nabiyev, O.; Sujayev, A.; Türkan, F.; Kaya, R.; Gulcin, I.; Synthesis and Discovery of Potent Carbonic Anhydrase, Acetylcholinesterase, Butyrylcholinesterase and α- Glycosidase Enzymes Inhibitors: The Novel N,N′-bis-cyanomethylamine and Alkoxymethylamine Derivatives. *J. Biochem. Mol. Toxicol*. 2018, 32(4), e22042. DOI: 10.1002/jbt.22042.
+27. Taslimi, P.; Çağlayan, C.; Farzaliyev, F.; Nabiyev, O.; Sujayev, A.; Türkan, F.; Kaya, R.; Gulcin, I.; Synthesis and Discovery of Potent Carbonic Anhydrase, Acetylcholinesterase, Butyrylcholinesterase and α- Glycosidase Enzymes Inhibitors: The Novel N,N′-bis-cyanomethylamine and Alkoxymethylamine Derivatives. *J. Biochem. Mol. Toxicol*. 2018, 32(4), e22042. DOI: 10.1002/jbt.22042. [DOI](https://doi.org/10.1002/jbt.22042)
 
-28. Xiao, Z.; Storms, R.; Tsang, A. A Quantitative Starch-Iodine Method for Measuring Alpha-Amylase and Glucoamylase Activities. *Anal. Biochem*. 2006, 351, 146–148. DOI: 10.1016/j.ab.2006.01.036.
+28. Xiao, Z.; Storms, R.; Tsang, A. A Quantitative Starch-Iodine Method for Measuring Alpha-Amylase and Glucoamylase Activities. *Anal. Biochem*. 2006, 351, 146–148. DOI: 10.1016/j.ab.2006.01.036. [DOI](https://doi.org/10.1016/j.ab.2006.01.036)
 
-29. Taslimi, P.; Gulcin, I. Antidiabetic Potential: In Vitro Inhibition Effects of Some Natural Phenolic Compounds on α-glycosidase and α-amylase Enzymes. *J. Biochem. Mol. Toxicol*. 2017, 31(10), e21956. DOI: 10.1002/jbt.2017.31.issue-10.
+29. Taslimi, P.; Gulcin, I. Antidiabetic Potential: In Vitro Inhibition Effects of Some Natural Phenolic Compounds on α-glycosidase and α-amylase Enzymes. *J. Biochem. Mol. Toxicol*. 2017, 31(10), e21956. DOI: 10.1002/jbt.2017.31.issue-10. [DOI](https://doi.org/10.1002/jbt.2017.31.issue-10)
 
-30. Ellman, G. L.; Courtney, K. D.; Andres, V.; Featherston, R. M. A New and Rapid Colorimetric Determination of Acetylcholinesterase Activity. *Biochem. Pharmacol*. 1961, 7, 88–95. https://doi.org/10.1016/0006-2952(61)90145-9
+30. Ellman, G. L.; Courtney, K. D.; Andres, V.; Featherston, R. M. A New and Rapid Colorimetric Determination of Acetylcholinesterase Activity. *Biochem. Pharmacol*. 1961, 7, 88–95. [DOI](https://doi.org/10.1016/0006-2952(61)90145-9)
 
-31. Taslimi, P.; Sujayev, A.; Garibov, E.; Nazarov, N.; Huyut, Z.; Alwasel, S. H.; Gulcin, I. The Synthesis of New Cyclic Thioureas and Evaluation of Their Metal-Chelating Activity, Acetylcholinesterase, Butyrylcholinesterase and Carbonic Anhydrase Inhibition Profiles. *J. Biochem. Mol. Toxicol*. 2017, 31(7), e21897. DOI: 10.1002/jbt.21897.
+31. Taslimi, P.; Sujayev, A.; Garibov, E.; Nazarov, N.; Huyut, Z.; Alwasel, S. H.; Gulcin, I. The Synthesis of New Cyclic Thioureas and Evaluation of Their Metal-Chelating Activity, Acetylcholinesterase, Butyrylcholinesterase and Carbonic Anhydrase Inhibition Profiles. *J. Biochem. Mol. Toxicol*. 2017, 31(7), e21897. DOI: 10.1002/jbt.21897. [DOI](https://doi.org/10.1002/jbt.21897)
 
-32. Öztaşkın, N.; Taslimi, P.; Maras, A.; Göksu, S.; Gulcin, I. Novel Antioxidant Bromophenols with Acetylcholinesterase, Butyrylcholinesterase and Carbonic Anhydrase Inhibitory Actions. *Bioorg. Chem*. 2017, 74, 104–114. DOI: 10.1016/j.bioorg.2017.07.010.
+32. Öztaşkın, N.; Taslimi, P.; Maras, A.; Göksu, S.; Gulcin, I. Novel Antioxidant Bromophenols with Acetylcholinesterase, Butyrylcholinesterase and Carbonic Anhydrase Inhibitory Actions. *Bioorg. Chem*. 2017, 74, 104–114. DOI: 10.1016/j.bioorg.2017.07.010. [DOI](https://doi.org/10.1016/j.bioorg.2017.07.010)
 
-33. Gulcin, I.; Mshvildadze, V.; Gepdiremen, A.; Elias, R. Antioxidant Activity of Saponins Isolated from Ivy: α-Hederin, hederasaponin-C, hederacolchiside-E and hederacolchiside-F. *Planta. Med*. 2004, 70, 561–563. https://doi.org/10.1055/s-2004-827158
+33. Gulcin, I.; Mshvildadze, V.; Gepdiremen, A.; Elias, R. Antioxidant Activity of Saponins Isolated from Ivy: α-Hederin, hederasaponin-C, hederacolchiside-E and hederacolchiside-F. *Planta. Med*. 2004, 70, 561–563. [DOI](https://doi.org/10.1055/s-2004-827158)
 
-34. Gulçin, İ.; Taslimi, P.; Aygün, A.; Sadeghian, N.; Bastem, E.; Kufrevioglu, O. I.; Turkan, F.; Şen, F. Antidiabetic and Antiparasitic Potentials: Inhibition Effects of Some Natural Antioxidant Compounds on α-glycosidase, α-amylase and Human Glutathione S-Transferase Enzymes. *Int. J. Biol. Macromol*. 2018, 119, 741–746. DOI: 10.1016/j.ijbiomac.2018.08.001.
+34. Gulçin, İ.; Taslimi, P.; Aygün, A.; Sadeghian, N.; Bastem, E.; Kufrevioglu, O. I.; Turkan, F.; Şen, F. Antidiabetic and Antiparasitic Potentials: Inhibition Effects of Some Natural Antioxidant Compounds on α-glycosidase, α-amylase and Human Glutathione S-Transferase Enzymes. *Int. J. Biol. Macromol*. 2018, 119, 741–746. DOI: 10.1016/j.ijbiomac.2018.08.001. [DOI](https://doi.org/10.1016/j.ijbiomac.2018.08.001)
 
-35. Gülçin, İ.; Beydemir, S.; Sat, İ. G.; Küfrevioğlu, Ö. İ. *Evaluation of Antioxidant Activity of Cornelian Cherry (Cornus mas* L.). *Acta. Aliment*. 2005, 34(2), 193–202. DOI: 10.1556/AAlim.34.2005.2.13.
+35. Gülçin, İ.; Beydemir, S.; Sat, İ. G.; Küfrevioğlu, Ö. İ. *Evaluation of Antioxidant Activity of Cornelian Cherry (Cornus mas* L.). *Acta. Aliment*. 2005, 34(2), 193–202. DOI: 10.1556/AAlim.34.2005.2.13. [DOI](https://doi.org/10.1556/aalim.34.2005.2.13)
 
 36. Elmastaş, M.; Gulcin, I.; Öztürk, L.; Gökçe, İ. Investigation of Antioxidant Properties of Spearmint (*Mentha spicata* L.). *Asian J. Chem*. 2005, 17(1), 137–148.
 
-37. Daryadel, S.; Atmaca, U.; Taslimi, P.; Gulcin, I.; Çelik, M. Novel Sulfamate Derivatives of Menthol: Synthesis, Characterization and Cholinesterases and Carbonic Anhydrase Enzymes Inhibition Properties. *Arch. Pharm*. 2018, 351(11), e1800209. DOI: 10.1002/ardp.201800209.
+37. Daryadel, S.; Atmaca, U.; Taslimi, P.; Gulcin, I.; Çelik, M. Novel Sulfamate Derivatives of Menthol: Synthesis, Characterization and Cholinesterases and Carbonic Anhydrase Enzymes Inhibition Properties. *Arch. Pharm*. 2018, 351(11), e1800209. DOI: 10.1002/ardp.201800209. [DOI](https://doi.org/10.1002/ardp.201800209)
 
-38. Demir, Y.; Taslimi, P.; Ozaslan, M. S.; Oztaskın, N.; Çetinkaya, Y.; Gulcin, I.;Beydemir, Ş.; Göksu, S. Antidiabetic Potential: In Vitro Inhibition Effects of Bromophenol and Diarylmethanones Derivatives on Metabolic Enzymes. *Arch. Pharm*. 2018, 351(12), e1800263. DOI: 10.1002/ardp.201800263.
+38. Demir, Y.; Taslimi, P.; Ozaslan, M. S.; Oztaskın, N.; Çetinkaya, Y.; Gulcin, I.;Beydemir, Ş.; Göksu, S. Antidiabetic Potential: In Vitro Inhibition Effects of Bromophenol and Diarylmethanones Derivatives on Metabolic Enzymes. *Arch. Pharm*. 2018, 351(12), e1800263. DOI: 10.1002/ardp.201800263. [DOI](https://doi.org/10.1002/ardp.201800263)
 
-39. Boztaş, M.; Çetinkaya, Y.; Topal, M.; Gulcin, I.; Menzek, A.; Şahin, E.; Tanc, M.; Supuran, C. T. Synthesis and Carbonic Anhydrase Isoenzymes I, II, IX, and XII Inhibitory Effects of Dimethoxy-Bromophenol Derivatives Incorporating Cyclopropane Moieties. *J. Med. Chem*. 2015, 58(2), 640–650. DOI: 10.1021/jm501573b.
+39. Boztaş, M.; Çetinkaya, Y.; Topal, M.; Gulcin, I.; Menzek, A.; Şahin, E.; Tanc, M.; Supuran, C. T. Synthesis and Carbonic Anhydrase Isoenzymes I, II, IX, and XII Inhibitory Effects of Dimethoxy-Bromophenol Derivatives Incorporating Cyclopropane Moieties. *J. Med. Chem*. 2015, 58(2), 640–650. DOI: 10.1021/jm501573b. [DOI](https://doi.org/10.1021/jm501573b)
 
-40. Göçer, H.; Akıncıoğlu, A.; Göksu, S.; Gulcin, I.; Supuran, C. T. Carbonic Anhydrase and Acetylcholine Esterase Inhibitory Effects of Carbamates and Sulfamoylcarbamates. *J. Enzyme Inhib. Med. Chem*. 2015, 30(2), 316–320. DOI: 10.3109/14756366.2014.928704.
+40. Göçer, H.; Akıncıoğlu, A.; Göksu, S.; Gulcin, I.; Supuran, C. T. Carbonic Anhydrase and Acetylcholine Esterase Inhibitory Effects of Carbamates and Sulfamoylcarbamates. *J. Enzyme Inhib. Med. Chem*. 2015, 30(2), 316–320. DOI: 10.3109/14756366.2014.928704. [DOI](https://doi.org/10.3109/14756366.2014.928704)
 
-41. Gulcin, I.; Alici, H. A.; Cesur, M. Determination of in Vitro Antioxidant and Radical Scavenging Activities of Propofol. *Chem. Pharm. Bull*. 2005, 53(3), 281–285. https://doi.org/10.1248/cpb.53.281
+41. Gulcin, I.; Alici, H. A.; Cesur, M. Determination of in Vitro Antioxidant and Radical Scavenging Activities of Propofol. *Chem. Pharm. Bull*. 2005, 53(3), 281–285. [DOI](https://doi.org/10.1248/cpb.53.281)
 
-42. Topal, M.; Gocer, H.; Topal, F.; Kalin, P.; Polat Köse, P.; Gülçin, İ.; Çakmak, K. C.; Küçük, M.; Durmaz, L.; Gören, A. C.; et al. Antioxidant, Antiradical and Anticholinergic Properties of Cynarin Purified from the Illyrian Thistle (*Onopordum illyricum* L.). *J. Enzyme Inhib. Med. Chem*. 2016, 31(2), 266–275. DOI: 10.3109/14756366.2015.1018244.
+42. Topal, M.; Gocer, H.; Topal, F.; Kalin, P.; Polat Köse, P.; Gülçin, İ.; Çakmak, K. C.; Küçük, M.; Durmaz, L.; Gören, A. C.; et al. Antioxidant, Antiradical and Anticholinergic Properties of Cynarin Purified from the Illyrian Thistle (*Onopordum illyricum* L.). *J. Enzyme Inhib. Med. Chem*. 2016, 31(2), 266–275. DOI: 10.3109/14756366.2015.1018244. [DOI](https://doi.org/10.3109/14756366.2015.1018244)
 
-43. Taslimi, P.; Aslan, H. E.; Demir, Y.; Oztaskin, N.; Maraş, A.; Gulçin, İ.; Beydemir, S.; Goksu, S. Diarilmethanon, Bromophenols and Diarilmetan Compounds: Discovery of Potent Aldose Reductase, α-Amylase and α-Glycosidase Inhibitors as New Therapeutic Approach in Diabetes and Functional Hyperglycemia. *Int. J. Biol. Macromol*. 2018, 119, 857–863. DOI: 10.1016/j.ijbiomac.2018.08.004.
+43. Taslimi, P.; Aslan, H. E.; Demir, Y.; Oztaskin, N.; Maraş, A.; Gulçin, İ.; Beydemir, S.; Goksu, S. Diarilmethanon, Bromophenols and Diarilmetan Compounds: Discovery of Potent Aldose Reductase, α-Amylase and α-Glycosidase Inhibitors as New Therapeutic Approach in Diabetes and Functional Hyperglycemia. *Int. J. Biol. Macromol*. 2018, 119, 857–863. DOI: 10.1016/j.ijbiomac.2018.08.004. [DOI](https://doi.org/10.1016/j.ijbiomac.2018.08.004)
 
-44. Akıncıoğlu, A.; Topal, M.; Gülçin, İ.; Göksu, S. Novel Sulfamides and Sulfonamides Incorporating Tetralin Scaffold as Carbonic Anhydrase and Acetylcholine Esterase Inhibitors. *Arch. Pharm*. 2014, 347(1), 68–76. DOI: 10.1002/ardp.201300273.
+44. Akıncıoğlu, A.; Topal, M.; Gülçin, İ.; Göksu, S. Novel Sulfamides and Sulfonamides Incorporating Tetralin Scaffold as Carbonic Anhydrase and Acetylcholine Esterase Inhibitors. *Arch. Pharm*. 2014, 347(1), 68–76. DOI: 10.1002/ardp.201300273. [DOI](https://doi.org/10.1002/ardp.201300273)
 
-45. Murray, A. P.; Faraoni, M. B.; Castro, M. J.; Alza, N. P.; Cavallaro, V. Natural AChE Inhibitors from Plants and Their Contribution to Alzheimer’s Disease Therapy. *Curr. Neuropharmacol*. 2013, 11(4), 388–413. DOI: 10.2174/1570159X11311040004.
+45. Murray, A. P.; Faraoni, M. B.; Castro, M. J.; Alza, N. P.; Cavallaro, V. Natural AChE Inhibitors from Plants and Their Contribution to Alzheimer’s Disease Therapy. *Curr. Neuropharmacol*. 2013, 11(4), 388–413. DOI: 10.2174/1570159X11311040004. [DOI](https://doi.org/10.2174/1570159x11311040004)
 
-46. Şişecioğlu, M.; Gülçin, İ.; Çankaya, M.; Özdemir, H. The Inhibitory Effects of L-Adrenaline on Lactoperoxidase Enzyme (LPO) Purified from Buffalo Milk. *Int. J. Food Propert*. 2012, 15(6), 1190–1199. DOI: 10.1080/10942912.2010.511924.
+46. Şişecioğlu, M.; Gülçin, İ.; Çankaya, M.; Özdemir, H. The Inhibitory Effects of L-Adrenaline on Lactoperoxidase Enzyme (LPO) Purified from Buffalo Milk. *Int. J. Food Propert*. 2012, 15(6), 1190–1199. DOI: 10.1080/10942912.2010.511924. [DOI](https://doi.org/10.1080/10942912.2010.511924)
 
-47. Aydin, B.; Gülcin, I.; Alwasel, S. H. Purification and Characterization of Polyphenol Oxidase from Hemşin Apple (*Malus communis* L.). *Int. J. Food Propert*. 2015, 18(12), 2735–2745. DOI: 10.1080/10942912.2015.1012725.
+47. Aydin, B.; Gülcin, I.; Alwasel, S. H. Purification and Characterization of Polyphenol Oxidase from Hemşin Apple (*Malus communis* L.). *Int. J. Food Propert*. 2015, 18(12), 2735–2745. DOI: 10.1080/10942912.2015.1012725. [DOI](https://doi.org/10.1080/10942912.2015.1012725)
 
-48. Altay, A.; Koktepe, T.; Durmaz, L.; Topal, F.; Gülçin, İ.; Koksal, E. Purification and Selected Biochemical Properties of Peroxidase from Cress (*Lepidium sativum* Sub Sp. Sativum). *Int. J. Food Propert*. 2018, 21(1), 2610–2621. DOI: 10.1080/10942912.2018.1540989.
+48. Altay, A.; Koktepe, T.; Durmaz, L.; Topal, F.; Gülçin, İ.; Koksal, E. Purification and Selected Biochemical Properties of Peroxidase from Cress (*Lepidium sativum* Sub Sp. Sativum). *Int. J. Food Propert*. 2018, 21(1), 2610–2621. DOI: 10.1080/10942912.2018.1540989. [DOI](https://doi.org/10.1080/10942912.2018.1540989)
 
-49. Altın, S.; Tohma, H.; Gülçin, İ.; Köksal, E. Purification, Characterization and Inhibition Sensitivity of Peroxidase from Wheat (Triticum *aestivum* Ssp. Vulgare). *Int. J. Food Propert*. 2017, 20(09), 1949–1959. DOI: 10.1080/10942912.2016.1225308.
+49. Altın, S.; Tohma, H.; Gülçin, İ.; Köksal, E. Purification, Characterization and Inhibition Sensitivity of Peroxidase from Wheat (Triticum *aestivum* Ssp. Vulgare). *Int. J. Food Propert*. 2017, 20(09), 1949–1959. DOI: 10.1080/10942912.2016.1225308. [DOI](https://doi.org/10.1080/10942912.2016.1225308)
 
-50. Köktepe, T.; Altın, S.; Tohma, H.; Gulcin, I.; Koksal, E. Purification, Characterization and Some Inhibition Properties of Peroxidase from Haricot Bean (*Phaseolus* *vulgaris* L.). *Int. J. Food. Propert*. 2017, 20(S2), S1944–S1953. https://doi.org/10.1080/10942912.2017.1360903
+50. Köktepe, T.; Altın, S.; Tohma, H.; Gulcin, I.; Koksal, E. Purification, Characterization and Some Inhibition Properties of Peroxidase from Haricot Bean (*Phaseolus* *vulgaris* L.). *Int. J. Food. Propert*. 2017, 20(S2), S1944–S1953. [DOI](https://doi.org/10.1080/10942912.2017.1360903)
 
-51. Köksal, Z.; Kalın, R.; Gulcin, I.; Özdemir, H. Inhibitory Effects of Selected Pesticides on Peroxidases Purified by Affinity Chromatography. *Int. J. Food Propert*. 2018, 21(1), 385–394. DOI: 10.1080/10942912.2018.1424197.
+51. Köksal, Z.; Kalın, R.; Gulcin, I.; Özdemir, H. Inhibitory Effects of Selected Pesticides on Peroxidases Purified by Affinity Chromatography. *Int. J. Food Propert*. 2018, 21(1), 385–394. DOI: 10.1080/10942912.2018.1424197. [DOI](https://doi.org/10.1080/10942912.2018.1424197)
 
-52. Koksal, Z.; Kalın, R.; Gülçin, İ.; Özdemir, H.; Atasever, A. The Impact of Some Avermectins on Lactoperoxidase from Bovine Milk. *Int. J. Food. Propert*. 2016, 19(6), 1207–1216. DOI: 10.1080/10942912.2015.1076457.
+52. Koksal, Z.; Kalın, R.; Gülçin, İ.; Özdemir, H.; Atasever, A. The Impact of Some Avermectins on Lactoperoxidase from Bovine Milk. *Int. J. Food. Propert*. 2016, 19(6), 1207–1216. DOI: 10.1080/10942912.2015.1076457. [DOI](https://doi.org/10.1080/10942912.2015.1076457)
 
-53. Gocer, H.; Topal, F.; Topal, M.; Küçük, M.; Teke, D.; Gülçin, İ.; Alwasel, S. H.; Supuran, C. T. Acetylcholinesterase and Carbonic Anhydrase Isoenzymes I and II Inhibition Profiles of Taxifolin. *J. Enzyme Inhib. Med. Chem*. 2016, 31(3), 441–447. DOI: 10.3109/14756366.2015.1036051.
+53. Gocer, H.; Topal, F.; Topal, M.; Küçük, M.; Teke, D.; Gülçin, İ.; Alwasel, S. H.; Supuran, C. T. Acetylcholinesterase and Carbonic Anhydrase Isoenzymes I and II Inhibition Profiles of Taxifolin. *J. Enzyme Inhib. Med. Chem*. 2016, 31(3), 441–447. DOI: 10.3109/14756366.2015.1036051. [DOI](https://doi.org/10.3109/14756366.2015.1036051)
 
-54. Taslimi, P.; Osmanova, S.; Gulcin, I.; Sardarova, S.; Farzaliyev, V.; Sujayev, A.; Kaya, R.; Koc, F.; Beydemir, S.; Alwasel, S. H.; et al. Discovery of Potent Carbonic Anhydrase, Acetylcholinesterase and Butyrylcholinesterase Enzymes Inhibitors: The New Amides and Thiazolidineones Synthesized on an Acetophenone Base. *J. Biochem. Mol. Toxicol*. 2017, 31(9), e21931. DOI: 10.1002/jbt.21931.
+54. Taslimi, P.; Osmanova, S.; Gulcin, I.; Sardarova, S.; Farzaliyev, V.; Sujayev, A.; Kaya, R.; Koc, F.; Beydemir, S.; Alwasel, S. H.; et al. Discovery of Potent Carbonic Anhydrase, Acetylcholinesterase and Butyrylcholinesterase Enzymes Inhibitors: The New Amides and Thiazolidineones Synthesized on an Acetophenone Base. *J. Biochem. Mol. Toxicol*. 2017, 31(9), e21931. DOI: 10.1002/jbt.21931. [DOI](https://doi.org/10.1002/jbt.21931)
 
-55. Taslimi, P.; Akıncıoğlu, H.; Gulcin, I.; Synephrine and phenylephrine act as α-amylase, α-glycosidase, acetylcholinesterase, butyrylcholinesterase and carbonic anhydrase enzymes inhibitors. *J. Biochem. Mol. Toxicol*. 2017, 31(11), e21973. DOI: 10.1002/jbt.21973.
+55. Taslimi, P.; Akıncıoğlu, H.; Gulcin, I.; Synephrine and phenylephrine act as α-amylase, α-glycosidase, acetylcholinesterase, butyrylcholinesterase and carbonic anhydrase enzymes inhibitors. *J. Biochem. Mol. Toxicol*. 2017, 31(11), e21973. DOI: 10.1002/jbt.21973. [DOI](https://doi.org/10.1002/jbt.21973)
 
-56. Taslimi, P.; Caglayan, C.; Gulcin, I. The Impact of Some Natural Phenolic Compounds on Carbonic Anhydrase, Acetylcholinesterase, Butyrylcholinesterase, and α-Glycosidase Enzymes: An Antidiabetic, Anticholinergic, and Antiepileptic Study. *J. Biochem. Mol. Toxicol*. 2017, 31(12), e21995. DOI: 10.1002/jbt.21995.
+56. Taslimi, P.; Caglayan, C.; Gulcin, I. The Impact of Some Natural Phenolic Compounds on Carbonic Anhydrase, Acetylcholinesterase, Butyrylcholinesterase, and α-Glycosidase Enzymes: An Antidiabetic, Anticholinergic, and Antiepileptic Study. *J. Biochem. Mol. Toxicol*. 2017, 31(12), e21995. DOI: 10.1002/jbt.21995. [DOI](https://doi.org/10.1002/jbt.21995)
 
-57. Burmaoglu, S.; Yilmaz, A. O.; Taslimi, P.; Algul, O.; Kılıç, D.; Gulcin, I.; Synthesis and Biological Evaluation of Phloroglucinol Derivatives Possessing α-Glycosidase, Acetylcholinesterase, Butyrylcholinesterase, Carbonic Anhydrase Inhibitory Activity. *Arch. Pharm*. 2018, 351(2), e1700314. DOI: 10.1002/ardp.201700314.
+57. Burmaoglu, S.; Yilmaz, A. O.; Taslimi, P.; Algul, O.; Kılıç, D.; Gulcin, I.; Synthesis and Biological Evaluation of Phloroglucinol Derivatives Possessing α-Glycosidase, Acetylcholinesterase, Butyrylcholinesterase, Carbonic Anhydrase Inhibitory Activity. *Arch. Pharm*. 2018, 351(2), e1700314. DOI: 10.1002/ardp.201700314. [DOI](https://doi.org/10.1002/ardp.201700314)
 
-58. Yamali, C.; Gül, H. İ.; Ece, A.; Taslimi, P.; Gulcin, I.;Synthesis, Molecular Modeling and Biological Evaluation of 4-(5-Aryl-3-(Thiophen-2-Yl)-4,5-Dihydro-1h-Pyrazol-1-Yl)Benzenesulfonamides Towards Acetylcholinesterase, Carbonic Anhydrase I and II Enzymes. *Chem. Biol. Drug Des*. 2018, 91(4), 854–866. DOI: 10.1111/cbdd.13149.
+58. Yamali, C.; Gül, H. İ.; Ece, A.; Taslimi, P.; Gulcin, I.;Synthesis, Molecular Modeling and Biological Evaluation of 4-(5-Aryl-3-(Thiophen-2-Yl)-4,5-Dihydro-1h-Pyrazol-1-Yl)Benzenesulfonamides Towards Acetylcholinesterase, Carbonic Anhydrase I and II Enzymes. *Chem. Biol. Drug Des*. 2018, 91(4), 854–866. DOI: 10.1111/cbdd.13149. [DOI](https://doi.org/10.1111/cbdd.13149)
 
-59. Taslimi, P.; GulçIn, İ. Antioxidant and Anticholinergic Properties of Olivetol. *J. Food Biochem*. 2018, 42(3), e12516. DOI: 10.1111/jfbc.2018.42.issue-3.
+59. Taslimi, P.; GulçIn, İ. Antioxidant and Anticholinergic Properties of Olivetol. *J. Food Biochem*. 2018, 42(3), e12516. DOI: 10.1111/jfbc.2018.42.issue-3. [DOI](https://doi.org/10.1111/jfbc.2018.42.issue-3)
 
-60. Gulcin, I.; Taslimi, P. Sulfonamide Inhibitors: A Patent Review 2013-Present. *Exp. Opin. Ther. Pat*. 2018, 28(7), 541–549. DOI: 10.1080/13543776.2018.1487400.
+60. Gulcin, I.; Taslimi, P. Sulfonamide Inhibitors: A Patent Review 2013-Present. *Exp. Opin. Ther. Pat*. 2018, 28(7), 541–549. DOI: 10.1080/13543776.2018.1487400. [DOI](https://doi.org/10.1080/13543776.2018.1487400)
 
-61. Gondolova, G.; Taslimi, P.; Medjidov, A.; Farzaliyev, F.; Sujayev, A.; Huseuinova, M.; Şahin, O.; Yalçın, B.; Turkan, F.; Gulcin, I. Synthesis, Crystal Structure and Biological Evaluation of Spectroscopic Characterization of Ni(II) and Co(II) Complexes with N-salicyloil-N’-maleoil-hydrazine as Anticholinergic and Antidiabetic Agents. *J. Biochem. Mol. Toxicol*. 2018, 32(9), e22197. 250. DOI: 10.1002/jbt.22197.
+61. Gondolova, G.; Taslimi, P.; Medjidov, A.; Farzaliyev, F.; Sujayev, A.; Huseuinova, M.; Şahin, O.; Yalçın, B.; Turkan, F.; Gulcin, I. Synthesis, Crystal Structure and Biological Evaluation of Spectroscopic Characterization of Ni(II) and Co(II) Complexes with N-salicyloil-N’-maleoil-hydrazine as Anticholinergic and Antidiabetic Agents. *J. Biochem. Mol. Toxicol*. 2018, 32(9), e22197. 250. DOI: 10.1002/jbt.22197. [DOI](https://doi.org/10.1002/jbt.22197)
 
-62. Maharramova, G.; Taslimi, P.; Sujayev, A.; Farzaliyev, F.; Durmaz, L.; Gulcin, I. Synthesis, Characterization, Antioxidant, Antidiabetic, Anticholinergic, and Antiepileptic Properties of Novel N-Substituted Tetrahydropyrimidines Based on Phenylthiourea. *J. Biochem. Mol. Toxicol*. 2018, 32(12), e22221. DOI: 10.1002/jbt.22221.
+62. Maharramova, G.; Taslimi, P.; Sujayev, A.; Farzaliyev, F.; Durmaz, L.; Gulcin, I. Synthesis, Characterization, Antioxidant, Antidiabetic, Anticholinergic, and Antiepileptic Properties of Novel N-Substituted Tetrahydropyrimidines Based on Phenylthiourea. *J. Biochem. Mol. Toxicol*. 2018, 32(12), e22221. DOI: 10.1002/jbt.22221. [DOI](https://doi.org/10.1002/jbt.22221)
 
-63. Scozzafava, A.; Passaponti, M.; Supuran, C. T.; Gülçin, İ. Carbonic Anhydrase Inhibitors: Guaiacol and Catechol Derivatives Effectively Inhibit Certain Human Carbonic Anhydrase Isoenzymes (Hca I, II, IX, and XII). *J. Enzyme Inhib. Med. Chem*. 2015, 30(4), 586–591. DOI: 10.3109/14756366.2014.956310.
+63. Scozzafava, A.; Passaponti, M.; Supuran, C. T.; Gülçin, İ. Carbonic Anhydrase Inhibitors: Guaiacol and Catechol Derivatives Effectively Inhibit Certain Human Carbonic Anhydrase Isoenzymes (Hca I, II, IX, and XII). *J. Enzyme Inhib. Med. Chem*. 2015, 30(4), 586–591. DOI: 10.3109/14756366.2014.956310. [DOI](https://doi.org/10.3109/14756366.2014.956310)
 
-64. Tao, Y.; Zhang, Y.; Cheng, Y.; Wang, Y. Rapid Screening and Identification of α‐glucosidase Inhibitors from Mulberry Leaves Using Enzyme‐Immobilized Magnetic Beads Coupled with HPLC/MS and NMR. *Biomed. Chrom*. 2013, 27, 148–155. DOI: 10.1002/bmc.2761.
+64. Tao, Y.; Zhang, Y.; Cheng, Y.; Wang, Y. Rapid Screening and Identification of α‐glucosidase Inhibitors from Mulberry Leaves Using Enzyme‐Immobilized Magnetic Beads Coupled with HPLC/MS and NMR. *Biomed. Chrom*. 2013, 27, 148–155. DOI: 10.1002/bmc.2761. [DOI](https://doi.org/10.1002/bmc.2761)
 
-65. Torres-Naranjo, M.; Suarez, A.; Gilardoni, G.; Cartuche, L.; Flores, P.; Morocho, V. Chemical Constituents of *Muehlenbeckia tamnifolia* (Kunth) Meisn (Polygonaceae) and Its *in Vitro* α-Amilase and α-Glucosidase Inhibitory Activities. *Molecules*. 2016, 21, 1461–1465. DOI: 10.3390/molecules21111461.
+65. Torres-Naranjo, M.; Suarez, A.; Gilardoni, G.; Cartuche, L.; Flores, P.; Morocho, V. Chemical Constituents of *Muehlenbeckia tamnifolia* (Kunth) Meisn (Polygonaceae) and Its *in Vitro* α-Amilase and α-Glucosidase Inhibitory Activities. *Molecules*. 2016, 21, 1461–1465. DOI: 10.3390/molecules21111461. [DOI](https://doi.org/10.3390/molecules21111461)
 
-66. Teng, H.; Chen, L.; Fang, T.; Yuan, B.; Lin, Q. Rb2 Inhibits α-glucosidase and Regulates Glucose Metabolism by Activating AMPK Pathways in HepG2 Cells. *J. Funct. Foods*. 2017, 28, 306–313. 256. DOI: 10.1016/j.jff.2016.10.033.
+66. Teng, H.; Chen, L.; Fang, T.; Yuan, B.; Lin, Q. Rb2 Inhibits α-glucosidase and Regulates Glucose Metabolism by Activating AMPK Pathways in HepG2 Cells. *J. Funct. Foods*. 2017, 28, 306–313. 256. DOI: 10.1016/j.jff.2016.10.033. [DOI](https://doi.org/10.1016/j.jff.2016.10.033)
 
-67. Yiğit, B.; Kaya, R.; Taslimi, P.; Işık, Y.; Karaman, M.; Yiğit, M.; Özdemir, İ.; Gulcin, I. Imidazolinium Chloride Salts Bearing Wing Tip Groups: Synthesis, Molecular Docking and Metabolic Enzymes Inhibition. *J. Mol. Struct*. 2019, 1179, 709–718. DOI: 10.1016/j.molstruc.2018.11.038.
+67. Yiğit, B.; Kaya, R.; Taslimi, P.; Işık, Y.; Karaman, M.; Yiğit, M.; Özdemir, İ.; Gulcin, I. Imidazolinium Chloride Salts Bearing Wing Tip Groups: Synthesis, Molecular Docking and Metabolic Enzymes Inhibition. *J. Mol. Struct*. 2019, 1179, 709–718. DOI: 10.1016/j.molstruc.2018.11.038. [DOI](https://doi.org/10.1016/j.molstruc.2018.11.038)

@@ -1,0 +1,34 @@
+{
+  "records": [
+    {
+      "doi": "10.5194/essd-18-8865-2026",
+      "provider": "copernicus",
+      "method": "GET",
+      "route": "xml",
+      "resource": "primary",
+      "requested_url": "https://essd.copernicus.org/articles/18/8865/2026/essd-18-8865-2026.xml",
+      "final_url": "https://essd.copernicus.org/articles/18/8865/2026/essd-18-8865-2026.xml",
+      "status": "http_success",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2026-12-31T05:06:58.349863+00:00",
+      "transport": "HttpTransport",
+      "body_file": "acquisition/original.xml",
+      "size": 329406,
+      "sha256": "06d81ede2add25a6d73fc1c07833ebc4bfc2f6b8b02f67ae25a569578ac8e219",
+      "input_sha256": "06d81ede2add25a6d73fc1c07833ebc4bfc2f6b8b02f67ae25a569578ac8e219",
+      "content_type": "application/xml",
+      "title": "Overview of ParallelClim-WestUS-Daily – high-resolution observed and counterfactual daily climate data for the western United States, 1951–2025",
+      "authors": [
+        "A. Park Williams",
+        "John T. Abatzoglou",
+        "Gavin D. Madakumbura",
+        "Haibo Liu",
+        "Stefan Rahimi",
+        "Christopher Daly"
+      ],
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "changes": "None. The retained XML is byte-identical to the response.",
+      "copyright": "Copyright: © 2026 A. Park Williams et al."
+    }
+  ]
+}

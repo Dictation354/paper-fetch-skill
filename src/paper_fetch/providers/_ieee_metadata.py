@@ -11,11 +11,14 @@ from typing import TYPE_CHECKING, Any
 
 from bs4 import BeautifulSoup
 
-from ..extraction.markdown_render.sections import render_clean_text_from_html
+from ..extraction.references import reference_entry
+from ..extraction.rich_text import read_blocks
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
+from ..models.attribution import AffiliationRecord, AuthorRecord, FundingRecord
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..models.schema import Section, SourceKind
+from ..models.schema import SourceKind
+from ..models.segments import Segment, SourceRef, segment_text
 from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
@@ -29,7 +32,7 @@ from ._ieee_url import (
     _article_number_from_metadata,
     _article_number_from_url,
 )
-from ._reference_doi import reference_doi_match as _reference_doi_match
+from ._reference_doi import reference_doi
 from ._script_json import extract_assignment_json
 
 if TYPE_CHECKING:
@@ -59,6 +62,9 @@ def landing_input(metadata: Mapping[str, Any]) -> dict[str, Any]:
         "author",
         "name",
         "preferredName",
+        "affiliation",
+        "orcid",
+        "fundingId",
         "fullName",
         "authorName",
         "firstName",
@@ -102,6 +108,34 @@ def landing_input(metadata: Mapping[str, Any]) -> dict[str, Any]:
     return project(metadata)
 
 
+def index_landing_responses(inputs: SourceInputs, url: str) -> None:
+    """Attach captured Xplore landing and reference fields to this document."""
+    sources = inputs.sources
+    landing_key = "subresources/landing.json"
+    if landing_key not in sources.resources and (
+        body := inputs.resources.get("landing.json")
+    ):
+        inputs.add_resource(
+            "landing.json", body, inputs.parameters.get("landing_url") or url, "json"
+        )
+    if "subresources/references.json" not in sources.resources and (
+        pages := inputs.resources.get("references.json")
+    ):
+        metadata = sources.roots.get(landing_key, {})
+        number = str(
+            inputs.parameters.get("article_number")
+            or _article_number_from_metadata(metadata)
+        )
+        endpoint = _references_url(number) if number else url
+        parent = sources.request(
+            "references.json",
+            endpoint,
+            origin=landing_key if metadata else "primary",
+            path="/referenceCount" if "referenceCount" in metadata else "",
+        )
+        inputs.add_resource("references.json", pages, endpoint, "json", parent=parent)
+
+
 @dataclass(frozen=True)
 class IeeeLandingAttempt:
     normalized_doi: str
@@ -115,9 +149,6 @@ class IeeeLandingAttempt:
     acquisition_source: str = "direct_http"
     browser_context_seed: Mapping[str, Any] = field(default_factory=dict)
     diagnostics: Mapping[str, Any] = field(default_factory=dict)
-    supplementary_index: RawFulltextPayload | None = field(
-        default=None, repr=False, compare=False
-    )
     partial_html: list[RawFulltextPayload] = field(
         default_factory=list, repr=False, compare=False
     )
@@ -130,13 +161,18 @@ def _boolish(value: Any) -> bool:
     return normalized in {"1", "true", "yes", "y"}
 
 
-def _landing_metadata_has_multimedia_scope(metadata: Mapping[str, Any] | None) -> bool:
-    sections = (metadata or {}).get("sections")
+def multimedia_request_path(metadata: Mapping[str, Any]) -> str:
+    sections = metadata.get("sections")
     if isinstance(sections, Mapping) and _boolish(sections.get("multimedia")):
-        return True
-    return _boolish((metadata or {}).get("hasMultimedia")) or _boolish(
-        (metadata or {}).get("multimedia")
-    )
+        return "/sections/multimedia"
+    for key in ("hasMultimedia", "multimedia"):
+        if _boolish(metadata.get(key)):
+            return "/" + key
+    return ""
+
+
+def _landing_metadata_has_multimedia_scope(metadata: Mapping[str, Any] | None) -> bool:
+    return bool(multimedia_request_path(metadata or {}))
 
 
 def _script_value(text: str, key: str) -> Any:
@@ -186,16 +222,46 @@ def _ieee_author_name(author: Any) -> str:
     )
 
 
-def _extract_ieee_authors(metadata: Mapping[str, Any]) -> list[str]:
+def _ieee_byline(
+    metadata: Mapping[str, Any],
+) -> tuple[list[AuthorRecord], list[AffiliationRecord]]:
+    authors = []
+    affiliations: list[AffiliationRecord] = []
     for key in ("authors", "authorsList"):
         items = metadata.get(key)
+        location = "subresources/landing.json#/" + key
         if isinstance(items, Mapping):
-            items = items.get("authors") or items.get("author")
-        if isinstance(items, list):
-            authors = dedupe_authors([_ieee_author_name(item) for item in items])
-            if authors:
-                return authors
-    return []
+            key = "authors" if items.get("authors") else "author"
+            items = items.get(key)
+            location += "/" + key
+        if not isinstance(items, list):
+            continue
+        for index, item in enumerate(items):
+            if not (name := _ieee_author_name(item)):
+                continue
+            path = f"{location}/{index}"
+            record = AuthorRecord(
+                f"author-{index + 1}", name, index, source_selector=path
+            )
+            authors.append(record)
+            if not isinstance(item, Mapping):
+                continue
+            if value := item.get("orcid"):
+                record.identifiers.append(str(value))
+            addresses = item.get("affiliation") or []
+            if isinstance(addresses, str):
+                addresses = [addresses]
+            for i, address in enumerate(addresses):
+                if not isinstance(address, str) or not address.strip():
+                    continue
+                key = f"affiliation-{len(affiliations) + 1}"
+                affiliations.append(
+                    AffiliationRecord(key, None, address, f"{path}/affiliation/{i}")
+                )
+                record.affiliation_ids.append(key)
+        if authors:
+            break
+    return authors, affiliations
 
 
 _IEEE_METADATA_SCALAR_KEYS = (
@@ -321,14 +387,13 @@ def _parse_landing_metadata(html_text: str) -> dict[str, Any]:
     return metadata
 
 
-def _reference_doi_from_ieee_reference(item: Mapping[str, Any]) -> str:
+def _reference_identifier(item: Mapping[str, Any]) -> tuple[str | None, str | None]:
     links = item.get("links")
     if isinstance(links, Mapping):
         for key in ("crossRefLink", "doiLink"):
             value = normalize_text(str(links.get(key) or ""))
-            match = _reference_doi_match(value)
-            if match is not None:
-                return normalize_doi(match.group(0).rstrip(").,;")) or ""
+            if doi := reference_doi(value, structured=True):
+                return value, doi
     for key in (
         "doi",
         "googleScholarStructredQuery",
@@ -336,13 +401,12 @@ def _reference_doi_from_ieee_reference(item: Mapping[str, Any]) -> str:
         "text",
     ):
         value = normalize_text(str(item.get(key) or ""))
-        match = _reference_doi_match(value)
-        if match is not None:
-            return normalize_doi(match.group(0).rstrip(").,;")) or ""
-    return ""
+        if doi := reference_doi(value, structured=key == "doi"):
+            return value if key == "doi" else doi, doi
+    return None, None
 
 
-def _ieee_inline_metadata(fragment: str) -> str:
+def _ieee_inline_metadata(fragment: str, source: SourceRef) -> tuple[Segment, ...]:
     # Xplore can open <italic> and close </i> in the same landing abstract.
     fragment = re.sub(r"<(/?)italic(?=[\s>])", r"<\1i", fragment, flags=re.I)
     soup = BeautifulSoup(fragment, "html.parser")
@@ -351,7 +415,7 @@ def _ieee_inline_metadata(fragment: str) -> str:
         if target.startswith(("https://", "http://")):
             uri.name = "a"
             uri["href"] = target
-    return render_clean_text_from_html(soup)
+    return read_blocks(soup, source)
 
 
 def _ieee_title_text(fragment: str) -> str:
@@ -359,26 +423,34 @@ def _ieee_title_text(fragment: str) -> str:
 
 
 def _references_from_ieee_reference_payload(
-    payload: Mapping[str, Any],
-) -> list[dict[str, str | None]]:
+    payload: Mapping[str, Any], *, page: int = 0
+) -> list[dict[str, Any]]:
     raw_references = payload.get("references")
     if not isinstance(raw_references, list):
         return []
-    references: list[dict[str, str | None]] = []
+    references: list[dict[str, Any]] = []
     for index, item in enumerate(raw_references, start=1):
         if not isinstance(item, Mapping):
             continue
-        raw_text = _ieee_inline_metadata(str(item.get("text") or ""))
-        if not raw_text:
+        ref = SourceRef(
+            "subresources/references.json",
+            f"/{page}/references/{index - 1}/text",
+            "reference",
+        )
+        blocks = _ieee_inline_metadata(str(item.get("text") or ""), ref)
+        if not blocks:
             continue
-        label = normalize_text(str(item.get("order") or index))
+        label = normalize_text(str(item.get("order") or ""))
+        raw_identifier, doi = _reference_identifier(item)
         references.append(
-            {
-                "label": label or None,
-                "raw": raw_text,
-                "doi": _reference_doi_from_ieee_reference(item) or None,
-                "title": _ieee_title_text(str(item.get("title") or "")) or None,
-            }
+            reference_entry(
+                blocks,
+                source=ref,
+                label=label,
+                doi=doi,
+                raw_identifier=raw_identifier,
+                title=_ieee_title_text(str(item.get("title") or "")) or None,
+            )
         )
     return references
 
@@ -405,10 +477,19 @@ def _merge_ieee_metadata(
         )
     ) or normalize_text(str(base_layer.get("title") or ""))
     raw_abstract = _first_metadata_text(landing_metadata, "abstract")
-    abstract = (
-        _ieee_inline_metadata(raw_abstract) if "<" in raw_abstract else raw_abstract
-    ) or normalize_text(str(base_layer.get("abstract") or ""))
-    landing_authors = _extract_ieee_authors(landing_metadata)
+    abstract_blocks = (
+        _ieee_inline_metadata(
+            raw_abstract,
+            SourceRef("subresources/landing.json", "/abstract", "abstract"),
+        )
+        if raw_abstract
+        else ()
+    )
+    abstract = "\n\n".join(segment_text(b) for b in abstract_blocks) or normalize_text(
+        str(base_layer.get("abstract") or "")
+    )
+    records, affiliations = _ieee_byline(landing_metadata)
+    landing_authors = dedupe_authors([author.display_name for author in records])
     base_authors = [
         normalize_text(str(item))
         for item in (base_metadata or {}).get("authors") or []
@@ -457,7 +538,10 @@ def _merge_ieee_metadata(
         rule=_IEEE_AUTHOR_MERGE_RULE,
     )
     landing_number = _article_number_from_metadata(landing_metadata)
-    merged.pop("ieee_verified_funding", None)
+    if records:
+        merged.update(author_records=records, affiliations=affiliations)
+    if abstract_blocks:
+        merged["ieee_abstract_blocks"] = abstract_blocks
     if (
         landing_number
         and landing_number == _article_number_from_url(response_url)
@@ -465,7 +549,24 @@ def _merge_ieee_metadata(
         and landing_layer["doi"] == base_layer["doi"]
         and landing_metadata.get("fundingAgencies")
     ):
-        merged["ieee_verified_funding"] = landing_metadata["fundingAgencies"]
+        merged["funding"] = []
+        for i, row in enumerate(
+            landing_metadata["fundingAgencies"].get("fundingAgency", ())
+        ):
+            if not (agency := row.get("fundingName")):
+                continue
+            award = row.get("grantNumber")
+            merged["funding"].append(
+                FundingRecord(
+                    f"funding-{i + 1}",
+                    agency,
+                    [award] if award else [],
+                    [],
+                    " ".join(filter(None, (agency, award))),
+                    f"subresources/landing.json#/fundingAgencies/fundingAgency/{i}",
+                )
+            )
+
     merged["publisher"] = merged.get("publisher") or "IEEE"
     merged["keywords"] = list(merged.get("keywords") or [])
     merged["authors"] = dedupe_authors(
@@ -500,13 +601,13 @@ def _append_references(references, seen, page_references, max_expected):
 
 
 def replay_references(pages, max_expected):
-    references: list[dict[str, str | None]] = []
+    references: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
-    for page in pages:
+    for page_index, page in enumerate(pages):
         _append_references(
             references,
             seen,
-            _references_from_ieee_reference_payload(page),
+            _references_from_ieee_reference_payload(page, page=page_index),
             max_expected,
         )
     return references
@@ -521,10 +622,10 @@ def fetch_ieee_reference_metadata(
     decode_body: Callable[[bytes], str],
     expected_count: int = 0,
     pages: list[dict[str, Any]] | None = None,
-) -> list[dict[str, str | None]]:
+) -> list[dict[str, Any]]:
     if not article_number:
         return []
-    references: list[dict[str, str | None]] = []
+    references: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
     max_expected = max(0, expected_count)
     deadline = time.monotonic() + max(0.0, float(timeout))
@@ -552,31 +653,10 @@ def fetch_ieee_reference_metadata(
         if not isinstance(payload, Mapping):
             break
         if pages is not None:
-            fields = {
-                "order",
-                "text",
-                "title",
-                "doi",
-                "googleScholarStructredQuery",
-                "googleScholarStructuredQuery",
-            }
-            entries = []
-            for item in payload.get("references") or []:
-                if isinstance(item, Mapping):
-                    entry: dict[str, Any] = {
-                        k: v
-                        for k, v in item.items()
-                        if k in fields and isinstance(v, (str, int))
-                    }
-                    if isinstance(links := item.get("links"), Mapping):
-                        entry["links"] = {
-                            k: v
-                            for k, v in links.items()
-                            if k in {"crossRefLink", "doiLink"}
-                        }
-                    entries.append(entry)
-            pages.append({"references": entries})
-        page_references = _references_from_ieee_reference_payload(payload)
+            pages.append(dict(payload))
+        page_references = _references_from_ieee_reference_payload(
+            payload, page=page_index
+        )
         added = _append_references(references, seen, page_references, max_expected)
         if (
             (max_expected and len(references) >= max_expected)
@@ -605,9 +685,8 @@ def build_ieee_article_model(
     *,
     downloaded_assets: list[Mapping[str, Any]] | None = None,
     asset_failures: list[Mapping[str, Any]] | None = None,
+    asset_profile: str | None = None,
 ):
-    from . import _ieee_asset_identity
-    from . import _ieee_html as ieee_html
 
     content = raw_payload.content
     merged_metadata = content.merged_metadata
@@ -631,7 +710,7 @@ def build_ieee_article_model(
             warnings.append(
                 f"IEEE related assets could not be downloaded ({len(asset_failures)} failed)."
             )
-    if not markdown_text:
+    if not markdown_text and content.body_sections is None:
         warnings.append("IEEE retrieval did not produce usable Markdown.")
         return metadata_only_article(
             source=source,
@@ -646,61 +725,34 @@ def build_ieee_article_model(
         if isinstance(extraction_payload, Mapping)
         else []
     )
-    section_hints = (
-        list(extraction_payload.get("section_hints") or [])
-        if isinstance(extraction_payload, Mapping)
-        else []
-    )
-    extracted_assets = ieee_html._dedupe_ieee_assets_by_priority(
-        [dict(item) for item in list(content.extracted_assets)],
-        merge_fields=ieee_html.IEEE_ASSET_URL_FIELDS,
-    )
-    downloaded_asset_results = ieee_html._dedupe_ieee_assets_by_priority(
-        [dict(item) for item in list(downloaded_assets or [])],
-        merge_fields=(
-            *ieee_html.IEEE_ASSET_URL_FIELDS,
-            *_ieee_asset_identity.IEEE_DOWNLOAD_MERGE_FIELDS,
-        ),
-    )
-    assets = _ieee_asset_identity.reconcile_ieee_downloaded_assets(
-        extracted_assets,
-        downloaded_asset_results,
-    )
+    registry = content.source_inputs.sources.registry if content.source_inputs else None
+    inventory = registry.asset_rows() if registry else content.extracted_assets
+    assets = [*inventory, *(downloaded_assets or ())]
     availability_diagnostics = (
         dict(content.diagnostics.get("availability_diagnostics") or {})
         if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
         else None
     )
     body_sections = content.body_sections
-    if (
-        body_sections is None
-        and isinstance(extraction_payload, Mapping)
-        and "body_sections" in extraction_payload
-    ):
-        body_sections = [
-            section if isinstance(section, Section) else Section(**section)
-            for section in extraction_payload["body_sections"]
-        ]
-    article = article_from_markdown(
+    return article_from_markdown(
         source=source,
         metadata=article_metadata,
         doi=doi or None,
         markdown_text=markdown_text,
         body_sections=body_sections,
         abstract_sections=abstract_sections,
-        section_hints=section_hints,
         assets=assets,
+        registry=registry,
+        asset_profile=asset_profile,
+        asset_failures=asset_failures,
         warnings=warnings,
         trace=trace,
         availability_diagnostics=availability_diagnostics,
-        semantic_losses={
-            "formula_missing_count": markdown_text.count("[Formula unavailable]")
-        },
+        semantic_losses=extraction_payload.get("semantic_losses")
+        if isinstance(extraction_payload, Mapping)
+        else None,
         quality_flags=[QUALITY_FLAG_RETAINED_SOURCE_SECTIONS]
         if body_sections is not None and route == "abstract_only"
         else None,
         allow_downgrade_from_diagnostics=True,
     )
-    if asset_failures:
-        article.quality.asset_failures = [dict(item) for item in asset_failures]
-    return article

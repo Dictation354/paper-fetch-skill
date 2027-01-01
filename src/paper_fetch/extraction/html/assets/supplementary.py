@@ -2,112 +2,72 @@
 
 from __future__ import annotations
 
-import re
 import urllib.parse
+from collections.abc import Sequence
+from dataclasses import asdict
 from typing import Any
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
+from ....models.objects import ObjectOrigin
 from ....utils import normalize_text
-from ..parsing import choose_parser
-from ..provider_rules import provider_html_rules
+from ...attachment_ledger import AttachmentEntry
 from ..shared import source_selector
 
-GENERIC_SUPPLEMENTARY_TEXT_TOKENS = (
-    "supplementary",
-    "supplemental",
-    "supporting information",
-    "supporting material",
-)
 
-
-GENERIC_SUPPLEMENTARY_FILE_SUFFIXES = (
-    ".pdf",
-    ".csv",
-    ".xlsx",
-    ".xls",
-    ".docx",
-    ".doc",
-    ".zip",
-    ".txt",
-    ".json",
-    ".xml",
-    ".jpg",
-    ".jpeg",
-    ".png",
-    ".gif",
-    ".webp",
-    ".tif",
-    ".tiff",
-)
-
-
-def supplementary_text_tokens_for_profile(
-    noise_profile: str | None = None,
-) -> tuple[str, ...]:
-    return (
-        *GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-        *(
-            provider_html_rules(noise_profile).assets.supplementary_text_tokens
-            if noise_profile
-            else ()
-        ),
+def material_asset(entry: AttachmentEntry, source_url: str) -> dict[str, Any]:
+    """One original publisher control, with an identity independent of the file."""
+    anchor = entry.control
+    if not isinstance(anchor, Tag) or not entry.targets:
+        raise ValueError("A material needs an HTML control and a valid target")
+    asset = _anchor_fields(anchor, source_url)
+    key = source_selector(anchor)
+    asset.update(
+        anchor_key=key,
+        binding_status="bound",
+        source_control_selector=key,
+        origins=[
+            asdict(ObjectOrigin(entry.source, "supplementary", None, "definition"))
+        ],
     )
+    if entry.source.role == "source_data":
+        asset["asset_kind"] = "source_data"
+    url = urllib.parse.urlsplit(asset["url"])
+    path = url.path
+    if "/suppl_file/" in path:
+        asset["filename_hint"] = path.rsplit("/", 1)[-1]
+    if entry.material_fields:
+        entry.material_fields(entry, asset)
+    return asset
 
 
-def supplementary_file_suffixes(
-    *, extra_suffixes: tuple[str, ...] = ()
-) -> tuple[str, ...]:
-    return tuple(dict.fromkeys([*GENERIC_SUPPLEMENTARY_FILE_SUFFIXES, *extra_suffixes]))
+def attachment_assets(
+    entries: Sequence[AttachmentEntry], source_url: str
+) -> list[dict[str, Any]]:
+    aliases: dict[Any, list[dict[str, Any]]] = {}
+    for entry in entries:
+        if entry.equivalent_to:
+            aliases.setdefault(entry.equivalent_to, []).append(
+                asdict(ObjectOrigin(entry.source, "supplementary", None, "reference"))
+            )
+    assets = []
+    for entry in entries:
+        if (
+            not entry.targets
+            or entry.equivalent_to
+            or entry.source.role not in {"attachment", "source_data"}
+        ):
+            continue
+        asset = material_asset(entry, source_url)
+        asset["origins"].extend(aliases.get(entry.source, ()))
+        assets.append(asset)
+    return assets
 
 
-def has_supplementary_file_suffix(
-    url: str, *, extra_suffixes: tuple[str, ...] = ()
-) -> bool:
-    lowered_url = normalize_text(str(url or "")).lower()
-    return any(
-        token in lowered_url
-        for token in supplementary_file_suffixes(extra_suffixes=extra_suffixes)
-    )
-
-
-def _supplementary_anchor_is_supported(
-    anchor: Any, *, noise_profile: str | None = None
-) -> bool:
-    if not isinstance(anchor, Tag):
-        return False
-
-    href = normalize_text(str(anchor.get("href") or ""))
-    if not href or href.lower().startswith(("#", "javascript:")):
-        return False
-    text = normalize_text(anchor.get_text(" ", strip=True)).lower()
-    if any(
-        token in text for token in supplementary_text_tokens_for_profile(noise_profile)
-    ):
-        return True
-    lowered_href = href.lower()
-    if "/article-supplement/" in lowered_href:
-        return True
-    return has_supplementary_file_suffix(lowered_href)
-
-
-def _supplementary_asset_from_anchor(
-    anchor: Any,
-    source_url: str,
-    *,
-    noise_profile: str | None = None,
-) -> dict[str, str] | None:
-    if not isinstance(anchor, Tag):
-        return None
-    if not _supplementary_anchor_is_supported(anchor, noise_profile=noise_profile):
-        return None
-
+def _anchor_fields(anchor: Tag, source_url: str) -> dict[str, Any]:
     href = normalize_text(str(anchor.get("href") or ""))
     heading = (
         normalize_text(anchor.get_text(" ", strip=True)) or "Supplementary Material"
-    )
-    heading = re.sub(
-        r"\s*\(\s*download\s+pdf\s*\)\s*$", "", heading, flags=re.IGNORECASE
     )
     absolute_href = urllib.parse.urljoin(source_url, href)
     return {
@@ -125,35 +85,3 @@ def _supplementary_asset_from_anchor(
         ),
         "source_page_url": source_url,
     }
-
-
-def extract_supplementary_assets(
-    html_text: str,
-    source_url: str,
-    *,
-    noise_profile: str | None = None,
-    source_objects: bool = False,
-) -> list[dict[str, str]]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    assets: dict[str, dict[str, str]] = {}
-    for anchor in soup.find_all("a", href=True):
-        asset = _supplementary_asset_from_anchor(
-            anchor, source_url, noise_profile=noise_profile
-        )
-        if asset:
-            key = asset["anchor_key"] if source_objects else asset["url"]
-            if not source_objects:
-                asset.pop("anchor_key")
-                asset.pop("source_control_selector", None)
-            assets.setdefault(key, asset)
-    return list(assets.values())
-
-
-__all__ = [
-    "GENERIC_SUPPLEMENTARY_FILE_SUFFIXES",
-    "GENERIC_SUPPLEMENTARY_TEXT_TOKENS",
-    "extract_supplementary_assets",
-    "has_supplementary_file_suffix",
-    "supplementary_file_suffixes",
-    "supplementary_text_tokens_for_profile",
-]

@@ -5,9 +5,12 @@ from __future__ import annotations
 import copy
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import asdict
 from datetime import datetime
 from typing import Any, cast
 from urllib.parse import urljoin
+
+from bs4 import Tag
 
 from ..arxiv_id import (
     arxiv_id_from_doi,
@@ -19,15 +22,16 @@ from ..arxiv_id import (
     normalize_arxiv_id,
 )
 from ..extraction.html.semantics import SECTION_HEADING_PATTERN
+from ..extraction.html.shared import source_selector
 from ..http import PDF_MIME_TYPE
 from ..metadata.types import MetadataMergeRule, ProviderMetadata, merge_metadata_layers
+from ..models.attribution import AuthorRecord
 from ..publication_dates import normalize_publication_dates, publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, NOT_SUPPORTED
 from ..utils import dedupe_authors, normalize_text
-from ._arxiv_authors import extract_arxiv_authors
+from ._arxiv_authors import arxiv_byline
 from ._arxiv_html import (
-    Tag,
     _arxiv_ar5iv_selectors,
     _arxiv_select_one,
     _clean_arxiv_frontmatter_text,
@@ -175,6 +179,17 @@ def metadata_from_abstract(abstract, requested_id: str) -> ProviderMetadata:
             "primary_category": categories[0] if categories else None,
             "categories": categories,
             "keywords": categories,
+            "license_urls": _dedupe_metadata_text_values(
+                [
+                    href
+                    for link in abstract.select(
+                        "#abs-outer .full-text > .abs-license > a[href]"
+                    )
+                    if (href := str(link["href"]).strip()).startswith(
+                        ("http://", "https://")
+                    )
+                ]
+            ),
             "publication_dates": publication_date("issued", issued, "arxiv:published"),
             "citation_pdf_url": canonical_arxiv_pdf_url(version)
             if arxiv_id_from_query(meta("citation_pdf_url"))
@@ -318,12 +333,105 @@ def _extract_arxiv_watermark_metadata(root: Any) -> dict[str, Any]:
     return {}
 
 
+def _same_version(source_url: str, metadata: Mapping[str, Any], version: str) -> bool:
+    return (
+        bool(re.search(r"v\d+$", version))
+        and metadata.get("arxiv_id") == version
+        and source_url == canonical_arxiv_html_url(version)
+    )
+
+
+def watermarked_title(
+    soup: Tag, source_url: str, metadata: Mapping[str, Any]
+) -> str | None:
+    """The HTML-only route can verify a second printed title on the same version."""
+    title = soup.select_one("head > title")
+    stamp = soup.select_one("#infobox > #watermark-tr")
+    if not title or not stamp or stamp.find_parent("article"):
+        return None
+    match = _ARXIV_WATERMARK_PATTERN.fullmatch(normalize_text(stamp.get_text()))
+    if not match or not _same_version(source_url, metadata, match["arxiv_id"]):
+        return None
+    return normalize_text(title.get_text())
+
+
+def verified_catalogue(
+    source_url: str,
+    metadata: Mapping[str, Any],
+    catalogue: Mapping[str, Any] | None,
+) -> Mapping[str, Any] | None:
+    if not catalogue:
+        return None
+    version = str(catalogue.get("arxiv_id") or "")
+    if not _same_version(source_url, metadata, version):
+        return None
+    return catalogue
+
+
+def mark_catalogue_frontmatter(
+    article: Tag, catalogue: Mapping[str, Any] | None
+) -> None:
+    """Bind an unlabelled title page to the independently read, versioned abstract."""
+    if not catalogue or article.select_one("h1, .ltx_abstract"):
+        return
+    lead = article.select_one(":scope > div.ltx_logical-block:first-child")
+    if not lead:
+        return
+    summary = lead.find_next_sibling()
+    if not summary or not summary.css.match("div.ltx_para.ltx_noindent"):
+        return
+    page_break = summary.find_next_sibling()
+    if not page_break or not page_break.css.match(".ltx_pagination:has(+ nav.ltx_TOC)"):
+        return
+    lines = lead.select(":scope > div.ltx_para > p.ltx_p.ltx_align_center")
+    paragraph = summary.select_one(":scope > p.ltx_p:only-child")
+    if len(lines) < 3 or not paragraph:
+        return
+    title, byline, *units = lines
+    if (
+        title.select_one(":not(span.ltx_text, br.ltx_break)")
+        or normalize_text(" ".join(title.stripped_strings)) != catalogue.get("title")
+        or not all(
+            line.select_one(":scope > sup.ltx_sup + span.ltx_font_italic")
+            for line in units
+        )
+    ):
+        return
+    marks = byline.select(":scope > span.ltx_text > sup.ltx_sup")
+    if not marks or [
+        normalize_text(str(m.previous_sibling)).lstrip(", ") for m in marks
+    ] != catalogue.get("authors"):
+        return
+
+    # The catalogue may spell a one-letter blackboard-bold argument without
+    # braces. Restrict this equivalence to delimited formulae in the abstract.
+    def literal(match: re.Match[str]) -> str:
+        tex = re.sub(r"\\mathbb\s+([A-Za-z])", r"\\mathbb{\1}", match[1])
+        return "$" + re.sub(r"\s*/\s*", "/", tex) + "$"
+
+    content = copy.deepcopy(paragraph)
+    for math in content.find_all("math"):
+        tex = math.get("alttext")
+        if not tex or not math.annotation or math.annotation.get_text() != tex:
+            return
+        math.replace_with(f"${tex}$")
+    expected = re.sub(r"\$([^$]+)\$", literal, str(catalogue.get("abstract") or ""))
+    if not expected or normalize_text(content.get_text()) != expected:
+        return
+    title.name = "h1"
+    title["class"] = ["ltx_title_document"]
+    lead["data-paper-fetch-section-kind"] = "front_matter"
+    lead["data-paper-fetch-source"] = source_selector(lead)
+    summary["class"] = [*summary.get("class", ()), "ltx_abstract"]
+
+
 def _extract_arxiv_html_frontmatter(
     soup: Any,
     article: Any,
     source_url: str,
     *,
     metadata: Mapping[str, Any],
+    catalogue: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     if not isinstance(article, Tag):
         return {}
@@ -370,9 +478,13 @@ def _extract_arxiv_html_frontmatter(
         )
     if title:
         html_metadata["title"] = title
-    authors = extract_arxiv_authors(article)
-    if authors:
-        html_metadata["authors"] = authors
+    html_metadata.update(
+        arxiv_byline(
+            article,
+            source_url,
+            catalogue_authors=catalogue.get("authors", ()) if catalogue else (),
+        )
+    )
     if abstract:
         html_metadata["abstract"] = abstract
     if watermark_metadata.get("publication_dates"):
@@ -388,6 +500,92 @@ def _extract_arxiv_html_frontmatter(
         html_metadata["keywords"] = [watermark_metadata["primary_category"]]
     html_metadata.pop("source_url", None)
     return html_metadata
+
+
+def _merge_byline(merged, html, companion):
+    """An ordered author list is not additive across representations."""
+    names = list(html["authors"])
+    cited = list(companion.get("authors") or ())
+    merged["authors"] = names
+    if not cited or names == cited:
+        return
+    # LaTeXML sometimes classifies the last row of names as an affiliation.
+    # Require exact agreement on both the ordered prefix and the whole row.
+    extra = cited[len(names) :]
+    if extra and cited[: len(names)] == names:
+        for unit in html.get("affiliations", ()):
+            if unit["text"] != ", ".join(extra):
+                continue
+            uid = unit["affiliation_id"]
+            merged["affiliations"] = [
+                u for u in html["affiliations"] if u["affiliation_id"] != uid
+            ]
+            cards = copy.deepcopy(html["author_records"])
+            notes = copy.deepcopy(html.get("author_notes", []))
+            for card in cards:
+                if uid in card["affiliation_ids"]:
+                    card["affiliation_ids"].remove(uid)
+            for i, name in enumerate(extra, len(names)):
+                author = AuthorRecord(
+                    f"author-{i + 1}", name, i, source_selector=unit["source_selector"]
+                )
+                for note in notes:
+                    if not note["author_ids"] and note["source_text"].startswith(
+                        name + " "
+                    ):
+                        note["author_ids"] = [author.author_id]
+                        author.note_ids.append(note["record_id"])
+                cards.append(asdict(author))
+            merged.update(authors=cited, author_records=cards, author_notes=notes)
+            return
+    # Keep the spelling and order of the versioned paper, with a trace of
+    # discrepancies in the catalogue, rather than appending alternate names.
+    merged["field_conflicts"] = [
+        {
+            "field": "authors",
+            "selected": names,
+            "selected_source": ".ltx_authors",
+            "alternative": cited,
+            "alternative_source": "resolver.authors",
+            "reason": "versioned_html_byline",
+        }
+    ]
+
+
+def bind_byline_footnotes(
+    root: Tag, merged: Mapping[str, Any], companion: Mapping[str, Any]
+) -> None:
+    """Resolve a footnote in a second row only after the entire byline agrees."""
+    if not companion.get("authors") or companion["authors"] != merged.get("authors"):
+        return
+    for row in root.select(
+        ".ltx_authors .ltx_role_affiliation:has(.ltx_role_footnote)"
+    ):
+        selector = source_selector(row)
+        authors = [
+            card
+            for card in merged.get("author_records", ())
+            if card["source_selector"] == selector
+        ]
+        for mark in row.select(".ltx_role_footnote"):
+            before = mark.previous_sibling
+            content = mark.select_one(".ltx_note_content")
+            if not isinstance(before, str) or content is None:
+                continue
+            name = normalize_text(before).rsplit(", ", 1)[-1]
+            matches = [a for a in authors if a["display_name"] == name]
+            if len(matches) != 1:
+                continue
+            owner = matches[0]
+            for note in merged.get("author_notes", ()):
+                if (
+                    note["source_selector"] == source_selector(content)
+                    and not note["author_ids"]
+                ):
+                    note["author_ids"] = [owner["author_id"]]
+                    owner["note_ids"].append(note["record_id"])
+                    if note["role"] == "correspondence":
+                        owner["corresponding"] = True
 
 
 def _merge_arxiv_metadata_layers(
@@ -424,22 +622,18 @@ def _merge_arxiv_metadata_layers(
     merged["official_provider"] = True
     merged["journal_title"] = normalize_text(merged.get("journal_title")) or "arXiv"
     merged["publisher"] = normalize_text(merged.get("publisher")) or "arXiv"
-    # A versioned HTML author list is an ordered list, not additive metadata.
-    # Appending alternate spellings creates duplicate people when initials or spelling
-    # differ from the paper (observed in the Wunder and MoE-Prism originals).
-    html_authors = dedupe_authors(
-        [str(item) for item in (html_metadata or {}).get("authors") or []]
-    )
-    abstract_authors = dedupe_authors(
-        [str(item) for item in (abstract_metadata or {}).get("authors") or []]
-    )
-    # LaTeXML can put coauthors in affiliation nodes (GAN). Keep the complete
-    # abstract-page list in that case, without concatenating alternate name spellings.
-    merged["authors"] = (
-        abstract_authors
-        if len(abstract_authors) > len(html_authors)
-        else html_authors or dedupe_authors(list(merged.get("authors") or []))
-    )
+    if html_metadata and html_metadata.get("author_records"):
+        _merge_byline(merged, html_metadata, abstract_metadata or derived_metadata)
+    else:
+        # Metadata-only callers have lists, without HTML ownership records.
+        # Keep the longer list intact, preferring HTML spelling on ties.
+        names = dedupe_authors(list((html_metadata or {}).get("authors") or []))
+        cited = dedupe_authors(list((abstract_metadata or {}).get("authors") or []))
+        merged["authors"] = (
+            cited
+            if len(cited) > len(names)
+            else names or dedupe_authors(list(merged.get("authors") or []))
+        )
     merged["keywords"] = _dedupe_metadata_text_values(
         [
             *((html_metadata or {}).get("keywords") or []),

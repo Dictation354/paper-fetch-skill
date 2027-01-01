@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.providers import _science_html
 
@@ -245,8 +246,8 @@ def test_finalize_uses_actual_candidate_text_not_reference_count(body, missing):
         + body
         + '</div></div></div></section><div id="R99">Not a reference</div>'
     )
-    _, result = _science_html.finalize_extraction(
-        html, "https://www.science.org/doi/example", "Body", {}
+    result = _science_html.reference_payload(
+        BeautifulSoup(html, "lxml"), "https://www.science.org/doi/example"
     )
     assert result.get("missing_reference_targets", []) == missing
     assert len(result.get("references", [])) == (0 if missing else 1)

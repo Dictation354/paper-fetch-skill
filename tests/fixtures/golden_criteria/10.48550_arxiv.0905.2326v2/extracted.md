@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 5804
+token_estimate: 5796
 ---
 
 # The Ultraviolet Behavior of ${{\cal N}=8}$ Supergravity at Four Loops
@@ -17,9 +17,9 @@ UCLA/09/TEP/09/47 SLAC–PUB–13608
 
 ## Author notes
 
-Z. Bern<sup><em>a</em></sup>, J. J. Carrasco<sup><em>a</em></sup>, L. J. Dixon<sup><em>b</em></sup>, H. Johansson<sup><em>a</em></sup>, and R. Roiban<sup><em>c</em></sup>:
+Z. Bern<sup>*a*</sup>, J. J. Carrasco<sup>*a*</sup>, L. J. Dixon<sup>*b*</sup>, H. Johansson<sup>*a*</sup>, and R. Roiban<sup>*c*</sup> :
 
-Affiliation: <sup><em>a</em></sup>Department of Physics and Astronomy, UCLA, Los Angeles, CA 90095-1547, USA <sup><em>b</em></sup>SLAC National Accelerator Laboratory, Stanford University, Stanford, CA 94309, USA <sup><em>c</em></sup>Department of Physics, Pennsylvania State University, University Park, PA 16802, USA
+Affiliation: <sup>*a*</sup>Department of Physics and Astronomy, UCLA, Los Angeles, CA 90095-1547, USA <br><sup>*b*</sup>SLAC National Accelerator Laboratory, Stanford University, Stanford, CA 94309, USA <br><sup>*c*</sup>Department of Physics, Pennsylvania State University, University Park, PA 16802, USA
 
 ## Abstract
 
@@ -35,7 +35,7 @@ Indeed, all studies to date conclude that supersymmetry and gauge invariance alo
 
 ## Notes
 
-<sup>1</sup> Higher-dimensional maximal supergravities may be understood as dimensional reductions of ${{\cal N}=1}$ supergravity in $D=11$.
+<sup>1</sup>   Higher-dimensional maximal supergravities may be understood as dimensional reductions of ${{\cal N}=1}$ supergravity in $D=11$.
 
 In contrast, explicit computations of the four-graviton amplitude at successive loop orders have consistently revealed unexpected UV cancellations. Results at two loops strongly suggested \[[20](https://arxiv.org/html/0905.2326v2#bib.bib20)\], and at three loops proved \[[1](https://arxiv.org/html/0905.2326v2#bib.bib1), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\] that the $R^{4}$ divergence is absent in ${{\cal N}=8}$ supergravity. In addition, UV divergences are absent at three loops in $D<6$. The theory first diverges in $D=6$, and the counterterm has the schematic form ${\cal D}^{6}R^{4}$, where ${\cal D}$ is a space-time derivative acting on the Riemann tensors \[[2](https://arxiv.org/html/0905.2326v2#bib.bib2)\]. The computation described in this letter reveals no UV divergences at four loops in both $D=4$ and $D=5$, specifically ruling out a counterterm of the form ${\cal D}^{6}R^{4}$ in $D=5$. The origin of the observed UV properties is, however, not yet properly understood.
 
@@ -43,11 +43,11 @@ It is worth noting that more speculative field-theoretic studies have suggested 
 
 ![Figure 1](https://arxiv.org/html/0905.2326v2/VacuumTopology.png)
 
-**Figure 1.** Vacuum graphs from which one can build the contributing four-point graphs by attaching external legs. They are also useful for classifying the UV divergences.
+**Figure 1:** Vacuum graphs from which one can build the contributing four-point graphs by attaching external legs. They are also useful for classifying the UV divergences.
 
 ![Figure 2](https://arxiv.org/html/0905.2326v2/ExampleL8.png)
 
-**Figure 2.** Four of the 50 distinct graphs corresponding to the integrals composing the result for $M_{4}^{\rm 4\hbox{-}loop}$.
+**Figure 2:** Four of the 50 distinct graphs corresponding to the integrals composing the result for $M_{4}^{\rm 4\hbox{-}loop}$.
 
 In this letter, we describe the four-loop four-particle amplitude of ${{\cal N}=8}$ supergravity, denoted by $M_{4}^{\rm 4\hbox{-}loop}$, which we represent as a sum of 50 four-loop integrals $I_{i}$,
 
@@ -85,7 +85,7 @@ The KLT relations are valid in arbitrary dimensions. Thus, if the ${{\cal N}=4}$
 
 ![Figure 3](https://arxiv.org/html/0905.2326v2/CutBasis.png)
 
-**Figure 3.** Evaluating these 11 cuts, along with 15 two-particle reducible cuts, suffices to uniquely determine the four-loop four-point amplitude. Each blob denotes a tree amplitude.
+**Figure 3:** Evaluating these 11 cuts, along with 15 two-particle reducible cuts, suffices to uniquely determine the four-loop four-point amplitude. Each blob denotes a tree amplitude.
 
 Following the method of maximal cuts \[[28](https://arxiv.org/html/0905.2326v2#bib.bib28), [2](https://arxiv.org/html/0905.2326v2#bib.bib2)\], we first fix those coefficients of the $\widetilde{N}_{i}(l_{j},k_{j})$ that contribute when the number of cut propagators is maximal—13 in this case. We then consider cuts with 12 cut lines, fixing the coefficients that appear in terms proportional to single inverse propagators $l_{n}^{2}$ (*i.e.*, contact terms). We continue this procedure down to nine cut lines, considering, in total, $2\,906$ distinct cuts. At this point, the resulting expression is complete, which we demonstrate using a set of 26 cuts, sufficient to completely determine any four-loop four-point amplitude in any massless theory. The 11 cuts that cannot be straightforwardly verified using lower-loop four-point amplitudes in two-particle cuts are shown in fig. [3](https://arxiv.org/html/0905.2326v2#S0.F3).
 
@@ -128,15 +128,15 @@ Only 12 of the 50 integrals have a nonvanishing $N_{i}^{(8)}$; all of them are a
 $$
 \begin{aligned}
 \displaystyle N_{25}^{(8)} & \displaystyle= & \displaystyle\frac{1}{8}l^{2}_{5}l^{2}_{6}l^{2}_{7}\Bigl[(30s^{2}+13t^{2}+13u^{2})l^{2}_{9} \\
-\displaystyle\hskip 31.2982pt\hbox{}-(32s^{2}+19t^{2}+19u^{2})l^{2}_{8}\Bigr]\,,
+ &  & \displaystyle\hskip 31.2982pt\hbox{}-(32s^{2}+19t^{2}+19u^{2})l^{2}_{8}\Bigr]\,,
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
 \displaystyle N_{32}^{(8)} & \displaystyle= & \displaystyle\frac{1}{8}\Bigl\{2(7s^{2}+7t^{2}+6u^{2})l^{2}_{5}l^{2}_{8}l^{2}_{10}l^{2}_{12} \\
-\displaystyle\hskip 2.84544pt\hbox{}+l^{2}_{9}\Bigl[12(2s^{2}-t^{2}+2u^{2})l^{2}_{6}l^{2}_{7}l^{2}_{12} \\
-\displaystyle\hskip 22.76228pt\hbox{}-(24s^{2}+19t^{2}+19u^{2})l^{2}_{5}l^{2}_{8}l^{2}_{11}\Bigr]\Bigr\}\,.\hskip 14.22636pt
+ &  & \displaystyle\hskip 2.84544pt\hbox{}+l^{2}_{9}\Bigl[12(2s^{2}-t^{2}+2u^{2})l^{2}_{6}l^{2}_{7}l^{2}_{12} \\
+ &  & \displaystyle\hskip 22.76228pt\hbox{}-(24s^{2}+19t^{2}+19u^{2})l^{2}_{5}l^{2}_{8}l^{2}_{11}\Bigr]\Bigr\}\,.\hskip 14.22636pt
 \end{aligned}\tag{6}
 $$
 
@@ -172,7 +172,7 @@ Both the vacuum integral identities and the direct integral evaluation lead to t
 
 ![Figure 4](https://arxiv.org/html/0905.2326v2/VacuumRelations.png)
 
-**Figure 4.** Two of the vacuum relations used to analyze the $D=5$ divergence. They are valid in $D=5-2\epsilon$ to order $1/\epsilon$. Dots denote doubled propagators and $l^{2}_{1,2}=(l_{1}+l_{2})^{2}$ represents a numerator factor inside the integral.
+**Figure 4:** Two of the vacuum relations used to analyze the $D=5$ divergence. They are valid in $D=5-2\epsilon$ to order $1/\epsilon$. Dots denote doubled propagators and $l^{2}_{1,2}=(l_{1}+l_{2})^{2}$ represents a numerator factor inside the integral.
 
 The $k^{6}l^{6}$ cancellation rules out a ${\cal D}^{6}R^{4}$ counterterm in $D=5$. It implies that the first potential divergence is proportional to $k^{8}$ (since a divergence must have an even power of $k$), corresponding to $D=11/2$. As the four-loop four-point ${{\cal N}=4}$ sYM amplitude diverges in $D=11/2$ \[[24](https://arxiv.org/html/0905.2326v2#bib.bib24), [25](https://arxiv.org/html/0905.2326v2#bib.bib25)\], the corresponding ${{\cal N}=8}$ supergravity amplitude behaves no worse.
 

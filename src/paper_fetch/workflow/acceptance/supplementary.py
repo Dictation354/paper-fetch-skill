@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Collection
-from pathlib import Path
-from stat import S_ISREG
 from typing import Literal
 
 from ...models.schema import (
     FetchEnvelope,
     SupplementaryResult,
 )
+from ...quality.media import local_material
+from .fidelity import Fidelity
 from .identity import _identity_facet
 from .models import (
     FETCH_ACCEPTANCE_SCHEMA_VERSION,
@@ -34,33 +34,21 @@ from .models import (
 from .provenance import _normalized_codes
 
 
-def _local_material(asset):
-    path = asset.get("path")
-    if not path:
-        return False
-    try:
-        info = Path(path).stat()
-        return (
-            S_ISREG(info.st_mode)
-            and info.st_size > 0
-            and asset.get("downloaded_bytes", info.st_size) == info.st_size
-        )
-    except OSError:
-        return False
-
-
 def _summarize_supplementary(
     result: SupplementaryResult | None,
     operation: Literal["index", "download"] | None,
     *,
-    attached: bool = False,
     envelope: FetchEnvelope | None = None,
 ) -> SupplementaryAcceptance:
     if result is None:
         result = SupplementaryResult()
+    structured = result.structured_tables(
+        envelope.article.object_registry if envelope and envelope.article else None
+    )
     local = sum(
-        _local_material(asset) if attached else bool(asset.get("path"))
+        local_material(asset)
         for asset in result.assets
+        if asset.get("object_id") not in structured
     )
     suspected = 0
     operation = operation or result.operation or "download"
@@ -94,8 +82,9 @@ def _summarize_supplementary(
         identity_verified=result.identity_verified,
         discovered=len(result.assets),
         local=local,
+        structured=len(structured),
         failed=len(result.asset_failures),
-        not_archived=len(result.assets) - local,
+        not_archived=len(result.assets) - len(structured) - local,
     )
 
 
@@ -105,6 +94,7 @@ def _evaluate_supplementary_acceptance(
     expected_doi: str | None,
     requested_outputs: Collection[AcceptanceOutputKind | str] | None,
     materials: SupplementaryAcceptance,
+    fidelity: Fidelity,
 ) -> FetchAcceptanceReport:
     result = envelope.supplementary
     assert result is not None
@@ -203,10 +193,11 @@ def _evaluate_supplementary_acceptance(
         else OverallAcceptanceStatus.FAILED
         if not completed or missing
         else OverallAcceptanceStatus.COMPLETE
-        if satisfied and provenance_complete
+        if satisfied and provenance_complete and fidelity.status == "passed"
         else OverallAcceptanceStatus.DEGRADED
     )
     return FetchAcceptanceReport(
+        fidelity=fidelity,
         schema_version=FETCH_ACCEPTANCE_SCHEMA_VERSION,
         target="supplementary",
         overall=overall,

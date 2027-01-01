@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7394
+token_estimate: 8859
 ---
 
 # Relationship between loss of desiccation tolerance and programmed cell death (PCD) in mung bean (*Vigna radiata*) seeds
@@ -151,7 +151,7 @@ Data were expressed as the means ± SDs. Statistical analysis of the data for th
 
 ### Dehydration causes cell death of meristem cells
 
-Evans blue staining is a method for the rapid identification of cell death in which the dead cells are dyed blue. A clear increase in cell death in the mung bean hypocotyl due to dehydration was observed in a timely manner. The upper cortex of dehydrated mung bean hypocotyl was markedly colored after 3 h of preimbibition, the cortex and pith of hypocotyl were obviously stained after 6 h of preimbibition, and the meristem of hypocotyl showed obvious coloration after preimbibition for 18 h and 24 h (Fig 1 and S1 Supporting Information). The results of TTC staining (surviving cells are dyed red) indicated that with the increase in imbibition time, the base color of meristem gradually deepened, and the darkest color in the meristem was found at 18–24 h imbibition (Fig 2 and S2 Supporting Information).
+Evans blue staining is a method for the rapid identification of cell death in which the dead cells are dyed blue. A clear increase in cell death in the mung bean hypocotyl due to dehydration was observed in a timely manner. The upper cortex of dehydrated mung bean hypocotyl was markedly colored after 3 h of preimbibition, the cortex and pith of hypocotyl were obviously stained after 6 h of preimbibition, and the meristem of hypocotyl showed obvious coloration after preimbibition for 18 h and 24 h ([Fig 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g001) and [S1 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s005)). The results of TTC staining (surviving cells are dyed red) indicated that with the increase in imbibition time, the base color of meristem gradually deepened, and the darkest color in the meristem was found at 18–24 h imbibition ([Fig 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g002) and [S2 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s006)).
 
 **[Fig 1](https://doi.org/10.1371/journal.pone.0218513.g001)**
 
@@ -169,11 +169,11 @@ A, C, E, G and I represent the longitudinal section of the hypocotyl with 0, 3, 
 
 ![Figure 2](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0218513.g002)
 
-The above staining results (Figs 1 and 2) clearly suggest that the late stage of preimbibition is the stage of loss of desiccation tolerance, which leads to cell death in meristem cells and may be the main cause of the decline in vitality due to dehydration in the later stage of preimbibition.
+The above staining results (Figs [1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g001) and [2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g002)) clearly suggest that the late stage of preimbibition is the stage of loss of desiccation tolerance, which leads to cell death in meristem cells and may be the main cause of the decline in vitality due to dehydration in the later stage of preimbibition.
 
 ### Dehydration induces morphological changes in hypocotyl tissue cells
 
-The tissue cell morphology of mung bean hypocotyl stained with toluidine blue O at different preimbibition periods with/without dehydration treatment is presented in Fig 3 and S3 Supporting Information. For various periods (except at 3 h) without dehydration treatment, the cell morphology was full and intact, the nucleus and cytoplasm were clear, and the cell staining in all components except the nucleus was light. After 24 h of dehydration, morphological changes in cells, such as cell shrinkage and nucleus elongation, appeared in accordance with the increasing time of preimbibition, indicating that the morphological changes to cells in the late stage of imbibition are consistent with the morphological characteristics of cell death.
+The tissue cell morphology of mung bean hypocotyl stained with toluidine blue O at different preimbibition periods with/without dehydration treatment is presented in [Fig 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g003) and [S3 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s007). For various periods (except at 3 h) without dehydration treatment, the cell morphology was full and intact, the nucleus and cytoplasm were clear, and the cell staining in all components except the nucleus was light. After 24 h of dehydration, morphological changes in cells, such as cell shrinkage and nucleus elongation, appeared in accordance with the increasing time of preimbibition, indicating that the morphological changes to cells in the late stage of imbibition are consistent with the morphological characteristics of cell death.
 
 **[Fig 3](https://doi.org/10.1371/journal.pone.0218513.g003)**
 
@@ -185,7 +185,7 @@ A, C, E and G show the transverse sections of the hypocotyl with 3, 6, 18 and 24
 
 ### Dehydration induces subcellular structural changes in the mung bean hypocotyl
 
-The ultrastructures of the cell morphology of mung bean hypocotyls at different preimbibition periods with/without dehydration treatment are shown in Figs 4–6 and S4–S6 Supporting Information. During normal imbibition, the cell morphology of the hypocotyl tissue was plump, the cytoplasm and nucleus were distinct, the cell size and the ratio of nucleus to cytoplasm were stable, and the number of vacuoles increased with time. However, after 24 h of dehydration, the cell morphology, nucleus morphology and mitochondrial morphology of the meristem changed gradually with the time of imbibition. The cytoplasmic membrane boundary of hypocotyl meristem cells with 24 h of preimbibition is absent while the nuclear membrane disappeared, the nucleus became indistinct, and the outer mold of the mitochondria was destroyed, which conformed to the basic characteristics of PCD. The mitochondrial morphological changes occurred earlier than the nuclear morphological changes. Therefore, the results suggest that apoptosis in the mitochondria may induce PCD.
+The ultrastructures of the cell morphology of mung bean hypocotyls at different preimbibition periods with/without dehydration treatment are shown in Figs [4](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g004)–[6](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g006) and [S4](https://doi.org/10.1371/journal.pone.0218513.s008)–[S6](https://doi.org/10.1371/journal.pone.0218513.s010) Supporting Information. During normal imbibition, the cell morphology of the hypocotyl tissue was plump, the cytoplasm and nucleus were distinct, the cell size and the ratio of nucleus to cytoplasm were stable, and the number of vacuoles increased with time. However, after 24 h of dehydration, the cell morphology, nucleus morphology and mitochondrial morphology of the meristem changed gradually with the time of imbibition. The cytoplasmic membrane boundary of hypocotyl meristem cells with 24 h of preimbibition is absent while the nuclear membrane disappeared, the nucleus became indistinct, and the outer mold of the mitochondria was destroyed, which conformed to the basic characteristics of PCD. The mitochondrial morphological changes occurred earlier than the nuclear morphological changes. Therefore, the results suggest that apoptosis in the mitochondria may induce PCD.
 
 **[Fig 4](https://doi.org/10.1371/journal.pone.0218513.g004)**
 
@@ -215,15 +215,15 @@ A, C, E, G and I show meristematic cell mitochondria of the hypocotyl at 0, 3, 6
 
 #### Degradation of total DNA
 
-The DNA bands of mung bean hypocotyls with normal imbibition were not tailed, which indicates that the DNA of the hypocotyl was intact and did not degrade significantly. However, after dehydration, the tail of DNA bands increased significantly with prolonged preimbibition duration, indicating significant DNA degradation (S1 Fig and S7 Supporting Information).
+The DNA bands of mung bean hypocotyls with normal imbibition were not tailed, which indicates that the DNA of the hypocotyl was intact and did not degrade significantly. However, after dehydration, the tail of DNA bands increased significantly with prolonged preimbibition duration, indicating significant DNA degradation ([S1 Fig](https://doi.org/10.1371/journal.pone.0218513.s005) and [S7 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s011)).
 
 #### Appearance of TUNEL labeling cells
 
-TUNEL-labeled cells can be stained yellow, yellow-green and brown-yellow. During normal imbibition, there were no TUNEL-labeled cells in the hypocotyl tissue, showing a light gray background. After dehydration, the onset time of TUNEL labeling in preimbibed mung bean hypocotyls was 18 h, accompanied by an increase in the number of TUNEL-labeled cells with the prolongation of preimbibition time, which proved that PCD occurred after 18 h of preimbibition (S2 Fig and S8 Supporting Information).
+TUNEL-labeled cells can be stained yellow, yellow-green and brown-yellow. During normal imbibition, there were no TUNEL-labeled cells in the hypocotyl tissue, showing a light gray background. After dehydration, the onset time of TUNEL labeling in preimbibed mung bean hypocotyls was 18 h, accompanied by an increase in the number of TUNEL-labeled cells with the prolongation of preimbibition time, which proved that PCD occurred after 18 h of preimbibition ([S2 Fig](https://doi.org/10.1371/journal.pone.0218513.s006) and [S8 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s012)).
 
 #### Increase in the number of nucleosomes
 
-In normal imbibition, the number of nucleosomes in unit cell numbers is 0.033–0.037 U/g DW with no significant change. When the preimbibition duration reached 18–24 h, with the prolongation of imbibition time after dehydration, the number of nucleosomes increased gradually. The number of nucleosomes imbibed for 18–24 h reached 0.077–0.080 U/g DW, which was approximately 2 times the amount in nonimbibition conditions (Fig 7 and S9 Supporting Information).
+In normal imbibition, the number of nucleosomes in unit cell numbers is 0.033–0.037 U/g DW with no significant change. When the preimbibition duration reached 18–24 h, with the prolongation of imbibition time after dehydration, the number of nucleosomes increased gradually. The number of nucleosomes imbibed for 18–24 h reached 0.077–0.080 U/g DW, which was approximately 2 times the amount in nonimbibition conditions ([Fig 7](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g007) and [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013)).
 
 **[Fig 7](https://doi.org/10.1371/journal.pone.0218513.g007)**
 
@@ -235,7 +235,7 @@ ELISA quantity of nucleosomes from mung bean hypocotyls in different preimbibiti
 
 #### Increase in total nuclease activity
 
-Compared with normal imbibition, dehydration at the middle and late stages of preimbibition (6–24 h) significantly increased the total nuclease activity, which showed that the total nuclease activity at 24 h (4.313±0.074 U/g DW) was approximately 2.7 times higher than that at 6 h (1.568±0.007 U/g DW). In terms of comparisons of total nuclease activity and nucleosome content changes, the obvious magnitude of the change indicated that the site of total nuclease cleavage was not confined to the junction of nucleosomes, which also confirmed the results of DNA electrophoresis (Fig 8 and S9 Supporting Information).
+Compared with normal imbibition, dehydration at the middle and late stages of preimbibition (6–24 h) significantly increased the total nuclease activity, which showed that the total nuclease activity at 24 h (4.313±0.074 U/g DW) was approximately 2.7 times higher than that at 6 h (1.568±0.007 U/g DW). In terms of comparisons of total nuclease activity and nucleosome content changes, the obvious magnitude of the change indicated that the site of total nuclease cleavage was not confined to the junction of nucleosomes, which also confirmed the results of DNA electrophoresis ([Fig 8](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g008) and [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013)).
 
 **[Fig 8](https://doi.org/10.1371/journal.pone.0218513.g008)**
 
@@ -247,7 +247,7 @@ Activity of total nuclease from mung bean hypocotyls in different preimbibition 
 
 ### Dehydration increases caspase-like activity
 
-After dehydration, the activity of caspase-3 and caspase-9 increased significantly with the prolongation of imbibition time, especially during the middle and late preimbibition period (6–24 h) (Figs 9 and 10 and S10 Supporting Information).
+After dehydration, the activity of caspase-3 and caspase-9 increased significantly with the prolongation of imbibition time, especially during the middle and late preimbibition period (6–24 h) (Figs [9](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g009) and [10](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g010) and [S10 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s014)).
 
 **[Fig 9](https://doi.org/10.1371/journal.pone.0218513.g009)**
 
@@ -267,7 +267,7 @@ Activity of caspase-9 in mung bean hypocotyls in different preimbibition and deh
 
 ### Dehydration reverses mitochondrial membrane potential
 
-The protoplast staining of normal imbibed hypocotyls was red, indicating low mitochondrial potential. After dehydration, the protoplast staining of preimbibition (6–24 h), especially at 18–24 h, was similar to that of CCCP positive, indicating that mitochondrial membrane potential reversed (Fig 11 and S11 Supporting Information). To prove the quantitative accuracy of the results, flow cytometry was used to analyze the protoplasts stained with JC-1 in different preimbibition and dehydration states. The results showed, consistent with the protoplast staining, no obvious change in mitochondrial membrane potential in the undehydrated protoplasts (S3 Fig and S12 Supporting Information).
+The protoplast staining of normal imbibed hypocotyls was red, indicating low mitochondrial potential. After dehydration, the protoplast staining of preimbibition (6–24 h), especially at 18–24 h, was similar to that of CCCP positive, indicating that mitochondrial membrane potential reversed ([Fig 11](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g011) and [S11 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s015)). To prove the quantitative accuracy of the results, flow cytometry was used to analyze the protoplasts stained with JC-1 in different preimbibition and dehydration states. The results showed, consistent with the protoplast staining, no obvious change in mitochondrial membrane potential in the undehydrated protoplasts ([S3 Fig](https://doi.org/10.1371/journal.pone.0218513.s007) and [S12 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s016)).
 
 1. Regardless of the degree of imbibition and water content, the protoplast particles migrated from the upper quadrant to the lower quadrant in flow cytometry analysis; that is, dehydration could lead to a change in mitochondrial membrane potential.
 2. With the increase in hydration, the proportions and degree of downward migration of protoplast particles increased significantly. After 18 h of preimbibition, there were almost no protoplast particles in situ in the upper quadrant.
@@ -282,7 +282,7 @@ A, D, G, J and M show the positive control of preimbibed protoplasts 3, 6, 18 an
 
 ### Dehydration leads to the release of cytochrome C into the cytoplasm
 
-During normal imbibition, cytochrome C distributes steadily in mitochondria and does not leak into the cytoplasm. The effect of dehydration on the distribution of cytochrome C was obvious, especially the increase of cytoplasmic staining in the hypocotyl tissue after 18 h and 24 h preimbibition, which indicates that dehydration would lead to the release of cytochrome C into the cytoplasm (Fig 12 and S13 Supporting Information). This is consistent with the timing of mitochondrial membrane potential reversal.
+During normal imbibition, cytochrome C distributes steadily in mitochondria and does not leak into the cytoplasm. The effect of dehydration on the distribution of cytochrome C was obvious, especially the increase of cytoplasmic staining in the hypocotyl tissue after 18 h and 24 h preimbibition, which indicates that dehydration would lead to the release of cytochrome C into the cytoplasm ([Fig 12](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g012) and [S13 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s017)). This is consistent with the timing of mitochondrial membrane potential reversal.
 
 **[Fig 12](https://doi.org/10.1371/journal.pone.0218513.g012)**
 
@@ -294,7 +294,7 @@ A, C, E and G show hypocotyl tissue at 3, 6, 18 and 24 h of preimbibition, respe
 
 ### Dehydration increases the cytoplasmic Ca<sup>2+</sup> concentration of protoplasts
 
-In the normal imbibition process, the cytoplasmic Ca<sup>2+</sup> concentration increased slightly first and then decreased. In the early and middle stages of preimbibition (3–6 h), dehydration significantly increased the cytoplasmic Ca<sup>2+</sup> concentration of protoplasts to 1.25–1.5 μmol/L, which was 5–7 times higher than that of resting cytoplasmic Ca<sup>2+</sup> in animal cells, but there was no significant difference between the middle and late stages of preimbibition. The change in cytoplasmic Ca<sup>2+</sup> concentration preceded PCD events, such as mitochondrial membrane potential reversal and cytochrome C release (Fig 13 and S14 Supporting Information).
+In the normal imbibition process, the cytoplasmic Ca<sup>2+</sup> concentration increased slightly first and then decreased. In the early and middle stages of preimbibition (3–6 h), dehydration significantly increased the cytoplasmic Ca<sup>2+</sup> concentration of protoplasts to 1.25–1.5 μmol/L, which was 5–7 times higher than that of resting cytoplasmic Ca<sup>2+</sup> in animal cells, but there was no significant difference between the middle and late stages of preimbibition. The change in cytoplasmic Ca<sup>2+</sup> concentration preceded PCD events, such as mitochondrial membrane potential reversal and cytochrome C release ([Fig 13](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g013) and [S14 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s018)).
 
 **[Fig 13](https://doi.org/10.1371/journal.pone.0218513.g013)**
 
@@ -306,99 +306,135 @@ Concentration of cytoplasmic Ca<sup>2+</sup> in mung bean hypocotyl tissue in di
 
 ## Discussion
 
-Evans blue staining and TTC staining are important methods for identifying dead/surviving cells. Our results show that dehydration leads to cell death and that the degree of cell death increases with the prolongation of preimbibition time. It can be inferred that the damage of dehydration stress causes a decrease in seed viability, mainly due to the death of the meristem (Figs 1 and 2 and S1 and S2 Supporting Information). PCD or apoptotic cells have unique morphological characteristics \[15\], showing cytoskeletal destruction, cell volume shrinkage and increased density. Microstructural changes, especially subcellular changes, have always been the gold standard for determining the existence of PCD events. Therefore, this experiment is aimed at the microscopic results in cells and the changes in subcellular structure. During the experiment, it was observed that dehydration after preimbibition could induce the optical morphology of mung bean hypocotyl cells to show obvious PCD characteristics, such as abnormal nucleus morphology and increased vacuolation (Fig 3 and S3 Supporting Information). Nucleolus and nucleolus deformities, nuclear condensation, nuclear margination, nuclear envelope rupture, nuclear degradation and other PCD characteristics were also observed by electron microscopy (Figs 4 and 5 and S4 and S5 Supporting Information). The changes in mitochondrial morphology indicated that the number of ridges decreased at the middle stage of 6 h preimbibition, and the mitochondria ruptured and the outer membrane boundary disappeared in preimbibition after 24 h (Fig 6 and S6 Supporting Information).
+Evans blue staining and TTC staining are important methods for identifying dead/surviving cells. Our results show that dehydration leads to cell death and that the degree of cell death increases with the prolongation of preimbibition time. It can be inferred that the damage of dehydration stress causes a decrease in seed viability, mainly due to the death of the meristem (Figs [1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g001) and [2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g002) and [S1](https://doi.org/10.1371/journal.pone.0218513.s005) and [S2](https://doi.org/10.1371/journal.pone.0218513.s006) Supporting Information). PCD or apoptotic cells have unique morphological characteristics \[15\], showing cytoskeletal destruction, cell volume shrinkage and increased density. Microstructural changes, especially subcellular changes, have always been the gold standard for determining the existence of PCD events. Therefore, this experiment is aimed at the microscopic results in cells and the changes in subcellular structure. During the experiment, it was observed that dehydration after preimbibition could induce the optical morphology of mung bean hypocotyl cells to show obvious PCD characteristics, such as abnormal nucleus morphology and increased vacuolation ([Fig 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g003) and [S3 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s007)). Nucleolus and nucleolus deformities, nuclear condensation, nuclear margination, nuclear envelope rupture, nuclear degradation and other PCD characteristics were also observed by electron microscopy (Figs [4](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g004) and [5](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g005) and [S4](https://doi.org/10.1371/journal.pone.0218513.s008) and [S5](https://doi.org/10.1371/journal.pone.0218513.s009) Supporting Information). The changes in mitochondrial morphology indicated that the number of ridges decreased at the middle stage of 6 h preimbibition, and the mitochondria ruptured and the outer membrane boundary disappeared in preimbibition after 24 h ([Fig 6](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g006) and [S6 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s010)).
 
-DNA degradation occurs in the process of PCD, especially in the breakage of autokaryosomes \[16\]. DNA degradation characteristics of plant PCD are not as typical as those of animal cells \[17\]. DNA electrophoresis, nucleosome ELISA and TUNEL were employed to detect the integrity of cell DNA. The results showed that after dehydration, with the extension of imbibition time, the degree of DNA degradation increased (S1 Fig and S7 Supporting Information), the number of nucleosomes increased significantly (Fig 7 and S9 Supporting Information), the activity of total nuclease increased (Fig 8 and S9 Supporting Information), and the integrity of DNA was seriously damaged.
+DNA degradation occurs in the process of PCD, especially in the breakage of autokaryosomes \[16\]. DNA degradation characteristics of plant PCD are not as typical as those of animal cells \[17\]. DNA electrophoresis, nucleosome ELISA and TUNEL were employed to detect the integrity of cell DNA. The results showed that after dehydration, with the extension of imbibition time, the degree of DNA degradation increased ([S1 Fig](https://doi.org/10.1371/journal.pone.0218513.s005) and [S7 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s011)), the number of nucleosomes increased significantly ([Fig 7](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g007) and [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013)), the activity of total nuclease increased ([Fig 8](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g008) and [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013)), and the integrity of DNA was seriously damaged.
 
 Modern studies have shown that during animal PCD, cells are characterized by DNA marginalization (condensation) on the nuclear membrane and are divided into nucleosome-sized lengths. The nucleus and cytoplasm are broken down into vesicles, and macrophages clear the body in vivo. PCD in plants is similar to that of animals. In view of the changes in cell morphology, caspase activity and DNA integrity, it is suggested that PCD should exist as part of the dehydration response and in the hypocotyl tissue cells after dehydration in the late preimbibition stage.
 
-In the process of apoptosis of animal cells, caspase is the core executor; caspase-9 is the main inducing factor, and caspase-3 is the executor. Caspase-related or similar enzymes can be used as important markers of the occurrence of PCD in plants. The results show that dehydration significantly increased the activity of caspase-9 and caspase-3. At the late stage of preimbibition, caspase activities changed dramatically (Figs 9 and 10 and S10 Supporting Information), indicating that dehydration at the late stage of preimbibition could lead to PCD in hypocotyl cells.
+In the process of apoptosis of animal cells, caspase is the core executor; caspase-9 is the main inducing factor, and caspase-3 is the executor. Caspase-related or similar enzymes can be used as important markers of the occurrence of PCD in plants. The results show that dehydration significantly increased the activity of caspase-9 and caspase-3. At the late stage of preimbibition, caspase activities changed dramatically (Figs [9](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g009) and [10](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g010) and [S10 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s014)), indicating that dehydration at the late stage of preimbibition could lead to PCD in hypocotyl cells.
 
-Balk et al. \[18\] confirmed the relationship between cytochrome C release and PCD in mitochondrial mutants of PET1-CMS in sunflower. In this study, cytochrome C was distributed in the cytoplasm from 18 h to 24 h after imbibition (Fig 12 and S13 Supporting Information) and then combined with the reversal of mitochondrial membrane potential (Fig 11 and S11 Supporting Information) and the morphological changes of mitochondria (Fig 6 and S6 Supporting Information). Thus, it can be inferred that the mitochondrial apoptosis pathway may be the main form of dehydration-induced PCD. PCD-related factors released by mitochondria enter the cytoplasm in two ways: one is the loss of mitochondrial membrane integrity, and the other is the release through the mitochondrial permeability transition (PT) pore \[2\]. The results show that changes in the mitochondrial ridge caused an imbalance in respiratory electron transport from the middle stage of preimbibition, which could induce changes in the mitochondrial membrane potential, initiate PT channels and release apoptosis-inducing factors into the cytoplasm. The results of this experiment show that the mitochondrial membrane potential inversion, mitochondrial morphological changes, and cytochrome C distribution changes proved the above inference.
+Balk et al. \[18\] confirmed the relationship between cytochrome C release and PCD in mitochondrial mutants of PET1-CMS in sunflower. In this study, cytochrome C was distributed in the cytoplasm from 18 h to 24 h after imbibition ([Fig 12](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g012) and [S13 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s017)) and then combined with the reversal of mitochondrial membrane potential ([Fig 11](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g011) and [S11 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s015)) and the morphological changes of mitochondria ([Fig 6](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g006) and [S6 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s010)). Thus, it can be inferred that the mitochondrial apoptosis pathway may be the main form of dehydration-induced PCD. PCD-related factors released by mitochondria enter the cytoplasm in two ways: one is the loss of mitochondrial membrane integrity, and the other is the release through the mitochondrial permeability transition (PT) pore \[2\]. The results show that changes in the mitochondrial ridge caused an imbalance in respiratory electron transport from the middle stage of preimbibition, which could induce changes in the mitochondrial membrane potential, initiate PT channels and release apoptosis-inducing factors into the cytoplasm. The results of this experiment show that the mitochondrial membrane potential inversion, mitochondrial morphological changes, and cytochrome C distribution changes proved the above inference.
 
-The increase in cytoplasmic Ca<sup>2+</sup> concentration is a precursor signal event of PCD. For example, Pennel and Lamb \[19\] considered that the elevation of Ca<sup>2+</sup> concentration induced by ethylene is an important component of PCD signal transduction in plants. We observed that the increase in cytoplasmic Ca<sup>2+</sup> concentration occurred after dehydration in the early and middle stages of preimbibition, but there was no significant change in the late stage of preimbibition when PCD occurred (Fig 13 and S14 Supporting Information). The PT channel is the receptor with which plant mitochondria obtain the upstream signals of PCD and sense ATP, reactive oxygen species, Ca<sup>2+</sup> concentration and receptor signals \[20\]. The important target downstream of the Ca<sup>2+</sup> enhancement signal is the opening of the mitochondrial PT pore and the release of cytochrome C.
+The increase in cytoplasmic Ca<sup>2+</sup> concentration is a precursor signal event of PCD. For example, Pennel and Lamb \[19\] considered that the elevation of Ca<sup>2+</sup> concentration induced by ethylene is an important component of PCD signal transduction in plants. We observed that the increase in cytoplasmic Ca<sup>2+</sup> concentration occurred after dehydration in the early and middle stages of preimbibition, but there was no significant change in the late stage of preimbibition when PCD occurred ([Fig 13](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0218513/1/pone.0218513.xml#pone.0218513.g013) and [S14 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s018)). The PT channel is the receptor with which plant mitochondria obtain the upstream signals of PCD and sense ATP, reactive oxygen species, Ca<sup>2+</sup> concentration and receptor signals \[20\]. The important target downstream of the Ca<sup>2+</sup> enhancement signal is the opening of the mitochondrial PT pore and the release of cytochrome C.
 
 ## Conclusions
 
-The results of mitochondrial membrane potential and fluorescent in situ localization of cytochrome C, combined with the results of morphological changes in mitochondria, suggested that mitochondria are an important inducer and transmitter involved in PCD in the dehydration response process. That is, the mitochondrial apoptosis pathway can be considered the main form of dehydration-induced PCD. The whole process can be divided into dehydration induction, transfer changes in Ca<sup>2+</sup> and mitochondrial respiratory electron, ROS and Ca<sup>2+</sup>-induced mitochondrial membrane potential reversal, and cytochrome C release. The hypothesis of mitochondrial pathway PCD as the reason for loss of desiccation tolerance can be confirmed by classical morphological observation and by physiological and biochemical analysis (S4 Fig).
+The results of mitochondrial membrane potential and fluorescent in situ localization of cytochrome C, combined with the results of morphological changes in mitochondria, suggested that mitochondria are an important inducer and transmitter involved in PCD in the dehydration response process. That is, the mitochondrial apoptosis pathway can be considered the main form of dehydration-induced PCD. The whole process can be divided into dehydration induction, transfer changes in Ca<sup>2+</sup> and mitochondrial respiratory electron, ROS and Ca<sup>2+</sup>-induced mitochondrial membrane potential reversal, and cytochrome C release. The hypothesis of mitochondrial pathway PCD as the reason for loss of desiccation tolerance can be confirmed by classical morphological observation and by physiological and biochemical analysis ([S4 Fig](https://doi.org/10.1371/journal.pone.0218513.s004)).
 
 ## Supporting information
 
-- [S1 Fig](https://doi.org/10.1371/journal.pone.0218513.s001): Electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states.
+[S1 Fig](https://doi.org/10.1371/journal.pone.0218513.s001)
+
+Electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states.
 
 A shows electrophoresis of total DNA at 0, 3, 6, 18 and 24 h of preimbibition, while B shows electrophoresis of total DNA at 0, 3, 6, 18 and 24 h preimbibition after 24 h of dehydration.
 
 (TIF)
 
-- [S2 Fig](https://doi.org/10.1371/journal.pone.0218513.s002): TUNEL in mung bean hypocotyls in different preimbibition and dehydration states.
+[S2 Fig](https://doi.org/10.1371/journal.pone.0218513.s002)
+
+TUNEL in mung bean hypocotyls in different preimbibition and dehydration states.
 
 A, C, E and G show mung bean hypocotyl tissue at 3, 6, 18 and 24 h of preimbibition, respectively. B, D, F and H show the transverse section of the hypocotyl at 3, 6, 18 and 24 h of preimbibition after 24 h of dehydration, respectively.
 
 (TIF)
 
-- [S3 Fig](https://doi.org/10.1371/journal.pone.0218513.s003): Flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
+[S3 Fig](https://doi.org/10.1371/journal.pone.0218513.s003)
+
+Flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
 
 A, C, E, G and I represent the measurement of protoplasts at 3, 6, 18 and 24 h of preimbibition, respectively. B, D, F, H and J represent the measurement of protoplasts at 0, 3, 6, 18 and 24 h of preimbibition after 24 h of dehydration, respectively.
 
 (TIF)
 
-- [S4 Fig](https://doi.org/10.1371/journal.pone.0218513.s004): Illustration of the mechanism of PCD induced by dehydration in mung bean hypocotyls.
+[S4 Fig](https://doi.org/10.1371/journal.pone.0218513.s004)
+
+Illustration of the mechanism of PCD induced by dehydration in mung bean hypocotyls.
 
 (TIF)
 
-- [S1 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s005): Raw images of Evans blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
+[S1 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s005)
+
+Raw images of Evans blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S2 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s006): Raw images of TTC staining of mung bean hypocotyls in different preimbibition and dehydration states.
+[S2 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s006)
+
+Raw images of TTC staining of mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S3 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s007): Raw images of Toluidine blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
+[S3 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s007)
+
+Raw images of Toluidine blue staining of mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S4 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s008): Raw images of subcellular structure of meristematic cells from mung bean hypocotyls in different preimbibition and dehydration states.
+[S4 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s008)
+
+Raw images of subcellular structure of meristematic cells from mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S5 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s009): Raw images of ultrastructure of meristematic cell nuclei in different preimbibition and dehydration states.
+[S5 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s009)
+
+Raw images of ultrastructure of meristematic cell nuclei in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S6 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s010): Raw images of ultrastructure of meristematic cell mitochondria in different preimbibition and dehydration states.
+[S6 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s010)
+
+Raw images of ultrastructure of meristematic cell mitochondria in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S7 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s011): Raw images of electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states.
+[S7 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s011)
+
+Raw images of electrophoresis of total DNA from mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S8 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s012): Raw images of TUNEL in mung bean hypocotyls in different preimbibition and dehydration states.
+[S8 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s012)
+
+Raw images of TUNEL in mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013): Individual data points for analysis of nuclease activity and nucleosome content in mung bean hypocotyls in different preimbibition and dehydration states.
+[S9 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s013)
+
+Individual data points for analysis of nuclease activity and nucleosome content in mung bean hypocotyls in different preimbibition and dehydration states.
 
 (OPJ)
 
-- [S10 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s014): Individual data points for analysis of activities of caspase-3 and caspase-9 in mung bean hypocotyls in different preimbibition and dehydration states.
+[S10 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s014)
+
+Individual data points for analysis of activities of caspase-3 and caspase-9 in mung bean hypocotyls in different preimbibition and dehydration states.
 
 (OPJ)
 
-- [S11 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s015): Raw images of JC-1 staining of protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
+[S11 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s015)
+
+Raw images of JC-1 staining of protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S12 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s016): Raw images of flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
+[S12 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s016)
+
+Raw images of flow cytometer quantity of JC-1 staining in protoplasts from mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S13 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s017): Raw images of fluorescent in situ localization of cytochrome C from mung bean hypocotyls in different preimbibition and dehydration states.
+[S13 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s017)
+
+Raw images of fluorescent in situ localization of cytochrome C from mung bean hypocotyls in different preimbibition and dehydration states.
 
 (ZIP)
 
-- [S14 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s018): Individual data points for concentration of cytoplasmic Ca<sup>2+</sup> in mung bean hypocotyl tissue in different preimbibition and dehydration states.
+[S14 Supporting Information](https://doi.org/10.1371/journal.pone.0218513.s018)
+
+Individual data points for concentration of cytoplasmic Ca<sup>2+</sup> in mung bean hypocotyl tissue in different preimbibition and dehydration states.
 
 (XLSX)
 

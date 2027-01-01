@@ -2,13 +2,9 @@
 
 from __future__ import annotations
 
-from functools import partial
-
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
-    SCIENCE_FRONT_MATTER_EXACT_TEXTS,
-    SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS,
-    SCIENCE_SITE_RULE_OVERRIDES,
+    ATYPON_FRONT_MATTER_EXACT_TEXTS,
     ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
@@ -21,10 +17,8 @@ from ..reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from . import _science_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
-from .atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-    extract_scoped_html_assets,
-)
+from .atypon_browser_workflow.attachments import atypon_attachment_role
+from .atypon_browser_workflow.markdown import prepare_collateral_links
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import verified_supplement_filename
 from .browser_workflow.profile import ProviderBrowserProfile
@@ -33,25 +27,53 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["science"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
+SCIENCE_SITE_RULE_OVERRIDES = {
+    "candidate_selectors": [
+        "article[typeof='ScholarlyArticle'] section#bodymatter[data-extent='bodymatter'][property='articleBody']",
+        "article[typeof='ScholarlyArticle'] [data-extent='bodymatter']",
+        "[data-extent='bodymatter']",
+        "[property='articleBody']",
+        "#bodymatter",
+        ".article__fulltext",
+        ".article-view",
+    ],
+    "remove_selectors": [
+        "header .social-share",
+        ".jump-to-nav",
+        ".article-access-info",
+        ".references-tab",
+        ".permissions",
+        ".issue-item__citation",
+        ".article-header__access",
+        "#article_collateral_menu",
+        "#core-collateral-fulltext-options",
+        "#core-collateral-metrics",
+        "#core-collateral-share",
+        "#core-collateral-media",
+        "#core-collateral-figures",
+        "#core-collateral-tables",
+    ],
+    "drop_keywords": {"advert", "tab-nav", "jump-to"},
+    "drop_text": {"Permissions"},
+}
+
+SCIENCE_MASTHEAD_TEXTS = ("science",)
+SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS = SCIENCE_MASTHEAD_TEXTS
+SCIENCE_FRONT_MATTER_EXACT_TEXTS = (
+    *ATYPON_FRONT_MATTER_EXACT_TEXTS,
+    *SCIENCE_MASTHEAD_TEXTS,
+)
+
 SCIENCE_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
-    fallback_author_extractor=_science_html.extract_authors,
     blocked_resource_types=("image", "font", "media"),
     supplementary_index_wait_seconds=60.0,
 )
 
 
 class ScienceClient(BrowserWorkflowClient):
-    extract_asset_html_scopes = staticmethod(
-        partial(
-            extract_browser_workflow_asset_html_scopes,
-            publisher=_PROVIDER_SPEC.name,
-            select_scopes=_science_html.extract_asset_html_scopes,
-        )
-    )
     name = _PROVIDER_SPEC.name
     profile = SCIENCE_BROWSER_PROFILE
-    asset_rescan = "html"
 
     def pdf_http_only_failure(self, bootstrap) -> FailureDiagnostics | None:
         if (
@@ -68,15 +90,17 @@ class ScienceClient(BrowserWorkflowClient):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    attachment_role=atypon_attachment_role,
+    allow_missing_trailing_cell=True,
     terminal_error_category=BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     browser_asset_policy=BrowserAssetPolicy(
         click_supplements="during_body",
         download_filename=verified_supplement_filename,
     ),
     browser_page_policy=BrowserPagePolicy(
+        prepare_article_links=prepare_collateral_links,
         extract_source_markdown=_science_html.extract_source_markdown,
         prepare_browser_page=_science_html.prepare_browser_page,
-        scoped_asset_extractor=extract_scoped_html_assets,
         body_selectors=(
             "[data-extent='bodymatter']",
             "[property='articleBody']",
@@ -90,6 +114,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=ScienceClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        license_scope="#tab-information .core-copyright",
         name=_PROVIDER_DEFINITION.rules_name,
         aliases=_PROVIDER_DEFINITION.rules_aliases,
         availability=AvailabilityPolicy(

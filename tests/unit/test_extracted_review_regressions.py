@@ -2,12 +2,13 @@
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.markdown_render.sections import render_container_markdown
+from paper_fetch.extraction.markdown_render.sections import (
+    render_source_sections,
+)
 from paper_fetch.extraction.markdown_render.table_format import (
     escape_markdown_table_cell,
 )
 from paper_fetch.providers._ieee_html import _extract_ieee_html
-from paper_fetch.providers._iop_html import iop_before_inline_formula_normalization
 from paper_fetch.providers.html_springer_nature import prepare_nature_news_content
 
 
@@ -18,10 +19,8 @@ def test_browser_list_item_keeps_already_rendered_formula_link_and_scripts():
     in section <a href="#s1">1</a>, m s<sup>−1</sup>.</li></ul></article>""",
         "html.parser",
     )
-    iop_before_inline_formula_normalization(soup.article)
-    lines = []
-    render_container_markdown(soup.article, lines, level=2)
-    markdown = "\n".join(lines)
+    (section,) = render_source_sections(soup.article)
+    markdown = section.text
     assert r"$1 \cdot 10^{-8}$" in markdown
     assert "[1](#s1)" in markdown
     assert "s<sup>−1</sup>" in markdown

@@ -25,12 +25,15 @@ from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
 )
 from paper_fetch.providers.rsc import RscClient
-from paper_fetch.runtime import RuntimeContext
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support.acquired_publisher_inputs import capture_url_identity
 from tests.support.canonical_content import source_soup
-from tests.support.replay import build_article_from_fixture, persisted_fixture_markdown
+from tests.support.replay import (
+    build_article_from_fixture,
+    persisted_fixture_markdown,
+    replay_with_content,
+)
 from tests.support.scientific_content import scientific_text_key
 
 DOI = "10.1039/d5gc03562g"
@@ -101,8 +104,7 @@ def test_rsc_silverchair_golden_html_keeps_sections_references_and_asset_ownersh
     assert len(article.references) == 64
     assert article.references[0].doi == "10.1016/j.wasman.2007.09.011"
 
-    extraction = result.content.diagnostics["extraction"]
-    assets = extraction["extracted_assets"]
+    assets = result.content.extracted_assets
     figure = next(asset for asset in assets if asset["heading"] == "Fig. 1")
     assert figure["kind"] == "figure" and figure["section"] == "body"
     assert urlsplit(figure["url"]).path.endswith(
@@ -124,7 +126,7 @@ def test_rsc_silverchair_golden_html_keeps_sections_references_and_asset_ownersh
 @pytest.mark.parametrize("doi", HTML_DOIS)
 def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_path):
     fixture = golden_corpus_fixture_for_doi(doi)
-    article = build_article_from_fixture(fixture)
+    content, article = replay_with_content(fixture)
     snapshot = golden_criteria_asset(doi, "extracted.md")
     markdown = persisted_fixture_markdown(fixture, article)
     assert markdown == snapshot.read_text()
@@ -175,22 +177,25 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
                 identity(original_by_file[img["src"]]["source_image_url"])
                 for img in actual.select("img")
             ]
+            assert [img.get("alt") for img in actual.select("img")] == [
+                img.get("alt") for img in expected.select("img")
+            ]
 
     client = RscClient(None, {})
-    with RuntimeContext(env={}) as context:
-        plan = plan_browser_asset_download(
-            article_id=doi,
-            output_dir=tmp_path,
-            html_text=fixture.raw_path.read_text(),
-            source_url=fixture.source_url,
-            client=client,
-            context=context,
-            asset_profile="all",
-        )
-    by_preview = {
-        identity(asset["preview_url"]): asset["kind"] for asset in plan.body_assets
+    assets = client.inventory_for_profile(content, "all")
+    assert assets
+    plan = plan_browser_asset_download(
+        article_id=doi,
+        output_dir=tmp_path,
+        client=client,
+        asset_profile="all",
+        assets=assets,
+    )
+    by_source = {
+        identity(asset.get("preview_url") or asset["original_url"]): asset["kind"]
+        for asset in plan.body_assets
     }
-    assert by_preview == {
+    assert by_source == {
         identity(record["source_image_url"]): record["capture_kind"]
         for record in records
     }
@@ -231,8 +236,13 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
         assert doi.split("/")[1] in url
         assert asset["source_page_url"] == fixture.source_url
         assert output.find("a", href=url)
+    # The fallback is part of the source's table image metadata. It must
+    # never be promoted to visible prose or to an unrelated image.
+    assert markdown.count("Alt-text is not available") == len(
+        output.select('table img[alt="Alt-text is not available for this image."]')
+    )
     assert not re.search(
-        r"Formula unavailable|preloader\.gif|Alt-text is not available|Creative Commons|"
+        r"Formula unavailable|preloader\.gif|Creative Commons|"
         r"View large|Download slide|Open figure viewer|Skip to Main Content|"
         r"<(?:html|body|div|nav|button)\b|javascript:|license-icon",
         markdown,
@@ -273,16 +283,14 @@ def test_rsc_abstract_headings_notes_and_formulas_keep_source_content(doi):
     ]
     assert [heading for heading in rendered_headings if heading in headings] == headings
 
-    from paper_fetch.providers import _rsc_html
+    from paper_fetch.providers.rsc import RscClient
+    from tests.support.silverchair import html_inventory
 
-    body, supplements = _rsc_html.extract_asset_html_scopes(
-        fixture.raw_path.read_text(), fixture.source_url
-    )
-    assets = _rsc_html.extract_scoped_assets(
-        body,
+    assets = html_inventory(
+        RscClient(None, {}),
+        fixture.raw_path.read_text(),
         fixture.source_url,
         asset_profile="body",
-        supplementary_html_text=supplements,
     )
     native = {
         urlsplit(a["url"]).path
@@ -292,17 +300,15 @@ def test_rsc_abstract_headings_notes_and_formulas_keep_source_content(doi):
     for original in source.select(".formula-wrap"):
         number = original.select_one(":scope > .label").get_text(strip=True)
         formula = original.select_one(".disp-formula")
+        marker = f"\n\n{number}\n"
+        assert markdown.count(marker) == 1
+        actual = markdown.split(marker)[0].rsplit("\n\n", 1)[1]
         if image := formula.select_one("img"):
             assert urlsplit(image["data-src"]).path in native
             name = urlsplit(image["data-src"]).path.rsplit("/", 1)[-1]
-            assert f"![Formula](body_assets/{name}) {number}" in markdown.splitlines()
+            assert actual == f"![Formula](body_assets/{name})"
         else:
             expected = _dom_key(formula)
-            matches = [
-                line for line in markdown.splitlines() if line.endswith(f" {number}")
-            ]
-            assert len(matches) == 1
-            actual = matches[0].removesuffix(f" {number}")
             assert (
                 _dom_key(BeautifulSoup(MarkdownIt().renderInline(actual), "lxml"))
                 == expected
@@ -357,7 +363,7 @@ def test_rsc_table_note_keeps_linked_continuation_with_its_table(tmp_path):
     client = _replay_client(tmp_path, fixture.sample, str(source))
     article = client.fetch_result(doi, {"doi": doi}, None, asset_profile="body").article
     markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
-    following_marker = f"<sup><em>{second_marker}</em></sup>"
+    following_marker = f"<sup>*{second_marker}*</sup>"
     note = markdown[markdown.index(first_text) : markdown.index(following_marker)]
     assert note.startswith(first_text + "\n\n")
     assert note.count(f"[{label}]({href})") == 1
@@ -454,6 +460,33 @@ def test_current_and_historical_rsc_sections_and_bibliography_match_source(
         )
         current = result.article
         restored = article_from_payload(current.to_dict())
+        (declaration,) = source.select(
+            ".permissionstatement-section-wrapper .license-p > a[href]"
+        )
+        assert declaration.get_text(strip=True)
+        assert (
+            current.metadata.license_urls
+            == restored.metadata.license_urls
+            == [declaration["href"]]
+        )
+        if path == prior:
+            people = restored.metadata.author_records
+            units = restored.metadata.affiliations
+            names = source.select('head meta[name="citation_author"]')
+            addresses = source.select('head meta[name="citation_author_institution"]')
+            assert [row.display_name for row in people] == [
+                name["content"] for name in names
+            ]
+            assert [row.text for row in units] == [n["content"] for n in addresses]
+            for author, name in zip(people, names, strict=True):
+                assert author.affiliation_ids == [
+                    unit.affiliation_id
+                    for unit, node in zip(units, addresses, strict=True)
+                    if node.find_previous_sibling(
+                        "meta", attrs={"name": "citation_author"}
+                    )
+                    is name
+                ]
         markdown = restored.to_ai_markdown(
             include_refs="all", max_tokens="full_text", asset_profile="all"
         )
@@ -560,3 +593,200 @@ def test_reference_search_controls_keep_independent_bibliographic_link(tmp_path)
     assert rendered.count(url) == 1
     assert control.get_text(strip=True) not in reference.raw
     assert "Google Scholar" not in rendered
+
+
+def test_crystal_structure_lookup_preserves_the_public_client_name_offline(tmp_path):
+    from urllib.parse import parse_qsl
+
+    from paper_fetch.cli.reextract import offline_context
+    from paper_fetch.delivery.contracts import FetchExecutionOptions
+    from paper_fetch.models.segments import Link, walk_content
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1039/c4sc02365j"
+    fixture = golden_corpus_fixture_for_doi(doi)
+    metadata = {"doi": doi, "landing_page_url": fixture.source_url}
+    current = source_soup(fixture)
+    client_name = current.select_one("input#ClientShortName[name=ClientShortName]")
+    assert client_name["type"] == "hidden" and client_name["value"] == "RSCJ"
+    for path in (fixture.raw_path, golden_criteria_asset(doi, "original.html")):
+        html = path.read_text()
+        source = BeautifulSoup(html, "lxml")
+        (anchor,) = source.select("a.link-ccdc[href]")
+        href = anchor["href"]
+        assert parse_qsl(urlsplit(href).query) == [
+            ("pid", "ccdc:" + anchor.get_text(strip=True)),
+            ("issn", "2041-6520"),
+            ("id", "doi:" + doi),
+            ("sid", client_name["value"]),
+        ]
+        client = _replay_client(tmp_path, fixture.sample, html)
+        fetched = client.fetch_result(doi, metadata, None, asset_profile="none")
+        bundle = SourceSnapshotBundle.capture("rsc", doi, metadata, fetched.content)
+        snapshot = BeautifulSoup(bundle.primary, "lxml")
+        assert snapshot.select_one("a.link-ccdc")["href"] == href
+        assert not snapshot.select("input[type=hidden]")
+        with offline_context(
+            tmp_path, FetchExecutionOptions(save_source_snapshot=True)
+        ) as context:
+            replay = context.get_clients().get("rsc")
+            raw = extract_source_payload(replay, bundle, context)
+            restored = replay.to_article_model(metadata, raw, context=context)
+        for content, article in (
+            (fetched.content, fetched.article),
+            (raw.content, restored),
+        ):
+            assert article.metadata.license_urls == [
+                "https://creativecommons.org/licenses/by/3.0/"
+            ]
+            (link,) = [
+                item
+                for section in article.sections
+                if section.kind == "back_matter"
+                for item in walk_content(section.segments)
+                if isinstance(item, Link)
+                and urlsplit(item.destination).netloc == "www.ccdc.cam.ac.uk"
+            ]
+            assert link.destination == href
+            markdown = article.to_ai_markdown(max_tokens="full_text")
+            assert markdown.count(f"[{anchor.get_text(strip=True)}]({href})") == 1
+            assert not audit_source(content, article)["checks"]["issues"]
+        badge = snapshot.select_one(
+            ".permissionstatement-section-wrapper .license-creative-commons.hide "
+            ".license-icon-wrap > a[href]"
+        )
+        assert urlsplit(badge["href"]).path.rstrip("/") == "/licenses/by/4.0"
+        wrong = deepcopy(restored)
+        wrong.metadata.license_urls[:] = [badge["href"]]
+        issues = audit_source(raw.content, wrong)["checks"]["issues"]
+        assert any(i["code"] == "metadata_mismatch" for i in issues)
+
+
+def test_digital_discovery_keeps_symbols_heading_images_caption_and_notes(tmp_path):
+    from paper_fetch.cli.reextract import offline_context
+    from paper_fetch.delivery.contracts import FetchExecutionOptions
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.segments import MathInline, ObjectEmbed, walk_content
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.support.replay import freeze_reading_artifacts
+    from tests.support.verification.source_audit import audit_source
+    from tests.support.verification.source_coverage import source_elements
+
+    doi = "10.1039/d3dd00117b"
+    (record,) = json.loads(
+        golden_criteria_asset(doi, "acquisition/provenance.json").read_text()
+    )["records"]
+    html = golden_criteria_asset(doi, record["body_file"]).read_bytes()
+    assert hashlib.sha256(html).hexdigest() == record["sha256"]
+    page = BeautifulSoup(html.decode(), "lxml")
+    paths = {id(node): path for path, node in source_elements(page)}
+    sample = dict(
+        golden_criteria_sample_for_doi(doi), landing_url=record["requested_url"]
+    )
+    client = _replay_client(tmp_path, sample, html.decode())
+    metadata = {"doi": doi, "landing_page_url": sample["landing_url"]}
+    result = client.fetch_result(doi, metadata, None, asset_profile="none")
+    article = article_from_payload(json.loads(result.article.to_json()))
+    bundle = SourceSnapshotBundle.capture("rsc", doi, metadata, result.content)
+    assert bundle.primary == html and not bundle.resources
+    with offline_context(
+        tmp_path, FetchExecutionOptions(save_source_snapshot=True)
+    ) as ctx:
+        replay = ctx.get_clients().get("rsc")
+        raw = extract_source_payload(replay, bundle, ctx)
+        restored = replay.to_article_model(metadata, raw, context=ctx)
+    assert article.sections == result.article.sections == restored.sections
+    assert article.references == result.article.references == restored.references
+    assert (
+        article.object_registry
+        == result.article.object_registry
+        == restored.object_registry
+    )
+
+    files, checks = freeze_reading_artifacts(
+        restored, tmp_path / "readings", "all", root=tmp_path, operation="index"
+    )
+    assert not checks.issues and not checks.publication.issues
+    body = files["body.md"]
+    objects = json.loads(files["objects.json"])["objects"]
+    indexed = {entry["object_id"]: entry for entry in objects}
+    sections = {
+        s["section_id"]: s for s in json.loads(files["sections.json"])["sections"]
+    }
+
+    assert not audit_source(raw.content, restored)["checks"]["issues"]
+    symbols = page.select(
+        ".article-section-wrapper span.mathFormula:empty + math > mi:only-child"
+    )
+    assert [symbol.get_text() for symbol in symbols] == ["𝓁"] * 48
+    converted = [
+        part
+        for section in article.sections
+        for part in walk_content(section.segments)
+        if isinstance(part, MathInline)
+    ]
+    assert [(n.latex, n.degraded) for n in converted] == [
+        (r"\mathcal{l}", False)
+    ] * len(symbols)
+    assert body.count(rb"\mathcal{l}") == len(symbols)
+    assert article.quality.semantic_losses.formula_missing_count == 0
+    assert b"Formula unavailable" not in body
+    assert sum(entry["kind"] == "formula" for entry in objects) == 95
+
+    # The first two headings each use one URL for two different source nodes.
+    headings = page.select("h4.section-title:has(img)")
+    assert [heading["id"] for heading in headings] == [
+        "47307738",
+        "47307740",
+        "47307899",
+    ]
+    for heading, roles in zip(
+        headings, [["image", "formula"], ["image", "formula"], ["formula"]], strict=True
+    ):
+        images = heading.select("img.content-image")
+        assert len({img["data-src"] for img in images}) == 1
+        (section,) = [
+            s for s in article.sections if page.select_one(s.source_selector) is heading
+        ]
+        embeds = [n for n in section.rich_heading if isinstance(n, ObjectEmbed)]
+        assert [n.role for n in embeds] == roles
+        assert len({n.object_id for n in embeds}) == len(images)
+        line = sections[section.section_id]
+        assert line["level"] == 4
+        for embed, image in zip(embeds, images, strict=True):
+            obj = indexed[embed.object_id]
+            assert obj["section_id"] == section.section_id
+            assert paths[id(image)] in [
+                o["source"]["node_path"] for o in obj["origins"]
+            ]
+            (mark,) = [m for m in obj["occurrences"] if m["role"] == "inline_media"]
+            assert (
+                line["start_byte"]
+                <= mark["start_byte"]
+                < mark["end_byte"]
+                <= line["end_byte"]
+            )
+            assert body[mark["start_byte"] : mark["end_byte"]].decode()
+
+    (figure,) = [o for o in objects if o["reference_targets"] == ["fig6"]]
+    (formula,) = [o for o in objects if o["parent_role"] == "caption"]
+    assert formula["parent_object_id"] == figure["object_id"]
+    (caption,) = [m for m in figure["occurrences"] if m["role"] == "description"]
+    (mark,) = formula["occurrences"]
+    assert (
+        caption["start_byte"]
+        <= mark["start_byte"]
+        < mark["end_byte"]
+        <= caption["end_byte"]
+    )
+    notes = page.select(".footnote-section-wrapper > .fn[content-id]")
+    assert [n["content-id"] for n in notes] == ["fn1", "fn2"]
+    (section,) = [s for s in article.sections if s.heading == "Footnotes"]
+    assert section.kind == "back_matter"
+    assert [n.source.node_path for n in section.segments] == [
+        paths[id(tag)] for note in notes for tag in (note, note.p)
+    ]
+    assert b"IIS-1845922, OAC-1910213" in body

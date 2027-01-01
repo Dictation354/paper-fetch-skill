@@ -5,16 +5,16 @@ import shutil
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.markdown_render.formulas import (
-    render_html_formula_container,
-)
+from paper_fetch.extraction.rich_text import read_inline
+from paper_fetch.extraction.source_ledger import html_document
 from paper_fetch.formula.convert import formula_runtime_env
 from paper_fetch.formula.validation import (
     TexValidationSession,
-    formula_document,
+    formula_diagnostics,
     formula_validation_session,
     select_formula_latex,
 )
+from paper_fetch.models.segments import inline_text
 from tests.paths import REPO_ROOT
 
 
@@ -54,7 +54,7 @@ def test_html_fallback_compiles_and_original_failure_stays_visible(validator):
     payload = r'<span id="eq1" class="inline-formula"><tex-math>\bm{x}</tex-math><math alttext="\bm{x}"><mi mathvariant="bold">x</mi><annotation encoding="application/x-tex">\bm{x}</annotation></math></span>'
     node = BeautifulSoup(payload, "html.parser").span
     before = str(node)
-    rendered = render_html_formula_container(node)
+    rendered = inline_text(read_inline(node))
     assert r"\bm" not in rendered
     assert str(node) == before
     selection = next(iter(validator.selections.values()))
@@ -63,15 +63,29 @@ def test_html_fallback_compiles_and_original_failure_stays_visible(validator):
         r'<span class="inline-formula"><tex-math>\unavailableMacro{x}</tex-math></span>',
         "html.parser",
     ).span
-    assert render_html_formula_container(failed) == r"$\unavailableMacro{x}$"
+    assert inline_text(read_inline(failed)) == r"$\unavailableMacro{x}$"
     assert not validator.validate(r"\unavailableMacro{x}", False).valid
 
 
 def test_extraction_documents_isolate_macros_inside_one_fetch_session(validator):
-    @formula_document(new_document=True)
     def extract(expression):
-        return select_formula_latex(expression, None, display_mode=False)
+        with html_document(
+            "annualreviews", "<article/>", "https://example.org/document"
+        ) as source:
+            first = select_formula_latex(expression, None, display_mode=False)
+            with html_document(
+                "annualreviews", "<article/>", "https://example.org/document"
+            ) as nested:
+                assert nested is source
+                assert (
+                    select_formula_latex(expression, None, display_mode=False) is first
+                )
+            assert [item["source_tex"] for item in formula_diagnostics()] == [
+                expression
+            ]
+            return first
 
     assert extract(r"\newcommand{\documentOnly}{x}").valid
     assert not extract(r"\documentOnly").valid
+    assert [item["source_tex"] for item in formula_diagnostics()] == [r"\documentOnly"]
     assert validator.worker is None  # Parent fetch only collects diagnostics.

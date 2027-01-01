@@ -5,12 +5,12 @@ from pathlib import Path
 import pytest
 
 from paper_fetch.models.markdown import iter_markdown_images
-from paper_fetch.models.schema import FetchEnvelope, Quality
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.models.schema import FetchEnvelope, Quality, RenderOptions
 from paper_fetch.providers.plos import PlosClient
 from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.rendering import (
+    build_fetch_envelope,
     rewrite_markdown_asset_links,
 )
 from tests.support._paper_fetch_support import FixtureHtmlTransport
@@ -27,36 +27,26 @@ def test_plos_same_endpoint_formulas_keep_exact_identity_with_partial_download(
         f"https://journals.plos.org/ploscompbiol/article/file?id={DOI}.e00{i}&type=thumbnail"
         for i in (1, 2)
     ]
-    assets = [
-        {
-            "kind": "formula",
-            "heading": "Formula",
-            "section": "body",
-            "url": url,
-            "original_url": f"info:doi/{DOI}.e00{i}",
-            "anchor_key": f"info:doi/{DOI}.e00{i}",
-        }
-        for i, url in enumerate(urls, 1)
-    ]
-    body = (
-        "# Results\n\nBefore ![Formula]("
-        + urls[0]
-        + ") middle ![Formula]("
-        + urls[1]
-        + ") after.\n"
+    xml = f"""<article xmlns:xlink="http://www.w3.org/1999/xlink">
+    <front><article-meta><article-id pub-id-type="doi">{DOI}</article-id>
+    <title-group><article-title>Identity example</article-title></title-group></article-meta></front>
+    <body><sec><title>Results</title>
+    <p>Before <inline-formula><inline-graphic xlink:href="info:doi/{DOI}.e001"/></inline-formula>
+    middle <inline-formula><inline-graphic xlink:href="info:doi/{DOI}.e002"/></inline-formula> after.</p>
+    <p>{"More results were reported for both groups. " * 25}</p>
+    </sec></body></article>""".encode()
+    client = PlosClient(FixtureHtmlTransport({}), {})
+    payload = client._extract_xml_payload(
+        DOI,
+        {"doi": DOI},
+        xml,
+        "https://journals.plos.org/ploscompbiol/article?id=" + DOI,
+        "text/xml",
+        "ploscompbiol",
+        "versioned_mapping",
     )
-    payload = RawFulltextPayload(
-        provider="plos",
-        content=ProviderContent(
-            route_kind="xml",
-            source_url="https://journals.plos.org/ploscompbiol/article?id=" + DOI,
-            content_type="text/xml",
-            body=b"",
-            markdown_text=body,
-            merged_metadata={"doi": DOI, "title": "Identity example"},
-            extracted_assets=assets,
-        ),
-    )
+    assets = payload.content.extracted_assets
+    assert [a["url"] for a in assets] == urls
     downloaded = [
         {**asset, "path": str(tmp_path / f"e00{i}.png"), "download_url": asset["url"]}
         for i, asset in enumerate(assets[:downloaded_count], 1)
@@ -78,14 +68,15 @@ def test_plos_same_endpoint_formulas_keep_exact_identity_with_partial_download(
             == markdown
         )
         assert "info:doi/" not in markdown
+        envelope = build_fetch_envelope(
+            article,
+            modes={"article", "markdown"},
+            render=RenderOptions(asset_profile=profile, max_tokens="full_text"),
+        )
+        assert envelope.markdown == markdown
         saved = rewrite_markdown_asset_links(
-            markdown,
-            FetchEnvelope(
-                doi=DOI,
-                source=article.source,
-                article=article,
-                quality=Quality(has_fulltext=True),
-            ),
+            envelope.markdown,
+            envelope,
             target_path=tmp_path / "article.md",
         )
         assert [i.url for i in iter_markdown_images(saved)] == [
@@ -123,21 +114,25 @@ def test_plos_same_endpoint_formulas_keep_exact_identity_with_partial_download(
 
 
 def test_download_updates_the_matching_source_attachment_when_urls_are_shared():
-    from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
+    from paper_fetch.models.objects import ObjectRegistry
 
     url = "https://journals.plos.org/article/files"
     source = [
         {
             "kind": "supplementary",
             "anchor_key": key,
-            "original_url": url,
+            "url": url,
             "heading": key,
         }
         for key in ("s1", "s2")
     ]
-    merged = merge_extracted_and_downloaded_assets(
-        source, [{**source[0], "path": "assets/first.tif"}]
-    )
+    registry = ObjectRegistry(DOI, "plos", url, "xml", True)
+    registry.declare(source)
+    first, second = registry.asset_rows()
+    assert first["object_id"] != second["object_id"]
+    merged = registry.for_article(
+        [], [dict(first, path="assets/first.tif")], [], "all"
+    ).asset_rows()
     assert [item["anchor_key"] for item in merged] == ["s1", "s2"]
     assert [item.get("path") for item in merged] == ["assets/first.tif", None]
 
@@ -175,9 +170,23 @@ def test_plos_xml_sections_bind_only_downloaded_formula(tmp_path):
     markdown = article.to_ai_markdown(asset_profile="body")
     for text in (section.text, markdown):
         assert [i.url for i in iter_markdown_images(text)] == [remote, str(local)]
+    envelope = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="body"),
+    )
+    assert envelope.markdown == markdown
     saved = rewrite_markdown_asset_links(
-        markdown,
-        FetchEnvelope(doi=DOI, source=article.source, article=article),
+        envelope.markdown,
+        envelope,
         target_path=tmp_path / "article.md",
     )
     assert [i.url for i in iter_markdown_images(saved)] == [remote, "second.png"]
+
+    # Both images share the endpoint. A lost projection cannot be repaired
+    # by guessing an identity from that URL or a filename.
+    del envelope._render_map
+    with pytest.raises(ValueError, match="structured document"):
+        rewrite_markdown_asset_links(
+            markdown, envelope, target_path=tmp_path / "article.md"
+        )

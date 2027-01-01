@@ -1,77 +1,23 @@
 ---
 title: "Quantum pattern recognition in photonic circuits"
 authors: "Rui Wang, Carlos Hernani-Morales, José D Martín-Guerrero, Enrique Solano, Francisco Albarrán-Arriagada"
+journal: "Quantum Science and Technology"
 doi: "10.1088/2058-9565/ac3460"
+publication_dates: [{"kind": "online", "value": "2021/11/16", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2021-11-16", "source": "dc.date"}]
 source: "iop_html"
+acquisition:
+  provider: "iop"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12674
+token_estimate: 12246
 ---
 
 # Quantum pattern recognition in photonic circuits
-
-### Rui Wang
-
-AFFILIATIONS
-
-International Center of Quantum Artificial Intelligence for Science and Technology (QuArtist) and Department of Physics, Shanghai University, Shanghai, 200444, People’s Republic of China
-
-### Carlos Hernani-Morales
-
-AFFILIATIONS
-
-IDAL, Electronic Engineering Department, University of Valencia, Avgda. Universitat s/n, Burjassot, Valencia, 46100, Spain
-
-### José D Martín-Guerrero
-
-AFFILIATIONS
-
-IDAL, Electronic Engineering Department, University of Valencia, Avgda. Universitat s/n, Burjassot, Valencia, 46100, Spain
-
-EMAIL
-
-[jose.d.martin@uv.es](mailto:jose.d.martin@uv.es)
-
-[https://orcid.org/0000-0001-9378-0285](https://orcid.org/0000-0001-9378-0285)
-
-### Enrique Solano
-
-AFFILIATIONS
-
-International Center of Quantum Artificial Intelligence for Science and Technology (QuArtist) and Department of Physics, Shanghai University, Shanghai, 200444, People’s Republic of China
-
-Department of Physical Chemistry, University of the Basque Country UPV/EHU, Apartado 644, Bilbao, 48080, Spain
-
-IKERBASQUE, Basque Foundation for Science, Plaza Euskadi 5, Bilbao, 48009, Spain
-
-Kipu Quantum, Kurwenalstrasse 1, Munich, 80804, Germany
-
-EMAIL
-
-[enr.solano@gmail.com](mailto:enr.solano@gmail.com)
-
-Author notes
-
-Authors to whom any correspondence should be addressed.
-
-[https://orcid.org/0000-0002-8602-1181](https://orcid.org/0000-0002-8602-1181)
-
-### Francisco Albarrán-Arriagada
-
-AFFILIATIONS
-
-International Center of Quantum Artificial Intelligence for Science and Technology (QuArtist) and Department of Physics, Shanghai University, Shanghai, 200444, People’s Republic of China
-
-EMAIL
-
-[pancho.albarran@gmail.com](mailto:pancho.albarran@gmail.com)
-
-Author notes
-
-Authors to whom any correspondence should be addressed.
-
-[https://orcid.org/0000-0001-8899-3673](https://orcid.org/0000-0001-8899-3673)
 
 ## Abstract
 
@@ -104,7 +50,7 @@ $$
 				}
 $$
 
-where ${\hat{a}}_{k}^{{\dagger}}$ is the photon creation operator for the <em>k</em>th mode, *I*<sub><em>k</em></sub> is the number of photons in the <em>k</em>th mode, and ∑<sub><em>k</em></sub> *I*<sub><em>k</em></sub> = *N*. The input and output states are related by a unitary transformation,
+where ${\hat{a}}_{k}^{{\dagger}}$ is the photon creation operator for the <em>k</em>th mode, *I*<sub>*k*</sub>  is the number of photons in the <em>k</em>th mode, and ∑<sub>*k*</sub>  *I*<sub>*k*</sub>  = *N*. The input and output states are related by a unitary transformation,
 
 $$
 \begin{equation}\left\vert {\psi }_{\text{out}}\right\rangle =\mathbb{U}\left\vert {\psi }_{\text{in}}\right\rangle =\mathbb{U}\left(\prod\limits _{k}\frac{{\hat{a}}_{k}^{{\dagger}{I}_{k}}}{\sqrt{{I}_{k}!}}\right){\mathbb{U}}^{{\dagger}}\mathbb{U}\left\vert 0\right\rangle ,\end{equation}
@@ -122,7 +68,7 @@ $$
 				}
 $$
 
-Again, as a linear optical circuit preserves the number of photons, then *u*<sub><em>k</em>,<em>j</em></sub> defines a unitary matrix *U*, which represents a superoperator that acts over the space of the creation operators. Then, the output state reads
+Again, as a linear optical circuit preserves the number of photons, then *u*<sub>*k*,*j*</sub>  defines a unitary matrix *U*, which represents a superoperator that acts over the space of the creation operators. Then, the output state reads
 
 $$
 \begin{equation}\left\vert {\psi }_{\text{out}}\right\rangle =\left[\prod\limits _{k}\frac{{(U{\hat{a}}_{k}^{{\dagger}})}^{{I}_{k}}}{\sqrt{{I}_{k}!}}\right]\left\vert 0\right\rangle =\sum\limits _{O}\hspace{2pt}{\gamma }_{O}\underset{k}{\bigotimes}\left\vert {O}_{k}\right\rangle =\sum\limits _{O}\hspace{2pt}{\gamma }_{O}\left\vert {\psi }_{\text{O}}\right\rangle ,\end{equation}
@@ -131,7 +77,7 @@ $$
 				}
 $$
 
-where *O* is a photon-mode configuration containing *N* photons, *γ*<sub><em>O</em></sub> is the superposition factor of the configuration *O*, and $\left\vert {O}_{k}\right\rangle$ is the photon number state for the <em>k</em>th-output mode in the <em>O</em>th configuration. The probability of measuring configuration *O* is given by *P*<sub><em>O</em></sub> = |*γ*<sub><em>O</em></sub> |<sup>2</sup>. The probability *P*<sub><em>O</em></sub> is given by
+where *O* is a photon-mode configuration containing *N* photons, *γ*<sub>*O*</sub>  is the superposition factor of the configuration *O*, and $\left\vert {O}_{k}\right\rangle$ is the photon number state for the <em>k</em>th-output mode in the <em>O</em>th configuration. The probability of measuring configuration *O* is given by *P*<sub>*O*</sub>  = |*γ*<sub>*O*</sub> |<sup>2</sup>. The probability *P*<sub>*O*</sub>  is given by
 
 $$
 \begin{equation}{P}_{O}=\frac{{\left\vert \text{Per}[{{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }]\right\vert }^{2}}{{I}_{1}!\dots {I}_{M}!{O}_{1}!\dots {O}_{M}!},\end{equation}
@@ -140,7 +86,7 @@ $$
 				}
 $$
 
-where Per\[⋅\] is the permanent and ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ is an *N* × *N* matrix, which can be obtained from the elements *u*<sub><em>jk</em></sub> of that defines *U* \[[29](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib29)\]. The matrix ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ reads
+where Per\[⋅\] is the permanent and ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ is an *N* × *N* matrix, which can be obtained from the elements *u*<sub>*jk*</sub>  of that defines *U* \[[29](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib29)\]. The matrix ${{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }$ reads
 
 $$
 \begin{align}{({{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle })}_{j,k}={U}_{p,q}={u}_{p,q}& \enspace \Longleftrightarrow\enspace {S}_{p-1}^{\text{O}}+1\leqslant j\leqslant {S}_{p}^{\text{O}},\\ & {S}_{q-1}^{\text{I}}+1\leqslant k\leqslant {S}_{q}^{\text{I}},\end{align}
@@ -229,7 +175,7 @@ $$
 				}
 $$
 
-where *C*<sub><em>s</em></sub> denotes a particular configuration with *s* photons. The probability of measuring a configuration *C*<sub><em>s</em></sub> is given by
+where *C*<sub>*s*</sub>  denotes a particular configuration with *s* photons. The probability of measuring a configuration *C*<sub>*s*</sub>  is given by
 
 $$
 \begin{equation}{P}_{{C}_{s}}={\text{e}}^{-2\vert \alpha {\vert }^{2}}{\left\vert \sum\limits _{\ell =0}^{{N}_{\mathrm{min}}}\sum\limits _{n=0}^{s-\ell }{\text{i}}^{n}\frac{{r}_{\ell }\enspace {\text{e}}^{\text{i}{\phi }_{\ell }}\vert \alpha {\vert }^{s-\ell }\enspace \text{Per}[{{\Lambda}}_{\vert {\psi }_{\text{I}}\rangle ,\vert {\psi }_{\text{O}}\rangle }]}{(s-\ell -n)!n!\sqrt{\ell !g!h!k!f!}}\right\vert }^{2},\end{equation}
@@ -355,7 +301,7 @@ $$
 				}
 $$
 
-For the two-photon configuration (*s* = 2), we can code the different phase differences *ϕ*<sub><em>j</em></sub> − *ϕ*<sub><em>k</em></sub> and probabilities amplitudes *r*<sub><em>j</em></sub> for *j*, *k* ∈ \{0, 1, 2\}.
+For the two-photon configuration (*s* = 2), we can code the different phase differences *ϕ*<sub>*j*</sub>  − *ϕ*<sub>*k*</sub>  and probabilities amplitudes *r*<sub>*j*</sub>  for *j*, *k* ∈ \{0, 1, 2\}.
 
 The same process can be considered for each configuration with a fix number of photons *s*, and we can find that the unknown phases and amplitudes will be encoded in the different probabilities. This will produce more complex mathematical expressions, thus being hard to calculate the analytical expression to recover some information from the unknown state $\left\vert {\eta }_{3}\right\rangle$. Nevertheless, it looks a suitable problem for ML methods, which can learn and recognize patterns from data. It is important to mention that when the reference states are quantum superpositions $(\left\vert 0\right\rangle +{\text{e}}^{\text{i}\theta }\left\vert 1\right\rangle )/\sqrt{2}$ for *θ* = 0 and *θ* = *π*/2, the mathematical form of the output probabilities are simple. In this case, analytical expressions for all the amplitudes and phases may be found in a straightforward manner, reaching full tomography with 100% accuracy.
 
@@ -394,7 +340,7 @@ $$
 				}
 $$
 
-where the parameters *r*<sub><em>jv</em></sub> and *ϕ*<sub><em>jv</em></sub> satisfy ${\sum }_{j,v=0}^{N}\hspace{2pt}{r}_{jv}^{2}=1$ and *ϕ*<sub><em>jv</em></sub> ∈ \[0, 2<em>π</em>\]. Then, the initial state of our optical circuit is
+where the parameters *r*<sub>*jv*</sub>  and *ϕ*<sub>*jv*</sub>  satisfy ${\sum }_{j,v=0}^{N}\hspace{2pt}{r}_{jv}^{2}=1$ and *ϕ*<sub>*jv*</sub>  ∈ \[0, 2<em>π</em>\]. Then, the initial state of our optical circuit is
 
 $$
 \begin{equation}\left\vert {\Psi}\right\rangle =\sum\limits _{m,n=0}^{\infty }\sum\limits _{j,v=0}^{N}{\text{i}}^{n}\frac{{\text{e}}^{-\vert \alpha {\vert }^{2}}\vert \alpha {\vert }^{m+n}}{\sqrt{m!n!}}{r}_{jv}\enspace {\text{e}}^{\text{i}{\phi }_{jv}}\left\vert {m}_{1}\right\rangle \left\vert {j}_{2}\right\rangle \left\vert {v}_{3}\right\rangle \left\vert {n}_{4}\right\rangle .\end{equation}
@@ -403,7 +349,7 @@ $$
 				}
 $$
 
-We describe the bipartite system in modes 3 and 4 by the density operator *ρ*<sub><em>AB</em></sub> = |*ψ*⟩⟨*ψ*|, and the reduced density matrix of the subsystem *A*(*B*) as *ρ*<sub><em>A</em></sub> = Tr<sub><em>B</em></sub> (*ρ*<sub><em>AB</em></sub>) (*ρ*<sub><em>B</em></sub> = Tr<sub><em>A</em></sub> (*ρ*<sub><em>AB</em></sub>)). ${\mathrm{Tr}}_{\mathcal{S}}$ means tracing over subsystem $\mathcal{S}$. The entanglement *E*(*ρ*<sub><em>AB</em></sub>) of a bipartite system *ρ*<sub><em>AB</em></sub> may be defined as the von Neumann entropy of the reduced density matrix of a subsystem,
+We describe the bipartite system in modes 3 and 4 by the density operator *ρ*<sub>*AB*</sub>  = |*ψ*⟩⟨*ψ*|, and the reduced density matrix of the subsystem *A*(*B*) as *ρ*<sub>*A*</sub>  = Tr<sub>*B*</sub> (*ρ*<sub>*AB*</sub> ) (*ρ*<sub>*B*</sub>  = Tr<sub>*A*</sub> (*ρ*<sub>*AB*</sub> )). ${\mathrm{Tr}}_{\mathcal{S}}$ means tracing over subsystem $\mathcal{S}$. The entanglement *E*(*ρ*<sub>*AB*</sub> ) of a bipartite system *ρ*<sub>*AB*</sub>  may be defined as the von Neumann entropy of the reduced density matrix of a subsystem,
 
 $$
 \begin{equation}E({\rho }_{AB})=S({\rho }_{A})=S({\rho }_{B}).\end{equation}
@@ -439,7 +385,7 @@ $$
 				}
 $$
 
-where *C*<sub><em>s</em></sub> denotes a particular configuration with *s* photons. The probability of measuring a specific configuration *C*<sub><em>s</em></sub> reads
+where *C*<sub>*s*</sub>  denotes a particular configuration with *s* photons. The probability of measuring a specific configuration *C*<sub>*s*</sub>  reads
 
 $$
 \begin{equation}{P}_{{C}_{s}}={\text{e}}^{2\vert \alpha {\vert }^{2}}{\left\vert \sum\limits _{j,v=0}^{N}\sum\limits _{n=0}^{s-j-v}\frac{{i}^{n}\vert \alpha {\vert }^{s-j-v}\enspace {\text{e}}^{\text{i}{\phi }_{jv}}{r}_{jv}\enspace \text{Per}[{{\Lambda}}_{\left\vert {s}^{\ast }jvn\right\rangle ,\left\vert ghkf\right\rangle }]}{(s-j-v-n)!n!\sqrt{g!h!k!f!j!v!}}\right\vert }^{2},\end{equation}
@@ -452,21 +398,28 @@ where *s*\* = *s* − *j* − *v* − *n*. Now, each set of probabilities is rel
 
 ## 5. Machine learning for state characterization
 
-ML was used to find the relation between the patterns and the initial arbitrary state so that the model, once trained, could infer the state of a new pattern not belonging to the training set. In particular, we developed regression models for the values of amplitude and phase, calculating the associated fidelity as figure-of-merit. Due to the sparsity of the data set, support vector regressors (SVRs) were chosen to carry out the regression of amplitudes and phases as our first approach \[[43](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib43), [44](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib44)\]. SVRs are a generalization of support vector machines, which try to solve classification problems by formulating them as convex optimization problems. In this manner, one has to find the suitable hyperplanes that classify correctly as many training samples as possible. In particular, SVRs work by creating a transformed data space in which the problem is more easily solvable and, ideally the problem is transformed into a linear one. That transformation between spaces is carried out by the so-called kernels. Gaussian, linear, and polynomial kernels have been used in this experimentation. An SVR introduces a region in the hyperspace of the problem called <em> ![Image](https://cdn.images.iop.org/Entities/epsi.gif)</em>-tube, within which, all predictions are considered as correct.
+ML was used to find the relation between the patterns and the initial arbitrary state so that the model, once trained, could infer the state of a new pattern not belonging to the training set. In particular, we developed regression models for the values of amplitude and phase, calculating the associated fidelity as figure-of-merit. Due to the sparsity of the data set, support vector regressors (SVRs) were chosen to carry out the regression of amplitudes and phases as our first approach \[[43](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib43), [44](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460bib44)\]. SVRs are a generalization of support vector machines, which try to solve classification problems by formulating them as convex optimization problems. In this manner, one has to find the suitable hyperplanes that classify correctly as many training samples as possible. In particular, SVRs work by creating a transformed data space in which the problem is more easily solvable and, ideally the problem is transformed into a linear one. That transformation between spaces is carried out by the so-called kernels. Gaussian, linear, and polynomial kernels have been used in this experimentation. An SVR introduces a region in the hyperspace of the problem called *ε*-tube, within which, all predictions are considered as correct.
 
 The first three tables show the results of the predictions made by the ML models, evaluating those predictions by means of the fidelity as figure-of-merit. For each data instance, there is a corresponding fidelity value; the tables show the mean value of the fidelities as well as its standard deviation and the quartiles as measures of dispersal. A percentile X% means that in X% of our data samples, fidelities are below the percentile X% value. For example, in table [1](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t1), for the Radial basis function (RBF) (Gaussian SVR), 25% of the samples give fidelities below 0.6397; this of course means that 75% of the results give fidelity values above 0.6397. Tables [4](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t4) and [5](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t5) report the entanglement estimation. The entropy mean value is given for reference purposes to compare its magnitude and its mean absolute error (MAE). We also give the standard deviation of the absolute errors as well as their quartiles and the coefficient of determination (*R*<sup>2</sup>-score) for the models. The coefficient of determination evaluates the quality of the regression, being 1 its best possible value; a constant model that gives the same output value disregarding the input features would have a score of 0.
 
-**Table 1.** Fidelities achieved by SVRs in the *N* = 3 case with three different kernels: RBF (Gaussian), linear, and polynomial. The first column specifies the metrics used to assess the fidelities, namely, the mean value alongside the corresponding standard deviation as dispersal measure, as well as the minimum, maximum and quartile values to give information about the distribution of fidelity measures.
+**Table 1.**
 
-|                    | RBF       | Linear    | Polynomial |
-| ------------------ | --------- | --------- | ---------- |
-| Mean               | 0.742 530 | 0.655 262 | 0.735 201  |
-| Standard deviation | 0.215 096 | 0.237 184 | 0.221 150  |
-| Minimum            | 0.072 721 | 0.006 989 | 0.063 000  |
-| 25%                | 0.639 721 | 0.486 128 | 0.620 836  |
-| 50%                | 0.807 703 | 0.699 080 | 0.802 010  |
-| 75%                | 0.914 678 | 0.844 586 | 0.926 584  |
-| Maximum            | 0.992 325 | 0.983 482 | 0.991 405  |
+Fidelities achieved by SVRs in the *N* = 3 case with three different kernels: RBF (Gaussian), linear, and polynomial. The first column specifies the metrics used to assess the fidelities, namely, the mean value alongside the corresponding standard deviation as dispersal measure, as well as the minimum, maximum and quartile values to give information about the distribution of fidelity measures.
+
+<table>
+<thead>
+<tr><td scope="col"></td><th scope="col">RBF</th><th scope="col">Linear</th><th scope="col">Polynomial</th></tr>
+</thead>
+<tbody>
+<tr><td>Mean</td><td>0.742 530</td><td>0.655 262</td><td>0.735 201</td></tr>
+<tr><td>Standard deviation</td><td>0.215 096</td><td>0.237 184</td><td>0.221 150</td></tr>
+<tr><td>Minimum</td><td>0.072 721</td><td>0.006 989</td><td>0.063 000</td></tr>
+<tr><td>25%</td><td>0.639 721</td><td>0.486 128</td><td>0.620 836</td></tr>
+<tr><td>50%</td><td>0.807 703</td><td>0.699 080</td><td>0.802 010</td></tr>
+<tr><td>75%</td><td>0.914 678</td><td>0.844 586</td><td>0.926 584</td></tr>
+<tr><td>Maximum</td><td>0.992 325</td><td>0.983 482</td><td>0.991 405</td></tr>
+</tbody>
+</table>
 
 Starting with the specific results of each experiment, table [1](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t1) shows the values of fidelity obtained by SVRs implemented with Gaussian (RBF), linear, and polynomial kernels for the case of *N* = 3. The maximum fidelities are achieved by the Gaussian kernel, that will be hence selected for ulterior analyses. The polynomial kernel obtains slightly lower fidelities than the Gaussian one, whereas the linear kernel shows the poorest modeling capability among the three.
 
@@ -474,7 +427,9 @@ For the sake of comparison with SVRs, we considered a state-of-the-art method, s
 
 Table [2](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t2) shows the fidelity values obtained by SVRs with a Gaussian kernel, for non-PCA and PCA versions of the data sets. The use of PCA seems to have no visible effects on the fidelity performance. In fact, fidelities tend to be slightly higher when using PCA, thus suggesting its suitability for dimensionality reduction. Table [2](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t2) also shows that the most reliable fidelities are achieved for *N* = 2, slightly lower values are obtained for *N* = 1, and even lower for *N* = 3.
 
-**Table 2.** Fidelities achieved by SVRs with a Gaussian kernel for the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the metrics used to assess the fidelities, namely, the mean value alongside the corresponding standard deviation as dispersal measure, as well as minimum, maximum and quartile values to give information about the distribution of fidelity measures.
+**Table 2.**
+
+Fidelities achieved by SVRs with a Gaussian kernel for the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the metrics used to assess the fidelities, namely, the mean value alongside the corresponding standard deviation as dispersal measure, as well as minimum, maximum and quartile values to give information about the distribution of fidelity measures.
 
 | Without PCA        | *N* = 1  | *N* = 2  | *N* = 3  |
 | ------------------ | -------- | -------- | -------- |
@@ -496,9 +451,11 @@ Table [2](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t
 | 75%                | 0.986 301 | 0.991 305 | 0.912 941 |
 | Maximum            | 0.999 982 | 0.998 994 | 0.998 755 |
 
-Table [3](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t3) includes the values of fidelity obtained by ERTs for both non-PCA and PCA versions of the data sets. As in the case of SVRs, the use of PCA does not affect the performances in a great extent. In particular, the use of PCA provides slightly better results for *N* = 2 and *N* = 3, while for *N* = 1 the use of the original data without PCA yields higher values of fidelity. The comparison of tables [2](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t2) and [3](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t3) show that the ERTs carry out a better regression than SVRs for *N* = 2 and *N* = 3, being an SVR approach better for *N* = 1. This might likely be due to the fact that *N* = 1 corresponds to a more sparse data set, where the SVR is a more adequate and natural solution. Furthermore, that data set may not contain enough variability to exploit ERT capabilities. In summary, the use of SVRs is suggested for *N* = 1 and ERTs for any *N* &gt; 1. Furthermore, as PCA does not have a relevant impact on performance, tends to lead to higher fidelities, and allows a reduction of the computational times, its use to reduce the dimensionality of the data sets is encouraged.
+Table [3](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t3) includes the values of fidelity obtained by ERTs for both non-PCA and PCA versions of the data sets. As in the case of SVRs, the use of PCA does not affect the performances in a great extent. In particular, the use of PCA provides slightly better results for *N* = 2 and *N* = 3, while for *N* = 1 the use of the original data without PCA yields higher values of fidelity. The comparison of tables [2](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t2) and [3](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t3) show that the ERTs carry out a better regression than SVRs for *N* = 2 and *N* = 3, being an SVR approach better for *N* = 1. This might likely be due to the fact that *N* = 1 corresponds to a more sparse data set, where the SVR is a more adequate and natural solution. Furthermore, that data set may not contain enough variability to exploit ERT capabilities. In summary, the use of SVRs is suggested for *N* = 1 and ERTs for any *N* > 1. Furthermore, as PCA does not have a relevant impact on performance, tends to lead to higher fidelities, and allows a reduction of the computational times, its use to reduce the dimensionality of the data sets is encouraged.
 
-**Table 3.** Fidelities achieved by ERTs for the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the metrics used to assess the fidelities, namely, the mean value alongside the corresponding standard deviation as dispersal measure, as well as minimum, maximum and quartile values to give information about the distribution of fidelity measures.
+**Table 3.**
+
+Fidelities achieved by ERTs for the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the metrics used to assess the fidelities, namely, the mean value alongside the corresponding standard deviation as dispersal measure, as well as minimum, maximum and quartile values to give information about the distribution of fidelity measures.
 
 | Without PCA        | *N* = 1  | *N* = 2  | *N* = 3  |
 | ------------------ | -------- | -------- | -------- |
@@ -522,7 +479,9 @@ Table [3](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t
 
 Results about entanglement estimation via the corresponding entropy are shown in tables [4](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t4) and [5](https://iopscience.iop.org/article/10.1088/2058-9565/ac3460#qstac3460t5). The performance of SVRs and ERTs are compared via the MAE and *R*<sup>2</sup> scores for different data sets. ERTs outperform SVRs in all cases except for *N* = 1, when there is no PCA preprocessing again very likely due to sparsity. This conjecture is reinforced by the fact that after using PCA, hence reducing sparsity, SVRs are not better regressors than ERTs, even for *N* = 1. As in the estimation of fidelities, PCA does not have a relevant impact on performance. In fact, its use tends to lead to slightly better performances (higher *R*<sup>2</sup>-scores and lower MAEs) whilst allowing a reduction of the computational times. Therefore, its use to reduce the dimensionality of the data sets is encouraged. We may infer that, for entanglement estimation, ERTs represent a more adequate choice than SVRs.
 
-**Table 4.** SVRs with Gaussian kernel: entanglement estimation (by entropy) performance for 200 test samples and the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the mean values of entropy (as a reference for the committed errors) and the metrics used to evaluate the performance. Namely, MAE with its corresponding standard deviation, as well as the minimum, quartile and maximum values, and also *R*<sup>2</sup>-scores.
+**Table 4.**
+
+SVRs with Gaussian kernel: entanglement estimation (by entropy) performance for 200 test samples and the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the mean values of entropy (as a reference for the committed errors) and the metrics used to evaluate the performance. Namely, MAE with its corresponding standard deviation, as well as the minimum, quartile and maximum values, and also *R*<sup>2</sup>-scores.
 
 | Without PCA           | *N* = 1   | *N* = 2   | *N* = 3   |
 | --------------------- | --------- | --------- | --------- |
@@ -548,7 +507,9 @@ Results about entanglement estimation via the corresponding entropy are shown in
 | Maximum               | 0.518 710 | 0.654 891 | 1.169 980 |
 | *R*<sup>2</sup>-score | 0.800 968 | 0.689 208 | 0.522 331 |
 
-**Table 5.** ERTs: entanglement estimation (by entropy) performance for 200 test samples and the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the mean values of entropy (as a reference for the committed errors) and the metrics used to evaluate the performance. Namely, MAE with its corresponding standard deviation, as well as the minimum, quartile and maximum values, and also *R*<sup>2</sup>-scores.
+**Table 5.**
+
+ERTs: entanglement estimation (by entropy) performance for 200 test samples and the three different data sets: *N* = 1, *N* = 2 and *N* = 3. Results using a preprocessing based on a PCA and not using PCA are compared. The first column specifies the mean values of entropy (as a reference for the committed errors) and the metrics used to evaluate the performance. Namely, MAE with its corresponding standard deviation, as well as the minimum, quartile and maximum values, and also *R*<sup>2</sup>-scores.
 
 | Without PCA           | *N* = 1   | *N* = 2   | *N* = 3   |
 | --------------------- | --------- | --------- | --------- |
@@ -578,7 +539,7 @@ Results about entanglement estimation via the corresponding entropy are shown in
 
 We have proposed a state characterization via a pattern recognition algorithm in ML for photonics. It is based on the estimation of quantum features by using the output photon number distribution in a photonic circuit, similar to boson-sampling protocols for continuous variables. We have focused on the estimation of single-mode phases and amplitudes and, also, on the two-mode entanglement estimation.
 
-SVRs and ERTs have been used to extrapolate the estimation for states not present in the training set, i.e. new probability patterns. The obtained fidelities hint that ML estimations are reliable and can be used to boost the proposed QT protocol. In particular, the use of ERTs with previous PCA preprocessing seems to be a suitable approach for setups with *N* &gt; 1.
+SVRs and ERTs have been used to extrapolate the estimation for states not present in the training set, i.e. new probability patterns. The obtained fidelities hint that ML estimations are reliable and can be used to boost the proposed QT protocol. In particular, the use of ERTs with previous PCA preprocessing seems to be a suitable approach for setups with *N* > 1.
 
 The same two ML approaches were employed for entanglement estimation through modeling the von Neumann entropy, yielding *R*<sup>2</sup> scores higher than 0.75, thus suggesting the appropriateness of ML for this relevant task. In this case, the use of ERTs with a previous PCA preprocessing turns out to be the most adequate choice for all cases.
 
@@ -594,71 +555,71 @@ The data that support the findings of this study are available upon reasonable r
 
 ## References (44 total, showing 44)
 
-1. Montanaro A 2016 Quantum algorithms: an overview npj Quantum Inf. 2 15023 doi:10.1038/npjqi.2015.23
+1. Montanaro A 2016 Quantum algorithms: an overview npj Quantum Inf. 2 15023 doi:10.1038/npjqi.2015.23 [DOI](https://doi.org/10.1038/npjqi.2015.23)
 
-2. Roffe J 2019 Quantum error correction: an introductory guide Contemp. Phys. 60 226 doi:10.1080/00107514.2019.1667078
+2. Roffe J 2019 Quantum error correction: an introductory guide Contemp. Phys. 60 226 doi:10.1080/00107514.2019.1667078 [DOI](https://doi.org/10.1080/00107514.2019.1667078)
 
-3. Scarani V, Bechmann-Pasquinucci H, Cerf N J, Dušek M, Lütkenhaus N, Peev M 2009 The security of practical quantum key distribution Rev. Mod. Phys. 81 1301 doi:10.1103/revmodphys.81.1301
+3. Scarani V, Bechmann-Pasquinucci H, Cerf N J, Dušek M, Lütkenhaus N, Peev M 2009 The security of practical quantum key distribution Rev. Mod. Phys. 81 1301 doi:10.1103/revmodphys.81.1301 [DOI](https://doi.org/10.1103/revmodphys.81.1301)
 
-4. Pirandola S, Eisert J, Weedbrook C, Furusawa A, Braunstein S L 2015 Advances in quantum teleportation Nat. Photon. 9 641 doi:10.1038/nphoton.2015.154
+4. Pirandola S, Eisert J, Weedbrook C, Furusawa A, Braunstein S L 2015 Advances in quantum teleportation Nat. Photon. 9 641 doi:10.1038/nphoton.2015.154 [DOI](https://doi.org/10.1038/nphoton.2015.154)
 
-5. Bravyi S, Gosset D, König R, Tomamichel M 2020 Quantum advantage with noisy shallow circuits Nat. Phys. 16 1040 doi:10.1038/s41567-020-0948-z
+5. Bravyi S, Gosset D, König R, Tomamichel M 2020 Quantum advantage with noisy shallow circuits Nat. Phys. 16 1040 doi:10.1038/s41567-020-0948-z [DOI](https://doi.org/10.1038/s41567-020-0948-z)
 
-6. Arute F, others 2019 Quantum supremacy using a programmable superconducting processor Nature 574 505 doi:10.1038/s41586-019-1666-5
+- Arute F, others 2019 Quantum supremacy using a programmable superconducting processor Nature 574 505 doi:10.1038/s41586-019-1666-5 [DOI](https://doi.org/10.1038/s41586-019-1666-5)
 
-7. Zhong H-S, others 2020 Quantum computational advantage using photons Science 370 1460 doi:10.1126/science.abe8770
+7. Zhong H-S, others 2020 Quantum computational advantage using photons Science 370 1460 doi:10.1126/science.abe8770 [DOI](https://doi.org/10.1126/science.abe8770)
 
-8. Yin J, others 2020 Entanglement-based secure quantum cryptography over 1120 kilometres Nature 582 501 doi:10.1038/s41586-020-2401-y
+- Yin J, others 2020 Entanglement-based secure quantum cryptography over 1120 kilometres Nature 582 501 doi:10.1038/s41586-020-2401-y [DOI](https://doi.org/10.1038/s41586-020-2401-y)
 
 9. Wu Y, others 2021 Strong quantum computational advantage using a superconducting quantum processor
 
-10. Hradil Z 1997 Quantum-state estimation Phys. Rev. A 55 R1561(R) doi:10.1103/physreva.55.r1561
+10. Hradil Z 1997 Quantum-state estimation Phys. Rev. A 55 R1561(R) doi:10.1103/physreva.55.r1561 [DOI](https://doi.org/10.1103/physreva.55.r1561)
 
-11. D’Ariano G M, Lo Presti P 2001 Quantum tomography for measuring experimentally the matrix elements of an arbitrary quantum operation Phys. Rev. Lett. 86 4195 doi:10.1103/PhysRevLett.86.4195
+- D’Ariano G M, Lo Presti P 2001 Quantum tomography for measuring experimentally the matrix elements of an arbitrary quantum operation Phys. Rev. Lett. 86 4195 doi:10.1103/PhysRevLett.86.4195 [DOI](https://doi.org/10.1103/physrevlett.86.4195)
 
-12. Adamson R B A, Steinberg A M 2010 Improving quantum state estimation with mutually unbiased Phys. Rev. Lett. 105 030406 doi:10.1103/physrevlett.105.030406
+12. Adamson R B A, Steinberg A M 2010 Improving quantum state estimation with mutually unbiased Phys. Rev. Lett. 105 030406 doi:10.1103/physrevlett.105.030406 [DOI](https://doi.org/10.1103/physrevlett.105.030406)
 
-13. Tiunov E S, Tiunova V V, Ulanov A E, Lvovsky A I, Fedorov A K 2020 Experimental quantum homodyne tomography via machine learning Optica 7 448 doi:10.1364/optica.389482
+13. Tiunov E S, Tiunova V V, Ulanov A E, Lvovsky A I, Fedorov A K 2020 Experimental quantum homodyne tomography via machine learning Optica 7 448 doi:10.1364/optica.389482 [DOI](https://doi.org/10.1364/optica.389482)
 
-14. Palmieri A M, Kovlakov E, Bianchi F, Yudin D, Straupe S, Biamonte J D, Kulik S 2020 Experimental neural network enhanced quantum tomography npj Quantum Inf. 6 20 doi:10.1038/s41534-020-0248-6
+- Palmieri A M, Kovlakov E, Bianchi F, Yudin D, Straupe S, Biamonte J D, Kulik S 2020 Experimental neural network enhanced quantum tomography npj Quantum Inf. 6 20 doi:10.1038/s41534-020-0248-6 [DOI](https://doi.org/10.1038/s41534-020-0248-6)
 
-15. Torlai G, Mazzola G, Carrasquilla J, Troyer M, Melko R, Carleo G 2018 Neural-network quantum state tomography Nat. Phys. 14 447 doi:10.1038/s41567-018-0048-5
+- Torlai G, Mazzola G, Carrasquilla J, Troyer M, Melko R, Carleo G 2018 Neural-network quantum state tomography Nat. Phys. 14 447 doi:10.1038/s41567-018-0048-5 [DOI](https://doi.org/10.1038/s41567-018-0048-5)
 
-16. Lohani S, Kirby B T, Brodsky M, Danaci O, Glasser R T 2020 Machine learning assisted quantum state estimation Mach. Learn.: Sci. Technol. 1 035007 doi:10.1088/2632-2153/ab9a21
+- Lohani S, Kirby B T, Brodsky M, Danaci O, Glasser R T 2020 Machine learning assisted quantum state estimation Mach. Learn.: Sci. Technol. 1 035007 doi:10.1088/2632-2153/ab9a21 [DOI](https://doi.org/10.1088/2632-2153/ab9a21)
 
-17. Albarrán-Arriagada F, Retamal J C, Solano E, Lamata L 2018 Measurement-based adaptation protocol with quantum reinforcement learning Phys. Rev. A 98 042315 doi:10.1103/physreva.98.042315
+- Albarrán-Arriagada F, Retamal J C, Solano E, Lamata L 2018 Measurement-based adaptation protocol with quantum reinforcement learning Phys. Rev. A 98 042315 doi:10.1103/physreva.98.042315 [DOI](https://doi.org/10.1103/physreva.98.042315)
 
-18. Yu S, others 2019 Reconstruction of a photonic qubit state with reinforcement learning Adv. Quantum Technol. 2 1800074 doi:10.1002/qute.201800074
+18. Yu S, others 2019 Reconstruction of a photonic qubit state with reinforcement learning Adv. Quantum Technol. 2 1800074 doi:10.1002/qute.201800074 [DOI](https://doi.org/10.1002/qute.201800074)
 
-19. Flamini F, Spagnolo N, Sciarrino F 2018 Photonic quantum information processing: a review Rep. Prog. Phys. 82 016001 doi:10.1088/1361-6633/aad5b2
+19. Flamini F, Spagnolo N, Sciarrino F 2018 Photonic quantum information processing: a review Rep. Prog. Phys. 82 016001 doi:10.1088/1361-6633/aad5b2 [DOI](https://doi.org/10.1088/1361-6633/aad5b2)
 
-20. Yao N Y, Jiang L, Gorshkov A V, Maurer P C, Giedke G, Cirac J I, Lukin M D 2012 Scalable architecture for a room temperature solid-state quantum information processor Nat. Commun. 3 800 doi:10.1038/ncomms1788
+20. Yao N Y, Jiang L, Gorshkov A V, Maurer P C, Giedke G, Cirac J I, Lukin M D 2012 Scalable architecture for a room temperature solid-state quantum information processor Nat. Commun. 3 800 doi:10.1038/ncomms1788 [DOI](https://doi.org/10.1038/ncomms1788)
 
-21. Bruzewicz C D, Chiaverini J, McConnell R, Sage J M 2019 Trapped-ion quantum computing: progress and challenges Appl. Phys. Rev. 6 021314 doi:10.1063/1.5088164
+21. Bruzewicz C D, Chiaverini J, McConnell R, Sage J M 2019 Trapped-ion quantum computing: progress and challenges Appl. Phys. Rev. 6 021314 doi:10.1063/1.5088164 [DOI](https://doi.org/10.1063/1.5088164)
 
-22. Eltony A M, Gangloff D, Shi M, Bylinskii A, Vuletić V, Chuang I L 2016 Technologies for trapped-ion quantum information systems Quantum Inf. Process. 15 5351 doi:10.1007/s11128-016-1298-8
+22. Eltony A M, Gangloff D, Shi M, Bylinskii A, Vuletić V, Chuang I L 2016 Technologies for trapped-ion quantum information systems Quantum Inf. Process. 15 5351 doi:10.1007/s11128-016-1298-8 [DOI](https://doi.org/10.1007/s11128-016-1298-8)
 
-23. Devoret M H, Schoelkopf R J 2013 Superconducting circuits for quantum information: an outlook Science 339 1169 doi:10.1126/science.1231930
+23. Devoret M H, Schoelkopf R J 2013 Superconducting circuits for quantum information: an outlook Science 339 1169 doi:10.1126/science.1231930 [DOI](https://doi.org/10.1126/science.1231930)
 
-24. Wendin G 2017 Quantum information processing with superconducting circuits: a review Rep. Prog. Phys. 80 106001 doi:10.1088/1361-6633/aa7e1a
+24. Wendin G 2017 Quantum information processing with superconducting circuits: a review Rep. Prog. Phys. 80 106001 doi:10.1088/1361-6633/aa7e1a [DOI](https://doi.org/10.1088/1361-6633/aa7e1a)
 
-25. Liao S-K, others 2017 Satellite-to-ground quantum key distribution Nature 549 43 doi:10.1038/nature23655
+25. Liao S-K, others 2017 Satellite-to-ground quantum key distribution Nature 549 43 doi:10.1038/nature23655 [DOI](https://doi.org/10.1038/nature23655)
 
-26. Ren J-G, others 2017 Ground-to-satellite quantum teleportation Nature 549 70 doi:10.1038/nature23675
+- Ren J-G, others 2017 Ground-to-satellite quantum teleportation Nature 549 70 doi:10.1038/nature23675 [DOI](https://doi.org/10.1038/nature23675)
 
-27. Chen Y-A, others 2021 An integrated space-to-ground quantum communication network over 4600 kilometres Nature 589 214 doi:10.1038/s41586-020-03093-8
+27. Chen Y-A, others 2021 An integrated space-to-ground quantum communication network over 4600 kilometres Nature 589 214 doi:10.1038/s41586-020-03093-8 [DOI](https://doi.org/10.1038/s41586-020-03093-8)
 
-28. Aaronson Scott, Arkhipov A 2011 The computational complexity of linear optics Proceedings of the forty-third annual ACM symposium on Theory of computing 333-342 doi:10.1145/1993636.1993682
+28. Aaronson Scott, Arkhipov A 2011 The computational complexity of linear optics Proceedings of the forty-third annual ACM symposium on Theory of computing 333-342 doi:10.1145/1993636.1993682 [DOI](https://doi.org/10.1145/1993636.1993682)
 
 29. Gard B T, Motes K R, Olson J P, Rohde P P, Dowling J P 2015 An introduction to boson-sampling
 
-30. Broome M A, Fedrizzi A, Rahimi-Keshari S, Dove J, Aaronson S, Ralph T C, White A G 2013 Photonic boson sampling in a tunable circuit Science 339 794 doi:10.1126/science.1231440
+30. Broome M A, Fedrizzi A, Rahimi-Keshari S, Dove J, Aaronson S, Ralph T C, White A G 2013 Photonic boson sampling in a tunable circuit Science 339 794 doi:10.1126/science.1231440 [DOI](https://doi.org/10.1126/science.1231440)
 
-32. Bentivegna M, others 2015 Experimental scattershot boson sampling Sci. Adv. 1 e1400255 doi:10.1126/sciadv.1400255
+- Bentivegna M, others 2015 Experimental scattershot boson sampling Sci. Adv. 1 e1400255 doi:10.1126/sciadv.1400255 [DOI](https://doi.org/10.1126/sciadv.1400255)
 
-33. Spagnolo N, others 2014 Experimental validation of photonic boson sampling Nat. Photon. 8 615 doi:10.1038/nphoton.2014.135
+- Spagnolo N, others 2014 Experimental validation of photonic boson sampling Nat. Photon. 8 615 doi:10.1038/nphoton.2014.135 [DOI](https://doi.org/10.1038/nphoton.2014.135)
 
-34. Wang H, others 2019 Boson sampling with 20 input photons and a 60-mode interferometer in a 1014-dimensional Hilbert space Phys. Rev. Lett. 123 250503 doi:10.1103/physrevlett.123.250503
+34. Wang H, others 2019 Boson sampling with 20 input photons and a 60-mode interferometer in a 1014-dimensional Hilbert space Phys. Rev. Lett. 123 250503 doi:10.1103/physrevlett.123.250503 [DOI](https://doi.org/10.1103/physrevlett.123.250503)
 
 35. Zhou W-H, others 2020 Timestamp boson sampling
 
@@ -674,10 +635,10 @@ The data that support the findings of this study are available upon reasonable r
 
 41. Scheel S 2004 Permanents in linear optical networks
 
-42. Valiant L G 1979 The complexity of computing the permanent Theor. Comput. Sci. 8 189 doi:10.1016/0304-3975(79)90044-6
+42. Valiant L G 1979 The complexity of computing the permanent Theor. Comput. Sci. 8 189 doi:10.1016/0304-3975(79)90044-6 [DOI](https://doi.org/10.1016/0304-3975(79)90044-6)
 
 43. Schölkopf B, Smola A J 2018 Learning with Kernels: Support Vector Machines, Regularization, Optimization, and Beyond MIT Press
 
-44. Alvarez-Rodriguez U, Lamata L, Escandell-Montero P, Martín-Guerrero J D, Solano E 2017 Supervised quantum learning without measurements Sci. Rep. 7 13645 doi:10.1038/s41598-017-13378-0
+44. Alvarez-Rodriguez U, Lamata L, Escandell-Montero P, Martín-Guerrero J D, Solano E 2017 Supervised quantum learning without measurements Sci. Rep. 7 13645 doi:10.1038/s41598-017-13378-0 [DOI](https://doi.org/10.1038/s41598-017-13378-0)
 
-45. Geurts P, Ernst D, Wehenkel L 2006 Extremely randomized trees Mach. Learn. 63 3-42 doi:10.1007/s10994-006-6226-1
+45. Geurts P, Ernst D, Wehenkel L 2006 Extremely randomized trees Mach. Learn. 63 3-42 doi:10.1007/s10994-006-6226-1 [DOI](https://doi.org/10.1007/s10994-006-6226-1)

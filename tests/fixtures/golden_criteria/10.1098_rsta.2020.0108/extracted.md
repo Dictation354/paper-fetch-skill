@@ -3,12 +3,18 @@ title: "Topics in the mathematical design of materials"
 authors: "Chen, Xian, Fonseca, Irene, Ravnik, Miha, Slastikov, Valeriy, Zannoni, Claudio, Zarnescu, Arghir"
 journal: "Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences"
 doi: "10.1098/rsta.2020.0108"
-publication_dates: [{"kind": "unspecified", "value": "2021/07/12", "source": "citation_publication_date"}]
+publication_dates: [{"kind": "unspecified", "value": "2021/07/12", "source": "citation_publication_date"}, {"kind": "unspecified", "value": "2021-05-24", "source": "publish_date"}]
 source: "royalsocietypublishing_html"
+acquisition:
+  provider: "royalsocietypublishing"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14044
+token_estimate: 14041
 ---
 
 # Topics in the mathematical design of materials
@@ -91,7 +97,7 @@ In \[[51](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/5818
 
 As mentioned in \[[52](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c52)\], experiments indicate that the nucleation of dislocations is a further mode of strain relief after some critical thickness has been reached. When cusp-like morphologies are formed, the resulting configuration has greater energy than that exhibiting the nucleation of dislocations. Furthermore, once dislocations are formed they migrate to the film/substrate interface, and the film surface relaxes towards a planar-like morphology (e.g. \[[33](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c33),57–60\]). In \[[52](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c52)\], this was demonstrated for two-dimensional configurations corresponding to three-dimensional morphologies with planar symmetry. The next task is now to extend this analysis to fully three-dimensional configurations.
 
-The study of the phenomenon of capping in epitaxy is still unexplored from the analytical viewpoint. Capping of quantum dots has been extensively studied experimentally (e.g. \[[61](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c61)\]; see also \[[62](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c62)\] for capping of GaAs dots by Ga<sub>1−<em>x</em></sub>In<sub><em>x</em></sub>As), but there is very little known that theoretically validates these experimental results. As capping proceeds with substrate material, dot material is driven from the quantum dots onto the wetting layer by capillary-like forces, and as a result the size of the dots is reduced. In the end, a few dots remain and these are surrounded by a ring-shaped capping material; these dots are elastically compressed by the capping material that surrounds them and often it is energetically favourable to release this energy by ejecting dot material from the centre of the dot and forming ring-like structures (see \[[63](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c63)\]). As shown in \[[46](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c46)\], it is energetically favourable to keep a wetting layer of dot material between islands since it has lower surface energy density. At lower temperature (below 725 K), the morphology of dots remains unchanged during capping, and at a much higher temperature almost all dots are completely eroded. The mathematical explanation and reconciliation of this phenomenon with the fact that, by contrast, during the formation of the dots increasing the temperature enhances their onset, remain open.
+The study of the phenomenon of capping in epitaxy is still unexplored from the analytical viewpoint. Capping of quantum dots has been extensively studied experimentally (e.g. \[[61](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c61)\]; see also \[[62](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c62)\] for capping of GaAs dots by Ga<sub>1−*x*</sub>In<sub>*x*</sub>As), but there is very little known that theoretically validates these experimental results. As capping proceeds with substrate material, dot material is driven from the quantum dots onto the wetting layer by capillary-like forces, and as a result the size of the dots is reduced. In the end, a few dots remain and these are surrounded by a ring-shaped capping material; these dots are elastically compressed by the capping material that surrounds them and often it is energetically favourable to release this energy by ejecting dot material from the centre of the dot and forming ring-like structures (see \[[63](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c63)\]). As shown in \[[46](https://royalsocietypublishing.org/rsta/article/379/2201/20200108/58186/Topics-in-the-mathematical-design-of#rsta20200108c46)\], it is energetically favourable to keep a wetting layer of dot material between islands since it has lower surface energy density. At lower temperature (below 725 K), the morphology of dots remains unchanged during capping, and at a much higher temperature almost all dots are completely eroded. The mathematical explanation and reconciliation of this phenomenon with the fact that, by contrast, during the formation of the dots increasing the temperature enhances their onset, remain open.
 
 ## 4 Selected design problems in soft matter
 
@@ -251,9 +257,9 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 12. Saedi S, Turabi AS, Andani MT, Haberland C, Karaca H, Elahinia M. 2016 The influence of heat treatment on the thermomechanical response of Ni-rich NiTi alloys manufactured by selective laser melting. J. Alloys Compd., 677, 204–210. ([doi:10.1016/j.jallcom.2016.03.161](http://dx.doi.org/10.1016/j.jallcom.2016.03.161))
 
-13. Otsuka K, Wayman C, Nakai K, Sakamoto H, Shimizu K. 1976 Superelasticity effects and stress-induced martensitic transformations in CuAlNi alloys. Acta Metall., 24, 207–226. ([doi:10.1016/0001-6160(76)90071-7](http://dx.doi.org/10.1016/0001-6160%2876%2990071-7))
+13. Otsuka K, Wayman C, Nakai K, Sakamoto H, Shimizu K. 1976 Superelasticity effects and stress-induced martensitic transformations in CuAlNi alloys. Acta Metall., 24, 207–226. ([doi:10.1016/0001-6160(76)90071-7](http://dx.doi.org/10.1016/0001-6160(76)90071-7))
 
-14. Dutkiewicz J, Kato H, Miura S, Messerschmidt U, Bartsch M. 1996 Structure changes during pseudoelastic deformation of CuAIMn single crystals. Acta Mater., 44, 4597–4609. ([doi:10.1016/1359-6454(96)00086-9](http://dx.doi.org/10.1016/1359-6454%2896%2900086-9))
+14. Dutkiewicz J, Kato H, Miura S, Messerschmidt U, Bartsch M. 1996 Structure changes during pseudoelastic deformation of CuAIMn single crystals. Acta Mater., 44, 4597–4609. ([doi:10.1016/1359-6454(96)00086-9](http://dx.doi.org/10.1016/1359-6454(96)00086-9))
 
 15. Miyazaki S, Otsuka K. 1989 Development of shape memory alloys. ISIJ Int., 29, 353–377. ([doi:10.2355/isijinternational.29.353](http://dx.doi.org/10.2355/isijinternational.29.353))
 
@@ -283,7 +289,7 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 28. Hull T. 1994 On the mathematics of flat origamis. *Congressus numerantium* pp. 215–224.
 
-29. Hull TC *et al.* 2002 Modelling the folding of paper into three dimensions using affine transformations. Linear Algebra Appl., 348, 273–282. ([doi:10.1016/S0024-3795(01)00608-5](http://dx.doi.org/10.1016/S0024-3795%2801%2900608-5))
+29. Hull TC *et al.* 2002 Modelling the folding of paper into three dimensions using affine transformations. Linear Algebra Appl., 348, 273–282. ([doi:10.1016/S0024-3795(01)00608-5](http://dx.doi.org/10.1016/S0024-3795(01)00608-5))
 
 30. Lang RJ, Howell L. 2018 Rigidly foldable quadrilateral meshes from angle arrays. J. Mech. Rob., 10, 021004. ([doi:10.1115/1.4038972](http://dx.doi.org/10.1115/1.4038972))
 
@@ -293,11 +299,11 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 33. Gao H, Nix WD. 1999 Surface roughening of heteroepitaxial thin films. Annu. Rev. Mater. Sci., 29, 173–209. ([doi:10.1146/annurev.matsci.29.1.173](http://dx.doi.org/10.1146/annurev.matsci.29.1.173))
 
-34. Kukta R, Freund L. 1997 Minimum energy configuration of epitaxial material clusters on a lattice-mismatched substrate. J. Mech. Phys. Solids, 45, 1835–1860. ([doi:10.1016/S0022-5096(97)00031-8](http://dx.doi.org/10.1016/S0022-5096%2897%2900031-8))
+34. Kukta R, Freund L. 1997 Minimum energy configuration of epitaxial material clusters on a lattice-mismatched substrate. J. Mech. Phys. Solids, 45, 1835–1860. ([doi:10.1016/S0022-5096(97)00031-8](http://dx.doi.org/10.1016/S0022-5096(97)00031-8))
 
 35. Spencer B. 1999 Asymptotic derivation of the glued-wetting-layer model and contact-angle condition for Stranski-Krastanow islands. Phys. Rev. B, 59, 2011–2017. ([doi:10.1103/PhysRevB.59.2011](http://dx.doi.org/10.1103/PhysRevB.59.2011))
 
-36. Spencer B, Meiron D. 1994 Nonlinear evolution of the stress-driven morphological instability in a 2-dimensional semi-infinite solid. Acta Metall. Mater., 42, 3629–3641. ([doi:10.1016/0956-7151(94)90429-4](http://dx.doi.org/10.1016/0956-7151%2894%2990429-4))
+36. Spencer B, Meiron D. 1994 Nonlinear evolution of the stress-driven morphological instability in a 2-dimensional semi-infinite solid. Acta Metall. Mater., 42, 3629–3641. ([doi:10.1016/0956-7151(94)90429-4](http://dx.doi.org/10.1016/0956-7151(94)90429-4))
 
 37. Spencer B, Tersoff J. 1997 Equilibrium shapes and properties of epitaxially strained islands. Phys. Rev. Lett., 79, 4858–4861. ([doi:10.1103/PhysRevLett.79.4858](http://dx.doi.org/10.1103/PhysRevLett.79.4858))
 
@@ -349,13 +355,13 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 61. Gong Q, Offermans P, Notzel R, Koenraad PM, Wolter JH. 2004 Capping process of InAs/GaAs quantum dots studied by cross-sectional scanning tunneling microscopy. Appl. Phys. Lett., 85, 5697–5699. ([doi:10.1063/1.1831564](http://dx.doi.org/10.1063/1.1831564))
 
-62. Berbezier I, Ronda A, Volpi F, Portavoce A. 2003 Morphological evolution of SiGe layers. Surf. Sci., 531, 231–243. ([doi:10.1016/S0039-6028(03)00488-6](http://dx.doi.org/10.1016/S0039-6028%2803%2900488-6))
+62. Berbezier I, Ronda A, Volpi F, Portavoce A. 2003 Morphological evolution of SiGe layers. Surf. Sci., 531, 231–243. ([doi:10.1016/S0039-6028(03)00488-6](http://dx.doi.org/10.1016/S0039-6028(03)00488-6))
 
 63. Schulze TP, Smereka P. 2012 Kinetic Monte Carlo simulation of heteroepitaxial growth: wetting layers, quantum dots, capping, and nanorings. Phys. Rev. B, 86, 235313. ([doi:10.1103/PhysRevB.86.235313](http://dx.doi.org/10.1103/PhysRevB.86.235313))
 
 64. De Gennes PG. 1992 Soft matter. Rev. Mod. Phys., 64, 645. ([doi:10.1103/RevModPhys.64.645](http://dx.doi.org/10.1103/RevModPhys.64.645))
 
-65. Lubensky T. 1997 Soft condensed matter physics. Solid State Comm., 102, 187–197. ([doi:10.1016/S0038-1098(96)00718-1](http://dx.doi.org/10.1016/S0038-1098%2896%2900718-1))
+65. Lubensky T. 1997 Soft condensed matter physics. Solid State Comm., 102, 187–197. ([doi:10.1016/S0038-1098(96)00718-1](http://dx.doi.org/10.1016/S0038-1098(96)00718-1))
 
 66. Pochan D, Kumar S, Hammond N. 2019 Celebrating soft matter’s 15th Anniversary.
 
@@ -551,7 +557,7 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 162. Bedolla E, Padierna LC, Castaneda-Priego R. 2021 Machine learning for condensed matter physics. J. Phys. Cond. Matter, 33, 053001. ([doi:10.1088/1361-648X/abb895](http://dx.doi.org/10.1088/1361-648X/abb895))
 
-163. Allen MP, Tildesley DJ. 2017 Computer Simulation of Liquids, (2nd edn) . Oxford, UK: Oxford University Press. https://doi.org/10.1093/oso/9780198803195.001.0001
+163. Allen MP, Tildesley DJ. 2017 Computer Simulation of Liquids, (2nd edn) . Oxford, UK: Oxford University Press. [DOI](https://doi.org/10.1093/oso/9780198803195.001.0001)
 
 164. Zannoni C. 2016 The molecular dynamics method. an introduction. In *The WSPC Reference on Organic Electronics: Organic Semiconductors*, vol. 1 (eds JL Bredas, SR Marder) pp. 53–92. World Scientific.
 
@@ -573,7 +579,7 @@ The authors gratefully acknowledges the Isaac Newton Institute for Mathematical 
 
 173. Bennett TP, D’Alessandro G, Daly KR. 2014 Multiscale models of colloidal dispersion of particles in nematic liquid crystals. Phys. Rev. E, 90, 062505. ([doi:10.1103/PhysRevE.90.062505](http://dx.doi.org/10.1103/PhysRevE.90.062505))
 
-174. Berlyand L, Cioranescu D, Golovaty D. 2005 Homogenization of a Ginzburg–Landau model for a nematic liquid crystal with inclusions. J. de mathématiques pures et appliquées, 84, 97–136. https://doi.org/10.1016/j.matpur.2004.09.013
+174. Berlyand L, Cioranescu D, Golovaty D. 2005 Homogenization of a Ginzburg–Landau model for a nematic liquid crystal with inclusions. J. de mathématiques pures et appliquées, 84, 97–136. [DOI](https://doi.org/10.1016/j.matpur.2004.09.013)
 
 175. Calderer MC, DeSimone A, Golovaty D, Panchenko A. 2014 An effective model for nematic liquid crystal composites with ferromagnetic inclusions. SIAM J. Appl. Math., 74, 237–262. ([doi:10.1137/130910348](http://dx.doi.org/10.1137/130910348))
 

@@ -4,35 +4,16 @@ from __future__ import annotations
 
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator
-from copy import deepcopy
-from dataclasses import replace
 from typing import Any
 
-from ..extraction.xml_tables import ParsedXmlTable
+from ..extraction.xml_nodes import graphic_fields
 from ..utils import normalize_text
 from ._article_markdown_common import (
     XLINK_HREF,
-    XLINK_TITLE,
     child_text,
-    first_child,
     iter_children,
-    iter_descendants,
-    parse_table_groups,
-    render_inline_text,
-    split_xml_inline_blocks,
-    structured_table_fields,
     xml_local_name,
 )
-
-JATS_BLOCK_LOCAL_NAMES = {
-    "disp-formula",
-    "fig",
-    "list",
-    "supplementary-material",
-    "table",
-    "table-wrap",
-}
 
 
 def _attribute_text(element: ET.Element | None, *names: str) -> str:
@@ -62,47 +43,6 @@ def _urljoin(base_url: str, value: str | None) -> str:
     return urllib.parse.urljoin(base_url, normalized)
 
 
-def _render_paragraph_texts(parent: ET.Element | None) -> list[str]:
-    texts: list[str] = []
-    for child in iter_children(parent):
-        local_name = xml_local_name(child.tag)
-        if local_name == "title":
-            continue
-        if local_name == "p":
-            text = render_inline_text(child, skip_local_names=JATS_BLOCK_LOCAL_NAMES)
-            if text:
-                texts.append(text)
-            continue
-        if local_name in {"sec", "notes", "ack", "app"}:
-            nested = _render_paragraph_texts(child)
-            texts.extend(nested)
-    return texts
-
-
-def _heading_text(section: ET.Element) -> str:
-    title = normalize_text(render_inline_text(first_child(section, "title")))
-    label = normalize_text(child_text(section, "label"))
-    if title and label:
-        return normalize_text(f"{label} {title}")
-    return title or label
-
-
-def _object_text_nodes(node: ET.Element) -> Iterator[ET.Element]:
-    # Keep mixed content around paragraphs, titles and table notes.
-    blocks = {
-        part
-        for part in node.iter()
-        if part is not node
-        and isinstance(part.tag, str)
-        and xml_local_name(part.tag) in {"p", "title", "fn"}
-    }
-    for piece in split_xml_inline_blocks(node, blocks):
-        if piece in blocks and xml_local_name(piece.tag) == "fn":
-            yield from _object_text_nodes(piece)
-        else:
-            yield piece
-
-
 _GRAPHICS = {"graphic", "inline-graphic", "media"}
 
 
@@ -116,41 +56,11 @@ def _graphic_nodes(representation: ET.Element) -> list[ET.Element]:
     return [representation] if xml_local_name(representation.tag) in _GRAPHICS else []
 
 
-def _graphic_alternatives(
-    representation: ET.Element, source_url: str
-) -> list[dict[str, Any]]:
-    alternatives: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for node in _graphic_nodes(representation):
-        url = _urljoin(source_url, _href(node))
-        if not url or url in seen:
-            continue
-        seen.add(url)
-        mimetype = _attribute_text(node, "mimetype", "mime-type")
-        mime_subtype = _attribute_text(node, "mime-subtype")
-        if mimetype and mime_subtype and "/" not in mimetype:
-            mimetype = f"{mimetype}/{mime_subtype}"
-        alternatives.append(
-            {
-                "url": url,
-                "original_url": url,
-                "content_type": mimetype or None,
-                "media_type": xml_local_name(node.tag),
-                "specific_use": _attribute_text(node, "specific-use", "content-type")
-                or None,
-                "source_id": _element_id(node) or None,
-                "panel_index": len(alternatives) + 1,
-            }
-        )
-    return alternatives
-
-
 def _representation_key(owner_key: str, node: ET.Element, index: int) -> str:
     if index == 1:
         return owner_key
     return (
         _element_id(node)
-        or _element_id(_table_grid(node))
         or next((_element_id(n) for n in _graphic_nodes(node) if _element_id(n)), "")
         or f"{owner_key}:panel:{index}"
     )
@@ -178,264 +88,20 @@ def _figure_entries(
             section="body",
             render_state="inline",
         )
-        alternatives = (
-            _graphic_alternatives(part, source_url) if part is not None else []
-        )
+        alternatives = [
+            image
+            for number, node in enumerate(
+                _graphic_nodes(part) if part is not None else [], 1
+            )
+            if (image := graphic_fields(node, source_url, number))
+        ]
         if alternatives:
-            url = alternatives[0]["url"]
-            entry.update(link=url, original_url=url, alternatives=alternatives)
+            image = alternatives[0]
+            entry.update(
+                url=image["url"],
+                link=image["url"],
+                original_url=image["original_url"],
+                alternatives=alternatives,
+            )
         entries[part] = entry
     return entries
-
-
-def _jats_table_groups(table: ET.Element) -> Iterator[ParsedXmlTable]:
-    parsed_groups = parse_table_groups(table)
-    if not any(xml_local_name(child.tag) == "tgroup" for child in table):
-        yield from parsed_groups
-        return
-    for parsed in parsed_groups:
-        rows = parsed.rows
-
-        def full_width(row, width=parsed.declared_width):
-            return (
-                len(row.cells) == 1
-                and row.cells[0].colspan == width
-                and row.cells[0].colspan > 1
-            )
-
-        if (
-            not rows
-            or rows[0].role != "header"
-            or not full_width(rows[0])
-            or len(rows) < 3
-            or rows[1].role == "header"
-        ):
-            yield parsed
-            continue
-        starts = [i for i, row in enumerate(rows) if full_width(row)]
-        for start, end in zip(starts, [*starts[1:], len(rows)], strict=True):
-            group = list(rows[start:end])
-            if len(group) > 2:
-                group[1] = replace(group[1], role="header")
-                if (
-                    any(c.colspan > 1 for c in group[1].cells)
-                    and not group[2].cells[0].text
-                ):
-                    group[2] = replace(group[2], role="header")
-            yield replace(parsed, rows=tuple(group))
-
-
-def _table_grid(representation: ET.Element | None) -> ET.Element | None:
-    if representation is not None and xml_local_name(representation.tag) == "table":
-        return representation
-    return first_child(representation, "table")
-
-
-def _table_entry(
-    table_wrap: ET.Element,
-    representation: ET.Element | None,
-    source_url: str,
-    *,
-    key: str,
-    caption: str,
-) -> dict[str, Any] | None:
-    label = normalize_text(child_text(table_wrap, "label")) or "Table"
-    table = _table_grid(representation)
-    graphic_alternatives = (
-        _graphic_alternatives(representation, source_url)
-        if representation is not None
-        else []
-    )
-    if table is not None:
-        footnote_ids = {
-            n.get("id") for n in iter_descendants(table_wrap, "fn") if n.get("id")
-        }
-        if footnote_ids and source_url:
-            table = deepcopy(table)
-            for xref in iter_descendants(table, "xref"):
-                target = xref.get("rid")
-                if xref.get("ref-type") == "table-fn" and target in footnote_ids:
-                    label_text = render_inline_text(xref)
-                    xref.set("data-paper-fetch-markdown", "1")
-                    xref.text = f"[{label_text}]({source_url.split('#')[0]}#{target})"
-        fields = structured_table_fields(_jats_table_groups(table))
-    else:
-        fields = {}
-    if fields:
-        entry: dict[str, Any] = {
-            "kind": "table",
-            **fields,
-            "key": key,
-            "anchor_key": key,
-            "heading": label,
-            "caption": caption,
-            "footnotes": [],
-            "section": "body",
-            "render_state": "inline",
-        }
-        if graphic_alternatives:
-            entry["link"] = graphic_alternatives[0]["url"]
-            entry["original_url"] = graphic_alternatives[0]["url"]
-            entry["alternatives"] = graphic_alternatives
-        return entry
-    if caption or graphic_alternatives:
-        fallback_message = (
-            "Table was supplied as a graphic; its image asset and caption were retained."
-            if graphic_alternatives
-            else "Table content could not be converted to Markdown; caption text was retained."
-        )
-        return {
-            "kind": "table",
-            "table_render_kind": "fallback",
-            "key": key,
-            "anchor_key": key,
-            "heading": label,
-            "caption": caption,
-            "footnotes": [],
-            "section": "body",
-            "render_state": "inline",
-            "fallback_message": fallback_message,
-            "conversion_notes": [fallback_message],
-            "_table_fallback_count": 1,
-            "_table_layout_degraded_count": 0,
-            **(
-                {
-                    "link": graphic_alternatives[0]["url"],
-                    "original_url": graphic_alternatives[0]["url"],
-                    "alternatives": graphic_alternatives,
-                }
-                if graphic_alternatives
-                else {}
-            ),
-        }
-    return None
-
-
-_SUPPLEMENTARY_DESCRIPTIONS = {
-    "caption",
-    "attrib",
-    "permissions",
-    "long-desc",
-    "alt-text",
-}
-
-
-def _supplementary_entries(root: ET.Element, source_url: str) -> list[dict[str, Any]]:
-    entries: list[dict[str, Any]] = []
-    handled: set[ET.Element] = set()
-    for position, node in enumerate(root.iter(), 1):
-        if node in handled or not isinstance(node.tag, str):
-            continue
-        if xml_local_name(node.tag) not in {
-            "inline-supplementary-material",
-            "supplementary-material",
-        }:
-            continue
-        text = normalize_text(render_inline_text(node, source_url=source_url))
-        base_title = (
-            child_text(node, "label")
-            or normalize_text(
-                str(node.get(XLINK_TITLE) or node.get("content-type") or "")
-            )
-            or text
-            or "Supplementary material"
-        )
-        captions = iter_children(node, "caption")
-        description_nodes = {
-            part
-            for child in iter_children(node)
-            if xml_local_name(child.tag) in _SUPPLEMENTARY_DESCRIPTIONS
-            for part in child.iter()
-        }
-        caption_text = "\n\n".join(
-            fragment
-            for caption in captions
-            for part in _object_text_nodes(caption)
-            if (fragment := render_inline_text(part, source_url=source_url))
-        )
-        link_nodes = [
-            candidate
-            for candidate in node.iter()
-            if isinstance(candidate.tag, str)
-            and xml_local_name(candidate.tag)
-            in {
-                "ext-link",
-                "graphic",
-                "inline-supplementary-material",
-                "media",
-                "supplementary-material",
-            }
-            and _href(candidate)
-            and candidate not in description_nodes
-        ]
-        if _href(node) and node not in link_nodes:
-            link_nodes.insert(0, node)
-        handled.update(link_nodes)
-        for link_index, link_node in enumerate(link_nodes, start=1):
-            source_href = _href(link_node)
-            url = _urljoin(source_url, source_href)
-            if not url:
-                continue
-            title = (
-                _attribute_text(link_node, XLINK_TITLE, "content-type") or base_title
-            )
-            owner = _element_id(node) or f"supplementary-{position}"
-            key = _element_id(link_node) or (
-                owner if len(link_nodes) == 1 else f"{owner}-{link_index}"
-            )
-            entry: dict[str, Any] = {
-                "kind": "supplementary",
-                "key": key,
-                "anchor_key": key,
-                "heading": title,
-                "caption": caption_text or (text if text != title else ""),
-                "section": "supplementary",
-                "link": url,
-                "original_url": url,
-                "source_href": source_href,
-                "content_type": _attribute_text(link_node, "mimetype", "mime-type")
-                or None,
-                "attachment_index": link_index,
-            }
-            entries.append(entry)
-    return entries
-
-
-def _render_supplementary_materials(node: ET.Element, source_url: str) -> list[str]:
-    entries = _supplementary_entries(node, source_url)
-    # An attachment's caption is its own field. Other descriptions belong to
-    # the same object and retain their XML positions in the delivered section.
-    descriptions: list[str] = []
-    if first_child(node, "caption") is not None or not entries:
-        children = {
-            child
-            for child in iter_children(node)
-            if xml_local_name(child.tag) in _SUPPLEMENTARY_DESCRIPTIONS | {"label"}
-        }
-        for part in split_xml_inline_blocks(node, children):
-            if entries and part in children and xml_local_name(part.tag) == "label":
-                continue
-            descriptions.extend(
-                fragment
-                for block in _object_text_nodes(part)
-                if (fragment := render_inline_text(block, source_url=source_url))
-            )
-    bullets: list[str] = []
-    for entry in entries:
-        link = normalize_text(str(entry.get("link") or entry.get("url") or ""))
-        heading = normalize_text(str(entry.get("heading") or "Supplementary material"))
-        caption = "" if descriptions else entry["caption"]
-        if link:
-            bullet = f"- [{heading}]({link})"
-        else:
-            bullet = f"- {heading}"
-        if caption and caption != heading:
-            bullet = f"{bullet}: {caption}"
-        bullets.append(bullet)
-    if descriptions:
-        text = "\n\n".join(descriptions)
-        if len(bullets) == 1:
-            bullets[0] += ": " + text
-        else:
-            bullets.extend(["", text])
-    return ["## Supplementary Materials", "", *bullets, ""] if bullets else []

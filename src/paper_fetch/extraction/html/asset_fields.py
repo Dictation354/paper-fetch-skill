@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from typing import Any
 
 from ...utils import normalize_text
 
@@ -21,6 +23,20 @@ FULL_SIZE_IMAGE_ATTRS = (
 )
 
 PREVIEW_IMAGE_ATTRS = ("data-src", "data-image-src", "src", "data-lazy-src")
+
+# A successful transfer, a failed attempt and a shared file all retain the
+# declaration that requested the bytes.
+SOURCE_BINDING_FIELDS = (
+    "object_id",
+    "representation_id",
+    "source_anchor",
+    "anchor_key",
+    "asset_id",
+    "asset_kind",
+    "parent_object_id",
+    "parent_anchor",
+    "parent_role",
+)
 
 DEFAULT_ASSET_URL_FIELDS = (
     "url",
@@ -42,6 +58,13 @@ MARKDOWN_ASSET_REFERENCE_FIELDS = (
     "full_size_url",
     "link",
 )
+
+
+def asset_key(asset: Mapping[str, Any]) -> tuple[str, str] | None:
+    """Only a declared source representation can be retried or replaced."""
+    if (oid := asset.get("object_id")) and (rid := asset.get("representation_id")):
+        return oid, rid
+    return None
 
 
 def best_url_from_srcset(value: str | None) -> str:
@@ -76,5 +99,7 @@ __all__ = [
     "FULL_SIZE_IMAGE_ATTRS",
     "MARKDOWN_ASSET_REFERENCE_FIELDS",
     "PREVIEW_IMAGE_ATTRS",
+    "SOURCE_BINDING_FIELDS",
+    "asset_key",
     "best_url_from_srcset",
 ]

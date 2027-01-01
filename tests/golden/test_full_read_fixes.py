@@ -120,30 +120,39 @@ def assert_record(case, fixture, source, article, markdown):
                 assert urls and all(url in markdown for url in urls)
     elif kind == "lists":
         if fixture.provider == "ieee" and "TCOMM" in fixture.sample_id:
-            for original in source.select(".alg-item.label"):
+            cursor = 0
+            items = source.select(".alg-item.label")
+            assert items
+            paragraphs = rendered.find_all("p")
+            for original in items:
                 label = original.select_one(".label").get_text(strip=True)
-                assert re.search(r"(?m)^" + re.escape(label) + r" .+", markdown)
+                location = next(
+                    i
+                    for i in range(cursor, len(paragraphs))
+                    if paragraphs[i].get_text(strip=True) == label
+                )
+                assert paragraphs[location + 1].get_text(strip=True)
+                cursor = location + 2
         else:
-            if body.find("list") is not None:
-                assert not re.search(r"(?m)^- • ", markdown)
-                return
             assert_source_list_items(body, rendered)
-            assert not re.search(r"(?m)^- • ", markdown)
     elif kind == "numbering":
-        assert source.find("list") is not None
-        assert re.search(r"(?m)^5\. ", markdown)
+        assert any(
+            label.get_text(strip=True) == "5)"
+            for label in source.select("list-item > label")
+        )
+        assert_source_list_items(body, rendered)
     elif kind == "glossary":
         original = source.select_one("#html-glossary table")
         assert original is not None
         rows = [n for n in original.select("tr") if n.find_all("td")]
         assert rows
+        items = iter(rendered.select("li"))
         for row in rows:
-            cells = [_words(c.get_text()) for c in row.find_all("td", recursive=False)]
-            assert any(
-                all(cell in _words(line) for cell in cells)
-                for line in markdown.splitlines()
-                if line.startswith("|")
-            )
+            term, definition = [
+                _words(c.get_text()) for c in row.find_all("td", recursive=False)
+            ]
+            match = next(n for n in items if _words(n.get_text()).startswith(term))
+            assert _words(match.get_text()) == term + definition
     elif kind == "table_notes":
         originals = source.select(".article-section__table-footnotes li")
         assert originals
@@ -206,8 +215,19 @@ def assert_record(case, fixture, source, article, markdown):
                 assert r"\mathrm" in markdown
     elif kind in {"adjacent_emphasis", "literals"}:
         if kind == "adjacent_emphasis":
-            assert body.select("i + i")
-            assert re.search(r"<em>A[–-]</em><em>[DE]</em>", markdown)
+            pairs = [
+                (node.get_text(), node.next_sibling.get_text())
+                for node in body.select("i")
+                if re.fullmatch("A[–-]", node.get_text())
+                and getattr(node.next_sibling, "name", None) == "i"
+            ]
+            actual = [
+                (node.get_text(), node.next_sibling.get_text())
+                for node in rendered.select("em")
+                if re.fullmatch("A[–-]", node.get_text())
+                and getattr(node.next_sibling, "name", None) == "em"
+            ]
+            assert pairs and pairs == actual
             assert "A–**" not in visible
         elif "adm9732" in fixture.doi:
             assert "Herb*MAP*YSD" in body.get_text() and "Herb*MAP*YSD" in visible
@@ -250,7 +270,25 @@ def assert_record(case, fixture, source, article, markdown):
         )
         assert image
         url = urljoin(fixture.source_url, image["src"])
-        assert any(n.get("src") == url for n in rendered.select("img"))
+        if image.get("alt") == "epsilon":
+            from paper_fetch.models.segments import Text, walk_content
+
+            assert url == "https://cdn.images.iop.org/Entities/epsi.gif"
+            assert image.find_parent("em") and image["align"] == "baseline"
+            (epsilon,) = [
+                value
+                for section in article.sections
+                for value in walk_content(section.segments)
+                if isinstance(value, Text) and value.value == "ε"
+            ]
+            assert epsilon.source.node_path.endswith("/em[1]/img[1]")
+            assert any(
+                n.get_text() == "ε" and str(n.next_sibling).startswith("-tube")
+                for n in rendered.select("em")
+            )
+            assert url not in markdown
+        else:
+            assert any(n.get("src") == url for n in rendered.select("img"))
     elif kind == "renditions":
         for index in [1, 2, 3]:
             assert (
@@ -275,7 +313,12 @@ def assert_record(case, fixture, source, article, markdown):
         assert not re.search(r"\b(?:Fig|Figs|Eq|Eqs)[0-9]", visible)
     elif kind == "formula_labels":
         assert source.select("div.formula-wrap:has(mtable)")
-        assert markdown.count("**Equation 1.**") == 1
+        original = [
+            node.get_text(strip=True)
+            for node in source.select("div.formula-wrap .label.title-label")
+        ]
+        assert original and original.count("(1)") == 1
+        assert re.findall(r"(?m)^\((?:\d+[a-z]?)\)$", markdown) == original
     elif kind == "listing":
         for number in [1, 2, 3, 4]:
             assert not re.search(

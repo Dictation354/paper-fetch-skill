@@ -5,28 +5,34 @@ from __future__ import annotations
 import copy
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from importlib import resources
 from typing import Any
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html import assets as html_assets
 from ..extraction.html.shared import class_tokens
 from ..extraction.markdown_render.sections import (
-    render_clean_text_from_html,
     source_selector,
 )
-from ..formula.convert import normalize_latex
-from ..markdown.math import render_inline_latex_markdown
+from ..models.attribution import (
+    AffiliationRecord,
+    AuthorNoteRecord,
+    AuthorRecord,
+    ContributionRecord,
+    FundingRecord,
+)
 from ..utils import dedupe_authors, normalize_text
 from ._arxiv_html import (
-    BeautifulSoup,
-    Tag,
     _arxiv_ar5iv_selectors,
     _arxiv_select,
     _arxiv_select_one,
     _clean_arxiv_frontmatter_text,
 )
 from ._arxiv_parsing import ARXIV_HTML_PARSER
+from ._attribution import byline_payload
 
 _ARXIV_AUTHOR_LABEL_PATTERN = re.compile(
     r"(?P<name>[^\d,;]+?)\s+(?:\d+(?:\s*,\s*\d+)*)\b"
@@ -250,54 +256,710 @@ def _split_arxiv_author_text(text: str) -> list[str]:
     return dedupe_authors(authors)
 
 
-def _extract_arxiv_creator_authors(article: Tag) -> list[str]:
-    creators = [
-        node
-        for node in _arxiv_select(article, "author_creators")
-        if isinstance(node, Tag)
-    ]
-    if len(creators) <= 1:
+def _markers(field: Tag) -> tuple[str, ...]:
+    if field.name == "math":
+        return tuple(v.get_text(strip=True) for v in field.select("mi, mn"))
+    return tuple(field.get_text(strip=True).split(","))
+
+
+def tabular_author_cells(person: Tag) -> list[Tag]:
+    """Identify names printed in separate cells above labelled unit lines."""
+    box = person.select_one(":scope > span.ltx_parbox")
+    if not box:
         return []
-    authors: list[str] = []
-    for creator in creators:
-        person_node = _arxiv_select_one(creator, "author_person_names") or creator
-        candidate = _clean_arxiv_frontmatter_text(person_node)
-        if _looks_like_arxiv_author_name(candidate):
-            authors.append(candidate)
-    return dedupe_authors(authors)
-
-
-def _extract_arxiv_person_authors(article: Tag) -> list[str]:
-    authors = []
-    for person_node in _arxiv_select(article, "author_person_names"):
-        # Older LaTeXML keeps several comma-separated authors in one person
-        # node, each followed by a superscript affiliation marker.
-        markers = person_node.find_all("sup", recursive=False)
-        if len(markers) > 1:
-            compact = copy.deepcopy(person_node)
-            for marker in compact.find_all("sup"):
-                marker.decompose()
-            names = [
-                normalize_text(name)
-                for name in re.split(
-                    r",\s*(?:and\s+)?|\s+and\s+", compact.get_text(" ", strip=True)
-                )
-                if normalize_text(name)
-            ]
-            if len(names) > 1 and all(
-                _looks_like_arxiv_author_name(name) for name in names
-            ):
-                authors.extend(names)
-                continue
-        candidate_text = _candidate_arxiv_author_text_from_person_node(person_node)
-        authors.extend(_split_arxiv_author_text(candidate_text))
-    return dedupe_authors(authors)
-
-
-def extract_arxiv_authors(article: Tag) -> list[str]:
-    return _extract_arxiv_creator_authors(article) or _extract_arxiv_person_authors(
-        article
+    labels = {
+        label.get_text(strip=True)
+        for label in box.select(":scope > span.ltx_p > sup.ltx_sup:first-child")
+        if isinstance(label.next_sibling, str) and label.next_sibling.strip()
+    }
+    cells = box.select(
+        ":scope > span.ltx_p .ltx_tabular > .ltx_tbody > .ltx_tr > .ltx_td"
     )
+    if not cells or not all(
+        (label := cell.select_one(":scope > sup.ltx_sup:first-child"))
+        and len(cell.find_all("sup", class_="ltx_sup", recursive=False)) == 1
+        and label.get_text(strip=True) in labels
+        and isinstance(label.previous_sibling, str)
+        and label.previous_sibling.strip()
+        for cell in cells
+    ):
+        return []
+    return cells
+
+
+def _people(person: Tag, *, individual: bool) -> list[tuple[str, tuple[str, ...]]]:
+    # Compact versions put each marker immediately after the corresponding name.
+    # A later line beginning with a marker instead defines an affiliation.
+    marked = []
+    for marker in person.select("sup, math"):
+        before = marker.previous_sibling
+        if not isinstance(before, str) or not before.strip():
+            break
+        name = " ".join(before.split()).lstrip(", ").removeprefix("and ")
+        marked.append((name, _markers(marker)))
+    if marked:
+        return marked
+    if individual:
+        value = _clean_arxiv_frontmatter_text(person)
+        if _looks_like_arxiv_author_name(value):
+            return [(value, ())]
+    candidate = _candidate_arxiv_author_text_from_person_node(person)
+    return [(name, ()) for name in _split_arxiv_author_text(candidate)]
+
+
+def _field_text(field: Tag) -> str:
+    # LaTeXML frontmatter contacts have a label followed by one or more values.
+    ignored = [
+        "ltx_contact_name",
+        "ltx_note_mark",
+        "ltx_note_name",
+        "ltx_note_type",
+        "ltx_tag_note",
+    ]
+    if "ltx_role_affiliation" in field.get("class", ()):
+        # A second byline printed in this field can contain its own footnotes.
+        ignored.append("ltx_role_footnote")
+    return normalize_text(
+        " ".join(t for t in field.strings if not t.find_parent(class_=ignored))
+    ).replace(" ,", ",")
+
+
+def _units(person: Tag, creator: Tag) -> Iterator[tuple[Tag, str | None, str]]:
+    # Unit declarations may follow the byline on the next line of the same
+    # person span, or live in a contact with multiple labelled addresses.
+    fields = creator.select(".ltx_role_affiliation, .ltx_role_address")
+    if person.find("br"):
+        fields.append(person)
+    for field in fields:
+        labelled = False
+        for marker in field.find_all(["sup", "math"], recursive=False):
+            if (
+                not labelled
+                and field is person
+                and isinstance(marker.previous_sibling, str)
+                and marker.previous_sibling.strip()
+            ):
+                continue
+            if not isinstance(marker.next_sibling, str):
+                continue
+            value = normalize_text(marker.next_sibling)
+            if not value:
+                continue
+            labelled = True
+            yield marker, "".join(_markers(marker)), value
+        if not labelled and field is not person and (value := _field_text(field)):
+            yield field, None, value
+
+
+def _wrapped_units(
+    person: Tag, entries: list[tuple[str, tuple[str, ...]]], catalogue: Sequence[str]
+) -> list[Tag]:
+    """Match a single marked byline and its following, separately labelled lines."""
+    if len(entries) < 2 or [name for name, _ in entries] != list(catalogue):
+        return []
+    if not person.css.match(".ltx_authors > .ltx_creator:only-child > .ltx_personname"):
+        return []
+    line = person.select_one(":scope > span.ltx_text:only-child")
+    if not line:
+        return []
+    markers = line.select(":scope > sup.ltx_sup")
+    units = markers[len(entries) :]
+    if not units or not all(
+        isinstance(unit.previous_sibling, Tag)
+        and unit.previous_sibling.css.match("br.ltx_break")
+        and isinstance(unit.next_sibling, str)
+        and unit.next_sibling.strip()
+        and (end := unit.find_next_sibling())
+        and end.css.match("br.ltx_break")
+        and unit.get_text(strip=True).isdigit()
+        for unit in units
+    ):
+        return []
+    labels = {unit.get_text(strip=True) for unit in units}
+    # The star is printed with the number. It has no labelled unit of its own.
+    printed = {value.removeprefix("∗") for _, group in entries for value in group}
+    return units if len(labels) == len(units) and labels == printed else []
+
+
+def _continued_byline(
+    creator: Tag, authors: list[AuthorRecord], catalogue: Sequence[str]
+) -> bool:
+    """A comma-continued author list can occupy the final creator's unit lines."""
+    notes = creator.select_one(":scope > .ltx_author_notes")
+    content = notes and notes.select_one(
+        ":scope > .ltx_author_notes_content:only-child"
+    )
+    if not content:
+        return False
+    rows = content.find_all(recursive=False)
+    if len(rows) < 2 or not all(
+        row.css.match(".ltx_contact.ltx_role_affiliation")
+        and row.select_one(
+            ":scope > .ltx_contact_name:first-child + .ltx_text.ltx_font_bold:last-child"
+        )
+        and not row.select_one(".ltx_text *")
+        for row in rows
+    ):
+        return False
+    values = [_field_text(row) for row in rows]
+    suffix = catalogue[len(authors) :]
+    if (
+        [a.display_name for a in authors] != list(catalogue[: len(authors)])
+        or not all(value.endswith(",") for value in values[:-1])
+        or " ".join(values) != ", ".join(suffix)
+    ):
+        return False
+    groups = [value.removesuffix(",").split(", ") for value in values]
+    if [name for group in groups for name in group] != list(suffix):
+        return False
+    for row, names in zip(rows, groups, strict=True):
+        selector = source_selector(row)
+        for name in names:
+            authors.append(
+                AuthorRecord(
+                    f"author-{len(authors) + 1}",
+                    name,
+                    len(authors),
+                    source_selector=selector,
+                )
+            )
+    # Resolution of all sibling selectors must precede changing the tags.
+    for row in rows:
+        row.find(class_="ltx_contact_name").decompose()
+        row.name = "p"
+    content.name = "div"
+    notes.name = "section"
+    notes["data-paper-fetch-section-kind"] = "front_matter"
+    creator.find_parent(class_="ltx_authors").insert_before(notes.extract())
+    return True
+
+
+def _split_name_lines(article: Tag, catalogue: Sequence[str]) -> dict[int, list[str]]:
+    """Only split a shared, unannotated name when the whole list agrees."""
+    people = _arxiv_select(article, "author_person_names")
+    if not catalogue or len(people) >= len(catalogue):
+        return {}
+    groups = {}
+    ordered = []
+    for person in people:
+        names = [part.strip() for part in person.get_text().split("\u2003\n")]
+        if len(names) > 1:
+            if not person.css.match(
+                ".ltx_creator > .ltx_personname:only-child"
+            ) or person.find(True):
+                return {}
+            groups[id(person)] = names
+        ordered.extend(names)
+    return groups if ordered == list(catalogue) else {}
+
+
+def _marked_lines(person: Tag, catalogue: Sequence[str]) -> list[str]:
+    """Only the first lines of a shared, version-confirmed byline carry stars."""
+    if not catalogue or not person.css.match(
+        ".ltx_authors > .ltx_creator:only-child > .ltx_personname"
+    ):
+        return []
+    marks = person.find_all(recursive=False)
+    if not marks or len(marks) >= len(catalogue):
+        return []
+    lines = "".join(person.find_all(string=True, recursive=False)).split("\n\u2003 ")
+    names = [s.strip() for s in lines]
+    if names != list(catalogue):
+        return []
+    for i, mark in enumerate(marks):
+        if not (
+            mark.css.match("sup.ltx_sup")
+            and mark.get_text(strip=True) == "*"
+            and isinstance(mark.previous_sibling, str)
+            and mark.previous_sibling.strip() == names[i]
+            and isinstance(mark.next_sibling, str)
+            and mark.next_sibling.startswith("\n\u2003 ")
+        ):
+            return []
+    return names
+
+
+def _group_address(creator: Tag) -> Tag | None:
+    """A braced mailbox group can precede a separate linked email field."""
+    contact = creator.select_one(
+        ".ltx_contact.ltx_role_affiliation:has(+ .ltx_contact.ltx_role_email)"
+    )
+    if contact and contact.find_next_sibling().select_one(
+        ':scope > a[href^="mailto:"]'
+    ):
+        address = contact.select_one(
+            ":scope > .ltx_contact_name:first-child + .ltx_text.ltx_font_typewriter:last-child"
+        )
+        if address and re.fullmatch(
+            r"\{[^\s{},@]+(?:,\s*[^\s{},@]+)+\}@[^\s{},@]+",
+            _field_text(contact),
+        ):
+            return contact
+    return None
+
+
+def _author_macros(
+    creator: Tag, catalogue: Sequence[str]
+) -> list[tuple[Tag, Tag, Tag]]:
+    """Read an alternating name/email and address block before macro cleanup."""
+    if not catalogue or not creator.css.match(".ltx_authors > .ltx_creator:only-child"):
+        return []
+    first = creator.select_one(":scope > .ltx_personname:first-child")
+    rest = creator.select_one(
+        ":scope > .ltx_author_notes:last-child > .ltx_author_notes_content"
+    )
+    if not first or not rest:
+        return []
+    lines = [first, *rest.find_all(recursive=False)]
+    if len(lines) != 2 * len(catalogue) or not all(
+        row.css.match(".ltx_contact.ltx_role_affiliation")
+        and row.select_one(":scope > .ltx_contact_name:first-child")
+        for row in lines[1:]
+    ):
+        return []
+    records = []
+    for name, byline, address in zip(catalogue, lines[::2], lines[1::2], strict=True):
+        markers = [
+            *byline.select(":scope > .ltx_ERROR.undefined"),
+            *address.select(":scope > .ltx_ERROR.undefined"),
+        ]
+        if (
+            [t.get_text(strip=True) for t in markers] != [r"\name", r"\email", r"\addr"]
+            or markers[1].parent is not byline
+            or markers[2].parent is not address
+            or not all(
+                isinstance(t.next_sibling, str) and t.next_sibling.strip()
+                for t in markers
+            )
+            or str(markers[0].next_sibling).strip() != name
+        ):
+            return []
+        records.append((markers[0], markers[1], markers[2]))
+    return records
+
+
+def _byline_after_keywords(
+    creator: Tag, catalogue: Sequence[str]
+) -> tuple[list[Tag], list[Tag]]:
+    """Match the printed names, labelled units and the creator's repeated address."""
+    if not catalogue or not creator.css.match(
+        "article.ltx_document > .ltx_authors > .ltx_creator:only-child"
+    ):
+        return [], []
+    contact = creator.select_one(".ltx_role_email a[href^='mailto:']")
+    paragraph = creator.parent.parent.select_one(
+        ":scope > .ltx_abstract + .ltx_keywords + div.ltx_para > p.ltx_p:only-child"
+    )
+    if not contact or not paragraph:
+        return [], []
+    lines: list[list[Tag]] = [[]]
+    for node in paragraph.find_all(recursive=False):
+        if node.css.match("br.ltx_break"):
+            lines.append([])
+        else:
+            lines[-1].append(node)
+    if len(lines) != 4:
+        return [], []
+    names, units, address, project = lines
+    if not (
+        len(names) == len(catalogue)
+        and all(
+            n.css.match("span.ltx_font_bold")
+            and len(n.contents) > 1
+            and isinstance(n.contents[0], str)
+            and normalize_text(n.contents[0]) == name
+            and all(
+                isinstance(s, Tag) and s.css.match("sup.ltx_sup")
+                for s in n.contents[1:]
+            )
+            for n, name in zip(names, catalogue, strict=True)
+        )
+        and all(
+            unit.css.match("sup.ltx_sup")
+            and isinstance(unit.next_sibling, str)
+            and unit.next_sibling.strip()
+            for unit in units
+        )
+        and [s for s in paragraph.find_all(string=True, recursive=False) if s.strip()]
+        == [unit.next_sibling for unit in units]
+        and len(address) == 1
+        and address[0].css.match("span.ltx_font_typewriter")
+        and address[0].get_text(strip=True)
+        == contact.get_text(strip=True)
+        == contact["href"].removeprefix("mailto:")
+        and len(project) == 1
+        and project[0].css.match("a.ltx_ref.ltx_url[href]")
+    ):
+        return [], []
+    labels = {unit.get_text(strip=True) for unit in units}
+    markers = {
+        mark.get_text(strip=True) for name in names for mark in name.select("sup")
+    }
+    if "" in labels or len(labels) != len(units) or labels != markers:
+        return [], []
+    block = paragraph.parent
+    block["data-paper-fetch-source"] = source_selector(block)
+    block["data-paper-fetch-section-kind"] = "front_matter"
+    block["data-paper-fetch-independent"] = ""
+    return names, units
+
+
+def arxiv_byline(
+    article: Tag, source_url: str, *, catalogue_authors: Sequence[str] = ()
+) -> dict[str, Any]:
+    """Bind the printed byline to its explicit note, unit and identifier owners."""
+    creators = _arxiv_select(article, "author_creators")
+    authors: list[AuthorRecord] = []
+    affiliations: list[AffiliationRecord] = []
+    notes: list[AuthorNoteRecord] = []
+    contributions: list[ContributionRecord] = []
+    funding: list[FundingRecord] = []
+    owners: dict[int, list[AuthorRecord]] = {}
+    lines = _split_name_lines(article, catalogue_authors)
+    starred: list[AuthorRecord] = []
+    group_address = None
+    for creator in creators or _arxiv_select(article, "author_person_names"):
+        person = _arxiv_select_one(creator, "author_person_names") or creator
+        if rows := _author_macros(creator, catalogue_authors):
+            owners[id(creator)] = []
+            for index, (name, email, address) in enumerate(rows, 1):
+                author = AuthorRecord(
+                    f"author-{index}",
+                    str(name.next_sibling).strip(),
+                    index - 1,
+                    source_selector=source_selector(name),
+                )
+                authors.append(author)
+                aid = f"affiliation-{index}"
+                affiliations.append(
+                    AffiliationRecord(
+                        aid,
+                        None,
+                        normalize_text(address.next_sibling),
+                        source_selector(address),
+                    )
+                )
+                author.affiliation_ids.append(aid)
+                key = f"note-{index}"
+                notes.append(
+                    AuthorNoteRecord(
+                        key,
+                        "email",
+                        [author.author_id],
+                        normalize_text(email.next_sibling),
+                        [],
+                        source_selector(email),
+                    )
+                )
+                author.note_ids.append(key)
+                if name.parent is not person:
+                    name.parent.find(class_="ltx_contact_name").decompose()
+                name.parent.name = address.parent.name = "p"
+            symbol = article.select_one(
+                ":scope > .ltx_abstract + .ltx_role_footnote"
+                " .ltx_note_content > .ltx_note_mark + sup.ltx_sup"
+            )
+            if (
+                symbol
+                and isinstance(symbol.next_sibling, str)
+                and symbol.next_sibling.strip()
+            ):
+                marked = [
+                    author
+                    for author, (name, _, _) in zip(authors, rows, strict=True)
+                    if (
+                        sup := name.parent.find(
+                            "sup", class_="ltx_sup", recursive=False
+                        )
+                    )
+                    and sup.get_text(strip=True) == symbol.get_text(strip=True) != ""
+                ]
+                if len(marked) == 1:
+                    key = f"note-{len(notes) + 1}"
+                    notes.append(
+                        AuthorNoteRecord(
+                            key,
+                            "author_note",
+                            [marked[0].author_id],
+                            normalize_text(symbol.next_sibling),
+                            [],
+                            source_selector(symbol),
+                        )
+                    )
+                    marked[0].note_ids.append(key)
+            creator["data-paper-fetch-source"] = source_selector(creator)
+            creator["data-paper-fetch-section-kind"] = "front_matter"
+            creator.name = "section"
+            creator.find_parent(class_="ltx_authors").insert_before(creator.extract())
+            continue
+        cells = tabular_author_cells(person)
+        detached_names, labelled_units = (
+            _byline_after_keywords(creator, catalogue_authors)
+            if person is creator
+            else ([], [])
+        )
+        marked_names = _marked_lines(person, catalogue_authors)
+        entries: list[tuple[str, tuple[str, ...]]]
+        if detached_names:
+            entries = [
+                (name, tuple(m.get_text(strip=True) for m in field.select("sup")))
+                for name, field in zip(catalogue_authors, detached_names, strict=True)
+            ]
+        elif marked_names:
+            entries = [(name, ()) for name in marked_names]
+            group_address = _group_address(creator)
+        elif id(person) in lines:
+            entries = [(name, ()) for name in lines[id(person)]]
+        elif cells:
+            entries = [
+                (normalize_text(str(marker.previous_sibling)), _markers(marker))
+                for cell in cells
+                for marker in cell.find_all("sup", class_="ltx_sup", recursive=False)
+            ]
+        else:
+            entries = _people(person, individual=len(creators) > 1)
+        members = []
+        locations = detached_names or cells
+        for i, (name, _) in enumerate(entries):
+            record = AuthorRecord(
+                f"author-{len(authors) + 1}",
+                name,
+                len(authors),
+                source_selector=source_selector(locations[i] if locations else person),
+            )
+            members.append(record)
+            authors.append(record)
+        # A note following the whole grid does not identify one of its cells.
+        owners[id(creator)] = [] if locations or marked_names else members
+        if marked_names:
+            starred = members[: len(person.find_all("sup", recursive=False))]
+        if len(members) == 1:
+            members[0].identifiers = [
+                a["href"] for a in creator.select(".ltx_role_orcid a[href]")
+            ]
+        if (
+            creators
+            and creator is creators[-1]
+            and len(catalogue_authors) > len(authors)
+            and _continued_byline(creator, authors, catalogue_authors)
+        ):
+            continue
+        units = list(_units(person, creator))
+        wrapped = (
+            _wrapped_units(person, entries, catalogue_authors) if not units else []
+        )
+        if wrapped or labelled_units:
+            units.extend(
+                (unit, unit.get_text(strip=True), normalize_text(unit.next_sibling))
+                for unit in wrapped or labelled_units
+            )
+        if cells:
+            units.extend(
+                (unit, unit.get_text(strip=True), normalize_text(unit.next_sibling))
+                for unit in person.select(
+                    ":scope > .ltx_parbox > .ltx_p > sup.ltx_sup:first-child"
+                )
+                if isinstance(unit.next_sibling, str) and unit.next_sibling.strip()
+            )
+        for field, label, value in units:
+            if field is group_address:
+                continue
+            uid = f"affiliation-{len(affiliations) + 1}"
+            affiliations.append(
+                AffiliationRecord(uid, label, value, source_selector(field))
+            )
+            for owner, (_, labels) in zip(members, entries, strict=True):
+                if wrapped:
+                    labels = tuple(mark.removeprefix("∗") for mark in labels)
+                if (label and label in labels) or (not label and len(members) == 1):
+                    owner.affiliation_ids.append(uid)
+        if wrapped:
+            # Keep the complete front matter once. The adjoining creator note
+            # must not repeat this entire byline and its contact links.
+            person["data-paper-fetch-source"] = source_selector(person)
+            person["data-paper-fetch-section-kind"] = "front_matter"
+            person.name = "section"
+            creator.find_parent(class_="ltx_authors").insert_before(person.extract())
+
+    fields = article.select(
+        ".ltx_authors .ltx_role_email, .ltx_authors .ltx_contact.ltx_role_thanks, "
+        ".ltx_authors :is(.ltx_personname, .ltx_role_affiliation) .ltx_role_footnote .ltx_note_content, "
+        ".ltx_role_thanks .ltx_note_content, "
+        "h1.ltx_title_document .ltx_pubnote.ltx_role_thanks"
+    )
+    if group_address:
+        fields.insert(0, group_address)
+    # Detached definitions can repeat the same symbol or explicitly
+    # identify the starred authors by position.
+    detached = article.select_one(
+        ":scope > .ltx_abstract + .ltx_note.ltx_role_footnotetext"
+        if starred
+        else ":scope > .ltx_abstract + .ltx_pagination.ltx_role_newpage:empty "
+        "+ .ltx_note.ltx_role_footnotetext"
+    )
+    definition = None
+    credited = []
+    if detached and list(catalogue_authors) == [a.display_name for a in authors]:
+        symbol = detached.select_one(":scope > sup.ltx_note_mark")
+        content = detached.select_one(".ltx_note_content")
+        repeated = content and content.select_one(":scope > sup.ltx_note_mark")
+        if (
+            symbol
+            and repeated
+            and symbol.get_text(strip=True) == repeated.get_text(strip=True) != ""
+        ):
+            marker = symbol.get_text(strip=True)
+            statement = _field_text(content).casefold()
+            if (
+                starred
+                and len(starred) == 2
+                and re.fullmatch(
+                    r"(?:the )?first two authors contributed equally\.", statement
+                )
+            ):
+                credited = starred
+            elif statement in {"equal contribution.", "equal contributions."}:
+                credited = [
+                    group[0]
+                    for c in creators
+                    if len(group := owners[id(c)]) == 1
+                    and (
+                        mark := c.select_one(
+                            ":scope > .ltx_personname > sup.ltx_sup:only-child"
+                        )
+                    )
+                    and mark.get_text(strip=True) == marker
+                ]
+            if len(credited) > 1 and all(
+                a.source_label != marker for a in affiliations
+            ):
+                definition = content
+                fields.append(definition)
+    for field in fields:
+        value = _field_text(field)
+        creator = field.find_parent(class_="ltx_creator")
+        group = owners.get(id(creator), [])
+        if field is definition:
+            group = credited
+        elif field.find_parent(class_="ltx_role_affiliation"):
+            # This note belongs to the printed row. Only the matching
+            # versioned author list can establish the individual owner.
+            group = []
+        elif not creator:
+            group = [a for a in authors if value.startswith(a.display_name + " ")]
+        linked = [a.author_id for a in group]
+        links = [urljoin(source_url, a["href"]) for a in field.select("a[href]")]
+        position = source_selector(field)
+        declaration = value
+        if field.find_parent(class_="ltx_thanks_contribution") and (
+            line := field.find("br", class_="ltx_break", recursive=False)
+        ):
+            # A code-availability sentence and URL can follow on a new line.
+            if isinstance(line.previous_sibling, str):
+                declaration = line.previous_sibling.strip()
+        if (
+            field is definition
+            or "contributed equally" in value.casefold()
+            or (
+                field.find_parent(
+                    class_=["ltx_thanks_contribution", "ltx_role_footnote"]
+                )
+                and declaration.casefold()
+                in {"equal contribution.", "equal contributions."}
+            )
+        ):
+            key = f"contribution-{len(contributions) + 1}"
+            contributions.append(
+                ContributionRecord(
+                    key, "equal_contribution", linked, value, links, position
+                )
+            )
+            for author in group:
+                author.contribution_ids.append(key)
+                author.equal_contribution = True
+        else:
+            key = f"note-{len(notes) + 1}"
+            role = (
+                "email"
+                if field is group_address or "ltx_role_email" in field.get("class", ())
+                else "thanks"
+            )
+            if field.find_parent(class_="ltx_thanks_correspondence") or (
+                field.find_parent(class_="ltx_role_footnote")
+                and value.casefold()
+                in {"corresponding author.", "corresponding authors."}
+            ):
+                role = "correspondence"
+                for author in group:
+                    author.corresponding = True
+            notes.append(AuthorNoteRecord(key, role, linked, value, links, position))
+            for author in group:
+                author.note_ids.append(key)
+            if field.find_parent(class_="ltx_thanks_funding"):
+                funding.append(
+                    FundingRecord(
+                        f"funding-{len(funding) + 1}", None, [], linked, value, position
+                    )
+                )
+    for field in article.select(
+        ':scope > .ltx_para[data-paper-fetch-section-kind="back_matter"]:has(+ .ltx_bibliography), '
+        'section[data-paper-fetch-section-kind="back_matter"]:not(.ltx_appendix, .ltx_bibliography)'
+    ):
+        heading = field.select_one(":scope > .ltx_title")
+        title = heading.get_text(strip=True).casefold() if heading else ""
+        for paragraph in field.select(".ltx_p"):
+            value = " ".join(paragraph.get_text().split())
+            if title == "declarations" and paragraph.find_parent("li"):
+                if value.startswith(("Author contribution:", "Author contributions:")):
+                    # A statement using initials alone has no explicit author key.
+                    contributions.append(
+                        ContributionRecord(
+                            f"contribution-{len(contributions) + 1}",
+                            "contribution",
+                            [],
+                            value,
+                            [
+                                urljoin(source_url, a["href"])
+                                for a in paragraph.select("a[href]")
+                            ],
+                            source_selector(paragraph),
+                        )
+                    )
+                    continue
+                if not value.startswith("Funding:"):
+                    continue
+            elif not (
+                (not title or title.startswith("acknowledg"))
+                and re.search(
+                    r"\b(?:was supported|was partially supported by|is supported by|acknowledges support from)\b",
+                    value,
+                )
+            ):
+                continue
+            recipients = [
+                a.author_id
+                for a in authors
+                if re.search(
+                    r"(?<!\w)"
+                    + re.escape(a.display_name)
+                    + r" (?:was|is) supported by\b",
+                    value,
+                )
+            ]
+            funding.append(
+                FundingRecord(
+                    f"funding-{len(funding) + 1}",
+                    None,
+                    [],
+                    recipients,
+                    value,
+                    source_selector(paragraph),
+                )
+            )
+    result = byline_payload(authors, affiliations, notes, contributions, funding)
+    if authors:
+        result["authors"] = [a.display_name for a in authors]
+    return result
 
 
 _ARXIV_UNDEFINED_MACRO_PATTERN = re.compile(r"^\\[A-Za-z@]+\*?$")
@@ -325,7 +987,7 @@ def _clean_official_html_latexml_noise(article: Any) -> dict[str, int]:
             ):
                 panel.name = "figcaption"
     for node in list(_arxiv_select(article, "latexml_error_nodes")):
-        if not isinstance(node, Tag):
+        if not isinstance(node, Tag) or node.find(True) or node.find_parent("math"):
             continue
         classes = class_tokens(node)
         text = normalize_text(node.get_text("", strip=True))
@@ -344,18 +1006,7 @@ def _clean_official_html_latexml_noise(article: Any) -> dict[str, int]:
             del image["alt"]
             removed_alt_placeholders += 1
 
-    # LaTeXML frontmatter may contain a table holding only a zero-width rule.
-    # Remove only empty frontmatter layout tables, never a semantic body table.
-    for table in list(article.select("table.ltx_tabular")):
-        if table.find_parent(["section", "figure"]) is not None:
-            continue
-        if (
-            not table.get_text(strip=True)
-            and table.find(["img", "object", "svg", "math"]) is None
-        ):
-            table.decompose()
-
-    math_nodes_normalized = _normalize_official_html_latexml_math_nodes(article)
+    math_nodes_normalized = len(_arxiv_select(article, "math_nodes"))
     footnote_nodes_normalized = _normalize_official_html_latexml_notes(article)
 
     return {
@@ -364,153 +1015,6 @@ def _clean_official_html_latexml_noise(article: Any) -> dict[str, int]:
         "math_nodes_normalized": math_nodes_normalized,
         "footnote_nodes_normalized": footnote_nodes_normalized,
     }
-
-
-def _arxiv_math_annotation_latex(node: Any) -> str:
-    if not isinstance(node, Tag):
-        return ""
-    for annotation in node.find_all("annotation"):
-        if not isinstance(annotation, Tag):
-            continue
-        encoding = normalize_text(str(annotation.get("encoding") or "")).lower()
-        if encoding == "application/x-tex":
-            latex = annotation.get_text("", strip=False)
-            expression = _sanitize_arxiv_math_annotation_latex(latex)
-            if expression:
-                return expression
-    alttext = str(node.get("alttext") or "")
-    return _sanitize_arxiv_math_annotation_latex(alttext)
-
-
-def _sanitize_arxiv_math_annotation_latex(value: str) -> str:
-    return normalize_latex(value)
-
-
-def _arxiv_math_is_display(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    if normalize_text(str(node.get("display") or "")).lower() == "block":
-        return True
-    # LaTeXML also splits displayed equations into table cells whose math
-    # nodes individually carry display="inline". Their equation-cell role,
-    # rather than a guess based on TeX commands, establishes display context.
-    return any(
-        isinstance(parent, Tag) and "ltx_eqn_cell" in class_tokens(parent)
-        for parent in node.parents
-    )
-
-
-def _arxiv_math_markdown(node: Any) -> str:
-    from ..extraction.html.formula_rules import mathml_element_from_html_node
-    from ..formula.validation import select_formula_latex
-
-    latex = _arxiv_math_annotation_latex(node)
-    selected = select_formula_latex(
-        latex,
-        mathml_element_from_html_node(node),
-        display_mode=_arxiv_math_is_display(node),
-        node_id=str(node.get("id") or ""),
-    )
-    latex = selected.final_latex
-    if not latex:
-        return ""
-    if _arxiv_math_is_display(node):
-        return f"\n\n$$\n{latex}\n$$\n\n"
-    return render_inline_latex_markdown(latex)
-
-
-def _aligned_equation_row(row: Tag) -> tuple[str, list[str]] | None:
-    cells = []
-    labels = []
-    for cell in row.contents:
-        if not isinstance(cell, Tag):
-            if cell.strip():
-                return None
-            continue
-        if cell.name not in {"td", "th"}:
-            return None
-        values = []
-        for child in cell.contents:
-            if not isinstance(child, Tag):
-                if child.strip():
-                    return None
-                continue
-            if child.css.match("span.mathjax-tex"):
-                values.append(normalize_latex(child.get_text("", strip=False)))
-            elif (
-                cell.css.match(".ltx_eqn_eqno")
-                and child.css.match("span.ltx_tag")
-                and not child.find(True)
-            ):
-                labels.append(child.get_text(strip=True).strip("()"))
-            else:
-                return None
-        if values:
-            cells.append(" ".join(values))
-    return (" & ".join(cells), labels) if cells else None
-
-
-def _replace_equation_rows(rows: list[tuple[Tag, str, list[str]]]) -> None:
-    latex = (
-        r"\begin{aligned}"
-        + "\n"
-        + (r" \\" + "\n").join(text for _, text, _ in rows)
-        + "\n"
-        + r"\end{aligned}"
-    )
-    labels = [label for _, _, numbers in rows for label in numbers]
-    if labels:
-        latex += r"\tag{" + ", ".join(labels) + "}"
-    block = Tag(name="div", attrs={"data-paper-fetch-markdown": "1"})
-    block.string = "$$\n" + latex + "\n$$"
-    rows[0][0].insert_before(block)
-    for row, _, _ in rows:
-        row.decompose()
-
-
-def _normalize_official_html_latexml_math_nodes(article: Any) -> int:
-    if not isinstance(article, Tag):
-        return 0
-    normalized_count = 0
-    for node in list(_arxiv_select(article, "math_nodes")):
-        if not isinstance(node, Tag):
-            continue
-        replacement = _arxiv_math_markdown(node)
-        if not replacement:
-            continue
-        # Keep an opaque formula node until the shared HTML renderer handles
-        # it; ordinary text tokens collapse the display fence's line breaks.
-        formula = BeautifulSoup("", ARXIV_HTML_PARSER).new_tag("span")
-        formula["class"] = ["mathjax-tex"]
-        if _arxiv_math_is_display(node):
-            formula["class"].append("display-equation")
-        formula.string = replacement.strip()
-        node.replace_with(formula)
-        normalized_count += 1
-    # Equation-table cells describe columns of a single aligned expression.
-    for table in list(article.select("table.ltx_eqn_table")):
-        if table.find_parent("table", class_="ltx_eqn_table") is not None:
-            continue
-        groups = table.find_all(["thead", "tbody", "tfoot"], recursive=False) or [table]
-        for group in groups:
-            rows = []
-            for node in list(group.contents):
-                if not isinstance(node, Tag) and not node.strip():
-                    continue
-                if isinstance(node, Tag) and node.name == "tr":
-                    equation = _aligned_equation_row(node)
-                    if equation is not None:
-                        # Render the equation layout as ordinary blocks, so
-                        # captions and intertext stay at their source positions.
-                        table.name = group.name = "div"
-                        rows.append((node, *equation))
-                        continue
-                if rows:
-                    _replace_equation_rows(rows)
-                    rows = []
-            if rows:
-                _replace_equation_rows(rows)
-    return normalized_count
 
 
 def _normalize_official_html_latexml_notes(article: Any) -> int:
@@ -523,7 +1027,13 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
         if not isinstance(note, Tag):
             continue
         classes = class_tokens(note)
-        if not classes & {
+        standalone = note.css.match(
+            "article.ltx_document > .ltx_abstract + span.ltx_role_footnotetext, "
+            "article.ltx_document > .ltx_abstract + .ltx_pagination.ltx_role_newpage:empty "
+            "+ span.ltx_role_footnotetext, "
+            "article.ltx_document > .ltx_keywords + span.ltx_note.ltx_role_affiliationnotice"
+        )
+        if not standalone and not classes & {
             "ltx_role_footnote",
             "ltx_role_endnote",
             "ltx_role_footnotetext",
@@ -546,30 +1056,47 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
             duplicate_marker.decompose()
         for duplicate_marker in content.select(".ltx_tag_note, .ltx_note_type"):
             duplicate_marker.decompose()
-        content_text = normalize_text(
-            render_clean_text_from_html(content).replace("\n", " ")
-        )
-        if "ltx_role_footnotetext" in classes:
-            paragraph = factory.new_tag("p", attrs={"data-paper-fetch-markdown": "1"})
-            paragraph.string = content_text
-            note.replace_with(paragraph)
+        content.name = "p"
+        if "ltx_role_footnotetext" in classes and not standalone:
+            if note.find_parent("figcaption"):
+                content["data-paper-fetch-table-note"] = ""
+            note.replace_with(content)
             normalized_count += 1
             continue
-        if not marker and not content_text:
+        if not marker and not content.contents:
             continue
 
         note.clear()
         if marker:
             sup = factory.new_tag("sup")
+            if marker_node and (path := marker_node.get("data-paper-fetch-path")):
+                sup["data-paper-fetch-path"] = path
             sup.string = marker
-            note.append(sup)
-        if content_text:
-            paragraph = factory.new_tag("p")
-            paragraph["data-paper-fetch-markdown"] = "1"
-            paragraph.string = (
-                f"<sup>{marker}</sup> " if marker else ""
-            ) + content_text
-            anchor = note.find_parent(["p", "figcaption", "li"]) or note
+            if not standalone:
+                note.append(sup)
+        if content.contents:
+            paragraph = content
+            if marker:
+                paragraph.insert(0, " ")
+                paragraph.insert(0, copy.deepcopy(sup))
+            # A definition inside a grid is a note of that table. Keep the
+            # callout in the cell and pass the definition to its own caption.
+            cell = note.find_parent(["td", "th"])
+            owner = cell.find_parent("figure") if cell else None
+            if owner and (
+                caption := owner.select_one(":scope > figcaption:has(.ltx_tag_table)")
+            ):
+                paragraph["data-paper-fetch-table-note"] = ""
+                caption.append(paragraph)
+                normalized_count += 1
+                continue
+            # A list is one reading block. A section nested inside its item
+            # would split neither the paragraph nor the definition correctly.
+            anchor = (
+                note.find_parent(["ol", "ul"])
+                or note.find_parent(["p", "figcaption", "li"])
+                or note
+            )
             local = by_paragraph.get(id(anchor))
             if local is None:
                 address = source_selector(note)
@@ -584,6 +1111,13 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
                 title = factory.new_tag(
                     "h2", attrs={"data-paper-fetch-source": address}
                 )
+                if path := note.get("data-paper-fetch-path"):
+                    local["data-paper-fetch-path"] = title["data-paper-fetch-path"] = (
+                        path
+                    )
+                title["data-paper-fetch-generated-heading"] = ""
+                if standalone:
+                    local["data-paper-fetch-independent"] = ""
                 title.string = "Notes"
                 local.append(title)
                 anchor.insert_after(local)

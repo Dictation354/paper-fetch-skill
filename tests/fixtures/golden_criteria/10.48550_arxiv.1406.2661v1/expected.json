@@ -10,11 +10,11 @@
     "code_availability": false
   },
   "counts": {
-    "sections": 23,
+    "sections": 25,
     "abstract_sections": 1,
-    "body_sections": 17,
-    "figures": 10,
-    "tables": 0,
+    "body_sections": 18,
+    "figures": 3,
+    "tables": 2,
     "references": 31
   },
   "expected_content_kind": "fulltext",
@@ -29,8 +29,8 @@
     "dimensions": {
       "authors": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_complete_source_author_order",
-        "source_count": 5,
-        "scope": "complete captured author list and order"
+        "source_count": 8,
+        "scope": "five explicit person names and the three coauthors in the continuation row confirmed in both Atom and api.json"
       },
       "references": {
         "test": "tests/golden/test_golden_corpus.py::test_canonical_all_source_reference_text_and_doi",
@@ -84,7 +84,11 @@
       "Citation target tests bind original callouts to output bibliography; final inline anchor structure is covered only by publisher-specific cases.",
       "Supplementary material: same-paper index and links only; removed payloads and placeholder images are not content evidence."
     ],
-    "author_source": "article .ltx_personname",
+    "author_source": "article .ltx_personname + api.json raw_result.authors",
+    "author_evidence": {
+      "api.json": "42d4f2dac7b98c8df3cd1f592466dff0c22ca317316f666f87582bb7328eb73d",
+      "acquisition/source-completion-2026-09-18/002-http_response_entity.xml": "6b09324416bf6ca630e805693a591789e7993cd1b90d8acd4a62e9ddd8d23563"
+    },
     "provenance": "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/provenance.json",
     "captured_image_files": [
       "tests/fixtures/golden_criteria/10.48550_arxiv.1406.2661v1/acquisition/asset-evidence-2026-09-18/d9f028b208d0a878ee.svg",

@@ -11,8 +11,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, NoReturn
 
+from .._scoped_fs import copy_verified_file
 from ..config import build_runtime_env
-from ..delivery._scoped_fs import copy_verified_file
 from ..delivery.archive_reader import load_manifest, reading_owner
 from ..delivery.contracts import (
     FetchExecutionOptions,
@@ -51,8 +51,8 @@ from ..providers._replay import extract_source_payload
 from ..providers.base import ProviderClient, ProviderFetchResult
 from ..quality.access_boundary import check_payload_paywall
 from ..runtime import RuntimeContext
-from ..source_snapshot import SourceSnapshotBundle, sanitized_source
-from ..targeted_assets import asset_urls, capture_asset_context, discover_content_images
+from ..source_snapshot import SourceInputs, SourceSnapshotBundle
+from ..targeted_assets import asset_urls, capture_asset_context
 from ..version import package_version
 from ..workflow.fulltext import _validate_provider_result
 from ..workflow.rendering import (
@@ -202,7 +202,9 @@ def _replay_image(bundle, source, item):
 
             promote = promote_springer_media_url_to_full_size
         for viewer in bundle.info["parameters"].get("viewer_pages", ()):
-            if viewer.get("name") and same_locator(viewer["requested_url"], page):
+            if viewer.get("name") in bundle.resources and same_locator(
+                viewer["requested_url"], page
+            ):
                 original = extract_full_size_figure_image_url(
                     bundle.resources[viewer["name"]].decode(),
                     viewer["final_url"],
@@ -238,213 +240,252 @@ def _replay_image(bundle, source, item):
     return fresh
 
 
+def _candidate_binding(bundle, source, item):
+    """Historical locators are candidates, never new object declarations."""
+    requested = item.get("download_url") or item.get("source_url")
+    if not requested or item.get("binding_status") in {"ambiguous", "rejected"}:
+        return None
+    if bundle.info["provider"] == "arxiv" and item.get("source_kind") in {
+        "arxiv_source",
+        "arxiv_inline_svg",
+    }:
+        from ..providers._arxiv_source_assets import replay_graphic
+
+        return replay_graphic(bundle.info, source, item)
+    if source.get("kind") not in {"supplementary", "source_data"}:
+        return _replay_image(bundle, source, item)
+    if not any(same_locator(requested, ref) for ref in asset_urls(source)):
+        return None
+    return dict(
+        source,
+        download_url=requested,
+        source_url=item.get("source_url") or requested,
+        content_type=item.get("content_type"),
+        binding_status="verified",
+    )
+
+
+def _rediscover_materials(bundle, client, payload, operation):
+    """Rebuild the requested inventory using the current source controls."""
+    from ..provider_catalog import provider_supports_supplementary
+
+    if not operation or not provider_supports_supplementary(client.name):
+        return None
+    inputs = payload.content.source_inputs
+    result = SupplementaryResult(
+        operation=operation,
+        identity_verified=True,
+        source_urls=[payload.content.source_url],
+    )
+    registry = inputs.sources.registry if inputs else None
+    params = bundle.info["parameters"]
+    if client.name == "iop" and params.get("supplementary_pages"):
+        from ..providers.iop import replay_supplementary_pages
+
+        replay_supplementary_pages(bundle, result, inputs=inputs)
+        if registry:
+            registry.declare(result.assets)
+    if client.name == "arxiv" and inputs is not None:
+        from ..providers._arxiv_ancillary import discover_arxiv_ancillary_assets
+
+        _, discovery = discover_arxiv_ancillary_assets(
+            None,
+            params["arxiv_id"],
+            user_agent="",
+            context=None,
+            inputs=inputs,
+            abstract=inputs.sources.roots.get("subresources/arxiv-abstract.html"),
+            retained=bundle.resources,
+        )
+        result.discovery_failures.extend(discovery["asset_failures"])
+        if registry:
+            registry.declare(discovery["assets"])
+    if registry is None or not inputs or not inputs.sources.ledgers:
+        result.discovery_failures.append(
+            {"kind": "supplementary", "reason": "source_unavailable"}
+        )
+    else:
+        entries = [e for group in inputs.sources.attachments.values() for e in group]
+        result.assets = [
+            row
+            for row in registry.asset_rows()
+            if row.get("section") == "supplementary"
+            and not row.get("parent_role")
+            and row.get("kind") in {"supplementary", "source_data", "figure", "table"}
+            and not any(
+                o["source"]["role"] == "accepted_manuscript"
+                for o in row.get("origins", ())
+            )
+        ]
+        if client.name == "frontiers" and bundle.info["representation"] == "xml":
+            from ..providers._frontiers_assets import replay_frontiers_supplementary
+
+            result.assets, failures = replay_frontiers_supplementary(
+                result.assets, bundle.info["doi"], bundle.resources
+            )
+            result.discovery_failures.extend(failures)
+        if (
+            any(not e.targets for e in entries)
+            or any(
+                e.source.role == "index"
+                and not any(
+                    r.parent == e.source for r in inputs.sources.resources.values()
+                )
+                for e in entries
+            )
+            or (
+                client.name == "ieee"
+                and params.get("multimedia_url")
+                and not bundle.resources.get("multimedia.json")
+            )
+        ):
+            result.discovery_failures.append(
+                {"kind": "supplementary", "reason": "source_entry_missing"}
+            )
+        if entries and all(e.source.role == "peer_review" for e in entries):
+            result.discovery_status = "peer_review_only"
+        for row in result.assets:
+            if row["kind"] == "source_data":
+                row["kind"] = "supplementary"
+            elif (
+                client.name == "springer"
+                and row["kind"] == "table"
+                and row.get("figure_page_url")
+                and not row.get("url")
+            ):
+                # The viewer identifies the material even without a binary.
+                row["source_url"] = row["figure_page_url"]
+    result.discovery_complete = not result.discovery_failures
+    if not result.discovery_complete:
+        result.discovery_status = "incomplete"
+    elif not result.discovery_status:
+        result.discovery_status = "complete" if result.assets else "empty"
+    return result
+
+
 def _restore_assets(root, record, bundle, client, payload, context):
+    from ..quality.media import verified_media
+
+    profile = context.asset_profile
+    if profile == "none":
+        return [], None, []
+    materials = _rediscover_materials(
+        bundle,
+        client,
+        payload,
+        record.request.supplementary_operation if profile == "all" else None,
+    )
+    if context.download_profile == "none":
+        return [], materials, []
+    supplement = {a["object_id"]: a for a in materials.assets} if materials else {}
     files = {
         a.path: a
         for a in record.output_artifacts
-        if a.kind == "local_asset" and a.scope == "archive"
+        if a.kind == "local_asset"
+        and a.scope == "archive"
+        and a.verification_status == "verified"
     }
+    old = [row for row in bundle.info.get("asset_bindings", ()) if row.get("path")]
+    inputs = payload.content.source_inputs
+    registry = inputs.sources.registry if inputs else None
+    current = registry.asset_rows() if registry is not None else []
     restored, failures = [], []
-    materials = (
-        SupplementaryResult(**bundle.info["supplementary"])
-        if "supplementary" in bundle.info
-        else None
-    )
-    stored = bundle.info["asset_bindings"]
-    if bundle.info["schema_version"] == 1:
-        # Bind only the actual response locator. An old preview or viewer URL
-        # alone does not prove that a downloaded file depicts its object.
-        fresh = (
-            discover_content_images(
-                payload.content,
-                provider=client.name,
-                article_identity=bundle.info["doi"],
-                client=client,
-                context=context,
-            )
-            if bundle.info["representation"] != "pdf"
-            else []
-        )
-        if materials:
-            supplements = [
-                a
-                for a in payload.content.extracted_assets
-                if a.get("kind") == "supplementary"
-                or a.get("section") == "supplementary"
-            ]
-            materials = SupplementaryResult(
-                operation=record.request.supplementary_operation,
-                source_urls=[payload.content.source_url],
-                identity_verified=True,
-                discovery_complete=bool(supplements),
-                discovery_status="complete" if supplements else "incomplete",
-            )
-            fresh = [
-                a for a in fresh if a.get("section") != "supplementary"
-            ] + supplements
-        verified = []
-        for obj in fresh:
-            urls = asset_urls(obj)
-            matches = [
-                a
-                for a in stored
-                if a.get("path")
-                and (a.get("source_url") or a.get("download_url")) in urls
-                and a.get("download_url") in urls
-            ]
-            attached = bool(
-                materials
-                and (
-                    obj.get("section") == "supplementary"
-                    or obj.get("kind") == "supplementary"
-                )
-            )
-            entry = dict(obj, attached=attached, urls=sorted(urls))
-            if len(matches) == 1:
-                old = matches[0]
-                url = old["download_url"]
-                tier = (
-                    "full_size"
-                    if url == obj.get("full_size_url")
-                    else "preview"
-                    if url == obj.get("preview_url")
-                    else "unknown"
-                )
-                entry.update(
-                    {k: old[k] for k in ("path", "size", "sha256")},
-                    download_url=url,
-                    download_tier=tier,
-                )
-            elif not attached:
-                continue
-            verified.append(entry)
-        stored = verified
-    images = []
-    if bundle.info["representation"] != "pdf" and any(
-        (i.get("path") and not i.get("attached"))
-        or (i.get("attached") and i.get("kind") in {"figure", "table"})
-        for i in stored
-    ):
-        images = discover_content_images(
-            payload.content,
-            provider=client.name,
-            article_identity=bundle.info["doi"],
-            client=client,
-            context=context,
-        )
-    for item in stored:
-        attached = item.get("attached")
-        matches = []
-        if not attached and (
-            not item.get("path") or bundle.info["representation"] == "pdf"
+    copied = {}
+    for source in current:
+        if source.get("section") in {"supplementary", "appendix"} and profile != "all":
+            continue
+        attached = supplement.get(source.get("object_id"))
+        if attached is not None and materials.operation == "index":
+            continue
+        if source.get("no_binary_required") and not source.get("url"):
+            if attached is not None:
+                attached["archive_state"] = "structured"
+            continue
+        if (
+            not asset_urls(source)
+            and source.get("viewer_status") != "failed"
+            and source.get("source_kind") != "arxiv_source"
         ):
             continue
-        if not attached or item.get("kind") in {"figure", "table"}:
-            matches = [
-                img
-                for img in images
-                if img.get("kind") == item.get("kind")
-                and (
-                    img.get("anchor_key") == item.get("anchor_key")
-                    if item.get("anchor_key")
-                    else True
-                )
-                and (
-                    item.get("anchor_key")
-                    or any(
-                        same_locator(a, b)
-                        for a in asset_urls(img)
-                        for b in item["urls"]
-                    )
-                )
-            ]
-            # Revision 49 indexed a whole-table bitmap as a child of its
-            # layout table. Require the same source figure and image locator.
-            if (
-                not matches
-                and client.name == "pnas"
+        candidates = {}
+        reason = (
+            "viewer_unavailable"
+            if source.get("viewer_status") == "failed"
+            else "asset_not_archived"
+        )
+        for item in old:
+            expected = source["kind"]
+            actual = item.get("kind")
+            if actual != expected and not (
+                expected == "source_data"
+                and actual == "supplementary"
+                or client.name == "pnas"
+                and expected == "table"
                 and item.get("parent_role") == "table_cell"
-                and item.get("dom_id")
             ):
-                matches = [
-                    img
-                    for img in images
-                    if img.get("kind") == "table"
-                    and not img.get("parent_role")
-                    and img.get("anchor_key") == item.get("parent_anchor")
-                    and img.get("dom_id") == item["dom_id"]
-                    and img.get("url") == item.get("url")
-                    and item.get("download_url") in asset_urls(img)
-                ]
-            if len(matches) != 1 and item.get("source_kind") != "arxiv_source":
-                if attached and materials:
-                    materials.asset_failures.append(
-                        dict(
-                            kind=item.get("kind"),
-                            anchor_key=item.get("anchor_key"),
-                            reason="media_identity_mismatch",
-                        )
-                    )
                 continue
-        asset = {
-            k: v
-            for k, v in item.items()
-            if k not in {"path", "scope", "attached", "urls", "size", "sha256"}
-        }
-        if len(matches) == 1:
-            asset = dict(matches[0])
-            if item.get("path"):
-                verified_image = _replay_image(bundle, asset, item)
-                if verified_image is None:
-                    failure = dict(asset, reason="media_identity_mismatch")
-                    if attached and materials:
-                        materials.assets.append(asset)
-                        materials.asset_failures.append(failure)
-                    else:
-                        failures.append(failure)
-                    continue
-                asset = verified_image
-        if item.get("path"):
+            if not (asset := _candidate_binding(bundle, source, item)):
+                if source.get("object_id") and source["object_id"] == item.get(
+                    "object_id"
+                ):
+                    reason = "media_identity_mismatch"
+                continue
             proof = files.get(item["path"])
-            target = None
             if (
-                proof
-                and proof.verification_status == "verified"
-                and proof.sha256 == item["sha256"]
-                and proof.size == item["size"]
+                not proof
+                or (proof.size, proof.sha256) != (item.get("size"), item.get("sha256"))
+                or not proof.sha256
             ):
-                target = copy_verified_file(
+                reason = "asset_verification_failed"
+                continue
+            evidence = dict(item, kind=source["kind"], downloaded_bytes=proof.size)
+            if asset.get("source_kind") == "arxiv_inline_svg":
+                evidence["url"] = asset["url"]
+            if not verified_media(root, evidence):
+                reason = "asset_verification_failed"
+                continue
+            # The source locator and the file were already verified above.
+            # Prefer the object's own filename among identical copies only.
+            # Different digests at the same locator remain a conflict.
+            if proof.sha256 not in candidates or (
+                source.get("object_id") and source["object_id"] == item.get("object_id")
+            ):
+                candidates[proof.sha256] = (proof, asset)
+        if len(candidates) == 1:
+            digest, (proof, asset) = next(iter(candidates.items()))
+            if proof.path not in copied:
+                copied[proof.path] = copy_verified_file(
                     root,
                     proof.path,
-                    context.download_dir
-                    / "assets"
-                    / proof.sha256
-                    / Path(proof.path).name,
+                    context.download_dir / "assets" / digest / Path(proof.path).name,
                     size=proof.size,
-                    sha256=proof.sha256,
+                    sha256=digest,
                     store=context.artifact_store,
                 )
-            if target is None:
-                failure = dict(asset, reason="asset_verification_failed")
-                if attached and materials:
-                    materials.asset_failures.append(failure)
-                else:
-                    failures.append(failure)
-            else:
-                asset["path"] = str(target)
-                asset["downloaded_bytes"] = item["size"]
-        if attached and materials:
-            materials.assets.append(asset)
-        elif asset.get("path"):
-            restored.append(asset)
-    if materials:
-        if client.name == "iop" and bundle.info["parameters"].get(
-            "supplementary_pages"
-        ):
-            from ..providers.iop import replay_supplementary_pages
-
-            replay_supplementary_pages(bundle, materials)
-        restored.extend(a for a in materials.assets if a.get("path"))
+            if target := copied[proof.path]:
+                asset.update(
+                    path=str(target), downloaded_bytes=proof.size, sha256=digest
+                )
+                restored.append(asset)
+                if attached is not None:
+                    attached.update(asset, kind=attached["kind"])
+                continue
+            reason = "asset_verification_failed"
+        if len(candidates) > 1:
+            reason = "media_identity_mismatch"
+        failure = dict(
+            kind=source["kind"],
+            section=source.get("section"),
+            object_id=source.get("object_id"),
+            source_anchor=source.get("source_anchor"),
+            reason=reason,
+        )
+        if attached is not None:
+            if reason == "viewer_unavailable" and attached.get("source_url"):
+                failure["source_url"] = attached["source_url"]
+            attached.update(archive_state="not_archived", not_archived_reason=reason)
+            materials.asset_failures.append(failure)
+        failures.append(failure)
     return restored, materials, failures
 
 
@@ -475,14 +516,12 @@ def _extract(
         context=context,
     )
     article = client.finalize_fetch_result_article(article, raw_payload=payload)
-    capture_asset_context(
-        article,
-        payload.content,
-        provider=client.name,
-        client=client,
-        context=context,
-        asset_failures=failures,
-    )
+    from ..workflow.acceptance.source_audit import verify_article_sources
+
+    if materials is not None:
+        materials.strip_transfer_credentials()
+    verify_article_sources(payload.content, article, materials)
+    capture_asset_context(article, payload.content, provider=client.name)
     _validate_provider_result(
         ProviderFetchResult(
             provider=client.name, article=article, content=payload.content
@@ -507,21 +546,39 @@ def _extract(
         article, modes={"article", "markdown"}, render=options.render
     )
     envelope.supplementary = materials
-    # Older PNAS captures retained signed playback paths in the player DOM.
-    if client.name == "pnas" and info["representation"] == "html" and bundle.primary:
-        bundle = replace(
-            bundle,
-            primary=sanitized_source(bundle.primary, "html", info["charset"]),
-        )
-    envelope.__dict__["_source_snapshot"] = bundle.with_recovered_images(restored)
+    # Sanitize every verified imported resource with the current rules. Historical
+    # reports and asset bindings cannot grant current replay capabilities.
+    retained = payload.content.source_inputs or SourceInputs()
+    replay_input = replace(
+        payload.content,
+        source_inputs=SourceInputs(
+            primary=bundle.primary,
+            parameters={**info["parameters"], **retained.parameters},
+            resources=bundle.resources,
+            sources=retained.sources,
+        ),
+    )
+    from ..workflow.acceptance.source_coverage import bind_snapshot
+
+    saved = SourceSnapshotBundle.capture(
+        client.name, info["doi"], metadata, replay_input
+    )
+    bind_snapshot(
+        replay_input,
+        saved.with_recovered_images(restored),
+        target=envelope,
+        evidence=article.source_evidence,
+    )
     return envelope
 
 
 def _options(source: ManifestRecord, directory: Path) -> FetchExecutionOptions:
     parameters = source.request.parameters
     binding = source.delivery_binding
-    profile = source.acceptance.asset.profile
-    if profile == "unknown":
+    # An index has no binary audit scope. Its discovery/display scope is still
+    # the requested strategy, including an explicit --asset-profile all.
+    profile = parameters["strategy"]["asset_profile"]
+    if profile not in {"none", "body", "all"}:
         raise ValueError("Missing source asset profile.")
     return FetchExecutionOptions(
         asset_profile=profile,
@@ -585,8 +642,6 @@ def run_reextract(command: ReextractCommand) -> int:
                 output_dir=directory,
                 context=context,
                 delivery_dir=destination,
-                deps=deps,
-                archive_index=None,
                 emit=sys.stdout.write,
                 reextract=True,
             )

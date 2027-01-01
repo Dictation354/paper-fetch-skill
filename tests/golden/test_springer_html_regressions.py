@@ -4,23 +4,62 @@ import re
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import urljoin
+
+import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.artifacts import ArtifactStore
-from paper_fetch.http import HttpTransport
-from paper_fetch.providers import _springer_assets, _springer_dom, _springer_markdown
+from paper_fetch.providers import _springer_markdown
 from paper_fetch.providers import springer as springer_provider
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-from paper_fetch.quality.html_availability import assess_html_fulltext_availability
+from paper_fetch.providers.base import ProviderContent
 from paper_fetch.tracing import trace_event
 from paper_fetch.utils import normalize_text
 from tests.block_fixtures import block_asset
+from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import (
     golden_criteria_asset,
     golden_criteria_sample_for_doi,
 )
 from tests.support.captured_images import download_captured_images
 from tests.support.markdown_presentation import visible_markdown
+from tests.support.replay import replay_with_content
 from tests.support.trace import trace_facts
+
+
+@pytest.mark.parametrize("profile", ["none", "body", "all"])
+def test_nature_extended_figure_formulas_keep_their_owners_before_download(profile):
+    fixture = golden_corpus_fixture_for_doi("10.1038/nature12915")
+    source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    expected = [
+        (
+            item["id"],
+            "title" if image.find_parent("h3") else "caption",
+            urljoin(fixture.source_url, image["src"]),
+        )
+        for item in source.select(".c-article-supplementary__item")
+        for image in item.select("img[src]")
+    ]
+    assert len(expected) == 26 and sum(role == "title" for _, role, _ in expected) == 9
+    content, article = replay_with_content(fixture, asset_profile=profile)
+    candidates = {item["object_id"] for item in content.extracted_assets}
+    objects = article.object_registry.objects
+    actual = []
+    for child in objects.values():
+        owner = objects.get(child.parent_object_id)
+        if child.kind != "formula" or not owner or owner.region != "supplementary":
+            continue
+        assert child.region == owner.region and owner.kind == "figure"
+        assert all(o.region == owner.region for o in child.origins)
+        image = child.representation("image")
+        assert (
+            (child.object_id in candidates)
+            == image.binary_required
+            == (profile == "all")
+        )
+        (anchor,) = owner.reference_targets
+        actual.append((anchor, child.parent_role, image.source_locator["url"]))
+    assert actual == expected
 
 
 class SpringerHtmlRegressionTests(unittest.TestCase):
@@ -30,107 +69,69 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         source_url: str,
         *,
         doi: str,
-        fake_downloaded_assets: bool = False,
+        download_figures: bool = False,
         extracted_asset_profile: str = "body",
     ):
-        html_text = html_path.read_text(encoding="utf-8", errors="ignore")
-        base_metadata = {
-            "doi": doi,
-            "landing_page_url": source_url,
-            "authors": [],
-            "fulltext_links": [],
-            "references": [],
-        }
-        html_metadata = _springer_dom.parse_html_metadata(html_text, source_url)
-        merged_metadata = _springer_dom.merge_html_metadata(
-            base_metadata, html_metadata
+        from paper_fetch.providers._springer_attempt import (
+            _springer_html_payload_from_attempt,
         )
-        if not merged_metadata.get("doi"):
-            merged_metadata["doi"] = doi
-        extraction_payload = _springer_markdown.extract_html_payload(
-            html_text,
-            source_url,
+        from paper_fetch.providers._springer_downloads import (
+            _filter_springer_assets_for_profile,
         )
-        extracted_assets = (
-            []
-            if extracted_asset_profile == "none"
-            else _springer_assets.extract_html_assets(
-                html_text,
-                source_url,
+        from paper_fetch.runtime import RuntimeContext
+        from tests.support._paper_fetch_support import (
+            FixtureHtmlTransport,
+            http_response,
+        )
+
+        metadata = {"doi": doi, "landing_page_url": source_url}
+        transport = FixtureHtmlTransport(
+            {source_url: http_response(source_url, html_path.read_bytes(), "text/html")}
+        )
+        client = springer_provider.SpringerClient(transport, {})
+        with RuntimeContext(
+            transport=transport, asset_profile=extracted_asset_profile
+        ) as context:
+            attempt = client._prepare_html_attempt(
+                doi,
+                metadata,
+                landing_url=source_url,
+                context=context,
                 asset_profile=extracted_asset_profile,
             )
+            assets = _filter_springer_assets_for_profile(
+                attempt.extracted_assets,
+                asset_profile=extracted_asset_profile,
+            )
+            raw = _springer_html_payload_from_attempt(
+                attempt,
+                trace_events=[],
+                reason=attempt.diagnostics.reason,
+                extracted_assets=assets,
+            )
+            downloaded = None
+            if download_figures:
+                directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+                figures = [a for a in assets if a["kind"] == "figure" and a.get("url")]
+                downloaded = download_captured_images(doi, figures, directory)
+                assert len(downloaded) == len(figures)
+            article = client.to_article_model(
+                metadata,
+                raw,
+                downloaded_assets=downloaded,
+                context=context,
+            )
+        extraction = {
+            **raw.content.diagnostics["extraction"],
+            "markdown_text": raw.content.markdown_text,
+            "body_sections": raw.content.body_sections,
+        }
+        return (
+            article,
+            extraction,
+            attempt.diagnostics,
+            (downloaded if download_figures else assets),
         )
-        abstract_sections = list(extraction_payload["abstract_sections"])
-        diagnostics = assess_html_fulltext_availability(
-            extraction_payload["body_markdown"]
-            if extraction_payload.get("body_markdown") is not None
-            else extraction_payload["markdown_text"],
-            {**merged_metadata, "abstract": abstract_sections[0]["text"]}
-            if abstract_sections
-            else merged_metadata,
-            structure_html_text=extraction_payload.get("body_html"),
-            provider="springer",
-            html_text=html_text,
-            title=str(merged_metadata.get("title") or ""),
-            final_url=source_url,
-            section_hints=extraction_payload["section_hints"],
-        )
-        raw_payload = RawFulltextPayload(
-            provider="springer",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                markdown_text=extraction_payload["markdown_text"],
-                body_sections=extraction_payload.get("body_sections"),
-                extracted_assets=extracted_assets,
-                merged_metadata=merged_metadata,
-                diagnostics={
-                    "availability_diagnostics": diagnostics.to_dict(),
-                    "extraction": {
-                        "abstract_text": normalize_text(abstract_sections[0]["text"])
-                        if abstract_sections
-                        else None,
-                        "abstract_sections": abstract_sections,
-                        "section_hints": list(extraction_payload["section_hints"]),
-                        "extracted_authors": list(
-                            extraction_payload.get("extracted_authors") or []
-                        ),
-                        "references": list(extraction_payload.get("references") or []),
-                    },
-                },
-            ),
-            trace=[trace_event("fulltext", "springer_html", "ok")],
-        )
-        downloaded_assets = (
-            self._fake_downloaded_assets(extracted_assets)
-            if fake_downloaded_assets
-            else None
-        )
-        article = springer_provider.SpringerClient(
-            HttpTransport(), {}
-        ).to_article_model(
-            merged_metadata,
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-        )
-        return article, extraction_payload, diagnostics, extracted_assets
-
-    def _fake_downloaded_assets(
-        self, assets: list[dict[str, str]]
-    ) -> list[dict[str, str]]:
-        downloaded_assets: list[dict[str, str]] = []
-        for index, asset in enumerate(assets, start=1):
-            if normalize_text(asset.get("kind")).lower() != "figure":
-                continue
-            section = normalize_text(asset.get("section")).lower()
-            if section in {"supplementary", "appendix"}:
-                continue
-            downloaded_asset = dict(asset)
-            downloaded_asset["path"] = f"/tmp/fake-springer-figure-{index}.png"
-            downloaded_assets.append(downloaded_asset)
-        return downloaded_assets
 
     def test_springernature_fulltext_markdown_strips_ai_alt_disclaimer(self) -> None:
         sample = golden_criteria_sample_for_doi("10.1038/s44221-022-00024-x")
@@ -166,9 +167,8 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         section_pairs = [
             (section.heading, section.kind) for section in article.sections
         ]
-        hint_pairs = [
-            (item["heading"], item["kind"])
-            for item in extraction_payload["section_hints"]
+        source_pairs = [
+            (item.heading, item.kind) for item in extraction_payload["body_sections"]
         ]
 
         self.assertEqual(diagnostics.content_kind, "fulltext")
@@ -176,8 +176,8 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         self.assertIn("## Code availability", rendered)
         self.assertIn(("Data availability", "data_availability"), section_pairs)
         self.assertIn(("Code availability", "code_availability"), section_pairs)
-        self.assertIn(("Data availability", "data_availability"), hint_pairs)
-        self.assertIn(("Code availability", "code_availability"), hint_pairs)
+        self.assertIn(("Data availability", "data_availability"), source_pairs)
+        self.assertIn(("Code availability", "code_availability"), source_pairs)
 
     def test_real_nature_fixture_separates_source_data_from_supplementary_assets(
         self,
@@ -187,18 +187,8 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "10.1038/s41561-022-00912-7", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html, source_data_html = (
-            _springer_markdown.extract_html_payload(html_text, source_url)[
-                "asset_scopes"
-            ]
-        )
-        assets = _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-            source_data_html_text=source_data_html,
-        )
+        payload = _springer_markdown.extract_html_payload(html_text, source_url)
+        assets = payload["extracted_assets"]
 
         supplementary_assets = [
             asset
@@ -210,10 +200,22 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             asset for asset in assets if asset.get("asset_kind") == "source_data"
         ]
 
-        self.assertIn("Extended data", supplementary_html)
-        self.assertIn("Supplementary information", supplementary_html)
-        self.assertNotIn("Source data", supplementary_html)
-        self.assertIn("Source data", source_data_html)
+        headings = [
+            s.heading for s in payload["body_sections"] if s.kind == "supplementary"
+        ]
+        self.assertIn("Extended data", headings)
+        self.assertIn("Supplementary information", headings)
+        self.assertTrue(source_data_assets)
+        self.assertTrue(
+            all(a["section"] == "supplementary" for a in source_data_assets)
+        )
+        self.assertTrue(
+            all(
+                a["asset_kind"] == "source_data"
+                for a in assets
+                if a.get("heading") == "Source data"
+            )
+        )
         self.assertTrue(
             any(
                 asset.get("url", "").endswith("MOESM1_ESM.pdf")
@@ -244,18 +246,8 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "10.1038/s41558-022-01584-2", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html, source_data_html = (
-            _springer_markdown.extract_html_payload(html_text, source_url)[
-                "asset_scopes"
-            ]
-        )
-        assets = _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-            source_data_html_text=source_data_html,
-        )
+        payload = _springer_markdown.extract_html_payload(html_text, source_url)
+        assets = payload["extracted_assets"]
 
         supplementary_assets = [
             asset
@@ -302,18 +294,8 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "10.1038/s43247-024-01270-5", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html, source_data_html = (
-            _springer_markdown.extract_html_payload(html_text, source_url)[
-                "asset_scopes"
-            ]
-        )
-        assets = _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile="all",
-            supplementary_html_text=supplementary_html,
-            source_data_html_text=source_data_html,
-        )
+        payload = _springer_markdown.extract_html_payload(html_text, source_url)
+        assets = payload["extracted_assets"]
 
         supplementary_headings = [
             normalize_text(str(asset.get("heading") or "")).lower()
@@ -374,10 +356,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         self.assertEqual(diagnostics.content_kind, "fulltext")
         self.assertEqual(article.quality.content_kind, "fulltext")
         self.assertEqual(
-            [
-                section.get("heading")
-                for section in extraction_payload["abstract_sections"]
-            ],
+            [section.heading for section in extraction_payload["abstract_sections"]],
             ["Abstract"],
         )
         figure_assets = [
@@ -421,12 +400,14 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         self.assertEqual(
             len(re.findall(r"(?m)^## Methods Summary\s*$", markdown_text)), 1
         )
-        self.assertEqual(len(re.findall(r"(?m)^## Methods\s*$", markdown_text)), 1)
+        self.assertEqual(
+            len(re.findall(r"(?m)^## Online Methods\s*$", markdown_text)), 1
+        )
         self.assertIn(
-            "## Methods\n",
+            "## Online Methods\n",
             article.to_ai_markdown(asset_profile="body", max_tokens="full_text"),
         )
-        self.assertNotIn("## Online Methods", markdown_text)
+        self.assertNotIn("## Methods\n", markdown_text)
         figure_index = markdown_text.find("![Figure 1](")
         methods_summary_index = markdown_text.find("## Methods Summary")
         self.assertGreaterEqual(figure_index, 0)
@@ -434,18 +415,14 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 
     def test_old_nature_fixture_preserves_inline_equation_images(self) -> None:
         html_path = golden_criteria_asset("10.1038/nature13376", "original.html")
-        markdown_text = _springer_markdown.extract_html_payload(
-            html_path.read_text(encoding="utf-8", errors="ignore"),
+        payload = _springer_markdown.extract_html_payload(
+            html_path.read_text(encoding="utf-8"),
             "https://www.nature.com/articles/nature13376",
-        )["markdown_text"]
-
+        )
+        markdown_text = payload["markdown_text"]
         self.assertIn("![Formula](https://media.springernature.com/", markdown_text)
         self.assertIn("_IEq1_HTML.jpg", markdown_text)
-        formulas = _springer_assets.extract_html_assets(
-            html_path.read_text(),
-            "https://www.nature.com/articles/nature13376",
-            asset_profile="body",
-        )
+        formulas = payload["extracted_assets"]
         self.assertTrue(
             any(
                 a["kind"] == "formula"
@@ -460,86 +437,23 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
     ) -> None:
         html_path = golden_criteria_asset("10.1038/nature13376", "original.html")
         source_url = "https://www.nature.com/articles/nature13376"
-        html_text = html_path.read_text(encoding="utf-8", errors="ignore")
-        base_metadata = {
-            "doi": "10.1038/nature13376",
-            "landing_page_url": source_url,
-            "authors": [],
-            "fulltext_links": [],
-            "references": [],
-        }
-        html_metadata = _springer_dom.parse_html_metadata(html_text, source_url)
-        merged_metadata = _springer_dom.merge_html_metadata(
-            base_metadata, html_metadata
+        article, extraction_payload, _, downloaded = self._build_article_from_html(
+            html_path, source_url, doi="10.1038/nature13376", download_figures=True
         )
-        extracted_assets = _springer_assets.extract_html_assets(
-            html_text, source_url, asset_profile="body"
-        )
-        extraction_payload = _springer_markdown.extract_html_payload(
-            html_text,
-            source_url,
-        )
-        abstract_sections = list(extraction_payload["abstract_sections"])
-        diagnostics = assess_html_fulltext_availability(
-            extraction_payload["markdown_text"],
-            merged_metadata,
-            provider="springer",
-            html_text=html_text,
-            title=str(merged_metadata.get("title") or ""),
-            final_url=source_url,
-            section_hints=extraction_payload["section_hints"],
-        )
-        raw_payload = RawFulltextPayload(
-            provider="springer",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                markdown_text=extraction_payload["markdown_text"],
-                body_sections=extraction_payload.get("body_sections"),
-                extracted_assets=extracted_assets,
-                merged_metadata=merged_metadata,
-                diagnostics={
-                    "availability_diagnostics": diagnostics.to_dict(),
-                    "extraction": {
-                        "abstract_text": normalize_text(abstract_sections[0]["text"])
-                        if abstract_sections
-                        else None,
-                        "abstract_sections": abstract_sections,
-                        "section_hints": list(extraction_payload["section_hints"]),
-                        "extracted_authors": list(
-                            extraction_payload.get("extracted_authors") or []
-                        ),
-                    },
-                },
-            ),
-            trace=[trace_event("fulltext", "springer_html", "ok")],
-        )
-        directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        figures = [a for a in extracted_assets if a["kind"] == "figure"]
-        self.assertEqual(len(figures), 4)
-        self.assertIn("The standard deviations", figures[0]["caption"])
-        downloaded = download_captured_images("10.1038/nature13376", figures, directory)
-        article = springer_provider.SpringerClient(
-            HttpTransport(), {}
-        ).to_article_model(
-            merged_metadata,
-            raw_payload,
-            downloaded_assets=downloaded,
-        )
+        self.assertEqual(len(downloaded), 4)
+        self.assertIn("The standard deviations", downloaded[0]["caption"])
         markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 
         for asset in downloaded:
             self.assertEqual(markdown.count(f"]({asset['path']})"), 1)
             self.assertLess(
+                markdown.index(f"**{asset['heading']}** {asset['title']}"),
                 markdown.index(f"]({asset['path']})"),
-                markdown.index(f"**{asset['heading']}.**"),
             )
         self.assertNotIn("\n## Figures\n", markdown)
         self.assertNotIn("PowerPoint slide", extraction_payload["markdown_text"])
         self.assertNotIn("Full size image", extraction_payload["markdown_text"])
-        for asset in extracted_assets:
+        for asset in downloaded:
             self.assertNotIn("PowerPoint slide", str(asset.get("caption") or ""))
             self.assertNotIn("Full size image", str(asset.get("caption") or ""))
 
@@ -549,81 +463,19 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         sample = golden_criteria_sample_for_doi("10.1038/s43247-024-01295-w")
         doi = str(sample["doi"])
         source_url = str(sample["source_url"])
-        title = str(sample["title"])
-        html_text = golden_criteria_asset(doi, "original.html").read_text(
-            encoding="utf-8", errors="ignore"
-        )
-        base_metadata = {
-            "doi": doi,
-            "landing_page_url": source_url,
-            "authors": [],
-            "fulltext_links": [],
-            "references": [],
-        }
-        html_metadata = _springer_dom.parse_html_metadata(html_text, source_url)
-        merged_metadata = _springer_dom.merge_html_metadata(
-            base_metadata, html_metadata
-        )
-        extracted_assets = _springer_assets.extract_html_assets(
-            html_text, source_url, asset_profile="body"
-        )
-        extraction_payload = _springer_markdown.extract_html_payload(
-            html_text,
+        article, extraction_payload, _, downloaded = self._build_article_from_html(
+            golden_criteria_asset(doi, "original.html"),
             source_url,
+            doi=doi,
+            download_figures=True,
         )
-        abstract_sections = list(extraction_payload["abstract_sections"])
-        diagnostics = assess_html_fulltext_availability(
-            extraction_payload["markdown_text"],
-            merged_metadata,
-            provider="springer",
-            html_text=html_text,
-            title=str(merged_metadata.get("title") or title),
-            final_url=source_url,
-            section_hints=extraction_payload["section_hints"],
-        )
-        raw_payload = RawFulltextPayload(
-            provider="springer",
-            content=ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                markdown_text=extraction_payload["markdown_text"],
-                body_sections=extraction_payload.get("body_sections"),
-                extracted_assets=extracted_assets,
-                merged_metadata=merged_metadata,
-                diagnostics={
-                    "availability_diagnostics": diagnostics.to_dict(),
-                    "extraction": {
-                        "abstract_text": normalize_text(abstract_sections[0]["text"])
-                        if abstract_sections
-                        else None,
-                        "abstract_sections": abstract_sections,
-                        "section_hints": list(extraction_payload["section_hints"]),
-                        "extracted_authors": list(
-                            extraction_payload.get("extracted_authors") or []
-                        ),
-                    },
-                },
-            ),
-            trace=[trace_event("fulltext", "springer_html", "ok")],
-        )
-        figures = [
-            a for a in extracted_assets if a["kind"] == "figure" and a.get("url")
-        ]
-        self.assertEqual(len(figures), 5)
-        tmpdir = self.enterContext(tempfile.TemporaryDirectory())
-        downloaded = download_captured_images(doi, figures, Path(tmpdir))
-        article = springer_provider.SpringerClient(
-            HttpTransport(), {}
-        ).to_article_model(
-            merged_metadata,
-            raw_payload,
-            downloaded_assets=downloaded,
-        )
+        self.assertEqual(len(downloaded), 5)
         markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 
-        self.assertIn("**Figure 1.**", extraction_payload["markdown_text"])
+        self.assertIn(
+            "**Fig. 1:** **Correlation between meteorological and hydrological",
+            extraction_payload["markdown_text"],
+        )
         for asset in downloaded:
             self.assertEqual(markdown.count(f"]({asset['path']})"), 1)
         self.assertNotIn("\n## Figures\n", markdown)
@@ -678,7 +530,26 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         markdown = article.to_ai_markdown(asset_profile="none", max_tokens="full_text")
 
         self.assertEqual(extracted_assets, [])
-        self.assertEqual(article.assets, [])
+        original = BeautifulSoup(
+            golden_criteria_asset(doi, "original.html").read_bytes(), "lxml"
+        )
+        *figures, material = article.assets
+        self.assertEqual(
+            [f.preview_url for f in figures],
+            [
+                urljoin(source_url, i["src"])
+                for i in original.select(".main-content figure img[src]")
+            ],
+        )
+        self.assertEqual(
+            material.original_url,
+            urljoin(
+                source_url, original.select_one('[data-test="supp-info-link"]')["href"]
+            ),
+        )
+        self.assertTrue(
+            all(not a.path and not a.downloaded_bytes for a in article.assets)
+        )
         self.assertIn(
             "![Figure 1](https://media.springernature.com/full/springer-static/image/"
             "art%3A10.1038%2Fs41586-020-1941-5/MediaObjects/41586_2020_1941_Fig1_HTML.png)",
@@ -733,19 +604,32 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
     ) -> None:
         sample = golden_criteria_sample_for_doi("10.1038/s41561-022-00912-7")
         doi = str(sample["doi"])
-        source_url = str(sample["source_url"])
-        article, extraction_payload, diagnostics, _ = self._build_article_from_html(
-            golden_criteria_asset(doi, "original.html"),
-            source_url,
-            doi=doi,
-            fake_downloaded_assets=True,
+        from tests.golden_corpus import (
+            golden_corpus_fixture_for_doi,
+            replay_springer_direct_html,
         )
 
+        fixture = golden_corpus_fixture_for_doi(doi)
+        article, raw = replay_springer_direct_html(fixture)
+        assert raw.content.body == fixture.raw_path.read_bytes()
         markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
 
-        self.assertEqual(diagnostics.content_kind, "fulltext")
-        self.assertIn("**Figure 1.**", extraction_payload["markdown_text"])
-        self.assertIn("![Figure 1](/tmp/fake-springer-figure-1.png)", markdown)
+        self.assertEqual(article.quality.content_kind, "fulltext")
+        self.assertIn(
+            "**Fig. 1:** **Impact of upwind soil drought on downwind",
+            raw.content.markdown_text,
+        )
+        from tests.support.acquired_publisher_inputs import capture_records
+
+        files = [
+            record["body_file"]
+            for record in capture_records(doi)
+            if record["capture_kind"] == "official_cli_downloaded_asset"
+            and record.get("content_type") == "image/png"
+        ]
+        assert len(files) == 4
+        for path in files:
+            self.assertEqual(markdown.count(path + ")"), 1)
         self.assertNotIn("\n## Figures\n", markdown)
         self.assertLess(markdown.index("![Figure 4]"), markdown.index("## References"))
 
@@ -794,8 +678,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )
         self.assertFalse(
             any(
-                "This is a preview of subscription content"
-                in str(section.get("text") or "")
+                "This is a preview of subscription content" in section.text
                 for section in extraction_payload["abstract_sections"]
             )
         )

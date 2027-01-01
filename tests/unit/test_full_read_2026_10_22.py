@@ -5,13 +5,13 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from paper_fetch.extraction.html.object_links import prepare_retained_object_links
-from paper_fetch.extraction.html.tables import render_table_inline_text
 from paper_fetch.extraction.markdown_render.formulas import render_inline_latex_markdown
 from paper_fetch.extraction.markdown_render.sections import (
-    render_clean_text_from_html,
-    render_container_markdown,
+    render_retained_text_from_html,
 )
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.render import render_provider_preview
+from tests.support.html_fragment import fragment_article, render_fragment
 
 
 @pytest.mark.parametrize("identity", ["note-Z73", "custom.figure.241"])
@@ -21,7 +21,7 @@ def test_explicit_aliases_and_popup_callouts_retain_source_links(identity):
         "lxml",
     )
     prepare_retained_object_links(soup, "https://publisher.example/paper")
-    output = render_clean_text_from_html(soup.p)
+    output = render_retained_text_from_html(soup.p)
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )
@@ -36,8 +36,10 @@ def test_table_paragraphs_links_and_bold_remain_semantic():
         '<td><p>productive</p><p>vocabulary <strong>42</strong> <a href="https://example.org/data set">source</a></p></td>',
         "html.parser",
     )
-    output = render_table_inline_text(soup.td)
-    assert "productive<br>vocabulary" in output
+    table = BeautifulSoup("<article><table><tr></tr></table></article>", "lxml")
+    table.tr.append(soup.td)
+    output = render_fragment(table.article)
+    assert "<p>productive</p><p>vocabulary" in output
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )
@@ -49,7 +51,7 @@ def test_script_children_use_html_emphasis():
     soup = BeautifulSoup(
         "<p>x<sub><em>j</em></sub> and y<sub><strong>z</strong></sub></p>", "lxml"
     )
-    output = render_clean_text_from_html(soup.p)
+    output = render_retained_text_from_html(soup.p)
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )
@@ -62,9 +64,7 @@ def test_explicit_list_label_replaces_internal_counter():
         '<article><ol><li value="79" data-list-item-label="Q)"><p>Choice.</p><p>Continuation.</p><ul><li>Nested.</li></ul></li></ol></article>',
         "lxml",
     )
-    lines = []
-    render_container_markdown(soup.article, lines, level=2)
-    output = "\n".join(lines)
+    output = render_fragment(soup.article)
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )
@@ -73,8 +73,8 @@ def test_explicit_list_label_replaces_internal_counter():
     assert "79." not in output
 
 
-def test_currency_is_inline_literal_with_source_value():
-    assert render_inline_latex_markdown(r"\$47.25") == r"\$47.25"
+def test_math_currency_retains_inline_boundary_and_source_value():
+    assert render_inline_latex_markdown(r"\$47.25") == r"$$\$47.25$$"
 
 
 def test_pdf_body_and_metadata_abstract_have_separate_rendering():
@@ -175,7 +175,7 @@ def test_normalized_math_inside_source_wrapper_stays_opaque():
         '<p>Value <span class="inline-formula"><span data-paper-fetch-markdown="1">$q_{r}$</span>, then <span class="inline-formula"><span data-paper-fetch-markdown="1">$s$</span>.</span></span></p>',
         "lxml",
     )
-    output = render_clean_text_from_html(soup.p)
+    output = render_retained_text_from_html(soup.p)
     assert "$q_{r}$" in output and "$s$" in output
     assert "[Formula unavailable]" not in output
 
@@ -184,7 +184,6 @@ def test_normalized_math_inside_source_wrapper_stays_opaque():
     "callout", ["#ref-92", "#", "https://publisher.example/doi/full/10.0000/test#"]
 )
 def test_source_cross_reference_cannot_become_figure_rendition(callout):
-    from paper_fetch.extraction.html.assets import extract_figure_assets
 
     source = "https://publisher.example/doi/full/10.0000/test"
     soup = BeautifulSoup(
@@ -192,8 +191,10 @@ def test_source_cross_reference_cannot_become_figure_rendition(callout):
         "lxml",
     )
     prepare_retained_object_links(soup, source)
-    assets = extract_figure_assets(str(soup.figure), source)
-    assert assets[0]["url"] == "https://publisher.example/images/chart-large.jpg"
+    article = fragment_article(soup.article, source_url=source)
+    assert [a.original_url for a in article.assets] == [
+        "https://publisher.example/images/chart-large.jpg"
+    ]
 
 
 def test_pnas_body_siblings_retain_acknowledgments_in_source_order():
@@ -221,7 +222,7 @@ def test_jats_back_sections_keep_funding_and_acknowledgment_order():
         b'<article><front><article-meta><title-group><article-title>Study</article-title></title-group></article-meta></front><body><sec><title>Results</title><p>Discovery.</p></sec></body><back><sec sec-type="funding-information"><title>Funding</title><p>Grant Z-83.</p></sec><ack><title>Acknowledgments</title><p>Field support.</p></ack></back></article>',
         source_url="https://publisher.example/study",
     )
-    text = extraction.markdown_text
+    text = render_provider_preview(extraction.body_sections)
     assert (
         text.index("Discovery.")
         < text.index("## Funding")
@@ -235,7 +236,9 @@ def test_table_link_keeps_source_superscript_label():
     soup = BeautifulSoup(
         '<td>Method<a href="#note-T"><sup><em>b</em></sup></a></td>', "html.parser"
     )
-    output = render_table_inline_text(soup.td)
+    table = BeautifulSoup("<article><table><tr></tr></table></article>", "lxml")
+    table.tr.append(soup.td)
+    output = render_fragment(table.article)
     rendered = BeautifulSoup(
         MarkdownIt("commonmark", {"html": True}).render(output), "lxml"
     )
@@ -285,26 +288,16 @@ def test_footnote_controls_keep_source_superscript_after_repeated_normalization(
 
 
 def test_figure_insertion_reads_source_ids_from_partial_callout_labels():
-    from paper_fetch.extraction.html.figure_links import inject_inline_figure_links
-
-    output = inject_inline_figure_links(
-        "## Method\n\nSee [panels](https://publisher.example/paper#object-Q) and [detail](https://publisher.example/paper#object-R).",
-        figure_assets=[
-            {
-                "kind": "figure",
-                "heading": "Figure 12",
-                "dom_id": "object-Q",
-                "url": "https://publisher.example/plot.png",
-            },
-            {
-                "kind": "figure",
-                "heading": "Figure 13",
-                "dom_id": "object-R",
-                "url": "https://publisher.example/detail.png",
-            },
-        ],
-        clean_markdown_fn=lambda text: text,
+    source = "https://publisher.example/paper"
+    dom = BeautifulSoup(
+        '<article><h2>Method</h2><p>See <a href="#object-Q">panels</a> and <a href="#object-R">detail</a>.</p>'
+        '<figure id="object-Q"><img src="/plot.png"><figcaption>Figure 12. Main.</figcaption></figure>'
+        '<figure id="object-R"><img src="/detail.png"><figcaption>Figure 13. Detail.</figcaption></figure></article>',
+        "lxml",
     )
+    output = render_fragment(dom.article, source_url=source)
+    assert "[panels](https://publisher.example/paper#object-Q)" in output
+    assert "[detail](https://publisher.example/paper#object-R)" in output
     assert output.index(
         "![Figure 12](https://publisher.example/plot.png)"
     ) < output.index("![Figure 13](https://publisher.example/detail.png)")

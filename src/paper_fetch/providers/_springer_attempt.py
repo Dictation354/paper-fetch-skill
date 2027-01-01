@@ -8,12 +8,11 @@ from dataclasses import asdict, dataclass, field
 from time import perf_counter
 from typing import Any
 
-from ..extraction.html._runtime import decode_html
 from ..extraction.html.landing import (
     LandingHtmlFetchResult,
 )
-from ..extraction.html.parsing import choose_parser
-from ..models.schema import AssetProfile, Section, SupplementaryResult
+from ..extraction.html.parsing import decode_html
+from ..models.schema import Section, SupplementaryResult
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import raise_for_paywall
 from ..reason_codes import (
@@ -35,7 +34,7 @@ from ..tracing import (
 from ..utils import (
     normalize_text,
 )
-from . import _springer_assets, _springer_dom, _springer_markdown
+from . import _springer_dom
 from ._payloads import build_provider_payload
 from .base import (
     ProviderFailure,
@@ -66,19 +65,17 @@ class SpringerHtmlAttempt:
     merged_metadata: dict[str, Any]
     warnings: list[str]
     markdown_text: str
-    abstract_sections: list[dict[str, Any]]
-    section_hints: list[dict[str, Any]]
+    abstract_sections: list[Section]
     extracted_authors: list[str]
     extracted_references: list[dict[str, Any]]
     inline_table_assets: list[dict[str, Any]]
     diagnostics: Any
     site_family: str
     attribution: dict[str, Any] = field(default_factory=dict)
+    semantic_losses: dict[str, Any] = field(default_factory=dict)
     body_sections: list[Section] | None = None
-    body_markdown: str | None = None
-    asset_body_html: str = ""
-    asset_supplementary_html: str = ""
-    asset_source_data_html: str = ""
+    extracted_assets: list[dict[str, Any]] = field(default_factory=list)
+    materials: list[dict[str, Any]] = field(default_factory=list)
     identity_evidence: dict[str, str | None] = field(default_factory=dict)
     trace: list[TraceEvent] = field(default_factory=list)
     landing: LandingHtmlFetchResult | None = None
@@ -163,77 +160,17 @@ def _springer_extraction_diagnostics_payload(
         },
         "availability_diagnostics": attempt.diagnostics.to_dict(),
         "extraction": {
-            "abstract_text": normalize_text(attempt.abstract_sections[0]["text"])
+            "abstract_text": normalize_text(attempt.abstract_sections[0].text)
             if attempt.abstract_sections
             else None,
-            **(
-                {"body_markdown": attempt.body_markdown}
-                if attempt.body_markdown is not None and attempt.body_sections is None
-                else {}
-            ),
             "abstract_sections": list(attempt.abstract_sections),
-            "section_hints": list(attempt.section_hints),
+            "semantic_losses": attempt.semantic_losses,
             "extracted_authors": list(attempt.extracted_authors),
             "attribution": attempt.attribution,
             "references": list(attempt.extracted_references),
             "inline_table_assets": list(attempt.inline_table_assets),
         },
     }
-
-
-def _cached_springer_html_payload(
-    context: RuntimeContext,
-    html_text: str,
-    source_url: str,
-) -> dict[str, Any]:
-    key = context.build_parse_cache_key(
-        provider="springer",
-        role="html_payload",
-        source=source_url,
-        body=html_text,
-        parser=f"BeautifulSoup:{choose_parser()}",
-    )
-    return context.get_or_set_parse_cache(
-        key,
-        lambda: _springer_markdown.extract_html_payload(
-            html_text,
-            source_url=source_url,
-        ),
-        copy_value=True,
-    )
-
-
-def _cached_springer_scoped_assets(
-    context: RuntimeContext,
-    body_html: str,
-    source_url: str,
-    *,
-    supplementary_html_text: str | None,
-    source_data_html_text: str | None,
-    asset_profile: AssetProfile,
-) -> list[dict[str, Any]]:
-    cache_body = "\n<!-- scope -->\n".join(
-        [body_html, supplementary_html_text or "", source_data_html_text or ""]
-    )
-    key = context.build_parse_cache_key(
-        provider="springer",
-        role="html_assets",
-        source=source_url,
-        body=cache_body,
-        parser=f"BeautifulSoup:{choose_parser()}",
-        config={"asset_profile": asset_profile},
-    )
-    return context.get_or_set_parse_cache(
-        key,
-        lambda: _springer_assets.extract_scoped_html_assets(
-            body_html,
-            source_url,
-            asset_profile=asset_profile,
-            supplementary_html_text=supplementary_html_text,
-            source_data_html_text=source_data_html_text,
-        ),
-        copy_value=True,
-    )
 
 
 def _springer_html_payload_from_attempt(
@@ -259,7 +196,7 @@ def _springer_html_payload_from_attempt(
         diagnostics={
             **_springer_extraction_diagnostics_payload(attempt),
             **(
-                {"springer_supplementary": asdict(supplementary)}
+                {"attached_supplementary": asdict(supplementary)}
                 if supplementary is not None
                 else {}
             ),
@@ -305,13 +242,11 @@ def _springer_fallback_attempt(
         warnings=[],
         markdown_text="",
         abstract_sections=[],
-        section_hints=[],
         extracted_authors=[],
         extracted_references=[],
         inline_table_assets=[],
         diagnostics=None,
         site_family=springer_site_family_profile(landing_url, normalized_doi).name,
-        asset_source_data_html="",
     )
 
 

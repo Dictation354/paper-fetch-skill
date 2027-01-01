@@ -1,5 +1,5 @@
 ---
-title: "Drought self-propagation in drylands due to land-atmosphere feedbacks"
+title: "Drought self-propagation in drylands due to land–atmosphere feedbacks"
 authors: "Dominik L. Schumacher, Jessica Keune, Paul Dirmeyer, Diego G. Miralles"
 journal: "Nature Geoscience"
 doi: "10.1038/s41561-022-00912-7"
@@ -8,18 +8,10 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14807
+token_estimate: 14696
 ---
 
-# Drought self-propagation in drylands due to land-atmosphere feedbacks
-
-**Dominik L. Schumacher** · [ORCID: orcid.org/0000-0003-2699-2880](https://orcid.org/0000-0003-2699-2880)
-
-**Jessica Keune** · [ORCID: orcid.org/0000-0001-6104-2165](https://orcid.org/0000-0001-6104-2165)
-
-**Paul Dirmeyer** · [ORCID: orcid.org/0000-0003-3158-1752](https://orcid.org/0000-0003-3158-1752)
-
-**Diego G. Miralles** · [ORCID: orcid.org/0000-0001-6186-5751](https://orcid.org/0000-0001-6186-5751)
+# Drought self-propagation in drylands due to land–atmosphere feedbacks
 
 ## Abstract
 
@@ -35,9 +27,9 @@ Droughts are thus hypothesized to self-propagate<sup>[19](https://www.nature.com
 
 Soil drought events are selected using monthly root-zone soil moisture anomalies and a new mathematical morphing approach (Methods), resulting in dynamic and coherent events in space and time (see Fig. [1a](https://www.nature.com/articles/s41561-022-00912-7#Fig1) and Extended Data Fig. [1](https://www.nature.com/articles/s41561-022-00912-7#Fig5) for an overview of all 40 droughts examined in this study). For these events, we analyse the impact of upwind drought (source) on downwind areas (target) and whether the soils in the latter become subject to drought conditions. The link between source and target is established with a Lagrangian atmospheric trajectory model driven by reanalysis data: the water vapour residing in newly affected drought areas is traced back in time, thereby revealing its evaporative sources ([Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)). Throughout the evolution of each drought event, water-vapour tracking is performed for all pixels where propagation occurs in the same month (propagation step). Taking soil memory into account, the water-vapour content (and ultimately precipitation) during the three months leading to the soil drought propagation is considered. The 40 largest droughts are analysed and ranked according to their spatiotemporal extent (Supplementary Table [1](https://www.nature.com/articles/s41561-022-00912-7#MOESM1)). Figure [1b,c](https://www.nature.com/articles/s41561-022-00912-7#Fig1) focuses on six exemplary events that portray a range of climatic conditions: western Russia and Kazakhstan (2009–2013, rank 1), southern Africa (1991–1993, rank 11), Amazonia (1997–1998, rank 13), eastern Russia (1991–1992, rank 20), central North America (2012–2013, rank 23) and northwestern to central Australia (2005, rank 26). To understand the impact of upwind drought on downwind water-vapour content, the latter is visualized in Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1). For all events shown here, except the Amazonian event, the propagation (coloured polygons) stagnates at least once during the drought evolution, which means that no new neighbouring areas became subject to drought conditions, yet the drought persisted (Fig. [1c](https://www.nature.com/articles/s41561-022-00912-7#Fig1)). This is particularly evident for the largest event on record (Russia and Kazakhstan 2009–2013), for which the drought area (black line) decreases to nearly zero multiple times in (boreal) winter before further propagation during summer.
 
-![Figure 1](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig1_HTML.png)
+**Fig. 1:** **Impact of upwind soil drought on downwind column water vapour.**
 
-**Figure 1.** **Impact of upwind soil drought on downwind column water vapour.**
+![Figure 1](acquisition/official-reacquisition-2026-09-19/assets/58c67b72030c-41561_2022_912_Fig1_HTML.png)
 
 **a**, An overview of the 40 largest soil droughts in recent history, with six selected events shown in colour. Pixels of the same colour are part of the same spatiotemporally coherent drought, but the timing of drought onset and offset varies per pixel. The ranking of each drought in terms of total extent (space and time) is provided by numbers of matching colours. **b**,**c**, Drought propagation in space for six selected events (**b**), with polygons of matching colour in the time series (**c**) indicating the cumulative area under soil drought after each of these ‘propagation steps’, as well as the actual area subject to soil drought at the time of propagation (black line). **d**, The actual water vapour (*Q*) in the areas that are newly affected by soil drought (where the drought propagates to; solid black line); ensemble-mean ‘non-drought’ water vapour, calculated for climatological soil stress in upwind drought-stricken areas using existing potential evaporation and circulation (dashed black line; [Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)). The difference (red shading) thus indicates the downwind reduction in water vapour due solely to upwind soil drought for the given atmospheric conditions and circulation.
 
@@ -49,23 +41,23 @@ Next, we discern the impact of upwind anomalous soil moisture stress on downwind
 
 To quantify the impact of the upwind soil drought on downwind precipitation reduction, we conceptually define precipitation as the product of water vapour and precipitation efficiency ([Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)). On the basis of the actual precipitation efficiency during the drought events, given by the degree to which water vapour was converted into precipitation according to observations and reanalysis data, we estimate the effects of drought-induced reductions in water vapour on precipitation (Δ<em>P</em>). Thus, rather than directly equating anomalous moisture transport to precipitation reductions, as for example in ref. <sup>[27](https://www.nature.com/articles/s41561-022-00912-7#ref-CR27)</sup>, we consider the atmosphere’s propensity to convert water vapour into precipitation. To visualize the influence of this assumption, four different estimates of Δ<em>P</em> are shown in Fig. [2b](https://www.nature.com/articles/s41561-022-00912-7#Fig2): the actual precipitation efficiency (blue line), the climatological precipitation efficiency (dotted blue line), and the minimum and maximum efficiencies (grey shading) encountered on record for the respective propagation areas. The estimate based on actual precipitation efficiency is frequently close, or even identical to, the minimum estimate (Fig. [2d](https://www.nature.com/articles/s41561-022-00912-7#Fig2)), implying an unusually unfavourable tendency to convert water vapour into precipitation during droughts. This suggests that all these events are enabled mainly by unusually low precipitation efficiency, whose causes are not investigated here but are often rooted in anomalous convective potential or large-scale winds<sup>[9](https://www.nature.com/articles/s41561-022-00912-7#ref-CR9)</sup>. Still, drought-induced reductions in water-vapour content further contribute to these events and facilitate their spatial propagation, even though these modulations are less relevant than they would be in an atmosphere capable of condensing and precipitating water more efficiently.
 
-![Figure 2](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig2_HTML.png)
+**Fig. 2:** **Upwind soil drought propagation to downwind precipitation deficits.**
 
-**Figure 2.** **Upwind soil drought propagation to downwind precipitation deficits.**
+![Figure 2](acquisition/official-reacquisition-2026-09-19/assets/3238c2463920-41561_2022_912_Fig2_HTML.png)
 
 **a**, For the same six events as in Fig. [1b–d](https://www.nature.com/articles/s41561-022-00912-7#Fig1), the climatological and actual precipitation are shown (dotted and solid black lines, respectively). The extra water vapour for non-drought conditions in Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1) is converted to precipitation on the basis of the actual precipitation efficiency (dashed black line; [Main](https://www.nature.com/articles/s41561-022-00912-7#Sec1) and [Methods](https://www.nature.com/articles/s41561-022-00912-7#Sec5)), shown as the ensemble mean. The difference between non-drought and actual precipitation is an estimate of the drought self-propagation effect (red shading). **b**, Since Δ<em>P</em> depends not only on the amount of extra water evaporating at climatological soil moisture stress, but also on the conversion of water vapour to precipitation, the values corresponding to the actual precipitation efficiency employed for Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2), the climatological mean, maximum and minimum precipitation efficiency are shown (solid and dashed blue lines, upper and lower bounds of grey shading, respectively), again averaged over the entire ensemble of simulations.
 
 [Source data](https://www.nature.com/articles/s41561-022-00912-7#MOESM3)
 
-Due to this low precipitation efficiency for the 1997–1998 Amazonian event and despite upwind soil drought reducing downwind water vapour (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)), this anomaly in water vapour did not propagate in terms of precipitation (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)). According to our estimate, drought self-propagation decreased precipitation by less than 1% during this Amazonian drought. For the 1991–1992 drought in eastern Russia, the effects on precipitation (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) are minor (<1%), as already suggested by the largely unchanged water-vapour content (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)), whereas the North American and western Russian events (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) are slightly more affected, with about 3% and 2%, respectively. Soil drought is known to modulate convection through enhanced sensible heating, and hence precipitation efficiency, but the uncertainty of modelling experiments is still large<sup>[15](https://www.nature.com/articles/s41561-022-00912-7#ref-CR15),[30](https://www.nature.com/articles/s41561-022-00912-7#ref-CR30),[31](https://www.nature.com/articles/s41561-022-00912-7#ref-CR31)</sup>, and more research is needed, especially beyond the local scale<sup>[32](https://www.nature.com/articles/s41561-022-00912-7#ref-CR32)</sup>. We thus highlight that the atmosphere was not efficient at generating precipitation during all events (Fig. [2b](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) and note the potential contribution from soil drought to the reduction in precipitation efficiency, but we consider only the effect of soil drought via reductions in moisture supply in our definition of self-propagation. Regardless, as evidenced by the events in southern Africa and Australia (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)), pronounced alterations to the water-vapour content further downwind, enabled by upwind drought, may severely affect the amount of precipitation; we estimate that 9% and 18% less precipitation occurred solely due to drought self-propagation, respectively.
+Due to this low precipitation efficiency for the 1997–1998 Amazonian event and despite upwind soil drought reducing downwind water vapour (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)), this anomaly in water vapour did not propagate in terms of precipitation (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)). According to our estimate, drought self-propagation decreased precipitation by less than 1% during this Amazonian drought. For the 1991–1992 drought in eastern Russia, the effects on precipitation (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) are minor (&lt;1%), as already suggested by the largely unchanged water-vapour content (Fig. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1)), whereas the North American and western Russian events (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) are slightly more affected, with about 3% and 2%, respectively. Soil drought is known to modulate convection through enhanced sensible heating, and hence precipitation efficiency, but the uncertainty of modelling experiments is still large<sup>[15](https://www.nature.com/articles/s41561-022-00912-7#ref-CR15),[30](https://www.nature.com/articles/s41561-022-00912-7#ref-CR30),[31](https://www.nature.com/articles/s41561-022-00912-7#ref-CR31)</sup>, and more research is needed, especially beyond the local scale<sup>[32](https://www.nature.com/articles/s41561-022-00912-7#ref-CR32)</sup>. We thus highlight that the atmosphere was not efficient at generating precipitation during all events (Fig. [2b](https://www.nature.com/articles/s41561-022-00912-7#Fig2)) and note the potential contribution from soil drought to the reduction in precipitation efficiency, but we consider only the effect of soil drought via reductions in moisture supply in our definition of self-propagation. Regardless, as evidenced by the events in southern Africa and Australia (Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)), pronounced alterations to the water-vapour content further downwind, enabled by upwind drought, may severely affect the amount of precipitation; we estimate that 9% and 18% less precipitation occurred solely due to drought self-propagation, respectively.
 
 ## Drought self-propagation worldwide
 
 To provide a more complete global picture, the 40 largest soil drought events in the past four decades are investigated. In Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3), their estimated drought self-propagation effect is visualized in space, expressed as the ratio between the Δ<em>P</em> induced by upwind drought and the precipitation that would have occurred without drought self-propagation (see red areas and dashed lines in Fig. [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)). As evidenced by Fig. [1a](https://www.nature.com/articles/s41561-022-00912-7#Fig1), multiple drought events occurred in Australia and southern Africa (Supplementary Table [1](https://www.nature.com/articles/s41561-022-00912-7#MOESM1)). The majority of these events are associated with the most pronounced drought self-propagation among the 40 events analysed here. The map in Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3) depicts a clear gradient between water- and energy-limited regimes<sup>[33](https://www.nature.com/articles/s41561-022-00912-7#ref-CR33)</sup> since strong self-propagation is confined to transitional or purely water-driven areas, whereas droughts in energy-driven regions show weaker self-propagation. The 2009–2013 drought in western Russia and Kazakhstan—by far the longest event identified in the analysis—is a clear example of that behaviour. However, during the peak of the 2010 Russian mega-heatwave in August 2010<sup>[34](https://www.nature.com/articles/s41561-022-00912-7#ref-CR34)</sup>, precipitation was reduced by roughly 7% due to drought self-propagation (Figs. [1d](https://www.nature.com/articles/s41561-022-00912-7#Fig1) and [2a](https://www.nature.com/articles/s41561-022-00912-7#Fig2)). Similarly, the 2012–2013 drought in central North America features notable self-propagation during boreal summer, concurring with a hot extreme in the region. Therefore, even in energy-limited regions, short-duration compound dry–hot events can be associated with self-propagation.
 
-![Figure 3](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig3_HTML.png)
+**Fig. 3:** **Drought self-propagation in drylands.**
 
-**Figure 3.** **Drought self-propagation in drylands.**
+![Figure 3](acquisition/official-reacquisition-2026-09-19/assets/d386b771756a-41561_2022_912_Fig3_HTML.png)
 
 The map illustrates the monthly maximum (or ‘peak’) drought self-propagation, expressed as the ratio between Δ<em>P</em> and the precipitation expectation without upwind drought. If several events overlap in space, their average is visualized. Only the ensemble mean is shown. The graph illustrates the mean drought self-propagation per event (including all propagation steps) as a function of the climatological aridity index (the ratio of annual mean precipitation to potential evaporation). Marker colours indicate the (monthly) peak self-propagation. Vertical grey lines represent the uncertainty range, given by the respective ensemble minima and maxima. The transition to drylands at *P*/*E*<sub>p</sub> = 0.65 (ref. <sup>[36](https://www.nature.com/articles/s41561-022-00912-7#ref-CR36)</sup>) is marked by a vertical black line and a change in background colour (from blue to brown). The six events highlighted in Figs. [1](https://www.nature.com/articles/s41561-022-00912-7#Fig1) and [2](https://www.nature.com/articles/s41561-022-00912-7#Fig2) are labelled and marked with purple dots.
 
@@ -75,9 +67,9 @@ Revisiting the three necessary conditions for drought self-propagation—water-l
 
 Our main findings are summarized in Fig. [4](https://www.nature.com/articles/s41561-022-00912-7#Fig4). While precipitation deficits are associated mostly with anomalously low precipitation efficiency, drought self-propagation via reduced atmospheric moistening is an important process in drylands. In such regions, potential evaporation is high, and actual evaporation is frequently water limited since precipitation shortages cause anomalous soil stress. Only then can the negative soil moisture anomalies propagate downwind as water-vapour deficits, a necessary—but not sufficient—criterion for drought self-propagation as defined here. Our results suggest that a strong dependence on self-supplied moisture facilitates this feedback; for example, the largest drought in Australia analysed here (rank 17), situated in the south and southeast of the continent, portrayed less self-propagation than the events closer to the northwest (Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3)), where water vapour usually travels shorter distances between evaporation and precipitation<sup>[20](https://www.nature.com/articles/s41561-022-00912-7#ref-CR20)</sup>. All the events characterized by a strong self-propagation take place in subtropical regions where evaporation is locally recycled year round<sup>[20](https://www.nature.com/articles/s41561-022-00912-7#ref-CR20)</sup> and particularly during dry years<sup>[37](https://www.nature.com/articles/s41561-022-00912-7#ref-CR37)</sup>. Furthermore, the convective nature of precipitation in tropical and subtropical drylands<sup>[38](https://www.nature.com/articles/s41561-022-00912-7#ref-CR38)</sup> allows for a secondary feedback: for a given convergence and ascent, more water vapour in the vicinity strengthens updraughts through enhanced convective heating, which may invigorate convergence and enable a positive feedback loop<sup>[39](https://www.nature.com/articles/s41561-022-00912-7#ref-CR39),[40](https://www.nature.com/articles/s41561-022-00912-7#ref-CR40)</sup>. Consequently, a reduction in tropospheric water vapour may contribute to low precipitation efficiencies during droughts where precipitation is mainly convective (Fig. [4](https://www.nature.com/articles/s41561-022-00912-7#Fig4)).
 
-![Figure 4](https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig4_HTML.png)
+**Fig. 4:** **Upwind drought in drylands.**
 
-**Figure 4.** **Upwind drought in drylands.**
+![Figure 4](acquisition/official-reacquisition-2026-09-19/assets/7429a4c91155-41561_2022_912_Fig4_HTML.png)
 
 Meteorological drought is frequently triggered by weaker-than-usual dynamical saturation-enabling mechanisms (conceptualized as low precipitation efficiency; *P*<sub>eff</sub>ʹ < 0), which in turn may respond to a remote forcing, such as anomalous sea surface temperatures. Once that happens, limited precipitation (<em>P</em>ʹ < 0) causes soil desiccation (SMʹ < 0) and soil stress, exacerbated by the high potential evaporation due to clear skies and elevated temperatures. Then, evaporation becomes (more) water limited (*E*’ < 0). The reduction in near-surface air moistening—extending across the troposphere via vertical mixing—causes a reduction in water vapour being exported downwind (<em>Q</em>ʹ < 0). Therefore, further downwind, for the same precipitation efficiency, even less precipitation is expected (<em>P</em>ʹ < 0), contributing to downwind drought onset (SMʹ < 0, <em>E</em>ʹ < 0). Moreover, since water vapour is known to enhance uplift, additional reductions are possible for convective precipitation (*P*<sub>eff</sub>ʹ, <em>P</em>ʹ, SMʹ, <em>E</em>ʹ « 0).
 
@@ -123,7 +115,7 @@ $$
 
 (2)
 
-With our water-vapour tracking framework that extracts information from air-parcel trajectories, we obtain estimates (δ<em>Q</em><sub><em>i</em></sub><sub>,</sub><sub><em>t</em></sub>) on how much each source pixel contributes to downwind tropospheric water vapour. We introduce a circulation component $\alpha _{i,t} = \updelta Q_{i,t}/E_{i,t}$ to describe the fraction of water vapour previously evaporating in a certain (source) region being transported to where the drought propagates (receptor). As such, *α* represents the complete source–receptor relationship between any evaporative source location and the downwind receptor region. It contains information both on the prevailing large-scale winds advecting air parcels in the Lagrangian framework and on any moisture losses occurring en route, for example, due to intermittent precipitation. *α* is a fraction ranging between 0 and 1, with the former implying that none of the evaporation from the source region is advected to the receptor region; *α* = 1 indicates that (1) all air parcels that gain water vapour from evaporation in the source region arrive in the receptor region and (2) that none of this advected water vapour is lost en route (for example, through rainfall). A value of *α* = 1 thus usually occurs only if source and receptor are neighbouring pixels and typically decreases with increasing distance from the receptor region. Using this definition, we obtain how much evaporation in a source region (*E*) contributes to the water-vapour content of the air parcels residing above this source region and how much of this evaporation arrives in the receptor region (*α*). Furthermore, the evaporation component is conceptualized as the product of potential evaporation and soil stress to target the effect of soil drought. *E*<sub>p</sub> is obtained from GLEAM v.3.5a, as is actual evaporation (*E*), also used for water-vapour tracking, so that the soil moisture stress *S* is calculated as
+With our water-vapour tracking framework that extracts information from air-parcel trajectories, we obtain estimates (δ<em>Q</em><sub>*i*</sub><sub>,</sub><sub>*t*</sub>) on how much each source pixel contributes to downwind tropospheric water vapour. We introduce a circulation component $\alpha _{i,t} = \updelta Q_{i,t}/E_{i,t}$ to describe the fraction of water vapour previously evaporating in a certain (source) region being transported to where the drought propagates (receptor). As such, *α* represents the complete source–receptor relationship between any evaporative source location and the downwind receptor region. It contains information both on the prevailing large-scale winds advecting air parcels in the Lagrangian framework and on any moisture losses occurring en route, for example, due to intermittent precipitation. *α* is a fraction ranging between 0 and 1, with the former implying that none of the evaporation from the source region is advected to the receptor region; *α* = 1 indicates that (1) all air parcels that gain water vapour from evaporation in the source region arrive in the receptor region and (2) that none of this advected water vapour is lost en route (for example, through rainfall). A value of *α* = 1 thus usually occurs only if source and receptor are neighbouring pixels and typically decreases with increasing distance from the receptor region. Using this definition, we obtain how much evaporation in a source region (*E*) contributes to the water-vapour content of the air parcels residing above this source region and how much of this evaporation arrives in the receptor region (*α*). Furthermore, the evaporation component is conceptualized as the product of potential evaporation and soil stress to target the effect of soil drought. *E*<sub>p</sub> is obtained from GLEAM v.3.5a, as is actual evaporation (*E*), also used for water-vapour tracking, so that the soil moisture stress *S* is calculated as
 
 $$
 S_{i,t} = \frac{{E_{i,t}}}{{E_{{\mathrm{p}}(i,t)}}}
@@ -131,7 +123,7 @@ $$
 
 (3)
 
-Introducing the soil moisture stress *S* as such allows us to disentangle the impact of soil moisture from the prevailing meteorological conditions—captured by *E*<sub>p</sub>— on evaporation, and hence ultimately tropospheric water vapour. Therefore, the evaporative contribution δ<em>Q</em><sub><em>i</em></sub><sub>,</sub><sub><em>t</em></sub> from a single source pixel (*i*) and a given backward day (*t*) to the daily mean water vapour residing over a specific drought-propagation pixel can be expressed as the product of circulation *ɑ*, potential evaporation (*E*<sub>p</sub>) and soil stress *S*,
+Introducing the soil moisture stress *S* as such allows us to disentangle the impact of soil moisture from the prevailing meteorological conditions—captured by *E*<sub>p</sub>— on evaporation, and hence ultimately tropospheric water vapour. Therefore, the evaporative contribution δ<em>Q</em><sub>*i*</sub><sub>,</sub><sub>*t*</sub> from a single source pixel (*i*) and a given backward day (*t*) to the daily mean water vapour residing over a specific drought-propagation pixel can be expressed as the product of circulation *ɑ*, potential evaporation (*E*<sub>p</sub>) and soil stress *S*,
 
 $$
 \updelta Q_{i,t} = \alpha _{i,t}E_{{\mathrm{p}}(i,t)}S_{i,t}
@@ -238,25 +230,25 @@ The authors declare no competing interests.
 
 ### [Extended Data Fig. 1 All drought events used for analysis.](https://www.nature.com/articles/s41561-022-00912-7/figures/5)
 
-![Extended Data Figure 1](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig5_ESM.jpg)
+![Extended Data Figure 1](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig5_ESM.jpg)
 
 Analogous to Fig. [1a](https://www.nature.com/articles/s41561-022-00912-7#Fig1), yet using colors for all 40 events; for aesthetic reasons, **a** shows the 20 largest droughts, gauged by both their spatial extent and duration. **b** visualizes the remaining events, ranked 21–40.
 
 ### [Extended Data Fig. 2 Main climatological source regions of water vapor for the six highlighted droughts.](https://www.nature.com/articles/s41561-022-00912-7/figures/6)
 
-![Extended Data Figure 2](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig6_ESM.jpg)
+![Extended Data Figure 2](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig6_ESM.jpg)
 
 Source regions of tropospheric water vapor (light blue) over the respective drought areas (pink contours), covering 70% of the total water vapor; for the period 1980–2016. The extent of the respective main source region can be compared across events to gauge the dependence on proximate or more remote evaporation.
 
 ### [Extended Data Fig. 3 Soil stress *S* during the six highlighted droughts.](https://www.nature.com/articles/s41561-022-00912-7/figures/7)
 
-![Extended Data Figure 3](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig7_ESM.jpg)
+![Extended Data Figure 3](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig7_ESM.jpg)
 
-*S*, given by the ratio of *E* over *E*<sub><em>p</em></sub>, is expressed as anomalies with respect to the climatological mean. This is calculated per pixel and using only months for which drought conditions were present according to the morphed droughts — in other words, the climatology is obtained analogously to the drought values, for the same months (or seasons), but based on 1980–2016. Brighter colors imply more soil stress (lower *S*) and thus more severely water-limited evaporation.
+*S*, given by the ratio of *E* over *E*<sub>*p*</sub>, is expressed as anomalies with respect to the climatological mean. This is calculated per pixel and using only months for which drought conditions were present according to the morphed droughts — in other words, the climatology is obtained analogously to the drought values, for the same months (or seasons), but based on 1980–2016. Brighter colors imply more soil stress (lower *S*) and thus more severely water-limited evaporation.
 
 ### [Extended Data Fig. 4 Peak drought self-propagation as a function of the climatological precipitation recycling ratio.](https://www.nature.com/articles/s41561-022-00912-7/figures/8)
 
-![Extended Data Figure 4](https://media.springernature.com/lw685/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig8_ESM.jpg)
+![Extended Data Figure 4](https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41561-022-00912-7/MediaObjects/41561_2022_912_Fig8_ESM.jpg)
 
 Similar to Fig. [3](https://www.nature.com/articles/s41561-022-00912-7#Fig3), but displaying the peak self-propagation on the y-axis, while the fraction of the respective drought pixels being classified as dryland (P/E<sub>p</sub> < 0.65) is visualized by the color of each marker.
 
@@ -284,190 +276,190 @@ Drought self-propagation estimates for all events.
 
 1. Ligtvoet W. et al. *The Geography of Future Water Challenges* (PBL Netherlands Environmental Assessment Agency, 2018).
 
-2. Dai, A. Increasing drought under global warming in observations and models. *Nat. Clim. Change* **3**, 52–58 (2013). https://doi.org/10.1038/nclimate1633
+2. Dai, A. Increasing drought under global warming in observations and models. *Nat. Clim. Change* **3**, 52–58 (2013). [DOI](https://doi.org/10.1038/nclimate1633)
 
 3. Ukkola, A. M., De Kauwe, M. G., Roderick, M. L., Abramowitz, G. & Pitman, A. J. Robust future changes in meteorological drought in CMIP6 projections despite uncertainty in precipitation. *Geophys. Res. Lett.* **46**, e2020GL087820 (2020).
 
-4. Wang, B., Jin, C. & Liu, J. Understanding future change of global monsoons projected by CMIP6 models. *J. Clim.* **33**, 6471–6489 (2020). https://doi.org/10.1175/jcli-d-19-0993.1
+4. Wang, B., Jin, C. & Liu, J. Understanding future change of global monsoons projected by CMIP6 models. *J. Clim.* **33**, 6471–6489 (2020). [DOI](https://doi.org/10.1175/jcli-d-19-0993.1)
 
-5. Cook, B. I., Mankin, J. S. & Anchukaitis, K. J. Climate change and drought: from past to future. *Curr. Clim. Change Rep.* **4**, 164–179 (2018).
+5. Cook, B. I., Mankin, J. S. & Anchukaitis, K. J. Climate change and drought: from past to future. *Curr. Clim. Change Rep.* **4**, 164–179 (2018). [DOI](https://doi.org/10.1007/s40641-018-0093-2)
 
-6. Wang, W., Ertsen, M. W., Svoboda, M. D. & Hafeez, M. Propagation of drought: from meteorological drought to agricultural and hydrological drought. *Adv. Meteorol.* **2016**, 6547209 (2016). https://doi.org/10.1155/2016/6547209
+6. Wang, W., Ertsen, M. W., Svoboda, M. D. & Hafeez, M. Propagation of drought: from meteorological drought to agricultural and hydrological drought. *Adv. Meteorol.* **2016**, 6547209 (2016). [DOI](https://doi.org/10.1155/2016/6547209)
 
-7. Wilhite, D. A., Svoboda, M. D. & Hayes, M. J. Understanding the complex impacts of drought: a key to enhancing drought mitigation and preparedness. *Water Resour. Manag.* **21**, 763–774 (2007).
+7. Wilhite, D. A., Svoboda, M. D. & Hayes, M. J. Understanding the complex impacts of drought: a key to enhancing drought mitigation and preparedness. *Water Resour. Manag.* **21**, 763–774 (2007). [DOI](https://doi.org/10.1007/s11269-006-9076-5)
 
-8. Morrison, H. et al. Confronting the challenge of modeling cloud and precipitation microphysics. *J. Adv. Model. Earth Syst.* **12**, e2019MS001689 (2020). https://doi.org/10.1029/2019ms001689
+8. Morrison, H. et al. Confronting the challenge of modeling cloud and precipitation microphysics. *J. Adv. Model. Earth Syst.* **12**, e2019MS001689 (2020). [DOI](https://doi.org/10.1029/2019ms001689)
 
-9. Schubert, S. D. et al. Global meteorological drought: a synthesis of current understanding with a focus on SST drivers of precipitation deficits. *J. Clim.* **29**, 3989–4019 (2016). https://doi.org/10.1175/jcli-d-15-0452.1
+9. Schubert, S. D. et al. Global meteorological drought: a synthesis of current understanding with a focus on SST drivers of precipitation deficits. *J. Clim.* **29**, 3989–4019 (2016). [DOI](https://doi.org/10.1175/jcli-d-15-0452.1)
 
-10. Hoerling, M. & Kumar, A. The perfect ocean for drought. *Science* **299**, 691–694 (2003). https://doi.org/10.1126/science.1079053
+10. Hoerling, M. & Kumar, A. The perfect ocean for drought. *Science* **299**, 691–694 (2003). [DOI](https://doi.org/10.1126/science.1079053)
 
 11. Koster, R. D., Guo, Z., Bonan, G., Chan, E. & Cox, P. Regions of strong coupling between soil moisture and precipitation. *Science* **1138**, 10–13 (2004).
 
-12. Guo, Z. et al. GLACE: the global land–atmosphere coupling experiment. Part II: analysis. *J. Hydrometeorol.* **7**, 611–625 (2006). https://doi.org/10.1175/jhm511.1
+12. Guo, Z. et al. GLACE: the global land–atmosphere coupling experiment. Part II: analysis. *J. Hydrometeorol.* **7**, 611–625 (2006). [DOI](https://doi.org/10.1175/jhm511.1)
 
-13. Dirmeyer, P. A., Koster, R. D. & Guo, Z. Do global models properly represent the feedback between land and atmosphere? *J. Hydrometeorol.* **7**, 1177–1198 (2006). https://doi.org/10.1175/jhm532.1
+13. Dirmeyer, P. A., Koster, R. D. & Guo, Z. Do global models properly represent the feedback between land and atmosphere? *J. Hydrometeorol.* **7**, 1177–1198 (2006). [DOI](https://doi.org/10.1175/jhm532.1)
 
-14. Taylor, C. M. et al. Frequency of Sahelian storm initiation enhanced over mesoscale soil-moisture patterns. *Nat. Geosci.* **4**, 430–433 (2011). https://doi.org/10.1038/ngeo1173
+14. Taylor, C. M. et al. Frequency of Sahelian storm initiation enhanced over mesoscale soil-moisture patterns. *Nat. Geosci.* **4**, 430–433 (2011). [DOI](https://doi.org/10.1038/ngeo1173)
 
-15. Taylor, C. M., De Jeu, R. A. M., Guichard, F., Harris, P. P. & Dorigo, W. A. Afternoon rain more likely over drier soils. *Nature* **489**, 423–426 (2012). https://doi.org/10.1038/nature11377
+15. Taylor, C. M., De Jeu, R. A. M., Guichard, F., Harris, P. P. & Dorigo, W. A. Afternoon rain more likely over drier soils. *Nature* **489**, 423–426 (2012). [DOI](https://doi.org/10.1038/nature11377)
 
-16. Guillod, B. P., Orlowsky, B., Miralles, D. G., Teuling, A. J. & Seneviratne, S. I. Reconciling spatial and temporal soil moisture effects on afternoon rainfall. *Nat. Commun.* **6**, 6443 (2015). https://doi.org/10.1038/ncomms7443
+16. Guillod, B. P., Orlowsky, B., Miralles, D. G., Teuling, A. J. & Seneviratne, S. I. Reconciling spatial and temporal soil moisture effects on afternoon rainfall. *Nat. Commun.* **6**, 6443 (2015). [DOI](https://doi.org/10.1038/ncomms7443)
 
-17. Klein, C. & Taylor, C. M. Dry soils can intensify mesoscale convective systems. *Proc. Natl Acad. Sci. USA* **117**, 21132–21137 (2020). https://doi.org/10.1073/pnas.2007998117
+17. Klein, C. & Taylor, C. M. Dry soils can intensify mesoscale convective systems. *Proc. Natl Acad. Sci. USA* **117**, 21132–21137 (2020). [DOI](https://doi.org/10.1073/pnas.2007998117)
 
-18. Dirmeyer, P. A., Schlosser, C. A. & Brubaker, K. L. Precipitation, recycling, and land memory: an integrated analysis. *J. Hydrometeorol.* **10**, 278–288 (2009). https://doi.org/10.1175/2008jhm1016.1
+18. Dirmeyer, P. A., Schlosser, C. A. & Brubaker, K. L. Precipitation, recycling, and land memory: an integrated analysis. *J. Hydrometeorol.* **10**, 278–288 (2009). [DOI](https://doi.org/10.1175/2008jhm1016.1)
 
-19. Miralles, D. G., Gentine, P., Seneviratne, S. I. & Teuling, A. J. Land–atmospheric feedbacks during droughts and heatwaves: state of the science and current challenges. *Ann. N. Y. Acad. Sci.* **1436**, 19–35 (2019). https://doi.org/10.1111/nyas.13912
+19. Miralles, D. G., Gentine, P., Seneviratne, S. I. & Teuling, A. J. Land–atmospheric feedbacks during droughts and heatwaves: state of the science and current challenges. *Ann. N. Y. Acad. Sci.* **1436**, 19–35 (2019). [DOI](https://doi.org/10.1111/nyas.13912)
 
-20. Dirmeyer, P. A., Wei, J., Bosilovich, M. G. & Mocko, D. M. Comparing evaporative sources of terrestrial precipitation and their extremes in MERRA using relative entropy. *J. Hydrometeorol.* **15**, 102–116 (2014). https://doi.org/10.1175/jhm-d-13-053.1
+20. Dirmeyer, P. A., Wei, J., Bosilovich, M. G. & Mocko, D. M. Comparing evaporative sources of terrestrial precipitation and their extremes in MERRA using relative entropy. *J. Hydrometeorol.* **15**, 102–116 (2014). [DOI](https://doi.org/10.1175/jhm-d-13-053.1)
 
-21. Ye, H. et al. Impact of increased water vapor on precipitation efficiency over northern Eurasia. *Geophys. Res. Lett.* **41**, 2941–2947 (2014). https://doi.org/10.1002/2014gl059830
+21. Ye, H. et al. Impact of increased water vapor on precipitation efficiency over northern Eurasia. *Geophys. Res. Lett.* **41**, 2941–2947 (2014). [DOI](https://doi.org/10.1002/2014gl059830)
 
-22. Peters, O. & Neelin, J. D. Critical phenomena in atmospheric precipitation. *Nat. Phys.* **2**, 393–396 (2006). https://doi.org/10.1038/nphys314
+22. Peters, O. & Neelin, J. D. Critical phenomena in atmospheric precipitation. *Nat. Phys.* **2**, 393–396 (2006). [DOI](https://doi.org/10.1038/nphys314)
 
-23. Dong, W. et al. Precipitable water and CAPE dependence of rainfall intensities in China. *Clim. Dyn.* **52**, 3357–3368 (2019).
+23. Dong, W. et al. Precipitable water and CAPE dependence of rainfall intensities in China. *Clim. Dyn.* **52**, 3357–3368 (2019). [DOI](https://doi.org/10.1007/s00382-018-4327-8)
 
-24. DeAngelis, A. et al. Evidence of enhanced precipitation due to irrigation over the Great Plains of the United States. *J. Geophys. Res. Atmos.* **115**, D15115 (2010). https://doi.org/10.1029/2010jd013892
+24. DeAngelis, A. et al. Evidence of enhanced precipitation due to irrigation over the Great Plains of the United States. *J. Geophys. Res. Atmos.* **115**, D15115 (2010). [DOI](https://doi.org/10.1029/2010jd013892)
 
-25. Tuinenburg, O. A., Hutjes, R. W. A. & Kabat, P. The fate of evaporated water from the Ganges basin. *J. Geophys. Res. Atmos.* **117**, D01107 (2012). https://doi.org/10.1029/2011jd016221
+25. Tuinenburg, O. A., Hutjes, R. W. A. & Kabat, P. The fate of evaporated water from the Ganges basin. *J. Geophys. Res. Atmos.* **117**, D01107 (2012). [DOI](https://doi.org/10.1029/2011jd016221)
 
-26. De Vrese, P., Hagemann, S. & Claussen, M. Asian irrigation, African rain: remote impacts of irrigation. *Geophys. Res. Lett.* **43**, 3737–3745 (2016). https://doi.org/10.1002/2016gl068146
+26. De Vrese, P., Hagemann, S. & Claussen, M. Asian irrigation, African rain: remote impacts of irrigation. *Geophys. Res. Lett.* **43**, 3737–3745 (2016). [DOI](https://doi.org/10.1002/2016gl068146)
 
-27. Herrera-Estrada, J. E. et al. Reduced moisture transport linked to drought propagation across North America. *Geophys. Res. Lett.* **46**, 5243–5253 (2019). https://doi.org/10.1029/2019gl082475
+27. Herrera-Estrada, J. E. et al. Reduced moisture transport linked to drought propagation across North America. *Geophys. Res. Lett.* **46**, 5243–5253 (2019). [DOI](https://doi.org/10.1029/2019gl082475)
 
-28. Holgate, C. M., Van Dijk, A. I. J. M., Evans, J. P. & Pitman, A. J. Local and remote drivers of Southeast Australian drought. *Geophys. Res. Lett.* **47**, e2020GL090238 (2020). https://doi.org/10.1029/2020gl090238
+28. Holgate, C. M., Van Dijk, A. I. J. M., Evans, J. P. & Pitman, A. J. Local and remote drivers of Southeast Australian drought. *Geophys. Res. Lett.* **47**, e2020GL090238 (2020). [DOI](https://doi.org/10.1029/2020gl090238)
 
-29. Koster, R. D., Chang, Y. & Schubert, S. D. A mechanism for land–atmosphere feedback involving planetary wave structures. *J. Clim.* **27**, 9290–9301 (2014). https://doi.org/10.1175/jcli-d-14-00315.1
+29. Koster, R. D., Chang, Y. & Schubert, S. D. A mechanism for land–atmosphere feedback involving planetary wave structures. *J. Clim.* **27**, 9290–9301 (2014). [DOI](https://doi.org/10.1175/jcli-d-14-00315.1)
 
-30. Seneviratne, S. et al. Impact of soil moisture-climate feedbacks on CMIP5 projections: first results from the GLACE-CMIP5 experiment. *Geophys. Res. Lett.* **40**, 5212–5217 (2013). https://doi.org/10.1002/grl.50956
+30. Seneviratne, S. et al. Impact of soil moisture-climate feedbacks on CMIP5 projections: first results from the GLACE-CMIP5 experiment. *Geophys. Res. Lett.* **40**, 5212–5217 (2013). [DOI](https://doi.org/10.1002/grl.50956)
 
-31. Berg, A., Lintner, B. R., Findell, K. & Giannini, A. Uncertain soil moisture feedbacks in model projections of Sahel precipitation. *Geophys. Res. Lett.* **44**, 6124–6133 (2017). https://doi.org/10.1002/2017gl073851
+31. Berg, A., Lintner, B. R., Findell, K. & Giannini, A. Uncertain soil moisture feedbacks in model projections of Sahel precipitation. *Geophys. Res. Lett.* **44**, 6124–6133 (2017). [DOI](https://doi.org/10.1002/2017gl073851)
 
-32. Santanello, J. A. et al. Land-atmosphere interactions: the LoCo perspective. *Bull. Am. Meteorol. Soc.* **99**, 1253–1272 (2018). https://doi.org/10.1175/bams-d-17-0001.1
+32. Santanello, J. A. et al. Land-atmosphere interactions: the LoCo perspective. *Bull. Am. Meteorol. Soc.* **99**, 1253–1272 (2018). [DOI](https://doi.org/10.1175/bams-d-17-0001.1)
 
-33. Seneviratne, S. I. et al. Investigating soil moisture–climate interactions in a changing climate: a review. *Earth Sci. Rev.* **99**, 125–161 (2010). https://doi.org/10.1016/j.earscirev.2010.02.004
+33. Seneviratne, S. I. et al. Investigating soil moisture–climate interactions in a changing climate: a review. *Earth Sci. Rev.* **99**, 125–161 (2010). [DOI](https://doi.org/10.1016/j.earscirev.2010.02.004)
 
-34. Miralles, D. G., Teuling, A. J., Van Heerwaarden, C. C. & De Arellano, J. V. G. Mega-heatwave temperatures due to combined soil desiccation and atmospheric heat accumulation. *Nat. Geosci.* **7**, 345–349 (2014). https://doi.org/10.1038/ngeo2141
+34. Miralles, D. G., Teuling, A. J., Van Heerwaarden, C. C. & De Arellano, J. V. G. Mega-heatwave temperatures due to combined soil desiccation and atmospheric heat accumulation. *Nat. Geosci.* **7**, 345–349 (2014). [DOI](https://doi.org/10.1038/ngeo2141)
 
-35. Trenberth, K. E. Atmospheric moisture recycling: role of advection and local evaporation. *J. Clim.* **12**, 1368–1381 (1999). https://doi.org/10.1175/1520-0442(1999)012<1368:amrroa>2.0.co;2
+35. Trenberth, K. E. Atmospheric moisture recycling: role of advection and local evaporation. *J. Clim.* **12**, 1368–1381 (1999). [DOI](https://doi.org/10.1175/1520-0442(1999)012%3C1368:amrroa%3E2.0.co;2)
 
-36. Berg, A. & McColl, K. A. No projected global drylands expansion under greenhouse warming. *Nat. Clim. Change* **11**, 331–337 (2021). https://doi.org/10.1038/s41558-021-01007-8
+36. Berg, A. & McColl, K. A. No projected global drylands expansion under greenhouse warming. *Nat. Clim. Change* **11**, 331–337 (2021). [DOI](https://doi.org/10.1038/s41558-021-01007-8)
 
-37. Miralles, D. G. et al. Contribution of water-limited ecoregions to their own supply of rainfall. *Environ. Res. Lett.* **11**, 124007 (2016). https://doi.org/10.1088/1748-9326/11/12/124007
+37. Miralles, D. G. et al. Contribution of water-limited ecoregions to their own supply of rainfall. *Environ. Res. Lett.* **11**, 124007 (2016). [DOI](https://doi.org/10.1088/1748-9326/11/12/124007)
 
-38. Houze, R. A. J., Rasmussen, K. L., Zuluaga, M. D. & Brodzik, S. R. The variable nature of convection in the tropics and subtropics: a legacy of 16 years of the Tropical Rainfall Measuring Mission satellite. *Rev. Geophys.* **53**, 994–1021 (2015). https://doi.org/10.1002/2015rg000488
+38. Houze, R. A. J., Rasmussen, K. L., Zuluaga, M. D. & Brodzik, S. R. The variable nature of convection in the tropics and subtropics: a legacy of 16 years of the Tropical Rainfall Measuring Mission satellite. *Rev. Geophys.* **53**, 994–1021 (2015). [DOI](https://doi.org/10.1002/2015rg000488)
 
-39. Charney, J. G. & Eliassen, A. On the growth of the hurricane depression. *J. Atmos. Sci.* **21**, 68–75 (1964). https://doi.org/10.1175/1520-0469(1964)021<0068:otgoth>2.0.co;2
+39. Charney, J. G. & Eliassen, A. On the growth of the hurricane depression. *J. Atmos. Sci.* **21**, 68–75 (1964). [DOI](https://doi.org/10.1175/1520-0469(1964)021%3C0068:otgoth%3E2.0.co;2)
 
-40. Liu, Y., Tan, Z. M. & Wu, Z. Noninstantaneous wave-CISK for the interaction between convective heating and low-level moisture convergence in the tropics. *J. Atmos. Sci.* **76**, 2083–2101 (2019). https://doi.org/10.1175/jas-d-19-0003.1
+40. Liu, Y., Tan, Z. M. & Wu, Z. Noninstantaneous wave-CISK for the interaction between convective heating and low-level moisture convergence in the tropics. *J. Atmos. Sci.* **76**, 2083–2101 (2019). [DOI](https://doi.org/10.1175/jas-d-19-0003.1)
 
-41. Greve, P. et al. Global assessment of trends in wetting and drying over land. *Nat. Geosci.* **7**, 716–721 (2014). https://doi.org/10.1038/ngeo2247
+41. Greve, P. et al. Global assessment of trends in wetting and drying over land. *Nat. Geosci.* **7**, 716–721 (2014). [DOI](https://doi.org/10.1038/ngeo2247)
 
-42. Sheffield, J., Wood, E. F. & Roderick, M. L. Little change in global drought over the past 60 years. *Nature* **491**, 435–438 (2012). https://doi.org/10.1038/nature11575
+42. Sheffield, J., Wood, E. F. & Roderick, M. L. Little change in global drought over the past 60 years. *Nature* **491**, 435–438 (2012). [DOI](https://doi.org/10.1038/nature11575)
 
-43. Konapala, G., Mishra, A. K., Wada, Y. & Mann, M. E. Climate change will affect global water availability through compounding changes in seasonal precipitation and evaporation. *Nat. Commun.* **11**, 3044 (2020). https://doi.org/10.1038/s41467-020-16757-w
+43. Konapala, G., Mishra, A. K., Wada, Y. & Mann, M. E. Climate change will affect global water availability through compounding changes in seasonal precipitation and evaporation. *Nat. Commun.* **11**, 3044 (2020). [DOI](https://doi.org/10.1038/s41467-020-16757-w)
 
-44. Miralles, D. G. et al. El Niño–La Niña cycle and recent trends in continental evaporation. *Nat. Clim. Change* **4**, 122–126 (2014). https://doi.org/10.1038/nclimate2068
+44. Miralles, D. G. et al. El Niño–La Niña cycle and recent trends in continental evaporation. *Nat. Clim. Change* **4**, 122–126 (2014). [DOI](https://doi.org/10.1038/nclimate2068)
 
-45. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020). https://doi.org/10.1038/s41561-020-0594-1
+45. Padrón, R. S. et al. Observed changes in dry-season water availability attributed to human-induced climate change. *Nat. Geosci.* **13**, 477–481 (2020). [DOI](https://doi.org/10.1038/s41561-020-0594-1)
 
-46. Laîné, A., Nakamura, H., Nishii, K. & Miyasaka, T. A diagnostic study of future evaporation changes projected in CMIP5 climate models. *Clim. Dyn.* **42**, 2745–2761 (2014).
+46. Laîné, A., Nakamura, H., Nishii, K. & Miyasaka, T. A diagnostic study of future evaporation changes projected in CMIP5 climate models. *Clim. Dyn.* **42**, 2745–2761 (2014). [DOI](https://doi.org/10.1007/s00382-014-2087-7)
 
-47. Dirmeyer, P. A., Jin, Y., Singh, B. & Yan, X. Trends in land–atmosphere interactions from CMIP5 simulations. *J. Hydrometeorol.* **14**, 829–849 (2013). https://doi.org/10.1175/jhm-d-12-0107.1
+47. Dirmeyer, P. A., Jin, Y., Singh, B. & Yan, X. Trends in land–atmosphere interactions from CMIP5 simulations. *J. Hydrometeorol.* **14**, 829–849 (2013). [DOI](https://doi.org/10.1175/jhm-d-12-0107.1)
 
-48. Findell, K. L. et al. Rising temperatures increase importance of oceanic evaporation as a source for continental precipitation. *J. Clim.* **32**, 7713–7726 (2019). https://doi.org/10.1175/jcli-d-19-0145.1
+48. Findell, K. L. et al. Rising temperatures increase importance of oceanic evaporation as a source for continental precipitation. *J. Clim.* **32**, 7713–7726 (2019). [DOI](https://doi.org/10.1175/jcli-d-19-0145.1)
 
-49. Zhou, S. et al. Soil moisture–atmosphere feedbacks mitigate declining water availability in drylands. *Nat. Clim. Change* **11**, 38–44 (2021). https://doi.org/10.1038/s41558-020-00945-z
+49. Zhou, S. et al. Soil moisture–atmosphere feedbacks mitigate declining water availability in drylands. *Nat. Clim. Change* **11**, 38–44 (2021). [DOI](https://doi.org/10.1038/s41558-020-00945-z)
 
 50. Schlaepfer, D. R. et al. Climate change reduces extent of temperate drylands and intensifies drought in deep soils. *Nat. Commun*. **8**, 14196 (2017).
 
-51. Miralles, D. G., De Jeu, R. A. M., Gash, J. H., Holmes, T. R. H. & Dolman, A. J. Magnitude and variability of land evaporation and its components at the global scale. *Hydrol. Earth Syst. Sci.* **15**, 967–981 (2011). https://doi.org/10.5194/hess-15-967-2011
+51. Miralles, D. G., De Jeu, R. A. M., Gash, J. H., Holmes, T. R. H. & Dolman, A. J. Magnitude and variability of land evaporation and its components at the global scale. *Hydrol. Earth Syst. Sci.* **15**, 967–981 (2011). [DOI](https://doi.org/10.5194/hess-15-967-2011)
 
-52. Martens, B. et al. GLEAM v3: satellite-based land evaporation and root-zone soil moisture. *Geosci. Model Dev.* **10**, 1903–1925 (2017). https://doi.org/10.5194/gmd-10-1903-2017
+52. Martens, B. et al. GLEAM v3: satellite-based land evaporation and root-zone soil moisture. *Geosci. Model Dev.* **10**, 1903–1925 (2017). [DOI](https://doi.org/10.5194/gmd-10-1903-2017)
 
-53. Andreadis, K. M., Clark, E. A., Wood, A. W., Hamlet, A. F. & Lettenmaier, D. P. Twentieth-century drought in the conterminous United States. *J. Hydrometeorol.* **6**, 985–1001 (2005). https://doi.org/10.1175/jhm450.1
+53. Andreadis, K. M., Clark, E. A., Wood, A. W., Hamlet, A. F. & Lettenmaier, D. P. Twentieth-century drought in the conterminous United States. *J. Hydrometeorol.* **6**, 985–1001 (2005). [DOI](https://doi.org/10.1175/jhm450.1)
 
-54. Vernieuwe, H., De Baets, B. & Verhoest, N. E. C. A mathematical morphology approach for a qualitative exploration of drought events in space and time. *Int. J. Climatol.* **40**, 530–543 (2020). https://doi.org/10.1002/joc.6226
+54. Vernieuwe, H., De Baets, B. & Verhoest, N. E. C. A mathematical morphology approach for a qualitative exploration of drought events in space and time. *Int. J. Climatol.* **40**, 530–543 (2020). [DOI](https://doi.org/10.1002/joc.6226)
 
 55. Sodemann, H., Schwierz, C. & Wernli, H. Interannual variability of Greenland winter precipitation sources: Lagrangian moisture diagnostic and North Atlantic Oscillation influence. *J. Geophys. Res.* **113**, D03107 (2008).
 
-56. Keune, J. & Miralles, D. G. A precipitation recycling network to assess freshwater vulnerability: challenging the watershed convention. *Water Resour. Res.* **55**, 9947–9961 (2019). https://doi.org/10.1029/2019wr025310
+56. Keune, J. & Miralles, D. G. A precipitation recycling network to assess freshwater vulnerability: challenging the watershed convention. *Water Resour. Res.* **55**, 9947–9961 (2019). [DOI](https://doi.org/10.1029/2019wr025310)
 
-57. Schumacher, D. L. et al. Amplification of mega-heatwaves through heat torrents fuelled by upwind drought. *Nat. Geosci.* **12**, 712–717 (2019). https://doi.org/10.1038/s41561-019-0431-6
+57. Schumacher, D. L. et al. Amplification of mega-heatwaves through heat torrents fuelled by upwind drought. *Nat. Geosci.* **12**, 712–717 (2019). [DOI](https://doi.org/10.1038/s41561-019-0431-6)
 
-58. Ek, M. & Mahrt, L. Daytime evolution of relative humidity at the boundary layer top. *Mon. Weather Rev.* **122**, 2709–2721 (1994). https://doi.org/10.1175/1520-0493(1994)122<2709:deorha>2.0.co;2
+58. Ek, M. & Mahrt, L. Daytime evolution of relative humidity at the boundary layer top. *Mon. Weather Rev.* **122**, 2709–2721 (1994). [DOI](https://doi.org/10.1175/1520-0493(1994)122%3C2709:deorha%3E2.0.co;2)
 
-59. Munley, W. G. & Hipps, L. E. Estimation of regional evaporation for a tallgrass prairie from measurements of properties of the atmospheric boundary layer. *Water Resour. Res.* **27**, 225–230 (1991). https://doi.org/10.1029/90wr02407
+59. Munley, W. G. & Hipps, L. E. Estimation of regional evaporation for a tallgrass prairie from measurements of properties of the atmospheric boundary layer. *Water Resour. Res.* **27**, 225–230 (1991). [DOI](https://doi.org/10.1029/90wr02407)
 
-60. van Heerwaarden, C., Vila-Guerau de Arellano, J., Moene, A. & Holtslag, A. Interactions between dry-air entrainment, surface evaporation and convective boundary-layer development. *Q. J. R. Meteorol. Soc.* **135**, 1277–1291 (2009). https://doi.org/10.1002/qj.431
+60. van Heerwaarden, C., Vila-Guerau de Arellano, J., Moene, A. & Holtslag, A. Interactions between dry-air entrainment, surface evaporation and convective boundary-layer development. *Q. J. R. Meteorol. Soc.* **135**, 1277–1291 (2009). [DOI](https://doi.org/10.1002/qj.431)
 
-61. Mahrt, L. Boundary‐layer moisture regimes. *Q. J. R. Meteorol. Soc.* **117**, 151–176 (1991). https://doi.org/10.1002/qj.49711749708
+61. Mahrt, L. Boundary‐layer moisture regimes. *Q. J. R. Meteorol. Soc.* **117**, 151–176 (1991). [DOI](https://doi.org/10.1002/qj.49711749708)
 
-62. Yu, H., Liu, S. C. & Dickinson, R. E. Radiative effects of aerosols on the evolution of the atmospheric boundary layer. *J. Geophys. Res. Atmos.* **107**, AAC 3-1–AAC 3-14 (2002). https://doi.org/10.1029/2001jd000754
+62. Yu, H., Liu, S. C. & Dickinson, R. E. Radiative effects of aerosols on the evolution of the atmospheric boundary layer. *J. Geophys. Res. Atmos.* **107**, AAC 3-1–AAC 3-14 (2002). [DOI](https://doi.org/10.1029/2001jd000754)
 
-63. Wood, R. & Bretherton, C. S. Boundary layer depth, entrainment, and decoupling in the cloud-capped subtropical and tropical marine boundary layer. *J. Clim.* **17**, 3576–3588 (2004). https://doi.org/10.1175/1520-0442(2004)017<3576:bldead>2.0.co;2
+63. Wood, R. & Bretherton, C. S. Boundary layer depth, entrainment, and decoupling in the cloud-capped subtropical and tropical marine boundary layer. *J. Clim.* **17**, 3576–3588 (2004). [DOI](https://doi.org/10.1175/1520-0442(2004)017%3C3576:bldead%3E2.0.co;2)
 
-64. Stohl, A., Hittenberger, M. & Wotawa, G. Validation of the Lagrangian particle dispersion model FLEXPART against large-scale tracer experiment data. *Atmos. Environ.* **32**, 4245–4264 (1998). https://doi.org/10.1016/s1352-2310(98)00184-8
+64. Stohl, A., Hittenberger, M. & Wotawa, G. Validation of the Lagrangian particle dispersion model FLEXPART against large-scale tracer experiment data. *Atmos. Environ.* **32**, 4245–4264 (1998). [DOI](https://doi.org/10.1016/s1352-2310(98)00184-8)
 
-65. Stohl, A., Forster, C., Frank, A., Seibert, P. & Wotawa, G. Technical note: the Lagrangian particle dispersion model FLEXPART version 6.2. *Atmos. Chem. Phys.* **5**, 2461–2474 (2005). https://doi.org/10.5194/acp-5-2461-2005
+65. Stohl, A., Forster, C., Frank, A., Seibert, P. & Wotawa, G. Technical note: the Lagrangian particle dispersion model FLEXPART version 6.2. *Atmos. Chem. Phys.* **5**, 2461–2474 (2005). [DOI](https://doi.org/10.5194/acp-5-2461-2005)
 
-66. Dee, D. P. et al. The ERA-Interim reanalysis: configuration and performance of the data assimilation system. *Q. J. R. Meteorol. Soc.* **137**, 553–597 (2011). https://doi.org/10.1002/qj.828
+66. Dee, D. P. et al. The ERA-Interim reanalysis: configuration and performance of the data assimilation system. *Q. J. R. Meteorol. Soc.* **137**, 553–597 (2011). [DOI](https://doi.org/10.1002/qj.828)
 
-67. Dominguez, F., Kumar, P., Liang, X. Z. & Ting, M. Impact of atmospheric moisture storage on precipitation recycling. *J. Clim.* **19**, 1513–1530 (2006). https://doi.org/10.1175/jcli3691.1
+67. Dominguez, F., Kumar, P., Liang, X. Z. & Ting, M. Impact of atmospheric moisture storage on precipitation recycling. *J. Clim.* **19**, 1513–1530 (2006). [DOI](https://doi.org/10.1175/jcli3691.1)
 
-68. van der Ent, R. J., Tuinenburg, O. A., Knoche, H. R., Kunstmann, H. & Savenije, H. H. G. Should we use a simple or complex model for moisture recycling and atmospheric moisture tracking? *Hydrol. Earth Syst. Sci.* **17**, 4869–4884 (2013). https://doi.org/10.5194/hess-17-4869-2013
+68. van der Ent, R. J., Tuinenburg, O. A., Knoche, H. R., Kunstmann, H. & Savenije, H. H. G. Should we use a simple or complex model for moisture recycling and atmospheric moisture tracking? *Hydrol. Earth Syst. Sci.* **17**, 4869–4884 (2013). [DOI](https://doi.org/10.5194/hess-17-4869-2013)
 
-69. Alejandro Martinez, J. & Dominguez, F. Sources of atmospheric moisture for the La Plata River basin. *J. Clim.* **27**, 6737–6753 (2014). https://doi.org/10.1175/jcli-d-14-00022.1
+69. Alejandro Martinez, J. & Dominguez, F. Sources of atmospheric moisture for the La Plata River basin. *J. Clim.* **27**, 6737–6753 (2014). [DOI](https://doi.org/10.1175/jcli-d-14-00022.1)
 
-70. Emanuel, K. A. A scheme for representing cumulus convection in large-scale models. *J. Atmos. Sci.* **48**, 2313–2335 (1991). https://doi.org/10.1175/1520-0469(1991)048<2313:asfrcc>2.0.co;2
+70. Emanuel, K. A. A scheme for representing cumulus convection in large-scale models. *J. Atmos. Sci.* **48**, 2313–2335 (1991). [DOI](https://doi.org/10.1175/1520-0469(1991)048%3C2313:asfrcc%3E2.0.co;2)
 
 71. Trigo, R. M. et al. The record winter drought of 2011–12 in the Iberian Peninsula. *Bull. Am. Meteorol. Soc.* **94**, S41–S45 (2013).
 
-72. Drumond, A., Stojanovic, M., Nieto, R., Vicente-Serrano, S. M. & Gimeno, L. Linking anomalous moisture transport and drought episodes in the IPCC reference regions. *Bull. Am. Meteorol. Soc.* **100**, 1481–1498 (2019). https://doi.org/10.1175/bams-d-18-0111.1
+72. Drumond, A., Stojanovic, M., Nieto, R., Vicente-Serrano, S. M. & Gimeno, L. Linking anomalous moisture transport and drought episodes in the IPCC reference regions. *Bull. Am. Meteorol. Soc.* **100**, 1481–1498 (2019). [DOI](https://doi.org/10.1175/bams-d-18-0111.1)
 
-73. Thorncroft, C. D., Hoskins, B. J. & McIntyre, M. E. Two paradigms of baroclinic‐wave life‐cycle behaviour. *Q. J. R. Meteorol. Soc.* **119**, 17–55 (1993). https://doi.org/10.1002/qj.49711950903
+73. Thorncroft, C. D., Hoskins, B. J. & McIntyre, M. E. Two paradigms of baroclinic‐wave life‐cycle behaviour. *Q. J. R. Meteorol. Soc.* **119**, 17–55 (1993). [DOI](https://doi.org/10.1002/qj.49711950903)
 
-74. Appenzeller, C., Davies, H. C. & Norton, W. A. Fragmentation of stratospheric intrusions. *J. Geophys. Res. Atmos.* **101**, 1435–1456 (1996). https://doi.org/10.1029/95jd02674
+74. Appenzeller, C., Davies, H. C. & Norton, W. A. Fragmentation of stratospheric intrusions. *J. Geophys. Res. Atmos.* **101**, 1435–1456 (1996). [DOI](https://doi.org/10.1029/95jd02674)
 
-75. Wernli, H. & Sprenger, M. Identification and ERA-15 climatology of potential vorticity streamers and cutoffs near the extratropical tropopause. *J. Atmos. Sci.* **64**, 1569–1586 (2007). https://doi.org/10.1175/jas3912.1
+75. Wernli, H. & Sprenger, M. Identification and ERA-15 climatology of potential vorticity streamers and cutoffs near the extratropical tropopause. *J. Atmos. Sci.* **64**, 1569–1586 (2007). [DOI](https://doi.org/10.1175/jas3912.1)
 
-76. Seibert, P. Convergence and accuracy of numerical methods for trajectory calculations. *J. Appl. Meteorol.* **32**, 558–566 (1993). https://doi.org/10.1175/1520-0450(1993)032<0558:caaonm>2.0.co;2
+76. Seibert, P. Convergence and accuracy of numerical methods for trajectory calculations. *J. Appl. Meteorol.* **32**, 558–566 (1993). [DOI](https://doi.org/10.1175/1520-0450(1993)032%3C0558:caaonm%3E2.0.co;2)
 
-77. Stohl, A. & Seibert, P. Accuracy of trajectories as determined from the conservation of meteorological tracers. *Q. J. R. Meteorol. Soc.* **124**, 1465–1484 (1998). https://doi.org/10.1002/qj.49712454907
+77. Stohl, A. & Seibert, P. Accuracy of trajectories as determined from the conservation of meteorological tracers. *Q. J. R. Meteorol. Soc.* **124**, 1465–1484 (1998). [DOI](https://doi.org/10.1002/qj.49712454907)
 
-78. Schumacher, D. L., Keune, J. & Miralles, D. G. Atmospheric heat and moisture transport to energy- and water-limited ecosystems. *Ann. N. Y. Acad. Sci.* **1472**, 123–138 (2020). https://doi.org/10.1111/nyas.14357
+78. Schumacher, D. L., Keune, J. & Miralles, D. G. Atmospheric heat and moisture transport to energy- and water-limited ecosystems. *Ann. N. Y. Acad. Sci.* **1472**, 123–138 (2020). [DOI](https://doi.org/10.1111/nyas.14357)
 
-79. Sodemann, H. Beyond turnover time: constraining the lifetime distribution of water vapor from simple and complex approaches. *J. Atmos. Sci.* **77**, 413–433 (2020). https://doi.org/10.1175/jas-d-18-0336.1
+79. Sodemann, H. Beyond turnover time: constraining the lifetime distribution of water vapor from simple and complex approaches. *J. Atmos. Sci.* **77**, 413–433 (2020). [DOI](https://doi.org/10.1175/jas-d-18-0336.1)
 
-80. Yu, L. & Weller, R. A. Objectively analyzed air–sea heat fluxes for the global ice-free oceans (1981–2005). *Bull. Am. Meteorol. Soc.* **88**, 527–539 (2007). https://doi.org/10.1175/bams-88-4-527
+80. Yu, L. & Weller, R. A. Objectively analyzed air–sea heat fluxes for the global ice-free oceans (1981–2005). *Bull. Am. Meteorol. Soc.* **88**, 527–539 (2007). [DOI](https://doi.org/10.1175/bams-88-4-527)
 
-81. Stevens, B. et al. Structure and dynamical influence of water vapor in the lower tropical troposphere. *Surv. Geophys.* **38**, 1371–1397 (2017).
+81. Stevens, B. et al. Structure and dynamical influence of water vapor in the lower tropical troposphere. *Surv. Geophys.* **38**, 1371–1397 (2017). [DOI](https://doi.org/10.1007/s10712-017-9420-8)
 
-82. Atlas, R., Wolfson, N. & Terry, J. The effect of SST and soil moisture anomalies on GLA model simulations of the 1988 US summer drought. *J. Clim.* **6**, 2034–2048 (1993). https://doi.org/10.1175/1520-0442(1993)006<2034:teosas>2.0.co;2
+82. Atlas, R., Wolfson, N. & Terry, J. The effect of SST and soil moisture anomalies on GLA model simulations of the 1988 US summer drought. *J. Clim.* **6**, 2034–2048 (1993). [DOI](https://doi.org/10.1175/1520-0442(1993)006%3C2034:teosas%3E2.0.co;2)
 
-83. Sud, Y. C., Mocko, D. M., Lau, K. M. & Atlas, R. Simulating the midwestern US drought of 1988 with a GCM. *J. Clim.* **16**, 3946–3965 (2003). https://doi.org/10.1175/1520-0442(2003)016<3946:stmudo>2.0.co;2
+83. Sud, Y. C., Mocko, D. M., Lau, K. M. & Atlas, R. Simulating the midwestern US drought of 1988 with a GCM. *J. Clim.* **16**, 3946–3965 (2003). [DOI](https://doi.org/10.1175/1520-0442(2003)016%3C3946:stmudo%3E2.0.co;2)
 
-84. Koster, R. D. et al. GLACE: the Global Land–Atmosphere Coupling Experiment. Part I: overview. *J. Hydrometeorol.* **7**, 590–610 (2006). https://doi.org/10.1175/jhm510.1
+84. Koster, R. D. et al. GLACE: the Global Land–Atmosphere Coupling Experiment. Part I: overview. *J. Hydrometeorol.* **7**, 590–610 (2006). [DOI](https://doi.org/10.1175/jhm510.1)
 
-85. Zaitchik, B. F., Santanello, J. A., Kumar, S. V. & Peters-Lidard, C. D. Representation of soil moisture feedbacks during drought in NASA unified WRF (NU-WRF). *J. Hydrometeorol.* **14**, 360–367 (2013). https://doi.org/10.1175/jhm-d-12-069.1
+85. Zaitchik, B. F., Santanello, J. A., Kumar, S. V. & Peters-Lidard, C. D. Representation of soil moisture feedbacks during drought in NASA unified WRF (NU-WRF). *J. Hydrometeorol.* **14**, 360–367 (2013). [DOI](https://doi.org/10.1175/jhm-d-12-069.1)
 
-86. Froidevaux, P., Schlemmer, L., Schmidli, J., Langhans, W. & Schar̈, C. Influence of the background wind on the local soil moisture–precipitation feedback. *J. Atmos. Sci.* **71**, 782–799 (2014). https://doi.org/10.1175/jas-d-13-0180.1
+86. Froidevaux, P., Schlemmer, L., Schmidli, J., Langhans, W. & Schar̈, C. Influence of the background wind on the local soil moisture–precipitation feedback. *J. Atmos. Sci.* **71**, 782–799 (2014). [DOI](https://doi.org/10.1175/jas-d-13-0180.1)
 
-87. Yang, L., Sun, G., Zhi, L. & Zhao, J. Negative soil moisture–precipitation feedback in dry and wet regions. *Sci. Rep.* **8**, 4026 (2018). https://doi.org/10.1038/s41598-018-22394-7
+87. Yang, L., Sun, G., Zhi, L. & Zhao, J. Negative soil moisture–precipitation feedback in dry and wet regions. *Sci. Rep.* **8**, 4026 (2018). [DOI](https://doi.org/10.1038/s41598-018-22394-7)
 
-88. Drumond, A., Gimeno, L., Nieto, R., Trigo, R. M. & Vicente-Serrano, S. M. Drought episodes in the climatological sinks of the Mediterranean moisture source: the role of moisture transport. *Glob. Planet. Change* **151**, 4–14 (2017). https://doi.org/10.1016/j.gloplacha.2016.12.004
+88. Drumond, A., Gimeno, L., Nieto, R., Trigo, R. M. & Vicente-Serrano, S. M. Drought episodes in the climatological sinks of the Mediterranean moisture source: the role of moisture transport. *Glob. Planet. Change* **151**, 4–14 (2017). [DOI](https://doi.org/10.1016/j.gloplacha.2016.12.004)
 
-89. Salah, Z., Nieto, R., Drumond, A., Gimeno, L. & Vicente-Serrano, S. M. A Lagrangian analysis of the moisture budget over the Fertile Crescent during two intense drought episodes. *J. Hydrol.* **560**, 382–395 (2018). https://doi.org/10.1016/j.jhydrol.2018.03.021
+89. Salah, Z., Nieto, R., Drumond, A., Gimeno, L. & Vicente-Serrano, S. M. A Lagrangian analysis of the moisture budget over the Fertile Crescent during two intense drought episodes. *J. Hydrol.* **560**, 382–395 (2018). [DOI](https://doi.org/10.1016/j.jhydrol.2018.03.021)
 
-90. Shah, D. & Mishra, V. Drought onset and termination in India. *J. Geophys. Res. Atmos.* **125**, e2020JD032871 (2020). https://doi.org/10.1029/2020jd032871
+90. Shah, D. & Mishra, V. Drought onset and termination in India. *J. Geophys. Res. Atmos.* **125**, e2020JD032871 (2020). [DOI](https://doi.org/10.1029/2020jd032871)
 
-91. Tuller, S. E. Seasonal and annual precipitation efficiency in Canada. *Atmosphere* **11**, 52–66 (1973). https://doi.org/10.1080/00046973.1973.9648348
+91. Tuller, S. E. Seasonal and annual precipitation efficiency in Canada. *Atmosphere* **11**, 52–66 (1973). [DOI](https://doi.org/10.1080/00046973.1973.9648348)
 
-92. Beck, H. E. et al. MSWEP: 3-hourly 0.25° global gridded precipitation (1979–2015) by merging gauge, satellite, and reanalysis data. *Hydrol. Earth Syst. Sci.* **21**, 589–615 (2017). https://doi.org/10.5194/hess-21-589-2017
+92. Beck, H. E. et al. MSWEP: 3-hourly 0.25° global gridded precipitation (1979–2015) by merging gauge, satellite, and reanalysis data. *Hydrol. Earth Syst. Sci.* **21**, 589–615 (2017). [DOI](https://doi.org/10.5194/hess-21-589-2017)
 
-93. Beck, H. E. et al. Daily evaluation of 26 precipitation datasets using Stage-IV gauge-radar data for the CONUS. *Hydrol. Earth Syst. Sci. Discuss.* **23**, 207–224 (2019). https://doi.org/10.5194/hess-23-207-2019
+93. Beck, H. E. et al. Daily evaluation of 26 precipitation datasets using Stage-IV gauge-radar data for the CONUS. *Hydrol. Earth Syst. Sci. Discuss.* **23**, 207–224 (2019). [DOI](https://doi.org/10.5194/hess-23-207-2019)
 
-94. Holloway, C. E. & Neelin, J. D. Temporal relations of column water vapor and tropical precipitation. *J. Atmos. Sci.* **67**, 1091–1105 (2010). https://doi.org/10.1175/2009jas3284.1
+94. Holloway, C. E. & Neelin, J. D. Temporal relations of column water vapor and tropical precipitation. *J. Atmos. Sci.* **67**, 1091–1105 (2010). [DOI](https://doi.org/10.1175/2009jas3284.1)
 
-95. Pfahl, S. & Sprenger, M. On the relationship between extratropical cyclone precipitation and intensity. *Geophys. Res. Lett.* **43**, 1752–1758 (2016). https://doi.org/10.1002/2016gl068018
+95. Pfahl, S. & Sprenger, M. On the relationship between extratropical cyclone precipitation and intensity. *Geophys. Res. Lett.* **43**, 1752–1758 (2016). [DOI](https://doi.org/10.1002/2016gl068018)

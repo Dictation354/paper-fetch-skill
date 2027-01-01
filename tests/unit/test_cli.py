@@ -10,6 +10,7 @@ import tempfile
 import threading
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -914,12 +915,15 @@ class CliTests(unittest.TestCase):
         self,
     ) -> None:
         article = sample_article()
-        article.sections[0].text = "\n\n".join(
-            [
-                article.sections[0].text,
-                "![Figure 1](https://example.test/figure-1.png)",
-                "**Figure 1.** Remote figure caption.",
-            ]
+        article.sections[0] = replace(
+            article.sections[0],
+            text="\n\n".join(
+                [
+                    article.sections[0].text,
+                    "![Figure 1](https://example.test/figure-1.png)",
+                    "**Figure 1.** Remote figure caption.",
+                ]
+            ),
         )
 
         def fake_fetch(*args, **kwargs):
@@ -1389,7 +1393,11 @@ class CliTests(unittest.TestCase):
             supplement_path = asset_dir / "supplement data%.pdf"
             figure_path.write_bytes(b"figure")
             supplement_path.write_bytes(b"supplement")
-            article.sections[0].text += f"\n\nAbsolute path mention: {figure_path}"
+            article.sections[0] = replace(
+                article.sections[0],
+                text=article.sections[0].text
+                + f"\n\nAbsolute path mention: {figure_path}",
+            )
 
             article.assets = [
                 Asset(
@@ -1568,9 +1576,11 @@ class CliTests(unittest.TestCase):
             supplementary_path = asset_dir / "figure-1.png.backup"
             figure_path.write_bytes(b"figure")
             supplementary_path.write_bytes(b"supplementary")
-            article.sections[
-                0
-            ].text += f"\n\nBody mentions {figure_path} and {supplementary_path}."
+            article.sections[0] = replace(
+                article.sections[0],
+                text=article.sections[0].text
+                + f"\n\nBody mentions {figure_path} and {supplementary_path}.",
+            )
             article.assets = [
                 Asset(
                     kind="figure",
@@ -1618,15 +1628,18 @@ class CliTests(unittest.TestCase):
             asset_dir.mkdir()
             figure_path = asset_dir / "figure-1.png"
             figure_path.write_bytes(b"figure")
-            article.sections[0].text = "\n".join(
-                [
-                    "Body mentions the original path in prose:",
-                    str(figure_path),
-                    "",
-                    f"![Figure 1]({figure_path})",
-                    "",
-                    "**Figure 1.** Inline caption text.",
-                ]
+            article.sections[0] = replace(
+                article.sections[0],
+                text="\n".join(
+                    [
+                        "Body mentions the original path in prose:",
+                        str(figure_path),
+                        "",
+                        f"![Figure 1]({figure_path})",
+                        "",
+                        "**Figure 1.** Inline caption text.",
+                    ]
+                ),
             )
             article.assets = [
                 Asset(
@@ -1663,10 +1676,9 @@ class CliTests(unittest.TestCase):
             asset_dir.mkdir()
             figure_path = asset_dir / "figure-1.png"
             figure_path.write_bytes(b"figure")
-            article.sections[
-                0
-            ].text = (
-                f"![Functional relation $\\mathcal{{F}}[R(\\Delta)]$]({figure_path})"
+            article.sections[0] = replace(
+                article.sections[0],
+                text=f"![Functional relation $\\mathcal{{F}}[R(\\Delta)]$]({figure_path})",
             )
             article.assets = [
                 Asset(
@@ -1715,7 +1727,9 @@ class CliTests(unittest.TestCase):
             new_path = new_asset_dir / "figure-1.png"
             old_path.write_bytes(b"old figure")
             new_path.write_bytes(b"new figure")
-            article.sections[0].text = f"![Figure 1]({old_path})"
+            article.sections[0] = replace(
+                article.sections[0], text=f"![Figure 1]({old_path})"
+            )
             article.assets = [
                 Asset(
                     kind="figure",
@@ -1754,13 +1768,16 @@ class CliTests(unittest.TestCase):
             asset_dir.mkdir()
             figure_path = asset_dir / "pnas.1219683110fig03.jpeg"
             figure_path.write_bytes(b"figure")
-            article.sections[0].text = "\n".join(
-                [
-                    "Remote image before local rewrite:",
-                    "![Figure 3](https://www.pnas.org/cms/10.1073/pnas.1219683110/asset/example/assets/graphic/pnas.1219683110fig03.jpeg)",
-                    "",
-                    "**Figure 3.** Inline caption text.",
-                ]
+            article.sections[0] = replace(
+                article.sections[0],
+                text="\n".join(
+                    [
+                        "Remote image before local rewrite:",
+                        "![Figure 3](https://www.pnas.org/cms/10.1073/pnas.1219683110/asset/example/assets/graphic/pnas.1219683110fig03.jpeg)",
+                        "",
+                        "**Figure 3.** Inline caption text.",
+                    ]
+                ),
             )
             article.assets = [
                 Asset(
@@ -1894,12 +1911,15 @@ class CliTests(unittest.TestCase):
         self,
     ) -> None:
         article = sample_article()
-        article.sections[0].text = "\n".join(
-            [
-                "IEEE inline images before local rewrite:",
-                "![Fig. 1](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932570/garg1-0932570-large.gif)",
-                "![Fig. 2](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932570/garg2-0932570-large.gif)",
-            ]
+        article.sections[0] = replace(
+            article.sections[0],
+            text="\n".join(
+                [
+                    "IEEE inline images before local rewrite:",
+                    "![Fig. 1](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932570/garg1-0932570-large.gif)",
+                    "![Fig. 2](https://ieeexplore.ieee.org/mediastore/IEEE/content/media/10932570/garg2-0932570-large.gif)",
+                ]
+            ),
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -1970,13 +1990,16 @@ class CliTests(unittest.TestCase):
             figure_path.write_bytes(b"figure")
             repo_relative_path = figure_path.relative_to(Path.cwd())
 
-            article.sections[0].text = "\n".join(
-                [
-                    "Repo-relative image before local rewrite:",
-                    f"![Figure 1]({repo_relative_path.as_posix()})",
-                    "",
-                    "**Figure 1.** Inline caption text.",
-                ]
+            article.sections[0] = replace(
+                article.sections[0],
+                text="\n".join(
+                    [
+                        "Repo-relative image before local rewrite:",
+                        f"![Figure 1]({repo_relative_path.as_posix()})",
+                        "",
+                        "**Figure 1.** Inline caption text.",
+                    ]
+                ),
             )
             article.assets = [
                 Asset(
@@ -2025,7 +2048,9 @@ class CliTests(unittest.TestCase):
             asset_dir.mkdir(parents=True)
             figure_path = asset_dir / "figure-1.png"
             figure_path.write_bytes(b"figure")
-            article.sections[0].text = f"![Figure 1]({figure_path})"
+            article.sections[0] = replace(
+                article.sections[0], text=f"![Figure 1]({figure_path})"
+            )
             article.assets = [
                 Asset(
                     kind="figure",

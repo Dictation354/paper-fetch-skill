@@ -9,12 +9,21 @@ from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.manifest import ManifestRecord, build_manifest_record
 from paper_fetch.models.codec import envelope_from_payload
-from paper_fetch.models.schema import AssetQualitySummary, SemanticLosses
+from paper_fetch.models.schema import AssetQualitySummary, RenderOptions, SemanticLosses
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from paper_fetch.workflow.acceptance.delivery_fidelity import (
+    DeliveryInput,
+    check_delivery,
+    check_export,
+)
+from paper_fetch.workflow.acceptance.fidelity import Checks
+from paper_fetch.workflow.rendering import build_fetch_envelope
 from tests.support.fetch_fixtures import sample_resolved_query
 from tests.support.workflow_acceptance import _envelope
+
+RENDER = RenderOptions(include_refs="all", asset_profile="body")
 
 
 def _contract_envelope():
@@ -65,7 +74,10 @@ def _contract_envelope():
         fallback_used=True,
     )
     envelope.article.acquisition = envelope.acquisition
-    return envelope
+    envelope.article.trace = envelope.trace
+    return build_fetch_envelope(
+        envelope.article, modes={"article", "markdown"}, render=RENDER
+    )
 
 
 def test_cli_and_manifest_adapters_share_acceptance_contract(
@@ -73,33 +85,6 @@ def test_cli_and_manifest_adapters_share_acceptance_contract(
 ) -> None:
     query = "10.1000/acceptance"
     requested_outputs = {"article", "markdown"}
-    expected = evaluate_fetch_acceptance(
-        _contract_envelope(),
-        asset_profile="body",
-        requested_outputs=requested_outputs,
-        expected_doi=query,
-    )
-
-    wire_payload = _contract_envelope().to_dict()
-    wire_report = evaluate_fetch_acceptance(
-        envelope_from_payload(wire_payload),
-        asset_profile="body",
-        requested_outputs=requested_outputs,
-        expected_doi=query,
-    )
-
-    manifest_record = build_manifest_record(
-        tool_version="3.1.0",
-        index=1,
-        attempt=1,
-        query=query,
-        request_parameters={"modes": sorted(requested_outputs)},
-        asset_profile="body",
-        envelope=_contract_envelope(),
-        requested_outputs=requested_outputs,
-        expected_doi=query,
-    )
-
     cli_output = tmp_path / "cli-output.json"
     cli_manifest = tmp_path / "cli-manifest.json"
     with (
@@ -139,6 +124,65 @@ def test_cli_and_manifest_adapters_share_acceptance_contract(
     )
 
     assert exit_code == 0
+    # The adapters must receive evidence for precisely the same request and
+    # frozen files. A pre-render report has no delivery evidence.
+    reading = next(
+        a for a in cli_record.output_artifacts if a.kind == "reading_markdown"
+    )
+    directory = (tmp_path / reading.path).parent
+    request = DeliveryInput(_contract_envelope(), RENDER)
+    checks = Checks()
+    check_delivery(
+        checks,
+        request=request,
+        root=tmp_path,
+        destination=directory,
+        artifacts={
+            name: (directory / name).read_bytes()
+            for name in ("body.md", "sections.json", "objects.json")
+        },
+    )
+    check_export(
+        checks,
+        request=request,
+        payload=cli_output.read_bytes(),
+        output_format="both",
+        target="primary_both",
+        target_path=cli_output,
+        archive_root=tmp_path,
+    )
+    assert not checks.issues
+    expected = evaluate_fetch_acceptance(
+        _contract_envelope(),
+        asset_profile="body",
+        requested_outputs=requested_outputs,
+        expected_doi=query,
+        delivery_checks=checks,
+    )
+
+    wire_payload = _contract_envelope().to_dict()
+    wire_report = evaluate_fetch_acceptance(
+        envelope_from_payload(wire_payload),
+        asset_profile="body",
+        requested_outputs=requested_outputs,
+        expected_doi=query,
+        delivery_checks=checks,
+    )
+
+    manifest_record = build_manifest_record(
+        tool_version="3.1.0",
+        index=1,
+        attempt=1,
+        query=query,
+        request_parameters={"modes": sorted(requested_outputs)},
+        asset_profile="body",
+        envelope=_contract_envelope(),
+        requested_outputs=requested_outputs,
+        expected_doi=query,
+        delivery_checks=checks,
+    )
+
+    assert expected.fidelity.status == "passed"
     assert wire_report == expected
     assert manifest_record.acceptance == expected
     assert cli_record.acceptance == expected

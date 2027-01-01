@@ -27,6 +27,7 @@ from tests.support.canonical_content import (
     source_reference_text,
     source_soup,
 )
+from tests.support.markdown_presentation import markdown_soup
 from tests.support.replay import build_article_from_fixture
 from tests.support.reviewed_html_publisher_content import _table_cell
 from tests.support.reviewed_publisher_content import _words
@@ -315,14 +316,14 @@ def test_arxiv_full_table_one_keeps_all_numeric_rows_and_columns(historical, tab
         for row in table.select("tr")
     ]
     rows = [
-        [_table_cell(c) for c in line.strip().strip("|").split("|")]
-        for line in markdown.splitlines()
-        if line.startswith("|")
+        [
+            _table_cell(c.get_text(" ", strip=True))
+            for c in row.find_all(["th", "td"], recursive=False)
+        ]
+        for row in markdown_soup(markdown).table.select("tr")
     ]
     assert len(originals) == 7
-    cursor = 0
-    for row in originals:
-        cursor = rows.index(row, cursor) + 1
+    assert rows == originals
 
 
 @pytest.mark.parametrize(
@@ -406,7 +407,9 @@ def test_ieee_original_short_api_response_keeps_every_entry_without_second_reque
     ]
     for original, reference in zip(originals, references, strict=True):
         assert reference["label"] == original["order"]
-        assert _words(reference["raw"]) == _words(
+        label = f"{original['order']}. "
+        assert reference["raw"].startswith(label)
+        assert _words(reference["raw"][len(label) :]) == _words(
             BeautifulSoup(original["text"], "lxml").get_text(" ")
         )
         assert reference["title"] == original["title"]
@@ -474,27 +477,29 @@ def test_elsevier_ice_phenology_table_preserves_every_data_cell_and_column():
         ]
         for row in table.find("tbody").find_all("row")
     ]
+    (rendered,) = markdown_soup(markdown).select("table")
     rows = [
-        [_table_cell(c) for c in line.strip().strip("|").split("|")]
-        for line in markdown.splitlines()
-        if line.startswith("|")
+        [_table_cell(c.get_text(" ", strip=True)) for c in tr.select("td")]
+        for tr in rendered.select("tbody tr")
     ]
-    assert len(originals) == 4
-    cursor = 0
-    for row in originals:
-        assert len(row) == 7
-        cursor = rows.index(row, cursor) + 1
-    assert rows[0] == [
-        _table_cell(c)
-        for c in [
-            "Region",
-            "Freeze-up date / Mean value (DOY)",
-            "Freeze-up date / Trend (days per decade)",
-            "Break-up date / Mean value (DOY)",
-            "Break-up date / Trend (days per decade)",
-            "Ice duration / Mean value (days)",
-            "Ice duration / Trend (days per decade)",
-        ]
+    assert len(originals) == 4 and all(len(row) == 7 for row in originals)
+    assert rows == originals
+    upper, lower = rendered.select("thead tr")
+    assert upper.th["rowspan"] == "2" and upper.th.text == "Region"
+    columns = upper.select("th")[1:]
+    assert [c.text for c in columns] == [
+        "Freeze-up date",
+        "Break-up date",
+        "Ice duration",
+    ]
+    assert [c["colspan"] for c in columns] == ["2", "2", "2"]
+    assert [c.get_text(" ", strip=True) for c in lower.select("th")] == [
+        "Mean value (DOY)",
+        "Trend (days per decade)",
+        "Mean value (DOY)",
+        "Trend (days per decade)",
+        "Mean value (days)",
+        "Trend (days per decade)",
     ]
 
 
@@ -551,7 +556,9 @@ def test_ieee_constructed_overlapping_pages_of_real_entries_merge_at_boundary(li
         n["order"] for n in entries[: limit or 51]
     ]
     for node, ref in zip(entries, references, strict=False):
-        assert _words(ref["raw"]) == _words(
+        label = f"{node['order']}. "
+        assert ref["raw"].startswith(label)
+        assert _words(ref["raw"][len(label) :]) == _words(
             BeautifulSoup(node["text"], "lxml").get_text(" ")
         )
         assert ref["title"] == node["title"]

@@ -290,3 +290,189 @@ def test_plos_owned_formula_with_unrecognized_id_keeps_doi_destination():
     assert f"Before ![Formula]({target}) after." in article.to_ai_markdown(
         asset_profile="all", max_tokens="full_text"
     )
+
+
+def test_plos_reference_year_uses_publication_slot_after_structured_fields():
+    """Constructed citations distinguish publication years from dates and titles."""
+    from paper_fetch.models.codec import article_from_payload
+
+    records = [
+        "Period 2009–2019. Publisher; 2021 [Available from: https://example.org/",
+        "Period 2009–2019. [Available from: https://example.org/2021/article]",
+        "Chen Y (1998) Study period. New edition <year>2021</year>.",
+        "Chen Y (1998) Study period.",
+        "Drylands 1980–2019. Cardiff University; 2021.",
+        'Rainfall 2000–2010. Agency; 2018. Available from: <ext-link href="https://example.org/2024">Dataset</ext-link>.',
+        "Report 2016. 2017 [cited 2020 Jul 03]. Available from: https://example.org/",
+        "Report 2016. [cited 2020 Jul 03]. Available from: https://example.org/",
+    ]
+    references = "".join(
+        f"<ref><mixed-citation>{entry}</mixed-citation></ref>" for entry in records
+    )
+    xml = f"""<article><front><article-meta>
+    <article-id pub-id-type="doi">{STRUCTURE_DOI}</article-id></article-meta></front>
+    <body><sec><title>Measurements</title><p>{"The survey covers the entire monitoring period. " * 16}</p></sec></body>
+    <back><ref-list>{references}</ref-list></back></article>""".encode()
+    client = PlosClient(
+        FixtureHtmlTransport(
+            {
+                STRUCTURE_XML_URL: http_response(
+                    STRUCTURE_XML_URL, xml, "application/xml"
+                )
+            }
+        ),
+        {},
+    )
+    meta = {"doi": STRUCTURE_DOI}
+    payload = client.fetch_raw_fulltext(STRUCTURE_DOI, meta)
+    article = article_from_payload(client.to_article_model(meta, payload).to_dict())
+    assert article is not None
+    assert [r.year for r in article.references] == [
+        "2021",
+        None,
+        "2021",
+        "1998",
+        "2021",
+        "2018",
+        "2017",
+        None,
+    ]
+    markdown = article.to_ai_markdown(max_tokens="full_text", include_refs="all")
+    assert markdown.count("2009–2019") == markdown.count("Chen Y (1998)") == 2
+    assert markdown.count("Report 2016") == markdown.count("cited 2020 Jul 03") == 2
+
+
+def test_plos_award_recipient_requires_a_unique_author_identifier():
+    """Constructed JATS with a shared name, duplicate ORCID and explicit award xref."""
+    from paper_fetch.models.codec import article_from_payload
+    from tests.support.verification.source_audit import audit_source
+
+    xml = f"""<article><front><article-meta>
+    <article-id pub-id-type="doi">{STRUCTURE_DOI}</article-id><contrib-group>
+    <contrib id="a"><name><surname>Li</surname></name><contrib-id contrib-id-type="orcid">0000-0002-1825-0097</contrib-id></contrib>
+    <contrib id="b"><name><surname>Li</surname></name><contrib-id contrib-id-type="orcid">0000-0001-5109-3700</contrib-id></contrib>
+    <contrib id="c"><name><surname>Yu</surname></name><contrib-id contrib-id-type="orcid">0000-0001-5109-3700</contrib-id></contrib>
+    </contrib-group><funding-group>
+    <award-group><principal-award-recipient><contrib-id contrib-id-type="orcid">https://orcid.org/0000-0002-1825-0097</contrib-id></principal-award-recipient></award-group>
+    <award-group><principal-award-recipient><name><surname>Yu</surname></name></principal-award-recipient></award-group>
+    <award-group><principal-award-recipient><contrib-id contrib-id-type="orcid">0000-0001-5109-3700</contrib-id></principal-award-recipient></award-group>
+    <award-group><principal-award-recipient><xref rid="b">Li</xref></principal-award-recipient></award-group>
+    </funding-group></article-meta></front>
+    <body><sec><p>{"The survey covers the monitoring period. " * 32}</p></sec></body></article>""".encode()
+    client = PlosClient(
+        FixtureHtmlTransport(
+            {
+                STRUCTURE_XML_URL: http_response(
+                    STRUCTURE_XML_URL, xml, "application/xml"
+                )
+            }
+        ),
+        {},
+    )
+    result = client.fetch_result(STRUCTURE_DOI, {"doi": STRUCTURE_DOI}, None)
+    article = article_from_payload(result.article.to_dict())
+    assert article is not None and result.content is not None
+    assert [r.recipient_ids for r in article.metadata.funding] == [["a"], [], [], ["b"]]
+    assert not audit_source(result.content, article)["checks"]["issues"]
+    article.metadata.funding[0].recipient_ids = ["b"]
+    assert any(
+        issue["code"] == "attribution_mismatch"
+        and issue["target"] == "metadata.funding[0]"
+        for issue in audit_source(result.content, article)["checks"]["issues"]
+    )
+
+
+def test_plos_mathml_binomial_requires_the_original_stack_and_order():
+    """Constructed MathML from the zero-width fraction inside the PLOS formula."""
+    import xml.etree.ElementTree as ET
+
+    from paper_fetch.models.segments import MathInline, SourceRef
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.formula_fidelity import check_formula
+
+    node = ET.fromstring(
+        '<math><mrow><mo>(</mo><mfrac linethickness="0pt"><mi>n</mi><mi>k</mi>'
+        "</mfrac><mo>)</mo></mrow></math>"
+    )
+    source = SourceRef("primary", "/math", "formula")
+
+    def matches(latex):
+        return check_formula(
+            Checks(), node, MathInline(source, latex), source="/math", target="body"
+        )
+
+    assert matches(r"\binom{n}{k}")
+    assert not matches(r"\binom{k}{n}")
+    assert not matches(r"(\frac{n}{k})")
+    node[0][1].set("linethickness", "1pt")
+    assert not matches(r"\binom{n}{k}")
+    assert matches(r"(\frac{n}{k})")
+
+
+@pytest.mark.parametrize(
+    ("child_doi", "relation", "parent", "included"),
+    [
+        (STRUCTURE_DOI + ".r002", "rebutted-decision-letter", STRUCTURE_DOI, False),
+        ("", "rebutted-decision-letter", STRUCTURE_DOI, True),
+        (STRUCTURE_DOI, "rebutted-decision-letter", STRUCTURE_DOI, True),
+        (STRUCTURE_DOI + ".r002", "related-article", STRUCTURE_DOI, True),
+        (STRUCTURE_DOI + ".r002", "rebutted-decision-letter", "10.1234/other", True),
+    ],
+)
+def test_plos_review_files_require_a_separate_linked_work(
+    child_doi, relation, parent, included
+):
+    """Constructed controls vary the external document identity and its relation."""
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.runtime import RuntimeContext
+    from tests.support.verification.source_audit import audit_supplementary
+
+    def material(number):
+        key = f"{STRUCTURE_DOI}.s{number:03d}"
+        return f'<supplementary-material id="s{number}" href="info:doi/{key}"><label>File {number}</label></supplementary-material>'
+
+    xml = f"""<article><front><article-meta>
+    <article-id pub-id-type="doi">{STRUCTURE_DOI}</article-id></article-meta></front>
+    <body><sec><p>{"A section about peer reviews and author replies. " * 28}</p></sec>
+    <sec><title>Supporting information</title>{material(1)}</sec></body>
+    <back><ref-list><ref><mixed-citation>Main citation.</mixed-citation></ref></ref-list></back>
+    <sub-article article-type="author-comment"><front-stub>
+      <article-id pub-id-type="doi">{child_doi}</article-id>
+      <related-object link-type="{relation}" document-id-type="doi" document-id="{parent}"/>
+    </front-stub><body>{material(2)}</body>
+    <back><ref-list><ref><mixed-citation>Secondary citation.</mixed-citation></ref></ref-list></back>
+    </sub-article></article>""".encode()
+    http = FixtureHtmlTransport(
+        {STRUCTURE_XML_URL: http_response(STRUCTURE_XML_URL, xml, "application/xml")}
+    )
+    client = PlosClient(http, {})
+    meta = {"doi": STRUCTURE_DOI}
+    with RuntimeContext(
+        env={}, transport=http, artifact_mode="none", asset_profile="all"
+    ) as ctx:
+        result = client.fetch_result(
+            STRUCTURE_DOI,
+            meta,
+            None,
+            asset_profile="all",
+            context=ctx,
+            artifact_store=ctx.artifact_store,
+        )
+        independent = client.fetch_supplementary(
+            STRUCTURE_DOI, meta, None, context=ctx
+        )[0]
+    article = article_from_payload(result.article.to_dict())
+    assert article is not None
+    assert not audit_supplementary(independent, "plos")["checks"]["issues"]
+    expected = ["s1", "s2"] if included else ["s1"]
+    for assets in (
+        independent.assets,
+        article.diagnostics["attached_supplementary"]["assets"],
+    ):
+        assert [a["anchor_key"] for a in assets] == expected
+    md = article.to_ai_markdown(
+        asset_profile="all", include_refs="all", max_tokens="full_text"
+    )
+    assert md.count("A section about peer reviews and author replies.") == 28
+    assert md.count("Main citation.") == md.count("File 1") == 1
+    assert md.count("Secondary citation.") == md.count("File 2") == int(included)

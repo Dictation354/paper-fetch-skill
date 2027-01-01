@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from bs4 import BeautifulSoup
+from bs4 import Tag
 
-from ...extraction.html.parsing import choose_parser
-from ...formula.validation import formula_document
+from ...extraction.html.object_links import prepare_retained_object_links
+from ...extraction.html.signals import HtmlExtractionFailure
+from ...extraction.source_ledger import editable_html, html_document
 from ...metadata.types import ProviderMetadata
 from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
@@ -16,7 +17,6 @@ from .._registry import browser_page_policy
 from .profile import extract_page_title
 
 
-@formula_document(new_document=True)
 def extract_browser_workflow_markdown(
     html_text: str,
     source_url: str,
@@ -24,43 +24,86 @@ def extract_browser_workflow_markdown(
     *,
     metadata: ProviderMetadata | Mapping[str, Any] | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    if publisher.strip().lower() == "elsevier":
-        from .. import _elsevier_html
-
-        return _elsevier_html.extract_markdown(html_text, source_url, metadata=metadata)
-    soup = BeautifulSoup(html_text, choose_parser())
-    from ...extraction.html.object_links import prepare_retained_object_links
-
-    aliases = {}
-    if publisher == "science":
-        for anchor in soup.select("a[data-xml-rid][href]"):
-            identity = str(anchor["data-xml-rid"])
-            if soup.find(id=identity) is not None:
-                aliases[str(anchor["href"]).lstrip("#")] = identity
-    elif publisher == "acs":
-        for citation in soup.select(".ref-list [data-content-id] .mixed-citation[id]"):
-            owner = citation.find_parent(attrs={"data-content-id": True})
-            aliases[str(owner["data-content-id"])] = str(citation["id"])
-    elif publisher in {"wiley", "iop"}:
-        # Dynamic bibliographies may be absent from the saved DOM. Their
-        # explicit source href remains the publisher's target identity.
-        aliases = {
-            str(a["href"])[1:]: str(a["href"])[1:]
-            for a in soup.select('a[href^="#"]')
-            if str(a["href"]) != "#"
-        }
-    prepare_retained_object_links(soup, source_url, aliases=aliases)
-    title = extract_page_title(soup)
-    title = _preferred_title_from_metadata(title, metadata)
-    title = " ".join((title or "").split())
     profile = browser_page_policy(publisher)
     if profile.extract_source_markdown is None:
         raise ValueError(
             f"Unsupported Atypon browser-workflow Markdown publisher: {publisher!r}"
         )
-    return profile.extract_source_markdown(
-        soup, source_url, title=title, metadata=metadata, html_text=html_text
-    )
+    with html_document(
+        publisher,
+        html_text,
+        source_url,
+        article_id=str((metadata or {}).get("doi") or ""),
+    ) as sources:
+        soup = editable_html(html_text)
+        prepare = profile.prepare_article_links or prepare_retained_object_links
+        prepare(soup, source_url)
+        title = _preferred_title_from_metadata(extract_page_title(soup), metadata)
+        title = " ".join((title or "").split())
+
+        def inventory(extraction):
+            extraction["extracted_assets"] = sources.ordered_asset_rows()
+
+        try:
+            markdown, extraction = profile.extract_source_markdown(
+                soup, source_url, title=title, metadata=metadata, html_text=html_text
+            )
+        except HtmlExtractionFailure as error:
+            if error.partial_extraction:
+                inventory(error.partial_extraction[1])
+            raise
+        inventory(extraction)
+        return markdown, extraction
+
+
+def prepare_controlled_images(soup: Tag, source_url: str) -> None:
+    from urllib.parse import urljoin, urlsplit
+
+    from ...extraction.html.assets.figures import _direct_image_link
+
+    for link in soup.select("a[href][aria-controls]"):
+        href = str(link["href"])
+        if not _direct_image_link(href) or "/view-large/" in urlsplit(href).path:
+            continue
+        for native in str(link["aria-controls"]).split():
+            owner = soup.find(id=native)
+            if owner is None or owner.name not in {"img", "figure"}:
+                continue
+            images = (
+                [owner]
+                if owner.name == "img"
+                else [
+                    im for im in owner.select("img") if not im.find_parent("figcaption")
+                ]
+            )
+            if len(images) == 1 and (preview := images[0].get("src")):
+                images[0]["data-paper-fetch-full-size-url"] = urljoin(source_url, href)
+                images[0]["data-paper-fetch-preview-url"] = urljoin(source_url, preview)
+
+
+def prepare_collateral_links(soup: Tag, source_url: str) -> None:
+    prepare_controlled_images(soup, source_url)
+    aliases = {}
+    for anchor in soup.select("a[data-xml-rid][href]"):
+        identity = str(anchor["data-xml-rid"])
+        if (
+            identity
+            and anchor["href"] == "#core-collateral-" + identity
+            and soup.find(id=identity) is not None
+        ):
+            aliases[str(anchor["href"]).lstrip("#")] = identity
+    prepare_retained_object_links(soup, source_url, aliases=aliases)
+
+
+def prepare_dynamic_links(soup: Tag, source_url: str) -> None:
+    # Dynamic bibliographies may be absent from the saved DOM. Their
+    # explicit source href remains the publisher's target identity.
+    aliases = {
+        str(a["href"])[1:]: str(a["href"])[1:]
+        for a in soup.select('a[href^="#"]')
+        if str(a["href"]) != "#"
+    }
+    prepare_retained_object_links(soup, source_url, aliases=aliases)
 
 
 def _preferred_title_from_metadata(

@@ -58,7 +58,6 @@ browser = [
   "patchright==1.66.1",
   "playwright==1.66.1",
   "scrapling[fetchers]==0.5.4",
-  "trafilatura>=2.4,<3",
 ]
 pdf = [
   "PyMuPDF>=2,<3",

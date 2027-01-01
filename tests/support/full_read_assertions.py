@@ -12,7 +12,7 @@ from tests.support.reviewed_publisher_content import _words
 def assert_source_list_items(body, rendered):
     """Locate source items in actual body lists, including their nested level."""
     sources = body.select(
-        'ol.label-provided, ol.NLM_list, ul.NLM_list, ol.content-list, ul.content-list, ul.unordered-list, ul.html-bullet, dl.html-simple, dl.html-order, table.listgroup, [role="list"]'
+        'ol.label-provided, ol.NLM_list, ul.NLM_list, ol.content-list, ul.content-list, ul.unordered-list, ul.html-bullet, dl.html-simple, dl.html-order, table.listgroup, [role="list"], list'
     )
     if not sources:
         sources = body.select("ol, ul")
@@ -41,36 +41,46 @@ def assert_source_list_items(body, rendered):
     used = set()
     checked = 0
     for source in sources:
-        ordered = source.name == "ol" or "html-order" in source.get("class", [])
+        ordered = source.name == "ol"
+        labels = []
         if source.name == "table":
             items = [
                 row for row in source.select("tr") if row.find_parent("table") is source
             ]
             labels = [item.find(["td", "th"]).get_text(strip=True) for item in items]
-            # Single letter-and-bold tables are scientific subsection headings.
-            if (
-                len(items) == 1
-                and re.fullmatch(r"[a-z]\)", labels[0])
-                and items[0].find(["b", "strong"])
-            ):
-                continue
-            ordered = all(re.fullmatch(r"\(?\d+[.)]?", label) for label in labels)
+            ordered = bool(labels) and all(re.fullmatch(r"\d+[.)]", s) for s in labels)
         elif source.name == "dl":
             items = source.find_all("dd", recursive=False)
+            labels = [
+                dt.get_text(strip=True) for dt in source.find_all("dt", recursive=False)
+            ]
         elif source.get("role") == "list":
             items = source.find_all(attrs={"role": "listitem"}, recursive=False)
-            labels = [item.find(class_="label", recursive=False) for item in items]
-            ordered = bool(items) and all(
-                label and re.fullmatch(r"\(?\d+[.)]?", label.get_text(strip=True))
-                for label in labels
-            )
+            labels = [
+                label.get_text(strip=True)
+                if (label := item.find(class_="label", recursive=False))
+                else ""
+                for item in items
+            ]
+        elif source.name == "list":
+            items = source.find_all("list-item", recursive=False)
+            labels = [
+                label.get_text(strip=True)
+                if (label := item.find("label", recursive=False))
+                else ""
+                for item in items
+            ]
         else:
             items = source.find_all("li", recursive=False)
-        for item in items:
+        if labels:
+            assert len(items) == len(labels)
+        for index, item in enumerate(items):
             item_ordered = ordered
-            explicit_label = item.get("data-list-item-label")
+            explicit_label = (
+                labels[index] if labels else item.get("data-list-item-label")
+            )
             if explicit_label:
-                item_ordered = source.name == "ol" and bool(
+                item_ordered = ordered and bool(
                     re.fullmatch(r"\d+[.)]?", explicit_label)
                 )
             if "label-provided" in source.get("class", []):
@@ -147,76 +157,137 @@ def assert_article_lists(fixture, source, rendered):
     assert_source_list_items(body, rendered)
 
 
-def assert_equation_rows(source, markdown):
-    """Check each source cell in its own aligned row, including continuation rows."""
+def assert_equation_rows(source, article, markdown):
+    """Verify alignment positions, continuation lines and labels against LaTeXML."""
+    from paper_fetch.models.segments import (
+        MathInline,
+        ObjectEmbed,
+        Paragraph,
+        Text,
+        walk_content,
+    )
     from tests.support.canonical_content import math_identifier_text
+    from tests.support.verification.source_coverage import _inspect
 
-    groups = []
-    for table in source.select("table.ltx_eqn_table"):
-        for group in table.find_all("tbody", recursive=False) or [table]:
-            rows = []
-            for row in group.find_all("tr"):
-                if row.find_parent("table") is not table:
-                    continue
-                cells = [
-                    c
-                    for c in row.find_all(["td", "th"], recursive=False)
-                    if c.find("math") and "ltx_eqn_eqno" not in c.get("class", [])
-                ]
-                if cells:
-                    rows.append(cells)
-            if rows:
-                groups.append((group, rows))
+    paths = {id(n): p for p, _, n in _inspect(source, "html")}
     blocks = [
-        m["body"].strip()
+        b
+        for section in article.sections
+        for b in walk_content(section.segments)
+        if isinstance(b, Paragraph) and b.source.role == "equation"
+    ]
+    displays = [
+        m["body"].replace("\n" + m["indent"], "\n")
         for m in re.finditer(
-            r"(?ms)^(?P<indent>[ \t]*)\$\$[ \t]*\n(?P<body>.*?)\n(?P=indent)\$\$",
+            r"(?ms)^(?P<indent>[ \t]*)\$\$[ \t]*\n(?P=indent)(?P<body>.*?)\n(?P=indent)\$\$",
             markdown,
         )
-        if m["body"].lstrip().startswith(r"\begin{aligned}")
+        if m["body"].startswith(r"\begin{aligned}")
     ]
-    assert groups and len(groups) == len(blocks), (len(groups), len(blocks))
-    for (group, rows), block in zip(groups, blocks, strict=True):
-        for label in group.select(".ltx_eqn_eqno"):
-            assert r"\tag{" + label.get_text(strip=True).strip("()") in block
-        body = block[len(r"\begin{aligned}") : block.rfind(r"\end{aligned}")]
-        actual = [[]]
-        buffer = ""
-        cursor = 0
-        stack = []
-        for token in re.finditer(
-            r"\\begin\{([^}]+)\}|\\end\{([^}]+)\}|\\\\|(?<!\\)&", body
+    # Each archived tbody here covers a single equation. Confirm its native
+    # identifier or its number-cell rowspan before matching multiple lines.
+    groups = source.select("table.ltx_eqn_table > tbody:has(math)")
+    assert groups
+    for group, block, final in zip(groups, blocks, displays, strict=True):
+        rows = group.find_all("tr", recursive=False)
+        labels = [
+            x.get_text(strip=True) for x in group.select(".ltx_eqn_eqno .ltx_tag")
+        ]
+        if len(rows) > 1:
+            if labels:
+                assert int(group.select_one(".ltx_eqn_eqno")["rowspan"]) == len(rows)
+            else:
+                assert group.get("id")
+        assert block.source.node_path == paths[id(group if len(rows) > 1 else rows[0])]
+        assert [
+            t.value
+            for t in block.content
+            if isinstance(t, Text) and t.source.role == "formula_label"
+        ] == labels
+        equation, end, tag = final.removeprefix(r"\begin{aligned}" + "\n").rpartition(
+            "\n" + r"\end{aligned}"
+        )
+        assert end and tag == "".join(r"\tag{" + v.strip("()") + "}" for v in labels)
+        tokens = iter(block.content)
+        for row_no, (row, line) in enumerate(
+            zip(rows, equation.split(" \\\\\n"), strict=True)
         ):
-            buffer += body[cursor : token.start()]
-            if token[1]:
-                stack.append(token[1])
-            elif token[2]:
-                assert stack and stack.pop() == token[2]
-            elif not stack:
-                actual[-1].append(buffer)
-                buffer = ""
-                if token[0] == r"\\":
-                    actual.append([])
-                cursor = token.end()
-                continue
-            buffer += token[0]
-            cursor = token.end()
-        actual[-1].append(buffer + body[cursor:])
-        assert len(rows) == len(actual), (len(rows), len(actual))
-        for original, rendered in zip(rows, actual, strict=True):
-            assert len(original) == len(rendered), (len(original), len(rendered))
-            for cell, latex in zip(original, rendered, strict=True):
-                normalized = math_identifier_text(latex)
-                # MathML sub/sup child order and equivalent TeX script order
-                # differ. Check multiplicity inside the corresponding cell;
-                # row and column order are asserted above.
-                expected = Counter(
-                    "".join(
-                        math_identifier_text(symbol.get_text())
-                        for symbol in cell.select("math mi")
-                    )
+            if row_no:
+                br = next(tokens)
+                assert (
+                    br.source.role == "equation_break"
+                    and br.source.node_path == paths[id(row)]
                 )
-                assert not (expected - Counter(normalized)), (expected, latex)
+            for cell_no, cell in enumerate(row.select("td.ltx_td, td:has(math)")):
+                if cell_no:
+                    assert line.startswith(" & ")
+                    line = line[3:]
+                part = next(tokens)
+                if not cell.find("math"):
+                    assert not cell.get_text(strip=True)
+                    assert (
+                        part.source.node_path == paths[id(cell)]
+                        and part.source.role == "equation_slot"
+                    )
+                    continue
+                phrase = cell.select_one(".ltx_markedasmath:has(math)")
+                sequence = phrase.contents if phrase else cell.find_all("math")
+                assert phrase or len(sequence) == 1
+                for index, node in enumerate(sequence):
+                    if index:
+                        part = next(tokens)
+                    if isinstance(node, str):
+                        assert isinstance(part, Text)
+                        role = "equation_join"
+                        if not index:
+                            role = "equation_prefix"
+                        elif index == len(sequence) - 1:
+                            role = "equation_suffix"
+                        assert part.source.role == role
+                        assert part.source.node_path == paths[id(phrase)]
+                        assert part.value == node
+                        literal = r"\text{" + node + "}"
+                        assert line.startswith(literal)
+                        line = line[len(literal) :]
+                        continue
+                    assert (
+                        node.name == "math"
+                        and isinstance(part, MathInline)
+                        and part.display
+                        and part.source.node_path == paths[id(node)]
+                    )
+                    expected = Counter(
+                        "".join(
+                            math_identifier_text(symbol.get_text())
+                            for symbol in node.select("mi")
+                        )
+                    )
+                    literal = part.latex
+                    # TeX \dots can be centred between operators. Require the
+                    # exact native source before matching that presentation.
+                    if (
+                        "⋯" in expected
+                        and node.annotation
+                        and (
+                            literal == node.get("alttext") == node.annotation.get_text()
+                            and len(re.findall(r"\\dots\b", literal)) == expected["⋯"]
+                        )
+                    ):
+                        literal = re.sub(r"\\dots\b", "⋯", literal)
+                    assert not expected - Counter(math_identifier_text(literal)), (
+                        expected,
+                        part.latex,
+                    )
+                    assert line.startswith(part.latex)
+                    line = line[len(part.latex) :]
+                    for image in node.select(
+                        "mtext > object[type='image/svg+xml'][data]"
+                    ):
+                        use = next(tokens)
+                        assert isinstance(use, ObjectEmbed) and use.role == "formula"
+                        assert use.source.node_path == paths[id(image)]
+            assert not line
+        assert [t.value for t in tokens] == labels
 
 
 def assert_explicit_source_breaks(source, rendered, *, tables_only=False):
@@ -341,11 +412,44 @@ def assert_source_declarations(fixture, source, article):
                 ]
                 if any(owner is n for n in tail[1:]):
                     declared_back_matter = True
-        if (
-            fixture.provider == "elsevier"
-            and heading.find_parent("acknowledgment") is not None
+        if fixture.provider == "arxiv" and heading.css.match(
+            "section > .ltx_title:not(:has(.ltx_tag))"
         ):
-            declared_back_matter = True
+            # Unnumbered closing statements, sometimes nested in the last section.
+            following = heading.find_next("section")
+            if (
+                following
+                and following.select_one(":scope > .ltx_title")
+                and (
+                    following.select_one(":scope > .ltx_title").get_text(strip=True)
+                    == "Declarations"
+                )
+            ):
+                following = following.find_next_sibling("section")
+            if following and "ltx_bibliography" in following.get("class", []):
+                declared_back_matter = True
+        if fixture.provider == "elsevier":
+            if heading.find_parent("acknowledgment") is not None:
+                declared_back_matter = True
+            elif heading.css.match("sections > section > section-title"):
+                # In these XML originals a numbered conclusion precedes the
+                # unnumbered declarations at the end of the main sections.
+                sections = heading.parent.parent
+                numbered = sections.select(":scope > section:has(> label)")
+                if numbered:
+                    last = numbered[-1]
+                    tail = last.find_next_siblings("section")
+                    if (
+                        any(n is heading.parent for n in tail)
+                        and last.find("section-title").get_text(strip=True)
+                        in {"Conclusion", "Conclusions"}
+                        and (
+                            sections.find_next_sibling("conflict-of-interest")
+                            or heading.parent.find("grant-sponsor")
+                        )
+                        and sections.find_next("bibliography")
+                    ):
+                        declared_back_matter = True
         if (
             fixture.provider
             in {"royalsocietypublishing", "oxfordacademic", "aip", "acs", "rsc"}
@@ -463,6 +567,7 @@ def assert_source_declarations(fixture, source, article):
                         r"\s*Copyright © \d{4} the authors, some rights reserved; exclusive licensee American Association for the Advancement of Science\. No claim to original US government works\.\s*",
                         str(following),
                     )
+                    and not any(str(n).strip(" .\r\n\t") for n in anchor.next_siblings)
                 ):
                     assert _words(str(following)) not in _words(visible)
                     continue

@@ -21,7 +21,6 @@ from tests.paths import REPO_ROOT
 from tests.support.offline_chromium import prepared_executable
 
 _CHILD = """
-import hashlib
 import sys
 import threading
 import time
@@ -32,7 +31,6 @@ from paper_fetch.cli import fetch_runner
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.http.transport import request_cancel_check
-from paper_fetch.models.schema import Asset, AssetDiagnostic
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime import profile
 from paper_fetch.providers.browser_runtime.api import load_runtime_config
@@ -41,7 +39,7 @@ from paper_fetch.providers.browser_runtime.profile import PublisherProfileManage
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 from paper_fetch.workflow.types import PaperFetchFailure
 from paper_fetch.workflow.execution_slots import current_slots, profile_wait
-from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
+from tests.support.fetch_fixtures import plos_envelope, sample_resolved_query
 from tests.support.publisher_profiles import write_verified_ams_profile
 
 root = Path(sys.argv[1])
@@ -179,22 +177,17 @@ def fetch(query, *, context, modes, **kwargs):
             manager._acquire()
         finally:
             manager.close()
-    result = sample_envelope(modes=set(modes), doi=query)
+    figure = None
+    if query.endswith(('/asset', '/legacy')):
+        from tests.support.wiley_page_assets import png_bytes
+        figure = context.download_dir / (query.split('/')[-1] + '.png')
+        figure.write_bytes(png_bytes())
+    result = plos_envelope(modes=set(modes), doi=query, render=kwargs["render"], figure=figure)
     if context.asset_profile == "all":
         from paper_fetch.models.schema import SupplementaryResult
         result.supplementary = SupplementaryResult(
             operation="download", discovery_complete=True,
             discovery_status="empty", identity_verified=True,
-        )
-    if query.endswith(('/asset', '/legacy')):
-        path = context.download_dir / (query.split('/')[-1] + '.png')
-        data = b'delivered asset bytes'
-        path.write_bytes(data)
-        result.article.assets.append(
-            Asset(kind='figure', heading='Figure 1', path=str(path), downloaded_bytes=len(data))
-        )
-        result.quality.asset_summary.diagnostics.append(
-            AssetDiagnostic(path=str(path), byte_count=len(data), sha256=hashlib.sha256(data).hexdigest())
         )
     return result
 
@@ -817,7 +810,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         completed,
     ):
         no_overwrite, conflict_receipts = completed(1)
-    assert all(record["schema_version"] == 6 for record in no_overwrite)
+    assert all(record["schema_version"] == 7 for record in no_overwrite)
     assert no_overwrite[5]["record_status"] == "failed"
     conflict = conflict_receipts[6]
     assert conflict["error"]["status"] == "output_conflict"

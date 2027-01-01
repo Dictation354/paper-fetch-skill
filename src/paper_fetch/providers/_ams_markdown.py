@@ -4,108 +4,41 @@ from __future__ import annotations
 
 import re
 
-from ..common_patterns import FIGURE_LABEL_PATTERN, TABLE_LABEL_PATTERN
-from ..utils import normalize_text
 from ._ams_authors import affiliation_sections, extract_authors
-from ._ams_references import meta_references, take_references
-
-AMS_PROSE_PARENTHESIS_PATTERN = re.compile(
-    r"(</(?:sub|sup)>)(\((?P<inner>[^()\n]{1,120})\))",
-    flags=re.IGNORECASE,
-)
-
-
-def _ams_parenthetical_looks_like_math_argument(value: str) -> bool:
-    normalized = normalize_text(value)
-    if not normalized:
-        return True
-    token_match = re.fullmatch(
-        r"[\w\u0370-\u03ffµμ]+\s*(?:[,;]\s*[\w\u0370-\u03ffµμ]+)*",
-        normalized,
-        flags=re.IGNORECASE,
-    )
-    if token_match:
-        tokens = re.findall(r"[\w\u0370-\u03ffµμ]+", normalized)
-        return bool(tokens) and all(
-            len(token) == 1 or token.isdigit() for token in tokens
-        )
-    return bool(re.fullmatch(r"[0-9\s,.;:+\-−*/=<>^_{}\[\]\\|]+", normalized))
-
-
-def _restore_ams_prose_parenthesis_match(match: re.Match[str]) -> str:
-    inner = match.group("inner")
-    if _ams_parenthetical_looks_like_math_argument(inner):
-        return match.group(0)
-    if re.search(r"[A-Za-z\u0370-\u03ffµμ]{2,}", normalize_text(inner)):
-        return f"{match.group(1)} {match.group(2)}"
-    return match.group(0)
-
-
-def _normalize_ams_markdown_text(markdown_text: str) -> str:
-    text = re.sub(r"\bFig\s+\.\s+", "Fig. ", markdown_text)
-    text = re.sub(r"\bFigure\s+\.\s+", "Figure ", text)
-    text = re.sub(r"\bTable\s+\.\s+", "Table ", text)
-    for pattern, replacement in (
-        (r"<(sup|sub)>\s*<\1>(.*?)</\1>\s*</\1>", r"<\1>\2</\1>"),
-        (
-            r"<sub>\s*([^<>]*?)\s*</sub>\s*<sub>\s*([,;])\s*</sub>\s*<sub>\s*([^<>]*?)\s*</sub>",
-            r"<sub>\1\2\3</sub>",
-        ),
-        (
-            r"<sub>\s*([^<>]*?)\s*</sub>\s*<sub>\s*([,;][^<>]*?)\s*</sub>",
-            r"<sub>\1\2</sub>",
-        ),
-        (r"</sup>\s*<sup>\s*([,;])\s*</sup>\s*<sup>", r"</sup>\1<sup>"),
-        (r"(\*[\w\u0370-\u03ffµμ]+\*)\s+<(sub|sup)>", r"\1<\2>"),
-    ):
-        text = re.sub(pattern, replacement, text, flags=re.IGNORECASE)
-    text = AMS_PROSE_PARENTHESIS_PATTERN.sub(_restore_ams_prose_parenthesis_match, text)
-    return text
-
-
-def _normalize_ams_label_text(text: str, *, kind: str | None = None) -> str:
-    normalized = normalize_text(text)
-    if not normalized:
-        return ""
-    if kind in {None, "figure"}:
-        normalized = FIGURE_LABEL_PATTERN.sub(
-            lambda m: (
-                f"{'Figure' if m.group(0).lower().startswith('figure') else 'Fig.'} {m.group(1)}."
-            ),
-            normalized,
-        )
-    if kind in {None, "table"}:
-        normalized = TABLE_LABEL_PATTERN.sub(
-            lambda m: f"Table {m.group(1)}.", normalized
-        )
-    return normalized
+from ._ams_references import take_references
+from ._html_references import meta_references
 
 
 def mark_unavailable_formulas(article, failures):
-    """Replace only rendered image fallbacks whose complete source set is gone."""
+    """Keep the formula object, and mark it missing only for a complete 404/410 set."""
     from ..models.quality import apply_quality_assessment
 
-    missing = set()
+    if not article.object_registry:
+        return
+    count = 0
     for failure in failures:
         if failure.get("kind") != "formula":
             continue
         replies = [*failure.get("candidate_failures", []), failure]
-        urls = set(failure.get("formula_urls") or [failure.get("source_url")])
-        if urls == {r.get("source_url") for r in replies} and all(
+        if not all(
             attempt.get("status") in (404, 410)
             for reply in replies
-            for attempt in [reply, *reply.get("recovery_attempts", [])]
+            for attempt in [reply, *reply.get("recovery_attempts", ())]
         ):
-            missing.update(urls)
-    if not missing:
-        return
-    count = 0
-    for section in article.sections:
-        for url in missing:
-            token = f"![Formula]({url})"
-            count += section.text.count(token) + section.heading.count(token)
-            section.text = section.text.replace(token, "[Formula unavailable]")
-            section.heading = section.heading.replace(token, "[Formula unavailable]")
+            continue
+        urls = {reply.get("source_url") for reply in replies}
+        for obj in article.object_registry.objects.values():
+            if obj.kind != "formula" or obj.source_anchor != failure.get("anchor_key"):
+                continue
+            for rep in obj.representations:
+                loc = rep.source_locator
+                if (
+                    rep.selected
+                    and not rep.media_id
+                    and urls == set(loc.get("formula_urls") or [loc.get("url")])
+                ):
+                    rep.evidence["unavailable"] = True
+                    count += 1
     if count:
         losses = article.quality.semantic_losses
         losses.formula_missing_count += count
@@ -117,87 +50,32 @@ def mark_unavailable_formulas(article, failures):
         )
 
 
-def _prepare_objects(scope, soup, source_url, losses):
-    from urllib.parse import urljoin
-
-    from ..markdown.images import render_markdown_image
-    from ._ams_dom import _ams_inline_image
-    from .atypon_browser_workflow.formulas import _normalize_display_formula_blocks
-
-    _normalize_display_formula_blocks(scope, losses)
-    for obj in scope.select("figure, .tableWrap"):
-        kind = "figure" if obj.name == "figure" else "table"
-        label_node = (
-            obj.select_one(".figure-text-wrapper > figcaption")
-            if kind == "figure"
-            else obj.select_one(".tableWrapLabel")
-        )
-        image = _ams_inline_image(obj)
-        label = normalize_text(str(image.get("alt") or "")) if image else ""
-        if not label and label_node:
-            label = label_node.get_text(" ", strip=True)
-        label = _normalize_ams_label_text(label, kind=kind)
-        if kind == "figure":
-            label = re.sub(r"^Fig\.\s*", "Figure ", label, flags=re.I)
-        if image:
-            target = (
-                image.get("data-full-size")
-                or image.get("data-image-src")
-                or image.get("data-src")
-                or image.get("src")
-            )
-            if target:
-                url = urljoin(source_url, target)
-                block = soup.new_tag("div", attrs={"data-paper-fetch-markdown": "1"})
-                block.string = render_markdown_image(kind, label or kind.title(), url)
-                image.replace_with(block)
-        if label_node:
-            label_node.name = "div"
-            if label:
-                original = _normalize_ams_label_text(
-                    label_node.get_text(" ", strip=True), kind=kind
-                )
-                if kind == "figure":
-                    original = re.sub(r"^Fig\.\s*", "Figure ", original, flags=re.I)
-                if original.rstrip(".") == label.rstrip("."):
-                    prefix = soup.new_tag(
-                        "span", attrs={"data-paper-fetch-markdown": "1"}
-                    )
-                    prefix.string = f"**{original.rstrip('.')}.**"
-                    following = label_node.find_next_sibling()
-                    if (
-                        kind == "figure"
-                        and following is not None
-                        and following.name == "p"
-                    ):
-                        following.insert(0, " ")
-                        following.insert(0, prefix)
-                        label_node.decompose()
-                    else:
-                        label_node.clear()
-                        label_node.append(prefix)
-        obj.name = "div"
-        obj["data-paper-fetch-nonprose"] = "1"
-
-
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
-    from dataclasses import asdict
 
     from ..extraction.markdown_render.sections import (
+        BodyEvidence,
         mark_source_selectors,
         render_source_sections,
         source_section_payload,
     )
-    from ..formula.validation import capture_formula_diagnostics
-    from ..models.schema import Section, SemanticLosses
+    from ..extraction.source_ledger import current_sources
     from ..quality.html_availability import (
         assess_html_fulltext_availability,
         require_source_html_fulltext,
     )
-    from ._ams_dom import _normalize_ams_dom, take_ams_keywords
+    from ._ams_assets import prepare_objects
+    from ._ams_dom import (
+        _normalize_ams_dom,
+        recover_ams_gallery,
+        remove_ams_license_icon,
+        take_ams_keywords,
+    )
+    from ._ams_snapshot import restore_article_math
 
     display = soup.select_one(".container-fulltext-display")
     scope = display if display is not None else soup
+    restore_article_math(scope)
+    remove_ams_license_icon(soup, scope, source_url)
     body = (
         scope.select_one("#contentRoot")
         or scope.select_one("#articleBody")
@@ -207,6 +85,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         "section.abstract, section[role=doc-abstract], #abstracts, .abstractSection, .NLM_abstract, contributor-notes"
     )
     if body:
+        recover_ams_gallery(soup, body, source_url)
         regions.append(body)
     chosen = {id(n) for n in regions}
     roots = [
@@ -216,9 +95,9 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     ]
     references: list[dict[str, str | None]] = []
     keywords = take_ams_keywords(scope, source_url)
-    evidence: list[Section] = []
-    sections = affiliation_sections(soup, source_url)
-    losses = SemanticLosses()
+    evidence: list[BodyEvidence] = []
+    sections, byline = affiliation_sections(soup, scope, source_url)
+    formula_fallbacks = 0
     for root in roots:
         for n in [
             root,
@@ -267,16 +146,19 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
                 ):
                     p.decompose()
         references.extend(take_references(root, source_url=source_url))
-        _normalize_ams_dom(root, source_sections=True, source_url=source_url)
-        _prepare_objects(root, soup, source_url, losses)
+        formula_fallbacks += _normalize_ams_dom(root, source_url=source_url)
+        prepare_objects(root, source_url)
         sections.extend(
             render_source_sections(
                 root, source_url=source_url, evidence=evidence if root is body else None
             )
         )
-    for section in sections:
-        section.text = _normalize_ams_markdown_text(section.text)
+    sources = current_sources.get()
+    assert sources and sources.registry is not None
     markdown, payload = source_section_payload(sections, title=title)
+    payload["semantic_losses"]["formula_fallback_count"] += formula_fallbacks + sum(
+        obj.kind == "formula" for obj in sources.registry.objects.values()
+    )
     meta = dict(metadata or {})
     if payload["abstract_text"]:
         meta["abstract"] = payload["abstract_text"]
@@ -290,13 +172,29 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         confirmed_body_sections=evidence,
         container_tag="article",
     )
-    capture_formula_diagnostics(losses, count_fallbacks=True)
+    selected = extract_authors(html_text)
+    cards = byline.get("author_records", ())
+    if len(selected) == len(cards) and soup.select_one('meta[name="citation_author"]'):
+        conflicts = [
+            {
+                "field": f"authors[{i}]",
+                "selected": name,
+                "selected_source": "meta[citation_author]",
+                "alternative": card["display_name"],
+                "alternative_source": card["source_selector"],
+                "reason": "citation_author_priority",
+            }
+            for i, (name, card) in enumerate(zip(selected, cards, strict=True))
+            if name != card["display_name"]
+        ]
+        if conflicts:
+            byline["field_conflicts"] = conflicts
     payload.update(
-        extracted_authors=extract_authors(html_text),
+        extracted_authors=selected,
+        attribution=byline,
         keywords=keywords,
         references=references or meta_references(soup),
         availability_diagnostics=diagnostics.to_dict(),
-        semantic_losses=asdict(losses),
         container_scope="article",
         container_tag="article",
     )

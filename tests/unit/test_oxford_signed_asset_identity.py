@@ -2,17 +2,46 @@
 
 import pytest
 
-from paper_fetch.providers.oxfordacademic import _merge_oxford_assets
+from paper_fetch.models.objects import ObjectRegistry
 
 OLD = "https://oup.silverchair-cdn.com/oup/paper/2/figure.jpeg?Expires=1&Signature=old&Key-Pair-Id=key"
 NEW = "https://oup.silverchair-cdn.com/oup/paper/2/figure.jpeg?Expires=2&Signature=new&Key-Pair-Id=key"
 
 
+def inventory(*urls, viewer=None):
+    result = ObjectRegistry(
+        "10.1093/example",
+        "oxfordacademic",
+        "https://academic.oup.com/article/1",
+        "html",
+        True,
+    )
+    result.declare(
+        [
+            dict(
+                kind="figure",
+                anchor_key=f"#f{i}",
+                caption=f"Caption {i}",
+                url=url,
+                figure_page_url=viewer,
+            )
+            for i, url in enumerate(urls, 1)
+        ]
+    )
+    return result
+
+
 def test_fresh_captured_figure_replaces_old_signature_without_changing_urls():
-    old = {"kind": "figure", "url": OLD, "caption": "Original caption"}
-    current = {"kind": "figure", "url": NEW, "path": "/captured/figure.jpeg"}
-    assert _merge_oxford_assets([old], [current]) == [{**old, **current}]
-    assert old["url"] == OLD
+    source = inventory(OLD)
+    old = source.asset_rows()[0]
+    current = dict(old, url=NEW, download_url=NEW, path="/captured/figure.jpeg")
+    article = source.for_article([], [current], [], "body")
+    row = article.asset_rows()[0]
+    assert row["object_id"] == old["object_id"] and row["caption"] == "Caption 1"
+    assert row["path"] == current["path"]
+    assert row["url"].endswith("figure.jpeg?Expires=1")
+    assert row["download_url"].endswith("figure.jpeg?Expires=2")
+    assert source.asset_rows()[0]["url"] == OLD
     assert current["url"] == NEW
 
 
@@ -26,27 +55,33 @@ def test_fresh_captured_figure_replaces_old_signature_without_changing_urls():
     ],
 )
 def test_different_object_rendition_host_or_content_query_stays_separate(other):
-    old = {"kind": "figure", "url": OLD}
-    current = {"kind": "figure", "url": other, "path": "/captured/figure.jpeg"}
-    assert _merge_oxford_assets([old], [current]) == [old, current]
+    source = inventory(OLD, other)
+    second = source.asset_rows()[1]
+    result = source.for_article(
+        [], [dict(second, path="/captured/figure.jpeg")], [], "body"
+    )
+    assert [r.get("path") for r in result.asset_rows()] == [
+        None,
+        "/captured/figure.jpeg",
+    ]
 
 
 def test_subpanels_share_viewer_but_keep_binary_object_identities():
     viewer = "https://academic.oup.com/article/figure/1"
-    panels = [
-        {"kind": "figure", "url": url, "figure_page_url": viewer}
-        for url in (OLD, OLD.replace("figure.jpeg", "figure-b.jpeg"))
+    source = inventory(OLD, OLD.replace("figure.jpeg", "figure-b.jpeg"), viewer=viewer)
+    acquired = [
+        dict(
+            r,
+            url=r["url"].replace("Signature=old", "Signature=new"),
+            path=f"/captured/{n}.jpeg",
+        )
+        for n, r in enumerate(source.asset_rows())
     ]
-    downloaded = [
-        {
-            **panel,
-            "url": panel["url"].replace("Signature=old", "Signature=new"),
-            "path": f"/captured/{n}.jpeg",
-        }
-        for n, panel in enumerate(panels)
+    result = source.for_article([], list(reversed(acquired)), [], "body")
+    assert [r["path"] for r in result.asset_rows()] == [
+        "/captured/0.jpeg",
+        "/captured/1.jpeg",
     ]
-    merged = _merge_oxford_assets(panels, downloaded)
-    assert merged == downloaded
 
 
 def test_viewer_without_a_rendition_is_a_page_link():

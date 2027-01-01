@@ -4,7 +4,7 @@
     "authors": true,
     "abstract": false,
     "body": true,
-    "figures": false,
+    "figures": true,
     "references": true,
     "data_availability": true,
     "code_availability": false
@@ -13,8 +13,8 @@
     "sections": 41,
     "abstract_sections": 0,
     "body_sections": 24,
-    "figures": 0,
-    "tables": 0,
+    "figures": 3,
+    "tables": 1,
     "references": 16
   },
   "expected_content_kind": "fulltext",

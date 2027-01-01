@@ -1,23 +1,31 @@
 ---
 title: "LESS Spark Ignition Engine: An Innovative Alternative to the Crankshaft Mechanism"
 authors: "Vasileios Georgitzikis, Dionisis Pettas, Konstantinos Loukas, Georgios Mavropoulos"
+journal: "Energies"
 doi: "10.3390/en16186655"
+publication_dates: [{"kind": "unspecified", "value": "2023/9", "source": "citation_publication_date"}, {"kind": "online", "value": "2023/09/16", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2023-09-16", "source": "dc.date"}, {"kind": "unspecified", "value": "2023-09-16", "source": "prism.publicationdate"}]
 source: "mdpi_html"
+acquisition:
+  provider: "mdpi"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 21453
+token_estimate: 21874
 ---
 
 # LESS Spark Ignition Engine: An Innovative Alternative to the Crankshaft Mechanism
 
-Vasileios Georgitzikis<sup>1</sup>
+Vasileios Georgitzikis <sup>1</sup>
 
-Dionisis Pettas<sup>2</sup>
+Dionisis Pettas <sup>2</sup>
 
-Konstantinos Loukas<sup>2</sup>
+Konstantinos Loukas <sup>2</sup>
 
-Georgios Mavropoulos<sup>3,\*</sup>
+Georgios Mavropoulos <sup>3,\*</sup>
 
 <sup>1</sup>
 
@@ -174,20 +182,23 @@ Nevertheless, in order for the results of the present prototype engine to be com
 In the case of the prototype LESS-1 engine, the clearance volume of the cylinder equals 25.0 cm<sup>3</sup>, and its displacement volume is 216.52 cm<sup>3</sup>, which results in a total cylinder volume of 241.52 cm<sup>3</sup>. The compression ratio of the engine derived from the above figures, is CR = 9.66. A list of the basic engine geometric characteristics is provided in [Table 1](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t001).
 
 **Table 1.** The basic geometric characteristics of the LESS-1 prototype engine.
-| | |
-| ------------------------------------- | --------------------- |
-| Axial clearance of combustion chamber | 5.24 mm |
-| Clearance volume | 25 cm<sup>3</sup> |
-| Cylinder bore | 82 mm |
-| Piston stroke | 41 mm |
-| Cylinder displacement volume | 216.52 cm<sup>3</sup> |
-| Compression ratio | 9.66 |
-| Inlet valve diameter | 38 mm |
-| Inlet valve seat angle | 45° |
-| Inlet valve lift | 7.719 mm |
-| Exhaust valve diameter | 31 mm |
-| Exhaust valve seat angle | 45° |
-| Exhaust valve lift | 7.719 mm |
+
+<table>
+<tbody>
+<tr><td>Axial clearance of combustion chamber</td><td>5.24 mm</td></tr>
+<tr><td>Clearance volume</td><td>25 cm<sup>3</sup></td></tr>
+<tr><td>Cylinder bore</td><td>82 mm</td></tr>
+<tr><td>Piston stroke</td><td>41 mm</td></tr>
+<tr><td>Cylinder displacement volume</td><td>216.52 cm<sup>3</sup></td></tr>
+<tr><td>Compression ratio</td><td>9.66</td></tr>
+<tr><td>Inlet valve diameter</td><td>38 mm</td></tr>
+<tr><td>Inlet valve seat angle</td><td>45°</td></tr>
+<tr><td>Inlet valve lift</td><td>7.719 mm</td></tr>
+<tr><td>Exhaust valve diameter</td><td>31 mm</td></tr>
+<tr><td>Exhaust valve seat angle</td><td>45°</td></tr>
+<tr><td>Exhaust valve lift</td><td>7.719 mm</td></tr>
+</tbody>
+</table>
 
 ### 2.4. Piston Kinematics
 
@@ -445,7 +456,7 @@ From the results of [Figure 21](https://www.mdpi.com/1996-1073/16/18/6655#energi
 
 **Figure 22.** The variation in pressure and temperature at the engine inlet pipe (**a**,**d**), cylinder (**b**,**e**), and exhaust pipe (**c**,**f**) during an engine cycle for an ignition advance of 45°, and an engine speed of 3600 rpm.
 
-It can be observed that the pressure in the engine inlet and exhaust pipe is varied by 1.017 bar and 1.04 bar, respectively, which is reasonable, given that the engine is a naturally aspirated one. In [Figure 22](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-f022)a,d, the largest pressure fluctuations in the inlet pipe are observed in the interval (0° < θ < 180°), where the air-fuel mixture is introduced into the cylinder, while, for θ &gt; 180°, small pressure oscillations are created that decay exponentially in time, due to pressure dynamic effects.
+It can be observed that the pressure in the engine inlet and exhaust pipe is varied by 1.017 bar and 1.04 bar, respectively, which is reasonable, given that the engine is a naturally aspirated one. In [Figure 22](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-f022)a,d, the largest pressure fluctuations in the inlet pipe are observed in the interval (0° < θ < 180°), where the air-fuel mixture is introduced into the cylinder, while, for θ > 180°, small pressure oscillations are created that decay exponentially in time, due to pressure dynamic effects.
 
 Likewise, in the case of the exhaust pipe, in [Figure 22](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-f022)c,f, the largest fluctuations are observed after the moment of the EVO (exhaust valve opening), where the gases are blown and displaced towards the engine exhaust. However, due to the low rotation speed, the pressure oscillations in the exhaust gas are damped, and the pressure stabilizes quickly at 1.015 bar. Corresponding phenomena are also observed in the respective temperature diagrams.
 
@@ -514,13 +525,14 @@ In addition, as the effective cross-section of the throttle valve increases abov
 [Table 2](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t002) presents how the relative valve opening affects the engine performance. The corresponding cases of simulation are reported for an engine speed of 1000 rpm. We can observe that, with the increase in the opening percentage of the throttle valve, all the quantities are gradually increased, until the point when the percentage of the valve reaches 100%.
 
 **Table 2.** The results for the performance simulation of the LESS-1 prototype engine for different throttling angles at 1000 rpm.
+
 | Simulation | Speed (rpm) | Relative Throttle Angle | Air Flow (%) | IMEP (bar) | Torque (Νm) | Power (kW) |
 | ---------- | ----------- | ----------------------- | ------------ | ---------- | ----------- | ---------- |
-| THR10 | 1000 | 10% | 55% | 0.51 | 0.88 | 0.09 |
-| THR20 | 1000 | 20% | 73% | 1.02 | 1.76 | 0.18 |
-| THR30 | 1000 | 30% | 88% | 5.24 | 9.03 | 0.95 |
-| THR50 | 1000 | 50% | 96% | 6.12 | 10.54 | 1.10 |
-| THR100 | 1000 | 100% | 99% | 6.17 | 10.63 | 1.11 |
+| THR10      | 1000        | 10%                     | 55%          | 0.51       | 0.88        | 0.09       |
+| THR20      | 1000        | 20%                     | 73%          | 1.02       | 1.76        | 0.18       |
+| THR30      | 1000        | 30%                     | 88%          | 5.24       | 9.03        | 0.95       |
+| THR50      | 1000        | 50%                     | 96%          | 6.12       | 10.54       | 1.10       |
+| THR100     | 1000        | 100%                    | 99%          | 6.17       | 10.63       | 1.11       |
 
 As an example, we mention that, as expected, the minimum engine power is obtained when the throttle valve is opened by 10%, where we have a mass flow at 55% of the maximum, the engine IMEP is at 0.50 bar, and the produced power is approximately 0.1 kW.
 
@@ -552,14 +564,15 @@ The results of the most important measured and calculated engine variables for e
 The results from the most important performance variables of the LESS-1 prototype engine for a carburetor nozzle of 0.8 mm-and WOT engine operation are presented in [Table 3](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t003).
 
 **Table 3.** The results for the performance variables of the LESS-1 prototype engine for a carburetor nozzle of 0.8 mm-and WOT engine operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value | Unit |
 | ------------------------------- | ----- | ---- |
-| Speed | 1300 | rpm |
-| Indicated torque | 28.3 | Nm |
-| Brake torque (crank equivalent) | 4.96 | Nm |
-| Indicated power | 5.65 | kW |
-| Brake power | 0.99 | kW |
-| Mechanical efficiency | 17.52 | % |
+| Speed                           | 1300  | rpm  |
+| Indicated torque                | 28.3  | Nm   |
+| Brake torque (crank equivalent) | 4.96  | Nm   |
+| Indicated power                 | 5.65  | kW   |
+| Brake power                     | 0.99  | kW   |
+| Mechanical efficiency           | 17.52 | %    |
 
 The indicated torque corresponding to the combustion of the two chambers is 28.3 Nm, while the corresponding indicated power produced through the combustion is 5.65 kW. It is noted that, although an indicated torque of 28.3 Nm is produced, the brake torque is only 4.96 Nm, and the corresponding brake power is only 0.99 kW (from the indicated power of 5.65 kW). These figures lead to a value of mechanical efficiency of 17.5%, which is quite low compared with the mechanical efficiency of a modern high-performance engine, which stands in the range of 80–90%.
 
@@ -590,14 +603,15 @@ After the nozzle replacement, we observed a clear reduction in the variation in 
 In the following [Table 4](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t004), we present the results from the most important performance variables of the LESS-1 prototype engine for the case of a carburetor nozzle of 1.1 mm, and idle engine operation.
 
 **Table 4.** The results for the performance variables of the LESS-1 prototype engine for a carburetor nozzle of 1.1 mm and idle engine operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value | Unit |
 | ------------------------------- | ----- | ---- |
-| Speed | 1300 | rpm |
-| Indicated torque | 19.1 | Nm |
-| Brake torque (crank equivalent) | 4.8 | Nm |
-| Indicated power | 2.60 | kW |
-| Brake power | 0.66 | kW |
-| Mechanical efficiency | 25.13 | % |
+| Speed                           | 1300  | rpm  |
+| Indicated torque                | 19.1  | Nm   |
+| Brake torque (crank equivalent) | 4.8   | Nm   |
+| Indicated power                 | 2.60  | kW   |
+| Brake power                     | 0.66  | kW   |
+| Mechanical efficiency           | 25.13 | %    |
 
 It is observed that, with the new configuration, the results are improved; however, the mechanical efficiency, despite its improvement, still remains very low, as should be expected. It should be noted that, in this case, the engine operation is in idle; therefore, its performance is expected to deteriorate in comparison with its WOT operation.
 
@@ -616,14 +630,15 @@ In the final stage, the performance measurements were accomplished using the sam
 [Table 5](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t005), below presents the results from the most important performance variables for the present case of a carburetor nozzle of 1.1 mm, while engine was operated under a WOT condition.
 
 **Table 5.** The results for the performance variables of the LESS-1 prototype engine for a carburetor nozzle of 1.1 mm at a WOT operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value  | Unit |
 | ------------------------------- | ------ | ---- |
-| Speed | 2000 | rpm |
-| Indicated torque | 29.9 | Nm |
-| Brake torque (crank equivalent) | 4.9 | Nm |
-| Indicated power | 6.28 | kW |
-| Brake power | 1.03 | kW |
-| Mechanical efficiency | 16.39% | % |
+| Speed                           | 2000   | rpm  |
+| Indicated torque                | 29.9   | Nm   |
+| Brake torque (crank equivalent) | 4.9    | Nm   |
+| Indicated power                 | 6.28   | kW   |
+| Brake power                     | 1.03   | kW   |
+| Mechanical efficiency           | 16.39% | %    |
 
 We observe that the indicated torque increases at 29.9 Nm compared with the case with the 0.8 mm nozzle, where a value of 28.3 Nm was accomplished. However, as in the two previous cases, the friction losses remain high, as was expected, due to the limitations of the proposed new kinematic system. As a result, the engine’s mechanical efficiency continues to hover at a low value of 16.39%.
 
@@ -646,14 +661,15 @@ Additionally, in the present case, multiple changes were made to the nozzle cont
 In [Table 6](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t006), we present the results from the most important performance variables of the LESS-1 prototype engine for the case of a carburetor nozzle of 1.25 mm, and idle engine operation.
 
 **Table 6.** The results for the performance variables of the LESS-1 prototype engine for a carburetor nozzle of 1.25 mm and idle engine operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value | Unit |
 | ------------------------------- | ----- | ---- |
-| Speed | 1200 | rpm |
-| Indicated torque | 21.2 | Nm |
-| Brake torque (crank equivalent) | 4.2 | Nm |
-| Indicated power | 2.67 | kW |
-| Brake power | 0.53 | kW |
-| Mechanical efficiency | 19.81 | % |
+| Speed                           | 1200  | rpm  |
+| Indicated torque                | 21.2  | Nm   |
+| Brake torque (crank equivalent) | 4.2   | Nm   |
+| Indicated power                 | 2.67  | kW   |
+| Brake power                     | 0.53  | kW   |
+| Mechanical efficiency           | 19.81 | %    |
 
 Again, it is observed that, with the new configuration, the results are improved; however, the mechanical efficiency, despite its improvement, still remains very low, as should be expected.
 
@@ -695,16 +711,17 @@ The results of the most important measured and calculated engine variables for e
 In [Table 7](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t007), we present the results from the most important performance variables of the LESS-2 engine for the case of 1400 rpm speed, and idle engine operation.
 
 **Table 7.** The results for the performance variables of the LESS-2 prototype engine at 1400 rpm speed and idle operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value | Unit |
 | ------------------------------- | ----- | ---- |
-| Speed | 1400 | rpm |
-| Ignition timing | 12 | deg |
-| Indicated torque | 20.18 | Nm |
-| Brake torque (crank equivalent) | 4.35 | Nm |
-| Indicated power | 2.967 | kW |
-| Brake power | 0.639 | kW |
-| Mechanical efficiency | 21.54 | % |
-| Engine coolant temperature | 91.2 | °C |
+| Speed                           | 1400  | rpm  |
+| Ignition timing                 | 12    | deg  |
+| Indicated torque                | 20.18 | Nm   |
+| Brake torque (crank equivalent) | 4.35  | Nm   |
+| Indicated power                 | 2.967 | kW   |
+| Brake power                     | 0.639 | kW   |
+| Mechanical efficiency           | 21.54 | %    |
+| Engine coolant temperature      | 91.2  | °C   |
 
 It is observed that the mechanical efficiency remains quite low, as in the case of the LESS-1 prototype, and this is expected, as it is mainly due to frictional losses in the new kinematic system. An improved design is necessary in the next stage of engine development in order to overcome this deficiency, and increase engine performance.
 
@@ -717,14 +734,15 @@ The cylinder pressure variation inside both cylinders for the present operating 
 On the other hand, it should be mentioned that, with the improved version of the LESS-2, the differences between cylinders A and B are significantly reduced in the present operating condition, and we have the possibility of achieving the stoichiometric ratio in both cylinders. [Table 8](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t008) presents the results from the experimental measurements for the most important engine-out emissions.
 
 **Table 8.** The results from the emissions of the LESS-2 prototype engine at 1400 rpm speed, and idle operation.
-| Engine-Out Emissions | Value | Unit |
+
+| Engine-Out Emissions | Value   | Unit |
 | -------------------- | ------- | ---- |
-| HC | 406.47 | ppm |
-| CO | 0.245 | % |
-| CO<sub>2</sub> | 7.16 | % |
-| NO | 1526.35 | ppm |
-| O<sub>2</sub> | 9.89 | % |
-| NO<sub>x</sub> | 1609.89 | ppm |
+| HC                   | 406.47  | ppm  |
+| CO                   | 0.245   | %    |
+| CO<sub>2</sub>       | 7.16    | %    |
+| NO                   | 1526.35 | ppm  |
+| O<sub>2</sub>        | 9.89    | %    |
+| NO<sub>x</sub>       | 1609.89 | ppm  |
 
 It is observed that the figures for the LESS-2 engine emissions are comparable with those of an SI engine with the current technology and, in the case of HC, the value is even below that emitted from a modern SI combustion engine. The last observation allows the flexibility to achieve a better fuel consumption and increase the engine efficiency, through optimizing the values of the engine parameters, and mainly those of the fuel injection system.
 
@@ -737,16 +755,17 @@ Initially, it was observed that, under the present engine operating condition, s
 [Table 9](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t009) presents the results for the most important performance variables of the LESS-2 engine for the present case of 1500 rpm speed and WOT engine operation.
 
 **Table 9.** The results for the performance variables of the LESS-2 prototype engine at 1500 rpm speed and WOT operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value | Unit |
 | ------------------------------- | ----- | ---- |
-| Speed | 1500 | rpm |
-| Ignition timing | 19 | deg |
-| Indicated torque | 25.9 | Nm |
-| Brake torque (crank equivalent) | 4.01 | Nm |
-| Indicated power | 4.09 | kW |
-| Brake power | 0.65 | kW |
-| Mechanical efficiency | 15.8 | % |
-| Engine coolant temperature | 97.8 | °C |
+| Speed                           | 1500  | rpm  |
+| Ignition timing                 | 19    | deg  |
+| Indicated torque                | 25.9  | Nm   |
+| Brake torque (crank equivalent) | 4.01  | Nm   |
+| Indicated power                 | 4.09  | kW   |
+| Brake power                     | 0.65  | kW   |
+| Mechanical efficiency           | 15.8  | %    |
+| Engine coolant temperature      | 97.8  | °C   |
 
 The cylinder pressure variation inside both cylinders for the present operating condition is presented in [Figure 32](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-f032). The maximum combustion pressure is increased in comparison with the results for the LESS-1 under WOT operation. However, there is a significant difference in the pressure variation between cylinders A and B. this difference could be explained via a corresponding difference in the cylinder mass flow and volumetric efficiency, which, despite the improvements still exists under WOT operation in the LESS-2 prototype.
 
@@ -757,14 +776,15 @@ The cylinder pressure variation inside both cylinders for the present operating 
 [Table 10](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t010) presents the results from the experimental measurements for the most important engine-out emissions.
 
 **Table 10.** The results from the emissions of the LESS-2 prototype engine at 1500 rpm speed and-WOT engine operation.
-| Engine-Out Emissions | Value | Unit |
+
+| Engine-Out Emissions | Value   | Unit |
 | -------------------- | ------- | ---- |
-| HC | 302.939 | ppm |
-| CO | 1.162 | % |
-| CO<sub>2</sub> | 7.386 | % |
-| NO | 1073.62 | ppm |
-| O<sub>2</sub> | 9.696 | % |
-| NO<sub>x</sub> | 1129.25 | ppm |
+| HC                   | 302.939 | ppm  |
+| CO                   | 1.162   | %    |
+| CO<sub>2</sub>       | 7.386   | %    |
+| NO                   | 1073.62 | ppm  |
+| O<sub>2</sub>        | 9.696   | %    |
+| NO<sub>x</sub>       | 1129.25 | ppm  |
 
 It is, again, observed that the figures for the LESS-2 engine emissions and, especially, that of HC are comparable with, or even below, those of an SI combustion engine with the current technology. An exception in the present case is the value of CO, which stands above that expected from a conventional modern SI engine. This result can be controlled via modifying and optimizing the parameters of the fuel injection system to obtain an acceptable CO value.
 
@@ -775,16 +795,17 @@ c.
 [Table 11](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t011) presents the results from the most important performance variables of the LESS-2 engine for the present case of 2000 rpm speed, and WOT engine operation.
 
 **Table 11.** The results for the performance variables of the LESS-2 prototype engine at 2000 rpm speed, and WOT operation.
-| Engine Variable | Value | Unit |
+
+| Engine Variable                 | Value | Unit |
 | ------------------------------- | ----- | ---- |
-| Speed | 2000 | rpm |
-| Ignition timing | 20 | deg |
-| Indicated torque | 28.7 | Nm |
-| Brake torque (crank equivalent) | 3.9 | Nm |
-| Indicated power | 6.0 | kW |
-| Brake power | 0.83 | kW |
-| Mechanical efficiency | 13.7 | % |
-| Engine coolant temperature | 94.7 | °C |
+| Speed                           | 2000  | rpm  |
+| Ignition timing                 | 20    | deg  |
+| Indicated torque                | 28.7  | Nm   |
+| Brake torque (crank equivalent) | 3.9   | Nm   |
+| Indicated power                 | 6.0   | kW   |
+| Brake power                     | 0.83  | kW   |
+| Mechanical efficiency           | 13.7  | %    |
+| Engine coolant temperature      | 94.7  | °C   |
 
 The cylinder pressure variation inside both cylinders for the present operating condition is presented in [Figure 33](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-f033). It is observed that, in the present operating condition, the pressure variation presents only a slight difference between the two cylinders. Both the maximum combustion pressure, and the phasing of pressure variation between the two cylinders, are largely improved. It is evident that, in the current operating condition, the mass flow and volumetric efficiency are almost identical between the two cylinders. As a result, the air—fuel ratio is almost stoichiometric at 1.0, and the speed variation is almost at zero level.
 
@@ -797,14 +818,15 @@ The improvement in cylinder charge filling under 2000 rpm and WOT operation, in 
 [Table 12](https://www.mdpi.com/1996-1073/16/18/6655#energies-16-06655-t012) presents the results from the experimental measurements for the most important engine-out emissions.
 
 **Table 12.** The results from the emissions of the LESS-2 prototype engine at 2000 rpm speed and WOT engine operation.
+
 | Engine-Out Emissions | Value | Unit |
 | -------------------- | ----- | ---- |
-| HC | 280 | ppm |
-| CO | 0.9 | % |
-| CO<sub>2</sub> | 8.1 | % |
-| NO | 1250 | ppm |
-| O<sub>2</sub> | 9.2 | % |
-| NO<sub>x</sub> | 1300 | ppm |
+| HC                   | 280   | ppm  |
+| CO                   | 0.9   | %    |
+| CO<sub>2</sub>       | 8.1   | %    |
+| NO                   | 1250  | ppm  |
+| O<sub>2</sub>        | 9.2   | %    |
+| NO<sub>x</sub>       | 1300  | ppm  |
 
 It is, again, observed that the figures of the LESS-2 engine emissions and, especially, that of HC are comparable with, or well below, those of an SI combustion engine with the current technology. This result is confirmed via the findings of the theoretical simulation, which revealed that the engine combustion with the specific parameter settings is optimum under higher values of engine speed and, as a result, lower values of emitted HC are expected.
 
@@ -825,37 +847,14 @@ An original engine kinematic mechanism was applied to an SI combustion engine an
 
 - The current LESS-2 engine prototype performance is significantly improved in comparison with the previous engine versions. However additional improvement steps are necessary, in order for the new engine to be competitive in the market, and ready for actual application in the field. Such modifications include, but are not limited to, the following:
 
-  ○
-
-  The redesign of the LESS component profiles, to secure hydrodynamic lubrication during the whole engine cycle;
-
-  ○
-
-  The redesign of the piston and combustion chamber geometry;
-
-  ○
-
-  The improved design of the inlet and exhaust manifold, to increase the volumetric efficiency;
-
-  ○
-
-  An improved path for the valve opening/closure (valve kinematics);
-
-  ○
-
-  The specification of the optimum number of inlet valves per cylinder;
-
-  ○
-
-  Modified optimum valve timing, in combination with the number of valves and the valve path;
-
-  ○
-
-  The specification of the optimum position of spark plug;
-
-  ○
-
-  The redesign of the disk type camshaft, or a change to an alternative camshaft design.
+  - ○ The redesign of the LESS component profiles, to secure hydrodynamic lubrication during the whole engine cycle;
+  - ○ The redesign of the piston and combustion chamber geometry;
+  - ○ The improved design of the inlet and exhaust manifold, to increase the volumetric efficiency;
+  - ○ An improved path for the valve opening/closure (valve kinematics);
+  - ○ The specification of the optimum number of inlet valves per cylinder;
+  - ○ Modified optimum valve timing, in combination with the number of valves and the valve path;
+  - ○ The specification of the optimum position of spark plug;
+  - ○ The redesign of the disk type camshaft, or a change to an alternative camshaft design.
 - After a detailed theoretical and experimental campaign, all the problematic areas of engine operation, and the respective actions for improvement, have been defined, and are expected to be implemented in the next upcoming stage of engine development.
 - As soon as the new engine overcomes these remaining deficiencies, it is expected to become largely competitive in the market, as it presents a high degree of simplicity and, consequently, cost reduction, in comparison with a traditional reciprocating combustion engine.
 - The new engine configuration seems to be especially interesting for several markets, such as hybrid propulsion, and energy supply in a variety of small-sized energy consumers and portable applications.
@@ -888,58 +887,58 @@ The authors declare no conflict of interest.
 
 ## References (28 total, showing 28)
 
-1. Heywood, J.B. Internal Combustion Engine Fundamentals; Mcgraw-Hill Education: New York, NY, USA, 2018.
+1. Heywood, J.B. *Internal Combustion Engine Fundamentals*; Mcgraw-Hill Education: New York, NY, USA, 2018.
 
-2. Ferguson, C.R.; Kirkpatrick, A. Internal Combustion Engines: Applied Thermosciences; John Wiley & Sons, Inc.: Chichester, UK, 2016.
+2. Ferguson, C.R.; Kirkpatrick, A. *Internal Combustion Engines: Applied Thermosciences*; John Wiley & Sons, Inc.: Chichester, UK, 2016.
 
-3. Stone, R. Introduction to Internal Combustion Engines; Basingstoke Palgrave Macmillan: London, UK, 2012.
+3. Stone, R. *Introduction to Internal Combustion Engines*; Basingstoke Palgrave Macmillan: London, UK, 2012.
 
-4. Obert, E.F. Internal Combustion Engines and Air Pollution; Addison Wesley Publishing Company: Boston, MA, USA, 1973.
+4. Obert, E.F. *Internal Combustion Engines and Air Pollution*; Addison Wesley Publishing Company: Boston, MA, USA, 1973.
 
-5. Taylor, C.F. The Internal-Combustion Engine in Theory and Practice. Vol. 1, Thermodynamics, Fluid Flow, Performance; M.I.T. Press: Boston, MA, USA, 1985.
+5. Taylor, C.F. *The Internal-Combustion Engine in Theory and Practice. Vol. 1, Thermodynamics, Fluid Flow, Performance*; M.I.T. Press: Boston, MA, USA, 1985.
 
-6. Kaiser, E.W.; Siegl, W.O.; Brehob, D.D.; Haghgooie, M. Engine-out Emissions from a Direct-Injection Spark-Ignition (DISI) Engine. J. Fuels Lubr. **1999**, 108, 1155–1165. https://doi.org/10.4271/1999-01-1529
+6. Kaiser, E.W.; Siegl, W.O.; Brehob, D.D.; Haghgooie, M. Engine-out Emissions from a Direct-Injection Spark-Ignition (DISI) Engine. *J. Fuels Lubr.* **1999**, *108*, 1155–1165. [DOI](https://doi.org/10.4271/1999-01-1529)
 
-7. Singh, P.K.; Ramadhas, A.S.; Mathai, R.; Sehgal, A.K. Investigation on Combustion, Performance and Emissions of Automotive Engine Fueled with Ethanol Blended Gasoline. SAE Int. J. Fuels Lubr. **2016**, 9, 215–223. https://doi.org/10.4271/2016-01-0886
+7. Singh, P.K.; Ramadhas, A.S.; Mathai, R.; Sehgal, A.K. Investigation on Combustion, Performance and Emissions of Automotive Engine Fueled with Ethanol Blended Gasoline. *SAE Int. J. Fuels Lubr.* **2016**, *9*, 215–223. [DOI](https://doi.org/10.4271/2016-01-0886)
 
-8. Reitz, R.D.; Ogawa, H.; Payri, R.; Fansler, T.; Kokjohn, S.; Moriyoshi, Y.; Agarwal, A.; Arcoumanis, D.; Assanis, D.; Bae, C.; et al. IJER Editorial: The Future of the Internal Combustion Engine. Int. J. Engine Res. **2019**, 21, 3–10. https://doi.org/10.1177/1468087419877990
+8. Reitz, R.D.; Ogawa, H.; Payri, R.; Fansler, T.; Kokjohn, S.; Moriyoshi, Y.; Agarwal, A.; Arcoumanis, D.; Assanis, D.; Bae, C.; et al. IJER Editorial: The Future of the Internal Combustion Engine. *Int. J. Engine Res.* **2019**, *21*, 3–10. [DOI](https://doi.org/10.1177/1468087419877990)
 
-9. Andersson, Ö.; Börjesson, P. The Greenhouse Gas Emissions of an Electrified Vehicle Combined with Renewable Fuels: Life Cycle Assessment and Policy Implications. Appl. Energy **2021**, 289, 116621. https://doi.org/10.1016/j.apenergy.2021.116621
+9. Andersson, Ö.; Börjesson, P. The Greenhouse Gas Emissions of an Electrified Vehicle Combined with Renewable Fuels: Life Cycle Assessment and Policy Implications. *Appl. Energy* **2021**, *289*, 116621. [DOI](https://doi.org/10.1016/j.apenergy.2021.116621)
 
 10. Ovrum, E.; Longva, T.; Hammer, L.S.; Rivedal, N.H.; Endresen, Ø.; Eide, M. DNV. Maritime Forecast to 2050. 2022. Available online: [www.dnv.com/maritime-forecast](http://www.dnv.com/maritime-forecast) (accessed on 31 August 2023).
 
-11. IASTEC. Position Paper. Available online: https://iastec.org/position-paper (accessed on 23 July 2023).
+11. IASTEC. Position Paper. Available online: [https://iastec.org/position-paper](https://iastec.org/position-paper) (accessed on 23 July 2023).
 
-12. Kalghatgi, G.T. Developments in Internal Combustion Engines and Implications for Combustion Science and Future Transport Fuels. Proc. Combust. Inst. **2015**, 35, 101–115. https://doi.org/10.1016/j.proci.2014.10.002
+12. Kalghatgi, G.T. Developments in Internal Combustion Engines and Implications for Combustion Science and Future Transport Fuels. *Proc. Combust. Inst.* **2015**, *35*, 101–115. [DOI](https://doi.org/10.1016/j.proci.2014.10.002)
 
-13. Germany Reaches Deal with EU on future Use of Combustion Engines. Available online: https://www.reuters.com/business/energy/germany-reaches-deal-with-eu-future-use-combustion-engines-2023-03-25/ (accessed on 31 August 2023).
+13. Germany Reaches Deal with EU on future Use of Combustion Engines. Available online: [https://www.reuters.com/business/energy/germany-reaches-deal-with-eu-future-use-combustion-engines-2023-03-25/](https://www.reuters.com/business/energy/germany-reaches-deal-with-eu-future-use-combustion-engines-2023-03-25/) (accessed on 31 August 2023).
 
-14. European Court of Auditors. The EU’s Industrial Policy on Batteries. New strategic Impetus Needed; Special report SR 2023-15; Publications Office of the European Union: Hague, The Netherlands, 2023; Available online: https://www.eca.europa.eu/en/publications/SR-2023-15 (accessed on 31 August 2023).
+14. European Court of Auditors. *The EU’s Industrial Policy on Batteries. New strategic Impetus Needed*; Special report SR 2023-15; Publications Office of the European Union: Hague, The Netherlands, 2023; Available online: [https://www.eca.europa.eu/en/publications/SR-2023-15](https://www.eca.europa.eu/en/publications/SR-2023-15) (accessed on 31 August 2023).
 
-15. Singh, A.P.; Agarwal, A.K. (Eds.) Novel Internal Combustion Engine Technologies for Performance Improvement and Emission Reduction; Springer: Singapore, 2021. https://doi.org/10.1007/978-981-16-1582-5
+15. Singh, A.P.; Agarwal, A.K. (Eds.) *Novel Internal Combustion Engine Technologies for Performance Improvement and Emission Reduction*; Springer: Singapore, 2021. [DOI](https://doi.org/10.1007/978-981-16-1582-5)
 
-16. Sugeng, D.A.; Ithnin, A.M.; Yahya, W.J.; Abd Kadir, H. Emulsifier-Free Water-in-Biodiesel Emulsion Fuel via Steam Emulsification: Its Physical Properties, Combustion Performance, and Exhaust Emission. Energies **2020**, 13, 5406. https://doi.org/10.3390/en13205406
+16. Sugeng, D.A.; Ithnin, A.M.; Yahya, W.J.; Abd Kadir, H. Emulsifier-Free Water-in-Biodiesel Emulsion Fuel via Steam Emulsification: Its Physical Properties, Combustion Performance, and Exhaust Emission. *Energies* **2020**, *13*, 5406. [DOI](https://doi.org/10.3390/en13205406)
 
-17. Depcik, C.; Mattson, J.; Alam, S.S. Open-Source Energy, Entropy, and Exergy 0D Heat Release Model for Internal Combustion Engines. Energies **2023**, 16, 2514. https://doi.org/10.3390/en16062514
+17. Depcik, C.; Mattson, J.; Alam, S.S. Open-Source Energy, Entropy, and Exergy 0D Heat Release Model for Internal Combustion Engines. *Energies* **2023**, *16*, 2514. [DOI](https://doi.org/10.3390/en16062514)
 
-18. Ortenzi, F.; Bossaglia, A. A One-Dimensional Numerical Model for High-Performance Two-Stroke Engines. Energies **2023**, 16, 4947. https://doi.org/10.3390/en16134947
+18. Ortenzi, F.; Bossaglia, A. A One-Dimensional Numerical Model for High-Performance Two-Stroke Engines. *Energies* **2023**, *16*, 4947. [DOI](https://doi.org/10.3390/en16134947)
 
-19. Fijalkowski, B.T. A Novel Internal Combustion Engine Without Crankshaft And Connecting Rod Mechanisms. J. KONES Powertrain Transp. **2011**, 18, 91–104.
+19. Fijalkowski, B.T. A Novel Internal Combustion Engine Without Crankshaft And Connecting Rod Mechanisms. *J. KONES Powertrain Transp.* **2011**, *18*, 91–104.
 
-20. Kwak, S.W.; Shim, J.K.; Mo, Y.K. Kinematic Conceptual Design of In-Line Four-Cylinder Variable Compression Ratio Engine Mechanisms Considering Vertical Second Harmonic Acceleration. Appl. Sci. **2020**, 10, 3765. https://doi.org/10.3390/app10113765
+20. Kwak, S.W.; Shim, J.K.; Mo, Y.K. Kinematic Conceptual Design of In-Line Four-Cylinder Variable Compression Ratio Engine Mechanisms Considering Vertical Second Harmonic Acceleration. *Appl. Sci.* **2020**, *10*, 3765. [DOI](https://doi.org/10.3390/app10113765)
 
-21. Itu, C.; Scutaru, M.-L.; Pruncu, C.I.; Muntean, R. Kinematic and Dynamic Response of a Novel Engine Mechanism Design Driven by an Oscillation Arm. Appl. Sci. **2020**, 10, 2733. https://doi.org/10.3390/app10082733
+21. Itu, C.; Scutaru, M.-L.; Pruncu, C.I.; Muntean, R. Kinematic and Dynamic Response of a Novel Engine Mechanism Design Driven by an Oscillation Arm. *Appl. Sci.* **2020**, *10*, 2733. [DOI](https://doi.org/10.3390/app10082733)
 
-22. De Martin, A.; Jacazio, G.; Sorli, M. A Novel Electromechanical Solution for Cam-Switching in High Performance Internal Combustion Engines. J. Dyn. Sys. Meas. Control **2020**, 142, 071007. https://doi.org/10.1115/1.4046549
+22. De Martin, A.; Jacazio, G.; Sorli, M. A Novel Electromechanical Solution for Cam-Switching in High Performance Internal Combustion Engines. *J. Dyn. Sys. Meas. Control* **2020**, *142*, 071007. [DOI](https://doi.org/10.1115/1.4046549)
 
-23. Dado, M.H.; Alrbai, M.; Tanbour, E.; Al Asfar, J. Performance assessment of a novel mechanism design of spark-ignition internal combustion engine. Energy Sources Part A Recovery Util. Environ. Eff. **2021**. https://doi.org/10.1080/15567036.2021.1889076
+23. Dado, M.H.; Alrbai, M.; Tanbour, E.; Al Asfar, J. Performance assessment of a novel mechanism design of spark-ignition internal combustion engine. *Energy Sources Part A Recovery Util. Environ. Eff.* **2021**. [DOI](https://doi.org/10.1080/15567036.2021.1889076)
 
 24. Imeche. Internal Combustion Engines and Powertrain Systems for Future Transport 2019. In Proceedings of the International Conference on Internal Combustion Engines and Powertrain Systems for Future Transport, (ICEPSFT 2019), Birmingham, UK, 11–12 December 2019.
 
-25. Simcenter Amesim 2022.1. Siemens Digital Industries Software. Available online: https://plm.sw.siemens.com/en-US/simcenter/systems-simulation/amesim/ (accessed on 31 August 2023).
+25. Simcenter Amesim 2022.1. *Siemens Digital Industries Software*. Available online: [https://plm.sw.siemens.com/en-US/simcenter/systems-simulation/amesim/](https://plm.sw.siemens.com/en-US/simcenter/systems-simulation/amesim/) (accessed on 31 August 2023).
 
-26. Richard, S.; Bougrine, S.; Font, G.; Lafossas, F.-A.; Le Berr, F. On the Reduction of a 3D CFD Combustion Model to Build a Physical 0D Model for Simulating Heat Release, Knock and Pollutants in SI Engines. Oil Gas Sci. Technol.-Rev. IFP. **2009**, 64, 223–242. https://doi.org/10.2516/ogst/2008055
+26. Richard, S.; Bougrine, S.; Font, G.; Lafossas, F.-A.; Le Berr, F. On the Reduction of a 3D CFD Combustion Model to Build a Physical 0D Model for Simulating Heat Release, Knock and Pollutants in SI Engines. *Oil Gas Sci. Technol.-Rev. IFP.* **2009**, *64*, 223–242. [DOI](https://doi.org/10.2516/ogst/2008055)
 
-27. Rakopoulos, C.D.; Mavropoulos, G.C. Experimental evaluation of local instantaneous heat transfer characteristics in the combustion chamber of air-cooled direct injection diesel engine. Energy **2008**, 33, 1084–1099. https://doi.org/10.1016/j.energy.2008.02.003
+27. Rakopoulos, C.D.; Mavropoulos, G.C. Experimental evaluation of local instantaneous heat transfer characteristics in the combustion chamber of air-cooled direct injection diesel engine. *Energy* **2008**, *33*, 1084–1099. [DOI](https://doi.org/10.1016/j.energy.2008.02.003)
 
-28. Hountalas, D.T.; Mavropoulos, G.C.; Zannis, T.C.; Schwarz, V. Possibilities to Achieve Future Emission Limits for HD Di Diesel Engines Using Internal Measures; 2005-01-0377; SAE 2005 World Congress & Exhibition; SAE International: Detroit, MI, USA, 2005. https://doi.org/10.4271/2005-01-0377
+28. Hountalas, D.T.; Mavropoulos, G.C.; Zannis, T.C.; Schwarz, V. *Possibilities to Achieve Future Emission Limits for HD Di Diesel Engines Using Internal Measures*; 2005-01-0377; SAE 2005 World Congress & Exhibition; SAE International: Detroit, MI, USA, 2005. [DOI](https://doi.org/10.4271/2005-01-0377)

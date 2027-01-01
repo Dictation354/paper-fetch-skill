@@ -88,7 +88,7 @@ def assemble_provider_result(
         if (
             asset_profile == "all"
             and provider_supports_supplementary(client.name)
-            and "springer_supplementary" not in assembled_content.diagnostics
+            and "attached_supplementary" not in assembled_content.diagnostics
             and prepared.provisional_article.quality.content_kind == "fulltext"
         ):
             from .supplementary import attached_supplementary
@@ -167,6 +167,7 @@ def assemble_provider_result(
             finish_attached_supplementary(
                 client, materials, downloaded_assets, asset_failures
             )
+            materials.strip_transfer_credentials()
             inventory = asdict(materials)
             article.diagnostics["attached_supplementary"] = inventory
             raw_payload.content.diagnostics["attached_supplementary"] = inventory
@@ -181,9 +182,6 @@ def assemble_provider_result(
             article,
             raw_payload.content,
             provider=client.name,
-            client=client,
-            context=context,
-            asset_failures=asset_failures,
         )
         return ProviderFetchResult(
             provider=raw_payload.provider or client.name,

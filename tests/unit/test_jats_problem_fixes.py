@@ -2,6 +2,7 @@
 
 import pytest
 
+from paper_fetch.models.render import render_provider_preview
 from paper_fetch.providers.plos import parse_plos_xml
 
 DOI = "10.1371/journal.pcbi.1003118"
@@ -17,7 +18,8 @@ def _plos(formula):
 def test_plos_inline_graphic_uses_existing_official_formula_route():
     result = _plos(f'<inline-graphic xlink:href="info:doi/{DOI}.e001"/>')
     url = f"https://journals.plos.org/ploscompbiol/article/file?id={DOI}.e001&type=thumbnail"
-    assert f"Before ![Formula]({url}) after." in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert f"Before ![Formula]({url}) after." in markdown
     assert result.assets[0]["kind"] == "formula"
     assert result.assets[0]["link"] == url
     assert result.semantic_losses.formula_fallback_count == 1
@@ -34,8 +36,9 @@ def test_plos_inline_graphic_uses_existing_official_formula_route():
 )
 def test_plos_inline_graphic_does_not_override_source_math(content):
     result = _plos(content + f'<inline-graphic xlink:href="info:doi/{DOI}.e001"/>')
-    assert "$x" in result.markdown_text
-    assert "![Formula]" not in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert "$x" in markdown
+    assert "![Formula]" not in markdown
     assert result.assets == []
 
 
@@ -44,7 +47,8 @@ def test_plos_inline_graphic_does_not_override_source_math(content):
 )
 def test_plos_missing_or_unrelated_inline_formula_stays_missing(href):
     result = _plos(f'<inline-graphic xlink:href="{href}"/>')
-    assert "Before [Formula unavailable] after." in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert "Before [Formula unavailable] after." in markdown
     assert result.semantic_losses.formula_missing_count == 1
     assert result.semantic_losses.formula_fallback_count == 0
 
@@ -54,10 +58,11 @@ def test_shared_inline_graphic_is_only_interpreted_inside_formula_context():
 
     body = b"""<article><body><sec><title>Results</title><p>Outside <inline-graphic href="ordinary.png"/> inside <inline-formula><inline-graphic href="equation.png"/></inline-formula> priority <inline-formula><graphic href="preferred.png"/><inline-graphic href="alternative.png"/></inline-formula>.</p></sec></body></article>"""
     result = parse_jats_xml(body, source_url="https://publisher.example/article.xml")
-    assert "![Formula](https://publisher.example/equation.png)" in result.markdown_text
-    assert "![Formula](https://publisher.example/preferred.png)" in result.markdown_text
-    assert "ordinary.png" not in result.markdown_text
-    assert "alternative.png" not in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert "![Formula](https://publisher.example/equation.png)" in markdown
+    assert "![Formula](https://publisher.example/preferred.png)" in markdown
+    assert "![Figure](https://publisher.example/ordinary.png)" in markdown
+    assert "alternative.png" not in markdown
     assert result.semantic_losses.formula_fallback_count == 2
 
 
@@ -69,21 +74,23 @@ def test_copernicus_empty_citations_resolve_targets_without_overwriting_labels()
     xml = b"""<article><body><sec><title>Results</title><p>Before <xref ref-type="bibr" rid="r1 r2 bad"/> after. Existing <xref ref-type="bibr" rid="r1"><italic>Already supplied</italic></xref>. Other <xref ref-type="fig" rid="f1"/>.</p><p>Unknown <xref ref-type="bibr"/> and unlabelled <xref ref-type="bibr" rid="r3"/>.</p></sec></body><back><ref-list><ref id="r1"><label>Smith et al.(2020)Smith, Doe</label><mixed-citation>First work</mixed-citation></ref><ref id="r2"><label>9</label><mixed-citation>Second work</mixed-citation></ref><ref id="r3"><mixed-citation>Third work</mixed-citation></ref></ref-list></back></article>"""
     root = parse_xml(xml)
     result = parse_copernicus_xml(xml, source_url=source, xml_root=root)
+    markdown = render_provider_preview(result.body_sections)
     assert (
-        f"Before [Smith et al. (2020)]({source}#r1); [9]({source}#r2); [Reference unavailable: bad] after."
-        in result.markdown_text
+        f"Before [Smith et al. (2020)]({source}#r1); [9]({source}#r2); \\[Reference unavailable: bad\\] after."
+        in markdown
     )
-    assert "Existing *Already supplied*." in result.markdown_text
-    assert "Other ." in result.markdown_text
+    assert "Existing *Already supplied*." in markdown
+    assert "Other ." in markdown
     assert (
-        f"Unknown [Reference unavailable] and unlabelled [Reference r3]({source}#r3)."
-        in result.markdown_text
+        f"Unknown \\[Reference unavailable\\] and unlabelled [Reference r3]({source}#r3)."
+        in markdown
     )
     assert root.find(".//xref").text is None  # caller-owned source is not changed
     without_url = parse_copernicus_xml(xml, source_url="")
+    without_link = render_provider_preview(without_url.body_sections)
     assert (
-        "Before Smith et al. (2020); 9; [Reference unavailable: bad] after."
-        in without_url.markdown_text
+        "Before Smith et al. (2020); 9; \\[Reference unavailable: bad\\] after."
+        in without_link
     )
 
 
@@ -97,8 +104,9 @@ def test_plos_scientific_stars_survive_rendered_markdown(wrapper):
         f"""<article><front><article-meta><title-group><article-title>Study ({identifier})</article-title></title-group></article-meta></front><body><sec><title>{identifier}</title><p>Allele ({identifier}), plain DRB1*01:01 and DRB1*02:01. <italic>ordinary</italic></p><table-wrap><label>Table 1</label><caption><p>{identifier}</p></caption><table><tr><td>{identifier}</td></tr></table></table-wrap><p>Math <inline-formula><tex-math>x*y</tex-math></inline-formula>.</p></sec></body></article>""".encode(),
         source_url="https://journals.plos.org/plosone/article/file",
     )
+    markdown = render_provider_preview(result.body_sections)
     rendered = BeautifulSoup(
-        MarkdownIt("commonmark").enable("table").render(result.markdown_text),
+        MarkdownIt("commonmark").enable("table").render(markdown),
         "html.parser",
     )
     text = rendered.get_text()
@@ -106,8 +114,8 @@ def test_plos_scientific_stars_survive_rendered_markdown(wrapper):
     assert "plain DRB1*01:01 and DRB1*02:01" in text
     assert rendered.find("em", string="ordinary") is not None
     assert "DRB1*01:01" in rendered.find("td").get_text()
-    assert "$x*y$" in result.markdown_text
-    assert r"x\*y" not in result.markdown_text
+    assert "$x*y$" in markdown
+    assert r"x\*y" not in markdown
 
 
 def test_mixed_source_runs_surrounding_an_attachment_keep_their_parent():
@@ -125,11 +133,69 @@ def test_mixed_source_runs_surrounding_an_attachment_keep_their_parent():
     assert first.text.endswith("Before")
     assert attachment.kind == "supplementary"
     assert (
-        "[Dataset](https://example.org/data.csv): Archived measurements."
+        "[Dataset](https://example.org/data.csv)\n\nArchived measurements."
         in attachment.text
     )
     assert continuation.source_selector == first.source_selector
     assert continuation.text == "after [source](https://example.org/source).\n\nLast."
+
+
+def test_grouped_jats_appendix_owns_its_figures_tables_and_subsections():
+    from paper_fetch.extraction.html.assets import split_body_and_supplementary_assets
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import xml_targets
+    from tests.support.verification.source_coverage import source_elements
+    from tests.support.verification.xml_objects import check_xml_objects
+
+    xml = b"""<article xmlns:xlink="http://www.w3.org/1999/xlink">
+    <body><sec><title>Results</title><p>First.</p>
+      <fig id="F1"><graphic xlink:href="body.png"/></fig></sec></body>
+    <back><app-group><app><title>Measurements</title>
+      <fig id="FA1"><graphic xlink:href="appendix.png"/></fig>
+      <sec><title>Raw readings</title>
+        <table-wrap id="TA1"><table><tbody><tr><td>7</td></tr></tbody></table></table-wrap>
+        <supplementary-material id="s1" xlink:href="data.zip"><label>Dataset</label>
+        </supplementary-material>
+      </sec></app></app-group><ack><title>Funding</title><p>Thanks.</p></ack>
+    </back></article>"""
+    parsed = parse_jats_xml(xml, source_url="https://example.org/article")
+    assert parsed is not None
+    body, appendix, readings, dataset, funding = parsed.body_sections
+    assert (body.kind, body.region, parsed.body_section_count) == ("body", "body", 1)
+    assert appendix.kind == appendix.region == "appendix"
+    assert readings.kind == readings.region == "appendix"
+    assert readings.parent_id == appendix.section_id
+    assert dataset.parent_id == readings.section_id
+    assert (dataset.region, funding.region) == ("supplementary", "back_matter")
+    assert {a["anchor_key"]: a["section"] for a in parsed.assets} == {
+        "F1": "body",
+        "FA1": "appendix",
+        "TA1": "appendix",
+        "s1": "supplementary",
+    }
+    figures, supplements = split_body_and_supplementary_assets(
+        parsed.assets, asset_profile="body"
+    )
+    assert [a["anchor_key"] for a in figures] == ["F1"]
+    assert supplements == []
+    figures, supplements = split_body_and_supplementary_assets(
+        parsed.assets, asset_profile="all"
+    )
+    assert [a["anchor_key"] for a in figures] == ["F1", "FA1", "TA1"]
+    assert [a["anchor_key"] for a in supplements] == ["s1"]
+    primary = parsed.sources.resources["primary"]
+    nodes = dict(source_elements(primary.parse()))
+    registry = parsed.sources.registry
+    checks = Checks()
+    check_xml_objects(checks, primary, nodes, registry, xml_targets(nodes))
+    assert not checks.issues
+    for obj in registry.objects.values():
+        if obj.source_anchor in {"FA1", "TA1"}:
+            obj.region = "body"
+    check_xml_objects(checks, primary, nodes, registry, xml_targets(nodes))
+    assert len(checks.issues) == 2
+    assert checks.codes("G4") == ("section_owner_mismatch",)
 
 
 def test_source_media_with_the_same_landing_url_keep_their_own_identity():
@@ -146,8 +212,9 @@ def test_source_media_with_the_same_landing_url_keep_their_own_identity():
         ("s1", "Dataset A"),
         ("s2", "Dataset B"),
     ]
-    assert "[Dataset A](https://example.org/files)" in result.markdown_text
-    assert "[Dataset B](https://example.org/files)" in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert "[Dataset A](https://example.org/files)" in markdown
+    assert "[Dataset B](https://example.org/files)" in markdown
 
 
 def test_distinct_unlabelled_figures_keep_identity_when_the_image_is_reused():
@@ -160,11 +227,12 @@ def test_distinct_unlabelled_figures_keep_identity_when_the_image_is_reused():
     a, b = result.assets
     assert a["anchor_key"] != b["anchor_key"]
     assert a["link"] == b["link"] == "https://example.org/panel.png"
-    assert result.markdown_text.count("Repeated panel.") == 2
+    markdown = render_provider_preview(result.body_sections)
+    assert markdown.count("Repeated panel.") == 2
     assert (
-        result.markdown_text.index("Repeated panel.")
-        < result.markdown_text.index("Intervening result.")
-        < result.markdown_text.rindex("Repeated panel.")
+        markdown.index("Repeated panel.")
+        < markdown.index("Intervening result.")
+        < markdown.rindex("Repeated panel.")
     )
 
 
@@ -176,10 +244,11 @@ def test_plos_binds_only_owned_resolvable_references_and_keeps_inline_emphasis()
         <xref rid="absent" ref-type="bibr">unknown</xref>.</p></caption></fig></body>
         <back><ref-list><ref id="r1"><mixed-citation>The source</mixed-citation></ref></ref-list></back></article>"""
     result = parse_plos_xml(raw.encode(), source_url=source_url)
-    assert "Body 1." in result.markdown_text
+    markdown = render_provider_preview(result.body_sections)
+    assert "Body 1." in markdown
     assert (
         rf"\[[*1*](https://journals.plos.org/ploscompbiol/article?id={DOI}#r1)\], unknown."
-        in result.markdown_text
+        in markdown
     )
 
 
@@ -194,19 +263,28 @@ def test_nested_grid_id_and_unlabelled_panel_keys_survive_image_discovery():
     source_url = "https://example.org/source.xml"
     result = parse_jats_xml(raw, source_url=source_url)
     assert result.assets[-1]["anchor_key"] == "grid-source"
+    from paper_fetch.source_snapshot import SourceInputs
+
     indexed = discover_content_images(
         ProviderContent(
             route_kind="xml",
             content_type="application/xml",
             source_url=source_url,
             body=raw,
+            source_inputs=SourceInputs(sources=result.sources),
+            extracted_assets=result.assets,
         ),
         provider="",
     )
     assert (
         [a["anchor_key"] for a in result.assets]
         == [a["anchor_key"] for a in indexed]
-        == ["jats:fig:1", "jats:fig:1:panel:2", "jats:fig:2", "grid-source"]
+        == [
+            "/article[1]/body[1]/fig[1]",
+            "/article[1]/body[1]/fig[1]:panel:2",
+            "/article[1]/body[1]/fig[2]",
+            "grid-source",
+        ]
     )
 
 

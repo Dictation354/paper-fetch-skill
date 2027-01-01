@@ -1,0 +1,738 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE article PUBLIC "-//NLM//DTD Journal Archiving and Interchange DTD v2.3 20070202//EN" "archivearticle.dtd">
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" article-type="systematic-review">
+<front>
+<journal-meta>
+<journal-id journal-id-type="publisher-id">Front. Mar. Sci.</journal-id>
+<journal-title>Frontiers in Marine Science</journal-title>
+<abbrev-journal-title abbrev-type="pubmed">Front. Mar. Sci.</abbrev-journal-title>
+<issn pub-type="epub">2296-7745</issn>
+<publisher>
+<publisher-name>Frontiers Media S.A.</publisher-name>
+</publisher>
+</journal-meta>
+<article-meta>
+<article-id pub-id-type="doi">10.3389/fmars.2019.00227</article-id>
+<article-categories>
+<subj-group subj-group-type="heading">
+<subject>Marine Science</subject>
+<subj-group>
+<subject>Systematic Review</subject>
+</subj-group>
+</subj-group>
+</article-categories>
+<title-group>
+<article-title>Systematic Review and Meta-Analysis Toward Synthesis of Thresholds of Ocean Acidification Impacts on Calcifying Pteropods and Interactions With Warming</article-title>
+</title-group>
+<contrib-group>
+<contrib contrib-type="author" corresp="yes">
+<name><surname>Bednar&#x00161;ek</surname> <given-names>Nina</given-names></name>
+<xref ref-type="aff" rid="aff1"><sup>1</sup></xref>
+<xref ref-type="corresp" rid="c001"><sup>&#x0002A;</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/492380/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Feely</surname> <given-names>Richard Alan</given-names></name>
+<xref ref-type="aff" rid="aff2"><sup>2</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/584714/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Howes</surname> <given-names>Ella L.</given-names></name>
+<xref ref-type="aff" rid="aff3"><sup>3</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/219272/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Hunt</surname> <given-names>Brian P. V.</given-names></name>
+<xref ref-type="aff" rid="aff4"><sup>4</sup></xref>
+<xref ref-type="aff" rid="aff5"><sup>5</sup></xref>
+<xref ref-type="aff" rid="aff6"><sup>6</sup></xref>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Kessouri</surname> <given-names>Faycal</given-names></name>
+<xref ref-type="aff" rid="aff1"><sup>1</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/726838/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Le&#x000F3;n</surname> <given-names>Pablo</given-names></name>
+<xref ref-type="aff" rid="aff7"><sup>7</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/652947/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Lischka</surname> <given-names>Silke</given-names></name>
+<xref ref-type="aff" rid="aff8"><sup>8</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/428941/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Maas</surname> <given-names>Amy E.</given-names></name>
+<xref ref-type="aff" rid="aff9"><sup>9</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/536219/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>McLaughlin</surname> <given-names>Karen</given-names></name>
+<xref ref-type="aff" rid="aff1"><sup>1</sup></xref>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Nezlin</surname> <given-names>Nikolay P.</given-names></name>
+<xref ref-type="aff" rid="aff1"><sup>1</sup></xref>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Sutula</surname> <given-names>Martha</given-names></name>
+<xref ref-type="aff" rid="aff1"><sup>1</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/678263/overview"/>
+</contrib>
+<contrib contrib-type="author">
+<name><surname>Weisberg</surname> <given-names>Stephen B.</given-names></name>
+<xref ref-type="aff" rid="aff1"><sup>1</sup></xref>
+<uri xlink:href="http://loop.frontiersin.org/people/298656/overview"/>
+</contrib>
+</contrib-group>
+<aff id="aff1"><sup>1</sup><institution>Southern California Coastal Water Research Project</institution>, <addr-line>Costa Mesa, CA</addr-line>, <country>United States</country></aff>
+<aff id="aff2"><sup>2</sup><institution>NOAA Pacific Marine Environmental Laboratory</institution>, <addr-line>Seattle, WA</addr-line>, <country>United States</country></aff>
+<aff id="aff3"><sup>3</sup><institution>Centre for Environment, Fisheries and Aquaculture Science, Marine Climate Change Centre</institution>, <addr-line>Lowestoft</addr-line>, <country>United Kingdom</country></aff>
+<aff id="aff4"><sup>4</sup><institution>Institute for the Oceans and Fisheries, University of British Columbia</institution>, <addr-line>Vancouver, BC</addr-line>, <country>Canada</country></aff>
+<aff id="aff5"><sup>5</sup><institution>Hakai Institute</institution>, <addr-line>Heriot Bay, BC</addr-line>, <country>Canada</country></aff>
+<aff id="aff6"><sup>6</sup><institution>Department of Earth, Ocean, and Atmospheric Sciences, University of British Columbia</institution>, <addr-line>Vancouver, BC</addr-line>, <country>Canada</country></aff>
+<aff id="aff7"><sup>7</sup><institution>Marine Scotland Science</institution>, <addr-line>Aberdeen</addr-line>, <country>United Kingdom</country></aff>
+<aff id="aff8"><sup>8</sup><institution>GEOMAR Helmholtz Centre for Ocean Research</institution>, <addr-line>Kiel</addr-line>, <country>Germany</country></aff>
+<aff id="aff9"><sup>9</sup><institution>Bermuda Institute of Ocean Sciences</institution>, <addr-line>St. George&#x00027;s</addr-line>, <country>Bermuda</country></aff>
+<author-notes>
+<fn fn-type="edited-by"><p>Edited by: Daniel Rittschof, Duke University, United States</p></fn>
+<fn fn-type="edited-by"><p>Reviewed by: Shiguo Li, Research Center for Eco-environmental Sciences (CAS), China; Gary H. Dickinson, The College of New Jersey, United States</p></fn>
+<corresp id="c001">&#x0002A;Correspondence: Nina Bednar&#x00161;ek <email>correspondence@example.invalid</email></corresp>
+<fn fn-type="other" id="fn001"><p>This article was submitted to Global Change and the Future Ocean, a section of the journal Frontiers in Marine Science</p></fn></author-notes>
+<pub-date pub-type="epub">
+<day>09</day>
+<month>05</month>
+<year>2019</year>
+</pub-date>
+<pub-date pub-type="collection">
+<year>2019</year>
+</pub-date>
+<volume>6</volume>
+<elocation-id>227</elocation-id>
+<history>
+<date date-type="received">
+<day>12</day>
+<month>12</month>
+<year>2018</year>
+</date>
+<date date-type="accepted">
+<day>11</day>
+<month>04</month>
+<year>2019</year>
+</date>
+</history>
+<permissions>
+<copyright-statement>Copyright &#x000A9; 2019 Bednar&#x00161;ek, Feely, Howes, Hunt, Kessouri, Le&#x000F3;n, Lischka, Maas, McLaughlin, Nezlin, Sutula and Weisberg.</copyright-statement>
+<copyright-year>2019</copyright-year>
+<copyright-holder>Bednar&#x00161;ek, Feely, Howes, Hunt, Kessouri, Le&#x000F3;n, Lischka, Maas, McLaughlin, Nezlin, Sutula and Weisberg</copyright-holder>
+<license xlink:href="http://creativecommons.org/licenses/by/4.0/"><p>This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY). The use, distribution or reproduction in other forums is permitted, provided the original author(s) and the copyright owner(s) are credited and that the original publication in this journal is cited, in accordance with accepted academic practice. No use, distribution or reproduction is permitted which does not comply with these terms.</p></license>
+</permissions>
+<abstract><p>Interpreting the vulnerability of pelagic calcifiers to ocean acidification (OA) is enhanced by an understanding of their critical thresholds and how these thresholds are modified by other climate change stressors (e.g., warming). To address this need, we undertook a three-part data synthesis for pteropods, one of the calcifying zooplankton group. We conducted the first meta-analysis and threshold analysis of literature characterizing pteropod responses to OA and warming by synthetizing dataset comprising of 2,097 datapoints. Meta-analysis revealed the extent to which responses among studies conducted on differing life stages and disparate geographies could be integrated into a common analysis. The results demonstrated reduced calcification, growth, development, and survival to OA with increased magnitude of sensitivity in the early life stages, under prolonged duration, and with the concurrent exposure of OA and warming, but not species-specific sensitivity. Second, breakpoint analyses identified OA thresholds for several endpoints: dissolution (mild and severe), calcification, egg development, shell growth, and survival. Finally, consensus by a panel of pteropod experts was used to verify thresholds and assign confidence scores for five endpoints with a sufficient signal: noise ratio to develop life-stage specific, duration-dependent thresholds. The range of aragonite saturation state from 1.5&#x02013;0.9 provides a risk range from early warning to lethal impacts, thus providing a rigorous basis for vulnerability assessments to guide climate change management responses, including an evaluation of the efficacy of local pollution management. In addition, meta-analyses with OA, and warming shows increased vulnerability in two pteropod processes, i.e., shell dissolution and survival, and thus pointing toward increased threshold sensitivity under combined stressor effect.</p></abstract>
+<kwd-group>
+<kwd>ocean acidification</kwd>
+<kwd>warming</kwd>
+<kwd>water quality criteria</kwd>
+<kwd>thresholds</kwd>
+<kwd>pteropods</kwd>
+<kwd>meta-analyses</kwd>
+<kwd>synthesis</kwd>
+<kwd>expert consensus</kwd>
+</kwd-group>
+<counts>
+<fig-count count="8"/>
+<table-count count="2"/>
+<equation-count count="0"/>
+<ref-count count="69"/>
+<page-count count="16"/>
+<word-count count="10478"/>
+</counts>
+</article-meta>
+</front>
+<body>
+<sec sec-type="intro" id="s1">
+<title>Introduction</title>
+<p>Ocean acidification (OA) is already impacting marine habitats worldwide, with projected changes to become widespread over this century (Bakun et al., <xref ref-type="bibr" rid="B5">2010</xref>). The greatest rate of change is anticipated in the upwelling and polar regions (Bopp et al., <xref ref-type="bibr" rid="B16">2013</xref>; Chavez et al., <xref ref-type="bibr" rid="B18">2017</xref>), where OA is often compounded by co-occurring stressors, such as hypoxia, thermal stress, and increasing pollution sources from urbanizing coastlines. Concern is growing on the possibility that combined stressors may push ecosystems beyond their tipping points and deleteriously impact ecosystem services (Groffman et al., <xref ref-type="bibr" rid="B28">2006</xref>; Crain et al., <xref ref-type="bibr" rid="B22">2008</xref>; Halpern et al., <xref ref-type="bibr" rid="B29">2008</xref>; Barbier et al., <xref ref-type="bibr" rid="B6">2011</xref>). The characterization of ecosystem vulnerability requires knowledge of OA thresholds at which lethal vs. sublethal impacts occur; however, despite rapidly growing literature documenting the biological impacts of OA, scientific consensus on these thresholds is lacking. These thresholds are urgently needed to provide consistent interpretation of monitoring data and regional oceanic model output, as well as to support marine climate change vulnerability assessments. They are also an important precursor to establishing biologically-relevant OA Water Quality Goals (WQG; Aminzadeh et al., <xref ref-type="bibr" rid="B1">2016</xref>; Weisberg et al., <xref ref-type="bibr" rid="B69">2016</xref>).</p>
+<p>Pteropods are appropriate indicators for such an assessment for several reasons. First, they are ubiquitous holoplanktonic calcifiers that efficiently transfer energy from phytoplankton to higher trophic levels (Lalli and Gilmer, <xref ref-type="bibr" rid="B43">1989</xref>; Hunt et al., <xref ref-type="bibr" rid="B36">2008</xref>), serving as an important prey group for ecologically and economically important fishes, bird, and whale diets (Armstrong et al., <xref ref-type="bibr" rid="B2">2005</xref>; Aydin et al., <xref ref-type="bibr" rid="B4">2005</xref>; Karpenko et al., <xref ref-type="bibr" rid="B39">2007</xref>). Second, they significantly contribute to carbonate production (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B12">2012a</xref>). Third, they have a well-documented and specific sensitivity to OA, ranging from evidence of exposure (e.g., shell dissolution), sublethal (without lethal outcome, e.g., growth, calcification, gut clearance) responses (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>; etc.; <xref ref-type="fig" rid="F1">Figures 1</xref>, <xref ref-type="fig" rid="F2">2</xref>), occurring through a variety of impairment processes (<xref ref-type="fig" rid="F1">Figure 1</xref>). Experimental results with negative pteropod responses are, in majority of studies, demonstrated against low &#x003A9;<sub>ar</sub>, and only in few studies against pH or pCO<sub>2</sub>. Strong co-linearity among the carbonate chemistry parameters and a subsequent lack of decoupled carbonate chemistry parameters in the experimental set-ups makes it difficult to delineate the exact mechanisms of impairments (<xref ref-type="fig" rid="F1">Figure 1</xref>). In general, &#x003A9;<sub>ar</sub> or the availability of <inline-formula><mml:math id="M1"><mml:msubsup><mml:mrow><mml:mtext>CO</mml:mtext></mml:mrow><mml:mrow><mml:mn>3</mml:mn></mml:mrow><mml:mrow><mml:mn>2</mml:mn><mml:mo>-</mml:mo></mml:mrow></mml:msubsup></mml:math></inline-formula>, is a driver behind reduced biomineralization processes and growth, CO<sub>2</sub> -induced hypercapnia, and low pH alters metabolisms and acid-base balance, while pH seems to be involved in the neurologically induced behavioral changes, and reproductive impairments (Manno et al., <xref ref-type="bibr" rid="B52">2016</xref>; Moya et al., <xref ref-type="bibr" rid="B56">2016</xref>). Overall survival is likely impacted in a cumulative way by a combination of various sublethal processes, and thus not necessarily linked to a single carbonate chemistry parameter (sensu Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>).</p>
+<fig id="F1" position="float">
+<label>Figure 1</label>
+<caption><p>Responses of pteropods to OA. Effects are mediated via diffusive CO<sub>2</sub> entry (black arrows) into body and cell compartments, resulting in a rise in intracellular pCO<sub>2</sub> (highlighted in red), a drop in compartmental pH (highlighted in blue), and their effects (red arrows) on various biological endpoint (red text) in tissues and cellular compartments. In addition, lower aragonite saturation state (&#x003A9;<sub>ar</sub>) and carbonate ions (<inline-formula><mml:math id="M2"><mml:msubsup><mml:mrow><mml:mtext>CO</mml:mtext></mml:mrow><mml:mrow><mml:mn>3</mml:mn></mml:mrow><mml:mrow><mml:mn>2</mml:mn><mml:mo>-</mml:mo></mml:mrow></mml:msubsup></mml:math></inline-formula>) has an effect on shell dissolution (depicted as pteropod with intact and damaged shell) and reduced calcification. Figure modified from IPCC (<xref ref-type="bibr" rid="B37">2014</xref>).</p></caption>
+<graphic xlink:href="fmars-06-00227-g0001.tif"/>
+</fig>
+<fig id="F2" position="float">
+<label>Figure 2</label>
+<caption><p><bold>(A)</bold> Summary of experimental studies with respect to the &#x003A9;<sub>ar</sub> conditions and <bold>(B)</bold> the duration of experimental exposure used in treatments.</p></caption>
+<graphic xlink:href="fmars-06-00227-g0002.tif"/>
+</fig>
+<p>For these reasons, pteropods have been proposed as OA indicators for climate change assessments, ecosystem-based management, and the establishment of WQG (Weisberg et al., <xref ref-type="bibr" rid="B69">2016</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>). Comprehensive reviews have recently summarized knowledge of pteropod vulnerability to either OA (Manno et al., <xref ref-type="bibr" rid="B52">2016</xref>) or multiple stressors (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B11">2016</xref>). However, despite numerous experimental and field stress-response studies, no synthesis has derived pteropod-specific OA thresholds, which are key to predictions of climate change impacts, habitat suitability, and climate assessment.</p>
+<p>Interaction among multiple stressors, where the effect of one stressor is co-dependent on the other stressors, can lead to nonlinear outcomes, such that the combined effects can have outcomes that are more severe than expected. These combined impacts are dependent on how the stressors reinforce (i.e., synergistic) or counter (i.e., antagonistic) one another. Understanding how these responses may change when co-occurring with other climate change stressors, i.e., temperature or low dissolved oxygen (DO), is key for constraining the thresholds and their application. While meta-analyses across different functional groups mostly incorporate one stressor (Dupont et al., <xref ref-type="bibr" rid="B24">2010</xref>), only a few have considered the multiple stressor effect (Kroeker et al., <xref ref-type="bibr" rid="B41">2013</xref>), demonstrating that meta-analyses are an important analytical tool to expand our understanding of pteropod vulnerability to multiple stressors.</p>
+<p>This study presents a global literature review, meta-analysis, and consensus of a panel of pteropods experts on thresholds for lethal and sublethal responses to OA stress for calcifying pteropods. Further, using meta-analysis, the magnitude of thermal stress and OA on pteropod responses was investigated for the interactive effect of two stressors potentially changing these thresholds (<xref ref-type="fig" rid="F1">Figures 1</xref>, <xref ref-type="fig" rid="F2">2</xref>). The review further discusses considerations for the application of thresholds to monitor data and model output in the context of marine climate change vulnerability assessments. Metrics of exposure, such as duration (time interval below the threshold), intensity (magnitude of departure from threshold), and severity were recommended for consistent application across monitoring data and model output (Hauri et al., <xref ref-type="bibr" rid="B32">2013</xref>). To demonstrate their intended use, thresholds were applied to a numerical ocean model simulation from the southern California Current System (CCS). Finally, specific recommendations are provided to increase the confidence in threshold application to demonstrate their applicability in the marine climate change vulnerability assessments.</p>
+</sec>
+<sec sec-type="materials and methods" id="s2">
+<title>Materials and Methods</title>
+<p>The synthesis was conducted in three parts. The first part was a meta-analysis to determine the extent to which responses among studies conducted on congener species, differing life stages, and disparate geographies could be integrated into a common analysis. The second was a breakpoint analysis to identify thresholds of OA stress for several endpoints. The third was use of professional judgment among pteropod experts to assign an uncertainty level to each threshold based on the data quantity, data quality, and consistency in findings among studies included in the breakpoint analysis. The experts also identified the exposure duration most appropriate to thresholds for each pathway.</p>
+<sec>
+<title>Meta-Analysis</title>
+<p>The global literature search and review identified 15 pteropod studies (<xref ref-type="table" rid="T1">Table 1</xref>), based on a minimum criterion of (1) experimental studies with a minimum of three &#x003A9;<sub>ar</sub> treatments (control, mid- and high range) or (2) field stress-response studies conducted across a range of &#x003A9;<sub>ar</sub> values (e.g., Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B9">2014b</xref>, <xref ref-type="bibr" rid="B10">2017</xref>). Such criteria are needed because the meta-analyses results provided the base for the threshold analyses; hence, the same studies needed to be evaluated in both meta- and breakpoint-analyses, excluding the studies with only two different treatments. The selection was based on the available datasets that were published up to June 2017, with 9 different species across different areas (west coast, temporal, tropical, and polar) and 22 different pteropod endpoints recorded in the studies. The exception for this was meta-analyses with two stressors, OA and warming, in which the results were not used for threshold analyses, with all of the available data from literature until June 2017 specifically related to <italic>Limacina helicina</italic>. Studies with temperature and OA reference is included in <xref ref-type="table" rid="T2">Table 2</xref>. The endpoints were characterized into three effect categories, ranging from indications of exposure response, sublethal and lethal response across various species, life stages, and geographically different locations. A total of 2,097 datapoints were extracted from the raw experimental data provided in published literature or from authors with unpublished data. While some studies used multiple exposure metrics, every one of the studies used aragonite saturation state (&#x003A9;<sub>ar</sub>) as the primary exposure metric; as such, all data were placed in the context of this single parameter for this study. Meta-analysis was used to (1) evaluate the robustness and signal-to-noise ratio of pteropod response measures relative to OA stress and (2) evaluate the extent to which disparate endpoints or experimental datasets can be combined given the variation in potentially confounding factors, such as intraspecific differences, the latitudinal ranges, temperature and DO gradients, life stage, duration of treatment, and nutritional/energetic status of experimental organisms. Meta-analysis of pteropod OA response measures generally followed the methods of Arnqvist and Wooster (<xref ref-type="bibr" rid="B3">1995</xref>), but the quantitative assessments of the effect size were derived from raw experimental data, in contrast with previous studies using a meta-analysis approach (e.g., Harvey et al., <xref ref-type="bibr" rid="B31">2013</xref>; Kroeker et al., <xref ref-type="bibr" rid="B41">2013</xref>; Meyer and Riebesell, <xref ref-type="bibr" rid="B54">2015</xref>). First, the OA effect observed in all experiments was assessed using a unified approach. For each response measure, the experimental values (Y) were plotted against aragonite saturation state (&#x003A9;<sub>ar</sub>). Two &#x003A9;<sub>ar</sub> thresholds were selected by optimizing the differences between the &#x0201C;Effect&#x0201D; (low &#x003A9;<sub>ar</sub>) and the &#x0201C;Control&#x0201D; (high &#x003A9;<sub>ar</sub>) groups of observations. This optimization was achieved by calculating t-statistics of the differences between the &#x0201C;Effect&#x0201D; and &#x0201C;Control&#x0201D; groups across the range of possible thresholds (<xref ref-type="supplementary-material" rid="SM1">Supplementary Figure 3</xref>). Data points falling between the two &#x003A9;<sub>ar</sub> thresholds were excluded from subsequent calculations. For the &#x0201C;Control&#x0201D; group, the averaged values of the experimental measurement (Ycontrol) and saturation state (&#x003A9;<sub>ar</sub>) were calculated. Second, all data points in the &#x0201C;Effect&#x0201D; group Yeffect[i] were transformed into a &#x0201C;common currency,&#x0201D; called &#x0201C;Logarithmic response ratios&#x0201D; (LnRR) calculated as LnRR[i] &#x0003D; log (Yeffect[i] / Ycontrol; Hedges et al., <xref ref-type="bibr" rid="B33">1999</xref>), and the mean and standard deviation of saturation state of the &#x0201C;Effect&#x0201D; group (&#x003A9;<sub>ar</sub>) were calculated. Significance of the OA effect for each measurement type was assessed using a Student t-statistic (difference from zero at 95% confidence interval) and the differences between the OA effects on various measurement types were demonstrated using forest plots (Lewis and Clarke, <xref ref-type="bibr" rid="B44">2001</xref>). The significance level of the total OA effect, summarizing all response measures, was calculated using the R package &#x0201C;metaphor&#x0201D; (Viechtbauer, <xref ref-type="bibr" rid="B66">2010</xref>). A random-effects model was used, based on the assumption that the OA effect varies between studies. The total effect was assessed as an averaged LnRR with a 95% confidence interval and the null hypothesis of the absence of the OA effect was tested. The total heterogeneity between the response measures was assessed by the coefficients T2 (total amount of heterogeneity) and I2 (the percentage of total variability due to heterogeneity; Higgins and Thompson, <xref ref-type="bibr" rid="B35">2002</xref>). All calculations were conducted in R (Version 2.15.1, R Core Team, <xref ref-type="bibr" rid="B59">2012</xref>). A sufficient amount of data of the combined effect of OA and temperature within global literature review allowed for a similar meta-analysis at co-occurring temperature and &#x003A9;<sub>ar</sub> levels, but not for DO. To account for an additional warming effect, we have conducted the same steps as described above for OA meta-analyses (<xref ref-type="table" rid="T2">Table 2</xref>). In short, we first calculated OA effect independently under ambient temperature, and then compared it with the OA effect under an elevated temperature.</p>
+<table-wrap position="float" id="T1">
+<label>Table 1</label>
+<caption><p>Responses considered for threshold analysis.</p></caption>
+<table frame="hsides" rules="groups">
+<thead>
+<tr>
+<th valign="top" align="left"><bold>Type of effect</bold></th>
+<th valign="top" align="left"><bold>Life function</bold></th>
+<th valign="top" align="left"><bold>Units</bold></th>
+<th valign="top" align="left"><bold>Sign of response</bold></th>
+<th valign="top" align="left"><bold>Location</bold></th>
+<th valign="top" align="left"><bold>Life stage</bold></th>
+<th valign="top" align="left"><bold>Source of data</bold></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td valign="top" align="left">Exposure response</td>
+<td valign="top" align="left">Surface shell dissolution</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Positive</td>
+<td valign="top" align="left">West coast</td>
+<td valign="top" align="left">Juvenile</td>
+<td valign="top" align="left">Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B9">2014b</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Deeper shell dissolution</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Positive</td>
+<td valign="top" align="left">West coast</td>
+<td valign="top" align="left">Juvenile</td>
+<td valign="top" align="left">Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B9">2014b</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Transmittance</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Temperate</td>
+<td valign="top" align="left">Adult</td>
+<td valign="top" align="left">Bergan et al., <xref ref-type="bibr" rid="B15">2017</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Opacity</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Positive</td>
+<td valign="top" align="left">Temperate</td>
+<td valign="top" align="left">Adult</td>
+<td valign="top" align="left">Bergan et al., <xref ref-type="bibr" rid="B15">2017</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Shell loss</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Positive</td>
+<td valign="top" align="left">West coast</td>
+<td valign="top" align="left">Juvenile</td>
+<td valign="top" align="left">Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B9">2014b</xref></td>
+</tr>
+<tr>
+<td valign="top" align="left">Sublethal</td>
+<td valign="top" align="left">Calcification as % glow</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">West coast</td>
+<td valign="top" align="left">Juvenile</td>
+<td valign="top" align="left">Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Larval growth Growth</td>
+<td valign="top" align="left">&#x003BC;m<break/> mm</td>
+<td valign="top" align="left">Negative<break/> Negative</td>
+<td valign="top" align="left">Tropical<break/> Polar</td>
+<td valign="top" align="left">Larvae<break/> Juveniles</td>
+<td valign="top" align="left">Comeau et al., <xref ref-type="bibr" rid="B19">2010b</xref> Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Manno et al., <xref ref-type="bibr" rid="B51">2012</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Development impairment</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Positive</td>
+<td valign="top" align="left">Polar</td>
+<td valign="top" align="left">Eggs</td>
+<td valign="top" align="left">Manno et al., <xref ref-type="bibr" rid="B52">2016</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Egg organogenesis</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Polar</td>
+<td valign="top" align="left">Eggs</td>
+<td valign="top" align="left">Manno et al., <xref ref-type="bibr" rid="B52">2016</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Swimming capacity</td>
+<td valign="top" align="left">cm/s</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Temperate</td>
+<td valign="top" align="left">Adult</td>
+<td valign="top" align="left">Bergan et al., <xref ref-type="bibr" rid="B15">2017</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Calcification</td>
+<td valign="top" align="left">&#x003BC;mol CaCO3/(g<sup>&#x0002A;</sup>h)</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Polar</td>
+<td valign="top" align="left">Juvenile</td>
+<td valign="top" align="left">Comeau et al., <xref ref-type="bibr" rid="B21">2010a</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Respiration</td>
+<td valign="top" align="left">&#x003BC;mol O2/(mg WW<sup>&#x0002A;</sup>h), &#x003BC;mol O2/(g DW<sup>&#x0002A;</sup>h)</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Temperate, Polar, Tropical</td>
+<td valign="top" align="left">Adult, Juvenile</td>
+<td valign="top" align="left">Comeau et al., <xref ref-type="bibr" rid="B19">2010b</xref>; Maas et al., <xref ref-type="bibr" rid="B49">2016</xref>, <xref ref-type="bibr" rid="B48">2018</xref>; Lischka and Riebesell, <xref ref-type="bibr" rid="B47">2017</xref>; Comeau (unpublished)</td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Excretion rate</td>
+<td valign="top" align="left">&#x003BC;mol N/(g DW<sup>&#x0002A;</sup>h)</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Polar, Tropical</td>
+<td valign="top" align="left">Adult</td>
+<td valign="top" align="left">Lischka and Riebesell, <xref ref-type="bibr" rid="B47">2017</xref>; Comeau (unpublished)</td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Gut clearance</td>
+<td valign="top" align="left">1/h</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Polar</td>
+<td valign="top" align="left">Juvenile</td>
+<td valign="top" align="left">Comeau et al., <xref ref-type="bibr" rid="B21">2010a</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Shell repair</td>
+<td valign="top" align="left">calcein activity</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Temperate</td>
+<td valign="top" align="left">Adult</td>
+<td valign="top" align="left">Maas et al., <xref ref-type="bibr" rid="B48">2018</xref></td>
+</tr>
+<tr>
+<td valign="top" align="left">Lethal</td>
+<td valign="top" align="left">Larval survival</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Temperate</td>
+<td valign="top" align="left">Larvae</td>
+<td valign="top" align="left">Thabet et al., <xref ref-type="bibr" rid="B65">2015</xref></td>
+</tr>
+<tr>
+<td/>
+<td valign="top" align="left">Survival</td>
+<td valign="top" align="left">%</td>
+<td valign="top" align="left">Negative</td>
+<td valign="top" align="left">Polar, Temperate, West Coast</td>
+<td valign="top" align="left">Adult, Juveniles</td>
+<td valign="top" align="left">Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>; Busch et al., <xref ref-type="bibr" rid="B17">2014</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>; Bednar&#x00161;ek (submitted)</td>
+</tr>
+</tbody>
+</table>
+</table-wrap>
+<table-wrap position="float" id="T2">
+<label>Table 2</label>
+<caption><p>Temperatures and response measures of studies used for meta-analysis. Only <italic>L. helicina</italic> studies have been included.</p></caption>
+<table frame="hsides" rules="groups">
+<thead>
+<tr>
+<th valign="top" align="left"><bold>Study</bold></th>
+<th valign="top" align="left"><bold>Life stage</bold></th>
+<th valign="top" align="center"><bold>Tmin [control]</bold><break/> <bold> (<sup><bold>&#x000B0;</bold></sup>C)</bold></th>
+<th valign="top" align="center"><bold>Tmid</bold><break/> <bold> (<sup><bold>&#x000B0;</bold></sup>C)</bold></th>
+<th valign="top" align="center"><bold>Tmax</bold><break/> <bold> (<sup><bold>&#x000B0;</bold></sup>C)</bold></th>
+<th valign="top" align="left"><bold>Response measures</bold></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td valign="top" align="left">Lischka et al. (<xref ref-type="bibr" rid="B45">2011</xref>)</td>
+<td valign="top" align="left">Juveniles</td>
+<td valign="top" align="center">3</td>
+<td valign="top" align="center">5.5</td>
+<td valign="top" align="center">8</td>
+<td valign="top" align="left">Growth</td>
+</tr>
+<tr>
+<td valign="top" align="left">Lischka et al. (<xref ref-type="bibr" rid="B45">2011</xref>)</td>
+<td valign="top" align="left">Juveniles</td>
+<td valign="top" align="center">3</td>
+<td valign="top" align="center">5.5</td>
+<td valign="top" align="center">8</td>
+<td valign="top" align="left">Survival</td>
+</tr>
+<tr>
+<td valign="top" align="left">Bednarsek (unpublished)</td>
+<td valign="top" align="left">Juveniles</td>
+<td valign="top" align="center">8.5</td>
+<td/>
+<td valign="top" align="center">13</td>
+<td valign="top" align="left">Survival</td>
+</tr>
+<tr>
+<td valign="top" align="left">Lischka and Riebesell (<xref ref-type="bibr" rid="B46">2012</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">2</td>
+<td/>
+<td valign="top" align="center">7</td>
+<td valign="top" align="left">Survival</td>
+</tr>
+<tr>
+<td valign="top" align="left">Lischka and Riebesell (<xref ref-type="bibr" rid="B46">2012</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">2</td>
+<td/>
+<td valign="top" align="center">7</td>
+<td valign="top" align="left">Severe dissolution</td>
+</tr>
+<tr>
+<td valign="top" align="left">(Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">2</td>
+<td/>
+<td valign="top" align="center">7</td>
+<td valign="top" align="left">Growth</td>
+</tr>
+<tr>
+<td valign="top" align="left">Lischka and Riebesell (<xref ref-type="bibr" rid="B47">2017</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">2.3</td>
+<td valign="top" align="center">5.6</td>
+<td valign="top" align="center">6.8</td>
+<td valign="top" align="left">Growth</td>
+</tr>
+<tr>
+<td valign="top" align="left">Lischka and Riebesell (<xref ref-type="bibr" rid="B47">2017</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">2.3</td>
+<td valign="top" align="center">5.6</td>
+<td valign="top" align="center">6.8</td>
+<td valign="top" align="left">Respiration</td>
+</tr>
+<tr>
+<td valign="top" align="left">Lischka and Riebesell (<xref ref-type="bibr" rid="B47">2017</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">2.3</td>
+<td valign="top" align="center">5.6</td>
+<td valign="top" align="center">6.8</td>
+<td valign="top" align="left">Excretion Rate</td>
+</tr>
+<tr>
+<td valign="top" align="left">Comeau et al. (<xref ref-type="bibr" rid="B21">2010a</xref>)</td>
+<td valign="top" align="left">Juveniles</td>
+<td valign="top" align="center">0.3</td>
+<td/>
+<td valign="top" align="center">3.8</td>
+<td valign="top" align="left">Respiration</td>
+</tr>
+<tr>
+<td valign="top" align="left">Comeau et al. (<xref ref-type="bibr" rid="B21">2010a</xref>)</td>
+<td valign="top" align="left">Juveniles</td>
+<td valign="top" align="center">0.5</td>
+<td/>
+<td valign="top" align="center">3.9</td>
+<td valign="top" align="left">Calcification</td>
+</tr>
+<tr>
+<td valign="top" align="left">Maas et al. (<xref ref-type="bibr" rid="B49">2016</xref>)</td>
+<td valign="top" align="left">Adults</td>
+<td valign="top" align="center">10</td>
+<td/>
+<td/>
+<td valign="top" align="left">Respiration</td>
+</tr>
+</tbody>
+</table>
+</table-wrap>
+</sec>
+<sec>
+<title>Breakpoint Analyses</title>
+<p>Pteropods experience variable exposure to low &#x003A9;<sub>ar</sub> and low DO and occasional thermal stress in their natural environment. As used here, a threshold is defined as the point at which there is a statistically significant change in specific pteropod response (Y-axis) for an incremental change in the environmental stressor (x-axis; e.g., &#x003A9;<sub>ar</sub>). The goal of breakpoint analyses was to identify thresholds from each set of published studies, documenting &#x003A9;<sub>ar</sub> stress effects on pteropod responses. To link pteropod responses with &#x003A9;<sub>ar</sub> stress specifically, we have excluded the remaining responses that showed either insignificant response in meta-analyses, with datapoints from these studies not being included in the subsequent breakpoint analyses. We only focused on the &#x003A9;<sub>ar</sub> stress-related threshold derived from negatively affected responses, but throughout the study, we acknowledged that two insignificant results also exist (e.g., excretion, respiration).</p>
+<p>For experimental data, we evaluated the transition from no observed effect (experimental control) to statistically significant least observed effects (LOE) and severe observed effect (SOE, <xref ref-type="supplementary-material" rid="SM1">Supplementary Figure 1</xref>). For field-based stress-response studies, piecewise regression analysis was used to identify the breakpoint in slopes in the response measures over the gradient in OA stress (package &#x0201C;segmented&#x0201D;; version 2.15.1, Muggeo, <xref ref-type="bibr" rid="B57">2008</xref>; R Core Team, <xref ref-type="bibr" rid="B59">2012</xref>). For the same measures, we retained information on duration during threshold derivation for each pathway all thresholds were duration dependent. While meta-analysis was used to study the impact of confounding effects on the threshold, the result of meta-analysis was not directly applied to the breakpoint analyses.</p>
+</sec>
+<sec>
+<title>Expert Assessment of Uncertainty and Determination of Appropriate Exposure Duration</title>
+<p>An expert working group, with their contributions acknowledged through their co-authorship in this paper, was assembled at the outset of the synthesis process. The scientists that comprised this group were chosen based on depth of knowledge and expertise in pteropod physiology and responses to OA and multiple stressors, as well as their demography, population dynamics, and life history strategies. The expert working group added unpublished studies to the database and provided a review process for both the meta-analysis and threshold analyses (e.g., Teck et al., <xref ref-type="bibr" rid="B64">2010</xref>). This type of check was important because all of the studies were treated equally in the analyses, despite potentially unequal levels of data quality and quantity. The experts were provided with the opportunity to refine the interpretation of the analytical outcomes based on their knowledge of how those studies should be weighted. For each response measure, each expert identified the OA threshold they would assign based on the breakpoint analysis. In cases where the experts disagreed with the analytical result and were divided (which was rare) the threshold value with the most votes was adopted; if there was not a clear majority, the value was discussed amongst the experts until a consensus was reached. Meta-analysis greatly simplified the work of experts, enabling the identification of thresholds from 22 response measures and duration combinations down to five major endpoints represented on the final graphic.</p>
+<p>In addition, there was an unequal quantity of study results, as well as differing levels of agreement among studies, for each of the pathways examined. To enhance the applicability for each of the findings, the experts were asked to provide a confidence level for each pathway threshold. This was done using the Intergovernmental Panel on Climate Change (IPCC) confidence model. This metric qualitatively expresses the confidence in the validity of a finding, on the type, amount, quality, and consistency of evidence to assign a confidence level (<xref ref-type="supplementary-material" rid="SM1">Supplementary Figure 2</xref>). An uncertainty rating was assigned based on IPCC uncertainty guidance that evaluates the confidence of findings in terms of evidence and agreement (low, medium, high; Mastrandrea et al., <xref ref-type="bibr" rid="B53">2010</xref>). Meta-analysis results were used as an aid to discuss the confidence score.</p>
+<p>Finally, the experts were asked to identify the most appropriate time frame over which the thresholds should be applied. The range of exposure durations varied among the underlying studies and expert judgment was needed to determine whether these were inherently acute as opposed to chronic exposure responses, and the extent to which fluctuations above and below these thresholds were cumulative.</p>
+</sec>
+<sec>
+<title>Applying Thresholds to Biogeochemical Model Outputs</title>
+<p>Experts discussed guidance that should be provided in order to achieve a more consistent application of these threshold to ocean observations and ocean numerical model output. They recommended use of measures such as intensity, duration, and severity of departure from the thresholds, based on Hauri et al. (<xref ref-type="bibr" rid="B32">2013</xref>). Intensity represents the magnitude of the departure from the threshold, calculated as the negative average deviation from the threshold. The duration represents the number of days below the threshold expressed as a % of the total analysis period. The severity is the product between the intensity and duration, with the % time of &#x003A9;<sub>ar</sub> below the threshold deviation. Calculations of duration, intensity, and severity of departure from the derived OA thresholds were carried out through the use of a set of model simulations from the Regional Ocean Modeling System (ROMS; Shchepetkin and McWilliams, <xref ref-type="bibr" rid="B62">2005</xref>, <xref ref-type="bibr" rid="B63">2009</xref>), with biogeochemical elements (Biogeochemical Elemental Cycling; BEC, Moore et al., <xref ref-type="bibr" rid="B55">2004</xref>) that has been developed for the CCS, the Pacific Coast of North America. The thresholds were particularly applied to the southern part of the CCS, particularly for the region of California.</p>
+<p>The ROMS-BEC model provides a realistic three-dimensional representation of the physical circulation (Renault et al., <xref ref-type="bibr" rid="B60">n.d.</xref>) and the biogeochemical cycles of nutrients, oxygen, inorganic, and organic carbon species, and several plankton functional groups (Deutsch et al., <xref ref-type="bibr" rid="B23">n.d.</xref>). &#x003A9;<sub>ar</sub> was calculated based on temperature and oxygen fields of the ROMS-BEC model using the Juranek et al. (<xref ref-type="bibr" rid="B38">2009</xref>) algorithm. In separate publications, we describe the model set up, and demonstrate that it captures the broad patterns of physical circulation, productivity, dissolved nutrients, and DO along the CCS, and their temporal variability and trends (Deutsch et al., <xref ref-type="bibr" rid="B23">n.d.</xref>; Renault et al., <xref ref-type="bibr" rid="B60">n.d.</xref>). The simulation analyzed here is a downscaling of a 4 km-resolution US West Coast solution to the southern portion of the California coast (Kessouri et al., <xref ref-type="bibr" rid="B40">n.d.</xref>), with data deriving directly from the models. It runs with a spatial resolution of 1 km, submesoscale permitting, and spans the 10-year period from 1997 to 2006 (Deutsch et al., <xref ref-type="bibr" rid="B23">n.d.</xref>; Renault et al., <xref ref-type="bibr" rid="B60">n.d.</xref>) at 1 km spatial resolution and 1-day average outputs (Kessouri et al., <xref ref-type="bibr" rid="B40">n.d.</xref>). Daily &#x003A9;<sub>ar</sub> averages of 0&#x02013;200 m depth in the water column were used either over 2 periods for mild dissolution and survival, respectively over the 10-year period from 1996 to 2007. The threshold diagnostics included two case studies. First, juvenile mild dissolution (&#x003A9;<sub>ar</sub> threshold of 1.5 for a duration of 5 days) was applied for a 2-month period, between April and May, which coincides with the presence of early life stages (larval and juvenile) along the southern part of CCS (Wang et al., <xref ref-type="bibr" rid="B68">2017</xref>) that are most susceptible to mild dissolution, for a total of 610 days over the 10-year simulation. Second, threshold for severe dissolution (&#x003A9;<sub>ar</sub> threshold of 1.2 for 14 days duration) was applied to the averaged 0&#x02013;200 m water column over the same time period and across the same spatial scales as the mild dissolution threshold.</p>
+</sec>
+</sec>
+<sec sec-type="results" id="s3">
+<title>Results</title>
+<sec>
+<title>Omega Saturation State as the Consensus Measure of OA Stress</title>
+<p>All 15 studies selected for the final threshold identification used aragonite saturation state (&#x003A9;<sub>ar</sub>) as the chemical measure of organismal stress (<xref ref-type="fig" rid="F2">Figure 2</xref>). The majority of focal endpoints had demonstrated response to &#x003A9;<sub>ar</sub>, which was also a preferred proxy because the pH and pCO<sub>2</sub> only showed unambiguous responses for a few sublethal endpoints (e.g., metabolic and behavioral responses). &#x003A9;<sub>ar</sub> response in experimental treatments spanned a range of under- and super-saturated conditions (&#x003A9;<sub>ar</sub> of 0.7&#x02013;3.2; <xref ref-type="fig" rid="F2">Figure 2A</xref>), with exposure duration varying from days to months (<xref ref-type="fig" rid="F2">Figure 2B</xref>).</p>
+</sec>
+<sec>
+<title>Meta-Analysis Informs Evaluation of Response Measures and Evaluation of Confounding Factors</title>
+<p>After pooling pteropod data across species, life stages, and geographic locations, a significant negative response to &#x003A9;<sub>ar</sub> was found across most exposure responses, physiological and lethal processes, indicating a high signal-to-noise ratio (<xref ref-type="fig" rid="F3">Figure 3</xref>). Severe shell dissolution, egg developmental impairment, larval growth, and survival had the greatest magnitude of Logarithmic Response Ratio (LnRR) response to &#x003A9;<sub>ar</sub>, and thus were prioritized for threshold development. In contrast, a few processes had insignificant LnRR, interpreted as either poor signal-to-noise ratio (e.g., excretion rates), or insufficient datapoints (e.g., larval survival), and were excluded from threshold synthesis. Finally, some processes showed either a significant positive response of the stress (gut clearance), or insignificant LnRR response (respiration, excretion rate). The threshold synthesis focused on deriving thresholds only for significant negative biological responses. Our results for pteropods show great uniformity of within-taxa impairment responses to OA, lending support for the decision to pool data across experiments when considering the thresholds during the final synthesis phase. We elaborate on these four aspects of response below.</p>
+<fig id="F3" position="float">
+<label>Figure 3</label>
+<caption><p><bold>(A)</bold> Forest plot of &#x003A9;<sub>ar</sub> effect on various biological processes across exposure response, sublethal, and lethal responses in pteropods. The numbers in the parenthesis indicate the number of experiments for each response measure, error bars indicate 95% confidence intervals. LnRR (Logarithmic response ratio) indicates the magnitude of response with its significance (<italic>p</italic> &#x0003C; 0.05) indicated by the asterisks. Percentage values along the top of the figure indicate percent decrease in the given endpoint, compared to the control. <bold>(B)</bold> &#x0201C;Effect&#x0201D; (box-and-whiskers) and &#x0201C;control&#x0201D; (rectangles) conditions as used in the experimental conditions, with the dotted line positioned at &#x003A9;<sub>ar</sub> &#x0003D; 1 and 1.8 for comparison with known biogeochemical &#x003A9;<sub>ar</sub> thresholds.</p></caption>
+<graphic xlink:href="fmars-06-00227-g0003.tif"/>
+</fig>
+<p>The magnitude of sublethal and lethal responses was predominantly life-stage specific. Larvae and juveniles were substantially more affected by &#x003A9;<sub>ar</sub> than adults, while egg sensitivity was comparable to adults (<xref ref-type="fig" rid="F4">Figure 4</xref>). We observed the greatest reduction in survival in juveniles, and significant for larvae, whereas no effects were detected for adults, consistent with Dupont et al. (<xref ref-type="bibr" rid="B24">2010</xref>) and Kroeker et al. (<xref ref-type="bibr" rid="B41">2013</xref>). A pronounced sensitivity of larvae and juveniles suggest that the &#x003A9;<sub>ar</sub> exposure of early pteropod life stages could represent a population bottleneck, a key consideration to translate effects from individuals to population level (<italic>sensu</italic> Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B11">2016</xref>). For this reason, threshold analyses were life stage-specific for individual endpoints, when meta-analysis could not otherwise justify their combination.</p>
+<fig id="F4" position="float">
+<label>Figure 4</label>
+<caption><p>The variability in LnRR responses across <bold>(A)</bold>, exposure response, sublethal, and lethal responses, <bold>(B)</bold>, across various life-stages, and <bold>(C)</bold>, with specific regionality. LnRR (Logarithmic response ratios) indicate the magnitude of the response, with the asterisks indicating its significance (negative associated with negative LnRR values; and positive associated with positive LnRR values). LnRR value crossing zero line indicates the insignificance of the response.</p></caption>
+<graphic xlink:href="fmars-06-00227-g0004.tif"/>
+</fig>
+<p>Species-specific responses represent additional sources of variability, as demonstrated by highly variable LnRR, albeit with an overall significant negative response, except for significantly less sensitive temperate species (<italic>L. retroversa</italic>; <xref ref-type="fig" rid="F4">Figure 4</xref>). Species found in the upwelling and polar regions had the greatest overall OA response, indicating similar vulnerability across habitats with some of the most severe OA gradients. In addition, tropical species also show a significant negative sublethal response, comparable with an LnRR to their west coast counterparts (<xref ref-type="fig" rid="F4">Figure 4</xref>). The LnRR of temperate species was only significant when data on highly variable respiration responses were removed from the meta-analysis. LnRR differences on lethal endpoints between the species of divergent geographic origin suggest local populations may have a differential response to &#x003A9;<sub>ar</sub> stress. Despite this, significantly negative LnRR responses across species provided evidence to combine experimental studies during the threshold synthesis stage.</p>
+<p>Finally, meta-analysis of six different response measures combining thermal with &#x003A9;<sub>ar</sub> stress significantly increased the magnitude of severe dissolution and mortality (<xref ref-type="fig" rid="F5">Figure 5</xref>), changed the direction of the LnRR for the sublethal responses (e.g., increased respiration), or resulted in no significant effect (e.g., calcification, excretion growth). Meta-analyses cannot distinguish between these additive and synergistic effects, but evidence exists that these two stressors can synergistically impact sublethal and lethal endpoints (Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>).</p>
+<fig id="F5" position="float">
+<label>Figure 5</label>
+<caption><p>Meta-analysis of OA (&#x003A9;<sub>ar</sub>) and warming effects on the variety of response measures at ambient and elevated temperature, with underlying &#x003A9;<sub>ar</sub> conditions <bold>(A)</bold> Forest plot of &#x003A9;<sub>ar</sub> and thermal effect across exposure response, sublethal, and lethal responses in pteropods. The numbers in the parenthesis indicate the number of experiments for each response measure. LnRR (Logarithmic response ratios) indicates the magnitude of response with its significance (<italic>p</italic> &#x0003C; 0.05) indicated by the asterisks. <bold>(B)</bold> &#x0201C;Effect&#x0201D; (box-and-whiskers) and &#x0201C;control&#x0201D; (rectangles) conditions as used in the experimental conditions, with the dotted line positioned at &#x003A9;<sub>ar</sub> &#x0003D; 1 and 1.8 for comparison with known biogeochemical &#x003A9;<sub>ar</sub> thresholds.</p></caption>
+<graphic xlink:href="fmars-06-00227-g0005.tif"/>
+</fig>
+</sec>
+<sec>
+<title>Synthesis of Thresholds by Endpoints</title>
+<p>Expert synthesis identified duration-dependent thresholds for &#x003A9;<sub>ar</sub> effects on dissolution, calcification, growth, egg development, and survival (<xref ref-type="fig" rid="F6">Figure 6</xref>), ranging from 1.5&#x02013;0.9, with assigned uncertainties (<xref ref-type="fig" rid="F7">Figure 7</xref>; <xref ref-type="supplementary-material" rid="SM1">Supplementary Figure 2</xref>).</p>
+<fig id="F6" position="float">
+<label>Figure 6</label>
+<caption><p>Synthesis of thresholds related to six different endpoints, characterized by its magnitude (&#x003A9;<sub>ar</sub>), and duration of exposure response. The thresholds were determined based on experimental and field data using breakpoint analyses and expert consensus.</p></caption>
+<graphic xlink:href="fmars-06-00227-g0006.tif"/>
+</fig>
+<fig id="F7" position="float">
+<label>Figure 7</label>
+<caption><p>Confidence score based on the combination of evidence and agreement for six different endpoints as determined by the expert consensus. Figure adapted from IPCC 2014 report.</p></caption>
+<graphic xlink:href="fmars-06-00227-g0007.tif"/>
+</fig>
+<sec>
+<title>Mild and Severe Shell Dissolution</title>
+<p>Five different exposure measures were combined into either mild (including opacity, surface shell dissolution and transmittance) or severe (deeper) shell dissolution (<xref ref-type="table" rid="T1">Table 1</xref>). Based on comparable magnitude of LnRR across disparate measures of dissolution, life stages and species, meta-analysis provided support for aggregating various measures. The presence of mild shell dissolution is the most sensitive measure, providing an early warning response, while severe dissolution imposes sublethal impairment because it likely requires additional energetic costs for repair and maintenance (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B11">2016</xref>; Peck et al., <xref ref-type="bibr" rid="B58">2018</xref>).</p>
+<p>Mild and severe shell dissolution processes differ substantially in their thresholds, which ranged from 1.06 &#x0003C; &#x003A9;<sub>ar</sub> &#x0003C; 1.59 for 2&#x02013;8 weeks, respectively (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B13">2014a</xref>; Bergan et al., <xref ref-type="bibr" rid="B15">2017</xref>; <xref ref-type="table" rid="T1">Table 1</xref>). These experimentally derived thresholds were independently verified from a field stress-response study, with derived changepoint threshold of &#x003A9;<sub>ar</sub> &#x0003D; 1.3 (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B9">2014b</xref>; <xref ref-type="supplementary-material" rid="SM1">Supplementary Figure 1</xref>). There was robust consensus among the experts with high levels of agreement, that dissolution is not species- or life stage-dependent (<xref ref-type="fig" rid="F7">Figure 7</xref>). The thresholds for mild and severe dissolution were set at &#x003A9;<sub>ar</sub> &#x0003D; 1.50 for 5 days and &#x003A9;<sub>ar</sub> &#x0003D; 1.20 for 14 days, respectively, with the highest confidence score (99%) assigned (<xref ref-type="fig" rid="F7">Figure 7</xref>).</p>
+</sec>
+<sec>
+<title>Calcification</title>
+<p>In comparison with dissolution, calcification response was less sensitive and less consistent to &#x003A9;<sub>ar</sub>, the latter attributable to differences in life history and energetic state characteristics. This implies variable control over calcification processes, likely because calcification is energetically expensive when sustained at low &#x003A9;<sub>ar</sub> gradients (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>). While juveniles showed reduced calcification at low &#x003A9;<sub>ar</sub> (Comeau et al., <xref ref-type="bibr" rid="B21">2010a</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>), an increase in calcification was seen in the less sensitive adults of <italic>L. retroversa</italic> (Maas et al., <xref ref-type="bibr" rid="B48">2018</xref>). Experimentally derived LOE ranged from &#x003A9;<sub>ar</sub> &#x0003D; 1.25 for 3 days (Comeau et al., <xref ref-type="bibr" rid="B21">2010a</xref>) to &#x003A9;<sub>ar</sub> &#x0003D; 1.02 for 1-3-week duration (Maas et al., <xref ref-type="bibr" rid="B48">2018</xref>), which coincides with a significant calcification decline also in <italic>Heliconoides inflatus</italic> (Moya et al., <xref ref-type="bibr" rid="B56">2016</xref>). These duration-dependent thresholds were validated with a field-derived changepoint of &#x003A9;<sub>ar</sub> &#x0003D; 1.02 (SE &#x0003D; 0.07; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>). While calcification processes might still be confounded by the species- and life stage-responses, meta-analysis supported a decision that the thresholds could be used across potentially confounding parameters. As such, calcification was positioned at &#x003A9;<sub>ar</sub> &#x0003D; 1.25 for 7 days of exposure. This threshold varied from medium-to-robust evidence and medium-to-high agreement, with final expert consensus giving it an overall medium-high confidence score.</p>
+</sec>
+<sec>
+<title>Growth Reduction</title>
+<p>Shell growth parameters in juveniles included shell diameter, length, or their ratios (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>; respectively), while the larval growth was measured using calcein (Comeau et al., <xref ref-type="bibr" rid="B19">2010b</xref>). Shell growth was negatively correlated to &#x003A9;<sub>ar</sub> and showed a uniform response; meta-analysis demonstrated that responses were confounded by life stage but not by species. Larval growth impairment showed a significant difference in the magnitude of response in comparison with adults and was one of the most sensitive to &#x003A9;<sub>ar</sub>. Of those studies measuring &#x003A9;<sub>ar</sub> growth impacts, data could only be obtained for the study by Manno et al. (<xref ref-type="bibr" rid="B51">2012</xref>) but not from Thabet et al. (<xref ref-type="bibr" rid="B65">2015</xref>) and Comeau et al. (<xref ref-type="bibr" rid="B19">2010b</xref>) because LOE could not be extracted, or the uncertainty was too great, yet both studies demonstrated a significant decrease in larval growth and developmental delay. The derived LOE based on Manno et al. (<xref ref-type="bibr" rid="B51">2012</xref>) was &#x003A9;<sub>ar</sub> &#x0003D; 1.15 for 7 days. In addition, field and laboratory studies agree with reduced shell length and thickness at &#x003A9;<sub>ar</sub> &#x0007E; 1 (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>), providing a solid cross-validation of the expert-selected threshold. The growth threshold is readily applicable for slower-growing polar species but might be more difficult to extrapolate at different latitudes, given species-specific growth patterns. An additional uncertainty is attributable to disparate sizes of experimental organisms among the studies. Therefore, the growth threshold was assigned medium evidence and medium-to-high agreement, yielding an overall medium-to-high confidence score. While the uncertainty was too large to identify a threshold specifically for larval growth, we recognized its importance as an independent endpoint.</p>
+<p>Severe dissolution, calcification, and growth showed close proximity of the &#x003A9;<sub>ar</sub> thresholds, all occurring within &#x000B1;0.1 unit and within a duration of 7&#x02013;14 days. This proximity of the thresholds indicated that all of these processes are either simultaneously affected or one process results in a cascade of responses, provided sufficient duration of exposure. For example, while calcification is a more sensitive process, it can affect growth through a trade-off, such that the organisms&#x00027; use of additional energy for calcification results in a reduced energy scope for growth. The threshold for mild dissolution is much higher than for severe dissolution, indicating this to be predominantly a geochemical process that is initiated by changes in &#x003A9;<sub>ar</sub> in external conditions rather than organismal response.</p>
+</sec>
+<sec>
+<title>Pre-larval Development</title>
+<p>Maternal OA exposure during only the egg-brood phase resulted in smaller eggs with lower carbon content, while embryonic OA exposure during the embryonic development phase retarded the development rate. Combined maternal and embryonic exposure to &#x003A9;<sub>ar</sub> &#x0003C; 0.90 for 3&#x02013;5 days reduced the percentage of eggs successfully reaching the organogenesis stage by 80% (Manno et al., <xref ref-type="bibr" rid="B52">2016</xref>). Although this study demonstrated the effect of maternal exposure on egg development, the threshold was at &#x003A9;<sub>ar</sub> &#x0003C; 0.90 for 2 days. Given the limited evidence, the overall confidence score for this threshold was medium-to-low. As such, use of the egg development threshold is caveated, particularly with respect to species difference; it is relevant for species (e.g., <italic>L. helicina)</italic> in which shell development occurs within the egg capsule, but not for other species (e.g., <italic>L. retroversa</italic>) that hatch to unshelled larvae after spawning and develop into veligers with a cup-shaped shell or are egg brooders with a protected egg development phase, as in the case of <italic>H. inflatus</italic> (Lalli and Gilmer, <xref ref-type="bibr" rid="B43">1989</xref>).</p>
+</sec>
+<sec>
+<title>Survival</title>
+<p>The final consideration of survival thresholds was based on <italic>L. helicina</italic> juveniles from polar and upwelling regions (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>; Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>). The LOEs ranged from &#x003A9;<sub>ar</sub> &#x0003D; 0.94 for a 4-week lab experiment (Lischka et al., <xref ref-type="bibr" rid="B45">2011</xref>) to &#x003A9;<sub>ar</sub> &#x0003D; 1.06 for 6-week exposure in a field experiment (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>). The juvenile and adult survival threshold was set to &#x003A9;<sub>ar</sub> &#x0003D; 0.95 for 14 days. Meta-analysis results showed significant variation of LnRR in survival between the juveniles and adults, as well as for the species-specific response with greater lethality in upwelling species.</p>
+<p>Although several studies examined the survival of pteropods, the range of responses varied. No effect on survival was found when the experimental duration was &#x0003C;1 week (Seibel, unpublished data; Manno et al., <xref ref-type="bibr" rid="B51">2012</xref>). Survival rates across studies depended on the difference in nutritional and energetic status of organisms (Seibel et al., <xref ref-type="bibr" rid="B61">2012</xref>) and their history of exposure (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B10">2017</xref>). This affected the intercept on the Y-axis (% survival) but neither the slope of the relationship nor the threshold, which was comparable for both studies. In addition, a significant decrease in larval survival was reported in only one study (Thabet et al., <xref ref-type="bibr" rid="B65">2015</xref>), but due to the high variability of this study, it was excluded from the threshold synthesis. Because survival responses are life-stage specific and attributed to a variety of confounding parameters, such as food availability, temperature, or exposure history, and a well-documented captivity effect of cultured pteropods, the survival threshold was designated a low confidence score.</p>
+</sec>
+</sec>
+<sec>
+<title>Demonstration of Threshold Application to Ocean Model Numerical Simulations</title>
+<p>Application of the duration, intensity, and severity of departure of the mild dissolution and survival thresholds to ROMS-BEC numerical simulations of the CCS illustrates key points in their application (<xref ref-type="fig" rid="F8">Figure 8</xref>). First, a comparison of thresholds of mild (<xref ref-type="fig" rid="F8">Figures 8A&#x02013;C</xref>) vs. severe dissolution (<xref ref-type="fig" rid="F8">Figures 8D&#x02013;F</xref>) applied to modeled &#x003A9;<sub>ar</sub> represents bookends of the range of impacts related to shell processes. While conditions appear to exist that frequently induces mild dissolution in pteropod vertical habitat, the incidence of crossing severe dissolution threshold was less common, mostly along the onshore region at a lower part of the 200 m vertical habitat. Second, each panel provides spatially explicit information on the magnitude of departure from the threshold (<xref ref-type="fig" rid="F8">Figures 8A,D</xref>), the percent of time it occurs (<xref ref-type="fig" rid="F8">Figures 8A,E</xref>) and the severity of those departures, combining the magnitude and duration of exposure into one metric (<xref ref-type="fig" rid="F8">Figures 8C,F)</xref>.</p>
+<fig id="F8" position="float">
+<label>Figure 8</label>
+<caption><p>Examples of threshold applications to modeled estimates of &#x003A9;<sub>ar</sub> at 200 m off the entire California coast. Magnitude, duration, and severity of exposure were calculated for two thresholds, respectively: <bold>(A&#x02013;C)</bold>, Mild dissolution threshold of juvenile pteropods (&#x003A9;<sub>ar</sub> &#x0003D; 1.5; applied for 5 days over the period of March to May); <bold>(D&#x02013;F)</bold>, severe dissolution of juvenile pteropods (&#x003A9;<sub>ar</sub> &#x0003D; 1.2; applied for 14 days over the period of March to May).</p></caption>
+<graphic xlink:href="fmars-06-00227-g0008.tif"/>
+</fig>
+<p>As illustrated here, there is a consistent pattern of increasing magnitude, duration, and severity from offshore to onshore. For both processes (mild and severe dissolution), the threshold represented on the 2-dimensional maps of the saturation state of &#x003A9;<sub>ar</sub> show deviations from the threshold in the magnitude, duration, and severity of the seasonal exposure that coincided with pteropod spawning. The model shows that, on average, the greatest magnitude, and severity of exposure is in the shelf regions, with approximately 80 and 20% time exposure below the threshold; and 30 and 20% deviation below the threshold for the mild and severe dissolution, respectively. This implies that the early life stages are most susceptible to dissolution during their most vulnerable periods.</p>
+</sec>
+</sec>
+<sec sec-type="discussion" id="s4">
+<title>Discussion</title>
+<sec>
+<title>Global Synthesis of the Effects of OA on Pteropods: Synthesis and Comparison With Other Organism Groups</title>
+<p>Meta-analysis and global literature review of threshold demonstrated the high sensitivity of pteropods across multiple responses to OA. The meta-analysis demonstrated (1) significant, negative responses to decreasing &#x003A9;<sub>ar</sub> across most response measures, (2) the magnitude of response was duration and life-stage specific, and (3) temperature enhanced the magnitude of two responses negatively impacted by &#x003A9;<sub>ar</sub>, shell dissolution, and survival. Comparison of pteropod meta-analyses across broader marine organisms (Kroeker et al., <xref ref-type="bibr" rid="B41">2013</xref>) shows that pteropods bore very similar responses with most calcifying groups, including negative responses across survival, calcification, growth, and development. The greatest comparable magnitude of responses were with the diverse group across the entire mollusk group, especially the sensitivity of the early-life stages. In comparison with the other groups, pteropods show more sensitivity in developmental response. When temperature responses are included in the meta-analysis, the trend is noticeable toward lower survival in both pteropods (this study) and the other calcifiers (Kroeker et al., <xref ref-type="bibr" rid="B41">2013</xref>); however, the difference between OA effects of control and elevated temperature does not explain the significant amount of variation in those responses.</p>
+<p>With respect to the threshold comparison with previous studies, oysters (Pacific, Olympia and Eastern oyster) and mussels showed great similarity in the magnitude of thresholds with our current study, although the exposure duration for these species have not been defined. Pteropod mild shell dissolution at &#x003A9;<sub>ar</sub> &#x0003D; 1.5, an early warning response, is comparable to sublethal thresholds for oysters or mussel larvae in the &#x003A9;<sub>ar</sub> range of 1.4 and 2 (Barton et al., <xref ref-type="bibr" rid="B7">2012</xref>; Hettinger et al., <xref ref-type="bibr" rid="B34">2012</xref>) and &#x003A9;<sub>ar</sub> &#x0003D; 1.8 (Gaylord et al., <xref ref-type="bibr" rid="B26">2011</xref>). In terms of acute responses, the pteropod survival threshold of &#x003A9;<sub>ar</sub> &#x0003D; 0.95 was lower (i.e., occurring at higher &#x003A9;<sub>ar</sub> stress), yet analogous to bivalve larvae sublethal acute threshold at &#x003A9;<sub>ar</sub> &#x0003D; 1.2 (Waldbusser et al., <xref ref-type="bibr" rid="B67">2015</xref>). The differences are life-stage specific; larval oyster stages have the greatest sensitivity, while pteropod thresholds reflects a sensitivity across all life stages. Higher threshold values (&#x003A9;<sub>ar</sub> &#x0003E; 1.5) are referenced in consideration with the cumulative effects of all biological processes that can compromise the overall biological status (Gimenez et al., <xref ref-type="bibr" rid="B27">2018</xref>). As such, our pteropod thresholds are valid, yet conservative estimates for individual endpoints, but do not address the cumulative impact of impairment pathways.</p>
+</sec>
+<sec>
+<title>Advantages to Applying Thresholds to Biogeochemical Model Output</title>
+<p>Scientific consensus on OA thresholds is key for their application to OA status and trend assessments, predictions of the effects of climate change, assessment of impact of local pollution inputs, proposed remediation strategies, and as the foundation for OA water quality goals (Weisberg et al., <xref ref-type="bibr" rid="B69">2016</xref>). However, guidance is required for their consistent application, particularly with respect to decisions on how data should be aggregated to assess the spatial extent and temporal duration needed to trigger a biological endpoint. Numerical model simulations were used to illustrate the basic metrics of duration-dependent threshold applications (magnitude, duration, severity; Hauri et al., <xref ref-type="bibr" rid="B32">2013</xref>) and can be used to indicate reduced habitat suitability for pteropods. Appropriate vertical aggregation of observations or modeled output remains a key question. In our particular case, experts delineated the maximum depth limit to which these thresholds should be applied (&#x0003C;500 m), noting that the most abundant pteropod species are typically limited to the upper 200 m of the water column (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B12">2012a</xref>); however, the experts were challenged to provide simple guidance on what statistical approaches to use when aggregating the data across the vertical or spatial scales to demonstrate the reduction in suitable habitat that would result in population level effects. The challenge lies in a variety of complex factors that can impact population response that work across time scales not necessarily aligned with the observed responses.</p>
+<p>One of the most important considerations is to understand these thresholds within the context of the pteropod life cycle, particularly the timing of reproduction and growth against the seasonal &#x003A9;<sub>ar</sub> settings, related to upwelling cycles (Feely et al., <xref ref-type="bibr" rid="B25">2008</xref>), primary productivity, freshwater runoff patterns, and ice melt (Harris et al., <xref ref-type="bibr" rid="B30">2013</xref>). Thresholds for survival, growth, and egg development are life stage specific, while dissolution and calcification can be applied across life stages. Different life stages can withstand different levels of mortality without significant long-term impacts to the population (Batiuk et al., <xref ref-type="bibr" rid="B8">2009</xref>), so identification of the critical conditions under which population-level effects are predicted will depend on stage sensitivities and cumulative effects of co-occurring environmental conditions. For example, the reproduction of <italic>L. helicina</italic> in the northeast Pacific occurs in the spring and fall (Wang et al., <xref ref-type="bibr" rid="B68">2017</xref>). With the early-life stages having the highest sensitivity to survival and development, exceeding the &#x003A9;<sub>ar</sub> threshold during these periods will determine the population outcomes. In addition, a prolonged duration of exposure across several life stages might first carry-over through maternal effects toward higher juvenile vulnerability, followed by cumulative effects throughout the life history to lead toward the population effects, particularly where pteropod reproduction is continuous throughout much of the year, e.g., in the Southern Ocean (Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B14">2012b</xref>). Demographics modeling can help identify the most critical life stages in a population (e.g., Bednar&#x00161;ek et al., <xref ref-type="bibr" rid="B11">2016</xref>) that, in combination with the predicted seasonal changes in &#x003A9;<sub>ar</sub> and their regional variability (Kwiatkowski and Orr, <xref ref-type="bibr" rid="B42">2018</xref>), help identify critical timing and regional aspects of the population bottlenecks. It can also be used to develop more precise recommendations for the vertical aggregation of output or observation or spatial extent needed to estimate a population impact.</p>
+</sec>
+<sec>
+<title>Limits of This Synthesis and of Threshold Analysis</title>
+<p>On several occasions, experts did not support assigning the thresholds to a specific process, or thresholds had high uncertainty. These instances were due to insufficient or poorly-curated data, disparity in response measures or equivocal responses with a poor signal-to-noise ratio, or data gaps that did not allow for the extrapolation across spatial scales or life stages. Furthermore, interpreting the large variability in responses (poor signal-to-noise ratio) proved difficult. An example of this is the variation in metabolic rate; several confounding parameters could have impacted metabolism processes, yet they were not sufficiently defined or understood during the experimental stage, such as the nutritional or energetic status. As such, consideration of respiration thresholds was eliminated from the final synthesis (Comeau et al., <xref ref-type="bibr" rid="B20">2009</xref>; Moya et al., <xref ref-type="bibr" rid="B56">2016</xref>; Lischka and Riebesell, <xref ref-type="bibr" rid="B47">2017</xref>). We also recognized some additional caveats from the experimental studies that need to be considered; for example, experimental datasets were skewed toward shorter experiments, which made inferences of chronic effects less certain, or insufficient feeding that might have generated more acute responses that would have otherwise occurred in their natural environment. Finally, an insufficient number of experiments have explicitly tested multiple stressor effects on pteropods (e.g., Lischka and Riebesell, <xref ref-type="bibr" rid="B46">2012</xref>, <xref ref-type="bibr" rid="B47">2017</xref>; Manno et al., <xref ref-type="bibr" rid="B51">2012</xref>; Maas et al., <xref ref-type="bibr" rid="B48">2018</xref>), making the stated thresholds only representative of &#x003A9;<sub>ar</sub> in a single stressor future ocean. Approaches such as regional-specific habitat suitability indices that consider multiple stressors may represent a useful complementary approach. Experts agreed that currently synthesized thresholds are globally applicable to calcifying pteropods across varying spatial scales. Additional field and experimental data can refine these thresholds over time, particularly if conducted in a way to extract or identify thresholds rather than simply document OA adverse effects.</p>
+<p>Currently, insufficient experimental data exist to characterize DO and thermal stress effects on OA thresholds. Several thermal and OA stress studies allowed for meta-analysis to be conducted as a first step but that was not feasible for an OA- low DO combination. Furthermore, the breakpoint analyses were not feasible for &#x003A9;<sub>ar</sub> in combination with either thermal or low oxygen data. The stress response is expected to occur at lower stress under multiple stress conditions that will result in higher threshold values. It is extremely important to account for all possible co-occurring stressors in the species&#x00027; natural habitat to yield accurate predictions of impaired biological processes. The single &#x003A9;<sub>ar</sub> thresholds generated in this study are likely biased with respect to the less detrimental responses and will need to be upgraded within the multiple stressor context when more data is available. However, a few field studies of pteropod vulnerability are available to provide insights into potential changes of the threshold sensitivity due to multiple stressor effects. Under combined low DO and OA, some species showed metabolic depression (Maas et al., <xref ref-type="bibr" rid="B49">2016</xref>), while this was a prevalent response for all the species under low DO and warming (Maas et al., <xref ref-type="bibr" rid="B50">2012</xref>). In addition, increased pteropod mortality and shell dissolution was demonstrated for pteropods under the combined effect of warming under marine heat wave and OA. OA stress in combination with low salinity also impacted pteropod behavior (Manno et al., <xref ref-type="bibr" rid="B51">2012</xref>). Based on these studies, potentially higher threshold values indicative of induced stress at less unfavorable conditions under combined stressors are expected for the most sensitive processes, such as dissolution and survival, and possibly neurologically induced behavioral impairments that is already negatively affected under OA alone (cf. Moya et al., <xref ref-type="bibr" rid="B56">2016</xref>; Bergan et al., <xref ref-type="bibr" rid="B15">2017</xref>).</p>
+<p>These kinds of integrated analyses provide an opportunity for identifying information gaps; here we identified three areas where future research investments would substantially improve our ability to define OA thresholds. First, most of the experiments measure effects based on static &#x003A9;<sub>ar</sub> conditions, which are not representative of realistic conditions. As such, variable exposure studies are needed to evaluate the impact of &#x003A9;<sub>ar</sub> natural variability, especially because there is a complete lack of understanding of how dynamic &#x003A9;<sub>ar</sub> exposure effects the level of resiliency. Resiliency may occur if the relaxation periods between stressor exposure events are of sufficient length to allow partial recuperation before the next exposure event, thereby lessening its susceptibility. Second, since the bulk of the studies were experiments conducted on individual organisms, thresholds derived from field-based stress-response observations are needed to validate the relationship between OA exposure and biological endpoint or population measures (e.g., percent individuals affected, abundance, etc.). This should be tested across life stages and species found at various latitudes to validate the applicability of thresholds on a global scale. Third, process studies and population modeling are needed to provide an integrated view of how the physiological responses to environmental stressors, coupled with seasonality exposure, translate to population-level effects. These studies are central to developing a solid scientific foundation for multi-trophic level ecosystem models to support investigations of climate change related ecological tipping points.</p>
+</sec>
+</sec>
+<sec id="s5">
+<title>Author Contributions</title>
+<p>NB conducted the literature review, statistical analyses, and data syntheses. NB and NN conducted meta-analyses. FK performed modeling and provided model outputs. NB led manuscript writing, with the other co-authors RF, EH, BH, PL, SL, AM, KM, MS, and SW contributing to writing and editing.</p>
+<sec>
+<title>Conflict of Interest Statement</title>
+<p>The authors declare that the research was conducted in the absence of any commercial or financial relationships that could be construed as a potential conflict of interest.</p>
+</sec>
+</sec>
+</body>
+<back>
+<ack><p>We thank Dana Shultz for her assistance in manuscript preparation. NOAA PMEL Contribution number is 4969.</p>
+</ack><sec sec-type="supplementary-material" id="s6">
+<title>Supplementary Material</title>
+<p>The Supplementary Material for this article can be found online at: <ext-link ext-link-type="uri" xlink:href="https://www.frontiersin.org/articles/10.3389/fmars.2019.00227/full#supplementary-material">https://www.frontiersin.org/articles/10.3389/fmars.2019.00227/full#supplementary-material</ext-link></p>
+<supplementary-material xlink:href="Data_Sheet_1.docx" id="SM1" mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document" xmlns:xlink="http://www.w3.org/1999/xlink"/>
+</sec>
+<ref-list>
+<title>References</title>
+<ref id="B1">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Aminzadeh</surname> <given-names>M.</given-names></name> <name><surname>Roderick</surname> <given-names>M.L.</given-names></name> <name><surname>Or</surname> <given-names>D.</given-names></name></person-group> (<year>2016</year>). <article-title>A generalized complementary relationship between actual and potential evaporation defined by a reference surface temperature</article-title>. <source>Water Resour. Res.</source> <volume>52</volume>, <fpage>385</fpage>&#x02013;<lpage>406</lpage>. <pub-id pub-id-type="doi">10.1002/2015WR017969</pub-id></citation></ref>
+<ref id="B2">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Armstrong</surname> <given-names>J.L.</given-names></name> <name><surname>Boldt</surname> <given-names>J.L.</given-names></name> <name><surname>Cross</surname> <given-names>A.D.</given-names></name> <name><surname>Moss</surname> <given-names>J.H.</given-names></name> <name><surname>Davis</surname> <given-names>N.D.</given-names></name> <name><surname>Myers</surname> <given-names>K.W.</given-names></name> <etal/></person-group>. (<year>2005</year>). <article-title>Distribution, size, and interannual, seasonal and diel food habits of northern Gulf of Alaska juvenile pink salmon, <italic>Oncorhynchus gorbuscha</italic></article-title>. <source>Deep Sea Res. Part II Top. Stud. Oceanogr.</source> <volume>52</volume>, <fpage>247</fpage>&#x02013;<lpage>265</lpage>. <pub-id pub-id-type="doi">10.1016/j.dsr2.2004.09.019</pub-id></citation></ref>
+<ref id="B3">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Arnqvist</surname> <given-names>G.</given-names></name> <name><surname>Wooster</surname> <given-names>D.</given-names></name></person-group> (<year>1995</year>). <article-title>Meta-analysis: synthesizing research findings in ecology and evolution</article-title>. <source>Trends Ecol. Evol.</source> <volume>10</volume>, <fpage>236</fpage>&#x02013;<lpage>240</lpage>. <pub-id pub-id-type="doi">10.1016/S0169-5347(00)89073-4</pub-id><pub-id pub-id-type="pmid">21237020</pub-id></citation></ref>
+<ref id="B4">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Aydin</surname> <given-names>K.Y.</given-names></name> <name><surname>McFarlane</surname> <given-names>G.A.</given-names></name> <name><surname>King</surname> <given-names>J.R.</given-names></name> <name><surname>Megrey</surname> <given-names>B.A.</given-names></name> <name><surname>Myers</surname> <given-names>K.W.</given-names></name></person-group> (<year>2005</year>). <article-title>Linking oceanic food webs to coastal production and growth rates of Pacific salmon (<italic>Oncorhynchus spp</italic>.), using models on three scales</article-title>. <source>Deep Sea Res. Part II: Top. Stud. Oceanogr.</source> <volume>52</volume>, <fpage>757</fpage>&#x02013;<lpage>780</lpage>. <pub-id pub-id-type="doi">10.1016/j.dsr2.2004.12.017</pub-id></citation></ref>
+<ref id="B5">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bakun</surname> <given-names>A.</given-names></name> <name><surname>Field</surname> <given-names>D.B.</given-names></name> <name><surname>Redondo-Rodriguez</surname> <given-names>A.</given-names></name> <name><surname>Weeks</surname> <given-names>S.J.</given-names></name></person-group> (<year>2010</year>). <article-title>Greenhouse gas, upwelling-favorable winds, and the future of coastal ocean upwelling ecosystems</article-title>. <source>Glob. Chang. Biol.</source> <volume>16</volume>, <fpage>1213</fpage>&#x02013;<lpage>1228</lpage>. <pub-id pub-id-type="doi">10.1111/j.1365-2486.2009.02094.x</pub-id></citation></ref>
+<ref id="B6">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Barbier</surname> <given-names>E.B.</given-names></name> <name><surname>Hacker</surname> <given-names>S.D.</given-names></name> <name><surname>Kennedy</surname> <given-names>C.</given-names></name> <name><surname>Koch</surname> <given-names>E.W.</given-names></name> <name><surname>Stier</surname> <given-names>A.C.</given-names></name> <name><surname>Silliman</surname> <given-names>B.R.</given-names></name></person-group> (<year>2011</year>). <article-title>The value of estuarine and coastal ecosystem services</article-title>. <source>Ecol. Monogr.</source> <volume>81</volume>, <fpage>169</fpage>&#x02013;<lpage>193</lpage>. <pub-id pub-id-type="doi">10.1890/10-1510.1</pub-id></citation></ref>
+<ref id="B7">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Barton</surname> <given-names>A.</given-names></name> <name><surname>Hales</surname> <given-names>B.</given-names></name> <name><surname>Waldbusser</surname> <given-names>G.G.</given-names></name> <name><surname>Langdon</surname> <given-names>C.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name></person-group> (<year>2012</year>). <article-title>The Pacific oyster, <italic>Crassostrea gigas</italic>, shows negative correlation to naturally elevated carbon dioxide levels: implications for near-term ocean acidification effects</article-title>. <source>Limnol. Oceanogr.</source> <volume>57</volume>, <fpage>698</fpage>&#x02013;<lpage>710</lpage>. <pub-id pub-id-type="doi">10.4319/lo.2012.57.3.0698</pub-id></citation></ref>
+<ref id="B8">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Batiuk</surname> <given-names>R.A.</given-names></name> <name><surname>Breitburg</surname> <given-names>D.L.</given-names></name> <name><surname>Diaz</surname> <given-names>R.J.</given-names></name> <name><surname>Cronin</surname> <given-names>T.M.</given-names></name> <name><surname>Secor</surname> <given-names>D.H.</given-names></name> <name><surname>Thursby</surname> <given-names>G.</given-names></name></person-group> (<year>2009</year>). <article-title>Derivation of habitat-specific dissolved oxygen criteria for Chesapeake Bay and its tidal tributaries</article-title>. <source>J. Exp. Mar. Biol. Ecol. Ecol. Impacts Hyp. Living Resour.</source> <volume>381</volume>, <fpage>S204</fpage>&#x02013;<lpage>S215</lpage>. <pub-id pub-id-type="doi">10.1016/j.jembe.2009.07.023</pub-id></citation></ref>
+<ref id="B9">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Reum</surname> <given-names>J.C.P.</given-names></name> <name><surname>Peterson</surname> <given-names>B.</given-names></name> <name><surname>Menkel</surname> <given-names>J.</given-names></name> <name><surname>Alin</surname> <given-names>S.R.</given-names></name> <etal/></person-group>. (<year>2014b</year>). <article-title><italic>Limacina helicina</italic> shell dissolution as an indicator of declining habitat suitability owing to ocean acidification in the California Current Ecosystem</article-title>. <source>Proc. R. Soc. B</source> <volume>281</volume>:<fpage>20140123</fpage>. <pub-id pub-id-type="doi">10.1098/rspb.2014.0123</pub-id><pub-id pub-id-type="pmid">24789895</pub-id></citation></ref>
+<ref id="B10">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Tolimieri</surname> <given-names>N.</given-names></name> <name><surname>Hermann</surname> <given-names>A.J.</given-names></name> <name><surname>Siedlecki</surname> <given-names>S.A.</given-names></name> <name><surname>Waldbusser</surname> <given-names>G.G.</given-names></name> <etal/></person-group>. (<year>2017</year>). <article-title>Exposure history determines pteropod vulnerability to ocean acidification along the US West Coast</article-title>. <source>Scient. Rep.</source> <volume>7</volume>:<fpage>4526</fpage>. <pub-id pub-id-type="doi">10.1038/s41598-017-03934-z</pub-id><pub-id pub-id-type="pmid">28674406</pub-id></citation></ref>
+<ref id="B11">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Harvey</surname> <given-names>C.J.</given-names></name> <name><surname>Kaplan</surname> <given-names>I.C.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Mo&#x0017D;ina</surname> <given-names>J.</given-names></name></person-group> (<year>2016</year>). <article-title>Pteropods on the edge: cumulative effects of ocean acidification, warming, and deoxygenation</article-title>. <source>Prog. Oceanogr.</source> <volume>145</volume>, <fpage>1</fpage>&#x02013;<lpage>24</lpage>. <pub-id pub-id-type="doi">10.1016/j.pocean.2016.04.002</pub-id></citation></ref>
+<ref id="B12">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Mo&#x0017D;ina</surname> <given-names>J.</given-names></name> <name><surname>Vogt</surname> <given-names>M.</given-names></name> <name><surname>O&#x00027;Brien</surname> <given-names>C.</given-names></name> <name><surname>Tarling</surname> <given-names>G.A.</given-names></name></person-group> (<year>2012a</year>). <article-title>The global distribution of pteropods and their contribution to carbonate and carbon biomass in the modern ocean</article-title>. <source>Earth Syst. Sci. Data</source> <volume>4</volume>, <fpage>167</fpage>&#x02013;<lpage>186</lpage>. <pub-id pub-id-type="doi">10.5194/essd-4-167-2012</pub-id></citation></ref>
+<ref id="B13">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Tarling</surname> <given-names>G.A.</given-names></name> <name><surname>Bakker</surname> <given-names>D.C.E.</given-names></name> <name><surname>Fielding</surname> <given-names>S.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name></person-group> (<year>2014a</year>). <article-title>Dissolution dominating calcification process in polar pteropods close to the point of aragonite undersaturation</article-title>. <source>PLoS ONE</source> <volume>9</volume>:<fpage>e109183</fpage>. <pub-id pub-id-type="doi">10.1371/journal.pone.0109183</pub-id><pub-id pub-id-type="pmid">25285916</pub-id></citation></ref>
+<ref id="B14">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Tarling</surname> <given-names>G.A.</given-names></name> <name><surname>Fielding</surname> <given-names>S.</given-names></name> <name><surname>Bakker</surname> <given-names>D.C.E.</given-names></name></person-group> (<year>2012b</year>). <article-title>Population dynamics and biogeochemical significance of <italic>Limacina helicina antarctica</italic> in the Scotia Sea (Southern Ocean)</article-title>. <source>Deep Sea Res. Part II Top. Stud. Oceanogr</source>. <fpage>59</fpage>&#x02013;<lpage>60</lpage>, <fpage>105</fpage>&#x02013;<lpage>116</lpage>. <pub-id pub-id-type="doi">10.1016/j.dsr2.2011.08.003</pub-id></citation></ref>
+<ref id="B15">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bergan</surname> <given-names>A.J.</given-names></name> <name><surname>Lawson</surname> <given-names>G.L.</given-names></name> <name><surname>Maas</surname> <given-names>A.E.</given-names></name> <name><surname>Wang</surname> <given-names>Z.A.</given-names></name></person-group> (<year>2017</year>). <article-title>The effect of elevated carbon dioxide on the sinking and swimming of the shelled pteropod <italic>Limacina retroversa</italic></article-title>. <source>ICES J. Mar. Sci.</source> <volume>74</volume>, <fpage>1893</fpage>&#x02013;<lpage>1905</lpage>. <pub-id pub-id-type="doi">10.1093/icesjms/fsx008</pub-id></citation></ref>
+<ref id="B16">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Bopp</surname> <given-names>L.</given-names></name> <name><surname>Resplandy</surname> <given-names>L.</given-names></name> <name><surname>Orr</surname> <given-names>J.C.</given-names></name> <name><surname>Doney</surname> <given-names>S.C.</given-names></name> <name><surname>Dunne</surname> <given-names>J.P.</given-names></name> <name><surname>Gehlen</surname> <given-names>M.</given-names></name> <etal/></person-group>. (<year>2013</year>). <article-title>Multiple stressors of ocean ecosystems in the 21st century: projections with CMIP5 models</article-title>. <source>Bioeosciences</source> <volume>10</volume>, <fpage>6225</fpage>&#x02013;<lpage>6245</lpage>. <pub-id pub-id-type="doi">10.5194/bg-10-6225-2013</pub-id></citation></ref>
+<ref id="B17">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Busch</surname> <given-names>S.D.</given-names></name> <name><surname>Maher</surname> <given-names>M.</given-names></name> <name><surname>Thibodeau</surname> <given-names>P.</given-names></name> <name><surname>McElhany</surname> <given-names>P.</given-names></name> <name><surname>Hofmann</surname> <given-names>G.E.</given-names></name></person-group> (<year>2014</year>). <article-title>Shell condition and survival of Puget Sound pteropods are impaired by ocean acidification conditions. PANGAEA, Supplement to: Busch, SD et al. (2014): shell condition and survival of puget sound pteropods are impaired by ocean acidification conditions</article-title>. <source>PLoS ONE</source> <volume>9</volume>:<fpage>e105884</fpage>. <pub-id pub-id-type="doi">10.1371/journal.pone.0105884</pub-id></citation></ref>
+<ref id="B18">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Chavez</surname> <given-names>F.P.</given-names></name> <name><surname>Pennington</surname> <given-names>J.T.</given-names></name> <name><surname>Michisaki</surname> <given-names>R.P.</given-names></name> <name><surname>Blum</surname> <given-names>M.</given-names></name> <name><surname>Chavez</surname> <given-names>G.M.</given-names></name> <name><surname>Friederich</surname> <given-names>J.</given-names></name> <etal/></person-group>. (<year>2017</year>). <article-title>Climate variability and change: response of a coastal ocean ecosystem</article-title>. <source>Oceanography</source> <volume>30</volume>, <fpage>128</fpage>&#x02013;<lpage>145</lpage>. <pub-id pub-id-type="doi">10.5670/oceanog.2017.429</pub-id></citation></ref>
+<ref id="B19">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Comeau</surname> <given-names>S.</given-names></name> <name><surname>Gorsky</surname> <given-names>G.</given-names></name> <name><surname>Alliouane</surname> <given-names>S.</given-names></name> <name><surname>Gattuso</surname> <given-names>J.-P.</given-names></name></person-group> (<year>2010b</year>). <article-title>Larvae of the pteropod <italic>Cavolinia inflexa</italic> exposed to aragonite undersaturation are viable but shell-less</article-title>. <source>Mar. Biol.</source> <volume>157</volume>, <fpage>2341</fpage>&#x02013;<lpage>2345</lpage>. <pub-id pub-id-type="doi">10.1007/s00227-010-1493-6</pub-id></citation></ref>
+<ref id="B20">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Comeau</surname> <given-names>S.</given-names></name> <name><surname>Gorsky</surname> <given-names>G.</given-names></name> <name><surname>Jeffree</surname> <given-names>R.</given-names></name> <name><surname>Teyssi&#x000E9;</surname> <given-names>J.-L.</given-names></name> <name><surname>Gattuso</surname> <given-names>J.-P.</given-names></name></person-group> (<year>2009</year>). <article-title>Impact of ocean acidification on a key Arctic pelagic mollusc (<italic>Limacina helicina</italic>)</article-title>. <source>Biogeosciences</source> <volume>6</volume>, <fpage>1877</fpage>&#x02013;<lpage>1882</lpage>. <pub-id pub-id-type="doi">10.5194/bg-6-1877-2009</pub-id></citation></ref>
+<ref id="B21">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Comeau</surname> <given-names>S.</given-names></name> <name><surname>Jeffree</surname> <given-names>R.</given-names></name> <name><surname>Teyssi&#x000E9;</surname> <given-names>J.-L.</given-names></name> <name><surname>Gattuso</surname> <given-names>J.-P.</given-names></name></person-group> (<year>2010a</year>). <article-title>Response of the arctic pteropod <italic>Limacina helicina</italic> to projected future environmental conditions</article-title>. <source>PLoS ONE</source> <volume>5</volume>:<fpage>e11362</fpage>. <pub-id pub-id-type="doi">10.1371/journal.pone.0011362</pub-id><pub-id pub-id-type="pmid">20613868</pub-id></citation></ref>
+<ref id="B22">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Crain</surname> <given-names>C.M.</given-names></name> <name><surname>Kroeker</surname> <given-names>K.</given-names></name> <name><surname>Halpern</surname> <given-names>B.S.</given-names></name></person-group> (<year>2008</year>). <article-title>Interactive and cumulative effects of multiple human stressors in marine systems</article-title>. <source>Ecol. Lett.</source> <volume>11</volume>, <fpage>1304</fpage>&#x02013;<lpage>1315</lpage>. <pub-id pub-id-type="doi">10.1111/j.1461-0248.2008.01253.x</pub-id><pub-id pub-id-type="pmid">19046359</pub-id></citation></ref>
+<ref id="B23">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Deutsch</surname> <given-names>C.</given-names></name> <name><surname>Frenzel</surname> <given-names>H.</given-names></name> <name><surname>McWilliams</surname> <given-names>J.C.</given-names></name> <name><surname>Renault</surname> <given-names>L.</given-names></name> <name><surname>Kessouri</surname> <given-names>F.</given-names></name> <name><surname>Howard</surname> <given-names>E.</given-names></name> <etal/></person-group> (n.d.). <article-title>Biogeochemical variability in the California Current System</article-title>. In preparation.</citation></ref>
+<ref id="B24">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Dupont</surname> <given-names>S.</given-names></name> <name><surname>Dorey</surname> <given-names>N.</given-names></name> <name><surname>Thorndyke</surname> <given-names>M.</given-names></name></person-group> (<year>2010</year>). <article-title>What meta-analysis can tell us about vulnerability of marine biodiversity to ocean acidification?</article-title> <source>Estuar. Coast. Shelf Sci.</source> <volume>89</volume>, <fpage>182</fpage>&#x02013;<lpage>185</lpage>. <pub-id pub-id-type="doi">10.1016/j.ecss.2010.06.013</pub-id></citation></ref>
+<ref id="B25">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Sabine</surname> <given-names>C.L.</given-names></name> <name><surname>Hernandez-Ayon</surname> <given-names>J.M.</given-names></name> <name><surname>Ianson</surname> <given-names>D.</given-names></name> <name><surname>Hales</surname> <given-names>B.</given-names></name></person-group> (<year>2008</year>). <article-title>Evidence for upwelling of corrosive &#x0201C;acidified&#x0201D; water onto the continental shelf</article-title>. <source>Science</source> <volume>320</volume>, <fpage>1490</fpage>&#x02013;<lpage>1492</lpage>. <pub-id pub-id-type="doi">10.1126/science.1155676</pub-id><pub-id pub-id-type="pmid">18497259</pub-id></citation></ref>
+<ref id="B26">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Gaylord</surname> <given-names>B.</given-names></name> <name><surname>Hill</surname> <given-names>T.M.</given-names></name> <name><surname>Sanford</surname> <given-names>E.</given-names></name> <name><surname>Lenz</surname> <given-names>E.A.</given-names></name> <name><surname>Jacobs</surname> <given-names>L.A.</given-names></name> <name><surname>Sato</surname> <given-names>K.N.</given-names></name> <etal/></person-group>. (<year>2011</year>). <article-title>Functional impacts of ocean acidification in an ecologically critical foundation species</article-title>. <source>J. Exp. Biol.</source> <volume>214</volume>, <fpage>2586</fpage>&#x02013;<lpage>2594</lpage>. <pub-id pub-id-type="doi">10.1242/jeb.055939</pub-id><pub-id pub-id-type="pmid">21753053</pub-id></citation></ref>
+<ref id="B27">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Gimenez</surname> <given-names>I.</given-names></name> <name><surname>Waldbusser</surname> <given-names>G.G.</given-names></name> <name><surname>Hales</surname> <given-names>B.</given-names></name></person-group> (<year>2018</year>). <article-title>Ocean acidification stress index for shellfish (OASIS): Linking Pacific oyster larval survival and exposure to variable carbonate chemistry regimes</article-title>. <source>Elem. Sci. Anth.</source> <volume>6</volume>:<fpage>51</fpage>. <pub-id pub-id-type="doi">10.1525/elementa.306</pub-id></citation></ref>
+<ref id="B28">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Groffman</surname> <given-names>P.M.</given-names></name> <name><surname>Baron</surname> <given-names>J.S.</given-names></name> <name><surname>Blett</surname> <given-names>T.</given-names></name> <name><surname>Gold</surname> <given-names>A.J.</given-names></name> <name><surname>Goodman</surname> <given-names>I.</given-names></name> <name><surname>Gunderson</surname> <given-names>L.H.</given-names></name> <etal/></person-group>. (<year>2006</year>). <article-title>Ecological thresholds: the key to successful environmental management or an important concept with no practical application?</article-title> <source>Ecosystems.</source> <volume>9</volume>, <fpage>1</fpage>&#x02013;<lpage>13</lpage>. <pub-id pub-id-type="doi">10.1007/s10021-003-0142-z</pub-id></citation></ref>
+<ref id="B29">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Halpern</surname> <given-names>B.S.</given-names></name> <name><surname>Walbridge</surname> <given-names>S.</given-names></name> <name><surname>Selkoe</surname> <given-names>K.A.</given-names></name> <name><surname>Kappel</surname> <given-names>C.V.</given-names></name> <name><surname>Micheli</surname> <given-names>F.</given-names></name> <name><surname>D&#x00027;Agrosa</surname> <given-names>C.</given-names></name> <etal/></person-group>. (<year>2008</year>). <article-title>A global map of human impact on marine ecosystems</article-title>. <source>Science</source> <volume>319</volume>, <fpage>948</fpage>&#x02013;<lpage>952</lpage>. <pub-id pub-id-type="doi">10.1126/science.1149345</pub-id><pub-id pub-id-type="pmid">18276889</pub-id></citation></ref>
+<ref id="B30">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Harris</surname> <given-names>K.E.</given-names></name> <name><surname>DeGrandpre</surname> <given-names>M.D.</given-names></name> <name><surname>Hales</surname> <given-names>B.</given-names></name></person-group> (<year>2013</year>). <article-title>Aragonite saturation state dynamics in a coastal upwelling zone</article-title>. <source>Geophys. Res. Lett.</source> <volume>40</volume>, <fpage>2720</fpage>&#x02013;<lpage>2725</lpage>. <pub-id pub-id-type="doi">10.1002/grl.50460</pub-id></citation></ref>
+<ref id="B31">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Harvey</surname> <given-names>B.P.</given-names></name> <name><surname>Gwynn-Jones</surname> <given-names>D.</given-names></name> <name><surname>Moore</surname> <given-names>P.J.</given-names></name></person-group> (<year>2013</year>). <article-title>Meta-analysis reveals complex marine biological responses to the interactive effects of ocean acidification and warming</article-title>. <source>Ecol. Evol.</source> <volume>3</volume>, <fpage>2782</fpage>&#x02013;<lpage>2782</lpage>. <pub-id pub-id-type="doi">10.1002/ece3.728</pub-id><pub-id pub-id-type="pmid">23610641</pub-id></citation></ref>
+<ref id="B32">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Hauri</surname> <given-names>C.</given-names></name> <name><surname>Gruber</surname> <given-names>N.</given-names></name> <name><surname>Vogt</surname> <given-names>M.</given-names></name> <name><surname>Doney</surname> <given-names>S.C.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Lachkar</surname> <given-names>Z.</given-names></name> <etal/></person-group>. (<year>2013</year>). <article-title>Spatiotemporal variability and long-term trends of ocean acidification in the California Current System</article-title>. <source>Biogeosciences</source> <volume>10</volume>, <fpage>193</fpage>&#x02013;<lpage>216</lpage>. <pub-id pub-id-type="doi">10.5194/bg-10-193-2013</pub-id></citation></ref>
+<ref id="B33">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Hedges</surname> <given-names>L.V.</given-names></name> <name><surname>Gurevitch</surname> <given-names>J.</given-names></name> <name><surname>Curtis</surname> <given-names>P.S.</given-names></name></person-group> (<year>1999</year>). <article-title>The meta-analysis of response ratios in experimental ecology</article-title>. <source>Ecology</source> <volume>80</volume>, <fpage>1150</fpage>&#x02013;<lpage>1156</lpage>. <pub-id pub-id-type="doi">10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2</pub-id></citation></ref>
+<ref id="B34">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Hettinger</surname> <given-names>A.</given-names></name> <name><surname>Sanford</surname> <given-names>E.</given-names></name> <name><surname>Hill</surname> <given-names>T.M.</given-names></name> <name><surname>Russell</surname> <given-names>A.D.</given-names></name> <name><surname>Sato</surname> <given-names>K.N.S.</given-names></name> <name><surname>Hoey</surname> <given-names>J.</given-names></name> <etal/></person-group>. (<year>2012</year>). <article-title>Persistent carry-over effects of planktonic exposure to ocean acidification in the Olympia oyster</article-title>. <source>Ecology</source> <volume>93</volume>, <fpage>2758</fpage>&#x02013;<lpage>2768</lpage>. <pub-id pub-id-type="doi">10.1890/12-0567.1</pub-id><pub-id pub-id-type="pmid">23431605</pub-id></citation></ref>
+<ref id="B35">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Higgins</surname> <given-names>J.P.T.</given-names></name> <name><surname>Thompson</surname> <given-names>S.G.</given-names></name></person-group> (<year>2002</year>). <article-title>Quantifying heterogeneity in a meta-analysis</article-title>. <source>Stat. Med.</source> <volume>21</volume>, <fpage>1539</fpage>&#x02013;<lpage>1558</lpage>. <pub-id pub-id-type="doi">10.1002/sim.1186</pub-id><pub-id pub-id-type="pmid">12111919</pub-id></citation></ref>
+<ref id="B36">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Hunt</surname> <given-names>B.P.V.</given-names></name> <name><surname>Pakhomov</surname> <given-names>E.A.</given-names></name> <name><surname>Hosie</surname> <given-names>G.W.</given-names></name> <name><surname>Siegel</surname> <given-names>V.</given-names></name> <name><surname>Ward</surname> <given-names>P.</given-names></name> <name><surname>Bernard</surname> <given-names>K.</given-names></name></person-group> (<year>2008</year>). <article-title>Pteropods in southern ocean ecosystems</article-title>. <source>Prog. Oceanogr.</source> <volume>78</volume>, <fpage>193</fpage>&#x02013;<lpage>221</lpage>. <pub-id pub-id-type="doi">10.1016/j.pocean.2008.06.001</pub-id></citation></ref>
+<ref id="B37">
+<citation citation-type="journal"><person-group person-group-type="author"><collab>IPCC</collab></person-group> (<year>2014</year>). <source>Climate Change 2014: Synthesis Report. Contribution of Working Groups I, II and III to the Fifth Assessment Report of the Intergovernmental Panel on Climate Change</source>. <publisher-loc>Geneva</publisher-loc>: <publisher-name>IPCC</publisher-name>.</citation></ref>
+<ref id="B38">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Juranek</surname> <given-names>L.W.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Peterson</surname> <given-names>W.T.</given-names></name> <name><surname>Alin</surname> <given-names>S.R.</given-names></name> <name><surname>Hales</surname> <given-names>B.</given-names></name> <name><surname>Lee</surname> <given-names>K.</given-names></name> <etal/></person-group>. (<year>2009</year>). <article-title>A novel method for determination of aragonite saturation state on the continental shelf of central Oregon using multi-parameter relationships with hydrographic data</article-title>. <source>Geophys. Res. Lett.</source> <volume>36</volume>, <fpage>1</fpage>&#x02013;<lpage>6</lpage>. <pub-id pub-id-type="doi">10.1029/2009GL040778</pub-id></citation></ref>
+<ref id="B39">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Karpenko</surname> <given-names>V.I.</given-names></name> <name><surname>Volkov</surname> <given-names>A.F.</given-names></name> <name><surname>Koval</surname> <given-names>M.V.</given-names></name></person-group> (<year>2007</year>). <article-title>Diets of pacific salmon in the sea of okhotsk, bering sea, and northwest pacific ocean</article-title>. <source>N. Pac. Anadr. Fish Comm</source>. <fpage>105</fpage>&#x02013;<lpage>116</lpage>.</citation></ref>
+<ref id="B40">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Kessouri</surname> <given-names>F.</given-names></name> <name><surname>McWilliams</surname> <given-names>J.C.</given-names></name> <name><surname>Bianchi</surname> <given-names>D.</given-names></name> <name><surname>Renault</surname> <given-names>L.</given-names></name> <name><surname>Frenzel</surname> <given-names>H.</given-names></name> <name><surname>Deutsch</surname> <given-names>C.</given-names></name> <etal/></person-group> (n.d.). <article-title>Modulation of the seasonal cycle of nutrients productivity by submesoscale currents in the California Current System</article-title>. In prep for submission to Global Biogeochemical Cycles.</citation></ref>
+<ref id="B41">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Kroeker</surname> <given-names>K.J.</given-names></name> <name><surname>Kordas</surname> <given-names>R.L.</given-names></name> <name><surname>Crim</surname> <given-names>R.</given-names></name> <name><surname>Hendriks</surname> <given-names>I.E.</given-names></name> <name><surname>Ramajo</surname> <given-names>L.</given-names></name> <name><surname>Singh</surname> <given-names>G.S.</given-names></name> <etal/></person-group>. (<year>2013</year>). <article-title>Impacts of ocean acidification on marine organisms: quantifying sensitivities and interaction with warming</article-title>. <source>Glob. Chang. Biol.</source> <volume>19</volume>, <fpage>1884</fpage>&#x02013;<lpage>1896</lpage>. <pub-id pub-id-type="doi">10.1111/gcb.12179</pub-id><pub-id pub-id-type="pmid">23505245</pub-id></citation></ref>
+<ref id="B42">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Kwiatkowski</surname> <given-names>L.</given-names></name> <name><surname>Orr</surname> <given-names>J.C.</given-names></name></person-group> (<year>2018</year>). <article-title>Diverging seasonal extremes for ocean acidification during the twenty-first century</article-title>. <source>Nat. Clim. Chang.</source> <volume>8</volume>, <fpage>141</fpage>&#x02013;<lpage>145</lpage>. <pub-id pub-id-type="doi">10.1038/s41558-017-0054-0</pub-id></citation></ref>
+<ref id="B43">
+<citation citation-type="book"><person-group person-group-type="author"><name><surname>Lalli</surname> <given-names>C.M.</given-names></name> <name><surname>Gilmer</surname> <given-names>R.W.</given-names></name></person-group> (<year>1989</year>). <source>Pelagic Snails: The Biology of Holoplanktonic Gastropod Mollusks, 1 edition</source>. <publisher-loc>Stanford, CA</publisher-loc>: <publisher-name>Stanford University Press</publisher-name>.</citation></ref>
+<ref id="B44">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Lewis</surname> <given-names>S.</given-names></name> <name><surname>Clarke</surname> <given-names>M.</given-names></name></person-group> (<year>2001</year>). <article-title>Forest plots: trying to see the wood and the trees</article-title>. <source>BMJ</source> <volume>322</volume>, <fpage>1479</fpage>&#x02013;<lpage>1480</lpage>. <pub-id pub-id-type="doi">10.1136/bmj.322.7300.1479</pub-id><pub-id pub-id-type="pmid">11408310</pub-id></citation></ref>
+<ref id="B45">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Lischka</surname> <given-names>S.</given-names></name> <name><surname>B&#x000FC;denbender</surname> <given-names>J.</given-names></name> <name><surname>Boxhammer</surname> <given-names>T.</given-names></name> <name><surname>Riebesell</surname> <given-names>U.</given-names></name></person-group> (<year>2011</year>). <article-title>Impact of ocean acidification and elevated temperatures on early juveniles of the polar shelled pteropod <italic>Limacina helicina</italic>: mortality, shell degradation, and shell growth</article-title>. <source>Biogeosciences</source> <volume>8</volume>, <fpage>919</fpage>&#x02013;<lpage>932</lpage>. <pub-id pub-id-type="doi">10.5194/bg-8-919-2011</pub-id></citation></ref>
+<ref id="B46">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Lischka</surname> <given-names>S.</given-names></name> <name><surname>Riebesell</surname> <given-names>U.</given-names></name></person-group> (<year>2012</year>). <article-title>Synergistic effects of ocean acidification and warming on overwintering pteropods in the Arctic</article-title>. <source>Glob. Chang. Biol.</source> <volume>18</volume>, <fpage>3517</fpage>&#x02013;<lpage>3528</lpage>. <pub-id pub-id-type="doi">10.1111/gcb.12020</pub-id></citation></ref>
+<ref id="B47">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Lischka</surname> <given-names>S.</given-names></name> <name><surname>Riebesell</surname> <given-names>U.</given-names></name></person-group> (<year>2017</year>). <article-title>Metabolic response of Arctic pteropods to ocean acidification and warming during the polar night/twilight phase in Kongsfjord (Spitsbergen)</article-title>. <source>Polar Biol.</source> <volume>40</volume>, <fpage>1211</fpage>&#x02013;<lpage>1227</lpage>. <pub-id pub-id-type="doi">10.1007/s00300-016-2044-5</pub-id></citation></ref>
+<ref id="B48">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Maas</surname> <given-names>A.E.</given-names></name> <name><surname>Lawson</surname> <given-names>G.L.</given-names></name> <name><surname>Bergan</surname> <given-names>A.J.</given-names></name> <name><surname>Tarrant</surname> <given-names>A.M.</given-names></name></person-group> (<year>2018</year>). <article-title>Exposure to CO<sub>2</sub> influences metabolism, calcification and gene expression of the thecosome pteropod <italic>Limacina retroversa</italic></article-title>. <source>J. Exp. Biol.</source> <volume>221</volume>:<fpage>jeb164400</fpage>. <pub-id pub-id-type="doi">10.1242/jeb.164400</pub-id><pub-id pub-id-type="pmid">29191863</pub-id></citation></ref>
+<ref id="B49">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Maas</surname> <given-names>A. E.</given-names></name> <name><surname>Lawson</surname> <given-names>G. L.</given-names></name> <name><surname>Wang</surname> <given-names>Z. A.</given-names></name></person-group> (<year>2016</year>). <article-title>The metabolic response of thecosome pteropods from the North Atlantic and North Pacific Oceans to high CO<sub>2</sub> and low O<sub>2</sub></article-title>. <source>Biogeosciences</source>, <volume>13</volume>:<fpage>6191</fpage>&#x02013;<lpage>6210</lpage>. <pub-id pub-id-type="doi">10.5194/bg-13-6191-2016</pub-id></citation></ref>
+<ref id="B50">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Maas</surname> <given-names>A. E.</given-names></name> <name><surname>Wishner</surname> <given-names>K. F.</given-names></name> <name><surname>Seibel</surname> <given-names>B. A.</given-names></name></person-group> (<year>2012</year>). <article-title>Metabolic suppression in thecosomatous pteropods as an effect of low temperature and hypoxia in the eastern tropical North Pacific</article-title>. <source>Mar. Biol.</source> <volume>159</volume>, <fpage>1955</fpage>&#x02013;<lpage>1967</lpage>. <pub-id pub-id-type="doi">10.1007/s00227-012-1982-x</pub-id></citation></ref>
+<ref id="B51">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Manno</surname> <given-names>C.</given-names></name> <name><surname>Morata</surname> <given-names>N.</given-names></name> <name><surname>Primicerio</surname> <given-names>R.</given-names></name></person-group> (<year>2012</year>). <article-title><italic>Limacina retroversa&#x00027;s</italic> response to combined effects of ocean acidification and sea water freshening</article-title>. <source>Estuar. Coast. Shelf Sci.</source> <volume>113</volume>, <fpage>163</fpage>&#x02013;<lpage>171</lpage>. <pub-id pub-id-type="doi">10.1016/j.ecss.2012.07.019</pub-id></citation></ref>
+<ref id="B52">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Manno</surname> <given-names>C.</given-names></name> <name><surname>Peck</surname> <given-names>V.L.</given-names></name> <name><surname>Tarling</surname> <given-names>G.A.</given-names></name></person-group> (<year>2016</year>). <article-title>Pteropod eggs released at high pCO2 lack resilience to ocean acidification</article-title>. <source>Scient. Rep.</source> <volume>6</volume>:<fpage>25752</fpage>. <pub-id pub-id-type="doi">10.1038/srep25752</pub-id><pub-id pub-id-type="pmid">27181210</pub-id></citation></ref>
+<ref id="B53">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Mastrandrea</surname> <given-names>M.D.</given-names></name> <name><surname>Field</surname> <given-names>C.B.</given-names></name> <name><surname>Stocker</surname> <given-names>T.F.</given-names></name> <name><surname>Edenhofer</surname> <given-names>O.</given-names></name> <name><surname>Ebi</surname> <given-names>K.L.</given-names></name> <name><surname>Frame</surname> <given-names>D.J.</given-names></name> <etal/></person-group>. (<year>2010</year>). <source>Guidance Note for Lead Authors of the IPCC Fifth Assessment Report on Consistent Treatment of Uncertainties</source>. Intergovernmental Panel on Climate Change (IPCC).</citation></ref>
+<ref id="B54">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Meyer</surname> <given-names>J.</given-names></name> <name><surname>Riebesell</surname> <given-names>U.</given-names></name></person-group> (<year>2015</year>). <article-title>Reviews and Syntheses: Responses of coccolithophores to ocean acidification: a meta-analysis</article-title>. <source>Biogeosciences</source> <volume>12</volume>, <fpage>1671</fpage>&#x02013;<lpage>1682</lpage>. <pub-id pub-id-type="doi">10.5194/bg-12-1671-2015</pub-id></citation></ref>
+<ref id="B55">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Moore</surname> <given-names>J.K.</given-names></name> <name><surname>Doney</surname> <given-names>S.C.</given-names></name> <name><surname>Lindsay</surname> <given-names>K.</given-names></name></person-group> (<year>2004</year>). <article-title>Upper ocean ecosystem dynamics and iron cycling in a global three-dimensional model</article-title>. <source>Global Biogeochem. Cycles</source> <volume>18</volume>, <fpage>1</fpage>&#x02013;<lpage>21</lpage>. <pub-id pub-id-type="doi">10.1029/2004GB002220</pub-id></citation></ref>
+<ref id="B56">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Moya</surname> <given-names>A.</given-names></name> <name><surname>Howes</surname> <given-names>E.L.</given-names></name> <name><surname>Lacoue-Labarthe</surname> <given-names>T.</given-names></name> <name><surname>For&#x000EA;t</surname> <given-names>S.</given-names></name> <name><surname>Hanna</surname> <given-names>B.</given-names></name> <name><surname>Medina</surname> <given-names>M.</given-names></name> <etal/></person-group>. (<year>2016</year>). <article-title>Near-future pH conditions severely impact calcification, metabolism and the nervous system in the pteropod <italic>Heliconoides inflatus</italic></article-title>. <source>Glob. Chang. Biol.</source> <volume>22</volume>, <fpage>3888</fpage>&#x02013;<lpage>3900</lpage>. <pub-id pub-id-type="doi">10.1111/gcb.13350</pub-id><pub-id pub-id-type="pmid">27279327</pub-id></citation></ref>
+<ref id="B57">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Muggeo</surname> <given-names>V.</given-names></name></person-group> (<year>2008</year>). <article-title>Segmented: an r package to fit regression models with broken-line relationships</article-title>. <source>R News</source> <volume>8</volume>, <fpage>20</fpage>&#x02013;<lpage>25</lpage>.</citation></ref>
+<ref id="B58">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Peck</surname> <given-names>V.L.</given-names></name> <name><surname>Oakes</surname> <given-names>R.L.</given-names></name> <name><surname>Harper</surname> <given-names>E.M.</given-names></name> <name><surname>Manno</surname> <given-names>C.</given-names></name> <name><surname>Tarling</surname> <given-names>G.A.</given-names></name></person-group> (<year>2018</year>). <article-title>Pteropods counter mechanical damage and dissolution through extensive shell repair</article-title>. <source>Nat. Commun.</source> <volume>9</volume>:<fpage>264</fpage>. <pub-id pub-id-type="doi">10.1038/s41467-017-02692-w</pub-id><pub-id pub-id-type="pmid">29343708</pub-id></citation></ref>
+<ref id="B59">
+<citation citation-type="journal"><person-group person-group-type="author"><collab>R Core Team</collab></person-group> (<year>2012</year>). <source>R: A Language and Environment for Statistical Computing</source>. <publisher-loc>Vienna</publisher-loc>: <publisher-name>R Core Team</publisher-name>. <pub-id pub-id-type="pmid">30628467</pub-id></citation></ref>
+<ref id="B60">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Renault</surname> <given-names>L.</given-names></name> <name><surname>McWilliams</surname> <given-names>J.C.</given-names></name> <name><surname>Jousse</surname> <given-names>A.</given-names></name> <name><surname>Deutsch</surname> <given-names>C.</given-names></name> <name><surname>Frenzel</surname> <given-names>H.</given-names></name> <name><surname>Kessouri</surname> <given-names>F.</given-names></name> <etal/></person-group> (n.d.). <article-title>Revisiting the California Current System using uncoupled oceanic atmospheric models</article-title>. In preparation.</citation></ref>
+<ref id="B61">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Seibel</surname> <given-names>B.A.</given-names></name> <name><surname>Maas</surname> <given-names>A.E.</given-names></name> <name><surname>Dierssen</surname> <given-names>H.M.</given-names></name></person-group> (<year>2012</year>). <article-title>Energetic plasticity underlies a variable response to ocean acidification in the pteropod, <italic>Limacina helicina antarctica</italic></article-title>. <source>PLoS ONE</source> <volume>7</volume>:<fpage>e30464</fpage>. <pub-id pub-id-type="doi">10.1371/journal.pone.0030464</pub-id><pub-id pub-id-type="pmid">22536312</pub-id></citation></ref>
+<ref id="B62">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Shchepetkin</surname> <given-names>A.F.</given-names></name> <name><surname>McWilliams</surname> <given-names>J.C.</given-names></name></person-group> (<year>2005</year>). <article-title>The regional oceanic modeling system (ROMS): a split-explicit, free-surface, topography-following-coordinate oceanic model</article-title>. <source>Ocean Model.</source> <volume>9</volume>, <fpage>347</fpage>&#x02013;<lpage>404</lpage>. <pub-id pub-id-type="doi">10.1016/j.ocemod.2004.08.002</pub-id></citation></ref>
+<ref id="B63">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Shchepetkin</surname> <given-names>A.F.</given-names></name> <name><surname>McWilliams</surname> <given-names>J.C.</given-names></name></person-group> (<year>2009</year>). <article-title>Correction and commentary for &#x0201C;Ocean forecasting in terrain-following coordinates: Formulation and skill assessment of the regional ocean modeling system&#x0201D; by Haidvogel et al., <italic>J. Comp. Phys</italic></article-title>. <volume>227</volume>, pp. <fpage>3595</fpage>&#x02013;<lpage>3624</lpage>. <source>J. Comp. Phys.</source> <volume>228</volume>, <fpage>8985</fpage>&#x02013;<lpage>9000</lpage>. <pub-id pub-id-type="doi">10.1016/j.jcp.2009.09.002</pub-id></citation></ref>
+<ref id="B64">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Teck</surname> <given-names>S.J.</given-names></name> <name><surname>Halpern</surname> <given-names>B.S.</given-names></name> <name><surname>Kappel</surname> <given-names>C.V.</given-names></name> <name><surname>Micheli</surname> <given-names>F.</given-names></name> <name><surname>Selkoe</surname> <given-names>K.A.</given-names></name> <name><surname>Crain</surname> <given-names>C.M.</given-names></name> <etal/></person-group>. (<year>2010</year>). <article-title>Using expert judgment to estimate marine ecosystem vulnerability in the California Current</article-title>. <source>Ecol Appl</source> <volume>20</volume>, <fpage>1402</fpage>&#x02013;<lpage>1416</lpage>. <pub-id pub-id-type="doi">10.1890/09-1173.1</pub-id><pub-id pub-id-type="pmid">20666257</pub-id></citation></ref>
+<ref id="B65">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Thabet</surname> <given-names>A.A.</given-names></name> <name><surname>Maas</surname> <given-names>A.E.</given-names></name> <name><surname>Lawson</surname> <given-names>G.L.</given-names></name> <name><surname>Tarrant</surname> <given-names>A.M.</given-names></name></person-group> (<year>2015</year>). <article-title>Life cycle and early development of the thecosomatous pteropod <italic>Limacina retroversa</italic> in the Gulf of Maine, including the effect of elevated CO2 levels</article-title>. <source>Mar. Biol.</source> <volume>162</volume>, <fpage>2235</fpage>&#x02013;<lpage>2249</lpage>. <pub-id pub-id-type="doi">10.1007/s00227-015-2754-1</pub-id></citation></ref>
+<ref id="B66">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Viechtbauer</surname> <given-names>W.</given-names></name></person-group> (<year>2010</year>). <article-title>Conducting meta-analyses in R with the metafor package</article-title>. <source>J. Stat. Softw.</source> <volume>36</volume>, <fpage>1</fpage>&#x02013;<lpage>48</lpage>. <pub-id pub-id-type="doi">10.18637/jss.v036.i03</pub-id></citation></ref>
+<ref id="B67">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Waldbusser</surname> <given-names>G.G.</given-names></name> <name><surname>Hales</surname> <given-names>B.</given-names></name> <name><surname>Langdon</surname> <given-names>C.J.</given-names></name> <name><surname>Haley</surname> <given-names>B.A.</given-names></name> <name><surname>Schrader</surname> <given-names>P.</given-names></name> <name><surname>Brunner</surname> <given-names>E.L.</given-names></name> <etal/></person-group>. (<year>2015</year>). <article-title>Saturation-state sensitivity of marine bivalve larvae to ocean acidification</article-title>. <source>Nat. Clim. Chang.</source> <volume>5</volume>, <fpage>273</fpage>&#x02013;<lpage>280</lpage>. <pub-id pub-id-type="doi">10.1038/nclimate2479</pub-id></citation></ref>
+<ref id="B68">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Wang</surname> <given-names>K.</given-names></name> <name><surname>Hunt</surname> <given-names>B.P.V.</given-names></name> <name><surname>Liang</surname> <given-names>C.</given-names></name> <name><surname>Pauly</surname> <given-names>D.</given-names></name> <name><surname>Pakhomov</surname> <given-names>E.A.</given-names></name></person-group> (<year>2017</year>). <article-title>Reassessment of the life cycle of the pteropod <italic>Limacina helicina</italic> from a high resolution interannual time series in the temperate North Pacific</article-title>. <source>ICES J. Mar. Sci.</source> <volume>74</volume>, <fpage>1906</fpage>&#x02013;<lpage>1920</lpage>. <pub-id pub-id-type="doi">10.1093/icesjms/fsx014</pub-id></citation></ref>
+<ref id="B69">
+<citation citation-type="journal"><person-group person-group-type="author"><name><surname>Weisberg</surname> <given-names>S.B.</given-names></name> <name><surname>Bednar&#x00161;ek</surname> <given-names>N.</given-names></name> <name><surname>Feely</surname> <given-names>R.A.</given-names></name> <name><surname>Chan</surname> <given-names>F.</given-names></name> <name><surname>Boehm</surname> <given-names>A.B.</given-names></name> <name><surname>Sutula</surname> <given-names>M.</given-names></name> <etal/></person-group>. (<year>2016</year>). <article-title>Water quality criteria for an acidifying ocean: challenges and opportunities for improvement</article-title>. <source>Ocean Coast. Manag.</source> <volume>126</volume>, <fpage>31</fpage>&#x02013;<lpage>41</lpage>. <pub-id pub-id-type="doi">10.1016/j.ocecoaman.2016.03.010</pub-id></citation></ref>
+</ref-list>
+<fn-group>
+<fn fn-type="financial-disclosure"><p><bold>Funding.</bold> This research was supported by California Ocean Protection Council, grant number C0302500. RF was supported by the NOAA Ocean Acidification Program.</p>
+</fn>
+</fn-group>
+</back>
+</article>

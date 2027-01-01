@@ -6,10 +6,29 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from filelock import Timeout
 
-from paper_fetch.artifacts import ArtifactStore
+from paper_fetch.artifacts import ArtifactStore, artifact_file_lock
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.runtime import RuntimeContext
+
+
+def test_delivery_keeps_the_target_lock_after_atomic_replace(tmp_path: Path) -> None:
+    target = tmp_path / "article.md"
+    store = ArtifactStore.from_download_dir(tmp_path)
+
+    def try_replacing() -> None:
+        with artifact_file_lock(target).acquire(blocking=False):
+            store.write_bytes_file(target, b"next")
+
+    with ThreadPoolExecutor(max_workers=1) as writers:
+        with artifact_file_lock(target):
+            store.write_bytes_file(target, b"published")
+            with pytest.raises(Timeout):
+                writers.submit(try_replacing).result(timeout=2)
+            assert target.read_bytes() == b"published"
+        writers.submit(try_replacing).result(timeout=2)
+    assert target.read_bytes() == b"next"
 
 
 def test_same_path_thread_writers_commit_only_complete_payloads(

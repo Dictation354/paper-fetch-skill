@@ -2,14 +2,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
 
 from paper_fetch import targeted_assets as assets
 from paper_fetch.cli.subcommands import _compact_asset_receipt
-from paper_fetch.delivery.receipts import _image_body_positions
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.runtime import RuntimeContext
@@ -19,7 +18,6 @@ from tests.support.asset_delivery_scenarios import (
     ImageTransport,
     asset_state,
 )
-from tests.support.fetch_fixtures import sample_envelope
 
 
 def runtime(transport):
@@ -27,22 +25,18 @@ def runtime(transport):
 
 
 def test_interleaved_formulas_and_figures_follow_marked_order():
-    from paper_fetch.extraction.html.assets import extract_scoped_html_assets
-    from paper_fetch.targeted_assets import ordered_image_scope
-
     html = HTML.decode()
     figure = html[html.index("<figure") : html.index("</figure>") + 9]
     html = html.replace(figure, "").replace("</span>", "</span>" + figure, 1)
-    assert [
-        a["kind"]
-        for a in extract_scoped_html_assets(
-            ordered_image_scope(html), SOURCE, asset_profile="body"
-        )
-    ] == ["formula", "figure", "formula", "formula"]
-    assert [
-        a["kind"]
-        for a in extract_scoped_html_assets(html, SOURCE, asset_profile="body")
-    ] == ["figure", "formula", "formula", "formula"]
+    content = ProviderContent(
+        route_kind="html",
+        source_url=SOURCE,
+        content_type="text/html",
+        body=html.encode(),
+    )
+    rows = assets.discover_content_images(content, provider="")
+    assert [a["kind"] for a in rows] == ["formula", "figure", "formula", "formula"]
+    assert len({a["object_id"] for a in rows}) == len(rows)
 
 
 def test_repeated_formula_nodes_have_stable_distinct_ids():
@@ -59,20 +53,53 @@ def test_repeated_formula_nodes_have_stable_distinct_ids():
 
 @pytest.mark.parametrize("kind", ["formula", "figure", "table"])
 def test_body_positions_index_all_image_kinds(kind, tmp_path):
-    body = tmp_path / "body.md"
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.objects import ObjectRegistry, descriptors
+    from paper_fetch.models.schema import RenderOptions, Section
+    from paper_fetch.models.segments import ObjectEmbed, Paragraph, SourceRef, Text
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+    from tests.support.asset_delivery_scenarios import PNG
+    from tests.support.fetch_fixtures import sample_article
+
+    article = sample_article()
+    source = SourceRef("primary", "/body/p", "body")
+    registry = ObjectRegistry(article.doi, "elsevier", SOURCE, "xml", True)
     image = tmp_path / "image.png"
-    image.touch()
-    (indexed,) = _image_body_positions(
-        [{"kind": kind, "path": str(image), "url": "https://example.test/image.png"}],
-        "# Body\n\nAn ![image](image.png) and ![copy](https://example.test/image.png)\n",
-        body=body,
+    image.write_bytes(PNG)
+    url = "https://example.test/image.png"
+    row = dict(
+        kind=kind,
+        heading="Image",
+        path=str(image),
+        url=url,
+        download_url=url,
+        source_url=url,
+        binding_status="bound",
+        anchor_key="#image",
     )
+    registry.declare([row])
+    embed = ObjectEmbed(source, row["object_id"], "image")
+    block = Paragraph(
+        source, (Text(source, "An "), embed, Text(source, " and "), embed)
+    )
+    article.sections = [Section("Body", 2, "body", segments=[block], section_id="s")]
+    article.bind_registry(registry.for_article(article.sections, [row], [], "body"))
+    result = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="body"),
+    )
+    save_reading_artifacts(tmp_path, envelope=result)
+    (indexed,) = descriptors(json.loads((tmp_path / "objects.json").read_bytes()))
+    lines = (tmp_path / "body.md").read_text().splitlines()
+    line = next(n for n, text in enumerate(lines, 1) if text.startswith("An !["))
     assert indexed["body_positions"] == [
-        {"line": 3, "column": 4},
-        {"line": 3, "column": 28},
+        {"line": line, "column": 4},
+        {"line": line, "column": lines[line - 1].rindex("![") + 1},
     ]
+    indexed["path"] = str(image)
     state = asset_state()
-    state.assets = assets.image_index([indexed])
+    state.assets = [indexed]
     try:
         with runtime(ImageTransport()) as context:
             result = assets.fetch_selected_assets(state, kind=kind, runtime=context)
@@ -103,13 +130,21 @@ def test_body_positions_skip_fences_and_escaped_images_and_normalize_unreserved_
             f"![real]({reference})",
         ]
     )
-    (asset,) = _image_body_positions(
-        [{"kind": "figure", "url": reference}], markdown, body=tmp_path / "body.md"
+    from paper_fetch.workflow.rendering import document_image_matches
+
+    _, matches = document_image_matches(
+        [{"kind": "figure", "url": reference}],
+        markdown,
+        body=tmp_path / "body.md",
     )
-    assert asset["body_positions"] == [
-        {"line": 11, "column": 3},
-        {"line": 12, "column": 1},
-    ]
+    assert [
+        markdown[:position].count("\n") + 1 for position, i in matches.items() if i == 0
+    ] == [11, 12]
+    assert [
+        position - markdown.rfind("\n", 0, position)
+        for position, i in matches.items()
+        if i == 0
+    ] == [3, 1]
 
 
 @pytest.mark.parametrize(
@@ -293,59 +328,59 @@ def test_archive_survives_handle_cleanup_and_overwrite_is_explicit(tmp_path):
 
 @pytest.mark.parametrize("complete", [True, False])
 def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete):
-    from paper_fetch.delivery.receipts import save_reading_artifacts
-    from paper_fetch.manifest import build_manifest_record
     from paper_fetch.manifest_writer import write_manifest_record
+    from tests.support.fetch_fixtures import plos_envelope, published_reading
 
-    envelope = sample_envelope(modes={"article", "markdown"}, doi="10.1000/example")
-    envelope.__dict__["_asset_context"] = asset_state()
-    envelope.__dict__["_asset_context"].provider = "elsevier"
-    delivery_dir = tmp_path / "delivery"
-    artifacts = save_reading_artifacts(delivery_dir, envelope=envelope)
-    record = build_manifest_record(
-        tool_version="8.0.0",
-        index=1,
-        attempt=1,
-        query="10.1000/example",
-        request_parameters={},
-        asset_profile="none",
-        envelope=envelope,
-        output_artifacts=artifacts,
+    envelope = plos_envelope(
+        modes={"article", "markdown"},
+        blocks="".join(
+            f'<fig id="f{n}"><label>Figure {n}</label><graphic href="https://example.test/fig{n}.png"/></fig>'
+            for n in range(1, 5)
+        ),
     )
-    manifest_path = write_manifest_record(delivery_dir / "manifest.json", record)
-    index_path = delivery_dir / "objects.json"
-    index = json.loads(index_path.read_text())
-    index["discovery_complete"] = complete
+    envelope.article.object_registry.discovery_complete = complete
+    record, manifest_path = published_reading(
+        tmp_path, envelope.article, profile="none"
+    )
+    index_path = manifest_path.with_name("objects.json")
+    pristine = index_path.read_bytes()
+    index = json.loads(pristine)
+    assert index["discovery_complete"] is complete
     from paper_fetch.models.objects import descriptors
 
     # A source locator change must invalidate the saved digest.
     index["objects"][0]["representations"][0]["source_locator"]["source_url"] = SOURCE
     index_path.write_text(json.dumps(index))
-    with pytest.raises(ValueError, match="verification failed"):
+    with pytest.raises(ValueError, match="Unverified JSON artifact"):
         assets.context_from_manifest(manifest_path)
-    from paper_fetch.manifest import (
-        ManifestBuilderDependencies,
-        snapshot_output_artifact,
-    )
+    from hashlib import sha256
 
-    record = record.model_copy(
+    body = index_path.read_bytes()
+    changed = record.model_copy(
         update={
             "output_artifacts": tuple(
-                snapshot_output_artifact(
-                    spec,
-                    completed_at=record.completed_at,
-                    deps=ManifestBuilderDependencies(),
-                    archive_root=delivery_dir,
+                item.model_copy(
+                    update={"size": len(body), "sha256": sha256(body).hexdigest()}
                 )
-                for spec in artifacts
+                if item.kind == "object_index"
+                else item
+                for item in record.output_artifacts
             )
         }
     )
+    write_manifest_record(manifest_path, changed)
+    with pytest.raises(ValueError, match="fidelity_evidence_incompatible"):
+        assets.context_from_manifest(manifest_path)
+    index_path.write_bytes(pristine)
     write_manifest_record(manifest_path, record)
+    index = json.loads(pristine)
     restored = assets.context_from_manifest(manifest_path)
     assert restored.assets == list(descriptors(index))
     assert restored.doi == "10.1000/example"
-    assert restored.source_url == SOURCE
+    assert (
+        restored.source_url
+        == "https://journals.plos.org/plosone/article/file?id=10.1000/example&type=manuscript"
+    )
     assert len(restored.assets) == 4
     transport = ImageTransport()
     with runtime(transport) as context:
@@ -366,6 +401,7 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete)
 
 
 def test_default_none_captures_index_without_download(monkeypatch):
+    from paper_fetch.models.objects import ObjectRegistry
     from paper_fetch.providers._result import assemble_provider_result
     from paper_fetch.providers.base import (
         PreparedFetchResultPayload,
@@ -374,16 +410,22 @@ def test_default_none_captures_index_without_download(monkeypatch):
     )
     from tests.support.fetch_fixtures import sample_article
 
-    article = sample_article()
+    article = replace(
+        sample_article(), source="pnas_html", route_kind="html", acquisition=None
+    )
+    registry = ObjectRegistry(article.doi, "pnas", SOURCE, "html", True)
+    registry.declare(asset_state().assets)
+    article.bind_registry(registry.for_article(article.sections, [], [], "none"))
     content = ProviderContent(
         route_kind="html",
         source_url=SOURCE,
         content_type="text/html",
         body=HTML,
+        extracted_assets=asset_state().assets,
         browser_context_seed={"browser_cookies": [{"value": "secret"}]},
     )
     client = ProviderClient()
-    client.name = "plos"
+    client.name = "pnas"
     client.transport = ImageTransport()
     client.env = {}
     monkeypatch.setattr(
@@ -417,7 +459,10 @@ def test_default_none_captures_index_without_download(monkeypatch):
             asset_profile="none",
             context=context,
         )
-    assert len(result.article.diagnostics["object_index"]) == 4
+    assert len(result.article.object_registry.objects) == 4
+    assert result.article._asset_context.discovery_complete
+    assert len(result.article._asset_context.assets) == 4
+    assert "object_index" not in result.article.diagnostics
     assert "secret" not in result.article.to_json()
 
 
@@ -464,10 +509,12 @@ def test_source_recovery_uses_serializable_seed_without_public_credentials(monke
     )
 
 
-def test_batch_matches_ids_and_only_unique_legacy_urls(monkeypatch, tmp_path):
+def test_batch_matches_ids_and_rejects_url_only_transfers(monkeypatch, tmp_path):
+    from tests.support.asset_delivery_scenarios import PNG
+
     shared = "https://example.test/shared"
-    local_file = tmp_path / "local.gif"
-    local_file.write_bytes(b"local")
+    local_file = tmp_path / "local.png"
+    local_file.write_bytes(PNG)
     state = assets.AssetContext(
         None,
         "",
@@ -477,7 +524,7 @@ def test_batch_matches_ids_and_only_unique_legacy_urls(monkeypatch, tmp_path):
             {
                 "kind": "figure",
                 "asset_id": key,
-                "url": f"{SOURCE}/{key}.gif",
+                "url": f"{SOURCE}/{key}.png",
                 "preview_url": shared,
                 "body_positions": [{"line": line, "column": 1}],
             }
@@ -495,8 +542,8 @@ def test_batch_matches_ids_and_only_unique_legacy_urls(monkeypatch, tmp_path):
             "legacy",
             "ambiguous",
         ]
-        path = directory / "download.gif"
-        path.write_bytes(b"download")
+        path = directory / "download.png"
+        path.write_bytes(PNG)
         return {
             "assets": [
                 {"url": shared, "path": str(path)},
@@ -533,9 +580,12 @@ def test_batch_matches_ids_and_only_unique_legacy_urls(monkeypatch, tmp_path):
         "ok",
         "ok",
         "failed",
-        "ok",
+        "failed",
         "failed",
     ]
+    for unbound in result["results"][3:]:
+        assert unbound["reason"] == "object_binding_unverified"
+        assert not unbound.get("path")
     assert [r["body_positions"][0]["line"] for r in result["results"]] == [
         1,
         2,
@@ -622,7 +672,7 @@ def test_image_index_preserves_failures_by_object(tmp_path):
     from paper_fetch.delivery.receipts import save_reading_artifacts
     from tests.support._paper_fetch_support import build_envelope, sample_article
 
-    article = sample_article()
+    article = replace(sample_article(), source="pnas_html", route_kind="html")
     url = SOURCE + "/same.png"
     reasons = ["timeout", "asset_file_limit_exceeded", "resource_missing"]
     content = ProviderContent(
@@ -638,18 +688,18 @@ def test_image_index_preserves_failures_by_object(tmp_path):
         dict(kind="figure", source_url=url, anchor_key=str(i), reason=reason)
         for i, reason in enumerate(reasons)
     ]
-    with RuntimeContext(env={}) as context:
-        assets.capture_asset_context(
-            article,
-            content,
-            provider="pnas",
-            client=None,
-            context=context,
-            asset_failures=failures,
-        )
-        save_reading_artifacts(
-            tmp_path, envelope=build_envelope(article), output_dir=tmp_path
-        )
+    from paper_fetch.models.objects import ObjectRegistry
+
+    registry = ObjectRegistry(article.doi, "pnas", SOURCE, "html", True)
+    registry.declare(content.extracted_assets)
+    article.bind_registry(registry.for_article(article.sections, [], failures, "body"))
+    assets.capture_asset_context(article, content, provider="pnas")
+    save_reading_artifacts(
+        tmp_path,
+        envelope=build_envelope(article),
+        output_dir=tmp_path,
+        asset_profile="body",
+    )
     from paper_fetch.models.objects import descriptors
 
     entries = descriptors(json.loads((tmp_path / "objects.json").read_text()))
@@ -706,8 +756,15 @@ def test_structural_table_and_shared_source_objects_do_not_collapse():
     with runtime(ImageTransport()) as context:
         result = assets.fetch_selected_assets(state, kind="table", runtime=context)
     assert result["results"][0]["status"] == "no_binary_required"
-    images = assets.image_index([{"kind": "figure", "url": SOURCE + "/common.png"}] * 2)
-    assert len({i["asset_id"] for i in images}) == 2
+    source = ProviderContent(
+        route_kind="html",
+        source_url=SOURCE,
+        content_type="text/html",
+        body=b"<article><figure><img src='/common.png'></figure><figure><img src='/common.png'></figure></article>",
+    )
+    images = assets.discover_content_images(source, provider="")
+    assert len({i["asset_id"] for i in images}) == len(images) == 2
+    assert {i["url"] for i in images} == {"https://example.test/common.png"}
 
 
 def test_figure_viewer_requires_object_media_not_page_chrome():
@@ -851,3 +908,76 @@ def test_mdpi_cdn_preserves_media_when_timestamp_gets_an_empty_value():
     assert same_media("https://www.mdpi.com" + path, cdn + "=")
     assert not same_media(cdn, cdn.replace("g002", "g003") + "=")
     assert not same_media(cdn, cdn + "&id=other")
+
+
+@pytest.mark.parametrize("mime", ["text/html", "application/xml"])
+def test_public_article_challenge_prose_never_opens_a_browser(monkeypatch, mime):
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    source = b"<article><body><p>Acidification may challenge marine species.</p></body></article>"
+    if mime == "text/html":
+        source = source.replace(
+            b"<body>",
+            b"<head><meta name='description' content='Posing a challenge in reconciling data'></head><body>",
+        )
+    monkeypatch.setattr(
+        browser_api,
+        "load_runtime_config",
+        lambda *a, **kw: pytest.fail("unexpected browser for a normal article"),
+    )
+    with runtime(
+        FixtureHtmlTransport({SOURCE: http_response(SOURCE, source, mime)})
+    ) as context:
+        state = assets.AssetContext(None, "", SOURCE)
+        assets._load_source(state, context)
+    assert state.route_kind == ("xml" if mime == "application/xml" else "html")
+    assert state.discovery_complete
+
+
+def test_query_recovers_from_a_client_challenge_page(monkeypatch):
+    from types import SimpleNamespace
+
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    source = b"<title>Client Challenge</title><p>Verify you are human</p>"
+    calls = []
+    monkeypatch.setattr(browser_api, "load_runtime_config", lambda *a, **kw: "isolated")
+
+    def fetch(urls, **kwargs):
+        calls.append(urls)
+        return SimpleNamespace(
+            html=HTML.decode(), final_url=SOURCE, browser_context_seed={}
+        )
+
+    monkeypatch.setattr(browser_api, "fetch_html_with_browser", fetch)
+    with runtime(
+        FixtureHtmlTransport({SOURCE: http_response(SOURCE, source, "text/html")})
+    ) as context:
+        state = assets.AssetContext(None, "", SOURCE)
+        assets._load_source(state, context)
+    assert calls == [[SOURCE]]
+    assert len(state.assets) == 4
+
+
+def test_old_diagnostic_index_cannot_merge_files_or_prove_discovery():
+    from paper_fetch.models.schema import Asset
+    from tests.support.fetch_fixtures import sample_envelope
+
+    result = sample_envelope(modes={"article"})
+    shared = SOURCE + "/shared.png"
+    result.article.assets = [
+        Asset(kind="figure", heading=label, url=shared, anchor_key=anchor)
+        for label, anchor in (("First", "#f1"), ("Second", "#f2"))
+    ]
+    result.diagnostics.update(
+        object_index=[
+            dict(kind="figure", url=shared, path="/obsolete", parent_anchor="#invented")
+        ],
+        image_discovery_complete=True,
+    )
+    state = assets.context_from_envelope(result)
+    assert not state.discovery_complete
+    assert [row["anchor_key"] for row in state.assets] == ["#f1", "#f2"]
+    assert all(
+        not row.get("path") and not row.get("parent_anchor") for row in state.assets
+    )

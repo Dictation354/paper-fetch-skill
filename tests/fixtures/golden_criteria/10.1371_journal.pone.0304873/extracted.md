@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18345
+token_estimate: 17123
 ---
 
 # Efficient implementation of the linear layer of block ciphers with large MDS matrices based on a new lookup table technique
@@ -108,11 +108,9 @@ The implementation method using the lookup technique is also considered, but the
 
 In \[23, 32, 42\], the authors all used the technique of lookup tables, but no one has yet exploited the specific attributes of the companion matrix, the Hadamard matrix, and the circulant matrix to reduce stored memory during execution methods. However, the aforementioned settings only apply to small linear layers of 128-bit size.
 
-The common characteristic of the works \[22–25, 32, 42–44, 46, 47\] is that they implement the lookup table method for software using the full linear matrix (referred to as the conventional lookup table technique) of these ciphers, thus not saving memory storage. Moreover, these implementations only apply to small linear layers with sizes less than or equal to 128 bits. Table 1 shows the lookup table size, corresponding memory space, and related parameters for the linear matrix when applying the full matrix lookup table implementation in these documents.
+The common characteristic of the works \[22–25, 32, 42–44, 46, 47\] is that they implement the lookup table method for software using the full linear matrix (referred to as the conventional lookup table technique) of these ciphers, thus not saving memory storage. Moreover, these implementations only apply to small linear layers with sizes less than or equal to 128 bits. [Table 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t001) shows the lookup table size, corresponding memory space, and related parameters for the linear matrix when applying the full matrix lookup table implementation in these documents.
 
-[Table 1](https://doi.org/10.1371/journal.pone.0304873.t001)
-
-Implementation parameters based on lookup tables for linear matrices in \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022)–[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032), [42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)–[44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044), [46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\].
+**[Table 1](https://doi.org/10.1371/journal.pone.0304873.t001)** Implementation parameters based on lookup tables for linear matrices in \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022)–[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032), [42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)–[44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044), [46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\].
 
 | №   | Cipher                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Matrix size, Finite field     | Register size (bits) | Lookup table size | Number of lookup tables | Number of memory accesses | Number of XORs | Size of the linear transform |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | -------------------- | ----------------- | ----------------------- | ------------------------- | -------------- | ---------------------------- |
@@ -120,6 +118,8 @@ Implementation parameters based on lookup tables for linear matrices in \[[22](h
 | 2   | AES block cipher \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022), [23](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref023)\])                                                                                                                                                                                                                                                                                                                                 | 4×4,<br>*GF*(2<sup>8</sup>)   | 32                   | 4 KB              | 4                       | 4                         | 4              | 32 bits                      |
 | 3   | Whirlpool \[[46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\], Streebog \[[42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)\], Kalyna \[[43](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref043), [44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044)\]) | 8×8,<br>*GF*(2<sup>8</sup>)   | 64                   | 16 KB             | 8                       | 8                         | 8              | 64 bits                      |
 | 4   | Kuznyechik \[[24](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref024), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032)\]                                                                                                                                                                                                                                                                                                                                        | 16×16,<br>*GF*(2<sup>8</sup>) | 64                   | 64 KB             | 32                      | 32                        | 32             | 128 bits                     |
+
+![Table 1](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.t001)
 
 Hereby, it is evident that the lookup table implementations in these documents do not save memory storage for the lookup tables, especially when the size of the linear matrix is large. We will address this issue in this paper and provide a comparison table of our results with the implementation parameters in \[22–25, 32, 42–44, 46, 47\] at the end of the paper.
 
@@ -133,7 +133,7 @@ In this section, we introduce some commonly used MDS matrices for the linear lay
 
 In the context of this paper, we consider the linear layer obtained from a linear matrix *M* of size *m* over a finite field *GF*(2<sup>*n*</sup>), where *m* is even. Its recursiveness is expressed in the fact that the matrix *M* is determined by the *m* power of a *m*×*m* companion matrix *A* of the following form:
 
-(1)
+**(1)**
 
 $$
 A = \begin{pmatrix} 0 & 0 & \cdots & 0 & a_{0} \\ 1 & 0 & \cdots & 0 & a_{1} \\ 0 & 1 & \cdots & 0 & a_{2} \\ \vdots & \vdots & \ddots & \vdots & \vdots \\ 0 & 0 & \cdots & 1 & a_{m - 1} \end{pmatrix},a_{i} \in GF\left(2^{n} \right),0 \leq i \leq m - 1
@@ -141,7 +141,7 @@ $$
 
 The linear layer in this paper is denoted as *L*: *V*<sub>*mn*</sub>→*V*<sub>*mn*</sub>, specified as the right multiplication of row vector *X* by matrix *M* and the output is row vector *Y*, as follows:
 
-(2)
+**(2)**
 
 $$
 Y = X \times M = X \times A^{m} = \left(\left(\left(\cdots\left(\left(X \times \underset{m}{\underset{︸}{\left. A \right)\left. \times A \right)\left. \times \ldots \times A \right)\left. \times A \right) \times A}} \right), \right. \right. \right. \right.
@@ -155,7 +155,7 @@ The advantage of implementing Hadamard matrices is that they can be used to desi
 
 The Hadamard matrix of size *m* is a matrix of the following form:
 
-(3)
+**(3)**
 
 $$
 H = \left(\begin{array}{ll} H_{1} & H_{2} \\ H_{2} & H_{1} \end{array} \right)
@@ -165,7 +165,7 @@ Where the matrices *H*<sub>1</sub> and *H*<sub>2</sub> are square matrices of si
 
 Consider this example with the matrices: $H_{1} = \left(\begin{array}{ll} a_{0} & a_{1} \\ a_{1} & a_{0} \end{array} \right),H_{2} = \left(\begin{array}{ll} a_{2} & a_{3} \\ a_{3} & a_{2} \end{array} \right),$ there is a 4×4 Hadamard matrix as follows:
 
-(4)
+**(4)**
 
 $$
 H = \left(\begin{array}{llll} a_{0} & a_{1} & a_{2} & a_{3} \\ a_{1} & a_{0} & a_{3} & a_{2} \\ a_{2} & a_{3} & a_{0} & a_{1} \\ a_{3} & a_{2} & a_{1} & a_{0} \end{array} \right)
@@ -175,7 +175,7 @@ $$
 
 A circulant matrix is one obtained by rotating one element in each row or column. For example, a circulant matrix of size 4×4 has the following form:
 
-(5)
+**(5)**
 
 $$
 C = \left(\begin{array}{llll} a_{0} & a_{1} & a_{2} & a_{3} \\ a_{3} & a_{0} & a_{1} & a_{2} \\ a_{2} & a_{3} & a_{0} & a_{1} \\ a_{1} & a_{2} & a_{3} & a_{0} \end{array} \right)
@@ -189,7 +189,7 @@ See that for two kinds of Hadamard or circulant matrices, the set of elements in
 
 In this section, we show how to implement a linear layer using the lookup table technique. Denote the linear layer by a linear transformation *L* representing a right-hand multiplication of a row vector *X* by a matrix *M* over *GF*(2<sup>*n*</sup>). Then the linear transformation *L*: *V*<sub>*mn*</sub>→*V*<sub>*mn*</sub> can be expressed as follows:
 
-(6)
+**(6)**
 
 $$
 L(X) = X \times M = \left({x_{0},x_{1},\ldots,x_{m - 1}} \right) \times \begin{pmatrix} b_{0,0} & b_{0,1} & \cdots & b_{0,m - 1} \\ b_{1,0} & b_{1,1} & \cdots & b_{1,m - 1} \\ \vdots & \vdots & \ddots & \vdots \\ b_{m - 1,0} & b_{m - 1,1} & \cdots & b_{m - 1,m - 1} \end{pmatrix}
@@ -197,7 +197,7 @@ $$
 
 where $M = \left(b_{i,j} \right)_{m \times m},b_{i,j} \in GF\left(2^{n} \right),i,j = 0,1,\ldots,m - 1$, and $X = \left({x_{0},x_{1},\ldots,x_{m - 1}} \right) \in V_{mn}$. Consider the linear transformation $\left. L_{i}^{\mathrm{*}}:\hspace{0.25em}V_{n}\rightarrow V_{mn},i = \overline{0,m - 1} \right.$:
 
-(7)
+**(7)**
 
 $$
 \forall x \in V_{n}:L_{i}^{\mathrm{*}} = x \cdot b_{i,0} \parallel {x \cdot b_{i,1}} \parallel \ldots \parallel x \cdot b_{i,m - 1}.
@@ -207,7 +207,7 @@ where the operation ∥ is the concatenation.
 
 From (6) and (7), for all $X = \left({x_{0},x_{1},\ldots,x_{m - 1}} \right) \in V_{mn}$, we have:
 
-(8)
+**(8)**
 
 $$
 \begin{matrix} {Y = L(X) = L_{0}^{\mathrm{*}}\left(x_{0} \right) \oplus L_{1}^{\mathrm{*}}\left(x_{1} \right) \oplus \ldots \oplus L_{m - 1}^{\mathrm{*}}\left(x_{m - 1} \right) =} \\ \left. = \middle| \begin{matrix} {x_{0} \cdot b_{0,0} \parallel {x_{0} \cdot b_{0,1}} \parallel \ldots \parallel x_{0} \cdot b_{0,m - 1}} \\ \oplus \\ {x_{1} \cdot b_{1,0} \parallel {x_{1} \cdot b_{1,1}} \parallel \ldots \parallel x_{1} \cdot b_{1,m - 1}} \\ \oplus \\ \ldots \\ \oplus \\ {x_{m - 1} \cdot b_{m - 1,0} \parallel {x_{m - 1} \cdot b_{m - 1,1}} \parallel \ldots \parallel x_{m - 1} \cdot b_{m - 1,m - 1}} \end{matrix} \right| \\ \end{matrix}
@@ -215,7 +215,7 @@ $$
 
 Thus, the transformation *L*: *V*<sub>*mn*</sub>→*V*<sub>*mn*</sub> can be represented through *m* linear transformations *L*<sub>0</sub>,…,*L*<sub>*m*−1</sub>, each *L*<sub>*i*</sub> can be calculated through a lookup table of 2<sup>*n*</sup> rows, each row of *mn* bit size, and these lookup tables are arranged in ascending order as follows:
 
-(9)
+**(9)**
 
 $$
 \left| \begin{matrix} {b_{i,0} \cdot(0)} & \parallel & {b_{i,1} \cdot(0)} & \parallel & \cdots & \parallel & {b_{i,m - 1} \cdot(0)} \\ {b_{i,0} \cdot(1)} & \parallel & {b_{i,1} \cdot(1)} & \parallel & \cdots & \parallel & {b_{i,m - 1} \cdot(1)} \\ & \cdots & & & \cdots & & \\ {b_{i,0} \cdot(r)} & \parallel & {b_{i,1} \cdot(r)} & \parallel & \cdots & \parallel & {b_{i,m - 1} \cdot(r)} \\ & \cdots & & & \cdots & & \\ {b_{i,0} \cdot \left({2^{n} - 1} \right)} & \parallel & {b_{i,14} \cdot \left({2^{n} - 1} \right)} & \parallel & \cdots & \parallel & {b_{i,0} \cdot \left({2^{n} - 1} \right)} \end{matrix} \right|
@@ -245,7 +245,7 @@ This section describes a novel approach for implementing a large linear layer us
 
 For linear layers using recursive MDS matrices (2), instead of making a lookup table for the matrix *M* = *A*<sup>*m*</sup>, we propose an implementation method by creating a lookup table for the matrix *A*<sup>*m*/2</sup>. To make it easier and more intuitive, we consider the case of the small linear layers as *m* = 4 and *n* = 4. Then consider the companion matrix of the following form:
 
-(10)
+**(10)**
 
 $$
 A = \left(\begin{array}{llll} 0 & 0 & 0 & a_{0} \\ 1 & 0 & 0 & a_{1} \\ 0 & 1 & 0 & a_{2} \\ 0 & 0 & 1 & a_{3} \end{array} \right),\mathrm{for}\hspace{0.25em}a_{i} \in GF\left(2^{4} \right),0 \leq i \leq 3.
@@ -253,7 +253,7 @@ $$
 
 Then,
 
-(11)
+**(11)**
 
 $$
 A^{2} = \begin{pmatrix} 0 & 0 & a_{0} & {a_{0}a_{3}} \\ 0 & 0 & a_{1} & {a_{0} \oplus a_{1}a_{3}} \\ 1 & 0 & a_{2} & {a_{1} \oplus a_{2}a_{3}} \\ 0 & 1 & a_{3} & {a_{2} \oplus a_{3}^{2}} \end{pmatrix},M = A^{4} = \begin{pmatrix} a_{0} & {a_{0}a_{3}} & \mathrm{*} & \mathrm{*} \\ a_{1} & {a_{0} \oplus a_{1}a_{3}} & \mathrm{*} & \mathrm{*} \\ a_{2} & {a_{1} \oplus a_{2}a_{3}} & \mathrm{*} & \mathrm{*} \\ a_{3} & {a_{2} \oplus a_{3}^{2}} & \mathrm{*} & \mathrm{*} \end{pmatrix},
@@ -265,7 +265,7 @@ $$
 Y^{\mathrm{*}} = \left({y_{0}^{\mathrm{*}},y_{1}^{\mathrm{*}},y_{2}^{\mathrm{*}},y_{3}^{\mathrm{*}}} \right) = X \times A^{2} = \left({x_{0},x_{1},x_{2},x_{3}} \right) \times \begin{pmatrix} 0 & 0 & a_{0} & {a_{0}a_{3}} \\ 0 & 0 & a_{1} & {a_{0} \oplus a_{1}a_{3}} \\ 1 & 0 & a_{2} & {a_{1} \oplus a_{2}a_{3}} \\ 0 & 1 & a_{3} & {a_{2} \oplus a_{3}^{2}} \end{pmatrix}
 $$
 
-(12)
+**(12)**
 
 $$
 \left. \Rightarrow{\{\begin{array}{l} {y_{0}^{\mathrm{*}} = x_{2}} \\ {y_{1}^{\mathrm{*}} = x_{3}} \\ {y_{2}^{\mathrm{*}} = a_{0}x_{0} \oplus a_{1}x_{1} \oplus a_{2}x_{2} \oplus a_{3}x_{3}} \\ {y_{3}^{\mathrm{*}} = a_{0}a_{3}x_{0} \oplus \left({a_{0} \oplus a_{1}a_{3}} \right)x_{1} \oplus \left({a_{1} \oplus a_{2}a_{3}} \right)x_{2} \oplus \left({a_{2} \oplus a_{3}^{2}} \right)x_{3}} \end{array}} \right.
@@ -277,7 +277,7 @@ $$
 Y = \left({y_{0},y_{1},y_{2},y_{3}} \right) = X \times A^{4} = \left({x_{0},x_{1},x_{2},x_{3}} \right) \times \begin{pmatrix} a_{0} & {a_{0}a_{3}} & \mathrm{*} & \mathrm{*} \\ a_{1} & {a_{0} \oplus a_{1}a_{3}} & \mathrm{*} & \mathrm{*} \\ a_{2} & {a_{1} \oplus a_{2}a_{3}} & \mathrm{*} & \mathrm{*} \\ a_{3} & {a_{2} \oplus a_{3}^{2}} & \mathrm{*} & \mathrm{*} \end{pmatrix}
 $$
 
-(13)
+**(13)**
 
 $$
 \left. \Rightarrow{\{\begin{array}{l} {y_{0} = a_{0}x_{0} \oplus a_{1}x_{1} \oplus a_{2}x_{2} \oplus a_{3}x_{3}} \\ {y_{1} = a_{0}a_{3}x_{0} \oplus \left({a_{0} \oplus a_{1}a_{3}} \right)x_{1} \oplus \left({a_{1} \oplus a_{2}a_{3}} \right)x_{2} \oplus \left({a_{2} \oplus a_{3}^{2}} \right)x_{3}} \\ {y_{2} = *} \\ {y_{3} = *} \end{array}} \right.
@@ -289,7 +289,7 @@ In the general case, with the matrix *A* of size *m* over *GF*(2<sup>*n*</sup>),
 
 Rewrite expression (2) as follows:
 
-(14)
+**(14)**
 
 $$
 Y = \left({y_{0},y_{1},\ldots,y_{m - 1}} \right) = X \times A^{m} = \left(({x_{0},x_{1},\ldots,x_{m - 1}}) \times A^{m/2} \right) \times A^{m/2}
@@ -297,7 +297,7 @@ $$
 
 From matrix *A* of the form (1), calculate matrix *A*<sup>*m*/2</sup>. Assuming it has the following type:
 
-(15)
+**(15)**
 
 $$
 A^{m/2} = \begin{pmatrix} 0 & \cdots & b_{0,j} & b_{0,j + 1} & \cdots & b_{0,m - 1} \\ 0 & \cdots & b_{1,j} & b_{1,j + 1} & \cdots & b_{1,m - 1} \\ \vdots & \ddots & \vdots & \vdots & \ddots & \vdots \\ 0 & \cdots & b_{m - 1,j} & b_{m - 1,j + 1} & \cdots & b_{m - 1,m - 1} \end{pmatrix},
@@ -307,7 +307,7 @@ where $b_{i,j} \in GF\left(2^{n} \right),i = 0,1,\ldots,m - 1;\hspace{0.25em}j =
 
 Consider the linear transformation: $\left. L_{i}^{\mathrm{*}}:\hspace{0.25em}V_{n}\rightarrow V_{\frac{mn}{2}},i = \overline{0,m - 1} \right.$:
 
-(16)
+**(16)**
 
 $$
 \forall x \in V_{n}:L_{i}^{\mathrm{*}} = x \cdot b_{i,j} \parallel {x \cdot b_{i,j + 1}} \parallel \ldots \parallel x \cdot b_{i,m - 1},j = m/2.
@@ -319,7 +319,7 @@ $$
 \begin{pmatrix} {y_{0} \parallel y_{1} \parallel \ldots \parallel y_{\frac{m}{2} - 1}} \end{pmatrix} = L_{0}^{*}\left(x_{0} \right) \oplus L_{1}^{*}\left(x_{1} \right) \oplus \ldots \oplus L_{m - 1}^{*}\left(x_{m - 1} \right)
 $$
 
-(17)
+**(17)**
 
 $$
 = \left| \begin{matrix} {x_{0} \cdot b_{0,j} \parallel x_{0} \cdot b_{0,j + 1} \parallel \ldots \parallel x_{0} \cdot b_{0,m - 1}} \\ \oplus \\ {x_{1} \cdot b_{1,j} \parallel x_{1} \cdot b_{1,j + 1} \parallel \ldots \parallel x_{1} \cdot b_{1,m - 1}} \\ \oplus \\ \ldots \\ \oplus \\ {x_{m - 1} \cdot b_{m - 1,j} \parallel {x_{m - 1} \cdot b_{m - 1,j + 1}} \parallel \ldots \parallel x_{m - 1} \cdot b_{m - 1,m - 1}} \end{matrix} \right|,j = \frac{m}{2}
@@ -329,7 +329,7 @@ Thus, the coordinate values $\left({y_{0},y_{1},\ldots,y_{\frac{m}{2} - 1}} \rig
 
 The *i*-th lookup table is calculated as follows:
 
-(18)
+**(18)**
 
 $$
 \left| \begin{array}{l} {\hspace{3em}{b_{i,j} \cdot 0\hspace{0.75em} \parallel b_{i,j + 1} \cdot 0\hspace{4.25em} \parallel \ldots \parallel b_{i,m - 1} \cdot 0}} \\ {\hspace{16.5em}\ldots} \\ {\hspace{3em}{b_{i,j} \cdot k \parallel b_{i,j + 1} \cdot k\hspace{4.75em} \parallel \ldots \parallel b_{i,m - 1} \cdot k}} \\ {\hspace{16.5em}\ldots} \\ {b_{i,j} \cdot \left({2^{n} - 1} \right) \parallel b_{i,j + 1} \cdot \left({2^{n} - 1} \right)\hspace{1.25em} \parallel \cdots \parallel b_{i,m - 1} \cdot \left({2^{n} - 1} \right)} \end{array} \right|
@@ -337,7 +337,7 @@ $$
 
 Similarly, to calculate the coordinates in the second half of the *Y* vector, we just need to repeat the above process when multiplying the *X*\* vector by the matrix *A*<sup>2</sup>, and the coordinates of this vector are:
 
-(19)
+**(19)**
 
 $$
 X^{\mathrm{*}} = \left({x_{\frac{m}{2}},x_{\frac{m}{2} + 1},\ldots,x_{m - 1},y_{0},y_{1},\ldots,y_{\frac{m}{2} - 1}} \right)
@@ -347,7 +347,7 @@ The coordinates of the vector *X*\* are the addresses of each lookup table (18).
 
 The above analysis shows that the proposed method of using a lookup table to compute the value of the recursive linear layer *allows halving the memory when storing pre-calculated data* compared to creating a lookup table for the entire matrix as in \[23, 32, 42\]. The number of XORs in (17) is just adding modulo 2 of (*mn*)/2 numbers.
 
-**Note:** The evaluation of the number of lookup tables here is only theoretical because, in practice for large linear layers, this number will change depending on the storage capacity (register size) of the implementation environment and the storage capacity of the compiler. We will analyze this in detail in Table 1.
+**Note:** The evaluation of the number of lookup tables here is only theoretical because, in practice for large linear layers, this number will change depending on the storage capacity (register size) of the implementation environment and the storage capacity of the compiler. We will analyze this in detail in [Table 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t001).
 
 For the recursive linear layer of a form (2), its inverse matrix is also of the same type, so we can use the above approach to calculate the *L*<sup>−1</sup> transformation. We do not detail this issue here.
 
@@ -355,7 +355,7 @@ For the recursive linear layer of a form (2), its inverse matrix is also of the 
 
 As analyzed in Section 2, circulant matrices have the same set of elements in each of their rows or columns. We use this feature to propose an implementation method using the lookup table technique. Just like in Section 4.1, for simplicity here we consider the circulant matrix of size 4 over *GF*(2<sup>4</sup>) as follows:
 
-(20)
+**(20)**
 
 $$
 C = \left(\begin{array}{llll} a_{0} & a_{1} & a_{2} & a_{3} \\ a_{3} & a_{0} & a_{1} & a_{2} \\ a_{2} & a_{3} & a_{0} & a_{1} \\ a_{1} & a_{2} & a_{3} & a_{0} \end{array} \right)
@@ -363,7 +363,7 @@ $$
 
 A linear transformation: *L*: *V*<sub>16</sub>→*V*<sub>16</sub>.
 
-(21)
+**(21)**
 
 $$
 Y = \left({y_{0},y_{1},y_{2},y_{3}} \right) = X \times C = \left({x_{0},x_{1},x_{2},x_{3}} \right) \times \left(\begin{array}{llll} a_{0} & a_{1} & a_{2} & a_{3} \\ a_{3} & a_{0} & a_{1} & a_{2} \\ a_{2} & a_{3} & a_{0} & a_{1} \\ a_{1} & a_{2} & a_{3} & a_{0} \end{array} \right)
@@ -371,7 +371,7 @@ $$
 
 From here we have:
 
-(22)
+**(22)**
 
 $$
 y_{0} \parallel y_{1} = \begin{pmatrix} {a_{0}x_{0} \parallel a_{1}x_{0}} \\ \oplus \\ {a_{3}x_{1} \parallel a_{0}x_{1}} \\ \oplus \\ {a_{2}x_{2} \parallel a_{3}x_{2}} \\ \oplus \\ {a_{1}x_{3} \parallel a_{2}x_{3}} \end{pmatrix},y_{2} \parallel y_{3} = \begin{pmatrix} {a_{2}x_{0} \parallel a_{3}x_{0}} \\ \oplus \\ {a_{1}x_{1} \parallel a_{2}x_{1}} \\ \oplus \\ {a_{0}x_{2} \parallel a_{1}x_{2}} \\ \oplus \\ {a_{3}x_{3} \parallel a_{0}x_{3}} \end{pmatrix}
@@ -379,7 +379,7 @@ $$
 
 We see that, in (22), the formula for the sum of XORs of *y*<sub>0</sub>‖*y*<sub>1</sub> and *y*<sub>2</sub>‖*y*<sub>3</sub> have the same terms for the coefficients of the matrix *C*, which differ only in order. Therefore, if we use the lookup table method for half of the columns of matrix *C*, we can calculate all the output coordinates of the *Y* vector. Indeed, make 4 lookup tables for the concatenation of the last two columns of the matrix *C* as follows:
 
-(23)
+**(23)**
 
 $$
 \begin{matrix} {T_{0} = \left| \begin{matrix} {a_{2} \cdot 0} & \parallel & {a_{3} \cdot 0} \\ \ldots & & \ldots \\ {a_{2} \cdot k} & \parallel & {a_{3} \cdot k} \\ \cdots & & \ldots \\ {a_{2} \cdot \left({2^{4} - 1} \right)} & \parallel & {a_{3} \cdot \left({2^{4} - 1} \right)} \end{matrix} \right|,T_{1} = \left| \begin{matrix} {a_{1} \cdot 0} & \parallel & {a_{2} \cdot 0} \\ \ldots & & \ldots \\ {a_{1} \cdot k} & \parallel & {a_{2} \cdot k} \\ \cdots & & \ldots \\ {a_{1} \cdot \left({2^{4} - 1} \right)} & \parallel & {a_{2} \cdot \left({2^{4} - 1} \right)} \end{matrix} \right|} \\ {T_{2} = \left| \begin{matrix} {a_{0} \cdot 0} & \parallel & {a_{1} \cdot 0} \\ \ldots & & \ldots \\ {a_{0} \cdot k} & \parallel & {a_{1} \cdot k} \\ \cdots & & \ldots \\ {a_{0} \cdot \left({2^{4} - 1} \right)} & \parallel & {a_{1} \cdot \left({2^{4} - 1} \right)} \end{matrix} \right|,T_{3} = \left| \begin{matrix} {a_{3} \cdot 0} & \parallel & {a_{0} \cdot 0} \\ \ldots & & \ldots \\ {a_{3} \cdot k} & \parallel & {a_{0} \cdot k} \\ \cdots & & \ldots \\ {a_{3} \cdot \left({2^{4} - 1} \right)} & \parallel & {a_{0} \cdot \left({2^{4} - 1} \right)} \end{matrix} \right|} \end{matrix}
@@ -387,7 +387,7 @@ $$
 
 where 0≤*k*≤2<sup>4</sup>−1 and the multiplication is performed over *GF*(2<sup>4</sup>). Then *y*<sub>0</sub>‖*y*<sub>1</sub> and *y*<sub>2</sub>‖*y*<sub>3</sub> are determined by:
 
-(24)
+**(24)**
 
 $$
 \begin{matrix} {y_{0} \parallel y_{1} = T_{2}\left\lbrack x_{0} \right\rbrack \oplus T_{3}\left\lbrack x_{1} \right\rbrack \oplus T_{0}\left\lbrack x_{2} \right\rbrack \oplus T_{1}\left\lbrack x_{3} \right\rbrack} \\ {y_{2} \parallel y_{3} = T_{0}\left\lbrack x_{0} \right\rbrack \oplus T_{1}\left\lbrack x_{1} \right\rbrack \oplus T_{2}\left\lbrack x_{2} \right\rbrack \oplus T_{3}\left\lbrack x_{3} \right\rbrack} \end{matrix}
@@ -411,81 +411,100 @@ We see that the set of elements in each row or column of this matrix is the same
 
 In this section, we analyze and compare the complexity of pre-calculated lookup tables for some specific cases of the recursive linear layers and linear layers based on the Hadamard matrix (denoted *H* matrix) or circulant matrix (denoted *C* matrix). Store each element in each lookup table in numbers up to 64 bits (this is the register size of a common computer).
 
-For an *m*×*m* linear matrix *M* with elements over *GF*(2<sup>*n*</sup>), where *n* = 8 and *m* = 2<sup>*l*</sup>, *l*≥4 (here only matrices of large sizes are considered as the proposed method is only efficient for large sizes). Then if the register size of the underlying platform is *h* bits (*h* = 8, 16, 32, 64), a comparison table of general implementation parameters when using the proposed lookup table method and conventional lookup table is presented in Table 2.
+For an *m*×*m* linear matrix *M* with elements over *GF*(2<sup>*n*</sup>), where *n* = 8 and *m* = 2<sup>*l*</sup>, *l*≥4 (here only matrices of large sizes are considered as the proposed method is only efficient for large sizes). Then if the register size of the underlying platform is *h* bits (*h* = 8, 16, 32, 64), a comparison table of general implementation parameters when using the proposed lookup table method and conventional lookup table is presented in [Table 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t002).
 
-[Table 2](https://doi.org/10.1371/journal.pone.0304873.t002)
+**[Table 2](https://doi.org/10.1371/journal.pone.0304873.t002)** Comparison of general implementation parameters using the proposed lookup table method and conventional lookup table method.
 
-Comparison of general implementation parameters using the proposed lookup table method and conventional lookup table method.
+<table>
+<thead>
+<tr><th>Parameters</th><th>Method for implementation using the lookup table</th><th>Register size (bits)</th><th>Memory size requirement (in bits) for the lookup table</th><th>Number of lookup tables</th><th>Number of memory accesses</th><th>Number of XORs</th><th>Size of the linear transform</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2"><em>m</em> = 2<sup><em>l</em></sup>,<br><em>l</em>≥4,<br><em>n</em> = 8</td><td>For matrix <em>M</em><br>(using the conventional lookup table)</td><td><em>h</em></td><td><em>nm</em><sup>2</sup>2<sup><em>n</em></sup></td><td>$\frac{nm^{2}}{h}$</td><td>$\frac{nm^{2}}{h}$</td><td>$\frac{nm^{2}}{h}$</td><td rowspan="2"><em>mn</em></td></tr>
+<tr><td><strong>For the matrix $\boldsymbol{A}^{\frac{\boldsymbol{h}}{\boldsymbol{n}}}$, or for $\frac{\boldsymbol{h}}{\boldsymbol{n}}$ the number of columns of <em>M</em> (when <em>M</em> is a Hadamard or Circulant matrix)</strong><br><strong>(using the proposed lookup table)</strong></td><td><em>h</em></td><td><em>hm</em>2<sup><em>n</em></sup></td><td><em>m</em></td><td>$\frac{nm^{2}}{h}$</td><td>$\frac{nm^{2}}{h}$</td></tr>
+</tbody>
+</table>
 
-| Parameters                                  | Method for implementation using the lookup table                                                                                                                                                                                                            | Register size (bits) | Memory size requirement (in bits) for the lookup table | Number of lookup tables | Number of memory accesses | Number of XORs     | Size of the linear transform |
-| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------ | ----------------------- | ------------------------- | ------------------ | ---------------------------- |
-| *m* = 2<sup>*l*</sup>,<br>*l*≥4,<br>*n* = 8 | For matrix *M*<br>(using the conventional lookup table)                                                                                                                                                                                                     | *h*                  | *nm*<sup>2</sup>2<sup>*n*</sup>                        | $\frac{nm^{2}}{h}$      | $\frac{nm^{2}}{h}$        | $\frac{nm^{2}}{h}$ | *mn*                         |
-| *m* = 2<sup>*l*</sup>,<br>*l*≥4,<br>*n* = 8 | <strong>For the matrix $\boldsymbol{A}^{\frac{\boldsymbol{h}}{\boldsymbol{n}}}$, or for $\frac{\boldsymbol{h}}{\boldsymbol{n}}$ the number of columns of *M* (when *M* is a Hadamard or Circulant matrix)</strong><br>**(using the proposed lookup table)** | *h*                  | <em>hm</em>2<sup>*n*</sup>                             | *m*                     | $\frac{nm^{2}}{h}$        | $\frac{nm^{2}}{h}$ | *mn*                         |
+![Table 2](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.t002)
 
-Table 3 describes the complexity of the new implementation technique using lookup tables compared with the conventional lookup table techniques used in \[22–25, 32, 42–44, 46, 47\] for matrices of size *m* (*m* = 4, 8,16, 32, 64) over *GF*(2<sup>*n*</sup>).
+[Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003) describes the complexity of the new implementation technique using lookup tables compared with the conventional lookup table techniques used in \[22–25, 32, 42–44, 46, 47\] for matrices of size *m* (*m* = 4, 8,16, 32, 64) over *GF*(2<sup>*n*</sup>).
 
-[Table 3](https://doi.org/10.1371/journal.pone.0304873.t003)
+**[Table 3](https://doi.org/10.1371/journal.pone.0304873.t003)** Comparison of the parameters of the implementation using the proposed lookup tables and ones in \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022)–[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032), [42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)–[44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044), [46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\].
 
-Comparison of the parameters of the implementation using the proposed lookup tables and ones in \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022)–[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032), [42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)–[44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044), [46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\].
+<table>
+<thead>
+<tr><th>№</th><th>Parameters</th><th>Method for implementation using the lookup table</th><th>Register size (bits)</th><th>Lookup table size</th><th>Number of lookup tables</th><th>Number of memory accesses</th><th>Number of XORs</th><th>Size of the linear transform</th></tr>
+</thead>
+<tbody>
+<tr><td rowspan="2">1</td><td rowspan="2"><em>m</em> = 4<br><em>n</em> = 4</td><td>For matrix <em>M</em><br>(For example, the matrix of LED [<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025">25</a>])</td><td>16</td><td>128 B</td><td>4</td><td>4</td><td>4</td><td rowspan="2">16 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>2</strong></sup><strong>, half the number of columns of <em>H</em> or <em>C</em></strong></td><td><strong>8</strong></td><td><strong>64 B</strong></td><td><strong>4</strong></td><td><strong>8</strong></td><td><strong>8</strong></td></tr>
+<tr><td rowspan="2">2</td><td rowspan="2"><em>m</em> = 4<br><em>n</em> = 8</td><td>For matrix <em>M</em><br>(For example, the matrix of AES [<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022">22</a>, <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref023">23</a>])</td><td>32</td><td>4 KB</td><td>4</td><td>4</td><td>4</td><td rowspan="2">32 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>2</strong></sup><strong>, half the number of columns of <em>H</em> or <em>C</em></strong><br></td><td><strong>16</strong></td><td><strong>2 KB</strong></td><td><strong>4</strong></td><td><strong>8</strong></td><td><strong>8</strong></td></tr>
+<tr><td rowspan="2">3</td><td rowspan="2"><em>m</em> = 8<br><em>n</em> = 4</td><td>For matrix <em>M</em></td><td>32</td><td>4 KB</td><td>8</td><td>8</td><td>8</td><td rowspan="2">32 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>4</strong></sup><strong>, half the number of columns of <em>H</em> or <em>C</em></strong></td><td><strong>16</strong></td><td><strong>2 KB</strong></td><td><strong>8</strong></td><td><strong>16</strong></td><td><strong>16</strong></td></tr>
+<tr><td rowspan="2">4</td><td rowspan="2"><em>m</em> = 8<br><em>n</em> = 8</td><td>For matrix <em>M</em><br>(For example, the matrix of Whirlpool [<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046">46</a>, <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047">47</a>], Streebog [<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042">42</a>], Kalyna [<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref043">43</a>, <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044">44</a>])</td><td>64</td><td>16 KB</td><td>8</td><td>8</td><td>8</td><td rowspan="2">64 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>4</strong></sup><strong>, half the number of columns of <em>H</em> or <em>C</em></strong></td><td><strong>32</strong></td><td><strong>8 KB</strong></td><td><strong>8</strong></td><td><strong>16</strong></td><td><strong>16</strong></td></tr>
+<tr><td rowspan="2">5</td><td rowspan="2"><em>m</em> = 16<br><em>n</em> = 8</td><td>For matrix <em>M</em><br>(For example, the matrix of Kuznyechik [<a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref024">24</a>, <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032">32</a>])</td><td>64</td><td>64 KB</td><td>32</td><td>32</td><td>32</td><td rowspan="2">128 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>8</strong></sup><strong>, half the number of columns of <em>H</em> or <em>C</em></strong></td><td><strong>64</strong></td><td><strong><em>32 KB</em></strong></td><td><strong><em>16</em></strong></td><td><strong>32</strong></td><td><strong>32</strong></td></tr>
+<tr><td rowspan="2">6</td><td rowspan="2"><em>m</em> = 32<br><em>n</em> = 8</td><td>For matrix <em>M</em></td><td>64</td><td>256 KB</td><td>128</td><td>128</td><td>128</td><td rowspan="2">256 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>8</strong></sup><strong>, a quarter of number of columns of <em>H</em> or <em>C</em></strong></td><td><strong>64</strong></td><td><strong><em>64 KB</em></strong></td><td><strong><em>32</em></strong></td><td><strong>128</strong></td><td><strong>128</strong></td></tr>
+<tr><td rowspan="2">7</td><td rowspan="2"><em>m</em> = 64<br><em>n</em> = 8</td><td>For matrix <em>M</em></td><td>64</td><td>1024 KB</td><td>512</td><td>512</td><td>512</td><td rowspan="2">512 bits</td></tr>
+<tr><td><strong>For matrix <em>A</em></strong><sup><strong>8</strong></sup><strong>, one per eight of number of columns of <em>H</em> or <em>C</em></strong></td><td><strong>64</strong></td><td><strong><em>128 KB</em></strong></td><td><strong><em>64</em></strong></td><td><strong>512</strong></td><td><strong>512</strong></td></tr>
+</tbody>
+</table>
 
-| №   | Parameters          | Method for implementation using the lookup table                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Register size (bits) | Lookup table size         | Number of lookup tables | Number of memory accesses | Number of XORs | Size of the linear transform |
-| --- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- | ------------------------- | ----------------------- | ------------------------- | -------------- | ---------------------------- |
-| 1   | *m* = 4<br>*n* = 4  | For matrix *M*<br>(For example, the matrix of LED \[[25](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref025)\])                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 16                   | 128 B                     | 4                       | 4                         | 4              | 16 bits                      |
-| 1   | *m* = 4<br>*n* = 4  | <strong>For matrix *A*</strong><sup>**2**</sup><strong>, half the number of columns of *H* or *C*</strong>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | **8**                | **64 B**                  | **4**                   | **8**                     | **8**          | 16 bits                      |
-| 2   | *m* = 4<br>*n* = 8  | For matrix *M*<br>(For example, the matrix of AES \[[22](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref022), [23](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref023)\])                                                                                                                                                                                                                                                                                                                                              | 32                   | 4 KB                      | 4                       | 4                         | 4              | 32 bits                      |
-| 2   | *m* = 4<br>*n* = 8  | <strong>For matrix *A*</strong><sup>**2**</sup><strong>, half the number of columns of *H* or *C*</strong><br>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | **16**               | **2 KB**                  | **4**                   | **8**                     | **8**          | 32 bits                      |
-| 3   | *m* = 8<br>*n* = 4  | For matrix *M*                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 32                   | 4 KB                      | 8                       | 8                         | 8              | 32 bits                      |
-| 3   | *m* = 8<br>*n* = 4  | <strong>For matrix *A*</strong><sup>**4**</sup><strong>, half the number of columns of *H* or *C*</strong>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | **16**               | **2 KB**                  | **8**                   | **16**                    | **16**         | 32 bits                      |
-| 4   | *m* = 8<br>*n* = 8  | For matrix *M*<br>(For example, the matrix of Whirlpool \[[46](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref046), [47](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref047)\], Streebog \[[42](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref042)\], Kalyna \[[43](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref043), [44](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref044)\]) | 64                   | 16 KB                     | 8                       | 8                         | 8              | 64 bits                      |
-| 4   | *m* = 8<br>*n* = 8  | <strong>For matrix *A*</strong><sup>**4**</sup><strong>, half the number of columns of *H* or *C*</strong>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | **32**               | **8 KB**                  | **8**                   | **16**                    | **16**         | 64 bits                      |
-| 5   | *m* = 16<br>*n* = 8 | For matrix *M*<br>(For example, the matrix of Kuznyechik \[[24](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref024), [32](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0304873#pone.0304873.ref032)\])                                                                                                                                                                                                                                                                                                                                       | 64                   | 64 KB                     | 32                      | 32                        | 32             | 128 bits                     |
-| 5   | *m* = 16<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, half the number of columns of *H* or *C*</strong>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | **64**               | <strong>*32 KB*</strong>  | <strong>*16*</strong>   | **32**                    | **32**         | 128 bits                     |
-| 6   | *m* = 32<br>*n* = 8 | For matrix *M*                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 64                   | 256 KB                    | 128                     | 128                       | 128            | 256 bits                     |
-| 6   | *m* = 32<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, a quarter of number of columns of *H* or *C*</strong>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | **64**               | <strong>*64 KB*</strong>  | <strong>*32*</strong>   | **128**                   | **128**        | 256 bits                     |
-| 7   | *m* = 64<br>*n* = 8 | For matrix *M*                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 64                   | 1024 KB                   | 512                     | 512                       | 512            | 512 bits                     |
-| 7   | *m* = 64<br>*n* = 8 | <strong>For matrix *A*</strong><sup>**8**</sup><strong>, one per eight of number of columns of *H* or *C*</strong>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | **64**               | <strong>*128 KB*</strong> | <strong>*64*</strong>   | **512**                   | **512**        | 512 bits                     |
+![Table 3](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.t003)
 
-In Table 3, we can see that when the linear layer size is less than 128 bits, the complexity of the implementation using the matrix *M* according to the usual lookup table technique and that of the proposed method is different. In this case, the memory required according to the proposed method is less than half that of the usual one, and the number of XORs of the proposed method is twice as many as the usual one when making a lookup table for the matrix *M*. Note the lines highlighted in black in Table 3 represent the results of the proposed method.
+In [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003), we can see that when the linear layer size is less than 128 bits, the complexity of the implementation using the matrix *M* according to the usual lookup table technique and that of the proposed method is different. In this case, the memory required according to the proposed method is less than half that of the usual one, and the number of XORs of the proposed method is twice as many as the usual one when making a lookup table for the matrix *M*. Note the lines highlighted in black in [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003) represent the results of the proposed method.
 
 When the linear layer size is 128 bits, the proposed method only needs 16 lookup tables, half of the 32 tables of the usual one using a lookup table for the matrix *M*. For the proposed method, the lookup table size is still less than half that of the usual one. We can explain this difference as follows. For the usual implementation method using a lookup table for the matrix M, according to the analysis in Section 3, only 16 tables are needed, but the size of each element in the table is 128 bits. This value needs to be divided into two 64-bit numbers for today’s conventional computers. Therefore, instead of setting up 16 tables, 32 tables are required, depending on the register size of the actual software execution environment. However, the proposed method only creates a lookup table for half of the columns of matrix *A*<sup>8</sup> or half of the columns of the matrix *H* or *C*. Thus only 16 lookup tables are needed for these cases.
 
-Using Table 3, we can further analyze some cases to compare the proposed lookup table method and the conventional lookup table method.
+Using [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003), we can further analyze some cases to compare the proposed lookup table method and the conventional lookup table method.
 
-✓ In row 2 (*m* = 4, *n* = 8) of Table 3, this is a case where the MixColumns matrix of AES is an example. In this case, the memory storage used for the proposed lookup table is 2 KB, whereas the conventional lookup table requires 4 KB. Therefore, the proposed method needs 50% less memory storage. However, in this case, the matrix size is small (*m* = 4), so the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
-
-✓ In row 4 (*m* = 8, *n* = 8) of Table 3, this is the case associated with the linear layer parameters of the Whirlpool hash function \[46, 47\], Streebog hash function \[42\], Kalyna block cipher \[43, 44\]). In this case, the memory storage used for the proposed lookup table is 8 KB, whereas the conventional lookup table requires 16 KB. The proposed method also saves 50% less memory storage. Similarly to the previous case, due to the small matrix size (*m* = 8), the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
-
-✓ In row 5 (*m* = 16, *n* = 8) of Table 3, this is the case where the linear layer parameters of Kuznyechik \[24\] serve as an example. If the register size is 64 bits as shown in Table 2, then the proposed method also uses 50% less memory storage (32 KB instead of 64 KB), whereas if implemented on a 32-bit register, the memory storage needed will decrease by 75%. In this case, however, the number of memory accesses and XOR operations of the proposed lookup table method are equivalent to those of the conventional lookup table method.
-
-✓ In row 7 (*m* = 64, *n* = 8) of Table 3, when using a 64-bit register, the memory storage needed decreases by 87.5% (meaning only 128 KB is needed to store the proposed lookup table, instead of 1024 KB required for the conventional lookup table). Meanwhile, the number of memory accesses and XOR operations of the proposed lookup table method remains equivalent to those of the conventional lookup table method.
+- ✓ In row 2 (*m* = 4, *n* = 8) of [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003), this is a case where the MixColumns matrix of AES is an example. In this case, the memory storage used for the proposed lookup table is 2 KB, whereas the conventional lookup table requires 4 KB. Therefore, the proposed method needs 50% less memory storage. However, in this case, the matrix size is small (*m* = 4), so the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
+- ✓ In row 4 (*m* = 8, *n* = 8) of [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003), this is the case associated with the linear layer parameters of the Whirlpool hash function \[46, 47\], Streebog hash function \[42\], Kalyna block cipher \[43, 44\]). In this case, the memory storage used for the proposed lookup table is 8 KB, whereas the conventional lookup table requires 16 KB. The proposed method also saves 50% less memory storage. Similarly to the previous case, due to the small matrix size (*m* = 8), the number of memory accesses and XOR operations of the proposed method is higher than with the conventional lookup table method.
+- ✓ In row 5 (*m* = 16, *n* = 8) of [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003), this is the case where the linear layer parameters of Kuznyechik \[24\] serve as an example. If the register size is 64 bits as shown in [Table 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t002), then the proposed method also uses 50% less memory storage (32 KB instead of 64 KB), whereas if implemented on a 32-bit register, the memory storage needed will decrease by 75%. In this case, however, the number of memory accesses and XOR operations of the proposed lookup table method are equivalent to those of the conventional lookup table method.
+- ✓ In row 7 (*m* = 64, *n* = 8) of [Table 3](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t003), when using a 64-bit register, the memory storage needed decreases by 87.5% (meaning only 128 KB is needed to store the proposed lookup table, instead of 1024 KB required for the conventional lookup table). Meanwhile, the number of memory accesses and XOR operations of the proposed lookup table method remains equivalent to those of the conventional lookup table method.
 
 With these results, it can thus be observed that as the size of the linear layer matrix increases, the proposed lookup table technique becomes more advantageous, capable of significantly reducing the memory storage needed for the lookup table.
 
 As the linear layer size increases, for example to 256 and 512 bits, we can use matrices that are not *A*<sup>*m*/2</sup>, but *A*<sup>*m*/4</sup> = *A*<sup>8</sup> and *A*<sup>*m*/8</sup> = *A*<sup>8</sup> respectively, for the recursive linear layer case. Similarly, for *H* or *C* matrices, we will create a lookup table for 1/4 of the columns or 1/8 of their columns. We do this so that the size of each element in each table matches the 64-bit register size. In this case, the memory size is reduced not only by 2 times but by 4 and 8 times. The number of tables created is also reduced in this example by 4 and 8 times, respectively.
 
-Table 4 indicates the lookup table size (KB) with corresponding parameters. Table 5 shows a number of lookup tables with corresponding parameters.
+[Table 4](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t004) indicates the lookup table size (KB) with corresponding parameters. [Table 5](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t005) shows a number of lookup tables with corresponding parameters.
 
-[Table 4](https://doi.org/10.1371/journal.pone.0304873.t004)
+**[Table 4](https://doi.org/10.1371/journal.pone.0304873.t004)** Lookup table size (KB) with corresponding parameters for *n* = 8, m = 2<sup>*l*</sup>.
 
-Lookup table size (KB) with corresponding parameters for *n* = 8, m = 2<sup>*l*</sup>.
+<table>
+<thead>
+<tr><th rowspan="2"></th><th><em>l</em></th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+<tr><th>Full Matrix</th><th>64</th><th>256</th><th>1024</th><th>4096</th></tr>
+</thead>
+<tbody>
+<tr><td><em>h</em> = 32</td><td>one per eight of number of columns</td><td>16</td><td>32</td><td>64</td><td>128</td></tr>
+<tr><td><em>h</em> = 64</td><td>Half the number of columns</td><td>32</td><td>64</td><td>128</td><td>256</td></tr>
+</tbody>
+</table>
 
-|          | *l* / Full Matrix                  | 4 / 64 | 5 / 256 | 6 / 1024 | 7 / 4096 |
-| -------- | ---------------------------------- | ------ | ------- | -------- | -------- |
-| *h* = 32 | one per eight of number of columns | 16     | 32      | 64       | 128      |
-| *h* = 64 | Half the number of columns         | 32     | 64      | 128      | 256      |
+![Table 4](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.t004)
 
-[Table 5](https://doi.org/10.1371/journal.pone.0304873.t005)
+**[Table 5](https://doi.org/10.1371/journal.pone.0304873.t005)** Number of lookup tables with corresponding parameters for *n* = 8.
 
-Number of lookup tables with corresponding parameters for *n* = 8.
+<table>
+<thead>
+<tr><th rowspan="2"></th><th><em>l</em></th><th>4</th><th>5</th><th>6</th></tr>
+<tr><th>Full Matrix</th><th>32</th><th>128</th><th>512</th></tr>
+</thead>
+<tbody>
+<tr><td><em>h</em> = 32</td><td>one per eight of number of columns</td><td>16</td><td>32</td><td>64</td></tr>
+<tr><td><em>h</em> = 64</td><td>Half the number of columns</td><td>16</td><td>32</td><td>64</td></tr>
+</tbody>
+</table>
 
-|          | *l* / Full Matrix                  | 4 / 32 | 5 / 128 | 6 / 512 |
-| -------- | ---------------------------------- | ------ | ------- | ------- |
-| *h* = 32 | one per eight of number of columns | 16     | 32      | 64      |
-| *h* = 64 | Half the number of columns         | 16     | 32      | 64      |
+![Table 5](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.t005)
 
 We can understand flexibility here as being able to implement software implementation on platforms with different register sizes. We can choose the appropriate solution depending on the platform’s memory, storage resources, and register size.
 
-We illustrate with Fig 1 to depict between lookup table size and matrix size (in Kbytes) and Fig 2 to show the number of lookup tables for various implementation types.
+We illustrate with [Fig 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.g001) to depict between lookup table size and matrix size (in Kbytes) and [Fig 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.g002) to show the number of lookup tables for various implementation types.
 
 **[Fig 1](https://doi.org/10.1371/journal.pone.0304873.g001)**
 
@@ -499,15 +518,15 @@ Number of lookup tables for various implementation types.
 
 ![Figure 2](https://journals.plos.org/plosone/article/figure/image?size=large&id=10.1371/journal.pone.0304873.g002)
 
-Through Fig 1, we can observe that as the size of the linear matrix increases, with the conventional lookup table technique using the full matrix (red line), the size of the lookup table increases significantly and rapidly, resulting in a substantial increase in memory storage space for the lookup table. However, with our proposed lookup table technique (purple and beige lines), as the size of the linear matrix increases, the size of the lookup table increases insignificantly and remains small, indicating a minimal increase in memory storage. Therefore, applying our proposed lookup table technique is highly effective for large linear matrices, resulting in significant savings in memory storage space.
+Through [Fig 1](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.g001), we can observe that as the size of the linear matrix increases, with the conventional lookup table technique using the full matrix (red line), the size of the lookup table increases significantly and rapidly, resulting in a substantial increase in memory storage space for the lookup table. However, with our proposed lookup table technique (purple and beige lines), as the size of the linear matrix increases, the size of the lookup table increases insignificantly and remains small, indicating a minimal increase in memory storage. Therefore, applying our proposed lookup table technique is highly effective for large linear matrices, resulting in significant savings in memory storage space.
 
-From Fig 2, it is evident that as the size of the linear matrix increases, the number of lookup tables increases substantially and rapidly with the conventional lookup table technique using the full matrix (red line), leading to significant consumption of memory storage space for these tables. Conversely, with our proposed lookup table technique (purple and beige lines), the increase in the number of lookup tables as the size of the linear matrix increases is minimal, indicating only a small increment in memory storage requirements. Hence, the application of our proposed lookup table technique proves highly effective for large linear matrices, resulting in considerable savings in memory storage space.
+From [Fig 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.g002), it is evident that as the size of the linear matrix increases, the number of lookup tables increases substantially and rapidly with the conventional lookup table technique using the full matrix (red line), leading to significant consumption of memory storage space for these tables. Conversely, with our proposed lookup table technique (purple and beige lines), the increase in the number of lookup tables as the size of the linear matrix increases is minimal, indicating only a small increment in memory storage requirements. Hence, the application of our proposed lookup table technique proves highly effective for large linear matrices, resulting in considerable savings in memory storage space.
 
 Below, we analyze some limitations of the proposed lookup table technique.
 
 ### 6.1. Limitations of the proposed method
 
-As outlined in the original problem statement, the proposed approach is tailored for large-scale linear layers. While it can also be adapted to smaller linear layers, the analysis indicates its inefficacy in such cases. This can be viewed as a limitation of the proposed method. To illustrate this further, consider the example of AES, which employs the MixColumns transformation involving a 4×4 matrix multiplication with a column vector over *GF*(2<sup>8</sup>). In this scenario the pre-computed lookup table solution presented by Gladman \[22\] proves to be the most efficient and optimal on a 32-bit register, requiring 4KB of memory. However, if we employ the proposed method to reduce storage to 2KB, the lookup table elements become 16-bit numbers. Consequently, operations are conducted on this register, leading to increased table accesses and XOR operations. Nonetheless, for larger lookup table sizes, like those in rows 5, 6, and 7 of Table 2, the effectiveness becomes evident as memory and table counts decrease, while the number of memory accesses and XOR operations remains constant.
+As outlined in the original problem statement, the proposed approach is tailored for large-scale linear layers. While it can also be adapted to smaller linear layers, the analysis indicates its inefficacy in such cases. This can be viewed as a limitation of the proposed method. To illustrate this further, consider the example of AES, which employs the MixColumns transformation involving a 4×4 matrix multiplication with a column vector over *GF*(2<sup>8</sup>). In this scenario the pre-computed lookup table solution presented by Gladman \[22\] proves to be the most efficient and optimal on a 32-bit register, requiring 4KB of memory. However, if we employ the proposed method to reduce storage to 2KB, the lookup table elements become 16-bit numbers. Consequently, operations are conducted on this register, leading to increased table accesses and XOR operations. Nonetheless, for larger lookup table sizes, like those in rows 5, 6, and 7 of [Table 2](https://corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com/10.1371/journal.pone.0304873/1/pone.0304873.xml#pone.0304873.t002), the effectiveness becomes evident as memory and table counts decrease, while the number of memory accesses and XOR operations remains constant.
 
 ## 7. Conclusion
 
@@ -515,7 +534,9 @@ In this article, we propose a new lookup table technique to reduce the storage m
 
 ## Supporting information
 
-- [S1 File](https://doi.org/10.1371/journal.pone.0304873.s001): (ZIP)
+[S1 File](https://doi.org/10.1371/journal.pone.0304873.s001)
+
+(ZIP)
 
 ## References (47 total, showing 47)
 

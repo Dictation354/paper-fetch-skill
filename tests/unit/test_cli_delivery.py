@@ -70,7 +70,7 @@ def test_default_receipt_delivers_retained_full_body(isolated, capsys):
 
 
 @pytest.mark.parametrize(("accepted", "fallback"), [(1, 0), (0, 1)])
-def test_receipt_v2_projects_compact_fields_across_lookup(
+def test_receipt_projects_compact_fields_and_rejects_changed_report(
     isolated, tmp_path, capsys, monkeypatch, accepted, fallback
 ):
     envelope = _envelope()
@@ -159,9 +159,9 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
     for key in ("accepted_preview", "fallback_preview"):
         del asset[key]
     manifest_path.write_text(json.dumps(manifest))
-    assert cli.main(["lookup", "--doi", doi, *output]) == 0
-    summary = json.loads(capsys.readouterr().out)["acceptance"]["asset_summary"]
-    assert summary["accepted_preview"] == summary["fallback_preview"] == 0
+    assert cli.main(["lookup", "--doi", doi, *output]) == 1
+    miss = json.loads(capsys.readouterr().out)
+    assert miss["lookup"]["miss_reason"] == "verification_failed"
 
 
 def test_lookup_ignores_plain_markdown(tmp_path, capsys):
@@ -240,8 +240,13 @@ def test_section_index_uses_written_body_lines_and_leaves_stdout_export_intact(
         "~~~text\nHidden\n------\n~~~\n"
         "\nResults\n-------\nResult text.\n\n### Detail\nLast line.\n"
     )
-    envelope = _envelope()
-    envelope.markdown = markdown
+    # This fixture supplies standalone Markdown, with no corresponding render map.
+    envelope = FetchEnvelope(
+        doi="10.1000/acceptance",
+        source="markdown",
+        markdown=markdown,
+        quality=Quality(content_kind="fulltext", has_fulltext=True),
+    )
     monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **k: envelope)
     args = ["fetch", "--query", "10.1000/acceptance", "--output-dir", str(tmp_path)]
     assert cli.main(args) == 0
@@ -563,13 +568,13 @@ def test_truncation_reports_actual_render_warning(
 def test_publisher_url_and_doi_share_fetch_and_reuse(
     isolated, monkeypatch, capsys, tmp_path, url, doi
 ):
-    from tests.support.fetch_fixtures import sample_envelope
+    from tests.support.fetch_fixtures import plos_envelope
 
     calls = []
 
     def fetch(query, *, modes, **kwargs):
         calls.append(query)
-        return sample_envelope(modes=modes, doi=doi)
+        return plos_envelope(modes=modes, doi=doi, render=kwargs["render"])
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     queries = tmp_path / "queries.txt"
@@ -676,10 +681,8 @@ def test_persistent_body_evaluates_acceptance_once(isolated, tmp_path, monkeypat
     from unittest.mock import Mock
 
     from paper_fetch import manifest
-    from paper_fetch.delivery import output
 
-    evaluate = Mock(wraps=output.evaluate_fetch_acceptance)
-    monkeypatch.setattr(output, "evaluate_fetch_acceptance", evaluate)
+    evaluate = Mock(wraps=manifest.evaluate_fetch_acceptance)
     monkeypatch.setattr(manifest, "evaluate_fetch_acceptance", evaluate)
     assert (
         cli.main(
@@ -690,7 +693,7 @@ def test_persistent_body_evaluates_acceptance_once(isolated, tmp_path, monkeypat
     assert evaluate.call_count == 1
 
 
-@pytest.mark.parametrize("version", [3, 4, 5, 6])
+@pytest.mark.parametrize("version", [3, 4, 5, 6, 7])
 def test_pinned_manifest_scope_and_identity(isolated, tmp_path, capsys, version):
     from paper_fetch.delivery.lookup import verify_manifest
 
@@ -703,7 +706,7 @@ def test_pinned_manifest_scope_and_identity(isolated, tmp_path, capsys, version)
     path = Path(receipt["manifest_path"])
     record = dict(json.loads(path.read_bytes()), schema_version=version)
     path.write_text(json.dumps(record))
-    if version < 6:
+    if version < 7:
         assert (
             verify_manifest(doi, path, verify_assets=False)["lookup"]["miss_reason"]
             == "unsupported_manifest_version"
@@ -757,28 +760,83 @@ def test_supplementary_inventory_keeps_discovery_state():
 def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
     tmp_path, legacy
 ):
+    from dataclasses import replace
+
     from paper_fetch.delivery.receipts import save_reading_artifacts
     from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.objects import ObjectRegistry
     from paper_fetch.models.schema import (
         TRUNCATION_WARNING,
-        Asset,
         RenderOptions,
         Section,
     )
+    from paper_fetch.models.segments import Link, ObjectEmbed, Paragraph, Styled, Text
     from paper_fetch.workflow.rendering import (
         build_fetch_envelope,
         rewrite_markdown_asset_links,
     )
+    from tests.support.delivery_evidence import SOURCE
     from tests.support.fetch_fixtures import sample_article
 
     article = sample_article()
     url = "https://example.test/assets/common.png"
+    registry = ObjectRegistry(
+        article.doi, "elsevier", "https://example.test/paper", "xml", True
+    )
+    rows = []
+    for key in ("one", "two"):
+        path = tmp_path / f"local {key}.png"
+        path.write_bytes(GIF)
+        rows.append(
+            dict(
+                kind="figure",
+                heading="Figure",
+                path=str(path),
+                url=url,
+                source_url=url,
+                download_url=url,
+                binding_status="bound",
+                anchor_key=key,
+            )
+        )
+    registry.declare(rows)
+
+    def repeated(index):
+        return Paragraph(
+            SOURCE,
+            (
+                Text(SOURCE, "重复段落 "),
+                ObjectEmbed(SOURCE, rows[index]["object_id"], "image"),
+            ),
+        )
+
+    lead = Paragraph(
+        SOURCE,
+        (
+            Text(SOURCE, "父文 "),
+            Link(
+                replace(SOURCE, role="document_link"),
+                "#elsevier-gone",
+                (Text(SOURCE, "缺失"),),
+            ),
+            Text(SOURCE, " "),
+            Link(
+                replace(SOURCE, role="document_link"),
+                "#elsevier-keep",
+                (Text(SOURCE, "引用"),),
+            ),
+            Text(SOURCE, " "),
+            Styled(SOURCE, "code", (Text(SOURCE, "abc"),)),
+            Text(SOURCE, "X"),
+        ),
+    )
+    anchor = Link(replace(SOURCE, role="anchor"), "#elsevier-keep", ())
     article.sections = [
         Section(
             "章节",
             2,
             "body",
-            "父文 [缺失](#elsevier-gone) [引用](#elsevier-keep) `abc`X",
+            segments=(lead,),
             source_selector="#A",
             section_id="parent",
         ),
@@ -786,7 +844,7 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
             "相同",
             3,
             "body",
-            f"重复段落 ![Figure]({url})",
+            segments=(repeated(0),),
             source_selector="#B",
             section_id="one",
             parent_id="parent",
@@ -795,7 +853,10 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
             "",
             2,
             "body",
-            '<a id="elsevier-keep"></a>\n\n父续文 保留',
+            segments=(
+                Paragraph(SOURCE, (anchor,)),
+                Paragraph(SOURCE, (Text(SOURCE, "父续文 保留"),)),
+            ),
             source_selector="#A",
             section_id="return",
             continuation_of="parent",
@@ -804,7 +865,7 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
             "相同",
             3,
             "body",
-            f"重复段落 ![Figure]({url})",
+            segments=(repeated(1),),
             source_selector="#D",
             section_id="two",
             parent_id="parent",
@@ -813,26 +874,24 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
             "末节",
             2,
             "body",
-            "有限预算下只保留开头。"
-            + "Repeated words in a very long section. " * 200
-            + "不可见结尾",
+            segments=(
+                Paragraph(SOURCE, (Text(SOURCE, "有限预算下只保留开头。"),)),
+                Paragraph(
+                    SOURCE,
+                    (
+                        Text(
+                            SOURCE,
+                            "Repeated words in a very long section. " * 200
+                            + "不可见结尾",
+                        ),
+                    ),
+                ),
+            ),
             source_selector="#E",
             section_id="last",
         ),
     ]
-    for key in ("one", "two"):
-        path = tmp_path / f"local {key}.png"
-        path.write_bytes(GIF)
-        article.assets.append(
-            Asset(
-                kind="figure",
-                heading="Figure",
-                path=str(path),
-                url=url,
-                anchor_key=key,
-                render_state="inline",
-            )
-        )
+    article.bind_registry(registry.for_article(article.sections, rows, [], "body"))
     from paper_fetch.models.sections import bind_section_scopes
 
     bind_section_scopes(article.sections)
@@ -898,36 +957,18 @@ def test_rsc_inline_table_and_markdown_share_image_order_and_settled_positions(
     tmp_path,
 ):
     from paper_fetch.delivery.receipts import save_reading_artifacts
-    from paper_fetch.models.schema import Asset, RenderOptions, Section
+    from paper_fetch.models.schema import RenderOptions
     from paper_fetch.workflow.rendering import build_fetch_envelope
-    from tests.support.fetch_fixtures import sample_article
+    from tests.support.fetch_fixtures import image_article
 
-    article = sample_article()
-    article.source = "rsc_html"
-    url = "https://example.org/a.png?size=10&scale=2"
-    article.sections = [
-        Section(
-            "表格",
-            2,
-            "body",
-            f'行首 ![Figure]({url}) 和 <table><tr><td colspan="2"><img src="{url.replace("&", "&amp;")}" alt="结构"></td></tr></table>',
-            source_selector="#table",
-        ),
-        Section("Next", 2, "body", "After the table.", source_selector="#next"),
-    ]
-    for key in ("f1", "f2"):
-        path = tmp_path / (key + ".png")
+    url = "https://example.org/a.png?size=10&amp;scale=2"
+    files = {f"#{key}": tmp_path / f"{key}.png" for key in ("f1", "f2")}
+    for path in files.values():
         path.write_bytes(GIF)
-        article.assets.append(
-            Asset(
-                kind="figure",
-                heading="Figure",
-                url=url,
-                path=str(path),
-                anchor_key=key,
-                render_state="inline",
-            )
-        )
+    markup = f'<p>行首 <img id="f1" alt="Figure" src="{url}"> 和</p><table id="t"><tr><td colspan="2"><img id="f2" src="{url}" alt="结构"></td></tr></table>'
+    article = image_article(
+        [("表格", markup), ("Next", "<p>After the table.</p>")], files
+    )
     result = build_fetch_envelope(
         article,
         modes={"article", "markdown"},
@@ -940,7 +981,12 @@ def test_rsc_inline_table_and_markdown_share_image_order_and_settled_positions(
     assert raw[index["sections"][-1]["start_byte"] :].startswith(b"## Next")
     from paper_fetch.models.objects import descriptors
 
-    images = list(descriptors(json.loads((directory / "objects.json").read_bytes())))
+    items = list(descriptors(json.loads((directory / "objects.json").read_bytes())))
+    assert [item["anchor_key"] for item in items if item["no_binary_required"]] == [
+        "#t"
+    ]
+    images = [item for item in items if not item["no_binary_required"]]
+    assert [item["anchor_key"] for item in images] == ["#f1", "#f2"]
     for item, expected in zip(
         images,
         ("![Figure](../f1.png)", '<img src="../f2.png" alt="结构">'),
@@ -955,9 +1001,10 @@ def test_body_position_tracks_unique_filename_and_markdown_links_stay_in_archive
     tmp_path,
 ):
     from paper_fetch.delivery.receipts import save_reading_artifacts
-    from paper_fetch.models.schema import Asset, SupplementaryResult
+    from paper_fetch.models.schema import RenderOptions, SupplementaryResult
+    from paper_fetch.workflow.rendering import build_fetch_envelope
     from paper_fetch.workflow.supplementary import render_supplementary_index
-    from tests.support.fetch_fixtures import sample_envelope
+    from tests.support.fetch_fixtures import image_article
 
     root = tmp_path / "archive"
     root.mkdir()
@@ -965,23 +1012,28 @@ def test_body_position_tracks_unique_filename_and_markdown_links_stay_in_archive
     outside = tmp_path / "outside.png"
     path.write_bytes(GIF)
     outside.write_bytes(GIF)
-    result = sample_envelope(modes={"article", "markdown"})
-    result.article.assets = [
-        Asset(
-            kind="figure",
-            heading="Figure",
-            url="https://example.test/a.png",
-            path=str(path),
-        )
-    ]
-    result.markdown = "图 ![Figure](https://cdn.example.test/other/a.png)"
+    article = image_article(
+        [
+            (
+                "Results",
+                '<p>图 <img id="plot" alt="Figure" src="https://cdn.example.test/other/a.png"></p>',
+            )
+        ],
+        {"#plot": path},
+    )
+    result = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="body"),
+    )
     body = root / "internal"
     save_reading_artifacts(body, envelope=result, output_dir=root)
-    assert (body / "body.md").read_text() == "图 ![Figure](../a.png)"
+    lines = (body / "body.md").read_text().splitlines()
+    position = lines.index("图 ![Figure](../a.png)") + 1
     from paper_fetch.models.objects import descriptors
 
     (image,) = descriptors(json.loads((body / "objects.json").read_bytes()))
-    assert image["body_positions"] == [{"line": 1, "column": 3}]
+    assert image["body_positions"] == [{"line": position, "column": 3}]
     index = render_supplementary_index(
         SupplementaryResult(assets=[{"path": str(path)}, {"path": str(outside)}]),
         target_path=body / "supplementary.md",

@@ -1,0 +1,166 @@
+{
+  "records": [
+    {
+      "doi": "10.1186/s12859-018-2079-4",
+      "provider": "springer",
+      "route": "direct_html",
+      "requested_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4",
+      "final_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T03:41:20.595876+00:00",
+      "capture_time_basis": "Start of the article acquisition including linked table pages.",
+      "body_file": "acquisition/original.html",
+      "size": 397116,
+      "sha256": "42e955385f40734a7c21ab139df8e4f5cc65aefd0b9d3b2a08f0db12ace35e10",
+      "source_sha256": "a696a083751467e6ba1934c343ee68f3f7210652a8286eb84f4290accff6f223",
+      "capture_kind": "http_response_entity",
+      "transport": "SpringerClient direct_html",
+      "access_conditions": "Public open access under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. The security snapshot removed non-content scripts before retention.",
+      "security_redactions": [
+        {
+          "resource_id": "primary",
+          "role": "security_redaction",
+          "line": 74,
+          "ordinal": 0
+        }
+      ],
+      "status_code": 200
+    },
+    {
+      "doi": "10.1186/s12859-018-2079-4",
+      "provider": "springer",
+      "route": "direct_html",
+      "requested_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/1",
+      "final_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/1",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T03:41:20.595876+00:00",
+      "capture_time_basis": "Start of the article acquisition including linked table pages.",
+      "body_file": "acquisition/table-001.html",
+      "size": 210777,
+      "sha256": "15b660a2f0509ed41236b770b819c59cdecdf5f0f32b29f57598041878e958bc",
+      "source_sha256": "10d2b6669b56be6011bdae0d9660f2151dceda606d7839a0fb82b29458b8919d",
+      "capture_kind": "http_response_entity",
+      "transport": "SpringerClient direct_html",
+      "access_conditions": "Public open access under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. The security snapshot removed non-content scripts before retention.",
+      "security_redactions": [
+        {
+          "resource_id": "subresources/table-001.html",
+          "role": "security_redaction",
+          "line": 73,
+          "ordinal": 0
+        }
+      ],
+      "parent_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4"
+    },
+    {
+      "doi": "10.1186/s12859-018-2079-4",
+      "provider": "springer",
+      "route": "direct_html",
+      "requested_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/2",
+      "final_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/2",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T03:41:20.595876+00:00",
+      "capture_time_basis": "Start of the article acquisition including linked table pages.",
+      "body_file": "acquisition/table-002.html",
+      "size": 212270,
+      "sha256": "55ce189467d2c6777835951d6704addc08938dab6361cfe7bb3f3209a6ef47c5",
+      "source_sha256": "20aab9c736d6d739da49975f0b18a6fc6b8167da6db890f62777ff741748d004",
+      "capture_kind": "http_response_entity",
+      "transport": "SpringerClient direct_html",
+      "access_conditions": "Public open access under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. The security snapshot removed non-content scripts before retention.",
+      "security_redactions": [
+        {
+          "resource_id": "subresources/table-002.html",
+          "role": "security_redaction",
+          "line": 73,
+          "ordinal": 0
+        }
+      ],
+      "parent_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4"
+    },
+    {
+      "doi": "10.1186/s12859-018-2079-4",
+      "provider": "springer",
+      "route": "direct_html",
+      "requested_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/3",
+      "final_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/3",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T03:41:20.595876+00:00",
+      "capture_time_basis": "Start of the article acquisition including linked table pages.",
+      "body_file": "acquisition/table-003.html",
+      "size": 205644,
+      "sha256": "0136aaa06319950c9e910e32bf7d07eb611d4c751aef78ec00b3399debb22392",
+      "source_sha256": "e2c171656adbefd6711f094d5658765125946323a26a6af32c4071e7c4d8cd07",
+      "capture_kind": "http_response_entity",
+      "transport": "SpringerClient direct_html",
+      "access_conditions": "Public open access under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. The security snapshot removed non-content scripts before retention.",
+      "security_redactions": [
+        {
+          "resource_id": "subresources/table-003.html",
+          "role": "security_redaction",
+          "line": 73,
+          "ordinal": 0
+        }
+      ],
+      "parent_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4"
+    },
+    {
+      "doi": "10.1186/s12859-018-2079-4",
+      "provider": "springer",
+      "route": "direct_html",
+      "requested_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/4",
+      "final_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4/tables/4",
+      "acquisition_status": "acquired",
+      "response_headers": {
+        "content-type": "text/html"
+      },
+      "captured_at_utc": "2026-12-31T03:41:20.595876+00:00",
+      "capture_time_basis": "Start of the article acquisition including linked table pages.",
+      "body_file": "acquisition/table-004.html",
+      "size": 207148,
+      "sha256": "4e58107dc27cc69283525c24be9877587177a5c736813da3bb83d7a073a9ece5",
+      "source_sha256": "26509bc455654aaeff885631e2727b71f3cadbfcbdcd3cbaa8a60f84e3b90472",
+      "capture_kind": "http_response_entity",
+      "transport": "SpringerClient direct_html",
+      "access_conditions": "Public open access under CC BY 4.0, http://creativecommons.org/licenses/by/4.0/. The security snapshot removed non-content scripts before retention.",
+      "security_redactions": [
+        {
+          "resource_id": "subresources/table-004.html",
+          "role": "security_redaction",
+          "line": 73,
+          "ordinal": 0
+        }
+      ],
+      "parent_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4"
+    },
+    {
+      "doi": "10.1186/s12859-018-2079-4",
+      "provider": "springer",
+      "route": "direct_html",
+      "captured_at_utc": "2026-12-31T03:59:32.630843+00:00",
+      "capture_kind": "official_provider_downloaded_asset",
+      "capture_time_basis": "Start of the associated asset acquisition.",
+      "parent_url": "https://link.springer.com/article/10.1186/s12859-018-2079-4",
+      "requested_url": "https://static-content.springer.com/esm/art%3A10.1186%2Fs12859-018-2079-4/MediaObjects/12859_2018_2079_MOESM1_ESM.pdf",
+      "content_type": "application/pdf",
+      "sha256": "63acd166d53bad24812623404aa283d2a597934837aab5e036e2b906bd6397db",
+      "size": 155075,
+      "body_file": "acquisition/12859_2018_2079_MOESM1_ESM.pdf",
+      "transport": "SpringerClient.download_related_assets",
+      "acquisition_status": "acquired",
+      "access_conditions": "Public supplementary download linked by the CC BY 4.0 parent. Retained as binary data only."
+    }
+  ]
+}

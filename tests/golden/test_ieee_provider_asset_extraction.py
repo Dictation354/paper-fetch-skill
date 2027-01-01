@@ -1,11 +1,131 @@
 from __future__ import annotations
 
+import json
 import unittest
+from urllib.parse import urljoin
 
+from paper_fetch.models.codec import article_from_payload
 from paper_fetch.providers import _ieee_metadata
+from paper_fetch.providers._replay import extract_source_payload
 from paper_fetch.providers.ieee import IeeeClient
+from paper_fetch.providers.supplementary import (
+    attached_supplementary,
+    fetch_provider_supplementary,
+)
+from paper_fetch.runtime import RuntimeContext
+from paper_fetch.source_snapshot import SourceSnapshotBundle
 from tests.paths import REPO_ROOT
-from tests.support._paper_fetch_support import RecordingTransport
+from tests.support._paper_fetch_support import RecordingTransport, http_response
+from tests.support.acquired_publisher_inputs import _record
+from tests.support.replay import freeze_reading_artifacts
+from tests.support.verification.source_audit import audit_source
+
+
+def test_rita_original_multimedia_and_overlapping_reference_pages(tmp_path):
+    """Replay the archived response bytes, including the original Spanish description."""
+    doi = "10.1109/rita.2026.3668995"
+    folder = "acquisition/source-completion-2026-09-18/"
+    # The stub serves the captured landing DOM as the HTTP response. The
+    # original paths omitted queries, so the request parameters are synthetic.
+    responses = {}
+    for name, query, mime in (
+        ("002-browser_rendered_dom.html", "", "text/html"),
+        ("003-http_response_entity.bin", "", "application/json"),
+        (
+            "004-http_response_entity.bin",
+            "?start=30&rowsPerPage=30",
+            "application/json",
+        ),
+        ("005-http_response_entity.bin", "?logAccess=true", "text/html"),
+        ("006-http_response_entity.bin", "", "application/json"),
+    ):
+        record, data = _record(doi, folder + name)
+        url = record["requested_url"] + query
+        responses["GET", url] = http_response(url, data, mime)
+    landing, first, second, body, response = responses.values()
+    metadata = {"doi": doi, "landing_page_url": landing["url"]}
+    pages = [json.loads(r["body"])["references"] for r in (first, second)]
+    assert [len(page) for page in pages] == [30, 12]
+    assert pages[0][-1] == pages[1][0] and pages[1][0]["order"] == "30"
+    (record,) = json.loads(response["body"])["multimedia"]
+    destination = urljoin(response["url"], record["filePath"])
+
+    transport = RecordingTransport(responses)
+    client = IeeeClient(transport, {})
+    with RuntimeContext(
+        env={}, transport=transport, asset_profile="all", artifact_mode="none"
+    ) as context:
+        raw = client.fetch_raw_fulltext(doi, metadata, context=context)
+        attached = attached_supplementary(client, doi, metadata, raw, None, context)
+        assert raw.content.source_inputs.primary == body["body"]
+        assert (
+            raw.content.source_inputs.resources["multimedia.json"] == response["body"]
+        )
+        bundle = SourceSnapshotBundle.capture("ieee", doi, metadata, raw.content)
+        replay = extract_source_payload(client, bundle, context)
+        assert [c["url"] for c in transport.calls] == [u for _, u in responses]
+    transport.calls.clear()
+    with RuntimeContext(env={}, transport=transport, asset_profile="none") as context:
+        standalone, _ = fetch_provider_supplementary(
+            client, doi, metadata, None, context=context
+        )
+    assert [c["url"] for c in transport.calls] == [
+        r["url"] for r in (landing, first, second, response)
+    ]
+    for result in (attached, standalone):
+        assert result.discovery_complete and result.operation == "index"
+        (item,) = result.assets
+        assert item["url"] == destination
+        assert item["filename_hint"] == record["fileName"]
+        assert item["heading"] == record["title"]
+        assert item["caption"] == record["description"]
+        assert item["doi"] == record["doi"].lower()
+    for name, payload in (("rest", raw), ("offline", replay)):
+        sources = payload.content.source_inputs.sources
+        assert not sources.discovery_losses
+        resource = sources.resources["subresources/multimedia.json"]
+        assert resource.parent.resource_id == "subresources/landing.json"
+        assert resource.parent.node_path == "/sections/multimedia"
+        (control,) = sources.attachments[resource.resource_id]
+        assert control.source.node_path == "/multimedia/0"
+        assert control.control == record
+        model = article_from_payload(
+            client.to_article_model(metadata, payload).to_dict()
+        )
+        assert not audit_source(payload.content, model)["checks"]["issues"]
+        assert [r.label for r in model.references] == [
+            entry["order"] for entry in pages[0] + pages[1][1:]
+        ]
+        assert [r.segments[0].source.node_path for r in model.references] == [
+            *(f"/0/references/{i}/text" for i in range(len(pages[0]))),
+            *(f"/1/references/{i}/text" for i in range(1, len(pages[1]))),
+        ]
+        files, checks = freeze_reading_artifacts(
+            model, tmp_path / name, "all", root=tmp_path, operation="index"
+        )
+        assert not checks.publication.issues
+        assert not checks.issues
+        index = json.loads(files["objects.json"])
+        assert not index["media_files"]
+        (obj,) = [o for o in index["objects"] if o["kind"] == "attachment"]
+        assert (
+            obj["object_id"]
+            == attached.assets[0]["object_id"]
+            == standalone.assets[0]["object_id"]
+        )
+        assert obj["caption"] == record["description"]
+        (use,) = obj["occurrences"]
+        assert (
+            use["role"] == "attachment"
+            and use["section_id"] == "generated-supplementary"
+        )
+        markdown = files["body.md"]
+        title = record["title"].replace("_", r"\_")
+        assert (
+            markdown[use["start_byte"] : use["end_byte"]]
+            == f"[{title}]({destination})".encode()
+        )
+        assert markdown.count(record["description"].encode()) == 1
 
 
 class IeeeProviderAssetExtractionTests(unittest.TestCase):

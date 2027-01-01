@@ -4,41 +4,48 @@ from __future__ import annotations
 
 import html as html_lib
 import json
-import re
-import urllib.parse
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote, urljoin, urlsplit
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
 from ..config import resolve_asset_download_concurrency
+from ..extraction.attachment_ledger import (
+    AttachmentEntry,
+    discover_attachments,
+    material_section_role,
+)
 from ..extraction.html import decode_html
 from ..extraction.html.assets import (
     split_body_and_supplementary_assets,
 )
-from ..extraction.html.assets.supplementary import (
-    GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-    has_supplementary_file_suffix,
-)
-from ..extraction.html.parsing import choose_parser
-from ..extraction.markdown_render.sections import source_selector
+from ..extraction.source_ledger import SourceRef
 from ..http import RequestFailure
 from ..http.headers import header_value
+from ..models.objects import ObjectOrigin
 from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import normalize_text, strip_html_tags
 from ._errors import RawFulltextPayload
 from ._ieee_asset_memo import (
-    cache_ieee_multimedia_assets,
-    cached_ieee_multimedia_assets,
+    cache_multimedia_response,
+    cached_multimedia_response,
 )
-from ._ieee_metadata import IeeeLandingAttempt, _landing_metadata_has_multimedia_scope
+from ._ieee_metadata import (
+    IeeeLandingAttempt,
+    _landing_metadata_has_multimedia_scope,
+    multimedia_request_path,
+)
 from ._ieee_url import (
     IEEE_BASE_URL,
     IEEE_DOCUMENT_URL_TEMPLATE,
+    IEEE_SUPPORT_ICON_PATH,
     _absolute_ieee_asset_url,
     _absolute_ieee_url,
     _article_number_from_metadata,
@@ -47,20 +54,23 @@ from ._ieee_url import (
 )
 from .browser_runtime.types import BrowserRuntimeConfig
 
-IEEE_SUPPLEMENTARY_SEMANTIC_TOKENS = (
-    *GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-    "supporting-information",
-    "supporting-material",
-    "multimedia",
-    "supplement file",
-    "supplemental item",
-)
-IEEE_SUPPLEMENTARY_EXTRA_FILE_SUFFIXES = tuple(
-    ".doc .docx .ps .eps .bmp .mp4 .mov .wmv .avi .mp3 .aiff .ra .wav .tar.gz".split()
+IEEE_SUPPLEMENTARY_SCOPE = (
+    "#supplementary-materials, .supplementary-materials, #multimedia, .multimedia-files"
 )
 IEEE_ASSET_URL_ATTRS = tuple(
     "href src data-src data-original data-full-src data-url".split()
 )
+_MULTIMEDIA_RESOURCE = "subresources/multimedia.json"
+
+
+def attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
+    href = str(link.get("href") or "").strip()
+    if (
+        unquote(urlsplit(urljoin(source_url, href)).path).casefold()
+        == IEEE_SUPPORT_ICON_PATH
+    ):
+        return None
+    return material_section_role(link, source_url)
 
 
 def _small_html_dimension(value: Any) -> bool:
@@ -111,40 +121,80 @@ def _ieee_tag_has_ignored_asset_url(node: Tag) -> bool:
     return False
 
 
-def _has_ieee_supplementary_file_suffix(url: str) -> bool:
-    parsed = urllib.parse.urlparse(normalize_text(str(url or "")))
-    path = urllib.parse.unquote(parsed.path).lower()
-    query = urllib.parse.unquote(parsed.query).lower()
-    return has_supplementary_file_suffix(
-        path,
-        extra_suffixes=IEEE_SUPPLEMENTARY_EXTRA_FILE_SUFFIXES,
-    ) or has_supplementary_file_suffix(
-        query,
-        extra_suffixes=IEEE_SUPPLEMENTARY_EXTRA_FILE_SUFFIXES,
-    )
+def multimedia_entries(
+    payload: Mapping[str, Any], source_url: str, resource_id: str
+) -> Iterator[AttachmentEntry]:
+    """Keep each Xplore multimedia item, even if it has no download address."""
+    records = payload.get("multimedia")
+    if not isinstance(records, list):
+        return
+    for i, record in enumerate(records):
+        if not isinstance(record, Mapping):
+            continue
+        href = next(
+            (
+                record[k]
+                for k in ("filePath", "fileUrl", "downloadUrl", "url")
+                if record.get(k)
+            ),
+            "",
+        )
+        absolute = urljoin(source_url, href)
+        yield AttachmentEntry(
+            SourceRef(resource_id, f"/multimedia/{i}", "attachment"),
+            "ieee.multimedia",
+            (absolute, href)
+            if href
+            and not href.startswith("#")
+            and urlsplit(absolute).scheme in {"https", "http"}
+            else (),
+            control=record,
+        )
 
 
 def _supplementary_assets_from_ieee_multimedia_payload(
     payload: Mapping[str, Any],
     source_url: str,
-) -> list[dict[str, str]]:
-    raw_items = payload.get("multimedia")
-    if not isinstance(raw_items, list):
+    *,
+    inputs: SourceInputs | None = None,
+    raw_body: bytes | None = None,
+    request_url: str = "",
+) -> list[dict[str, Any]]:
+    if not isinstance(payload.get("multimedia"), list):
         return []
-    assets: list[dict[str, str]] = []
-    for index, item in enumerate(raw_items):
-        if not isinstance(item, Mapping):
-            continue
-        url = _absolute_ieee_asset_url(
-            str(
-                item.get("filePath")
-                or item.get("fileUrl")
-                or item.get("downloadUrl")
-                or item.get("url")
-                or ""
-            ),
-            source_url,
+    key = _MULTIMEDIA_RESOURCE
+    if inputs is not None:
+        if key not in inputs.sources.resources:
+            landing = "subresources/landing.json"
+            info = inputs.sources.roots.get(landing, {})
+            parent = inputs.sources.request(
+                "multimedia.json",
+                request_url or source_url,
+                origin=landing if landing in inputs.sources.resources else "primary",
+                path=multimedia_request_path(info),
+            )
+            inputs.parameters["multimedia_url"] = source_url
+            inputs.add_resource(
+                "multimedia.json",
+                raw_body if raw_body is not None else json.dumps(payload).encode(),
+                source_url,
+                "json",
+                parent=parent,
+                request_url=request_url,
+                root=payload,
+            )
+        entries = inputs.sources.attachment_entries("ieee", key)
+    else:
+        entries = discover_attachments(
+            payload, provider="ieee", source_url=source_url, resource_id=key
         )
+    assets: list[dict[str, Any]] = []
+    for entry in entries:
+        item = entry.control
+        if not isinstance(item, Mapping) or not entry.targets:
+            continue
+        index = entry.source.node_path.rsplit("/", 1)[-1]
+        url = entry.targets[0]
         if not url or _is_ignored_ieee_asset_url(url):
             continue
         filename = normalize_text(str(item.get("fileName") or ""))
@@ -152,8 +202,12 @@ def _supplementary_assets_from_ieee_multimedia_payload(
         description = normalize_text(
             html_lib.unescape(strip_html_tags(str(item.get("description") or "")) or "")
         )
-        asset: dict[str, str] = {
+        asset: dict[str, Any] = {
             "kind": "supplementary",
+            "binding_status": "bound",
+            "origins": [
+                asdict(ObjectOrigin(entry.source, "supplementary", None, "definition"))
+            ],
             "heading": title or filename or "Supplementary Material",
             "anchor_key": f"multimedia[{index}]",
             "caption": description,
@@ -178,6 +232,62 @@ def _supplementary_assets_from_ieee_multimedia_payload(
     return assets
 
 
+def register_multimedia(
+    payload: Mapping[str, Any],
+    source_url: str,
+    *,
+    inputs: SourceInputs | None,
+    raw_body: bytes,
+    request_url: str = "",
+) -> list[dict[str, Any]]:
+    """Account for the response and each original item before download selection."""
+    assets = _supplementary_assets_from_ieee_multimedia_payload(
+        payload, source_url, inputs=inputs, raw_body=raw_body, request_url=request_url
+    )
+    if inputs is None:
+        return assets
+    sources = inputs.sources
+    key = _MULTIMEDIA_RESOURCE
+    response = sources.resources.get(key)
+    if response is None or response.body != raw_body:
+        sources.discovery_losses.append(("source_entry_missing", key))
+        return assets
+    paths = set(sources.ledgers[key].paths)
+    controls = {entry.source.node_path for entry in sources.attachments.get(key, ())}
+    for index, item in enumerate(payload["multimedia"]):
+        if not isinstance(item, Mapping):
+            continue
+        path = f"/multimedia/{index}"
+        if path not in paths:
+            sources.discovery_losses.append(("source_region_missing", key + path))
+        if path not in controls:
+            sources.discovery_losses.append(("source_entry_missing", key + path))
+    return assets
+
+
+def _read_multimedia_index(
+    response: Mapping[str, Any] | None, endpoint: str
+) -> tuple[Mapping[str, Any], bytes, str]:
+    if (
+        not response
+        or int(response.get("status_code") or response.get("status") or 200) >= 400
+    ):
+        raise ValueError("IEEE multimedia index request failed.")
+    body = bytes(response.get("body") or b"")
+    payload = json.loads(
+        decode_html(
+            body,
+            content_type=header_value(response.get("headers"), "content-type"),
+        )
+    )
+    if not isinstance(payload, Mapping) or not isinstance(
+        payload.get("multimedia"), list
+    ):
+        raise ValueError("IEEE multimedia index is incomplete.")
+    url = _absolute_ieee_url(str(response.get("url") or endpoint), endpoint)
+    return payload, body, url
+
+
 def fetch_ieee_multimedia_assets(
     transport: Any,
     landing_attempt: IeeeLandingAttempt,
@@ -187,182 +297,68 @@ def fetch_ieee_multimedia_assets(
     timeout: float = DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
     runtime_context: RuntimeContext | None = None,
     strict: bool = False,
-) -> list[dict[str, str]]:
+    recover: Callable[[], Mapping[str, Any] | None] | None = None,
+) -> list[dict[str, Any]]:
     if not landing_attempt.article_number or not _landing_metadata_has_multimedia_scope(
         landing_attempt.landing_metadata
     ):
         return []
-    cached = cached_ieee_multimedia_assets(
+    cached = cached_multimedia_response(
         runtime_context,
         article_number=landing_attempt.article_number,
         multimedia_url=multimedia_url,
     )
-    if cached is not None and (cached or not strict):
-        return cached
-    try:
-        response = transport.request(
-            "GET",
-            multimedia_url,
-            headers=headers,
-            timeout=timeout,
-            retry_on_transient=True,
-        )
-        if (
-            strict
-            and int(response.get("status_code") or response.get("status") or 200) >= 400
-        ):
-            raise ValueError("IEEE multimedia index request failed.")
-        payload = json.loads(
-            decode_html(
-                bytes(response.get("body") or b""),
-                content_type=header_value(response.get("headers"), "content-type"),
+    if cached is not None:
+        body, response_url = cached.body, cached.url
+        inputs = landing_attempt.source_inputs
+        root = inputs.sources.roots.get(_MULTIMEDIA_RESOURCE) if inputs else None
+        payload = root if isinstance(root, Mapping) else json.loads(body)
+    else:
+        try:
+            response = transport.request(
+                "GET",
+                multimedia_url,
+                headers=headers,
+                timeout=timeout,
+                retry_on_transient=True,
             )
+            payload, body, response_url = _read_multimedia_index(
+                response, multimedia_url
+            )
+        except (RequestFailure, TypeError, ValueError):
+            if recover is not None:
+                payload, body, response_url = _read_multimedia_index(
+                    recover(), multimedia_url
+                )
+            elif strict:
+                raise
+            else:
+                return []
+    if any(
+        number and number != landing_attempt.article_number
+        for number in (
+            _article_number_from_metadata(payload),
+            _article_number_from_url(response_url),
         )
-    except (RequestFailure, TypeError, ValueError):
-        if strict:
-            raise
-        return []
-    if not isinstance(payload, Mapping) or (
-        strict and not isinstance(payload.get("multimedia"), list)
     ):
-        if strict:
-            raise ValueError("IEEE multimedia index is incomplete.")
-        return []
-    listed_number = _article_number_from_metadata(payload)
-    if listed_number and listed_number != landing_attempt.article_number:
         if strict:
             raise ValueError("IEEE multimedia index belongs to a different article.")
         return []
-    response_url = _absolute_ieee_url(
-        str(response.get("url") or multimedia_url), multimedia_url
+    assets = register_multimedia(
+        payload,
+        response_url,
+        inputs=landing_attempt.source_inputs,
+        raw_body=body,
+        request_url=multimedia_url,
     )
-    if inputs := landing_attempt.source_inputs:
-        inputs.parameters["multimedia_url"] = response_url
-        inputs.add_json(
-            "multimedia.json",
-            {
-                "multimedia": [
-                    {
-                        k: v
-                        for k, v in item.items()
-                        if k
-                        in {
-                            "filePath",
-                            "fileUrl",
-                            "downloadUrl",
-                            "url",
-                            "fileName",
-                            "title",
-                            "description",
-                            "mediaType",
-                            "doi",
-                        }
-                        and isinstance(v, str)
-                    }
-                    for item in payload.get("multimedia") or ()
-                    if isinstance(item, Mapping)
-                ]
-            },
+    if cached is None:
+        cache_multimedia_response(
+            runtime_context,
+            article_number=landing_attempt.article_number,
+            multimedia_url=multimedia_url,
+            body=body,
+            response_url=response_url,
         )
-    assets = _supplementary_assets_from_ieee_multimedia_payload(payload, response_url)
-    cache_ieee_multimedia_assets(
-        runtime_context,
-        article_number=landing_attempt.article_number,
-        multimedia_url=multimedia_url,
-        assets=assets,
-    )
-    return assets
-
-
-def _ieee_supplementary_token_match(text: str) -> bool:
-    normalized = normalize_text(text).lower()
-    compact = re.sub(r"[^a-z0-9]+", "", normalized)
-    for token in IEEE_SUPPLEMENTARY_SEMANTIC_TOKENS:
-        normalized_token = token.lower()
-        if (
-            normalized_token in normalized
-            or re.sub(r"[^a-z0-9]+", "", normalized_token) in compact
-        ):
-            return True
-    return False
-
-
-IEEE_SUPPLEMENTARY_SCOPE = (
-    "#supplementary-materials, .supplementary-materials, #multimedia, .multimedia-files"
-)
-
-
-def _ieee_anchor_semantic_text(anchor: Tag, href: str) -> str:
-    values = [
-        normalize_text(anchor.get_text(" ", strip=True)),
-        href,
-        normalize_text(str(anchor.get("title") or "")),
-        normalize_text(str(anchor.get("aria-label") or "")),
-    ]
-    for key, value in anchor.attrs.items():
-        if normalize_text(str(key)).lower().startswith("data-"):
-            values.append(normalize_text(str(value or "")))
-    return " ".join(value for value in values if value).lower()
-
-
-def _is_ieee_supplementary_anchor(
-    anchor: Tag, source_url: str, *, in_explicit_scope: bool
-) -> bool:
-    href = normalize_text(str(anchor.get("href") or ""))
-    absolute_url = _absolute_ieee_asset_url(href, source_url)
-    if not absolute_url or _is_ignored_ieee_asset_url(absolute_url):
-        return False
-    semantic_text = _ieee_anchor_semantic_text(anchor, href)
-    if in_explicit_scope:
-        return _ieee_supplementary_token_match(
-            semantic_text
-        ) or _has_ieee_supplementary_file_suffix(absolute_url)
-    return anchor.get("ref-type") == "supplementary-material" and (
-        _ieee_supplementary_token_match(semantic_text)
-        or _has_ieee_supplementary_file_suffix(absolute_url)
-    )
-
-
-def _ieee_supplementary_asset_from_anchor(
-    anchor: Tag,
-    source_url: str,
-    *,
-    in_explicit_scope: bool,
-) -> dict[str, str] | None:
-    if not _is_ieee_supplementary_anchor(
-        anchor, source_url, in_explicit_scope=in_explicit_scope
-    ):
-        return None
-    href = normalize_text(str(anchor.get("href") or ""))
-    return {
-        "kind": "supplementary",
-        "heading": normalize_text(anchor.get_text(" ", strip=True))
-        or normalize_text(str(anchor.get("title") or ""))
-        or normalize_text(str(anchor.get("aria-label") or ""))
-        or "Supplementary Material",
-        "caption": "",
-        "url": _absolute_ieee_asset_url(href, source_url),
-        "source_href": href,
-        "source_page_url": source_url,
-        "section": "supplementary",
-    }
-
-
-def _extract_ieee_supplementary_assets(
-    html_text: str, source_url: str
-) -> list[dict[str, str]]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    assets: list[dict[str, str]] = []
-    scopes = {id(node) for node in soup.select(IEEE_SUPPLEMENTARY_SCOPE)}
-    for anchor in soup.find_all("a", href=True):
-        asset = _ieee_supplementary_asset_from_anchor(
-            anchor,
-            source_url,
-            in_explicit_scope=any(id(parent) in scopes for parent in anchor.parents),
-        )
-        if asset:
-            asset["anchor_key"] = source_selector(anchor)
-            assets.append(asset)
     return assets
 
 
@@ -422,8 +418,6 @@ def download_ieee_related_assets(
         asset_profile=asset_profile,
         body_assets=body_assets,
         supplementary_assets=supplementary_assets,
-        merged_metadata=dict(merged_metadata or {}),
-        article_number=article_number,
         canonical_landing_url=canonical_landing_url,
         seed_urls=seed_urls,
         concurrency=concurrency,

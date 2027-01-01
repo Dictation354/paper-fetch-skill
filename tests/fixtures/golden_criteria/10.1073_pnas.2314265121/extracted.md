@@ -1,15 +1,23 @@
 ---
-title: "Weaker land-atmosphere coupling in global storm-resolving simulation"
+title: "Weaker land–atmosphere coupling in global storm-resolving simulation"
 authors: "Junhong Lee, Cathy Hohenegger"
+journal: "Proceedings of the National Academy of Sciences"
 doi: "10.1073/pnas.2314265121"
+publication_dates: [{"kind": "unspecified", "value": "2024/03/19", "source": "citation_publication_date"}, {"kind": "online", "value": "2024/03/12", "source": "citation_online_date"}, {"kind": "unspecified", "value": "2024-3-12", "source": "dc.date"}]
 source: "pnas"
+acquisition:
+  provider: "pnas"
+  route: "browser_html"
+  representation: "html"
+  transport: "browser"
+  fallback_used: false
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8994
+token_estimate: 8989
 ---
 
-# Weaker land-atmosphere coupling in global storm-resolving simulation
+# Weaker land–atmosphere coupling in global storm-resolving simulation
 
 Edited by Paul A. Dirmeyer, George Mason University, Fairfax, VA; received August 18, 2023; accepted January 29, 2024 by Editorial Board Member Robert E. Dickinson
 
@@ -39,7 +47,7 @@ Although there is increasing evidence that coarse-resolution climate models may 
 
 ![Figure 1](https://www.pnas.org/cms/10.1073/pnas.2314265121/asset/0df6217b-d931-4f22-adf6-603364ff1bd7/assets/images/large/pnas.2314265121fig01.jpg)
 
-**Figure 1.** Correlation coefficients computed based on daily mean values for June–July–August between (*A*–*C*) SMI and precipitation, (*D*–*F*) SMI and evapotranspiration, and (*G*–*I*) evapotranspiration and precipitation for the 60-y mean of the coarse-resolution model (LR), the SRM, and the resulting difference in correlation coefficient (*Materials and Methods*). Areas where precipitation is smaller than 0.1 mm d${}^{- 1}$ in both simulations (called non-rainy area, corresponding to 21.8% of the land area) or where the SMI-precipitation correlation coefficient of the SRM is within one SD of the year-to-year variability of the correlation coefficient in the coarse-resolution model (53.2% of the rainy area) are masked in gray.
+**Fig. 1.** Correlation coefficients computed based on daily mean values for June–July–August between (*A*–*C*) SMI and precipitation, (*D*–*F*) SMI and evapotranspiration, and (*G*–*I*) evapotranspiration and precipitation for the 60-y mean of the coarse-resolution model (LR), the SRM, and the resulting difference in correlation coefficient (*Materials and Methods*). Areas where precipitation is smaller than 0.1 mm d${}^{- 1}$ in both simulations (called non-rainy area, corresponding to 21.8% of the land area) or where the SMI-precipitation correlation coefficient of the SRM is within one SD of the year-to-year variability of the correlation coefficient in the coarse-resolution model (53.2% of the rainy area) are masked in gray.
 
 [Fig. 1<em>A</em>](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#fig01) clearly indicates that the soil moisture–precipitation feedback is weaker in the SRM than in the coarse-resolution model: 90.1% of the points display a weaker correlation. Moreover, 78.2% of the points in the SRM exhibit a correlation coefficient close to zero, with values comprised between $\pm$0.2, whereas a similar fraction of points (70.1%) exhibit a correlation coefficient larger than 0.2 in the coarse-resolution model. As a further check ([*SI Appendix*, Fig. S3](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials)), we computed how often the correlation coefficient in the coarse-resolution model is smaller than that in the SRM. For the vast majority of rainy points (61.5%), this happens at best 10% of the time, meaning 6 y out of 60 y, confirming that the feedback is consistently weaker in the storm-resolving simulation. The areas where the coarse-resolution model shows frequent smaller coefficient mostly belong to the areas where the SRM falls within one SD of the year-to-year variability of the correlation coefficient of the coarse-resolution model.
 
@@ -47,7 +55,7 @@ It is not only that the strength is weaker in the SRM, but the sign also differs
 
 ![Figure 2](https://www.pnas.org/cms/10.1073/pnas.2314265121/asset/5b23370f-006e-4edc-afde-f1495ea12507/assets/images/large/pnas.2314265121fig02.jpg)
 
-**Figure 2.** Correlation coefficient between SMI and subsequent 9-d mean precipitation for (*A*) the 60-y mean of the coarse-resolution model (LR) and (*B*) the SRM. Gray areas as in [Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#fig01).
+**Fig. 2.** Correlation coefficient between SMI and subsequent 9-d mean precipitation for (*A*) the 60-y mean of the coarse-resolution model (LR) and (*B*) the SRM. Gray areas as in [Fig. 1](https://www.pnas.org/doi/full/10.1073/pnas.2314265121#fig01).
 
 Although our study focuses on boreal summer, due to the larger frequency of convective events over land, repeating the analysis for austral summer ([*SI Appendix*, Fig. S5](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials)) reveals broadly consistent results. The feedback is weaker in the SRM. Compared to boreal summer, the differences are reduced in the northern hemisphere and enhanced in the southern hemisphere. This is consistent with the shift of frontal activity to the northern hemisphere and of convective activity to the southern hemisphere during austral summer.
 
@@ -61,7 +69,7 @@ The difference in feedback between the two models may stem from a difference in 
 
 ![Figure 3](https://www.pnas.org/cms/10.1073/pnas.2314265121/asset/bbec5d56-b9fe-4020-a143-45b1946fcd4e/assets/images/large/pnas.2314265121fig03.jpg)
 
-**Figure 3.** (*A*) Correlation coefficient based on daily mean values for June–July–August between SMI and evapotranspiration (ET) as a function of SMI for the 60-y mean of the coarse-resolution (red line) and the storm-resolving (blue line) models with $\pm 1$ SD in shading together with histogram of 60-y mean (bar) and each year (thin red line) of SMI (%). Bin with less than 1% of data are excluded. (*B*) Same as (*A*) but correlation coefficient between evapotranspiration and precipitation (P) (solid line) and between sensible heat flux (SH) and precipitation (dashed line). (*C*) Precipitation as a function of evapotranspiration (solid line) with linear regression (dashed line) for the two models. Data are excluded if the percentage of data per bin is less than 0.3% of total.
+**Fig. 3.** (*A*) Correlation coefficient based on daily mean values for June–July–August between SMI and evapotranspiration (ET) as a function of SMI for the 60-y mean of the coarse-resolution (red line) and the storm-resolving (blue line) models with $\pm 1$ SD in shading together with histogram of 60-y mean (bar) and each year (thin red line) of SMI (%). Bin with less than 1% of data are excluded. (*B*) Same as (*A*) but correlation coefficient between evapotranspiration and precipitation (P) (solid line) and between sensible heat flux (SH) and precipitation (dashed line). (*C*) Precipitation as a function of evapotranspiration (solid line) with linear regression (dashed line) for the two models. Data are excluded if the percentage of data per bin is less than 0.3% of total.
 
 ### Negative Evapotranspiration–Precipitation Feedback.
 
@@ -79,7 +87,7 @@ In the previous sections, we demonstrated that the coupling between the land sur
 
 ![Figure 4](https://www.pnas.org/cms/10.1073/pnas.2314265121/asset/8015054a-be8c-4a35-b0cf-1b704f302f52/assets/images/large/pnas.2314265121fig04.jpg)
 
-**Figure 4.** Correlation coefficients computed based on daily mean values for June–July–August between (*A*) soil moisture and precipitation, (*B*) soil moisture and evapotranspiration, and (*C*) evapotranspiration and precipitation for the 60-y data of the coarse-resolution model (LR, red), the SRM (blue), and FLUXNET2015 (gray) at each site. The site names are colored in blue when SRM is closer to FLUXNET2015 and colored in red when LR is closer to FLUXNET2015. Center line: median; box limits: 25th and 75th percentiles; whiskers: $\pm$1.5 times the interquartile range from the box limits; dots: correlation coefficient for each year. Which measurement depths or model soil layer depths are used to compute correlation coefficients at each site are listed in [*SI Appendix*, Table S1](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials).
+**Fig. 4.** Correlation coefficients computed based on daily mean values for June–July–August between (*A*) soil moisture and precipitation, (*B*) soil moisture and evapotranspiration, and (*C*) evapotranspiration and precipitation for the 60-y data of the coarse-resolution model (LR, red), the SRM (blue), and FLUXNET2015 (gray) at each site. The site names are colored in blue when SRM is closer to FLUXNET2015 and colored in red when LR is closer to FLUXNET2015. Center line: median; box limits: 25th and 75th percentiles; whiskers: $\pm$1.5 times the interquartile range from the box limits; dots: correlation coefficient for each year. Which measurement depths or model soil layer depths are used to compute correlation coefficients at each site are listed in [*SI Appendix*, Table S1](https://www.pnas.org/doi/10.1073/pnas.2314265121#supplementary-materials).
 
 ## Concluding Thoughts
 
@@ -99,7 +107,7 @@ The key difference between the two simulations is that convection is explicitly 
 
 To quantify the strength and the sign of land–atmosphere coupling, first, the simulation output is daily averaged and, second, interpolated to a common 2${}^{\circ}$ grid. Using a larger box of, for instance, 5${}^{\circ}$ grid or 10${}^{\circ}$ grid, does not affect the main conclusion of the study. Lastly, we compute three Pearson correlation coefficients between: i) SMI and precipitation, ii) SMI, and evapotranspiration, and iii) evapotranspiration and precipitation. The analysis is restricted to the boreal summer season (June–July–August, JJA). For the soil moisture analysis, we use the SMI as this is the variable employed in the computation of evapotranspiration in JSBACH:
 
-**Equation 1.**
+**\[1\]**
 
 $$
 \begin{array}{r} {\hspace{0.333333em}\text{SMI} = \frac{\theta - \theta_{\hspace{0.333333em}\text{pwp}}}{\theta_{\hspace{0.333333em}\text{crit}} - \theta_{\hspace{0.333333em}\text{pwp}}},} \end{array}
@@ -168,99 +176,99 @@ Max Planck Institute for Meteorology, Hamburg 20146, Germany
 
 3. B. Holzman, “Sources of moisture for precipitation in the United States” (Tech. Rep., 1937).
 
-4. R. E. Horton, Hydrologic interrelations between lands and oceans. *EOS Trans. Am. Geophys. Union* **24**, 753–764 (1943). https://doi.org/10.1029/tr024i002p00753
+4. R. E. Horton, Hydrologic interrelations between lands and oceans. *EOS Trans. Am. Geophys. Union* **24**, 753–764 (1943). [DOI](https://doi.org/10.1029/tr024i002p00753)
 
-5. K. L. Brubaker, D. Entekhabi, P. S. Eagleson, Estimation of continental precipitation recycling. *J. Clim.* **6**, 1077–1089 (1993). https://doi.org/10.1175/1520-0442(1993)006<1077:eocpr>2.0.co;2
+5. K. L. Brubaker, D. Entekhabi, P. S. Eagleson, Estimation of continental precipitation recycling. *J. Clim.* **6**, 1077–1089 (1993). [DOI](https://doi.org/10.1175/1520-0442(1993)006%3C1077:eocpr%3E2.0.co;2)
 
-6. K. E. Trenberth, Atmospheric moisture recycling: Role of advection and local evaporation. *J. Clim.* **12**, 1368–1381 (1999). https://doi.org/10.1175/1520-0442(1999)012<1368:amrroa>2.0.co;2
+6. K. E. Trenberth, Atmospheric moisture recycling: Role of advection and local evaporation. *J. Clim.* **12**, 1368–1381 (1999). [DOI](https://doi.org/10.1175/1520-0442(1999)012%3C1368:amrroa%3E2.0.co;2)
 
-7. M. Ek, L. Mahrt, Daytime evolution of relative humidity at the boundary layer top. *Mon. Weather Rev.* **122**, 2709–2721 (1994). https://doi.org/10.1175/1520-0493(1994)122<2709:deorha>2.0.co;2
+7. M. Ek, L. Mahrt, Daytime evolution of relative humidity at the boundary layer top. *Mon. Weather Rev.* **122**, 2709–2721 (1994). [DOI](https://doi.org/10.1175/1520-0493(1994)122%3C2709:deorha%3E2.0.co;2)
 
-8. K. L. Findell, E. A. B. Eltahir, Atmospheric controls on soil moisture-boundary layer interactions. Part I: Framework development. *J. Hydrometeorol.* **4**, 552–569 (2003). https://doi.org/10.1175/1525-7541(2003)004<0552:acosml>2.0.co;2
+8. K. L. Findell, E. A. B. Eltahir, Atmospheric controls on soil moisture-boundary layer interactions. Part I: Framework development. *J. Hydrometeorol.* **4**, 552–569 (2003). [DOI](https://doi.org/10.1175/1525-7541(2003)004%3C0552:acosml%3E2.0.co;2)
 
-9. M. B. Ek, A. A. M. Holtslag, Influence of soil moisture on boundary layer cloud development. *J. Hydrometeorol.* **5**, 86–99 (2004). https://doi.org/10.1175/1525-7541(2004)005<0086:iosmob>2.0.co;2
+9. M. B. Ek, A. A. M. Holtslag, Influence of soil moisture on boundary layer cloud development. *J. Hydrometeorol.* **5**, 86–99 (2004). [DOI](https://doi.org/10.1175/1525-7541(2004)005%3C0086:iosmob%3E2.0.co;2)
 
 10. G. Lianhong et al., Direct and indirect effects of atmospheric conditions and soil moisture on surface energy partitioning revealed by a prolonged drought at a temperate forest site. *J. Geophys. Res. Atmos.* **111**, D16102 (2006).
 
-11. J. Yin, J. D. Albertson, J. R. Rigby, A. Porporato, Land and atmospheric controls on initiation and intensity of moist convection: Cape dynamics and LCL crossings. *Water Resour. Res.* **51**, 8476–8493 (2015). https://doi.org/10.1002/2015wr017286
+11. J. Yin, J. D. Albertson, J. R. Rigby, A. Porporato, Land and atmospheric controls on initiation and intensity of moist convection: Cape dynamics and LCL crossings. *Water Resour. Res.* **51**, 8476–8493 (2015). [DOI](https://doi.org/10.1002/2015wr017286)
 
-12. P. Gentine et al., Role of surface heat fluxes underneath cold pools. *Geophys. Res. Lett.* **43**, 874–883 (2016). https://doi.org/10.1002/2015gl067262
+12. P. Gentine et al., Role of surface heat fluxes underneath cold pools. *Geophys. Res. Lett.* **43**, 874–883 (2016). [DOI](https://doi.org/10.1002/2015gl067262)
 
-13. J. A. Santanello et al., Land–atmosphere interactions: The LoCo perspective. *Bull. Am. Meteor. Soc.* **99**, 1253–1272 (2018). https://doi.org/10.1175/bams-d-17-0001.1
+13. J. A. Santanello et al., Land–atmosphere interactions: The LoCo perspective. *Bull. Am. Meteor. Soc.* **99**, 1253–1272 (2018). [DOI](https://doi.org/10.1175/bams-d-17-0001.1)
 
-14. C. M. Taylor, R. A. M. de Jeu, F. Guichard, P. P. Harris, W. A. Dorigo, Afternoon rain more likely over drier soils. *Nature* **489**, 423–426 (2012). https://doi.org/10.1038/nature11377
+14. C. M. Taylor, R. A. M. de Jeu, F. Guichard, P. P. Harris, W. A. Dorigo, Afternoon rain more likely over drier soils. *Nature* **489**, 423–426 (2012). [DOI](https://doi.org/10.1038/nature11377)
 
-15. C. M. Taylor, Detecting soil moisture impacts on convective initiation in Europe. *Geophys. Res. Lett.* **42**, 4631–4638 (2015). https://doi.org/10.1002/2015gl064030
+15. C. M. Taylor, Detecting soil moisture impacts on convective initiation in Europe. *Geophys. Res. Lett.* **42**, 4631–4638 (2015). [DOI](https://doi.org/10.1002/2015gl064030)
 
-16. I. Y. Petrova, D. G. Miralles, C. C. Van Heerwaarden, H. Wouters, Relation between convective rainfall properties and antecedent soil moisture heterogeneity conditions in North Africa. *Remote. Sens.* **10**, 969 (2018). https://doi.org/10.3390/rs10060969
+16. I. Y. Petrova, D. G. Miralles, C. C. Van Heerwaarden, H. Wouters, Relation between convective rainfall properties and antecedent soil moisture heterogeneity conditions in North Africa. *Remote. Sens.* **10**, 969 (2018). [DOI](https://doi.org/10.3390/rs10060969)
 
-17. R. Gaal, J. L. Kinter III, Soil moisture influence on the incidence of summer mesoscale convective systems in the US Great Plains. *Mon. Weather Rev.* **149**, 3981–3994 (2021). https://doi.org/10.1175/mwr-d-21-0140.1
+17. R. Gaal, J. L. Kinter III, Soil moisture influence on the incidence of summer mesoscale convective systems in the US Great Plains. *Mon. Weather Rev.* **149**, 3981–3994 (2021). [DOI](https://doi.org/10.1175/mwr-d-21-0140.1)
 
-18. R. D. Koster et al., Regions of strong coupling between soil moisture and precipitation. *Science* **305**, 1138–1140 (2004). https://doi.org/10.1126/science.1100217
+18. R. D. Koster et al., Regions of strong coupling between soil moisture and precipitation. *Science* **305**, 1138–1140 (2004). [DOI](https://doi.org/10.1126/science.1100217)
 
-19. Z. Guo et al., GLACE: The global land–atmosphere coupling experiment. Part II: Analysis. *J. Hydrometeorol.* **7**, 611–625 (2006). https://doi.org/10.1175/jhm511.1
+19. Z. Guo et al., GLACE: The global land–atmosphere coupling experiment. Part II: Analysis. *J. Hydrometeorol.* **7**, 611–625 (2006). [DOI](https://doi.org/10.1175/jhm511.1)
 
-20. R. D. Koster et al., GLACE: The global land–atmosphere coupling experiment. Part I: Overview. *J. Hydrometeorol.* **7**, 590–610 (2006). https://doi.org/10.1175/jhm510.1
+20. R. D. Koster et al., GLACE: The global land–atmosphere coupling experiment. Part I: Overview. *J. Hydrometeorol.* **7**, 590–610 (2006). [DOI](https://doi.org/10.1175/jhm510.1)
 
-21. P. A. Dirmeyer, The terrestrial segment of soil moisture–climate coupling. *Geophys. Res. Lett.* **38**, L16702 (2011). https://doi.org/10.1029/2011gl048268
+21. P. A. Dirmeyer, The terrestrial segment of soil moisture–climate coupling. *Geophys. Res. Lett.* **38**, L16702 (2011). [DOI](https://doi.org/10.1029/2011gl048268)
 
-22. J. Wei, P. A. Dirmeyer, Dissecting soil moisture–precipitation coupling. *Geophys. Res. Lett.* **39**, L19711 (2012). https://doi.org/10.1029/2012gl053038
+22. J. Wei, P. A. Dirmeyer, Dissecting soil moisture–precipitation coupling. *Geophys. Res. Lett.* **39**, L19711 (2012). [DOI](https://doi.org/10.1029/2012gl053038)
 
-23. R. J. Oglesby, D. J. Erickson, Soil moisture and the persistence of North American drought. *J. Clim.* **2**, 1362–1380 (1989). https://doi.org/10.1175/1520-0442(1989)002<1362:smatpo>2.0.co;2
+23. R. J. Oglesby, D. J. Erickson, Soil moisture and the persistence of North American drought. *J. Clim.* **2**, 1362–1380 (1989). [DOI](https://doi.org/10.1175/1520-0442(1989)002%3C1362:smatpo%3E2.0.co;2)
 
-24. E. M. Fischer et al., Soil moisture–atmosphere interactions during the 2003 European summer heat wave. *J. Clim.* **20**, 5081–5099 (2007). https://doi.org/10.1175/jcli4288.1
+24. E. M. Fischer et al., Soil moisture–atmosphere interactions during the 2003 European summer heat wave. *J. Clim.* **20**, 5081–5099 (2007). [DOI](https://doi.org/10.1175/jcli4288.1)
 
-25. H. Douville, J. Colin, E. Krug, J. Cattiaux, S. Thao, Midlatitude daily summer temperatures reshaped by soil moisture under climate change. *Geophys. Res. Lett.* **43**, 812–818 (2016). https://doi.org/10.1002/2015gl066222
+25. H. Douville, J. Colin, E. Krug, J. Cattiaux, S. Thao, Midlatitude daily summer temperatures reshaped by soil moisture under climate change. *Geophys. Res. Lett.* **43**, 812–818 (2016). [DOI](https://doi.org/10.1002/2015gl066222)
 
-26. C. A. Nobre et al., Land-use and climate change risks in the amazon and the need of a novel sustainable development paradigm. *Proc. Natl. Acad. Sci. U.S.A.* **113**, 10759–10768 (2016).
+26. C. A. Nobre et al., Land-use and climate change risks in the amazon and the need of a novel sustainable development paradigm. *Proc. Natl. Acad. Sci. U.S.A.* **113**, 10759–10768 (2016). [DOI](https://doi.org/10.1073/pnas.1605516113)
 
-27. C. Hohenegger, P. Brockhaus, C. S. Bretherton, C. Schär, The soil moisture–precipitation feedback in simulations with explicit and parameterized convection. *J. Clim.* **22**, 5003–5020 (2009). https://doi.org/10.1175/2009jcli2604.1
+27. C. Hohenegger, P. Brockhaus, C. S. Bretherton, C. Schär, The soil moisture–precipitation feedback in simulations with explicit and parameterized convection. *J. Clim.* **22**, 5003–5020 (2009). [DOI](https://doi.org/10.1175/2009jcli2604.1)
 
 28. D. Leutwyler, A. Imamovic, C. Schär, The continental-scale soil moisture–precipitation feedback in Europe with parameterized and explicit convection. *J. Clim.* **34**, 5303–5320 (2021).
 
-29. J. Sun, M. S. Pritchard, Effects of explicit convection on global land–atmosphere coupling in the superparameterized CAM. *J. Adv. Model. Earth Syst.* **8**, 1248–1269 (2016). https://doi.org/10.1002/2016ms000689
+29. J. Sun, M. S. Pritchard, Effects of explicit convection on global land–atmosphere coupling in the superparameterized CAM. *J. Adv. Model. Earth Syst.* **8**, 1248–1269 (2016). [DOI](https://doi.org/10.1002/2016ms000689)
 
-30. C. M. Taylor et al., Modeling soil moisture–precipitation feedback in the Sahel: Importance of spatial scale versus convective parameterization. *Geophys. Res. Lett.* **40**, 6213–6218 (2013). https://doi.org/10.1002/2013gl058511
+30. C. M. Taylor et al., Modeling soil moisture–precipitation feedback in the Sahel: Importance of spatial scale versus convective parameterization. *Geophys. Res. Lett.* **40**, 6213–6218 (2013). [DOI](https://doi.org/10.1002/2013gl058511)
 
-31. G. Cioni, C. Hohenegger, A simplified model of precipitation enhancement over a heterogeneous surface. *Hydrol. Earth Syst. Sci.* **22**, 3197–3212 (2018). https://doi.org/10.5194/hess-22-3197-2018
+31. G. Cioni, C. Hohenegger, A simplified model of precipitation enhancement over a heterogeneous surface. *Hydrol. Earth Syst. Sci.* **22**, 3197–3212 (2018). [DOI](https://doi.org/10.5194/hess-22-3197-2018)
 
-32. F. Baur, C. Keil, G. C. Craig, Soil moisture–precipitation coupling over Central Europe: Interactions between surface anomalies at different scales and the dynamical implication. *Q. J. R. Meteorol. Soc.* **144**, 2863–2875 (2018). https://doi.org/10.1002/qj.3415
+32. F. Baur, C. Keil, G. C. Craig, Soil moisture–precipitation coupling over Central Europe: Interactions between surface anomalies at different scales and the dynamical implication. *Q. J. R. Meteorol. Soc.* **144**, 2863–2875 (2018). [DOI](https://doi.org/10.1002/qj.3415)
 
-33. N. J. Harvey et al., The impact of surface heterogeneity on the diurnal cycle of deep convection. *Q. J. R. Meteorol. Soc.* **148**, 3509–3527 (2022). https://doi.org/10.1002/qj.4371
+33. N. J. Harvey et al., The impact of surface heterogeneity on the diurnal cycle of deep convection. *Q. J. R. Meteorol. Soc.* **148**, 3509–3527 (2022). [DOI](https://doi.org/10.1002/qj.4371)
 
-34. C. E. Birch et al., Impact of soil moisture and convectively generated waves on the initiation of a West African mesoscale convective system. *Q. J. R. Meteorol. Soc.* **139**, 1712–1730 (2013). https://doi.org/10.1002/qj.2062
+34. C. E. Birch et al., Impact of soil moisture and convectively generated waves on the initiation of a West African mesoscale convective system. *Q. J. R. Meteorol. Soc.* **139**, 1712–1730 (2013). [DOI](https://doi.org/10.1002/qj.2062)
 
-35. M. Graf, J. Arnault, B. Fersch, H. Kunstmann, Is the soil moisture precipitation feedback enhanced by heterogeneity and dry soils? A comparative study. *Hydrol. Process.* **35**, e14332 (2021). https://doi.org/10.1002/hyp.14332
+35. M. Graf, J. Arnault, B. Fersch, H. Kunstmann, Is the soil moisture precipitation feedback enhanced by heterogeneity and dry soils? A comparative study. *Hydrol. Process.* **35**, e14332 (2021). [DOI](https://doi.org/10.1002/hyp.14332)
 
-36. C. Hohenegger, B. Stevens, Tropical continents rainier than expected from geometrical constraints. *AGU Adv.* **3**, e2021AV000636 (2022). https://doi.org/10.1029/2021av000636
+36. C. Hohenegger, B. Stevens, Tropical continents rainier than expected from geometrical constraints. *AGU Adv.* **3**, e2021AV000636 (2022). [DOI](https://doi.org/10.1029/2021av000636)
 
-37. B. I. Cook, G. B. Bonan, S. Levis, Soil moisture feedbacks to precipitation in Southern Africa. *J. Clim.* **19**, 4198–4206 (2006). https://doi.org/10.1175/jcli3856.1
+37. B. I. Cook, G. B. Bonan, S. Levis, Soil moisture feedbacks to precipitation in Southern Africa. *J. Clim.* **19**, 4198–4206 (2006). [DOI](https://doi.org/10.1175/jcli3856.1)
 
-38. J. Kam, J. Sheffield, E. F. Wood, Changes in drought risk over the contiguous United States (1901–2012): The influence of the Pacific and Atlantic Oceans. *Geophys. Res. Lett.* **41**, 5897–5903 (2014). https://doi.org/10.1002/2014gl060973
+38. J. Kam, J. Sheffield, E. F. Wood, Changes in drought risk over the contiguous United States (1901–2012): The influence of the Pacific and Atlantic Oceans. *Geophys. Res. Lett.* **41**, 5897–5903 (2014). [DOI](https://doi.org/10.1002/2014gl060973)
 
-39. T. W. Ford, S. M. Quiring, O. W. Frauenfeld, A. D. Rapp, Synoptic conditions related to soil moisture–atmosphere interactions and unorganized convection in Oklahoma. *J. Geophys. Res. Atmos.* **120**, 11–519 (2015). https://doi.org/10.1002/2015jd023975
+39. T. W. Ford, S. M. Quiring, O. W. Frauenfeld, A. D. Rapp, Synoptic conditions related to soil moisture–atmosphere interactions and unorganized convection in Oklahoma. *J. Geophys. Res. Atmos.* **120**, 11–519 (2015). [DOI](https://doi.org/10.1002/2015jd023975)
 
-40. C. Hohenegger et al., Icon-sapphire: Simulating the components of the earth system and their interactions at kilometer and subkilometer scales. *Geosci. Model. Dev.* **16**, 779–811 (2023). https://doi.org/10.5194/gmd-16-779-2023
+40. C. Hohenegger et al., Icon-sapphire: Simulating the components of the earth system and their interactions at kilometer and subkilometer scales. *Geosci. Model. Dev.* **16**, 779–811 (2023). [DOI](https://doi.org/10.5194/gmd-16-779-2023)
 
-41. H. Segura, C. Hohenegger, C. Wengel, B. Stevens, Learning by doing: Seasonal and diurnal features of tropical precipitation in a global-coupled storm-resolving model. *Geophys. Res. Lett.* **49**, e2022GL101796 (2022). https://doi.org/10.1029/2022gl101796
+41. H. Segura, C. Hohenegger, C. Wengel, B. Stevens, Learning by doing: Seasonal and diurnal features of tropical precipitation in a global-coupled storm-resolving model. *Geophys. Res. Lett.* **49**, e2022GL101796 (2022). [DOI](https://doi.org/10.1029/2022gl101796)
 
-42. J. H. Jungclaus et al., The icon earth system model version 1.0. *J. Adv. Model. Earth Syst.* **14**, e2021MS002813 (2022). https://doi.org/10.1029/2021ms002813
+42. J. H. Jungclaus et al., The icon earth system model version 1.0. *J. Adv. Model. Earth Syst.* **14**, e2021MS002813 (2022). [DOI](https://doi.org/10.1029/2021ms002813)
 
-43. H. M. Duerinck et al., Observed soil moisture–precipitation feedback in Illinois: A systematic analysis over different scales. *J. Hydrometeorol.* **17**, 1645–1660 (2016). https://doi.org/10.1175/jhm-d-15-0032.1
+43. H. M. Duerinck et al., Observed soil moisture–precipitation feedback in Illinois: A systematic analysis over different scales. *J. Hydrometeorol.* **17**, 1645–1660 (2016). [DOI](https://doi.org/10.1175/jhm-d-15-0032.1)
 
 44. M. I. Budyko, *The Heat Balance of the Earth’s Surface* (English translation by US Department of Commerce, Weather Bureau, 1956).
 
 45. M. I. Budyko, D. H. Miller, *Climate and Life* (Academic Press, New York, NY, 1974).
 
-46. A. F. Prein et al., A review on regional convection-permitting climate modeling: Demonstrations, prospects, and challenges. *Rev. Geophys.* **53**, 323–361 (2015). https://doi.org/10.1002/2014rg000475
+46. A. F. Prein et al., A review on regional convection-permitting climate modeling: Demonstrations, prospects, and challenges. *Rev. Geophys.* **53**, 323–361 (2015). [DOI](https://doi.org/10.1002/2014rg000475)
 
-47. B. P. Guillod, B. Orlowsky, D. G. Miralles, A. J. Teuling, S. I. Seneviratne, Reconciling spatial and temporal soil moisture effects on afternoon rainfall. *Nat. Commun.* **6**, 6443 (2015). https://doi.org/10.1038/ncomms7443
+47. B. P. Guillod, B. Orlowsky, D. G. Miralles, A. J. Teuling, S. I. Seneviratne, Reconciling spatial and temporal soil moisture effects on afternoon rainfall. *Nat. Commun.* **6**, 6443 (2015). [DOI](https://doi.org/10.1038/ncomms7443)
 
-48. C. E. Birch, J. H. Marsham, D. J. Parker, C. M. Taylor, The scale dependence and structure of convergence fields preceding the initiation of deep convection. *Geophys. Res. Lett.* **41**, 4769–4776 (2014). https://doi.org/10.1002/2014gl060493
+48. C. E. Birch, J. H. Marsham, D. J. Parker, C. M. Taylor, The scale dependence and structure of convergence fields preceding the initiation of deep convection. *Geophys. Res. Lett.* **41**, 4769–4776 (2014). [DOI](https://doi.org/10.1002/2014gl060493)
 
-49. G. Pastorello et al., The FLUXNET2015 dataset and the ONEFlux processing pipeline for Eddy covariance data. *Sci. Data* **7**, 1–27 (2020). https://doi.org/10.1038/s41597-020-0534-3
+49. G. Pastorello et al., The FLUXNET2015 dataset and the ONEFlux processing pipeline for Eddy covariance data. *Sci. Data* **7**, 1–27 (2020). [DOI](https://doi.org/10.1038/s41597-020-0534-3)
 
-50. P. A. Dirmeyer et al., Confronting weather and climate models with observational data from soil moisture networks over the United States. *J. Hydrometeorol.* **17**, 1049–1067 (2016). https://doi.org/10.1175/jhm-d-15-0196.1
+50. P. A. Dirmeyer et al., Confronting weather and climate models with observational data from soil moisture networks over the United States. *J. Hydrometeorol.* **17**, 1049–1067 (2016). [DOI](https://doi.org/10.1175/jhm-d-15-0196.1)
 
 51. S. Lorenz et al., MPI-M ICON-ESM-LR model output prepared for CMIP6 CMIP 1pctCO2. Earth System Grid Federation (2021). [https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.MPI-M.ICON-ESM-LR.1pctCO2](https://www.wdc-climate.de/ui/cmip6?input=CMIP6.CMIP.MPI-M.ICON-ESM-LR.1pctCO2). Accessed 1 February 2022.
 

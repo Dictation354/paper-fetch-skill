@@ -1,0 +1,24 @@
+{
+  "records": [
+    {
+      "doi": "10.1093/nar/gkae1110",
+      "provider": "oxfordacademic",
+      "route": "direct_html",
+      "requested_url": "https://doi.org/10.1093/nar/gkae1110",
+      "final_url": "https://academic.oup.com/nar/article/52/22/13964/7908795",
+      "acquisition_status": "acquired",
+      "status_code": 200,
+      "content_type": "text/html",
+      "captured_at_utc": "2026-12-31T04:59:57.293608+00:00",
+      "capture_time_basis": "Completion of the Oxford Academic article HTTP request.",
+      "body_file": "acquisition/original.html",
+      "size": 544215,
+      "sha256": "f84c55183b0f3aa9345e45b52234c113d3335d73860431d6e24b096ab7e5a918",
+      "source_sha256": "c67c72a3254610238c645f1346aab66b097556c332ac9dcee2fb7322c46978c1",
+      "capture_kind": "http_response_entity",
+      "transport": "OxfordAcademicClient public DOI route",
+      "access_conditions": "Public open access under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. © The Author(s) 2024. Published by Oxford University Press on behalf of Nucleic Acids Research.",
+      "redactions": "SourceSnapshotBundle removed sensitive request fields and active page content. The retained HTML preserves article text and markup. No image or attachment was fetched."
+    }
+  ]
+}

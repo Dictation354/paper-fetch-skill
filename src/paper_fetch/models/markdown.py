@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..common_patterns import EXTENDED_DATA_LABEL, INLINE_WHITESPACE_PATTERN
+from ..markdown.inline_tokens import MARKDOWN_ENTITY_PATTERN
 from ..markdown.math import protect_markdown_math, restore_markdown_math
 from ..utils import normalize_text, safe_text, strip_html_tags
 
@@ -271,8 +272,13 @@ def markdown_lines(
     lines: list[str], *, offset: int = 0
 ) -> Iterator[tuple[int, str | None]]:
     fence = ""
+    in_pre = False
     for line_number, raw_line in enumerate(lines, offset + 1):
         line = raw_line.removesuffix("\r")
+        if in_pre or (not fence and line.lstrip().startswith("<pre><code>")):
+            in_pre = "</code></pre>" not in line
+            yield line_number, None
+            continue
         marker = _CODE_FENCE.fullmatch(line)
         if fence:
             if marker and marker[1].startswith(fence) and not marker[2].strip():
@@ -601,20 +607,13 @@ def _canonical_match_text(value: str) -> str:
     return CANONICAL_MATCH_NON_WORD_PATTERN.sub("", normalize_text(value).lower())
 
 
-def normalize_authors(value: Any) -> list[str]:
-    if isinstance(value, list):
-        return [
-            normalize_inline_html_text(item)
-            for item in value
-            if normalize_inline_html_text(item)
-        ]
+def normalize_authors(value: Any, *, decoded: bool = False) -> list[str]:
     if isinstance(value, str):
-        parts = [
-            normalize_inline_html_text(part)
-            for part in re.split(r"\s*;\s*|\s*,\s*", value)
-        ]
-        return [part for part in parts if part]
-    return []
+        value = re.split(r"\s*;\s*|\s*,\s*", value)
+    if not isinstance(value, list):
+        return []
+    name = safe_text if decoded else normalize_inline_html_text
+    return [author for item in value if (author := name(item))]
 
 
 def normalize_abstract_text(value: Any) -> str:
@@ -626,7 +625,31 @@ def normalize_abstract_text(value: Any) -> str:
 
 
 def normalize_inline_html_text(value: Any) -> str:
-    text = html.unescape(safe_text(value))
+    return _inline_html_spacing(html.unescape(safe_text(value)))
+
+
+def normalize_document_title(value: Any) -> str:
+    """The inline reader preserves literal tags and entity names in titles."""
+    text = re.sub(
+        r"&lt;(/?(?:sub|sup|i|b|em|strong|code|br)\s*/?)&gt;",
+        r"\\<\1\\>",
+        safe_text(value),
+        flags=re.I,
+    )
+    # HTML's permissive decoder also treats the start of e.g. '&notin' as
+    # a symbol. Only complete references can originate from the inline writer.
+    text = MARKDOWN_ENTITY_PATTERN.sub(
+        lambda m: (
+            html.unescape(m[0])
+            if m[1].startswith("#") or m[1] in html.entities.html5
+            else m[0]
+        ),
+        text,
+    )
+    return _inline_html_spacing(text)
+
+
+def _inline_html_spacing(text: str) -> str:
     if not text:
         return ""
     if not INLINE_HTML_TAG_PATTERN.search(text):

@@ -9,7 +9,6 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch import cli
-from paper_fetch.delivery.acceptance_payloads import compact_acceptance_payload
 from paper_fetch.http import HttpTransport
 from paper_fetch.manifest import parse_manifest_record
 from paper_fetch.models.codec import envelope_from_payload
@@ -106,6 +105,10 @@ def test_springer_cookie_recovery_stays_on_html_and_preserves_article_type() -> 
         ("retry", "complete", 1),
         ("verified_cookie_section", "complete", 1),
         ("browser_recovery", "complete", 1),
+        ("browser_verified_link", "complete", 1),
+        ("browser_missing_control", "incomplete", 1),
+        ("browser_extra_control", "incomplete", 1),
+        ("browser_unsupported_control", "incomplete", 0),
         ("missing_scope", "incomplete", 0),
         ("verified_link", "incomplete", 1),
     ],
@@ -131,22 +134,41 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     assert material_url.endswith("43247_2024_1295_MOESM2_ESM.pdf")
     title = soup.select_one('meta[name="citation_title"]')["content"]
     metadata = {"doi": doi, "title": title, "landing_page_url": url}
+    browser_body = archived.decode()
+    alternate_url = material_url.replace("MOESM2", "MOESM3")
+    if scenario in {"browser_missing_control", "browser_extra_control"}:
+        alternate = BeautifulSoup(archived, "lxml")
+        link = alternate.select_one(
+            '[data-test="supp-info-link"][data-track-label="supplementary information"]'
+        )
+        if scenario == "browser_extra_control":
+            link["href"] = alternate_url + "?token=fixture-browser-secret"
+            link.string = "Additional methods"
+        else:
+            link.find_parent(class_="c-article-supplementary__item").decompose()
+        browser_body = str(alternate)
+    selected_browser = scenario in {"browser_recovery", "browser_verified_link"}
+    conflict = scenario in {
+        "browser_missing_control",
+        "browser_extra_control",
+        "browser_unsupported_control",
+    }
+    attempts_browser = (
+        selected_browser or conflict or scenario in {"missing_scope", "verified_link"}
+    )
     # The variants change only the captured source's attachment region.
-    if scenario in {
-        "peer_review",
-        "empty",
-        "missing_scope",
-        "verified_link",
-        "browser_recovery",
-    }:
+    if attempts_browser or scenario in {"peer_review", "empty"}:
         if scenario in {"peer_review", "empty"}:
             material.find_parent(class_="c-article-supplementary__item").decompose()
             if scenario == "empty":
                 peer.find_parent(class_="c-article-supplementary__item").decompose()
         else:
-            if scenario == "verified_link":
+            if conflict or scenario in {"verified_link", "browser_verified_link"}:
                 # Keep the original attachment control under the article as a
                 # standalone link while removing the surrounding official inventory.
+                if scenario == "browser_unsupported_control":
+                    del material["href"]
+                    material.string = "Other unavailable material"
                 soup.select_one("article").append(material.extract())
             elif scenario == "missing_scope":
                 soup.body.append(material.extract())
@@ -157,13 +179,7 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     else:
         variant = archived
 
-    retry = scenario in {
-        "retry",
-        "verified_cookie_section",
-        "browser_recovery",
-        "missing_scope",
-        "verified_link",
-    }
+    retry = attempts_browser or scenario in {"retry", "verified_cookie_section"}
     first = _response(url=cookie_url, body=variant)
     final = _response(
         url=cookie_url if retry and scenario != "retry" else url,
@@ -177,13 +193,13 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     browser = mock.Mock(
         return_value=SimpleNamespace(
             final_url=url,
-            html=archived.decode(),
+            html=browser_body,
             response_status=200,
             response_headers={"content-type": "text/html"},
             browser_context_seed={},
         ),
         side_effect=None
-        if scenario == "browser_recovery"
+        if selected_browser or conflict
         else BrowserRuntimeFailure("not_configured", "Browser unavailable in replay.")
         if scenario == "missing_scope"
         else ProviderFailure("no_access", "Browser unavailable in replay."),
@@ -228,9 +244,9 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     assert manifest.acceptance.asset.discovered == expected_assets
     assert manifest.acceptance.asset.local == manifest.acceptance.asset.failed == 0
     assert manifest.acceptance.asset.audited is (discovery_status != "incomplete")
-    assert receipt["acquisition"]["fallback_used"] is (scenario == "browser_recovery")
+    assert receipt["acquisition"]["fallback_used"] is selected_browser
     assert receipt["acquisition"]["transport"] == (
-        "browser" if scenario == "browser_recovery" else "http"
+        "browser" if selected_browser else "http"
     )
     if discovery_status in {"empty", "peer_review_only"}:
         assert receipt["error"]["status"] == "no_result"
@@ -238,19 +254,39 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
         assert "cookies_not_supported" in receipt["failure_codes"]
     assert opener.call_count == request.call_count == (2 if retry else 1)
     assert all(0 < call.kwargs["timeout"] <= 20 for call in request.call_args_list)
-    assert browser.call_count == int(
-        scenario in {"browser_recovery", "missing_scope", "verified_link"}
-    )
+    assert browser.call_count == int(attempts_browser)
 
     output = json.loads(Path(receipt["output_paths"][0]).read_text())
     assert (
-        envelope_from_payload(output).to_dict()["supplementary"]
+        json.loads(json.dumps(envelope_from_payload(output).to_dict()["supplementary"]))
         == output["supplementary"]
     )
-    assert "fixture-cookie-token" not in json.dumps(output["supplementary"])
+    for payload in (output, receipt, manifest.model_dump(mode="json")):
+        exported = json.dumps(payload)
+        assert "fixture-cookie-token" not in exported
+        assert "fixture-browser-secret" not in exported
     assert [asset["url"] for asset in output["supplementary"]["assets"]] == (
         [material_url] if expected_assets else []
     )
+    if conflict:
+        conflicts = [
+            f
+            for f in output["supplementary"]["discovery_failures"]
+            if f["reason"] == "supplementary_response_conflict"
+        ]
+        assert [f["transport"] for f in conflicts] == (
+            ["http"] if scenario == "browser_missing_control" else ["http", "browser"]
+        )
+        if scenario == "browser_unsupported_control":
+            assert conflicts[0]["heading"] == "Other unavailable material"
+            assert conflicts[1]["source_href"] == material_url
+            assert "unsupported_media" in receipt["failure_codes"]
+        else:
+            assert conflicts[0]["source_href"] == material_url
+        assert all(f["source"].endswith("]") for f in conflicts)
+        if scenario == "browser_extra_control":
+            assert conflicts[1]["source_href"] == alternate_url
+            assert conflicts[1]["heading"] == "Additional methods"
     assert receipt["body_path"] is None
     index = Path(receipt["supplementary_index_path"]).read_text()
     assert (material_url in index) is bool(expected_assets)
@@ -259,9 +295,6 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     assert envelope_from_payload(output).supplementary.discovery_status is None
     old_manifest = manifest.model_dump(mode="json")
     del old_manifest["acceptance"]["asset"]["discovery_status"]
-    old_record = parse_manifest_record(old_manifest)
-    assert old_record.acceptance.asset.discovery_status is None
-    assert (
-        "discovery_status"
-        not in compact_acceptance_payload(old_record.acceptance)["asset_summary"]
-    )
+    # Current manifests bind the full acceptance to their retained evidence.
+    with pytest.raises(ValueError, match="fidelity_evidence_incompatible"):
+        parse_manifest_record(old_manifest)

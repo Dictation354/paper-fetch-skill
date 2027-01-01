@@ -28,26 +28,40 @@ def is_springerlink_url(url: str) -> bool:
     return urllib.parse.urlsplit(url).hostname == "link.springer.com"
 
 
-def strip_supplement_download_controls(article: Tag) -> None:
-    for icon in article.select(
+def supplement_download_suffix(link: Tag) -> str:
+    """Identify the complete trailing download control on this source title."""
+    if not link.css.match(
         "[data-test='supplementary-info'] .c-article-supplementary__title > "
-        "a[data-test='supp-info-link'][href] > svg[aria-hidden='true']:last-of-type"
+        "a[data-test='supp-info-link'][href]"
     ):
-        use = icon.find("use", recursive=False)
-        if use is None or use.get("xlink:href") != "#icon-eds-i-download-medium":
-            continue
-        label, closing = icon.previous_sibling, icon.next_sibling
-        path = urllib.parse.urlsplit(icon.parent["href"]).path
-        suffix = f" (download {path.rpartition('.')[2].upper()} "
-        if (
-            isinstance(label, NavigableString)
-            and label.endswith(suffix)
-            and closing == ")"
-            and closing.next_sibling is None
-        ):
+        return ""
+    icon = link.select_one(":scope > svg[aria-hidden='true']:last-of-type")
+    if not icon:
+        return ""
+    use = icon.find("use", recursive=False)
+    if use is None or use.get("xlink:href") != "#icon-eds-i-download-medium":
+        return ""
+    label, closing = icon.previous_sibling, icon.next_sibling
+    path = urllib.parse.urlsplit(link["href"]).path
+    suffix = f" (download {path.rpartition('.')[2].upper()} "
+    if (
+        isinstance(label, NavigableString)
+        and label.endswith(suffix)
+        and closing == ")"
+        and closing.next_sibling is None
+    ):
+        return suffix
+    return ""
+
+
+def strip_supplement_download_controls(article: Tag) -> None:
+    for link in article.select("a[data-test='supp-info-link'][href]"):
+        if suffix := supplement_download_suffix(link):
+            icon = link.contents[-2]
+            label = icon.previous_sibling
             label.replace_with(label.removesuffix(suffix))
+            icon.next_sibling.extract()
             icon.decompose()
-            closing.extract()
 
 
 def prepare_nature_news_content(article: Tag) -> None:

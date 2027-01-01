@@ -127,11 +127,25 @@ def source_authors(fixture, soup):
             for name in names:
                 assert text_key(name) in visible
             return names, "article .ltx_personname:reviewed compact block"
-        return [
+        names = [
             name.strip()
             for n in nodes
             for name in n.get_text(" ", strip=True).split(" and ")
-        ], "article .ltx_personname"
+        ]
+        if continued := soup.select("article .ltx_role_affiliation .ltx_font_bold"):
+            from tests.golden_criteria import golden_criteria_asset
+
+            captured = json.loads(
+                golden_criteria_asset(fixture.doi, "api.json").read_bytes()
+            )
+            ordered = captured["raw_result"]["authors"]
+            assert ordered == names + [
+                author.strip()
+                for field in continued
+                for author in field.get_text(" ", strip=True).split(",")
+            ]
+            return ordered, "article .ltx_personname + api.json raw_result.authors"
+        return names, "article .ltx_personname"
     if fixture.provider == "science":
         nodes = soup.select('.contributors [property="author"]')
         names = [
@@ -163,13 +177,14 @@ def source_authors(fixture, soup):
             elif (collab := n.find("collab")) is not None:
                 names.append(collab.get_text(" ", strip=True))
         return names, selector
-    if fixture.provider == "springer" and not soup.select(
-        'meta[name="citation_author"]'
-    ):
-        nodes = soup.select('.c-article-author-list [data-test="author-name"]')
-        return [
-            n.get_text(" ", strip=True) for n in nodes
-        ], '.c-article-author-list [data-test="author-name"]'
+    if fixture.provider == "springer":
+        byline = '.c-article-author-list [data-test="author-name"]'
+        # Nature omits collectives from citation_author, although their names
+        # and positions are explicit in the byline next to the named authors.
+        if soup.select_one(f'{byline}[href^="#group-"]') or not soup.select_one(
+            'meta[name="citation_author"]'
+        ):
+            return [n.get_text(" ", strip=True) for n in soup.select(byline)], byline
     selector = (
         'meta[name="dc.Creator"]'
         if fixture.provider == "tandf"
@@ -180,13 +195,16 @@ def source_authors(fixture, soup):
 
 def source_references(fixture, soup):
     if fixture.provider == "ieee":
-        from tests.golden_criteria import golden_criteria_asset
+        from tests.support.acquired_publisher_inputs import ieee_reference_pages
 
-        path = golden_criteria_asset(fixture.doi, "references.json")
-        if path.exists():
-            return json.loads(path.read_text())["references"]
-        # RITA's captured full-text fragment contains a loaded bibliography.
-        return soup.select(".reference-container")
+        rows = []
+        for page in ieee_reference_pages(fixture):
+            records = page["references"]
+            if rows and records and records[0] == rows[-1]:
+                # Xplore's two captured pages overlap on the same complete entry.
+                records = records[1:]
+            rows.extend(records)
+        return rows
     if fixture.provider == "iop":
         return [
             n
@@ -203,6 +221,23 @@ def source_references(fixture, soup):
             if not note.parent.find_previous_sibling(id="inline_frontnotes")
         ]
     return nodes
+
+
+def pnas_lookup_field(content):
+    """Read a single published Scholar DOI beside this citation, e.g. 1915921117 r48."""
+    if not content or re.search(r"10\.\d{4,9}/\S", content.get_text(" ", strip=True)):
+        return None
+    citation = content.find_parent(class_="citation")
+    if not citation:
+        return None
+    fields = []
+    for anchor in citation.select(".core-xlink-google-scholar a[href]"):
+        url = urlsplit(anchor["href"])
+        if url.hostname == "scholar.google.com" and url.path == "/scholar_lookup":
+            fields.extend(parse_qs(url.query).get("doi", []))
+    if len(fields) == 1 and re.fullmatch(r"10\.\d{4,9}/\S+", fields[0]):
+        return fields[0]
+    return None
 
 
 def source_reference_doi(fixture, node):
@@ -222,7 +257,12 @@ def source_reference_doi(fixture, node):
                 return match.group().lower().rstrip(").,;")
         return None
     if fixture.provider == "iop":
-        m = re.search(r"citation_doi=([^;]+)", node["content"])
+        # Older SICI identifiers include ';2'. Only a following named
+        # citation field or the end of the metadata record ends this DOI.
+        m = re.search(
+            r"(?:^|;\s*)citation_doi=(.*?)(?=;\s*citation_\w+=|;?\s*$)",
+            node["content"],
+        )
         return m.group(1).strip().lower() if m else None
     if fixture.raw_path.suffix == ".xml":
         doi = node.select_one(
@@ -245,6 +285,15 @@ def source_reference_doi(fixture, node):
             candidates.append(
                 re.sub(r"^https?://(?:dx\.)?doi\.org/", "", href, flags=re.I)
             )
+    if fixture.provider == "springer":
+        for control in node.select(
+            ".c-article-references__links a[data-track-action='article reference'][href]"
+        ):
+            url = urlsplit(control["href"])
+            if url.hostname == "link.springer.com":
+                path = unquote(url.path)
+                if path.startswith(("/doi/10.", "/article/10.")):
+                    candidates.append(path.split("/", 2)[-1])
     if fixture.provider == "tandf":
         candidates += [n["data-target"] for n in node.select(".getFTR[data-target]")]
         for anchor in node.select("a[href]"):
@@ -267,6 +316,9 @@ def source_reference_doi(fixture, node):
         re.I,
     ):
         return match.group().lower().rstrip(").,;")
+    if fixture.provider == "pnas":
+        if field := pnas_lookup_field(node.select_one(".citation-content")):
+            return unquote(field).lower()
     return None
 
 
@@ -558,8 +610,6 @@ def source_prose_blocks(fixture, soup):
                     and value.casefold() == "abstract"
                 ):
                     value = "Abstract"
-                if value.casefold() == "online methods":
-                    value = "Methods"
             if (
                 value
                 and value
@@ -594,94 +644,6 @@ def mdpi_external_table_sources(soup):
     ]
 
 
-def source_tables(fixture, soup):
-    if fixture.provider == "rsc":
-        return soup.select(
-            ".widget-ArticleFulltext .table-wrap .table-overflow > table"
-        )
-    if fixture.provider == "mdpi" and (article := soup.select_one("#article-contents")):
-        body = deepcopy(article)
-        for popup in mdpi_external_table_sources(soup):
-            body.append(deepcopy(popup))
-    elif fixture.provider == "copernicus":
-        # Empty table xrefs derive their text from the article's bibliography.
-        source_copy = deepcopy(soup)
-        body = source_copy.select_one(BODY_SELECTORS[fixture.provider]) or source_copy
-    else:
-        body = deepcopy(soup.select_one(BODY_SELECTORS[fixture.provider]) or soup)
-    if fixture.provider == "tandf":
-        # The captured DOM row matrix loses spans. The publisher's original
-        # same-page viewer JSON preserves the authoritative table markup.
-        for script in soup.find_all("script"):
-            raw = script.string or script.get_text()
-            match = re.search(r"tandf\.tfviewerdata\s*=\s*", raw)
-            if not match:
-                continue
-            payload, _ = json.JSONDecoder().raw_decode(raw[match.end() :])
-            for entry in payload.get("tables", []):
-                old = body.find(
-                    "table", attrs={"data-paper-fetch-hydrated-table": entry["id"]}
-                )
-                original = BeautifulSoup(entry["content"], "lxml").find("table")
-                if old is not None and original is not None:
-                    old.replace_with(original)
-    tables = (soup if fixture.provider == "elsevier" else body).select("table")
-    if fixture.provider == "arxiv":
-        expanded = getattr(fixture, "sample", {}).get("baseline_completion")
-        tables = [
-            table
-            for table in body.select("figure table.ltx_tabular")
-            if (figure := table.find_parent("figure")) is not None
-            and (
-                "ltx_table" in figure.get("class", [])
-                or (
-                    expanded
-                    and (caption := figure.find("figcaption", recursive=False))
-                    is not None
-                    and re.match(r"Table\s+\d", caption.get_text(" ", strip=True))
-                )
-            )
-        ]
-    result = []
-    seen = set()
-    for table in tables:
-        if table.find_parent("table") or table.find_parent("math"):
-            continue
-        if any(p.get("aria-hidden") == "true" for p in [table, *table.parents]):
-            continue
-        # Supporting-file indexes and publisher disclaimers are not data tables.
-        text = table.get_text(" ", strip=True)
-        if (
-            "Publisher’s Note:" in text
-            or "Publisher's Note:" in text
-            or text.startswith("Filename Description")
-        ):
-            continue
-        if any(
-            "supporting" in str(p.get("class", ""))
-            or "supplement" in str(p.get("class", ""))
-            for p in table.parents
-        ):
-            continue
-        rows = table.select("tr") or table.select("row")
-        if not rows:
-            continue
-        key = tuple(
-            tuple(
-                c.get_text(" ", strip=True)
-                for c in row.find_all(["td", "th", "entry"], recursive=False)
-            )
-            for row in rows
-        )
-        if not any(key) or key in seen:
-            continue
-        seen.add(key)
-        result.append(table)
-    expected = source_object_expectations(fixture.doi, fixture.raw_path)
-    bind_table_expectations(result, expected["tables"])
-    return result
-
-
 def source_object_expectations(doi, path):
     from tests.golden_criteria import golden_criteria_sample_for_doi
     from tests.paths import REPO_ROOT
@@ -697,24 +659,16 @@ def source_object_expectations(doi, path):
     )
 
 
-def bind_table_expectations(tables, expected):
-    by_hash = {entry["node_sha256"]: entry for entry in expected}
-    for table in tables:
-        entry = by_hash[hashlib.sha256(str(table).encode()).hexdigest()]
-        table.__dict__["_source_grid"] = entry["grid"]
-        cells = table.find_all(["th", "td", "entry"])
-        assert len(cells) == len(entry["cells"])
-        for cell, text in zip(cells, entry["cells"], strict=True):
-            cell.__dict__["_source_text"] = text
+def historical_table_count(fixture):
+    """Audit the original review register without expanding cells into a second table.
 
-
-def source_cell_text(cell, **_options):
-    if "_source_text" in cell.__dict__:
-        return cell.__dict__["_source_text"]
-    # Minimal contract snippets need only literal node text. Scientific/table
-    # transformations in whole-paper replays must have fixed source expectations.
-    assert not cell.select("math, xref, sup, sub")
-    return cell.get_text(" ", strip=True)
+    Older reviews counted occupied grid slots. RSC recorded physical cells.
+    Live checks always use the raw nodes, never the archived grid or cell values.
+    """
+    archived = source_object_expectations(fixture.doi, fixture.raw_path)["tables"]
+    if fixture.provider == "rsc":
+        return sum(len(record["cells"]) for record in archived)
+    return sum(len(row) for record in archived for _, row in record["grid"])
 
 
 def comparable_cell(value):
@@ -840,22 +794,6 @@ def comparable_cell(value):
         r"(?<=[A-Za-z0-9}\]])('+)(?=[,;:.}\s]|$)", lambda m: "^{" + m[1] + "}", value
     )
     return _table_cell(math_semantic_key(value)).replace(r"\|", "|")
-
-
-def source_table_grid(table):
-    rows = table.select("tr") or table.select("row")
-    if "_source_grid" in table.__dict__:
-        cells = table.find_all(["th", "td", "entry"])
-        return [
-            (
-                rows[row],
-                [cells[index] if index is not None else None for index in indexes],
-            )
-            for row, indexes in table.__dict__["_source_grid"]
-        ]
-    # The unit contract uses literal rectangular fragments, never span expansion.
-    assert not table.select("[rowspan], [colspan], [namest], [morerows]")
-    return [(row, row.find_all(["td", "th", "entry"], recursive=False)) for row in rows]
 
 
 FIGURE_SELECTORS = {
@@ -1143,6 +1081,7 @@ def math_identifier_text(value):
         "ldots": "…",
         "cdots": "…",
         "dots": "…",
+        "ddots": "⋱",
         "emptyset": "∅",
         "varnothing": "∅",
         "ell": "l",

@@ -45,13 +45,13 @@
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.scitotenv.2022.158109/acquisition/sciencedirect-browser-2026-11-03T070708Z/extracted.md",
-      "size": 57995,
-      "sha256": "fcce3ee8e9a0ba1a2613899c2545d4bc942a5c4a43393175612795dbdd0ac952"
+      "size": 60348,
+      "sha256": "29728bfa85f09e3207f45d4a4c24f51bb480561d1a3024bd71c469c5be3fb318"
     },
     {
       "path": "tests/fixtures/golden_criteria/10.1016_j.scitotenv.2022.158109/acquisition/sciencedirect-browser-2026-11-03T070708Z/article.md",
-      "size": 57407,
-      "sha256": "3a0356a454068d4408e80d9ec231c488eec46e4388cb5e3c36046d6fa62c9d23"
+      "size": 60984,
+      "sha256": "22c8b805c672070da57c2f095c7c320dcff76774d8f1395ffb0daa498bbe271b"
     }
   ]
 }

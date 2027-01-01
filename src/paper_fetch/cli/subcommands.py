@@ -298,6 +298,8 @@ def _compact_asset_receipt(
 
 
 def run_fetch_assets_command(command: FetchAssetsCommand) -> int:
+    from ..source_snapshot import public_data
+
     if command.missing:
         from .repair import run_repairs
 
@@ -327,17 +329,17 @@ def run_fetch_assets_command(command: FetchAssetsCommand) -> int:
                 if state.provider == "ams"
                 else None,
             )
-            payload["query"] = command.query
+            payload["query"] = public_data(command.query)
             if not command.compact:
                 sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
                 return 0 if payload["status"] == "ok" else 1
         exit_code = 0 if payload["status"] == "ok" else 1
     except Exception as error:  # noqa: BLE001
-        payload = _error_payload(error)
+        payload = public_diagnostics(_error_payload(error))
         exit_code = 1
         if not command.compact:
             sys.stdout.write(json.dumps(payload, ensure_ascii=False) + "\n")
-            sys.stderr.write(str(error) + "\n")
+            sys.stderr.write(public_diagnostics(str(error)) + "\n")
             return exit_code
         doi = state.doi if state is not None else None
         if state is None and command.query:

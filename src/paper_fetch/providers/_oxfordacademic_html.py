@@ -8,41 +8,45 @@ from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
-from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlparse, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-from ..extraction.html import assets as html_assets
 from ..extraction.html._metadata import merge_html_metadata, parse_html_metadata
-from ..extraction.html.inline import render_html_inline_node
-from ..extraction.html.parsing import choose_parser
-from ..extraction.html.tables import render_table_markdown
 from ..extraction.markdown_render.sections import (
+    BodyEvidence,
     mark_source_selectors,
-    render_clean_text_from_html,
-    render_heading_text_from_html,
     render_source_sections,
-    render_source_table_cell,
     source_section_payload,
     source_selector,
+)
+from ..extraction.source_ledger import (
+    DocumentSources,
+    current_sources,
+    editable_html,
+    html_document,
 )
 from ..metadata.types import ReferenceMetadata
 from ..models.schema import AssetProfile, Section
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
 from ..utils import extend_unique, normalize_text
+from . import _silverchair_attachments
 from ._html_references import (
-    _reference_doi,
     _reference_label,
-    _reference_year,
+    citation_meta_fields,
 )
-from ._oxfordacademic_assets import extract_formula_images, extract_inline_figures
 from ._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
     extract_pdf_url_from_metadata_links,
 )
 from ._silverchair_authors import author_card_sections
-from ._silverchair_tables import reconcile_table_viewers
+from ._silverchair_figures import prepare_figures, reconcile_figure_viewers
+from ._silverchair_references import citation_entry, citation_identifier, meta_reference
+from ._silverchair_tables import (
+    prepare_silverchair_tables,
+    reconcile_table_viewers,
+)
 
 OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS = (
     "ul#Toolbar",
@@ -83,27 +87,19 @@ OXFORDACADEMIC_SITE_RULE_OVERRIDES: dict[str, Any] = {
     ],
     "remove_selectors": list(OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS),
 }
-OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS = (
-    "Supplementary data",
-    "Supplementary material",
-    "Supplementary materials",
-    "Supporting information",
-)
-OXFORD_CITATION_FIELD_PATTERN = re.compile(
-    r"(?P<key>citation_[A-Za-z0-9_]+)\s*=\s*(?P<value>[^;]*)"
-)
 
 
 @dataclass(frozen=True)
 class OxfordAcademicExtraction:
     markdown_text: str
     metadata: dict[str, Any]
-    html_text: str
+    structure_dom: Tag
     abstract_sections: list[Any]
-    body_sections: list[dict[str, Any]]
-    confirmed_body_sections: list[Section]
-    section_hints: list[Any]
+    body_sections: list[Section]
+    confirmed_body_sections: list[BodyEvidence]
     extracted_assets: list[dict[str, Any]]
+    sources: DocumentSources
+    semantic_losses: dict[str, Any]
     source_mathml_error_count: int = 0
 
 
@@ -117,34 +113,39 @@ def source_mathml_warnings(count: int) -> list[str]:
     )
 
 
+def attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
+    url = urlsplit(urljoin(source_url, str(link.get("href") or "").strip()))
+    if url.hostname == "oup.silverchair-cdn.com" and unquote(url.path).startswith(
+        "/oup/backfile/"
+    ):
+        return "attachment", "oxford.backfile"
+    return _silverchair_attachments.attachment_role(
+        link, source_url, standalone_control=True
+    )
+
+
+def attachment_alias(link: Tag, absolute: str, rule: str) -> tuple[str, bool] | None:
+    if rule != "oxford.backfile":
+        return _silverchair_attachments.attachment_alias(link, absolute, rule)
+    # Only the temporary authorization fields can differ between a citation
+    # and its file widget. Preserve part numbers and repeated query fields.
+    url = urlsplit(absolute)
+    public = [
+        (name, value)
+        for name, value in parse_qsl(url.query, keep_blank_values=True)
+        if name.casefold() not in {"expires", "signature", "key-pair-id", "policy"}
+    ]
+    reference = not link.find_parent(class_="dataSuppLink") or bool(
+        {"inline-supplement", "supplementary-material-link"}.intersection(
+            link.get("class", [])
+        )
+    )
+    return url._replace(query=urlencode(public)).geturl(), reference
+
+
 def is_oxfordacademic_url(value: str | None) -> bool:
     hostname = urlparse(normalize_text(value)).hostname
     return host_matches_domain(hostname, "academic.oup.com")
-
-
-def citation_reference_metadata(
-    metadata: Mapping[str, Any],
-) -> list[ReferenceMetadata]:
-    raw_meta = (
-        metadata.get("raw_meta")
-        if isinstance(metadata.get("raw_meta"), Mapping)
-        else {}
-    )
-    raw_values = (
-        raw_meta.get("citation_reference") if isinstance(raw_meta, Mapping) else []
-    )
-    if isinstance(raw_values, str):
-        raw_values = [raw_values]
-    references: list[ReferenceMetadata] = []
-    for value in raw_values or []:
-        raw = normalize_text(str(value))
-        if not raw:
-            continue
-        cleaned = _clean_citation_reference_metadata(raw)
-        if not cleaned:
-            continue
-        references.append(cleaned)
-    return references
 
 
 def _first_citation_field(fields: Mapping[str, list[str]], key: str) -> str:
@@ -170,11 +171,8 @@ def _clean_reference_sentence(value: str) -> str:
 
 def _clean_citation_reference_metadata(raw: str) -> ReferenceMetadata:
     fields: dict[str, list[str]] = {}
-    for match in OXFORD_CITATION_FIELD_PATTERN.finditer(raw):
-        key = normalize_text(match.group("key")).lower()
-        value = normalize_text(match.group("value"))
-        if key and value:
-            fields.setdefault(key, []).append(value)
+    for key, value in citation_meta_fields(raw):
+        fields.setdefault(key, []).append(value)
     if not fields:
         cleaned_raw = _clean_reference_sentence(raw)
         return (
@@ -183,19 +181,19 @@ def _clean_citation_reference_metadata(raw: str) -> ReferenceMetadata:
             else {}
         )
 
-    authors = fields.get("citation_author") or []
+    authors = fields.get("author") or []
     author_text = ", ".join(
         normalize_text(author).rstrip(" ,;")
         for author in authors
         if normalize_text(author)
     )
-    year = _first_citation_field(fields, "citation_year")
-    title = _first_citation_field(fields, "citation_title")
-    journal = _first_citation_field(fields, "citation_journal_title")
-    publisher = _first_citation_field(fields, "citation_publisher")
-    volume = _first_citation_field(fields, "citation_volume")
-    pages = _first_citation_field(fields, "citation_pages")
-    doi = _first_citation_field(fields, "citation_doi") or None
+    year = _first_citation_field(fields, "year")
+    title = _first_citation_field(fields, "title")
+    journal = _first_citation_field(fields, "journal_title")
+    publisher = _first_citation_field(fields, "publisher")
+    volume = _first_citation_field(fields, "volume")
+    pages = _first_citation_field(fields, "pages")
+    doi = _first_citation_field(fields, "doi") or None
 
     parts: list[str] = []
     lead = author_text
@@ -224,22 +222,27 @@ def merge_metadata_with_html(
     *,
     doi: str | None = None,
 ) -> dict[str, Any]:
-    merged = merge_html_metadata(
-        dict(metadata or {}),
-        parse_html_metadata(html_text, source_url),
+    merged: dict[str, Any] = dict(
+        merge_html_metadata(
+            dict(metadata or {}),
+            parse_html_metadata(html_text, source_url),
+        )
     )
     normalized_doi = normalize_doi(str(merged.get("doi") or doi or ""))
     if normalized_doi and not merged.get("doi"):
         merged["doi"] = normalized_doi
-    soup = BeautifulSoup(html_text, choose_parser())
-    references: list[ReferenceMetadata] = []
+    return merged
+
+
+def _bibliography(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
+    references = []
     for index, ref in enumerate(soup.select(".ref-list .ref"), 1):
         content = (
             ref.select_one(".mixed-citation, .citation")
             or ref.select_one(".ref-content")
             or ref
         )
-        reference_doi = _reference_doi(ref)
+        raw_id = citation_identifier(content)
         for tool in content.select(
             ".citation-links, .refLink-parent, script, noscript, style"
         ):
@@ -268,99 +271,32 @@ def merge_metadata_with_html(
                         previous.replace_with(
                             str(previous)[: match.start()] + doi_link[1] + match[1]
                         )
-                        link.clear()
+                        link.decompose()
             elif href.startswith(("http://", "https://")) and label and label != href:
                 link["href"] = href
-                rendered = render_clean_text_from_html(link)
-                link.string = rendered
-                link["data-paper-fetch-markdown"] = "1"
-        raw = render_html_inline_node(content)
-        if raw:
-            title = content.select_one(".article-title")
-            references.append(
-                {
-                    "label": _reference_label(ref, fallback_index=index),
-                    "raw": _clean_reference_sentence(raw),
-                    "title": title.get_text(" ", strip=True) if title else None,
-                    # Some Crossref widgets link a journal's ISSN DOI.
-                    "doi": reference_doi
-                    if "(issn)" not in (reference_doi or "").casefold()
-                    else None,
-                    "year": _reference_year(ref, raw),
-                }
-            )
-    if references or (references := citation_reference_metadata(merged)):
-        merged["references"] = references
-    return dict(merged)
-
-
-def _attachment_identity(url: str) -> tuple[str, str, str, str]:
-    parsed = urlparse(url)
-    query = parsed.query
-    if (
-        parsed.hostname == "oup.silverchair-cdn.com"
-        and "/oup/backfile/" in parsed.path.lower()
-    ):
-        query = urlencode(
-            [
-                (key, value)
-                for key, value in parse_qsl(query, keep_blank_values=True)
-                if key.lower() not in {"expires", "signature", "key-pair-id", "policy"}
-            ]
+        entry = citation_entry(
+            content,
+            source_url,
+            raw_id=raw_id,
+            label=_reference_label(ref, fallback_index=index),
         )
-    return parsed.scheme, parsed.netloc, parsed.path, query
-
-
-def _supplementary_assets(soup: BeautifulSoup, source_url: str) -> list[dict[str, str]]:
-    # Prefer the attachment widget's current signed URL over inline references.
-    panel_links = soup.select(".dataSuppLink a[href]")
-    panel_ids = {id(anchor) for anchor in panel_links}
-    links = [
-        *panel_links,
-        *(a for a in soup.select("a[href]") if id(a) not in panel_ids),
-    ]
-    known_files = set()
-    assets = []
-    for anchor in links:
-        url = urljoin(source_url, str(anchor.get("href") or ""))
-        parsed = urlparse(url)
-        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            continue
-        path = parsed.path.lower()
-        if "/article-pdf/" in path or re.search(r"/doi/(?:e?pdf)/", path):
-            continue
-        cdn_attachment = (
-            parsed.hostname == "oup.silverchair-cdn.com" and "/oup/backfile/" in path
-        )
-        local_attachment = parsed.hostname == "academic.oup.com" and any(
-            token in path
-            for token in (
-                "/suppl_file/",
-                "/article-supplement/",
-                "/article/supplement/",
-            )
-        )
-        if id(anchor) not in panel_ids and not (cdn_attachment or local_attachment):
-            continue
-        identity = _attachment_identity(url)
-        if id(anchor) not in panel_ids:
-            if identity in known_files or not html_assets.extract_supplementary_assets(
-                str(anchor), source_url
+        if entry:
+            # Some Crossref widgets link a journal's ISSN DOI.
+            if "(issn)" in (entry.get("doi") or "").casefold():
+                entry.update(
+                    doi=None,
+                    canonical_doi=None,
+                    raw_identifier=None,
+                    rendered_target=None,
+                )
+            references.append(entry)
+    if not references:
+        for meta in soup.select('meta[name="citation_reference" i]'):
+            if fields := _clean_citation_reference_metadata(
+                str(meta.get("content", ""))
             ):
-                continue
-        known_files.add(identity)
-        assets.append(
-            {
-                "kind": "supplementary",
-                "section": "supplementary",
-                "heading": normalize_text(anchor.get_text(" ", strip=True))
-                or "Supplementary Material",
-                "url": url,
-                "source_href": str(anchor["href"]),
-                "anchor_key": source_selector(anchor),
-            }
-        )
-    return assets
+                references.append(meta_reference(meta, dict(fields)))
+    return references
 
 
 def _normalize_oxford_body_for_rendering(body: Tag) -> None:
@@ -370,21 +306,53 @@ def _normalize_oxford_body_for_rendering(body: Tag) -> None:
         # These are text-bearing OUP TeX nodes. MathML and bitmap formulas
         # continue through their existing renderers.
         text = node.get_text("", strip=True).strip("\u2060\u200b\ufeff")
-        if text.startswith(("|$", "$", r"\(", r"\[")) and not node.find(
-            ["math", "img"]
+        if not node.find(["math", "img"]) and (
+            text.startswith(("|$", "$", r"\(", r"\["))
+            or node.css.match(".disp-formula > .tex-math.display-math")
         ):
             node["class"] = [*(node.get("class") or []), "mathjax-tex"]
 
 
+def _author_statements(page: Tag):
+    # A later chapter-para can be a separate declaration (e.g. conflicts of
+    # interest after funding). The title identifies its adjacent paragraph.
+    roles = {
+        "funding": "funding",
+        "author contributions": "contribution",
+        "authors' contributions": "contribution",
+        "authors’ roles": "contribution",
+    }
+    for heading in page.select(
+        ".widget-ArticleFulltext :is(h2,h3)[id]:is(.section-title,.backsection-title)"
+    ):
+        if role := roles.get(heading.get_text(" ", strip=True).casefold()):
+            paragraph = heading.find_next_sibling()
+            if paragraph and paragraph.css.match("p.chapter-para"):
+                yield role, paragraph
+    # The header flyout mirrors these notes. Only the full-text occurrences
+    # own the statements, including those following a separate contact note.
+    for note in page.select(
+        "#ContentTab #authorNotesSectionTitle ~ .footnote .footnote-content > p"
+    ):
+        text = note.get_text(" ", strip=True)
+        if (
+            text.endswith(("contributed equally to this work.", "Joint First Authors."))
+            or text == "Equally contributed to this work."
+        ):
+            yield "contribution", note
+
+
 def _retain_author_footnotes(soup: BeautifulSoup, body: Tag) -> None:
     names_by_target: dict[str, list[str]] = defaultdict(list)
-    for name_node in soup.select(".info-card-name, .al-author-name"):
-        name_copy = deepcopy(name_node)
+    for name_node in soup.select(
+        ".info-card-name, .al-author-name:not(:has(.info-card-name))"
+    ):
+        name_copy = deepcopy(name_node.select_one(":scope > .linked-name") or name_node)
         for marker in name_copy.select(
             ".info-card-footnote, sup, .xrefLink, .link-ref"
         ):
             marker.decompose()
-        name = render_clean_text_from_html(name_copy)
+        name = " ".join(name_copy.get_text().split())
         if not name:
             continue
         for anchor in name_node.select("a"):
@@ -403,7 +371,7 @@ def _retain_author_footnotes(soup: BeautifulSoup, body: Tag) -> None:
     for target, names in names_by_target.items():
         seen: set[int] = set()
         retained = False
-        note_text = ""
+        hidden_note = None
         for note in soup.find_all(attrs={"content-id": target}) + soup.find_all(
             id=target
         ):
@@ -413,22 +381,17 @@ def _retain_author_footnotes(soup: BeautifulSoup, body: Tag) -> None:
             content = note.select_one(".footnote-content")
             if content is None:
                 continue
-            text = render_clean_text_from_html(content, collapse_prose_line_breaks=True)
-            note_text = f"{', '.join(names)}: {text}"
+            first = content.find("p") or content
+            first.insert(0, f"{', '.join(names)}: ")
             parents = list(note.parents)
             if not any(parent is body for parent in parents) or any(
                 id(parent) in cleanup_ids for parent in parents
             ):
+                hidden_note = note
                 continue
-            content.clear()
-            content.append(note_text)
-            content["data-paper-fetch-markdown"] = "1"
             retained = True
-        if note_text and not retained:
-            note = soup.new_tag("p")
-            note.string = note_text
-            note["data-paper-fetch-markdown"] = "1"
-            body.append(note)
+        if hidden_note is not None and not retained:
+            body.append(hidden_note.extract())
 
 
 def _mark_article_regions(
@@ -436,6 +399,18 @@ def _mark_article_regions(
 ) -> None:
     for editors in body.select(".widget-EditorInformation"):
         editors["data-paper-fetch-section-kind"] = "back_matter"
+        for label in editors.select(".editor-tag-label"):
+            for br in label.select(":scope > br:last-child"):
+                br.decompose()
+            for whitespace in label.find_all(string=True, recursive=False):
+                if not whitespace.strip():
+                    whitespace.extract()
+            for author in label.select(":scope > .al-author-name"):
+                for whitespace in author.find_all(string=True, recursive=False):
+                    if not whitespace.strip():
+                        whitespace.extract()
+            if role := label.select_one(".editor-role-name"):
+                role.insert_after(" ")
     for item in body.select(".ref-list .ref"):
         citation = item.select_one(".mixed-citation, .citation") or item.select_one(
             ".ref-content"
@@ -453,9 +428,18 @@ def _mark_article_regions(
         ):
             heading.decompose()
     for n in body.select(".ref-list, .footnote"):
-        if not n.find_parent(class_="table-wrap"):
-            n["data-paper-fetch-section-kind"] = "back_matter"
         n["data-paper-fetch-nonprose"] = "1"
+        if n.find_parent(class_="table-wrap"):
+            continue
+        heading = n.find_previous_sibling(["h2", "h3", "h4", "h5", "h6"])
+        if not (
+            "footnote" in n.get("class", [])
+            and heading
+            and heading.css.match(
+                ".authorNotes-section-title, .backfootnotegroup-title"
+            )
+        ):
+            n["data-paper-fetch-section-kind"] = "back_matter"
     for heading in body.select(".figure-title"):
         if not heading.get_text(strip=True):
             heading.decompose()
@@ -474,7 +458,8 @@ def _mark_article_regions(
     ):
         panel["data-paper-fetch-section-kind"] = "supplementary"
     for heading in body.select(
-        ".backsection-title, .backacknowledgements-title, .authorNotes-section-title, .dataavailabilitystatement-title"
+        ".backsection-title, .backacknowledgements-title, .backfootnotegroup-title, "
+        ".authorNotes-section-title, .dataavailabilitystatement-title"
     ):
         role = (
             "data_availability"
@@ -500,67 +485,88 @@ def _mark_article_regions(
             region.append(sibling.extract())
         heading.replace_with(region)
         region.insert(0, heading)
+
+
+def _prepare_abstracts(body: Tag, soup: BeautifulSoup) -> None:
+    # Establish the region before Silverchair registers the images. A graphical
+    # abstract may have only the original figure label and no section title.
     for abstract in body.select("section.abstract, [role=doc-abstract]"):
         abstract["data-paper-fetch-section-kind"] = "abstract"
+        # Earlier templates use div.title instead of h3.title for the same
+        # explicitly delimited abstract subsections.
+        for title in abstract.select(":scope > .sec > div.title"):
+            title.name = "h3"
         heading = abstract.find_previous_sibling()
         if heading and "abstract-title" in heading.get("class", []):
             abstract.insert(0, heading.extract())
-        elif not abstract.find(["h1", "h2", "h3"], recursive=False):
+        elif "graphicalAbstract" not in abstract.get("class", []) and not abstract.find(
+            ["h1", "h2", "h3"], recursive=False
+        ):
             heading = soup.new_tag("h2")
             heading.string = str(abstract.get("data-title") or "Abstract")
             heading["data-paper-fetch-source"] = source_selector(abstract)
             abstract.insert(0, heading)
-        for subheading in abstract.select(":scope > .sec > .title"):
-            subheading.string = "### " + render_heading_text_from_html(subheading)
-            subheading.name = "p"
-            subheading["data-paper-fetch-markdown"] = "1"
 
 
 def _prepare_tables(body: Tag, source_url: str) -> None:
     # Drop the viewer's copy only when the same table wrapper owns an inline rendering.
     for wrapper in body.select(".table-wrap"):
         wrapper["data-paper-fetch-nonprose"] = "1"
-        for label in wrapper.select(".fn-label"):
-            paragraph = label.find_next_sibling()
-            if paragraph and paragraph.name == "p":
-                paragraph.insert(0, " ")
-                paragraph.insert(0, label.extract())
         for punctuation in wrapper.select('th > span[aria-hidden="true"]'):
             if punctuation.get_text(strip=True) == "." and "display:none" in str(
                 punctuation.get("style", "")
             ).replace(" ", ""):
                 punctuation.decompose()
+        # The HTML grid wraps inline TeX in pipes. Its XML-like viewer uses
+        # only the TeX delimiters. Do not touch neighbouring text or |x|.
+        for formula in wrapper.select(
+            ":scope > .table-overflow > table span.inline-formula.mathjax-tex, "
+            ":scope > .table-modal > table inline-formula > tex-math[notation=LaTeX]"
+        ):
+            if formula.find(True):
+                continue
+            value = formula.get_text()
+            if formula.name == "span":
+                if not (value.startswith("|$") and value.endswith("$|")):
+                    continue
+                formula.string = value[1:-1]
+            elif not (value.startswith("$") and value.endswith("$")):
+                continue
+            formula["data-paper-fetch-table-tex"] = "1"
+        for code in wrapper.select(
+            ":scope > .table-overflow > table span.monospace, "
+            ":scope > .table-modal > table monospace"
+        ):
+            if not code.find(True):
+                code.name = "code"
     reconcile_table_viewers(body, source_url)
 
 
-def _render_tables(body: Tag) -> None:
-    # Keep each table in place. Adjacent notes, labels and unknown siblings
-    # remain independently traversable and cannot be swallowed by its wrapper.
-    for wrapper in body.select(".table-wrap"):
-        table = wrapper.find("table")
-        if table is None:
-            continue
-        label = wrapper.select_one(".table-wrap-title .label, :scope > .label")
-        caption = wrapper.select_one(".table-wrap-title .caption, :scope > .caption")
-        inner = table.find("caption", recursive=False)
-        captions = [
-            render_clean_text_from_html(node) for node in (caption, inner) if node
-        ]
-        rendered = render_table_markdown(
-            table,
-            label=render_clean_text_from_html(label),
-            caption="\n\n".join(captions),
-            render_inline_text=render_source_table_cell,
-        )
-        for node in (label, caption):
-            if node is not None:
-                node.decompose()
-        table.name = "div"
-        table["data-paper-fetch-markdown"] = "1"
-        table.string = rendered
-
-
 def extract_markdown(
+    html_text: str,
+    source_url: str,
+    *,
+    metadata: Mapping[str, Any],
+    asset_profile: AssetProfile = "all",
+    metadata_already_merged: bool = False,
+) -> OxfordAcademicExtraction:
+    with html_document(
+        "oxfordacademic",
+        html_text,
+        source_url,
+        article_id=str((metadata or {}).get("doi") or ""),
+        route="direct_html",
+    ):
+        return _extract(
+            html_text,
+            source_url,
+            metadata=metadata,
+            asset_profile=asset_profile,
+            metadata_already_merged=metadata_already_merged,
+        )
+
+
+def _extract(
     html_text: str,
     source_url: str,
     *,
@@ -575,7 +581,9 @@ def extract_markdown(
             metadata, html_text, source_url, doi=str(metadata.get("doi") or "")
         )
     )
-    soup = BeautifulSoup(html_text, choose_parser())
+    soup = editable_html(html_text)
+    if references := _bibliography(soup, source_url):
+        merged_metadata["references"] = references
     for anchor in soup.select("a[href]"):
         href = str(anchor["href"])
         if not href.startswith(("#", "javascript:", "mailto:")):
@@ -583,12 +591,14 @@ def extract_markdown(
     from ..extraction.html.object_links import prepare_retained_object_links
 
     aliases = {
-        str(node["id"]).removeprefix("jumplink-"): str(node["id"])
-        for node in soup.select(".disp-formula[id^=jumplink-]")
+        str(node["data-legacy-id"]): str(node["id"])
+        for node in soup.select(".figure-title[id][data-legacy-id]")
     }
-    for note in soup.select(".footnote[content-id]"):
+    for reference in soup.select(".ref-list .ref-content[id][data-id]"):
+        aliases[str(reference["data-id"])] = str(reference["id"])
+    for note in soup.select(".table-wrap-foot .footnote[content-id]"):
         anchor = note.find_previous_sibling()
-        if anchor is not None and anchor.get("id"):
+        if anchor is not None and anchor.name == "span" and anchor.get("id"):
             aliases[str(note["content-id"])] = str(anchor["id"])
     prepare_retained_object_links(soup, source_url, aliases=aliases)
     for encoded in soup.select("[data-cfemail]"):
@@ -600,9 +610,6 @@ def extract_markdown(
         encoded.string = email
         if encoded.name == "a":
             encoded["href"] = "mailto:" + email
-    supplementary_assets = (
-        _supplementary_assets(soup, source_url) if asset_profile == "all" else []
-    )
     body = (
         soup.select_one(".article-body")
         or soup.select_one(".widget-ArticleFulltext")
@@ -628,48 +635,78 @@ def extract_markdown(
         ".ref-list, .footnote, .widget-EditorInformation, .widget-ArticleDataSupplements, .dataSuppLink, .widget-ArticleDataRepositories, [role=doc-abstract]"
     ):
         region["data-paper-fetch-source"] = source_selector(region)
-    sections = author_card_sections(soup, source_url)
+    sections, attribution = author_card_sections(
+        soup, source_url, statements=_author_statements
+    )
     _retain_author_footnotes(soup, body)
-    figures = extract_inline_figures(body, source_url)
+    _prepare_abstracts(body, soup)
+    reconcile_figure_viewers(body)
+    for owner in body.select(".fig-section[data-id], .fig-section[id], figure[id]"):
+        native = str(owner.get("data-id") or owner.get("id"))
+        if native in aliases:
+            owner["data-paper-fetch-reference-targets"] = f"{native} {aliases[native]}"
+    for owner in body.select(".fig-section:not(:has(img))"):
+        control = owner.select_one(
+            'a[href*="/view-large/figure/"], a[href*="/article/figure/"]'
+        )
+        if control and urlparse(str(control["href"])).hostname == "academic.oup.com":
+            label = owner.select_one(".fig-label, .label")
+            owner["data-paper-fetch-viewer-url"] = control["href"]
+            owner["data-paper-fetch-viewer-path"] = control["data-paper-fetch-path"]
+            owner.name = "figure"
+            if label:
+                owner["data-paper-fetch-label"] = label.get_text(" ", strip=True)
+                control.clear()
+                control.append(label.extract())
+            control["class"] = []
+    _normalize_oxford_body_for_rendering(body)
+    prepare_figures(body, source_url, caption_controls=":scope > .figure-button-wrap")
     for node in body.select(", ".join(OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS)):
         node.decompose()
     # The rendition targets have been captured on their owning figures.
-    for anchor in body.select(".fig a[href], figure a[href], .table-wrap a[href]"):
+    for anchor in body.select(
+        ".fig a[href], figure a[href], [data-paper-fetch-nonprose] a[href], .table-wrap a[href]"
+    ):
         url = urlparse(str(anchor["href"]))
         if (
             is_oxfordacademic_url(url.geturl())
             and url.path.lower() == "/downloadfile/downloadimage.aspx"
         ):
             anchor.decompose()
-    _normalize_oxford_body_for_rendering(body)
     _prepare_tables(body, source_url)
     source_mathml_error_count = len(body.select("math merror"))
     for figure in body.select(".fig, figure"):
         figure["data-paper-fetch-nonprose"] = "1"
-    formulas = extract_formula_images(body, source_url)
-    _render_tables(body)
+    prepare_silverchair_tables(body, source_url)
     _mark_article_regions(body, soup, merged_metadata)
-    evidence: list[Section] = []
+    evidence: list[BodyEvidence] = []
     sections.extend(
         render_source_sections(
             body,
             source_url=source_url,
             evidence=evidence,
-            render_table_cell=render_source_table_cell,
         )
     )
     markdown, payload = source_section_payload(sections, title=None)
     if payload["abstract_text"]:
         merged_metadata["abstract"] = payload["abstract_text"]
+    sources = current_sources.get()
+    assert sources and sources.registry
+    merged_metadata.update(attribution)
     return OxfordAcademicExtraction(
+        sources=sources,
         markdown_text=markdown,
         metadata=merged_metadata,
-        html_text=str(body),
+        structure_dom=body,
         abstract_sections=payload["abstract_sections"],
         body_sections=payload["body_sections"],
-        section_hints=payload["section_hints"],
+        semantic_losses=payload["semantic_losses"],
         confirmed_body_sections=evidence,
-        extracted_assets=[*figures, *formulas, *supplementary_assets],
+        extracted_assets=[
+            a
+            for a in sources.ordered_asset_rows()
+            if asset_profile == "all" or a["kind"] != "supplementary"
+        ],
         source_mathml_error_count=source_mathml_error_count,
     )
 
@@ -714,9 +751,7 @@ def pdf_candidate_urls(
 __all__ = [
     "OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS",
     "OXFORDACADEMIC_SITE_RULE_OVERRIDES",
-    "OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS",
     "OxfordAcademicExtraction",
-    "citation_reference_metadata",
     "extract_markdown",
     "is_oxfordacademic_url",
     "merge_metadata_with_html",

@@ -94,7 +94,6 @@ def _wiley_http_access_status_review(
         {"doi": expected_doi},
         provider="wiley",
         html_text=html_text,
-        structure_html_text=html_text,
         title=title or None,
         response_status=None,
         requested_url=requested_url,

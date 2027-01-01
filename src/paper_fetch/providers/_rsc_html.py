@@ -11,34 +11,47 @@ from urllib.parse import urljoin, urlsplit
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
-from ..extraction.html.assets.figures import _figure_assets_from_soup_node
-from ..extraction.html.assets.formulas import formula_image_source
 from ..extraction.html.assets.silverchair import silverchair_download_image_url
-from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.object_links import prepare_retained_object_links
-from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
-from ..extraction.html.tables import render_table_markdown
 from ..extraction.html.viewers import merge_viewer_children
 from ..extraction.markdown_render.sections import (
+    BodyEvidence,
     mark_source_selectors,
-    render_retained_text_from_html,
+    prepend_generated_heading,
     render_source_sections,
     source_section_payload,
     source_selector,
 )
-from ..markdown.images import render_markdown_image
-from ..models.schema import AssetProfile, Section
+from ..extraction.rich_text import read_blocks, source_ref
+from ..extraction.source_ledger import (
+    current_sources,
+    editable_html,
+    html_document,
+)
+from ..models.attribution import AffiliationRecord, AuthorRecord
+from ..models.segments import segment_text
 from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
-from ..reason_codes import IDENTITY_MISMATCH
+from ..reason_codes import (
+    ABSTRACT_ONLY,
+    IDENTITY_MISMATCH,
+    INSUFFICIENT_BODY,
+    METADATA_ONLY,
+)
 from ..rsc_url import is_rsc_main_pdf, is_rsc_silverchair_article, rsc_legacy_doi
-from ._html_references import _clean_reference_text, _reference_doi, _reference_year
+from ._attribution import byline_payload
 from ._silverchair_authors import author_card_sections
-from ._silverchair_tables import reconcile_table_viewers
+from ._silverchair_figures import mark_viewer, prepare_figures
+from ._silverchair_references import citation_entry, citation_identifier
+from ._silverchair_tables import (
+    _field_signature,
+    prepare_silverchair_tables,
+    reconcile_table_viewers,
+)
 from .browser_runtime.types import BrowserFetchedHtml
 
 FULLTEXT_SELECTOR = ".article-body .widget-ArticleFulltext"
@@ -55,8 +68,7 @@ _CONTROLS = (
     ".permissionstatement-section-wrapper > .license.license-creative-commons, "
     ".fig-section > span.hidden[id=viewTranscriptId_]:empty"
 )
-_TABLE_IMAGES = ".table-wrap .table-overflow img.content-image[src]"
-_INLINE_FORMULA_FILENAME = re.compile(r"-t\d+\.", re.I)
+_FORMULA_FILENAME = re.compile(r"-(t\d+)\.", re.I)
 
 
 def citation_doi(metadata: Mapping[str, Any]) -> str | None:
@@ -108,8 +120,189 @@ def finish_html_review(
     return page, []
 
 
+def _owns_section_content(heading: Tag) -> bool:
+    panel = heading.find_next_sibling()
+    return bool(
+        heading.get("id")
+        and panel
+        and any(
+            node.get("data-section-parent-id") == heading["id"]
+            for node in panel.select(":scope > .article-section-wrapper")
+        )
+    )
+
+
+def _missing_article_tail(soup: BeautifulSoup, body: Tag) -> bool:
+    """The article outline names the missing final sections and bibliography."""
+    if body.select_one(
+        ".permissionstatement-section-wrapper, .footnote-section-wrapper"
+    ):
+        return False
+    citations = soup.select("head meta[name=citation_reference]")
+    links = body.select("a.xref-bibr[data-modal-source-id]")
+    if not citations or not links:
+        return False
+    if body.select_one(".js-splitview-ref-list .ref"):
+        # Some browser snapshots stop inside the bibliography. Require an
+        # exact prefix of the IDs actually cited, plus an absent title note.
+        listed = [
+            item["data-content-id"]
+            for item in body.select(".js-splitview-ref-list [data-content-id]")
+        ]
+        cited = {key for link in links for key in link["data-modal-source-id"].split()}
+        expected = [f"cit{i}" for i in range(1, len(citations) + 1)]
+        return (
+            0 < len(listed) < len(expected)
+            and listed == expected[: len(listed)]
+            and cited == set(expected)
+            and any(
+                note["data-open"] == note["reveal-id"]
+                and not body.find(id=note["data-open"])
+                for note in soup.select(
+                    "h1.wi-article-title sup > a.xref-fn[data-open][reveal-id]"
+                )
+            )
+        )
+    headings = {node["id"] for node in body.select(".jumplink-heading[id]")}
+    for outline in soup.select(".widget-ArticleJumpLinks .jumplink-list"):
+        links = [
+            link
+            for link in outline.select(
+                ":scope > .section-jump-link > .section-jump-link__link-wrap "
+                "> a.jumplink.scrollTo[href]"
+            )
+            if re.fullmatch(r"#\d+", link["href"])
+        ]
+        if not links or not links[-1].parent.parent.css.match(
+            ".backreferences-section-jumplink"
+        ):
+            continue
+        matched = [link["href"][1:] in headings for link in links]
+        if not matched[0] or matched[-1]:
+            continue
+        first_missing = matched.index(False)
+        item = links[first_missing].parent.parent
+        if item.css.match(".section-section-jumplink") and not any(
+            matched[first_missing:]
+        ):
+            return True
+    return False
+
+
+def _reconcile_tables(body: Tag, source_url: str) -> None:
+    # A viewer can use an anchored XML graphic where the corresponding HTML
+    # cell has a jumplink containing an image. Compare copies only, so any
+    # differing cell retains the entire original viewer grid.
+    paired = {}
+    for viewer in body.select(
+        ".table-wrap > .table-overflow + .table-modal > table:has(graphic, inline-graphic)"
+    ):
+        primary = viewer.parent.find_previous_sibling().find("table", recursive=False)
+        if not primary:
+            continue
+        for cell, mirror in zip(
+            primary.select("th,td"), viewer.select("th,td"), strict=False
+        ):
+            if cell.name == mirror.name == "td" and mirror.find("inline-graphic"):
+                images = cell.select(":scope > img.content-image[path-from-xml]")
+                equivalents = mirror.select(":scope > inline-graphic[id][href]")
+                if len(images) == len(equivalents):
+                    for image, alt_image in zip(images, equivalents, strict=True):
+                        filename = image["path-from-xml"]
+                        if (
+                            (formula := _FORMULA_FILENAME.search(filename))
+                            and alt_image["id"] == "ug" + formula[1]
+                            and alt_image["href"] == filename
+                            and (
+                                label := alt_image.select_one(
+                                    ":scope > alt-text:only-child"
+                                )
+                            )
+                            and not label.find(True)
+                            and alt_image.get_text(strip=True)
+                            == label.get_text(strip=True)
+                            == image.get("alt")
+                        ):
+                            image["class"].append("inline-formula")
+                continue
+            image = cell.select_one(
+                ":scope > .fig-graphic[id] > a.jumplink-placeholder[data-filename] "
+                "> img.content-image[path-from-xml]"
+            )
+            graphic = mirror.select_one(
+                ":scope > graphic[position=anchor][id][href]:only-child"
+            )
+            if (
+                image
+                and graphic
+                and graphic["id"] == image.parent.parent["id"]
+                and graphic["href"]
+                == image.parent["data-filename"]
+                == image["path-from-xml"]
+                and (alt := graphic.select_one(":scope > alt-text:only-child"))
+                and not alt.find(True)
+                and graphic.get_text(strip=True)
+                == alt.get_text(strip=True)
+                == image.get("alt")
+            ):
+                comparison = deepcopy(mirror)
+                comparison.graphic.replace_with(deepcopy(image))
+                paired[id(mirror)] = comparison
+    reconcile_table_viewers(
+        body,
+        source_url,
+        viewer_cell_key=lambda cell, url: _field_signature(
+            paired.get(id(cell), cell), url
+        ),
+    )
+
+
 def _prepare_objects(body: Tag, source_url: str) -> None:
-    for obj in body.select(".fig-section, figure, img.content-image"):
+    # The same empty slot precedes native MathML and its rendered MathJax form.
+    for slot in body.select(".article-section-wrapper span.mathFormula"):
+        following = slot.next_sibling
+        if (
+            slot.contents
+            or slot.get("class") != ["mathFormula"]
+            or slot.attrs.keys() - {"class", "data-paper-fetch-path"}
+            or not isinstance(following, Tag)
+        ):
+            continue
+        if following.name == "math":
+            symbol = following.select_one(
+                ":scope > mi:only-child, :scope > mrow:only-child > mover[accent=true]:only-child "
+                "> mrow:has(> mtext) + mo"
+            )
+        elif following.css.match("mjx-container.MathJax"):
+            symbol = following.select_one(
+                ":scope > mjx-math[aria-hidden=true] + mjx-assistive-mml > math"
+            )
+            # A literal base character in the hidden layout would otherwise
+            # be read as prose immediately before the accented expression.
+            glyphs = following.select(
+                ":scope > mjx-math[aria-hidden=true] mjx-mover mjx-mtext > mjx-utext"
+            )
+            bases = symbol.select("mover[accent=true] mtext") if symbol else []
+            if (
+                len(glyphs) == len(bases) == 1
+                and not glyphs[0].find(True)
+                and glyphs[0].string
+                and glyphs[0].string == bases[0].string
+            ):
+                glyphs[0].decompose()
+        else:
+            continue
+        if symbol and symbol.get_text(strip=True):
+            slot.decompose()
+    for formula in body.select(".formula-wrap[content-id] > .disp-formula[id]"):
+        identity = str(formula.parent["content-id"])
+        if formula["id"] == f"jumplink-{identity}":
+            formula["data-paper-fetch-reference-targets"] = (
+                f"{identity} {formula['id']}"
+            )
+    # Images already have immutable source paths. A second CSS address on a
+    # caption image would turn equivalent primary and modal captions into two.
+    for obj in body.select(".fig-section, figure"):
         obj["data-paper-fetch-source"] = source_selector(obj)
     for figure in body.select(".fig-section"):
         image = figure.select_one("img.content-image")
@@ -128,6 +321,7 @@ def _prepare_objects(body: Tag, source_url: str) -> None:
         original_figure = figures.get(str(modal["content-id"]))
         if original_figure is None:
             continue
+        mark_viewer(original_figure, modal)
         for nested in [original_figure, modal]:
             for inner in nested.select(":scope > figure"):
                 inner.unwrap()
@@ -148,15 +342,38 @@ def _prepare_objects(body: Tag, source_url: str) -> None:
                 image.get("path-from-xml") or _content_image_url(image, source_url)
             )
             if identity and identity in paths:
+                link = image.parent
                 image.decompose()
-    reconcile_table_viewers(body, source_url)
+                if (
+                    link.css.match("a.fig-link")
+                    and not link.find(True)
+                    and not link.get_text(strip=True)
+                ):
+                    link.decompose()
+    _reconcile_tables(body, source_url)
     for image in body.select("img.content-image"):
         if url := _content_image_url(image, source_url):
             image["src"] = url
-        if (
-            image.parent.name == "p" or "block-child-p" in image.parent.get("class", [])
-        ) and _INLINE_FORMULA_FILENAME.search(str(image.get("path-from-xml") or "")):
+        filename = str(image.get("path-from-xml") or "")
+        if not (formula := _FORMULA_FILENAME.search(filename)):
+            continue
+        parent = image.parent
+        if parent.css.match("p, .block-child-p") or (
+            parent.css.match("h4.section-title") and _owns_section_content(parent)
+        ):
             image["class"].append("inline-formula")
+        elif (
+            image.css.match(
+                ".article-section-wrapper > p + .fig-graphic[id] > "
+                "a.jumplink-placeholder[data-sectionid] > img.js-graphic-position-anchor"
+            )
+            and parent["data-sectionid"] + "-content" == parent.parent.parent.get("id")
+            and parent.get("data-filename") == filename
+            and parent.parent["id"] == "ug" + formula[1]
+        ):
+            # An unnumbered display retains the same graphic and source IDs as
+            # a numbered equation, but has no surrounding .formula-wrap.
+            image["class"].append("disp-formula")
 
 
 def _prepare_links(soup: BeautifulSoup, source_url: str) -> None:
@@ -170,16 +387,13 @@ def _prepare_links(soup: BeautifulSoup, source_url: str) -> None:
         caption.name = "span"
         for title in caption.select(":scope > div.title"):
             title.name = "span"
+        for wrapper in (caption.parent, caption):
+            for space in wrapper.find_all(string=True, recursive=False):
+                if not space.strip() and (
+                    space.previous_sibling is None or space.next_sibling is None
+                ):
+                    space.extract()
     prepare_retained_object_links(soup, source_url)
-
-
-def extract_asset_html_scopes(html_text: str, source_url: str) -> tuple[str, str]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    _prepare_links(soup, source_url)
-    body = soup.select_one(FULLTEXT_SELECTOR)
-    if body:
-        _prepare_objects(body, source_url)
-    return str(body or ""), str(soup.select_one(SUPPLEMENT_SELECTOR) or "")
 
 
 def _content_image_url(image: Tag, source_url: str) -> str:
@@ -191,171 +405,6 @@ def _content_image_url(image: Tag, source_url: str) -> str:
     if parts.scheme in {"http", "https"} and not parts.path.endswith("/preloader.gif"):
         return url
     return ""
-
-
-def extract_scoped_assets(
-    body_html: str,
-    source_url: str,
-    *,
-    asset_profile: AssetProfile,
-    supplementary_html_text: str,
-) -> list[dict[str, Any]]:
-    soup = BeautifulSoup(body_html, choose_parser())
-    assets: list[dict[str, Any]] = []
-    for figure in soup.select(".fig-section, .fig-modal, figure"):
-        if figure.css.match(".fig-modal") and not figure.select_one("img"):
-            continue
-        if figure.name == "figure" and figure.find_parent(
-            class_=["fig-section", "fig-modal"]
-        ):
-            continue
-        for asset in _figure_assets_from_soup_node(figure, soup, source_url):
-            index = int(asset.get("asset_order") or 0)
-            images = figure.select("img")
-            asset["anchor_key"] = source_selector(
-                images[index] if index < len(images) else figure
-            )
-            asset["render_state"] = "inline"
-            if figure.find_parent(class_="graphical-abstract") is not None:
-                asset["section"] = "abstract"
-            if asset.get("full_size_url"):
-                asset["original_url"] = asset["full_size_url"]
-            assets.append(asset)
-    for image in soup.select(
-        _TABLE_IMAGES + ", .disp-formula img.content-image, img.inline-formula"
-    ):
-        url = _content_image_url(image, source_url)
-        if not url:
-            continue
-        table = image.find_parent(class_="table-wrap")
-        label = table.select_one(".table-wrap-title .label") if table else None
-        kind = "table" if table else "formula"
-        assets.append(
-            dict(
-                kind=kind,
-                **(
-                    {"formula_source": formula_image_source(image)}
-                    if kind == "formula"
-                    else {
-                        "parent_anchor": source_selector(table),
-                        "parent_role": "table_cell",
-                    }
-                ),
-                heading=label.get_text(strip=True) if label else kind.title(),
-                url=url,
-                preview_url=url,
-                preview_accepted="true",
-                section="body",
-                anchor_key=source_selector(image),
-                render_state="inline",
-            )
-        )
-    if asset_profile == "all":
-        supplements = BeautifulSoup(supplementary_html_text, choose_parser())
-        for link in supplements.select(
-            ".dataSuppLink a[href], a[data-doctype=dataSupplementDoc][href]"
-        ):
-            assets.append(
-                dict(
-                    kind="supplementary",
-                    heading=link.get_text(" ", strip=True),
-                    caption="",
-                    section="supplementary",
-                    url=urljoin(source_url, link["href"]),
-                    source_href=link.get("data-paper-fetch-href", link["href"]),
-                    source_page_url=source_url,
-                    anchor_key=source_selector(link),
-                )
-            )
-    return assets
-
-
-def _table_cell_html(cell: Tag) -> str:
-    clone = deepcopy(cell)
-    for child in clone.find_all(True):
-        if child.name == "img" and str(child.get("src", "")).startswith(
-            ("https://", "http://")
-        ):
-            child.attrs = {"src": child["src"], "alt": "Chemical structure"}
-        elif child.name == "a" and child.get("href", "").startswith(
-            ("http://", "https://")
-        ):
-            child.attrs = {"href": child["href"]}
-        elif child.name in {"sub", "sup", "em", "strong", "i", "b", "br"}:
-            child.attrs = {}
-        else:
-            child.unwrap()
-    return re.sub(r"\s*[\r\n]\s*", " ", clone.decode_contents())
-
-
-def _replace_with_markdown(body: BeautifulSoup, node: Tag, markdown: str) -> None:
-    replacement = body.new_tag("div", attrs={"data-paper-fetch-markdown": "true"})
-    replacement.string = markdown
-    node.replace_with(replacement)
-
-
-def _render_tables(body: Tag, soup: BeautifulSoup, source_url: str) -> None:
-    for wrapper in body.select(".table-wrap"):
-        wrapper["data-paper-fetch-nonprose"] = "1"
-        table = wrapper.select_one(".table-overflow > table")
-        if table is None:
-            continue
-        inner_caption = table.find("caption", recursive=False)
-        if inner_caption is not None:
-            inner_caption.name = "div"
-            table.insert_before(inner_caption.extract())
-        label = wrapper.select_one(".table-wrap-title .label")
-        caption = wrapper.select_one(".table-wrap-title .caption")
-        markdown = render_table_markdown(
-            table,
-            label=label.get_text(strip=True) if label else "",
-            caption=render_retained_text_from_html(caption, source_url=source_url)
-            if caption
-            else "",
-            render_inline_html=_table_cell_html,
-        )
-        _replace_with_markdown(soup, table, markdown)
-        for node in [label, caption]:
-            if node is not None:
-                node.decompose()
-        # Keep the source note in place so its links and paragraphs use the
-        # ordinary section renderer. Silverchair puts the marker beside its text.
-        for marker in wrapper.select(".table-wrap-foot .fn > .fn-label"):
-            paragraph = next(
-                (n for n in marker.next_siblings if isinstance(n, Tag) or n.strip()),
-                None,
-            )
-            if isinstance(paragraph, Tag) and paragraph.name == "p":
-                paragraph.insert(0, marker.extract())
-
-
-def _render_display_formulas(body: Tag, soup: BeautifulSoup, source_url: str) -> None:
-    for wrapper in body.select(".formula-wrap"):
-        formula = wrapper.select_one(".disp-formula")
-        if formula is None:
-            continue
-        label = wrapper.select_one(":scope > .label")
-        number = label.get_text(strip=True) if label else ""
-        image = formula.select_one("img.content-image[src]")
-        if image is not None and (url := _content_image_url(image, source_url)):
-            from ..extraction.markdown_render.formulas import (
-                render_html_formula_container,
-            )
-
-            image["src"] = url
-            rendered = render_html_formula_container(formula).strip()
-        elif formula.find(["math", "tex-math", "script"]):
-            continue
-        else:
-            rendered = render_html_inline_node(
-                formula, render_text_styles=True, break_render="<br>"
-            )
-        if rendered:
-            _replace_with_markdown(
-                soup, formula, " ".join(filter(None, (rendered, number)))
-            )
-            if label is not None:
-                label.decompose()
 
 
 def _extract_references(body: Tag, source_url: str) -> list[dict[str, Any]]:
@@ -378,7 +427,7 @@ def _extract_references(body: Tag, source_url: str) -> list[dict[str, Any]]:
         if citation is None:
             continue
         label = entry.select_one(":scope > .ref-content > .label")
-        doi = _reference_doi(citation)
+        raw_id = citation_identifier(citation)
         for link in citation.select(
             ".citation-links > :is(.google-scholar-ref-link, .crossref-doi, "
             ".adsDoiReference, .ref-web-of-science, .pub-id) > a[href]"
@@ -394,20 +443,21 @@ def _extract_references(body: Tag, source_url: str) -> list[dict[str, Any]]:
         for note in citation.select(":scope > .ref-note"):
             note.insert_before(" ")
             note.insert_after(" ")
-        # Silverchair stores individual bibliographic fields as inline-styled divs.
-        for field in citation.select("div"):
-            field.name = "span"
-        raw = _clean_reference_text(
-            render_retained_text_from_html(citation, source_url=source_url)
+        item = citation_entry(
+            citation,
+            source_url,
+            raw_id=raw_id,
+            label="".join(label.stripped_strings) if label else "",
         )
-        if raw:
+        if item:
             intro = None
             if id(entry) in intros:
                 group, paragraphs = intros[id(entry)]
                 intro = (
                     "\n\n".join(
-                        render_retained_text_from_html(p, source_url=source_url)
+                        segment_text(block)
                         for p in paragraphs
+                        for block in read_blocks(p, source_url=source_url)
                     )
                     or None
                 )
@@ -420,22 +470,100 @@ def _extract_references(body: Tag, source_url: str) -> list[dict[str, Any]]:
                         rf"{number}[a-z]?\.", label.get_text(strip=True), re.I
                     ):
                         group_label.decompose()
-            references.append(
-                dict(
-                    label="".join(label.stripped_strings) if label else None,
-                    raw=raw,
-                    doi=doi,
-                    year=_reference_year(citation, raw),
-                    group_intro=intro,
-                )
-            )
+            item["group_intro"] = intro
+            references.append(item)
             citation.decompose()
             if label:
                 label.decompose()
     return references
 
 
+def _prepare_profiles(body: Tag) -> None:
+    # Portraits and biographies share the acknowledgements panel but have
+    # their own paired parent IDs and no heading.
+    for panel in body.select(".backacknowledgements-title[id] + div"):
+        heading = panel.find_previous_sibling()
+        boundary = panel.find_next_sibling()
+        if not (
+            _owns_section_content(heading)
+            and boundary
+            and boundary.css.match(".backreferences-title")
+        ):
+            continue
+        for card in panel.select(
+            ":scope > .article-section-wrapper[data-section-parent-id]"
+        ):
+            key = card["data-section-parent-id"]
+            bio = card.find_next_sibling()
+            portrait = card.select_one(
+                ":scope > .fig-graphic[id] > a.jumplink-placeholder[data-sectionid][data-filename] "
+                "> img.content-image[path-from-xml]"
+            )
+            caption = card.select_one(
+                ":scope > .fig-graphic + .caption.graphic-caption"
+            )
+            if (
+                key not in {"", "0", heading["id"]}
+                and bio
+                and bio.css.match(".article-section-wrapper")
+                and bio.get("data-section-parent-id") == key
+                and bio.select_one(":scope > p")
+                and portrait
+                and portrait.parent["data-sectionid"] + "-content" == card.get("id")
+                and portrait.parent["data-filename"] == portrait["path-from-xml"]
+                and caption
+                and caption.find("p", recursive=False)
+            ):
+                figure = portrait.parent.parent
+                figure.name = "figure"
+                figure["data-paper-fetch-object-region"] = "back_matter"
+                figure.append(caption.extract())
+                card["data-paper-fetch-section-kind"] = "back_matter"
+                card["data-paper-fetch-independent"] = "1"
+                card.append(bio.extract())
+
+
 def _prepare_sections(body: Tag, soup: BeautifulSoup) -> None:
+    _prepare_profiles(body)
+    # A communication can start with an untitled section. Its source parent
+    # ends before the next top-level section, which is a sibling.
+    for first in body.select(
+        ".widget-items > .article-metadata-panel + .article-section-wrapper[data-section-parent-id]"
+    ):
+        key = first["data-section-parent-id"]
+        if (
+            key in {"", "0"}
+            or not first.find("p", recursive=False)
+            or body.find(id=key)
+        ):
+            continue
+        group = []
+        for sibling in first.find_next_siblings():
+            if (
+                sibling.css.match(".article-section-wrapper")
+                and sibling.get("data-section-parent-id") == key
+            ) or sibling.css.match(".text-break:empty"):
+                group.append(sibling)
+                continue
+            if sibling.css.match(
+                "h2.section-title.jumplink-heading"
+            ) and _owns_section_content(sibling):
+                scope = soup.new_tag(
+                    "section", attrs={"data-paper-fetch-source": source_selector(first)}
+                )
+                first.wrap(scope)
+                scope.extend(group)
+            break
+    # A single Footnotes heading can be followed by one wrapper per note.
+    for panel in body.select(".footnote-section-wrapper + .footnote-section-wrapper"):
+        preceding = panel.find_previous_sibling()
+        if (
+            preceding.select_one(":scope > h2.footNotes-section-title")
+            and panel.select_one(":scope > .fn[content-id]")
+            and not panel.find(["h2", "h3", "h4", "h5", "h6"])
+        ):
+            preceding.extend(list(panel.contents))
+            panel.decompose()
     for selector, role in [
         (ABSTRACT_SELECTOR + ", .graphical-abstract", "abstract"),
         (
@@ -458,11 +586,7 @@ def _prepare_sections(body: Tag, soup: BeautifulSoup) -> None:
         ABSTRACT_SELECTOR
     ):
         if node.find(["h2", "h3", "h4"]) is None:
-            heading = soup.new_tag(
-                "h2", attrs={"data-paper-fetch-source": source_selector(node)}
-            )
-            heading.string = "Abstract"
-            node.insert(0, heading)
+            prepend_generated_heading(node, node, "Abstract")
     # The Silverchair article uses flat sibling headings followed by paragraph
     # wrappers linked to their source owner via data-section-parent-id.
     for parent in body.select(".widget-items[data-widgetname=ArticleFulltext]") or [
@@ -486,18 +610,27 @@ def _prepare_sections(body: Tag, soup: BeautifulSoup) -> None:
         for h in headings:
             if h.css.match(".dataavailabilitystatement-title"):
                 roles[id(h)] = "data_availability"
-                preceding = list(reversed(h.find_previous_siblings("h2")[:2]))
-                if [x.get("data-section-title", "").casefold() for x in preceding] == [
-                    "author contributions",
-                    "conflicts of interest",
-                ] and all(
-                    x.css.match(".section-title.jumplink-heading") for x in preceding
-                ):
-                    roles.update({id(x): "back_matter" for x in preceding})
             elif h.css.match(
                 ".backacknowledgements-title, .backsection-title, .backreferences-title"
             ):
                 roles[id(h)] = "back_matter"
+            if h.css.match(
+                ".dataavailabilitystatement-title, .backacknowledgements-title"
+            ):
+                # The older template can omit contributions or data availability.
+                boundary = h
+                for label in ("conflicts of interest", "author contributions"):
+                    panel = boundary.find_previous_sibling()
+                    title = panel and panel.find_previous_sibling()
+                    if not (
+                        title
+                        and title.css.match("h2.section-title.jumplink-heading")
+                        and title.get("data-section-title", "").casefold() == label
+                        and _owns_section_content(title)
+                    ):
+                        break
+                    roles[id(title)] = "back_matter"
+                    boundary = title
         stack: list[tuple[int, Tag, Tag]] = []
         for node in list(parent.children):
             if not isinstance(node, Tag):
@@ -538,26 +671,39 @@ def _prepare_sections(body: Tag, soup: BeautifulSoup) -> None:
             stack[-1][2].append(node.extract())
 
 
-def _render_figures(body: Tag, soup: BeautifulSoup, source_url: str) -> None:
-    for figure in body.select(".fig-section, .fig-modal"):
-        figure["data-paper-fetch-nonprose"] = "1"
-        for nested in figure.select(":scope > figure"):
-            nested.unwrap()
-        label = figure.select_one(":scope > .fig-label")
-        heading = label.get_text(" ", strip=True) if label else ""
-        if label:
-            label.name = "strong"
-        for graphic in figure.select(":scope > .graphic-wrap img.content-image"):
-            if url := _content_image_url(graphic, source_url):
-                anchor = graphic.find_parent("a", class_="fig-link")
-                if anchor:
-                    anchor.unwrap()
-                _replace_with_markdown(
-                    soup, graphic, render_markdown_image("figure", heading, url)
-                )
+def _citation_byline(page: Tag) -> dict:
+    """In the cardless edition each citation_author precedes its own institutions."""
+    people: list[AuthorRecord] = []
+    units = []
+    for name in page.select("head > meta[name=citation_author][content]"):
+        key = source_ref(name, "author").node_path
+        person = AuthorRecord(key, name["content"], len(people), source_selector=key)
+        people.append(person)
+        unit = name.find_next_sibling()
+        while unit and unit.css.match(
+            "meta[name=citation_author_institution][content]"
+        ):
+            address = source_ref(unit, "affiliation").node_path
+            units.append(AffiliationRecord(address, None, unit["content"], address))
+            person.affiliation_ids.append(address)
+            unit = unit.find_next_sibling()
+    return byline_payload(people, units)
 
 
 def extract_markdown(
+    html_text: str, source_url: str, *, metadata: Mapping[str, Any]
+) -> tuple[str, dict[str, Any]]:
+    with html_document(
+        "rsc",
+        html_text,
+        source_url,
+        article_id=str((metadata or {}).get("doi") or ""),
+        route="browser_html",
+    ):
+        return _extract(html_text, source_url, metadata=metadata)
+
+
+def _extract(
     html_text: str, source_url: str, *, metadata: Mapping[str, Any]
 ) -> tuple[str, dict[str, Any]]:
     html_metadata = parse_html_metadata(html_text, source_url)
@@ -566,15 +712,25 @@ def extract_markdown(
         raise HtmlExtractionFailure(
             IDENTITY_MISMATCH, "The RSC article page does not match the requested DOI."
         )
-    soup = BeautifulSoup(html_text, choose_parser())
-    _prepare_links(soup, source_url)
+    soup = editable_html(html_text)
     body = soup.select_one(FULLTEXT_SELECTOR)
+    missing_tail = body is not None and _missing_article_tail(soup, body)
+    _prepare_links(soup, source_url)
     if body is None:
         body = soup.select_one(
             ".article-body section.abstract, .article-body .abstractSection, .article-body .article-abstract"
         )
     supplements = soup.select_one(SUPPLEMENT_SELECTOR)
-    sections = author_card_sections(soup, source_url)
+    for item in soup.select(".metadata-funding .award-group-info > ul > li"):
+        codes = item.select(":scope > div.award-id")
+        if len(codes) > 1 and all(
+            str(code.previous_sibling).strip() == "," for code in codes[1:]
+        ):
+            for code in codes:
+                code.name = "span"
+    sections, attribution = author_card_sections(soup, source_url)
+    if not attribution.get("author_records"):
+        attribution.update(_citation_byline(soup))
     notes = soup.select(".widget-ArticleTopInfo .wi-footnotes .article-footnote")
     if body is None and supplements is None and not notes:
         raise HtmlExtractionFailure(
@@ -582,8 +738,9 @@ def extract_markdown(
             "The RSC page does not expose an article region.",
         )
     references = []
-    assets: list[dict[str, Any]] = []
-    evidence: list[Section] = []
+    sources = current_sources.get()
+    assert sources and sources.registry
+    evidence: list[BodyEvidence] = []
     for note in notes:
         sections.extend(
             render_source_sections(note, kind="front_matter", source_url=source_url)
@@ -592,27 +749,15 @@ def extract_markdown(
         mark_source_selectors(body)
         _prepare_objects(body, source_url)
         _prepare_sections(body, soup)
-        assets = extract_scoped_assets(
-            str(body), source_url, asset_profile="body", supplementary_html_text=""
-        )
         references = _extract_references(body, source_url)
         for link in body.select("a[href]"):
             link["href"] = urljoin(source_url, str(link["href"]))
-        _render_tables(body, soup, source_url)
-        _render_display_formulas(body, soup, source_url)
-        _render_figures(body, soup, source_url)
+        prepare_figures(body, source_url)
+        prepare_silverchair_tables(body, source_url)
         sections.extend(
             render_source_sections(body, source_url=source_url, evidence=evidence)
         )
     if supplements is not None:
-        assets.extend(
-            extract_scoped_assets(
-                "",
-                source_url,
-                asset_profile="all",
-                supplementary_html_text=str(supplements),
-            )
-        )
         mark_source_selectors(supplements)
         for link in supplements.select(".dataSuppLink a[href]"):
             # Silverchair appends a generated file-type badge to its download control.
@@ -645,10 +790,18 @@ def extract_markdown(
         final_url=source_url,
         confirmed_body_sections=evidence,
     )
+    if diagnostics.accepted and missing_tail:
+        diagnostics.accepted = False
+        diagnostics.reason = INSUFFICIENT_BODY
+        diagnostics.content_kind = (
+            ABSTRACT_ONLY if payload["abstract_sections"] else METADATA_ONLY
+        )
     payload.update(
+        metadata=html_metadata,
         extracted_authors=html_metadata.get("authors") or [],
         references=references,
-        extracted_assets=assets,
+        extracted_assets=sources.ordered_asset_rows(),
+        attribution=attribution,
         availability_diagnostics=diagnostics.to_dict(),
     )
     require_source_html_fulltext(diagnostics, markdown, payload)

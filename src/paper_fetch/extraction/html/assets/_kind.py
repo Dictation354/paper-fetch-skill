@@ -10,6 +10,7 @@ from typing import Any, Literal
 from ....image_tools import source_image_format_from_payload
 from ....utils import dedupe_normalized, normalize_text
 from ...image_payloads import image_mime_type_from_bytes
+from ..asset_fields import SOURCE_BINDING_FIELDS
 from ..shared import (
     html_text_snippet as _html_text_snippet,
 )
@@ -206,8 +207,7 @@ def _figure_response_block_reason(content_type: str | None, body: bytes) -> str 
 
 def _copy_failure_source(asset: Mapping[str, Any], failure: dict[str, Any]) -> None:
     for key in (
-        "asset_id",
-        "anchor_key",
+        *SOURCE_BINDING_FIELDS,
         "asset_type",
         "source_kind",
         "source_ref",

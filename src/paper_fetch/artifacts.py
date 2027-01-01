@@ -19,7 +19,11 @@ from .config import APP_NAME
 from .models.schema import ArticleModel, AssetProfile, AssetQualitySummary
 from .pdf_file import PdfFile
 from .publication_dates import citation_date
-from .quality.assets import build_asset_quality_summary, preview_asset_is_accepted
+from .quality.assets import (
+    article_assets_for_audit,
+    build_asset_quality_summary,
+    preview_asset_is_accepted,
+)
 from .reason_codes import PDF_FALLBACK
 from .tracing import TraceEvent, download_event, extend_trace
 from .utils import (
@@ -51,6 +55,13 @@ def artifact_file_lock_path(path: Path) -> Path:
         / ARTIFACT_LOCK_DIRNAME
         / f"artifact-{digest}.lock"
     )
+
+
+def artifact_file_lock(path: Path) -> FileLock:
+    """Allow the publishing thread to hold the same lock through its manifest."""
+    lock_path = artifact_file_lock_path(path)
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    return FileLock(str(lock_path), is_singleton=True)
 
 
 @dataclass(frozen=True)
@@ -191,9 +202,7 @@ class ArtifactStore:
         if guard is not None:
             guard()
         path.parent.mkdir(parents=True, exist_ok=True)
-        lock_path = artifact_file_lock_path(path)
-        lock_path.parent.mkdir(parents=True, exist_ok=True)
-        with FileLock(str(lock_path)):
+        with artifact_file_lock(path):
             if guard is not None:
                 guard()
             if (path.exists() or path.is_symlink()) and not overwrite:
@@ -303,9 +312,7 @@ class ArtifactStore:
         guard = self._effective_commit_guard(commit_guard)
         if guard is not None:
             guard()
-        lock_path = artifact_file_lock_path(path)
-        lock_path.parent.mkdir(parents=True, exist_ok=True)
-        with FileLock(str(lock_path)):
+        with artifact_file_lock(path):
             if guard is not None:
                 guard()
             if path.exists() and not overwrite:
@@ -537,7 +544,7 @@ class ArtifactStore:
                 )
 
         summary = build_asset_quality_summary(
-            article.assets,
+            article_assets_for_audit(article, asset_profile),
             asset_failures=(
                 asset_failures
                 if asset_failures is not None

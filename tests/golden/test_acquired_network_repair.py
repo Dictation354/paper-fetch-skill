@@ -1,17 +1,20 @@
 """Real IOP/arXiv supplementary indexes and retained T&F body image bytes."""
 
+from urllib.parse import parse_qsl, urlsplit
+
 import pymupdf
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.providers import _iop_html
 from paper_fetch.providers._arxiv_ancillary import discover_arxiv_ancillary_assets
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.iop import IopClient
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.acquired_publisher_inputs import _record, _response
+from tests.support.browser_assets import browser_payload
 from tests.support.iop_provider import (
     _FakeIopSupplementaryIndexFetcher,
     _iop_supplementary_test_deps,
@@ -47,7 +50,7 @@ def test_tandf_original_jpeg_matches_browser_recovered_figure(index):
     assert mean_error / 255 < 0.01
 
 
-def test_iop_real_article_index_and_link_metadata():
+def test_iop_real_article_index_and_link_metadata(monkeypatch):
     doi = "10.1088/1748-9326/ab7d02"
     source = f"https://iopscience.iop.org/article/{doi}"
     html = golden_criteria_asset(doi, "original.html").read_text()
@@ -59,37 +62,42 @@ def test_iop_real_article_index_and_link_metadata():
     fetcher = _FakeIopSupplementaryIndexFetcher(_response(index_record, index_body))
     transport = RecordingTransport({})
     client = IopClient(transport, {}, deps=_iop_supplementary_test_deps(fetcher))
-    markdown, extraction = client.extract_markdown(html, source, metadata=metadata)
-    payload = RawFulltextPayload(
-        provider="iop",
-        content=ProviderContent(
-            route_kind="html",
-            source_url=source,
-            content_type="text/html",
-            body=html.encode(),
-            markdown_text=markdown,
-            merged_metadata=metadata,
-            diagnostics={"extraction": extraction},
-        ),
-    )
+    payload = browser_payload(client, html, source, metadata)
+    monkeypatch.setattr(client, "fetch_raw_fulltext", lambda *a, **kw: payload)
+    anchor = BeautifulSoup(index_body, "lxml").select_one("#supplementarydata a#supp1")
+    signed = urlsplit(anchor["href"])
+    keys = [key for key, _ in parse_qsl(signed.query)]
+    assert "X-Amz-Signature" in keys and all(key.startswith("X-Amz-") for key in keys)
     with RuntimeContext(env={}, transport=transport) as context:
         assets, failures = client._resolve_supplementary_data_assets(
             doi, payload, indexes, context=context
         )
+        article = client.fetch_result(
+            doi, metadata, None, asset_profile="all", context=context
+        ).article
     assert not failures and len(assets) == 1
     assert fetcher.closed and len(fetcher.calls) == 1
     assert assets[0]["source_ref"] == "supp1"
-    assert "ERL_15_5_054014_suppdata.pdf" in assets[0]["url"]
+    assert "ERL_15_5_054014_suppdata.pdf" in signed.path
+    assert assets[0]["url"] == anchor["href"]
     assert not transport.calls
-    article = client.to_article_model(metadata, payload, downloaded_assets=assets)
     rendered = article.to_ai_markdown(
         include_refs="all", max_tokens="full_text", asset_profile="all"
     )
     assert article.quality.has_fulltext and len(article.references) == 27
-    assert any(
-        assets[0]["url"] in (a.original_url, a.download_url, a.source_url)
-        for a in article.assets
+    inventory = article.diagnostics["attached_supplementary"]
+    assert (
+        inventory["identity_verified"] and inventory["discovery_status"] == "complete"
     )
+    (item,) = inventory["assets"]
+    assert item["url"] == item["source_href"] == signed._replace(query="").geturl()
+    assert item["source_page_url"] == indexes[0] and item["source_ref"] == anchor["id"]
+    (origin,) = item["origins"]
+    page = payload.content.source_inputs.sources.resources[
+        origin["source"]["resource_id"]
+    ]
+    assert page.url == indexes[0] and page.parent.role == "index"
+    assert "X-Amz-Signature" not in article.to_json() + rendered
     assert "Supplementary data" in rendered
     assert "internal variability" in rendered
 

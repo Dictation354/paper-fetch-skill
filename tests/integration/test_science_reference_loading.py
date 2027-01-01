@@ -3,10 +3,11 @@
 import json
 
 import pytest
+from bs4 import BeautifulSoup
 
 from paper_fetch.providers._science_html import (
-    finalize_extraction,
     prepare_browser_page,
+    reference_payload,
 )
 
 
@@ -56,7 +57,7 @@ def test_science_loads_visible_reference_pages_or_reports_missing_targets(
     page.route("**/*", lambda route: route.fulfill(body=html, content_type="text/html"))
     page.goto("https://www.science.org/doi/10.1126/example")
     preparation = prepare_browser_page(page, timeout_ms=10000 if loadable else 500)
-    _, extraction = finalize_extraction(page.content(), page.url, "Result 55.", {})
+    extraction = reference_payload(BeautifulSoup(page.content(), "lxml"), page.url)
     assert preparation["references_before"] == 10
     assert len(extraction["references"]) == (100 if loadable else 10)
     assert preparation["missing_reference_targets"] == ([] if loadable else ["R55"])
@@ -151,8 +152,8 @@ def test_science_ids_and_noise_links_arrive_before_reference_text(
         load_text,
     )
     result = prepare_browser_page(page, timeout_ms=5000 if load_text else 500)
-    _, extraction = finalize_extraction(
-        page.content(), "https://www.science.org/doi/example", "Body", {}
+    extraction = reference_payload(
+        BeautifulSoup(page.content(), "lxml"), "https://www.science.org/doi/example"
     )
     assert result["references_before"] == 1
     assert result["extractable_references_before"] == 0
@@ -213,8 +214,8 @@ def test_browser_extracts_mixed_templates_and_skips_empty_leading_citation(
           </div></div>
         </section>""")
     result = prepare_browser_page(science_page, timeout_ms=0)
-    _, extraction = finalize_extraction(
-        science_page.content(), science_page.url, "", {}
+    extraction = reference_payload(
+        BeautifulSoup(science_page.content(), "lxml"), science_page.url
     )
     assert result["extractable_references_after"] == len(extraction["references"]) == 2
     assert not result["timed_out"]

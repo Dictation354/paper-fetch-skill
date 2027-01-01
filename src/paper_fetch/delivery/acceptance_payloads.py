@@ -22,6 +22,10 @@ def compact_acceptance_payload(
             else {}
         ),
         "overall": report.overall.value,
+        "fidelity": report.fidelity.model_dump(
+            mode="json",
+            include={"status", "scope", "issue_codes", "snapshot_status"},
+        ),
         "identity": report.identity.status.value,
         "fetch": report.fetch.status.value,
         "content": report.content.status.value,

@@ -142,9 +142,16 @@ def test_fulltext_optional_metadata_preserves_content_and_records_fallback(
         },
         extracted_assets=[{"url": "https://arxiv.org/html/figure.png"}],
     )
-    monkeypatch.setattr(
-        client, "_fetch_html_payload", lambda _metadata, browser: payload
-    )
+
+    def fetch_html(_metadata, browser, *, catalogue):
+        if successful:
+            assert catalogue["arxiv_id"] == arxiv_id
+            assert catalogue["title"] == "API title"
+        else:
+            assert catalogue is None
+        return payload
+
+    monkeypatch.setattr(client, "_fetch_html_payload", fetch_html)
     with RuntimeContext(env={}) as context:
         result = client.fetch_raw_fulltext(
             f"10.48550/arxiv.{arxiv_id}", {}, context=context
@@ -241,7 +248,6 @@ def test_structure_dom_entry_matches_string_entry_and_preserves_input(html):
             "",
             {"doi": "10.1000/test"},
             html_text=html,
-            structure_html_text=html,
             **kwargs,
         )
         assert parser.call_count == 1
@@ -380,3 +386,48 @@ def test_annualreviews_assets_reuse_the_cleaned_body(monkeypatch):
     )
     assert cleanup.call_count == 1
     assert extraction["extracted_assets"]
+
+
+def test_author_and_access_checks_share_only_the_unmodified_primary(monkeypatch):
+    from paper_fetch.extraction.source_ledger import html_document, primary_html
+    from paper_fetch.providers._html_authors import extract_meta_authors
+
+    html = """<meta name="citation_doi" content="10.1000/test">
+        <meta name="citation_author" content="Ada Lovelace">
+        <article><div class="abstract">Measurements in two regions.</div>
+        <aside>Publisher controls</aside>
+        <div class="paywall"><p>Purchase access to this article</p></div></article>"""
+    url = "https://example.test/10.1000/test"
+
+    def assess():
+        return html_availability.assess_html_fulltext_availability(
+            "", {"doi": "10.1000/test"}, provider="aip", final_url=url, html_text=html
+        )
+
+    expected = assess()
+    assert expected.confirmed_article_paywall["confirmed"]
+    parsed = []
+    init = BeautifulSoup.__init__
+
+    def count(self, markup="", *args, **kwargs):
+        if markup == html:
+            parsed.append(args[0])
+        return init(self, markup, *args, **kwargs)
+
+    with html_document("aip", html, url) as sources:
+        root = sources.roots["primary"]
+        before = str(root)
+        monkeypatch.setattr(BeautifulSoup, "__init__", count)
+        assert primary_html(html) is root
+        assert extract_meta_authors(html, keys={"citation_author"}) == ["Ada Lovelace"]
+        assert assess() == expected
+        # The independent access detector uses html.parser. Only its own
+        # private DOM may be stripped of hidden or non-reading elements.
+        assert parsed == ["html.parser"]
+        assert str(root) == before
+        edited = html.replace("Ada Lovelace", "Grace Hopper")
+        assert primary_html(edited) is None
+        assert extract_meta_authors(edited, keys={"citation_author"}) == [
+            "Grace Hopper"
+        ]
+    assert primary_html(html) is None

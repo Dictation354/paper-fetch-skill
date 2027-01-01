@@ -1,5 +1,76 @@
 {
-  "schema_version": 3,
+  "schema_version": 5,
+  "fidelity": {
+    "status": "passed",
+    "coverage_level": "deep",
+    "global_gate": "passed",
+    "gates": {
+      "G1": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 9745,
+        "checked": 9745,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G2": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 2842,
+        "checked": 2842,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G3": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 218,
+        "checked": 218,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G4": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 2880,
+        "checked": 2880,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G5": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 1011,
+        "checked": 1011,
+        "issue_codes": [],
+        "reason": null
+      },
+      "G6": {
+        "scope": "fulltext",
+        "status": "passed",
+        "expected": 287,
+        "checked": 287,
+        "issue_codes": [],
+        "reason": null
+      }
+    },
+    "deep_scope": {
+      "status": "passed",
+      "templates": [
+        {
+          "provider": "elsevier",
+          "route": "browser_html",
+          "template": "sciencedirect",
+          "resource_id": "primary",
+          "rule_version": "1",
+          "status": "passed",
+          "issue_codes": []
+        }
+      ]
+    },
+    "issue_codes": [],
+    "snapshot_status": "not_requested"
+  },
   "overall": "degraded",
   "target": "paper",
   "identity": {
@@ -22,7 +93,7 @@
     "status": "fulltext",
     "has_fulltext": true,
     "has_abstract": true,
-    "token_estimate": 16450,
+    "token_estimate": 16047,
     "semantic_losses": {
       "table_fallback_count": 0,
       "table_layout_degraded_count": 0,
@@ -33,7 +104,7 @@
         {
           "node_id": "formula-1",
           "source_tex": "",
-          "final_latex": "Z_{i,j} = \\frac{x_{i,j} - \\mu_{i}}{\\delta_{i}}",
+          "final_latex": "\\text{NDVI} = \\frac{\\left({R_{\\text{NIR}} - R_{\\text{Red}}} \\right)}{\\left({R_{\\text{NIR}} + R_{\\text{Red}}} \\right)}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -42,7 +113,7 @@
         {
           "node_id": "formula-2",
           "source_tex": "",
-          "final_latex": "\\mathit{AI} = \\frac{\\sum\\limits_{i = 1}^{30}{(\\frac{\\text{P}_{i}}{\\text{PET}_{i}})}}{30}",
+          "final_latex": "\\text{EVI} = \\frac{2.5 \\times \\left({R_{\\text{NIR}} - R_{\\text{Red}}} \\right)}{\\left({R_{\\text{NIR}} + 6 \\times R_{\\text{Red}} - 7.5 \\times R_{\\text{Blue}} + 1} \\right)}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -51,7 +122,7 @@
         {
           "node_id": "formula-3",
           "source_tex": "",
-          "final_latex": "\\left\\{\\begin{matrix} {\\text{VSDI}_{\\text{dry}} = a \\times \\text{NDVI} + b} \\\\ {\\text{VSDI}_{\\text{wet}} = a' \\times \\text{NDVI} + b'} \\end{matrix} \\right.",
+          "final_latex": "\\text{NDIIB6} = \\frac{\\left({R_{\\mathit{NIR}} - R_{SWIR2}} \\right)}{\\left({R_{\\mathit{NIR}} + R_{SWIR2}} \\right)}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -60,7 +131,7 @@
         {
           "node_id": "formula-4",
           "source_tex": "",
-          "final_latex": "\\text{NDVI} = \\frac{\\left({R_{\\text{NIR}} - R_{\\text{Red}}} \\right)}{\\left({R_{\\text{NIR}} + R_{\\text{Red}}} \\right)}",
+          "final_latex": "\\begin{matrix} {\\text{WET} = 0.1147 \\times R_{\\text{Red}} + 0.2489 \\times R_{\\text{NIR}}} \\\\ {+ 0.2408 \\times R_{\\text{Blue}} + 0.3132 \\times R_{\\text{Green}}} \\\\ {- 0.3122 \\times R_{\\text{SWIR1}} - 0.6416 \\times R_{\\text{SWIR2}}} \\\\ {- 0.5087 \\times R_{\\text{SWIR3}}} \\end{matrix}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -69,7 +140,7 @@
         {
           "node_id": "formula-5",
           "source_tex": "",
-          "final_latex": "\\text{EVI} = \\frac{2.5 \\times \\left({R_{\\text{NIR}} - R_{\\text{Red}}} \\right)}{\\left({R_{\\text{NIR}} + 6 \\times R_{\\text{Red}} - 7.5 \\times R_{\\text{Blue}} + 1} \\right)}",
+          "final_latex": "\\text{VSDI} = 1 - \\left({\\left({R_{\\text{SWIR2}} - R_{\\text{Blue}}} \\right) + \\left({R_{\\text{Red}} - R_{\\text{Blue}}} \\right)} \\right)",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -78,7 +149,7 @@
         {
           "node_id": "formula-6",
           "source_tex": "",
-          "final_latex": "\\text{NDIIB6} = \\frac{\\left({R_{\\mathit{NIR}} - R_{SWIR2}} \\right)}{\\left({R_{\\mathit{NIR}} + R_{SWIR2}} \\right)}",
+          "final_latex": "Z_{i,j} = \\frac{x_{i,j} - \\mu_{i}}{\\delta_{i}}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -87,7 +158,7 @@
         {
           "node_id": "formula-7",
           "source_tex": "",
-          "final_latex": "\\begin{matrix} {\\text{WET} = 0.1147 \\times R_{\\text{Red}} + 0.2489 \\times R_{\\text{NIR}}} \\\\ {+ 0.2408 \\times R_{\\text{Blue}} + 0.3132 \\times R_{\\text{Green}}} \\\\ {- 0.3122 \\times R_{\\text{SWIR1}} - 0.6416 \\times R_{\\text{SWIR2}}} \\\\ {- 0.5087 \\times R_{\\text{SWIR3}}} \\end{matrix}",
+          "final_latex": "Z_{i,j}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -96,7 +167,7 @@
         {
           "node_id": "formula-8",
           "source_tex": "",
-          "final_latex": "\\text{VSDI} = 1 - \\left({\\left({R_{\\text{SWIR2}} - R_{\\text{Blue}}} \\right) + \\left({R_{\\text{Red}} - R_{\\text{Blue}}} \\right)} \\right)",
+          "final_latex": "i",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -105,7 +176,7 @@
         {
           "node_id": "formula-9",
           "source_tex": "",
-          "final_latex": "Z_{i,j}",
+          "final_latex": "j",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -114,7 +185,7 @@
         {
           "node_id": "formula-10",
           "source_tex": "",
-          "final_latex": "i",
+          "final_latex": "x_{i,j}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -123,7 +194,7 @@
         {
           "node_id": "formula-11",
           "source_tex": "",
-          "final_latex": "j",
+          "final_latex": "\\mu_{i}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -132,7 +203,7 @@
         {
           "node_id": "formula-12",
           "source_tex": "",
-          "final_latex": "x_{i,j}",
+          "final_latex": "\\delta_{i}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -141,7 +212,7 @@
         {
           "node_id": "formula-13",
           "source_tex": "",
-          "final_latex": "\\mu_{i}",
+          "final_latex": "\\mathit{AI} = \\frac{\\sum\\limits_{i = 1}^{30}{(\\frac{\\text{P}_{i}}{\\text{PET}_{i}})}}{30}",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -150,7 +221,7 @@
         {
           "node_id": "formula-14",
           "source_tex": "",
-          "final_latex": "\\delta_{i}",
+          "final_latex": "\\left\\{\\begin{matrix} {\\text{VSDI}_{\\text{dry}} = a \\times \\text{NDVI} + b} \\\\ {\\text{VSDI}_{\\text{wet}} = a' \\times \\text{NDVI} + b'} \\end{matrix} \\right.",
           "valid": true,
           "validation_errors": [],
           "backend": "texmath",
@@ -301,14 +372,29 @@
           "style_degradations": []
         }
       ]
-    }
+    },
+    "formula_summary": null
   },
   "asset": {
     "requested": false,
     "profile": "none",
+    "observations": [],
+    "object_counts": {
+      "body": {
+        "figure": 13,
+        "table": 2
+      }
+    },
+    "media_obligations": {
+      "body": 0,
+      "supplementary": 0
+    },
+    "media_files": 0,
+    "pdf_exports": {},
     "audited": false,
+    "discovery_status": null,
     "expected": null,
-    "discovered": 0,
+    "discovered": 13,
     "attempted": 0,
     "local": 0,
     "full_size": 0,
@@ -317,8 +403,8 @@
     "failed": 0,
     "placeholder_suspected": 0,
     "not_archived": 0,
-    "remote_link_count": 0,
-    "remote_only_count": 0,
+    "remote_link_count": 13,
+    "remote_only_count": 13,
     "body_assets": {
       "discovered": 0,
       "attempted": 0,

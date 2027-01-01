@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
-from paper_fetch.extraction.html._runtime import body_metrics
 from paper_fetch.providers import _springer_dom, _springer_markdown
 from paper_fetch.providers.browser_workflow.html_extraction import (
     extract_atypon_browser_workflow_markdown,
@@ -99,27 +98,21 @@ BROWSER_WORKFLOW_REJECT_CASES = {
 BROWSER_WORKFLOW_ACCEPT_CASES = {
     "science": {
         "doi": "10.1126/science.aeg3511",
-        "provider": "science",
         "fixture": SCIENCE_ENTITLED_FIXTURE,
         "final_url": "https://www.science.org/doi/full/10.1126/science.aeg3511",
         "extractor": "science",
-        "fallback_title": "Magma plumbing beneath Yellowstone",
     },
     "wiley": {
         "doi": "10.1111/gcb.16998",
-        "provider": "wiley",
         "fixture": WILEY_ENTITLED_FIXTURE,
         "final_url": "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.16998",
         "extractor": "wiley",
-        "fallback_title": "Drought thresholds that impact vegetation reveal the divergent responses of vegetation growth to drought across China",
     },
     "pnas": {
         "doi": "10.1073/pnas.2309123120",
-        "provider": "pnas",
         "fixture": PNAS_ENTITLED_FIXTURE,
         "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2309123120",
         "extractor": "pnas",
-        "fallback_title": "Amazon deforestation causes strong regional warming",
     },
 }
 
@@ -164,30 +157,16 @@ class HtmlAvailabilityTests(unittest.TestCase):
     def _assert_accepted_browser_workflow_case(self, case_name: str) -> None:
         case = BROWSER_WORKFLOW_ACCEPT_CASES[case_name]
         html = case["fixture"].read_text(encoding="utf-8")
-        markdown, info = _extract_browser_workflow_markdown(
+        _, info = _extract_browser_workflow_markdown(
             case["extractor"],
             html,
             case["final_url"],
             metadata={"doi": case["doi"]},
         )
-        title = info.get("title") or case["fallback_title"]
-        diagnostics = assess_html_fulltext_availability(
-            markdown,
-            {
-                "title": title,
-                "doi": case["doi"],
-                "abstract": info.get("abstract_text") or "",
-            },
-            provider=case["provider"],
-            html_text=html,
-            title=title,
-            final_url=case["final_url"],
-            section_hints=info.get("section_hints"),
-        )
-
-        self.assertTrue(diagnostics.accepted)
-        self.assertEqual(diagnostics.content_kind, "fulltext")
-        self.assertEqual(diagnostics.blocking_fallback_signals, [])
+        diagnostics = info["availability_diagnostics"]
+        self.assertTrue(diagnostics["accepted"])
+        self.assertEqual(diagnostics["content_kind"], "fulltext")
+        self.assertEqual(diagnostics["blocking_fallback_signals"], [])
 
     def test_body_metrics_excludes_real_structural_back_matter_and_chrome_headings(
         self,
@@ -197,7 +176,6 @@ class HtmlAvailabilityTests(unittest.TestCase):
                 "doi": "10.1111/gcb.15322",
                 "raw_phrase": "research funding",
                 "retained": True,
-                "provider": "wiley",
                 "source_url": "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.15322",
                 "extractor": "wiley",
             },
@@ -205,7 +183,6 @@ class HtmlAvailabilityTests(unittest.TestCase):
                 "doi": "10.1126/sciadv.abg9690",
                 "raw_phrase": "statement of competing interests",
                 "retained": False,
-                "provider": "science",
                 "source_url": "https://www.science.org/doi/10.1126/sciadv.abg9690",
                 "extractor": "science",
             },
@@ -222,12 +199,7 @@ class HtmlAvailabilityTests(unittest.TestCase):
                     case["source_url"],
                     metadata={"doi": case["doi"]},
                 )
-                metrics = body_metrics(
-                    markdown,
-                    {"doi": case["doi"]},
-                    section_hints=info.get("section_hints"),
-                    noise_profile=case["provider"],
-                )
+                metrics = info["availability_diagnostics"]["body_metrics"]
 
                 self.assertEqual(
                     case["raw_phrase"] in markdown.casefold(), case["retained"]
@@ -248,12 +220,14 @@ class HtmlAvailabilityTests(unittest.TestCase):
             nature_html,
             "https://www.nature.com/articles/nature13376",
         )
-        nature_metrics = body_metrics(
+        nature_metrics = assess_html_fulltext_availability(
             nature_payload["markdown_text"],
             {"doi": "10.1038/nature13376"},
-            section_hints=nature_payload["section_hints"],
-            noise_profile="springer_nature",
-        )
+            provider="springer",
+            html_text=nature_html,
+            structure_dom=nature_payload["structure_dom"],
+            confirmed_body_sections=nature_payload["confirmed_body_sections"],
+        ).body_metrics
 
         self.assertNotIn("acknowledgements", nature_metrics["text"].casefold())
         self.assertNotIn(
@@ -288,6 +262,9 @@ class HtmlAvailabilityTests(unittest.TestCase):
                     html,
                     source_url,
                 )
+                (abstract,) = extraction_payload["abstract_sections"]
+                self.assertTrue(abstract.text)
+                metadata["abstract"] = abstract.text
                 diagnostics = assess_html_fulltext_availability(
                     extraction_payload["markdown_text"],
                     metadata,
@@ -295,7 +272,10 @@ class HtmlAvailabilityTests(unittest.TestCase):
                     html_text=html,
                     title=str(metadata.get("title") or ""),
                     final_url=source_url,
-                    section_hints=extraction_payload["section_hints"],
+                    structure_dom=extraction_payload["structure_dom"],
+                    confirmed_body_sections=extraction_payload[
+                        "confirmed_body_sections"
+                    ],
                 )
 
                 self.assertFalse(diagnostics.accepted)
@@ -309,9 +289,9 @@ class HtmlAvailabilityTests(unittest.TestCase):
                 self.assertFalse(
                     ancillary_headings
                     & {
-                        str(hint.get("heading") or "")
-                        for hint in extraction_payload["section_hints"]
-                        if hint.get("kind") == "body"
+                        section.heading
+                        for section in extraction_payload["body_sections"]
+                        if section.kind == "body"
                     }
                 )
 
