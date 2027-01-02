@@ -352,3 +352,6 @@ def test_cli_partial_download_preserves_files_and_index(
     ).read_bytes() == b"a,b\n1,2\n"
     assert "/missing.csv" in Path(receipt["supplementary_index_path"]).read_text()
     assert sorted(calls) == ["/missing.csv", "/partial", "/support.csv"]
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

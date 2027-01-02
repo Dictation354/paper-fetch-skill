@@ -10,12 +10,23 @@ import sys
 from pathlib import Path
 from typing import Any, BinaryIO, cast
 
-from .chromium_launcher import SHUTDOWN_GRACE_SECONDS, descendant_process_groups
 from .paths import _atomic_write_json
+from .process_lifetime import (
+    SHUTDOWN_GRACE_SECONDS,
+    descendant_process_groups,
+    recorded_process_groups,
+)
 
 
 class ManagedProcess:
-    def __init__(self, root: Path, settings: dict[str, Any], env: dict[str, str]):
+    def __init__(
+        self,
+        root: Path,
+        settings: dict[str, Any],
+        env: dict[str, str],
+        *,
+        launcher: str = "service_launcher.py",
+    ):
         self.root = root
         self.log = root / "service.log"
         self.job = None
@@ -36,8 +47,8 @@ class ManagedProcess:
                 ],
             },
         )
-        launcher = Path(__file__).with_name("chromium_launcher.py")
-        command = [sys.executable, "-I", "-S", str(launcher), str(config)]
+        launcher_path = Path(__file__).with_name(launcher)
+        command = [sys.executable, "-I", "-S", str(launcher_path), str(config)]
         options: dict[str, Any] = {}
         with contextlib.ExitStack() as stack:
             if os.name != "nt":
@@ -76,7 +87,10 @@ class ManagedProcess:
             raise
 
     def track_process_groups(self) -> None:
-        if os.name == "nt" or self.process.poll() is not None:
+        if os.name == "nt":
+            return
+        self.groups.update(recorded_process_groups(self.root))
+        if self.process.poll() is not None:
             return
         # Chrome can spawn helpers as a detached process-group
         # leader. Retain its group while the controller still owns the tree.

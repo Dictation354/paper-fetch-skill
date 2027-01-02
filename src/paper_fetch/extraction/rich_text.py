@@ -647,6 +647,9 @@ def _inline(
                 source = replace(source, role="document_link")
             return (Link(source, href, tuple(items), target_ids=ids),)
     style = _STYLE.get(name)
+    if name == "underline" and isinstance(node, Element):
+        if (inputs := current_sources.get()) and node in inputs.xml_underlines:
+            style = "u"
     if not style and (classes := attr(node, "class").split()):
         inputs = current_sources.get()
         rules = inputs.html_rules if inputs and isinstance(node, Tag) else None

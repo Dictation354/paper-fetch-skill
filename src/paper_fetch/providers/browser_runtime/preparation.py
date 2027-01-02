@@ -191,7 +191,14 @@ class Component:
             and marker.read_bytes() == MANIFEST[self.key]["sha256"].encode("ascii")
             and self.entry.is_file()
             and (
-                (self.entry.parent / "undetected_chromedriver/__init__.py").is_file()
+                all(
+                    (self.entry.parent / source).is_file()
+                    for source in (
+                        "undetected_chromedriver/__init__.py",
+                        "engines/chrome_engine.py",
+                        "utils.py",
+                    )
+                )
                 if self.key == "solverr"
                 else os.access(self.entry, os.X_OK)
             )
@@ -315,6 +322,8 @@ class SolverrRuntime:
     driver: Path
     chrome_version: str
     driver_version: str
+    dependencies: Path | None = None
+    stealth_executable: Path | None = None
 
 
 def _version(path: Path, budget: PreparationBudget, *, chrome: bool) -> str:
@@ -383,10 +392,23 @@ def prepare_solverr(
                 raise ValueError(
                     f"Incompatible Chrome {cv} and ChromeDriver {dv}. Configure matching binaries."
                 )
-            return SolverrRuntime(items[0].entry.parent, chrome, driver, cv, dv)
+            from .service_dependencies import prepare_dependencies, prepare_stealth
+
+            dependencies = prepare_dependencies(cache, limit)
+            stealth_executable = prepare_stealth(dependencies, limit, cache=cache)
+            return SolverrRuntime(
+                items[0].entry.parent,
+                chrome,
+                driver,
+                cv,
+                dv,
+                dependencies,
+                stealth_executable,
+            )
         except (
             OSError,
             ValueError,
+            RuntimeError,
             subprocess.SubprocessError,
             zipfile.BadZipFile,
         ) as exc:

@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urljoin, urlsplit
+from xml.etree.ElementTree import Element
 
 from bs4 import BeautifulSoup, Tag
 
@@ -27,7 +28,7 @@ from ..models.segments import Segment
 from ..publisher_identity import doi_matches_expected
 from ..redaction import redact_url_parameters
 from ..utils import normalize_text, sanitize_filename
-from ..xml_security import parse_xml
+from ..xml_security import XmlParseFailure, parse_xml
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 
 INLINE_SVG_PREFIX = "data:image/svg+xml;base64,"
@@ -78,12 +79,61 @@ def verified_bitmap(data: bytes, max_pixels: int) -> bool:
     )
 
 
-def _standalone_svg(node: Tag, source_url: str, bitmap=None) -> bytes:
+def _clipped_bitmap(svg: Element) -> str | None:
+    """Require a single LaTeXML image wholly to the right of the unit canvas."""
+    if (
+        svg.get("width") != "1"
+        or svg.get("height") != "1"
+        or svg.get("viewBox") != "0 0 1 1"
+        or "transform" in svg.attrib
+        or not svg.get("id")
+        or any(text.strip() for text in svg.itertext())
+    ):
+        return None
+    # The entire drawing must be one unbranched chain of layout wrappers.
+    chain = list(svg.iter())
+    if [
+        element.tag.rsplit("}", 1)[-1] for element in chain
+    ] != "svg g foreignObject span span div span img".split() or any(
+        len(element) > 1 for element in chain
+    ):
+        return None
+    _, group, foreign, _, _, _, inner, image = chain
+    if (
+        not image.get("id")
+        or image.tag != "{http://www.w3.org/1999/xhtml}img"
+        or "ltx_transformed_inner" not in inner.get("class", "").split()
+        or "ltx_graphics" not in image.get("class", "").split()
+    ):
+        return None
+    shift = re.fullmatch(
+        r"translate\(0,1\) matrix\(1 0 0 -1 0 0\) matrix\(1\.0 0\.0 0\.0 1\.0 (\d+\.\d+) -?\d+\.\d+\)",
+        group.get("transform", ""),
+    )
+    offset = re.fullmatch(
+        r"transform:translate\((-?\d+\.\d+)pt,-?\d+\.\d+pt\) scale\(0\.5,0\.5\)\s*;",
+        inner.get("style", ""),
+    )
+    if (
+        not shift
+        or not offset
+        or "x" in foreign.attrib
+        or foreign.get("transform") != f"matrix(1 0 0 -1 0 {foreign.get('height')})"
+        or float(shift[1]) + min(0, float(offset[1]) * 96 / 72) <= 1
+    ):
+        return None
+    return image.get("src")
+
+
+def _standalone_svg(
+    node: Tag, source_url: str, bitmap=None
+) -> tuple[bytes, str | None]:
     svg = copy.deepcopy(node)
     # XHTML loses its page base when saved. Only inline an identified bitmap
     # inside the exact version's directory, without changing the SVG layout.
     embeds = svg.select("foreignobject img[src]")
     external = False
+    original_png = None
     version = arxiv_id_from_url(source_url) if embeds else ""
     official = bool(version and source_url == canonical_arxiv_html_url(version))
     for image in embeds:
@@ -109,7 +159,7 @@ def _standalone_svg(node: Tag, source_url: str, bitmap=None) -> bytes:
                     svg.get("width") == svg.get("height") == "1"
                     and svg.get("viewbox") == "0 0 1 1"
                 ):
-                    external = True
+                    original_png = source_url + "/" + path
                 continue
         external = True
         address = redact_url_parameters(address)
@@ -118,8 +168,6 @@ def _standalone_svg(node: Tag, source_url: str, bitmap=None) -> bytes:
             if target.startswith(source_url + "/"):
                 address = target
         image["src"] = address
-    if external and (sources := current_sources.get()) is not None:
-        sources.unresolved_media.append(source_ref(node, "embedded_image"))
     # HTML parsers lowercase SVG's case-sensitive XML names. Restore their
     # serialization spelling, without changing paths, text or layout values.
     names = {"foreignobject": "foreignObject", "clippath": "clipPath"}
@@ -145,7 +193,19 @@ def _standalone_svg(node: Tag, source_url: str, bitmap=None) -> bytes:
         if element.name == "svg":
             element["xmlns"] = "http://www.w3.org/2000/svg"
     svg["xmlns:xlink"] = "http://www.w3.org/1999/xlink"
-    return str(svg).encode("utf-8")
+    vector = str(svg).encode("utf-8")
+    if original_png:
+        try:
+            external = external or not _clipped_bitmap(
+                parse_xml(vector, source="arXiv inline SVG")
+            )
+        except XmlParseFailure:
+            external = True
+    if external:
+        if (sources := current_sources.get()) is not None:
+            sources.unresolved_media.append(source_ref(node, "embedded_image"))
+        original_png = None
+    return vector, original_png
 
 
 def _table_change(node: Tag) -> tuple[str, str] | None:
@@ -540,6 +600,7 @@ def prepare_arxiv_graphics(article: Tag, source_url: str, bitmap=None) -> None:
                 or node.find("foreignobject") is None
             ):
                 continue
+        original_png = None
         if node.name == "object":
             if node.get("type") != "image/svg+xml" and not str(
                 node.get("data", "")
@@ -548,9 +609,8 @@ def prepare_arxiv_graphics(article: Tag, source_url: str, bitmap=None) -> None:
             target = urljoin(source_url, str(node["data"]))
             kind = "arxiv_html_object"
         else:
-            target = INLINE_SVG_PREFIX + base64.b64encode(
-                _standalone_svg(node, source_url, bitmap)
-            ).decode("ascii")
+            vector, original_png = _standalone_svg(node, source_url, bitmap)
+            target = INLINE_SVG_PREFIX + base64.b64encode(vector).decode("ascii")
             kind = "arxiv_inline_svg"
         image = factory.new_tag("img")
         image.attrs = {
@@ -576,7 +636,9 @@ def prepare_arxiv_graphics(article: Tag, source_url: str, bitmap=None) -> None:
                 image["data-paper-fetch-background-color"] = change[1]
         image["src"] = target
         image["data-paper-fetch-source-kind"] = kind
-        image["data-paper-fetch-full-size-url"] = target
+        image["data-paper-fetch-full-size-url"] = original_png or target
+        if original_png:
+            image["data-paper-fetch-download-url"] = original_png
         node.replace_with(image)
     # Resolve both Markdown-rendered and table-rendered images in their source
     # context. Do not deduplicate separate legitimate occurrences.
@@ -943,8 +1005,16 @@ def prepare_arxiv_floats(article: Tag, source_url: str) -> None:
             figure["data-paper-fetch-label"] = heading
 
 
+def _embedded_png(root: Element) -> bytes:
+    prefix = "data:image/png;base64,"
+    address = _clipped_bitmap(root)
+    if not address or not address.startswith(prefix):
+        raise ValueError("Missing original arXiv bitmap")
+    return base64.b64decode(address[len(prefix) :], validate=True)
+
+
 def save_arxiv_inline_svgs(assets, *, output_dir, article_id, source_url, context):
-    """Publish already acquired vector bytes through the usual store and budget."""
+    """Publish the vector or its sole clipped bitmap through the same file budget."""
     result: dict[str, list[dict[str, Any]]] = {"assets": [], "asset_failures": []}
     budget = context.asset_budget or AssetBudget()
     store = context.artifact_store or ArtifactStore.from_download_dir(output_dir)
@@ -959,9 +1029,19 @@ def save_arxiv_inline_svgs(assets, *, output_dir, article_id, source_url, contex
             body = base64.b64decode(
                 asset["url"][len(INLINE_SVG_PREFIX) :], validate=True
             )
+            suffix = ".svg"
+            mime = "image/svg+xml"
+            if asset.get("download_url"):
+                body = _embedded_png(parse_xml(body, source="arXiv inline SVG"))
+                suffix = ".png"
+                mime = "image/png"
+                asset = dict(
+                    asset,
+                    conversion={"reason": "svg_bitmap_outside_viewbox"},
+                )
             with budget.reserve(declared_bytes=len(body)) as reservation:
                 reservation.consume(len(body))
-                filename = sanitize_filename(str(asset["image_id"])) + ".svg"
+                filename = sanitize_filename(str(asset["image_id"])) + suffix
                 with reservation.commit_critical_section():
                     path = store.write_bytes_file(
                         folder / filename, body, commit_guard=context.raise_if_cancelled
@@ -974,7 +1054,7 @@ def save_arxiv_inline_svgs(assets, *, output_dir, article_id, source_url, contex
                     "source_url": origin,
                     "downloaded_bytes": len(body),
                     "download_tier": "full_size",
-                    "content_type": "image/svg+xml",
+                    "content_type": mime,
                 }
             )
         except (AssetBudgetExceeded, OSError, ValueError) as exc:
@@ -1014,9 +1094,14 @@ def inline_svg_matches(
         return False
     try:
         data = base64.b64decode(asset["url"][len(INLINE_SVG_PREFIX) :], validate=True)
+        root = parse_xml(data, source="arXiv inline SVG")
+        if png := asset.get("download_url"):
+            page = asset["source_url"].split("#", 1)[0]
+            if png != asset.get("full_size_url") or not png.startswith(page + "/"):
+                return False
+            data = _embedded_png(root)
         if hashlib.sha256(data).hexdigest() != digest:
             return False
-        root = parse_xml(data, source="arXiv inline SVG")
     except ValueError:
         return False
     return root.tag == "{http://www.w3.org/2000/svg}svg" and root.get("id") == image_id

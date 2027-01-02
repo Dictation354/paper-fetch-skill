@@ -359,6 +359,10 @@ def _restore_assets(root, record, bundle, client, payload, context):
             and source.get("source_kind") not in client.retained_graphics
         ):
             continue
+        if regenerated := client.regenerate_graphic(source, bundle, context):
+            restored.extend(regenerated["assets"])
+            failures.extend(regenerated["asset_failures"])
+            continue
         candidates = {}
         reason = (
             "viewer_unavailable"

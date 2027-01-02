@@ -426,3 +426,6 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
         assert saved["download_url"] == target and saved["download_tier"] == "full_size"
         assert Path(saved["path"]).read_bytes() == body
         assert [c["url"] for c in transport.calls] == [target]
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

@@ -469,14 +469,19 @@ def _fetch_browser_html_payload(
         inputs=inputs,
     )
     article_session = runtime_article_page_session(context, client.name)
-    if article_session is not None:
+    if article_session is not None or runtime.backend == "solverr":
         expected = normalize_doi(metadata.get("doi"))
         observed = normalize_doi(
             parse_html_metadata(html_result.html, html_result.final_url).get("doi")
         )
         if expected and observed == expected:
-            article_session.confirm_article(html_result.final_url)
-        else:
+            if article_session is not None:
+                article_session.confirm_article(html_result.final_url)
+            else:
+                from ..browser_runtime.service_client import confirm_article
+
+                confirm_article(context, client.name, html_result.final_url)
+        elif article_session is not None:
             article_session.close()
     return html_result, payload
 

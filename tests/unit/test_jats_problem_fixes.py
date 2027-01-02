@@ -308,3 +308,40 @@ def test_author_edges_only_follow_explicit_source_references():
     assert first.contribution_ids == [] and second.contribution_ids == ["equal"]
     assert metadata.contributions[0].author_ids == ["b"]
     assert [f.recipient_ids for f in metadata.funding] == [["b"], []]
+
+
+def test_plos_only_underlined_prose_keeps_inline_spacing_and_source_style():
+    result = _plos("<underline>first</underline> <underline>second</underline>")
+    assert "Before <u>first</u> <u>second</u> after." in render_provider_preview(
+        result.body_sections
+    )
+    assert not result.semantic_losses.formula_fallback_count
+    assert not result.semantic_losses.formula_missing_count
+
+
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [
+        ("<underline>x</underline> + y", "$x + y$"),
+        ("<underline><italic>x</italic></underline>", "$*x*$"),
+        ("<underline>x</underline><tex-math>z</tex-math>", "$z$"),
+        ("<underline>x</underline><math><mi>a</mi></math>", "$a$"),
+        (
+            f'<underline>x</underline><inline-graphic xlink:href="info:doi/{DOI}.e001"/>',
+            "![Formula](",
+        ),
+    ],
+)
+def test_plos_mixed_formula_keeps_the_math_route(formula, expected):
+    rendered = render_provider_preview(_plos(formula).body_sections)
+    assert expected in rendered and "<u>" not in rendered
+
+
+def test_underlined_formula_on_shared_jats_path_is_unchanged():
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+
+    body = b"""<article><body><sec><title>Methods</title><p>Use <inline-formula>
+    <underline>n</underline></inline-formula> observations.</p></sec></body></article>"""
+    result = parse_jats_xml(body, source_url="https://example.org/article.xml")
+    assert "Use $n$ observations." in render_provider_preview(result.body_sections)
+    assert result.semantic_losses.formula_fallback_count == 1

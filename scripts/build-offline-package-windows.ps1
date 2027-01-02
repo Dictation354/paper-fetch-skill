@@ -184,7 +184,7 @@ function Build-ProjectWheelhouse {
     New-Item -ItemType Directory -Force -Path $projectDist, $wheelhouse | Out-Null
 
     Write-Log "Building project wheel"
-    Invoke-Native $PythonBin -m pip wheel --no-deps --wheel-dir $projectDist $RepoDir
+    Invoke-Native $PythonBin -m pip wheel --no-deps --wheel-dir $projectDist $RepoDir "func-timeout==4.3.5"
 
     $wheels = @(Get-ChildItem -Path $projectDist -Filter "paper_fetch_skill-*.whl")
     if ($wheels.Count -ne 1) {
@@ -195,7 +195,7 @@ function Build-ProjectWheelhouse {
     $script:DependencyWheelhouse = $wheelhouse
 
     Write-Log "Downloading Windows dependency wheelhouse"
-    Invoke-Native $PythonBin -m pip download --dest $wheelhouse --only-binary=:all: "$($projectWheelPath)[full]"
+    Invoke-Native $PythonBin -m pip download --dest $wheelhouse --find-links $projectDist --only-binary=:all: "$($projectWheelPath)[full]"
 
 }
 
@@ -278,6 +278,15 @@ function Install-EmbeddedPythonPackages {
         Invoke-Native $PythonBin -m pip install --no-index --find-links $script:DependencyWheelhouse --only-binary=:all: --target $sitePackages "$($script:ProjectWheelPath)[full]"
     } finally {
         $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = $previousSkip
+    }
+
+    Write-Log "Bundling isolated native Solverr dependencies"
+    $previousPythonPath = $env:PYTHONPATH
+    try {
+        $env:PYTHONPATH = $sitePackages
+        Invoke-Native $PythonBin (Join-Path $RepoDir "scripts/bundle_solverr_dependencies.py") --lock (Join-Path $RepoDir "src/paper_fetch/providers/browser_runtime/solverr-requirements.lock") --wheelhouse (Join-Path $BuildDir "solverr-wheels") --destination (Join-Path $sitePackages "paper_fetch/_solverr_dependencies")
+    } finally {
+        $env:PYTHONPATH = $previousPythonPath
     }
 
     $runtimePython = Join-Path $runtime "python.exe"

@@ -39,7 +39,7 @@ from tests.support.local_http import local_responses as local_responses
 from tests.support.offline_chromium import prepared_browser
 from tests.support.transport import configure_stream_transport
 
-pytestmark = [pytest.mark.browser]
+pytestmark = [pytest.mark.usefixtures("service_side_policies"), pytest.mark.browser]
 
 
 @pytest.fixture(autouse=True)
@@ -727,7 +727,7 @@ def test_article_page_handoff_and_direct_worker_overlap(
         session.confirm_article(fetched.final_url)
         assert session.accepted_at(article_url)
         assert (
-            fetched.diagnostics["browser_runtime_trace"]["blocked_request_count"] >= 1
+            fetched.diagnostics["browser_runtime_trace"]["blocked_request_count"] == 0
         )
         with session.page.expect_response("**/after.png") as response:
             session.page.evaluate(

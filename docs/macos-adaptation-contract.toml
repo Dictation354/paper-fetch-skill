@@ -53,6 +53,9 @@ check_is_read_only = true
 
 [browser]
 profile_subdirectory = "solverr"
+stealth_profile_subdirectory = "solverr-stealth"
+service_transport = "private_loopback"
+service_dependencies = "private_hash_locked"
 executable_env = "PAPER_FETCH_BROWSER_BINARY_PATH"
 driver_env = "PAPER_FETCH_BROWSER_DRIVER_PATH"
 native_engine = "chrome"
@@ -62,7 +65,9 @@ system_chrome_required = false
 runtime_bundle_built_in = false
 controller_lifetime = "private_pipe"
 # Native profile occupancy checks preserve the path alias from Chromium's SingletonSocket link.
-article_page_handoff = "request_owner_thread"
+article_page_handoff = "native_service_loop"
+# Solverr uses its native click_verify for automatic verification clicks.
+article_navigation = "solverr_native_v1"
 batch_context_lifetime = "per_request_owner_thread"
 fulltext_default_seconds = 240
 supplement_navigation = "same_context_new_page"
@@ -71,7 +76,7 @@ supplement_attempt_seconds = 300
 shutdown_grace_seconds = 5
 # A rejected signal does not interrupt the remaining owned process-group cleanup.
 forced_cleanup_scope = "owned_process_groups"
-python_requirements = ["selenium==4.55.0", "requests==2.34.2", "websockets==17.4", "packaging==26.4", "playwright==1.66.1"]
+python_requirements = ["selenium==4.55.0", "func-timeout==4.3.5", "requests==2.34.2", "websockets==17.4", "packaging==26.4", "playwright==1.66.1"]
 
 [release]
 installer_manifest = "installer/manifest.json"

@@ -593,6 +593,10 @@ def fetch_pdf_with_browser(
         raise last_failure
 
     run = run.with_deadline(time.monotonic() + budget_seconds)
+    from .browser_runtime.service_client import fetch_pdf, is_remote
+
+    if is_remote(browser_config, request.runtime):
+        return fetch_pdf(run, last_failure)
     playwright_error, playwright_timeout_error = _playwright_pdf_error_types()
 
     with _pdf_browser_session(run) as session:

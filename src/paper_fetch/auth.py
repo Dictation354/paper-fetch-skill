@@ -529,6 +529,10 @@ def authenticate_provider_profile(
             "state_replay_verified": True,
             "headless": fetch_headless,
             "backend": replay_runtime.backend,
+            "engine": manager.metadata.get(
+                "engine",
+                "invisible" if replay_runtime.backend == "byparr" else "chrome",
+            ),
             "state_sha256": digest,
         }
         with contextlib.suppress(Exception):

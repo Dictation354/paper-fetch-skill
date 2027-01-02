@@ -31,6 +31,7 @@ class BrowserRuntimeConfig:
     browser_cache_dir: Path | None = None
     browser_budget_ms: int | None = None
     fulltext_timeout_ms: int | None = None
+    solverr_timeout_ms: int | None = None
 
 
 def fulltext_browser_config(config: BrowserRuntimeConfig) -> BrowserRuntimeConfig:

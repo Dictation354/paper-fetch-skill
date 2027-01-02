@@ -186,6 +186,10 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
     def __call__(
         self, image_url: str, _asset: Mapping[str, Any]
     ) -> dict[str, Any] | None:
+        from ...browser_runtime.service_client import fetch_asset, is_remote
+
+        if is_remote(self._browser_config, self._runtime_context):
+            return fetch_asset(self, image_url, _asset, kind="image")
         policy = self._image_policy
         normalized_url = normalize_text(image_url)
         if not normalized_url:
@@ -195,7 +199,11 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             return None
 
         budget = _ImageFetchBudget()
-        for attempt in range(_IMAGE_DOCUMENT_MAX_ATTEMPTS):
+        for attempt in range(
+            _IMAGE_DOCUMENT_MAX_ATTEMPTS
+            if getattr(self._browser_config, "backend", None) == "byparr"
+            else 1
+        ):
             self._sync_context_cookies()
             self._warm_seed_urls(
                 force=attempt > 0,

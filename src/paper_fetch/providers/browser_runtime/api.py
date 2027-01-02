@@ -116,6 +116,15 @@ def load_runtime_config(
         user_data_dir=user_data_dir,
         backend=backend,
         browser_cache_dir=cache,
+        solverr_timeout_ms=(
+            parse_positive_int_env(
+                env,
+                BROWSER_TIMEOUT_MS_ENV_VAR,
+                default=DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
+            )
+            if normalize_text(env.get(BROWSER_TIMEOUT_MS_ENV_VAR))
+            else None
+        ),
     )
 
 
@@ -191,6 +200,30 @@ def probe_runtime_status(
                 config.browser_cache_dir, config.binary_path, config.driver_path
             )
             path = str(executable)
+        if backend == "solverr":
+            from .service_dependencies import (
+                dependencies_ready,
+                dependency_directory,
+                required_versions,
+                stealth_supported,
+            )
+
+            bundled = Path(__file__).resolve().parents[2] / "_solverr_dependencies"
+            dependencies = (
+                bundled
+                if dependencies_ready(bundled)
+                else dependency_directory(
+                    config.browser_cache_dir or browser_cache_dir(env)
+                )
+            )
+            runtime_details.update(
+                available_engines=["chrome", "stealth"]
+                if stealth_supported()
+                else ["chrome"],
+                service_dependencies_path=str(dependencies),
+                service_dependencies_ready=dependencies_ready(dependencies),
+                service_required_versions=required_versions(),
+            )
         available = package_ready and installed
         runtime_details.update(
             headless=config.headless,

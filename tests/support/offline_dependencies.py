@@ -28,7 +28,7 @@ def _fragment(
 ) -> dict:
     platform_name, arch, python_tag = target.rsplit("-", 2)
     return {
-        "schema_version": 1,
+        "schema_version": module.SCHEMA_VERSION,
         "generated_at_utc": "2026-07-19T00:00:00Z",
         "source": {
             "tag": "v3.1.3",
@@ -43,6 +43,7 @@ def _fragment(
             "python_tag": python_tag,
         },
         "dependencies": [_record("example", version, digest)],
+        "solverr_dependencies": [],
         "support_wheels": [_record("pip", "26.1", "b" * 64)],
     }
 

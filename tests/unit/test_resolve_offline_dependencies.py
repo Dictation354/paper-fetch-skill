@@ -67,6 +67,7 @@ def test_verify_snapshot_rejects_hash_and_extra_wheel_drift(tmp_path: Path) -> N
     support_wheels = snapshot_root / "support-wheels"
     runtime_wheels.mkdir(parents=True)
     support_wheels.mkdir()
+    (snapshot_root / "solverr-wheels").mkdir()
     runtime_path = runtime_wheels / "example-1.0-py3-none-any.whl"
     support_path = support_wheels / "pip-26.1-py3-none-any.whl"
     runtime_path.write_bytes(b"runtime")
@@ -113,6 +114,8 @@ def test_resolve_rejects_target_mismatch_before_running_pip(tmp_path: Path) -> N
 def test_resolve_downloads_full_runtime_extra(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from scripts import bundle_solverr_dependencies
+    monkeypatch.setattr(bundle_solverr_dependencies, "build_wheelhouse", lambda lock, destination: destination.mkdir())
     commands: list[list[str]] = []
     _project_name, project_version = module._project_metadata(REPO_ROOT)
     project_wheel = f"paper_fetch_skill-{project_version}-py3-none-any.whl"
@@ -122,6 +125,8 @@ def test_resolve_downloads_full_runtime_extra(
         if "wheel" in command and "--no-deps" in command:
             destination = Path(command[command.index("--wheel-dir") + 1])
             destination.mkdir(parents=True, exist_ok=True)
+            assert f"func-timeout=={CHROMIUM_PACKAGE_PINS['func-timeout']}" in command
+            (destination / "func_timeout-4.3.5-py3-none-any.whl").touch()
             (destination / project_wheel).write_bytes(b"project")
             return
         destination = Path(command[command.index("--dest") + 1])
@@ -161,7 +166,18 @@ def test_resolve_downloads_full_runtime_extra(
         if "download" in command and command[-1].endswith("[full]")
     )
     assert runtime_download[-1].endswith(f"{project_wheel}[full]")
+    assert runtime_download[runtime_download.index("--find-links") + 1] == str(
+        Path(runtime_download[-1]).parent
+    )
 
     fragment = json.loads((tmp_path / "snapshot/fragment.json").read_text())
     assert "browser_components" not in fragment
     assert not any("-c" in command or "install" in command for command in commands)
+
+
+def test_manifest_digest_includes_private_solverr_dependencies(tmp_path):
+    original = _fragment("linux-x86_64-cp311")
+    first = _merge(tmp_path / "first", original)
+    original["solverr_dependencies"] = [_record("bottle", "0.13.4", "a"*64)]
+    second = _merge(tmp_path / "second", original)
+    assert _manifest_digest(first) != _manifest_digest(second)

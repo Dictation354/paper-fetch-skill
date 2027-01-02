@@ -85,7 +85,7 @@ jobs:
           assert ensure_texmath(target), "texmath installation failed"
           assert ensure_mathml_to_latex(target, install_node=True), "Node formula backend installation failed"
           PY
-      - name: Prepare pinned browsers for local browser contracts
+      - name: Prepare pinned browsers and isolated native Solverr dependencies
         run: |
           uv run python -m playwright install-deps chromium
           uv run python -m paper_fetch.offline_setup --install-root "$RUNNER_TEMP/browser-setup" --prepare-browsers --non-interactive --result "$RUNNER_TEMP/browser-setup.txt"
@@ -177,13 +177,13 @@ jobs:
         run: PYTHONPATH=src uv run python -m pytest tests/integration/test_node_runtime.py -q
       - name: Require native Apple Silicon runner
         run: test "$(uname -m)" = "arm64"
-      - name: Prepare pinned Solverr Chrome and verify local launch
+      - name: Prepare native Solverr service dependencies and verify local launch
         run: |
           PYTHONPATH=src uv run python -m paper_fetch.offline_setup \
             --install-root "$RUNNER_TEMP/chromium-setup" --prepare-browsers \
             --non-interactive --result "$RUNNER_TEMP/chromium-setup.txt"
           grep -F "Browser preparation: ready" "$RUNNER_TEMP/chromium-setup.txt"
-      - name: Verify native Solverr Chrome sessions and publisher profile reopen
+      - name: Verify native Solverr service sessions and publisher profile reopen
         env:
           # Lifecycle cases already run concurrent Chromium processes on this runner.
           PYTEST_XDIST_AUTO_NUM_WORKERS: "1"

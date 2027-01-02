@@ -551,9 +551,11 @@ def test_reextract_checks_the_download_not_just_the_preview(
         assert not list((tmp_path / "replay").rglob("*.png"))
 
 
-@pytest.mark.parametrize("retained", [59], indirect=True)
-def test_revision_59_warm_archive_requires_verified_reextraction(
-    retained, tmp_path, capsys, monkeypatch
+@pytest.mark.parametrize(
+    "retained,revision", [(59, 59), (61, 61)], indirect=["retained"]
+)
+def test_old_warm_archive_requires_verified_reextraction(
+    retained, revision, tmp_path, capsys, monkeypatch
 ):
     from paper_fetch.delivery.archive import ArchiveIndex
     from paper_fetch.delivery.archive_reader import load_manifest
@@ -563,9 +565,9 @@ def test_revision_59_warm_archive_requires_verified_reextraction(
     manifest = Path(retained["manifest_path"])
     archive = ArchiveIndex(tmp_path)
     with monkeypatch.context() as old:
-        old.setattr(schema, "EXTRACTION_REVISION", 59)
+        old.setattr(schema, "EXTRACTION_REVISION", revision)
         _, prior = load_manifest(manifest)
-        assert prior.extraction_revision == prior.fidelity_binding.revision == 59
+        assert prior.extraction_revision == prior.fidelity_binding.revision == revision
         assert len(archive.candidates(doi=DOI)) == 1
     assert not archive.candidates(doi=DOI)
     assert not eligible_record(prior)
@@ -585,8 +587,8 @@ def test_revision_59_warm_archive_requires_verified_reextraction(
     )
     receipt = json.loads(capsys.readouterr().out)
     _, updated = load_manifest(Path(receipt["manifest_path"]))
-    assert updated.extraction_revision == updated.fidelity_binding.revision == 61
-    assert updated.reextracted_from.extraction_revision == 59
+    assert updated.extraction_revision == updated.fidelity_binding.revision == 62
+    assert updated.reextracted_from.extraction_revision == revision
     assert updated.acquired_at == prior.acquired_at
     assert updated.acceptance.fidelity.status == "passed"
 

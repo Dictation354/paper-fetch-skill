@@ -810,3 +810,6 @@ def test_result_redacts_same_url_once_and_keeps_existing_diagnostics(build):
         result.target_url == result.final_url == result.diagnostics["final_url"]["url"]
     )
     assert "secret" not in result.target_url
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

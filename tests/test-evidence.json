@@ -2697,8 +2697,13 @@
       "default": {
         "kind": "content",
         "scope": "随文附件原始页面、XML 和清单归属，模拟下载后核验交付。",
-        "primary": ["source"],
-        "auxiliary": ["snapshot", "asset"]
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot",
+          "asset"
+        ]
       },
       "overrides": {
         "test_inventory_scope_follows_capabilities": {
@@ -3436,8 +3441,13 @@
       "default": {
         "kind": "content",
         "scope": "正常入口回放原始章节、表内图、分图和图注公式，核对往返后的文件位置与父对象。",
-        "primary": ["source"],
-        "auxiliary": ["asset", "snapshot"]
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "asset",
+          "snapshot"
+        ]
       }
     },
     "tests/golden/test_nature_source_sections.py": {
@@ -3642,8 +3652,12 @@
       "default": {
         "kind": "content",
         "scope": "XML 和浏览器 DOM 归档经脱敏、离线正文提取和模型序列化还原。",
-        "primary": ["source"],
-        "auxiliary": ["snapshot"]
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
       }
     },
     "tests/golden/test_springerlink_source_sections.py": {
@@ -4399,8 +4413,12 @@
       "default": {
         "kind": "content",
         "scope": "Original JATS and Elsevier XML affiliations, contributor associations, abstract versions, nested titles and final paragraph order.",
-        "primary": ["source"],
-        "auxiliary": ["snapshot"]
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
       }
     },
     "tests/golden/test_jats_object_contents.py": {
@@ -4850,6 +4868,27 @@
         "kind": "mechanism",
         "scope": "同节点 MathML 回退、MathJax 校验与文档宏隔离",
         "reason": "最小片段和工具进程契约；不代替整篇原文回放。"
+      }
+    },
+    "tests/golden/test_revision62.py": {
+      "default": {
+        "kind": "content",
+        "scope": "PLOS 原始 XML 的下划线、原位文字和快照重提取",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      },
+      "overrides": {
+        "test_astraios_keeps_svg_and_delivers_its_original_png": {
+          "kind": "content",
+          "scope": "arXiv 原始 SVG 节选和同版本 PNG 的媒体绑定、文件字节和快照重建",
+          "primary": [
+            "source",
+            "asset"
+          ],
+          "auxiliary": []
+        }
       }
     },
     "tests/golden/test_revision56.py": {
@@ -5339,6 +5378,12 @@
         "primary": [
           "live_response"
         ]
+      }
+    },
+    "tests/unit/test_native_service_contract.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "原生服务有限业务接口、真实状态、异常分类及原始文件传输边界。"
       }
     }
   }

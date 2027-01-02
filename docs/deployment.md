@@ -52,7 +52,7 @@ python -m pip install "paper-fetch-skill[browser]"
 python -m pip install "paper-fetch-skill[full]"
 ```
 
-`full` 同时包含 PDF 能力。各平台离线包内置 Selenium 4.55.0 和 Playwright 1.66.1。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==79.67.0` 和 `invisible-core==79.93.0`，供 AMS 的 Byparr 后端使用。首次准备按[浏览器后端说明](browser-backends.md)下载并验证 Solverr 1.11.0 与 Chrome for Testing、ChromeDriver 159.0.8154.112。可通过 `PLAYWRIGHT_BROWSERS_PATH` 预置完整缓存，或使用 `PAPER_FETCH_BROWSER_BINARY_PATH` 与 `PAPER_FETCH_BROWSER_DRIVER_PATH` 指定匹配的可执行文件。显式指定仍需已缓存的 Solverr 源码。
+`full` 同时包含 PDF 能力。各平台离线包内置 Selenium 4.55.0、func-timeout 4.3.5 和 Playwright 1.66.1。依赖快照构建时先为仅发布源码包的 func-timeout 构建 wheel，离线安装使用已构建的 wheel。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==79.67.0` 和 `invisible-core==79.93.0`，供 AMS 的 Byparr 后端使用。首次准备按[浏览器后端说明](browser-backends.md)下载并验证 Solverr 1.11.0 与 Chrome for Testing、ChromeDriver 159.0.8154.112。可通过 `PLAYWRIGHT_BROWSERS_PATH` 预置完整缓存，或使用 `PAPER_FETCH_BROWSER_BINARY_PATH` 与 `PAPER_FETCH_BROWSER_DRIVER_PATH` 指定匹配的可执行文件。显式指定仍需已缓存的 Solverr 源码。
 
 在线 `--lite`、POSIX `--skip-browser-prepare` 或 Windows `/SKIPBROWSERPREPARE` 可跳过安装时的准备。进入受限网络前，在联网环境运行以下命令，也可用于准备失败后的重试。
 
@@ -60,7 +60,7 @@ python -m pip install "paper-fetch-skill[full]"
 python -m paper_fetch.offline_setup --install-root <install-dir> --env-file <config.env> --prepare-browsers
 ```
 
-`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。`--prepare-browsers` 在 Linux 和 Windows x86_64 分别准备并验证 Solverr Chrome 和 Byparr，在 macOS 和 ARM 准备 Solverr Chrome。安装器为每个引擎使用临时 profile 打开 `about:blank`，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
+`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。`--prepare-browsers` 在 Linux 和 Windows x86_64 准备 Solverr 的 Chrome、Stealth 双引擎及 Byparr，在 macOS 和 ARM 准备 Solverr Chrome。安装器使用临时 profile 验证原生服务默认 Chrome 会话和适用平台的 Byparr 会话，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
 
 持久 profile 位于各使用 Solverr 的 provider 状态目录下的 `solverr/`，可用 `paper-fetch auth <provider>` 登录。
 
@@ -602,3 +602,7 @@ macOS 出版社状态使用原生持久目录；升级保留状态与现有路�
 
 macOS 的浏览器预置与重试使用[浏览器安装与准备](#浏览器安装与准备)的统一入口；
 浏览器运行时与安装缓存的边界见[Solverr Chrome](browser-backends.md#solverr-chrome)。
+
+### Solverr 私有服务依赖
+
+离线构建通过 `scripts/bundle_solverr_dependencies.py` 从完整哈希锁下载服务依赖，在独立 wheelhouse 中构建源包，并安装到包内 `paper_fetch/_solverr_dependencies/`。运行时优先检查该目录，避免覆盖 AMS 依赖。依赖快照 schema 2 的 `solverr_dependencies` 与主环境分开校验，其版本和 wheel 哈希参与依赖集合摘要。服务仍按需准备已校验的上游源码、Chrome/ChromeDriver 和受支持平台的 Stealth 浏览器；完全离线使用须预置相应浏览器缓存。

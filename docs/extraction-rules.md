@@ -1227,7 +1227,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - Wiley 参考文献的显示编号不进入引用正文；Royal Society 优先使用 HTML 完整书目；PLOS XML 作者姓名与相邻作者之间保留边界。
 - Copernicus 的空图表 xref 按明确 rid 对应的 label 恢复文字，保留已有文字。公式引用也核对陈列公式内的 MathML `mlabeledtr`，第一格为原始编号。缺编号时保留目标 ID，无法唯一对应的空公式行引用记录 `reference_target_mismatch`；章节标题经现有公式渲染器保留 MathML。PDF 身份比较仅去除该 provider 元数据题名中的 HTML 标记，不改变 PDF 转换结果或降低身份阈值。
 - Oxford Academic 的 Abstract 标题和下载幻灯片控件不构成摘要内容；ACS 图像式表格计入正文资产发现和严格本地验收。ACS 表图使用所属表格标签区分身份；同为通用 `Graphic` alt 的不同表图不能在下载结果合并时互相覆盖。
-- Science 在浏览器中展开可见参考文献控件；仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
+- Science 直接读取 `#bibliography-collapsible-text[data-method="clamp"]` 中的书目，跳过通过 `aria-controls` 指向该列表的 `data-trigger="collapse"` 按钮。正文引用的条目尚未加载或缺少可提取文本时，仍滚动并等待异步加载。最终仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
 - Science 已加载的 `.biblioentry` 书目保留引用正文及其相邻外部 DOI 链接。IOP `citation_reference` 的会议名称和学位授予机构与其余书目字段一并保留。
 - IEEE 直接 stamp 路线未取得 PDF 时，可从同篇官方文章页点击可见 PDF 链接，捕获同篇 stamp/getPDF 的文档或下载响应（含 popup）；direct PDF 的 HTTP 502 允许进入该恢复路径。已匹配的 PDF 响应若在读取字节时丢失，Chromium 可在同一浏览器上下文以原始 Referer 重取该 GET。继续执行既有大小、身份和权限验收，保留 HTML 失败及 PDF 降级来源。
 - arXiv 已有 HTML 署名记录时，按原作者顺序和显式归属合并同版元数据。除原文可核实的续行外，目录名单另存为 `field_conflicts` 中的备选值。只有姓名列表时整份采用较长者，同长优先 HTML，不拼接不同拼写。

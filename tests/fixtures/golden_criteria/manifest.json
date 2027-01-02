@@ -30622,6 +30622,28 @@
       },
       "fixture_family": "scenario"
     },
+    "scenario_revision62_pbio_0020309": {
+      "doi": "10.1371/journal.pbio.0020309",
+      "publisher": "plos",
+      "source_url": "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0020309&type=manuscript",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision62/pbio.0020309.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision62_astraios": {
+      "doi": "10.48550/arxiv.2401.00788v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2401.00788v2/figure/astraios.png",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "assets": {
+        "original.png": "tests/fixtures/golden_criteria/_scenarios/revision62/astraios.png"
+      },
+      "fixture_family": "scenario"
+    },
     "scenario_revision56_pgen_1005445": {
       "doi": "10.1371/journal.pgen.1005445",
       "publisher": "plos",

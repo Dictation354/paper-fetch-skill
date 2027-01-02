@@ -332,6 +332,23 @@ def parse_plos_xml(
         owner_tag = xml_local_name(owner.tag)
         if owner_tag not in {"inline-formula", "disp-formula", "fig", "table-wrap"}:
             continue
+        # Early PLOS articles use this wrapper for underlined prose. Keep the
+        # original elements and tails so both source paths survive projection.
+        if (
+            owner_tag == "inline-formula"
+            and len(owner)
+            and not (owner.text or "").strip()
+            and all(
+                xml_local_name(child.tag) == "underline"
+                and not len(child)
+                and (child.text or "").strip()
+                and not (child.tail or "").strip()
+                for child in owner
+            )
+        ):
+            owner.tag = "named-content"
+            sources.xml_underlines.update(owner)
+            continue
         if owner_tag in {"fig", "table-wrap"}:
             for xref in iter_descendants(owner, "xref"):
                 rid = xref.get("rid")

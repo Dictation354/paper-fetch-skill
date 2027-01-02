@@ -128,10 +128,8 @@ def _build_session_context_seed(
     return merge_browser_context_seeds(seed)
 
 
-def _navigate_browser_page(page: Any, *, url: str, timeout_ms: int) -> Any:
-    return navigate_page(
-        page, url, wait_until="commit", timeout=timeout_ms, mode="html"
-    )
+def _navigate_browser_page(page: Any, *, url: str, timeout_ms: int, mode: str) -> Any:
+    return navigate_page(page, url, wait_until="commit", timeout=timeout_ms, mode=mode)
 
 
 def _main_context_html_snapshot(

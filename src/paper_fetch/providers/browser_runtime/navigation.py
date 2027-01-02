@@ -1,4 +1,4 @@
-"""Unified managed navigation and bounded challenge recovery in one context."""
+"""Managed navigation and single-attempt browser business reads."""
 
 from __future__ import annotations
 
@@ -83,62 +83,12 @@ def call_browser_operation(
     return sync(wait())
 
 
-def _challenge_payload(*, body=b"", headers=None):
-    html = (
-        body.decode("utf-8", errors="replace") if isinstance(body, bytes) else str(body)
-    )
-    if (headers or {}).get("cf-mitigated", "").lower() == "challenge":
-        return True
-    from bs4 import BeautifulSoup
-
-    from ...html_lookup import is_html_lookup_challenge_title
-
-    title = BeautifulSoup(html, "html.parser").title
-    return bool(title and is_html_lookup_challenge_title(title.get_text()))
-
-
-def _recover(context, url, *, deadline):
-    navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
-    if navigator is None:
-        return False
-    remaining_ms = int((deadline - time.monotonic()) * 1000)
-    if remaining_ms <= 0:
-        return False
-    # Preserve an article/seed page used by the caller. The recovery page shares
-    # its context, cookies and original request budget; no context is launched.
-    recovery = context.new_page()
-    try:
-        navigate_page(
-            recovery, url, timeout_ms=remaining_ms, wait_until="commit", mode="file"
-        )
-        return True
-    finally:
-        recovery.close()
-
-
 def context_get(context, url, *, timeout=30000, recover_challenge=True, **kwargs):
-    deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
     context_request_get = getattr(navigator, "context_request_get", None)
     if context_request_get is not None:
         return context_request_get(url, timeout=timeout, **kwargs)
-    get = context.request.get
-    response = get(url, timeout=timeout, **kwargs)
-    if navigator is None or not recover_challenge:
-        return response
-    headers = response.headers
-    if (
-        "html" not in headers.get("content-type", "").lower()
-        and (headers or {}).get("cf-mitigated", "").lower() != "challenge"
-    ):
-        return response
-    if _challenge_payload(body=response.body(), headers=headers) and _recover(
-        context, url, deadline=deadline
-    ):
-        remaining = int((deadline - time.monotonic()) * 1000)
-        if remaining > 0:
-            response = get(url, timeout=remaining, **kwargs)
-    return response
+    return context.request.get(url, timeout=timeout, **kwargs)
 
 
 @contextlib.contextmanager
@@ -165,28 +115,6 @@ def refetch_browser_response(context, response, *, timeout_ms):
         refreshed.dispose()
 
 
-def recover_get_result(page, url, result, *, deadline):
-    navigator = navigator_for(page)
-    if (
-        not isinstance(result, dict)
-        or navigator is None
-        or getattr(navigator, "context_request_get", None) is not None
-    ):
-        return False
-    if not _challenge_payload(
-        body=result.get("bodySnippet", result.get("text", "")),
-        headers=result.get("headers"),
-    ):
-        return False
-    return _recover(page.context, url, deadline=deadline)
-
-
 def evaluate_get(page, expression, args):
-    """Keep the successful browser fetch path and retry one challenged GET."""
-    deadline = time.monotonic() + args[1] / 1000
-    result = page.evaluate(expression, args)
-    if recover_get_result(page, args[0], result, deadline=deadline):
-        remaining = int((deadline - time.monotonic()) * 1000)
-        if remaining > 0:
-            result = page.evaluate(expression, [args[0], remaining, *args[2:]])
-    return result
+    """Read a business asset once; challenges never replay the request."""
+    return page.evaluate(expression, args)

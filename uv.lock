@@ -500,6 +500,12 @@ wheels = [
 ]
 
 [[package]]
+name = "func-timeout"
+version = "4.3.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b3/0d/bf0567477f7281d9a3926c582bfef21bff7498fc0ffd3e9de21811896a0b/func_timeout-4.3.5.tar.gz", hash = "sha256:74cd3c428ec94f4edfba81f9b2f14904846d5ffccc27c92433b8b5939b5575dd", size = 44264, upload-time = "2019-08-19T21:32:07.43Z" }
+
+[[package]]
 name = "greenlet"
 version = "3.5.6"
 source = { registry = "https://pypi.org/simple" }
@@ -1490,6 +1496,7 @@ dependencies = [
 
 [package.optional-dependencies]
 browser = [
+    { name = "func-timeout" },
     { name = "invisible-core", marker = "(platform_machine == 'AMD64' or platform_machine == 'amd64' or platform_machine == 'x86_64') and (sys_platform == 'linux' or sys_platform == 'win32')" },
     { name = "invisible-playwright", marker = "(platform_machine == 'AMD64' or platform_machine == 'amd64' or platform_machine == 'x86_64') and (sys_platform == 'linux' or sys_platform == 'win32')" },
     { name = "lxml" },
@@ -1513,6 +1520,7 @@ dev = [
     { name = "ruff" },
 ]
 full = [
+    { name = "func-timeout" },
     { name = "invisible-core", marker = "(platform_machine == 'AMD64' or platform_machine == 'amd64' or platform_machine == 'x86_64') and (sys_platform == 'linux' or sys_platform == 'win32')" },
     { name = "invisible-playwright", marker = "(platform_machine == 'AMD64' or platform_machine == 'amd64' or platform_machine == 'x86_64') and (sys_platform == 'linux' or sys_platform == 'win32')" },
     { name = "lxml" },
@@ -1537,6 +1545,7 @@ requires-dist = [
     { name = "defusedxml", specifier = ">=0.7.1,<0.8" },
     { name = "filelock", specifier = ">=3.20,<5" },
     { name = "filetype", specifier = ">=1.2,<2" },
+    { name = "func-timeout", marker = "extra == 'browser'", specifier = "==4.3.5" },
     { name = "idutils", specifier = ">=1.5,<2" },
     { name = "imagesize", specifier = ">=1.4,<3" },
     { name = "invisible-core", marker = "(platform_machine == 'AMD64' or platform_machine == 'amd64' or platform_machine == 'x86_64') and ((sys_platform == 'linux' and extra == 'browser') or (sys_platform == 'win32' and extra == 'browser'))", specifier = "==79.93.0" },

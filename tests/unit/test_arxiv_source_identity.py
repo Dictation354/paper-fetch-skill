@@ -345,3 +345,62 @@ def test_bitmap_lookup_excludes_unrelated_or_signed_urls(address):
         "https://arxiv.org/html/2401.00001v1",
         lambda _: pytest.fail("unexpected bitmap request"),
     )
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "missing",
+        "corrupt",
+        "other_version",
+        "second_image",
+        "drawing",
+        "text",
+        "on_canvas",
+    ],
+)
+def test_clipped_bitmap_requires_a_single_verified_off_canvas_graphic(fault):
+    import base64
+    import hashlib
+
+    version = "2401.00788v2"
+    url = "https://arxiv.org/html/" + version
+    key = (
+        "arxiv-"
+        + hashlib.sha256((url + "/figure/astraios.png").encode()).hexdigest()
+        + ".image"
+    )
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAEklEQVR4nGNocFD4j4wZCAoAADSxFnX/+yfAAAAAAElFTkSuQmCC"
+    )
+    img = '<img id="p1.pic1.g1" class="ltx_graphics" src="2401.00788v2/figure/astraios.png">'
+    extra = {
+        "second_image": img,
+        "drawing": "<path d='M0 0L1 1'/>",
+        "text": "Label",
+    }.get(fault, "")
+    html = f"""<article class="ltx_document"><section><figure class="ltx_figure">
+    <svg id="p1.pic1" class="ltx_picture" width="1" height="1" viewBox="0 0 1 1">
+    <g transform="translate(0,1) matrix(1 0 0 -1 0 0) matrix(1.0 0.0 0.0 1.0 717.49 772.81)">
+    <foreignObject height="216" transform="matrix(1 0 0 -1 0 216)">
+    <span class="ltx_foreignobject_container"><span class="ltx_foreignobject_content">
+    <div class="ltx_transformed_outer"><span class="ltx_transformed_inner"
+    style="transform:translate(-42.1pt,42.9pt) scale(0.5,0.5) ;">{img}{extra}</span></div>
+    </span></span></foreignObject></g></svg></figure></section></article>"""
+    if fault == "on_canvas":
+        html = html.replace("717.49 772.81", "56.13 0.0")
+    if fault == "other_version":
+        html = html.replace(version, "2401.00788v1")
+    retained = (
+        {} if fault == "missing" else {key: png[:-1] if fault == "corrupt" else png}
+    )
+    content = (
+        ArxivClient(RecordingTransport({}), {})
+        ._extract_html_payload(
+            {"arxiv_id": version}, html.encode(), url, "text/html", retained=retained
+        )
+        .content
+    )
+    [asset] = content.extracted_assets
+    assert asset["full_size_url"] == asset["url"]
+    assert content.source_inputs.sources.unresolved_media

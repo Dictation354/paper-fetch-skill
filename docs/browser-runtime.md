@@ -11,13 +11,15 @@ browser_runtime facade (api / html_fetcher / readiness / telemetry) + BrowserRun
         ↓
 RuntimeContext.new_browser_context_for_runtime_config → BrowserSessions（请求独立、线程归属）
         ↓
-PublisherProfileManager → SolverrManager → SessionStore → Chrome (ChromeDriver)
+PublisherProfileManager → SolverrManager → 原生 /v1 服务 → SessionStore → Chrome / Stealth
                         → ByparrManager → InvisiblePlaywright (AMS)
 ```
 
 浏览器 HTML 导航与原子 DOM 快照、就绪探测和页面遥测分别归位在 `providers.browser_runtime.{html_fetcher,readiness,telemetry}`。`RuntimeContext` 仅保留委托给 `BrowserSessions` 的会话方法。provider 只读取显式 `BrowserRuntimeConfig`，不探测 backend、不持有全局 browser，也不直接导入引擎私有实现。缺少 `browser` extra 时，静态状态返回结构化缺失依赖；core import 和非 browser provider 仍可正常工作。
 
-HTML 导航从 `BrowserRuntimeConfig` 读取后端和显式设置的 User-Agent。未指定时读取页面的实际 User-Agent。会话种子按名称、域、路径和 URL 合并 Cookie，同键保留最新值。定向补图沿用出版社专用恢复路径，通用下载直接使用 HTTP，失败时保留 HTTP 诊断。
+Solverr 私有服务启动时按上游入口使用 certifi 证书包，初始化平台信息并执行原生浏览器自检。自检使用临时 Chrome profile，由 Solverr 加载 IP 查询配置、初始化 User-Agent 和时区，再以出版社持久 profile 创建业务会话。自检耗时计入启动预算。
+
+会话种子读取页面实际的 User-Agent。`PAPER_FETCH_BROWSER_USER_AGENT` 仅用于出版社直连和部分资产请求。会话种子按名称、域、路径和 URL 合并 Cookie，同键保留最新值。定向补图沿用出版社专用恢复路径，通用下载直接使用 HTTP，失败时保留 HTTP 诊断。
 
 ## 生命周期与线程边界
 
@@ -55,17 +57,22 @@ bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力�
 请求期限。切换出版社前关闭上一会话并释放锁，不交叉持锁等待。外部占用、归属冲突、
 元数据损坏和等待超时明确报错，不删除引擎原生锁或回退临时会话。
 
-受管子进程使用 Solverr 启动 Chrome，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
+受管子进程启动经过版本与 SHA-256 校验的 Solverr 1.11.0 原生服务，仅监听本机 loopback，并使用每会话私有凭据。所有导航通过原生 `/v1`，由上游负责 SessionStore、浏览器启动、验证和引擎回退。用户无需另外部署服务。POSIX 私有管道和 Windows Job Object 沿用原有生命周期监管；控制进程退出后只清理本次启动的进程树，5 秒宽限后强制结束。
+
+正文准备、HTML 快照、IEEE 页面观测、图像、文件和 PDF 采集在服务内执行。Chrome 通过异步 CDP 访问原生页面，Stealth 使用已有页面和事件循环；现有 provider 策略通过服务内异步桥接复用。主进程只接收有限业务结果和私有临时文件，不持有远程浏览器对象。原生求解和业务操作串行执行，回退后绑定最终引擎的页面。
+
+原生默认求解时限和上限保持不变；只有显式设置浏览器超时时才传入 `maxTimeout`，项目总预算和取消仍然约束服务生命周期。诊断记录 `solverr_version`、实际 `engine`、`available_engines`、`native_status`、`engine_attempts` 和 `actual_timeout_ms`。HTTP 状态来自真实响应，缺少证据时为未知；原生 `solution.status=200` 和 `status=ok` 不代替全文验收。下载使用真实响应与下载事件保存原始字节，不经过原生 API 的 32 MiB Base64 返回限制。
+
+适配层只处理路径、profile、页面业务访问、被动观测和证书校验：删除上游两个忽略证书错误的 Chrome 参数，其余身份、语言、时区和验证行为由原生实现决定。默认 headless，认证 headed；macOS 不启动 Linux Xvfb，Linux 已有显示服务时复用它。
+
 macOS 检查 Chromium 原生占用锁时保留 `SingletonSocket` 指向的短路径，避免展开文件系统别名后超出 Unix socket 路径长度限制。
-调用线程未收到主文档响应事件时，可使用 同一页面的 Playwright 导航响应。已跟踪的 POSIX 子进程组拒绝信号时，清理继续处理其余已跟踪的组，并等待 launcher 退出。
+仅在 Playwright 发起的导航中，未收到主文档响应事件时可使用同一页面的导航返回值。已跟踪的 POSIX 子进程组拒绝信号时，清理继续处理其余已跟踪的组，并等待 launcher 退出。
 Byparr 由调用线程直接持有 Invisible 的原生持久上下文。Firefox 原生占用锁与项目的目录租约共同保护 AMS profile，浏览器关闭后才释放目录租约。
 启动进度与错误写 stderr；CLI stdout 默认只承载逐篇 JSON 回执。
 
-## HTML 策略与资源阻断
+## HTML 策略与内容就绪
 
-browser profile 的正文策略是内部配置，不改变 CLI schema。provider 决定候选 URL、
-readiness 和允许的资源阻断；具体获取顺序与例外见[provider 指南](providers.md)。
-媒体阻断只作用于相应页面，不扩展到其他 provider 或任意 XHR/fetch。
+browser profile 的正文策略是内部配置，不改变 CLI schema。Solverr 不安装通用、IEEE 或 PNAS 资源过滤器，也不自行刷新挑战页或重复 GET。内容就绪、来源识别和论文业务点击保留；点击和 POST 不因挑战自动重放。AMS Byparr 保持现有策略。
 
 Solverr 的常规正文路线默认可用 240 秒，首次取得 profile 锁时开始计时。显式设置较短的
 `PAPER_FETCH_BROWSER_TIMEOUT_MS` 时按该值计时。正文 DOM、RSC 正文选择器和 IEEE 正文
@@ -76,8 +83,8 @@ REST/DOM 共享 60 秒就绪上限，实际等待取此上限与请求剩余时�
 Wiley 正文轮询在 HTTP 200 页面上连续两次确认同 DOI 摘要视图与访问状态后，可提前
 结束并记录 `abstract_only`。该结果继续进入正常的提取、访问验收和 PDF 回退路径。
 
-PNAS、Science、Wiley 在正文连续两次指纹一致（观察间隔 750ms）后，通过 owner 线程
-内的一次同步 `page.evaluate` 捕获含 doctype 的 HTML、标题和最终 URL。权限检查使用
+PNAS、Science、Wiley 在正文连续两次指纹一致（观察间隔 750ms）后，通过服务拥有的事件循环
+内的一次异步 `page.evaluate` 捕获含 doctype 的 HTML、标题和最终 URL。权限检查使用
 provider preparation 前的快照，之后重新捕获以保留展开的引用。捕获异常、导航切换或
 结果无效时沿用原生捕获路径；请求 deadline 与协作取消保持生效，取消直接传播。
 
@@ -171,7 +178,7 @@ Solverr Chrome 启动期间提前退出时，保留 `browser_context_create_fail
 
 `paper-fetch doctor`、解析和帮助命令保持静态、只读。`fetch`、`auth` 和
 `browser-preflight` 在首次实际启动前准备 runtime。预检随后执行 live 页面访问与可选
-原生 profile 更新。Chrome 等待自动重定向或下载。Byparr 返回页面或下载的原始阻塞结果，由 `auth ams` 人工处理。登录、
+原生 profile 更新。Chrome 使用 Solverr 原生 `click_verify` 自动点击验证控件，并等待自动重定向或下载。Byparr 返回页面或下载的原始阻塞结果，由 `auth ams` 人工处理。登录、
 付费、entitlement 与不支持的 challenge 仍遵守访问边界，详见
 [Solverr Chrome](browser-backends.md#solverr-chrome)。
 

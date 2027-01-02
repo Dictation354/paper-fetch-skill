@@ -1,353 +1,274 @@
-"""Own a Solverr Chrome subprocess and attach Playwright on the caller thread."""
+"""Own a private native Solverr service; expose only paper-fetch operations."""
 
 from __future__ import annotations
 
 import contextlib
 import json
 import os
+import platform
+import secrets
 import signal
 import tempfile
 import threading
 import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from ....browser_runtime_policy import SOLVERR_VERSION
 from ....http import RequestCancelledError
 from ....logging_utils import redact_log_value
 from ....utils import sanitize_filename
 from ..managed_process import ManagedProcess
-from ..navigation import call_browser_operation
-from ..preparation import PreparationBudget, package_versions, prepare_solverr
-from ..types import BrowserRuntimeConfig, BrowserRuntimeFailure
+from ..preparation import PreparationBudget, prepare_solverr
+from ..types import BrowserRuntimeFailure
+
+
+@dataclass
+class ServiceResponse:
+    url: str
+    status: int | None
+    headers: dict
+    content: bytes = b""
+
+    def body(self):
+        return self.content
+
+    def dispose(self):
+        pass
+
+
+class ServicePage:
+    """Snapshot/navigation surface used by authentication and runtime probes."""
+
+    def __init__(self, context, key):
+        self.context, self.key = context, key
+        self.url = "about:blank"
+        self.closed = False
+
+    def snapshot(self):
+        result = self.context.manager.call("snapshot", {"page": self.key})
+        self.url = result["url"]
+        return result
+
+    def content(self):
+        return self.snapshot()["html"]
+
+    def title(self):
+        return self.snapshot()["title"]
+
+    def is_closed(self):
+        return self.closed
+
+    def close(self):
+        if not self.closed:
+            self.context.manager.call("close_page", {"page": self.key})
+            self.closed = True
+
+
+class ServiceContext:
+    def __init__(self, manager):
+        self.manager = manager
+        self._paper_fetch_navigator = manager
+        self.pages = []
+
+    def new_page(self):
+        page = ServicePage(self, self.manager.call("open"))
+        self.pages.append(page)
+        return page
+
+    def storage_states(self):
+        return self.manager.call("storage")
+
+    def storage_state(self):
+        state = self.storage_states()
+        return state["engines"][state["engine"]]
+
+    def cookies(self, *args):
+        return self.manager.call("cookies")
+
+    def add_cookies(self, cookies):
+        self.manager.call("cookies", {"cookies": cookies})
 
 
 class SolverrManager:
-    def __init__(
-        self,
-        config: BrowserRuntimeConfig,
-        *,
-        native_profile: Path,
-        runtime_context: Any = None,
-    ) -> None:
-        self.config = config
-        self.native_profile = native_profile
+    def __init__(self, config, *, native_profile: Path, runtime_context: Any = None):
+        self.config, self.native_profile = config, native_profile
         self.runtime_context = runtime_context
         self.owner_thread = threading.get_ident()
-        self.work_dir: tempfile.TemporaryDirectory[str] | None = None
-        self.process: ManagedProcess | None = None
-        self.context: Any = None
-        self.browser: Any = None
-        self.playwright: Any = None
-        self.active_navigation: dict[Any, dict] = {}
-        self.active_actions: dict[Any, tuple[PreparationBudget, dict]] = {}
-        self.diagnostics: dict[str, Any] = {
+        self.work_dir = None
+        self.process = None
+        self.context = None
+        self.endpoint = ""
+        self.token = secrets.token_urlsafe(32)
+        self.executor = None
+        self.diagnostics = {
             "provider": config.provider,
             "doi": config.doi,
-            "backend": config.backend,
-            "browser_backend": config.backend,
-            "engine": "chrome",
-            "solverr_version": SOLVERR_VERSION,
+            "backend": "solverr",
+            "solverr_version": "1.11.0",
             "headless": config.headless,
-            "context_reused": False,
             "navigations": [],
         }
 
-    def _check_owner(self) -> None:
+    def _check_owner(self):
         if threading.get_ident() != self.owner_thread:
-            raise RuntimeError("Chromium must be used on its owning thread.")
+            raise RuntimeError("Solverr must be used on its owning thread.")
 
-    def _budget(self, timeout_ms: float) -> PreparationBudget:
-        return PreparationBudget(timeout_ms / 1000, self.runtime_context)
-
-    def new_context(self) -> Any:
+    def new_context(self):
         self._check_owner()
         if self.context is not None:
             self.diagnostics["context_reused"] = True
             return self.context
-
-        stage = "chromium_preparation"
-        budget = self._budget(self.config.timeout_ms)
+        budget = PreparationBudget(self.config.timeout_ms / 1000, self.runtime_context)
         try:
             runtime = prepare_solverr(
                 self.config, runtime_context=self.runtime_context, budget=budget
             )
-            self.diagnostics.update(
-                {
-                    f"{name}_version": version
-                    for name, version in package_versions().items()
-                }
-            )
-            stage = "chromium_launch"
-            self.work_dir = tempfile.TemporaryDirectory(prefix="paper-fetch-chromium-")
+            self.work_dir = tempfile.TemporaryDirectory(prefix="paper-fetch-solverr-")
             root = Path(self.work_dir.name)
+            stealth = os.sys.platform in {
+                "linux",
+                "win32",
+            } and platform.machine().lower() in {"x86_64", "amd64"}
+            settings = {
+                "source": str(runtime.source),
+                "dependencies": str(runtime.dependencies),
+                "stealth_executable": str(runtime.stealth_executable)
+                if runtime.stealth_executable
+                else None,
+                "chrome": str(runtime.chrome),
+                "driver": str(runtime.driver),
+                "version": runtime.chrome_version,
+                "profile": str(self.native_profile),
+                "stealth_profile": str(
+                    self.native_profile.with_name(self.native_profile.name + "-stealth")
+                ),
+                "stealth": stealth,
+                "headless": self.config.headless,
+                "token": self.token,
+                "config": {
+                    key: str(value) if isinstance(value, Path) else value
+                    for key, value in asdict(self.config).items()
+                },
+            }
             self.process = ManagedProcess(
-                root,
-                {
-                    "profile": str(self.native_profile),
-                    "headless": self.config.headless,
-                    "source": str(runtime.source),
-                    "driver": str(runtime.driver),
-                    "chrome": str(runtime.chrome),
-                    "version": runtime.chrome_version,
-                },
-                dict(os.environ),
+                root, settings, dict(os.environ), launcher="service_launcher.py"
             )
-            self.diagnostics["chromedriver_version"] = runtime.driver_version
             ready = root / "ready.json"
-            self._wait_for(ready, budget)
+            while not ready.is_file():
+                if self.process.process.poll() is not None:
+                    raise BrowserRuntimeFailure(
+                        "browser_context_create_failed",
+                        self.process.log.read_text(encoding="utf-8", errors="replace")[
+                            -4000:
+                        ],
+                        details={
+                            "exit_code": self.process.process.returncode,
+                            "exit_signal": signal.Signals(
+                                -self.process.process.poll()
+                            ).name
+                            if self.process.process.poll() < 0
+                            else None,
+                            "stage": "native_service_launch",
+                            "provider": self.config.provider,
+                        },
+                    )
+                time.sleep(min(0.02, budget.remaining()))
+            self.endpoint = json.loads(ready.read_text(encoding="utf-8"))["endpoint"]
+            self.executor = ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="solverr-client"
+            )
+            self.call("initialize", budget=budget)
             self.process.track_process_groups()
-            stage = "cdp_connect"
-            from playwright.sync_api import sync_playwright
-
-            self.playwright = sync_playwright().start()
-            downloads = root / "downloads"
-            downloads.mkdir()
-            self.browser = self.playwright.chromium.connect_over_cdp(
-                json.loads(ready.read_text(encoding="utf-8"))["endpoint"],
-                timeout=max(1, int(budget.remaining() * 1000)),
-                is_local=True,
-                artifacts_dir=downloads,
-            )
-            budget.check()
-            self.context = self.browser.contexts[0]
-            self.context._paper_fetch_navigator = self
-            self.context.on("response", self._response)
-            self.context.on("page", self._watch_page)
-            for page in self.context.pages:
-                self._watch_page(page)
-            self.diagnostics["chromium_version"] = self.browser.version
-            if self.browser.version != runtime.chrome_version:
-                raise BrowserRuntimeFailure(
-                    "browser_context_create_failed", "Unexpected CDP browser version."
-                )
+            self.context = ServiceContext(self)
             return self.context
-        except BaseException as exc:
-            if isinstance(exc, BrowserRuntimeFailure) and exc.details.get(
-                "exit_signal"
-            ):
-                self.diagnostics["exit_signal"] = exc.details["exit_signal"]
-            self.diagnostics.update(failure_stage=stage, error=str(exc))
+        except BaseException:
             self.close()
-            if not isinstance(exc, Exception) or isinstance(exc, RequestCancelledError):
-                raise
-            if isinstance(exc, BrowserRuntimeFailure):
-                kind = exc.kind
-            else:
-                kind = "browser_context_create_failed"
-            raise BrowserRuntimeFailure(
-                kind,
-                str(exc),
-                details={
-                    "stage": stage,
-                    "provider": self.config.provider,
-                    "solverr": dict(self.diagnostics),
-                    **(
-                        {"exit_signal": self.diagnostics["exit_signal"]}
-                        if "exit_signal" in self.diagnostics
-                        else {}
-                    ),
-                },
-            ) from exc
+            raise
 
-    def _watch_page(self, page: Any) -> None:
-        def closed() -> None:
-            self.active_navigation.pop(page, None)
-            self.active_actions.pop(page, None)
+    def _request(self, payload, timeout):
+        from ..service_transfer import encode
 
-        page.on("close", closed)
-        page.on("download", lambda download: self._download(page, download))
-
-    def _record_for(self, page: Any) -> dict | None:
-        entry = self.active_navigation.get(page)
-        if entry is not None:
-            return entry
-        if not self.active_actions:
-            return None
-        owner = page
-        while owner is not None:
-            action = self.active_actions.get(owner)
-            if action is not None:
-                budget, record = action
-                if time.monotonic() < budget.deadline:
-                    return record
-                self.active_actions.pop(owner, None)
-                return None
-            if owner.is_closed():
-                break
-            owner = owner.opener()
-        return None
-
-    def _response(self, response: Any) -> None:
-        if not response.request.is_navigation_request():
-            return
-        try:
-            frame = response.frame
-        except Exception:
-            # Chromium may report a popup navigation before assigning its frame.
-            return
-        page = frame.page
-        record = self._record_for(page)
-        if record is None:
-            return
-        main_frame = frame == page.main_frame
-        record.setdefault("documents", []).append(
-            {"url": response.url, "status": response.status, "main_frame": main_frame}
+        request = urllib.request.Request(
+            self.endpoint + "/paper-fetch",
+            data=json.dumps(encode(payload, Path(self.work_dir.name))).encode(),
+            headers={"Content-Type": "application/json", "Authorization": self.token},
         )
-        if main_frame:
-            record.update(response_status=response.status, final_url=response.url)
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(request, timeout=timeout) as response:
+            return json.load(response)
 
-    def _download(self, page: Any, download: Any) -> None:
-        record = self._record_for(page)
-        if record is not None:
-            record.update(download_started=True, download_url=download.url)
-
-    def _wait_for(self, path: Path, budget: PreparationBudget) -> None:
-        assert self.process is not None
-        while not path.is_file():
-            wait = min(0.02, budget.remaining())
-            if (returncode := self.process.process.poll()) is not None:
-                signum = None
-                if returncode < 0:
-                    with contextlib.suppress(ValueError):
-                        signum = signal.Signals(-returncode).name
-                raise BrowserRuntimeFailure(
-                    "browser_context_create_failed",
-                    f"Solverr Chrome subprocess exited ({signum or returncode}).",
-                    details={"exit_signal": signum} if signum else {},
-                )
-            time.sleep(wait)
-        budget.check()
-
-    def navigate(
-        self,
-        page: Any,
-        url: str,
-        timeout_ms: int,
-        *,
-        mode: str = "html",
-        wait_until: str | None = None,
-        referer: str | None = None,
-    ) -> Any:
-        from playwright._impl._sync_base import mapping
-        from playwright.sync_api import Error
-        from playwright.sync_api import TimeoutError as PlaywrightTimeout
-
+    def call(self, operation, arguments=None, *, timeout_ms=None, budget=None):
         self._check_owner()
-        budget = self._budget(timeout_ms)
-        record: dict[str, Any] = {
-            "url": url,
-            "mode": mode,
-            "stage": "navigation",
-            "response_status": None,
-        }
-        self.diagnostics["navigations"].append(record)
-        self.active_actions.pop(page, None)
-        self.active_navigation[page] = record
+        limit = budget or PreparationBudget(
+            (timeout_ms or self.config.timeout_ms) / 1000, self.runtime_context
+        )
+        remaining = limit.remaining()
+        assert self.executor is not None
+        future = self.executor.submit(
+            self._request,
+            {
+                "operation": operation,
+                "arguments": arguments or {},
+                "deadline": time.monotonic() + remaining,
+            },
+            remaining + 1,
+        )
         try:
-            response = mapping.from_impl_nullable(
-                call_browser_operation(
-                    page,
-                    "goto",
-                    url,
-                    deadline=budget.deadline,
-                    cancel_check=budget.check,
-                    timeout=max(1, int(budget.remaining() * 1000)),
-                    wait_until=wait_until,
-                    referer=referer,
-                )
-            )
-            if response is not None:
-                record.update(response_status=response.status, final_url=response.url)
-                if response.headers.get("cf-mitigated") == "challenge":
-                    record["stage"] = "cloudflare_challenge"
-                    self.settle(page, timeout_ms=int(budget.remaining() * 1000))
-            return response
-        except RequestCancelledError as exc:
-            record.update(failure_stage=record["stage"], error=str(exc))
+            while not future.done():
+                time.sleep(min(0.02, limit.remaining()))
+            limit.check()
+            result = future.result()
+        except BaseException:
+            # Cancelling the owner also stops an in-flight native solve, rather
+            # than returning its browser to a later request while it still runs.
+            self.close(graceful=False)
             raise
-        except (Error, TimeoutError, BrowserRuntimeFailure) as exc:
-            if mode == "file" and (
-                "Download is starting" in str(exc) or record.get("download_started")
-            ):
-                record["download_started"] = True
-                return None
-            record.update(failure_stage=record["stage"], error=str(exc))
-            kind = (
-                "solverr_timeout"
-                if isinstance(
-                    exc, (PlaywrightTimeout, TimeoutError, BrowserRuntimeFailure)
-                )
-                else "solverr_navigation_failed"
-            )
-            raise BrowserRuntimeFailure(
-                kind,
-                str(exc),
-                details={"stage": record["stage"], "solverr": dict(record)},
-            ) from exc
+        self.diagnostics.update(result.get("diagnostics", {}))
+        from ..service_transfer import decode, restore_failure
 
-    def settle(self, page: Any, *, timeout_ms: int) -> None:
+        if error := result.get("error"):
+            raise restore_failure(decode(error, Path(self.work_dir.name)))
+
+        return decode(result["value"], Path(self.work_dir.name))
+
+    def navigate(self, page, url, timeout_ms, *, mode="html", **kwargs):
+        value = self.call(
+            "navigate",
+            {"page": page.key, "url": url, "timeout_ms": timeout_ms, "mode": mode},
+            timeout_ms=timeout_ms,
+        )
+        page.url = value["url"]
+        return ServiceResponse(value["url"], value["status"], value["headers"])
+
+    def context_request_get(self, url, *, timeout=30000, **kwargs):
+        value = self.call(
+            "asset_request",
+            {"url": url, "timeout": timeout, **kwargs},
+            timeout_ms=timeout,
+        )
+        return ServiceResponse(
+            value["url"], value["status"], value["headers"], value["body"]
+        )
+
+    def close(self, *, graceful=True):
         self._check_owner()
-        record = self._record_for(page)
-        if not record or record.get("stage") != "cloudflare_challenge":
-            return
-        # Let a publisher's automatic redirect or download finish. Never
-        # interact with authorization prompts or submit a verification form.
-        budget = self._budget(min(5000, timeout_ms))
-        while (
-            not page.is_closed()
-            and not record.get("download_started")
-            and record.get("response_status") == 403
-        ):
-            if time.monotonic() >= budget.deadline:
-                break
-            page.wait_for_timeout(min(50, budget.remaining() * 1000))
-
-    @contextlib.contextmanager
-    def action(self, page: Any, *, timeout_ms: int, mode: str = "file"):
-        budget = self._budget(timeout_ms)
-        record = {
-            "mode": mode,
-            "stage": "click",
-            "url": page.url,
-            "response_status": None,
-        }
-        self.diagnostics["navigations"].append(record)
-        self.active_navigation.pop(page, None)
-        self.active_actions[page] = (budget, record)
-        try:
-            yield
-            budget.check()
-        except BaseException as exc:
-            record.update(failure_stage="click", error=str(exc))
-            self.active_actions.pop(page, None)
-            raise
-
-    def close(self) -> None:
-        self._check_owner()
-        if self.work_dir is None:
-            if "failure_stage" in self.diagnostics:
-                self._write_diagnostics()
-            return
         try:
             if self.process is not None:
-                self.process.close(graceful=True)
+                self.process.close(graceful=graceful)
                 self.diagnostics["session_closed"] = True
         finally:
-            if self.browser is not None:
-                with contextlib.suppress(Exception):
-                    self.browser.close()
-            if self.playwright is not None:
-                with contextlib.suppress(Exception):
-                    self.playwright.stop()
-            self.context = self.browser = self.playwright = self.process = None
-            self.active_navigation.clear()
-            self.active_actions.clear()
-            self.work_dir.cleanup()
-            self.work_dir = None
+            if self.executor is not None:
+                self.executor.shutdown(wait=True, cancel_futures=True)
+            self.executor = self.process = self.context = None
+            if self.work_dir is not None:
+                self.work_dir.cleanup()
+                self.work_dir = None
             self._write_diagnostics()
 
-    def _write_diagnostics(self) -> None:
+    def _write_diagnostics(self):
         runtime = self.runtime_context
         store = getattr(runtime, "artifact_store", None)
         if store is None or not store.allows_auxiliary_artifacts or runtime.cancelled:

@@ -1,0 +1,22 @@
+# Solverr 1.11.0: private service dependencies; never install into the host environment.
+bottle==0.13.5
+waitress==3.0.2
+selenium==4.55.0
+func-timeout==4.3.5
+prometheus-client==0.27.0
+# Required by undetected_chromedriver
+requests==2.34.2
+certifi==2026.11.20
+websockets==17.4
+packaging==26.4
+# Only required for Linux and macOS
+xvfbwrapper==0.2.39; sys_platform == "linux"
+# Only required for Windows
+pefile==2024.8.26; platform_system == "Windows"
+# Stealth engine (Camoufox + playwright-captcha), mirrors Byparr's stack
+playwright==1.66.*
+playwright-captcha==0.1.*; (sys_platform == "linux" or sys_platform == "win32") and (platform_machine == "x86_64" or platform_machine == "AMD64")
+# Pinned exactly: this package carries the patched Firefox (it pins
+# invisible-core in turn), so a bad bump breaks solving while the build stays
+# green. Published releases only, never the git head.
+invisible-playwright==0.64.1; (sys_platform == "linux" or sys_platform == "win32") and (platform_machine == "x86_64" or platform_machine == "AMD64")

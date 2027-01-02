@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import threading
 from types import SimpleNamespace
 from unittest import mock
@@ -43,27 +42,20 @@ from paper_fetch.runtime import RuntimeContext
 from tests.support.chromium_backend import _Context, _Page, _Response
 
 
-def test_chromium_uses_navigation_response_when_cdp_callback_is_missing(
-    tmp_path, monkeypatch
-):
+@pytest.mark.parametrize("status", [None, 201, 403])
+def test_native_navigation_preserves_observed_status(tmp_path, monkeypatch, status):
     url = "https://example.test/article"
     config = BrowserRuntimeConfig("elsevier", "test", tmp_path, True, None)
     manager = SolverrManager(config, native_profile=tmp_path)
-    response = SimpleNamespace(
-        status=200, url=url, headers={"content-type": "text/html"}
-    )
-    monkeypatch.setattr(
-        "paper_fetch.providers.browser_runtime.backends.solverr.call_browser_operation",
-        mock.Mock(return_value=response),
-    )
-    monkeypatch.setattr(
-        "playwright._impl._sync_base.mapping.from_impl_nullable", lambda result: result
-    )
-    assert manager.navigate(mock.Mock(), url, timeout_ms=5000) is response
-    assert manager.diagnostics["navigations"][-1]["response_status"] == 200
+    call = mock.Mock(return_value={"url": url, "status": status, "headers": {}})
+    monkeypatch.setattr(manager, "call", call)
+    page = SimpleNamespace(key="one", url="about:blank")
+    assert manager.navigate(page, url, 5000).status == status
+    assert page.url == url
+    call.assert_called_once_with("navigate", {"page": "one", "url": url,
+        "timeout_ms": 5000, "mode": "html"}, timeout_ms=5000)
 
 
-@pytest.mark.skipif(os.name == "nt", reason="requires POSIX browser process groups")
 def test_chromium_reaps_launcher_when_a_process_group_refuses_signal(
     tmp_path, monkeypatch
 ):
@@ -410,12 +402,7 @@ def test_chromium_html_navigation_uses_commit_and_keeps_images(
     assert result.diagnostics["browser_runtime_trace"]["backend"] == "solverr"
     assert context.page.goto_kwargs["wait_until"] == "commit"
 
-    image_route = mock.Mock()
-    image_route.request.resource_type = "image"
-    image_route.request.url = context.page.url
-    context.page.route_handler(image_route)
-    image_route.continue_.assert_called_once()
-    image_route.abort.assert_not_called()
+    assert context.page.route_handler is None
 
 
 def test_main_document_diagnostics_distinguish_finished_response_from_loading_shell(
@@ -1076,7 +1063,7 @@ def test_wiley_all_http_status_candidates_fail_with_reviews(
     )
 
 
-def test_provider_resource_policy_blocks_only_configured_heavy_types(
+def test_solverr_ignores_legacy_resource_blocking_options(
     monkeypatch, tmp_path
 ) -> None:
     context = _Context()
@@ -1110,25 +1097,11 @@ def test_provider_resource_policy_blocks_only_configured_heavy_types(
         ),
     )
 
-    routes = {}
-    for resource_type in ("image", "font", "media", "stylesheet", "script", "xhr"):
-        route = mock.Mock()
-        route.request.resource_type = resource_type
-        route.request.url = f"https://cross-origin-assets.test/{resource_type}"
-        context.page.route_handler(route)
-        routes[resource_type] = route
-    for resource_type in ("image", "font", "media"):
-        routes[resource_type].abort.assert_called_once()
-        routes[resource_type].continue_.assert_not_called()
-    for resource_type in ("stylesheet", "script", "xhr"):
-        routes[resource_type].continue_.assert_called_once()
-        routes[resource_type].abort.assert_not_called()
+    assert context.page.route_handler is None
     assert context.route_handler is None
-
     trace = result.diagnostics["browser_runtime_trace"]
-    assert trace["blocked_resource_types"] == ["font", "image", "media"]
-    assert trace["blocked_request_count"] == 3
-    assert trace["blocked_request_types"] == ["font", "image", "media"]
+    assert trace["blocked_resource_types"] == []
+    assert trace["blocked_request_count"] == 0
     assert trace["navigation_count"] == 1
 
 
@@ -1180,7 +1153,7 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     assert candidate["dom_readiness_result"] == "timeout"
 
 
-def test_explicit_media_blocking_without_resource_policy(monkeypatch, tmp_path) -> None:
+def test_solverr_does_not_install_explicit_media_blocking(monkeypatch, tmp_path) -> None:
     context = _Context()
     config = BrowserRuntimeConfig(
         provider="science",
@@ -1204,17 +1177,8 @@ def test_explicit_media_blocking_without_resource_policy(monkeypatch, tmp_path) 
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
     )
 
-    routes = {}
-    for resource_type in ("image", "font", "media", "stylesheet", "script", "xhr"):
-        route = mock.Mock()
-        route.request.resource_type = resource_type
-        route.request.url = context.page.url
-        context.page.route_handler(route)
-        routes[resource_type] = route
-    routes["media"].abort.assert_called_once()
-    for resource_type in ("image", "font", "stylesheet", "script", "xhr"):
-        routes[resource_type].continue_.assert_called_once()
-        routes[resource_type].abort.assert_not_called()
+    assert context.page.route_handler is None
+    assert context.route_handler is None
 
 
 def test_figure_page_fetches_reuse_one_runtime_context_and_page(
@@ -1835,7 +1799,7 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("provider", ["pnas", "science"])
-def test_pnas_sidebar_route_is_exact_and_provider_local(
+def test_solverr_does_not_block_sidebar_requests(
     monkeypatch, tmp_path, provider
 ):
     context = _Context()
@@ -1856,28 +1820,9 @@ def test_pnas_sidebar_route_is_exact_and_provider_local(
         disable_media=True,
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
     )
-    target = "https://www.pnas.org/pb/widgets/fullSideBarMetric/getResponse"
-    for url, resource_type, blocked in (
-        (target, "xhr", True),
-        (target + "?article=/doi/10.1073/example", "fetch", True),
-        (target + "/extra", "xhr", False),
-        (target.replace("www.pnas.org", "other.test"), "xhr", False),
-        ("https://www.pnas.org/doi/10.1073/example", "document", False),
-        ("https://www.pnas.org/login", "xhr", False),
-        ("https://www.pnas.org/mathjax.js", "script", False),
-        ("https://www.pnas.org/image.png", "image", False),
-        ("https://www.pnas.org/references", "fetch", False),
-    ):
-        route = mock.Mock()
-        route.request.url = url
-        route.request.resource_type = resource_type
-        context.page.route_handler(route)
-        assert route.abort.called == (blocked and provider == "pnas")
-        assert route.continue_.called != (blocked and provider == "pnas")
+    assert context.page.route_handler is None
     trace = result.diagnostics["browser_runtime_trace"]
-    assert trace.get("blocked_sidebar_metrics_count", 0) == (
-        2 if provider == "pnas" else 0
-    )
+    assert trace.get("blocked_sidebar_metrics_count", 0) == 0
 
 
 @pytest.mark.parametrize(
@@ -1992,3 +1937,6 @@ def test_science_final_document_response_ownership(
         if scenario == "isolation":
             assert count == 2
     assert all(not callbacks for callbacks in listeners.values())
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

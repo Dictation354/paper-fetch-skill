@@ -4,6 +4,8 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
@@ -1134,3 +1136,6 @@ def test_mdpi_glossary_preserves_term_pairs_and_recognizes_actual_data_tables():
         )
         faults = audit_source(raw.content, model)["checks"]["issues"]
         assert {f["target"] for f in faults} >= {"row[0].cell[1]", "row[1].cell[1]"}
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

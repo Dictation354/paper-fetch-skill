@@ -2461,10 +2461,22 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs, sou
                             "data:image/png;base64,"
                             + base64.b64encode(bitmaps[target]).decode()
                         )
-                        external |= (
+                        if (
                             svg.get("width") == svg.get("height") == "1"
                             and svg.get("viewbox") == "0 0 1 1"
-                        )
+                        ):
+                            # A unit canvas cannot substitute for the file. Check
+                            # that the sole original graphic was actually delivered.
+                            rep = obj.representation("image")
+                            external |= not (
+                                [n.name for n in svg.find_all(True)]
+                                == "g foreignobject span span div span img".split()
+                                and not svg.get_text(strip=True)
+                                and rep.media_id
+                                and rep.evidence.get("content_type") == "image/png"
+                                and rep.evidence.get("download_url") == target
+                                and locator.get("full_size_url") == target
+                            )
                     else:
                         external = True
                         image["src"] = public_field(target)

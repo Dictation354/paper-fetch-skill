@@ -104,7 +104,8 @@ def prepare_browser(setup: Setup, *, name: str, provider: str) -> None:
         try:
             context = manager.new_context()
             page = context.new_page()
-            page.goto("about:blank")
+            assert page.url == "about:blank"
+            page.title()
         finally:
             manager.close()
     setup.report(name, "ready", f"{label} launched: {executable}")

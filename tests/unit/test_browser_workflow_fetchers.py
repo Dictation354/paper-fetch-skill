@@ -152,7 +152,7 @@ def test_image_fetcher_records_browser_context_exception_diagnostic() -> None:
     assert failure["error_message"] == "browser context already active"
 
 
-def test_image_budget_is_shared_by_both_attempts_and_reset_per_image():
+def test_solverr_image_attempt_is_single_and_budget_resets_per_image():
     fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
         browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
     )
@@ -160,10 +160,10 @@ def test_image_budget_is_shared_by_both_attempts_and_reset_per_image():
     with mock.patch.object(fetcher, "_fetch_with_page", return_value=None) as fetch:
         for name in ("one", "two"):
             assert fetcher(f"https://example.test/{name}.png", {}) is None
-    first, retry, second, second_retry = [
+    first, second = [
         call.kwargs["budget"] for call in fetch.call_args_list
     ]
-    assert first is retry and second is second_retry and first is not second
+    assert first is not second
 
 
 def test_browser_image_fetcher_limits_warmup_and_request_to_image_budget() -> None:
@@ -1151,3 +1151,6 @@ def test_oversize_article_canvas_keeps_raw_recovery_and_terminal_canvas_diagnost
         assert not budget.cancelled
     finally:
         image_fetchers.browser_asset_request.reset(token)
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

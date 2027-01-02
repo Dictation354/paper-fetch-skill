@@ -285,15 +285,19 @@ def validate_contract(
     )
     browser = contract.get("browser", {})
     launcher = _load_module(
-        repo_root / "src/paper_fetch/providers/browser_runtime/chromium_launcher.py",
-        "_paper_fetch_chromium_launcher",
+        repo_root / "src/paper_fetch/providers/browser_runtime/process_lifetime.py",
+        "_paper_fetch_process_lifetime",
     )
     for key, expected in {
         "profile_subdirectory": policy.CHROMIUM_PROFILE_SUBDIRECTORY,
+        "stealth_profile_subdirectory": "solverr-stealth",
+        "service_transport": "private_loopback",
+        "service_dependencies": "private_hash_locked",
         "executable_env": policy.CHROMIUM_EXECUTABLE_ENV,
         "driver_env": policy.CHROMIUM_DRIVER_ENV,
         "controller_lifetime": "private_pipe",
-        "article_page_handoff": "request_owner_thread",
+        "article_page_handoff": "native_service_loop",
+        "article_navigation": "solverr_native_v1",
         "batch_context_lifetime": "per_request_owner_thread",
         "fulltext_default_seconds": runpy.run_path(
             str(repo_root / "src" / "paper_fetch" / "timeouts.py")

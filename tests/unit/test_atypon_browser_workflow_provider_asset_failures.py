@@ -4,6 +4,8 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
 from paper_fetch.providers import science as science_provider
@@ -239,10 +241,8 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
         self.assertEqual(
             fetcher._warm_seed_urls.call_args_list[0].kwargs["force"], False
         )
-        self.assertEqual(
-            fetcher._warm_seed_urls.call_args_list[1].kwargs["force"], True
-        )
-        self.assertEqual(fetcher._fetch_with_page.call_count, 2)
+        self.assertEqual(fetcher._warm_seed_urls.call_count, 1)
+        self.assertEqual(fetcher._fetch_with_page.call_count, 1)
         failure = fetcher.failure_for(image_url)
         assert failure is not None
         self.assertEqual(failure["reason"], "cloudflare_challenge")
@@ -288,3 +288,6 @@ def test_source_attachment_survives_failed_download_with_its_url():
         )
     assert [(a.anchor_key, a.original_url) for a in article.assets] == [("file-A", url)]
     assert article.to_ai_markdown(asset_profile="all").count(f"[Dataset]({url})") == 1
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

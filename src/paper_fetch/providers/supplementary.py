@@ -149,6 +149,10 @@ def _browser_index(client, doi, metadata, context, *, download=False):
     article_session = runtime_article_page_session(context, client.name)
     if article_session is not None:
         article_session.confirm_article(result.final_url)
+    else:
+        from .browser_runtime.service_client import confirm_article
+
+        confirm_article(context, client.name, result.final_url)
     raw = RawFulltextPayload(
         provider=client.name,
         content=ProviderContent(

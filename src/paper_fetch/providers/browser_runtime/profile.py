@@ -22,7 +22,7 @@ from ...http.transport import request_cancel_check
 from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from ..base import ProviderFailure
 from .backends.byparr import ByparrManager
-from .backends.solverr import SolverrManager
+from .backends.solverr import ServiceContext, SolverrManager
 from .paths import _atomic_write_json, default_provider_user_data_dir
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
@@ -87,7 +87,16 @@ def _native_stamp(path: Path, backend: str | None = None) -> str:
             facts.append(
                 (str(candidate.relative_to(path)), stat.st_size, stat.st_mtime_ns)
             )
-    return hashlib.sha256(json.dumps(sorted(facts)).encode()).hexdigest()
+    chrome_stamp = hashlib.sha256(json.dumps(sorted(facts)).encode()).hexdigest()
+    stealth = path.with_name(path.name + "-stealth")
+    if backend == "solverr" and stealth.exists():
+        return hashlib.sha256(
+            json.dumps(
+                {"chrome": chrome_stamp, "stealth": _native_stamp(stealth, "byparr")},
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+    return chrome_stamp
 
 
 def _firefox_profile_occupied(path: Path) -> bool:
@@ -266,6 +275,8 @@ class PublisherProfileManager:
             if self.runtime_context is not None:
                 self.runtime_context.raise_if_cancelled()
             self.metadata = _metadata(self.path)
+            if self.config.backend == "solverr":
+                self.metadata.setdefault("engine", "chrome")
             owner = self.metadata.get("provider")
             if owner is not None and owner != self.config.provider:
                 raise BrowserRuntimeFailure(
@@ -289,6 +300,13 @@ class PublisherProfileManager:
                 raise BrowserRuntimeFailure(
                     BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
                     f"Native {engine} profile is externally occupied (or has a native lock): {self.path}",
+                )
+            if backend == "solverr" and _firefox_profile_occupied(
+                self.path.with_name(self.path.name + "-stealth")
+            ):
+                raise BrowserRuntimeFailure(
+                    BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
+                    "Native Solverr Stealth profile is externally occupied.",
                 )
             self.diagnostics["native_profile_reopened"] = self.metadata.get(
                 "native_initialized",
@@ -355,7 +373,16 @@ class PublisherProfileManager:
         try:
             if not self.metadata.get("native_initialized"):
                 raise ValueError("native profile initialization did not complete")
-            state = self.context.storage_state()
+            engine_states = (
+                self.context.storage_states()
+                if isinstance(self.context, ServiceContext)
+                else None
+            )
+            state = (
+                engine_states["engines"][engine_states["engine"]]
+                if engine_states
+                else self.context.storage_state()
+            )
             if (
                 not isinstance(state, dict)
                 or not isinstance(state.get("cookies"), list)
@@ -373,6 +400,27 @@ class PublisherProfileManager:
             digest = hashlib.sha256(
                 json.dumps(state, sort_keys=True, separators=(",", ":")).encode()
             ).hexdigest()
+            if engine_states is not None:
+                engines = self.metadata.setdefault("engines", {})
+                for engine, native_state in engine_states["engines"].items():
+                    canonical = {
+                        key: sorted(
+                            value, key=lambda item: json.dumps(item, sort_keys=True)
+                        )
+                        for key, value in native_state.items()
+                    }
+                    engines[engine] = {
+                        "state_sha256": hashlib.sha256(
+                            json.dumps(canonical, sort_keys=True).encode()
+                        ).hexdigest()
+                    }
+                self.metadata["engine"] = engine_states["engine"]
+                digest = hashlib.sha256(
+                    json.dumps(
+                        {"engine": engine_states["engine"], "engines": engines},
+                        sort_keys=True,
+                    ).encode()
+                ).hexdigest()
             self.metadata["state_sha256"] = digest
             self.metadata["native_stamp"] = _native_stamp(
                 self.path, self.config.backend

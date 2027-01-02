@@ -27,7 +27,7 @@ from paper_fetch.providers.browser_runtime.types import (
 from paper_fetch.runtime import RuntimeContext
 from tests.support.local_http import local_responses as local_responses
 
-pytestmark = [pytest.mark.browser]
+pytestmark = [pytest.mark.usefixtures("native_local_environment"), pytest.mark.browser]
 
 
 @pytest.fixture
@@ -83,6 +83,28 @@ def site():
             elif self.path == "/slow":
                 time.sleep(2)
                 mime, body = "text/html", b"<html><title>Slow article</title></html>"
+            elif self.path == "/denied":
+                status = 403
+                mime, body = "text/html", b"<title>Access Denied</title>"
+            elif self.path == "/verification":
+                mime, body = "text/html", b"<title>Just a moment...</title>"
+            elif self.path == "/auto-article":
+                mime, body = (
+                    "text/html",
+                    (
+                        b"<title>Just a moment...</title>"
+                        b"<script>setTimeout(() => location.replace('/widget'), 350)</script>"
+                    ),
+                )
+            elif self.path == "/widget":
+                mime, body = (
+                    "text/html",
+                    (
+                        b"<title>Loading</title><input type=hidden name=cf-turnstile-response>"
+                        b"<script>setTimeout(() => {document.querySelector('input').value='local';"
+                        b"document.title='Local article'}, 1800)</script>"
+                    ),
+                )
             elif self.path == "/supplements":
                 mime = "text/html"
                 body = (
@@ -157,17 +179,17 @@ config = load_runtime_config({
     "XDG_DATA_HOME": directory,
 }, provider="pnas", doi="10.1073/pnas.test")
 config = replace(config, profile_dir=root / "profile")
-original_wait = SolverrManager._wait_for
+from paper_fetch.providers.browser_runtime import managed_process
+original_init = managed_process.ManagedProcess.__init__
 
 def notify(manager):
     (root / "launcher").write_text(str(manager.process.process.pid))
 
-def wait_for(manager, path, budget):
-    if phase == "startup" and path.name == "ready.json":
-        notify(manager)
-    return original_wait(manager, path, budget)
-
-SolverrManager._wait_for = wait_for
+def start(process, *args, **kwargs):
+    original_init(process, *args, **kwargs)
+    if phase == "startup":
+        (root / "launcher").write_text(str(process.process.pid))
+managed_process.ManagedProcess.__init__ = start
 manager, context = open_browser_context(config)
 if phase == "reopen":
     assert context.new_page().url == "about:blank"
@@ -200,7 +222,7 @@ def _process_running(pid):
 
 
 @pytest.mark.skipif(os.name == "nt", reason="uses a POSIX executable wrapper")
-def test_custom_chromium_executable_is_used(tmp_path, monkeypatch):
+def test_custom_chromium_executable_is_used(tmp_path, monkeypatch, local_responses):
     from shlex import quote
 
     from paper_fetch.providers.browser_runtime.api import load_runtime_config
@@ -233,7 +255,16 @@ def test_custom_chromium_executable_is_used(tmp_path, monkeypatch):
     )
     with browser_context(config) as session:
         page = session.context.new_page()
-        page.goto("data:text/html,<title>Custom Chromium</title>")
+        navigate_page(
+            page,
+            local_responses(
+                lambda p, h: (
+                    200,
+                    {"Content-Type": "text/html"},
+                    b"<title>Custom Chromium</title>",
+                )
+            ),
+        )
         assert page.title() == "Custom Chromium"
     assert marker.is_file()
     assert not cache.exists()
@@ -299,7 +330,7 @@ def test_controller_killed_reaps_chromium_and_preserves_external_browser(
                     check=False,
                 )
                 assert reopened.returncode == 0, reopened.stderr
-                external_page.goto(base)
+                navigate_page(external_page, base)
                 assert external_page.title() == "Local article"
             finally:
                 if controller.poll() is None:
@@ -350,6 +381,9 @@ def test_owned_shared_session_collects_original_asset_bytes_and_cleans_processes
             == manager.diagnostics["engine"]
         )
         assert "Scientific results" in result.html
+        first = manager.diagnostics["navigations"][0]
+        assert first["engine"] == "chrome"
+        assert first["native_status"] == "ok"
         assert calls[0] == "/doi/full/10.1073/pnas.test"
         assert "/" not in calls
         from paper_fetch.providers.browser_workflow.fetchers.context import (
@@ -374,7 +408,59 @@ def test_owned_shared_session_collects_original_asset_bytes_and_cleans_processes
         assert manager.process.process is process
     assert process is None or process.poll() is not None
     assert owned_processes and all(_exited(p) for p in owned_processes)
-    assert manager.context is None and manager.browser is None and not work.exists()
+    assert manager.context is None and not work.exists()
+
+
+def test_solverr_article_targets_one_tab_and_preserves_http_status(
+    prepared, site, tmp_path
+):
+    base, _, calls = site
+    with browser_context(_config(tmp_path, "mdpi")) as session:
+        context = session.context
+        article, other = context.new_page(), context.new_page()
+        response = navigate_page(article, base + "/article", mode="article")
+        assert response.status == 200
+        assert calls.count("/article") == 1
+        assert other.snapshot()["url"] == "about:blank"
+        assert article.title() == "Local article"
+        assert "Chrome/" in article.snapshot()["user_agent"]
+        article.close()
+        denied = navigate_page(other, base + "/denied", mode="article")
+        assert denied.status == 403 and other.title() == "Access Denied"
+        assert calls.count("/denied") == 1
+        record = context.manager.diagnostics["navigations"][-1]
+        assert record["native_status"] == "ok" and record["response_status"] == 403
+
+
+def test_solverr_first_navigation_uses_native_user_agent(
+    prepared, tmp_path, local_responses
+):
+    received = []
+
+    def respond(path, headers):
+        if path == "/article":
+            received.append(headers["user-agent"])
+        return 200, {"Content-Type": "text/html"}, b"<title>Article</title>"
+
+    origin = local_responses(respond)
+    with browser_context(_config(tmp_path, "science")) as session:
+        page = session.context.new_page()
+        navigate_page(page, origin + "/article", mode="article")
+        assert received == [page.snapshot()["user_agent"]]
+        assert "Chrome/" in received[0]
+        assert "HeadlessChrome/" not in received[0]
+
+
+def test_solverr_waits_for_page_verification_and_widget(prepared, site, tmp_path):
+    base, _, calls = site
+    with browser_context(_config(tmp_path)) as session:
+        page = session.context.new_page()
+        response = navigate_page(page, base + "/auto-article", mode="article")
+        assert response.url == base + "/widget"
+        assert page.title() == "Local article"
+        assert calls.count("/auto-article") == calls.count("/widget") == 1
+        record = session.context._paper_fetch_navigator.diagnostics["navigations"][-1]
+        assert record["native_status"] == "ok"
 
 
 def test_api_ok_does_not_accept_verification_page(prepared, site, tmp_path):
@@ -395,50 +481,37 @@ def test_api_ok_does_not_accept_verification_page(prepared, site, tmp_path):
 
 
 def test_native_profile_restores_persistent_credentials_in_fresh_owned_chromium(
-    prepared, tmp_path
+    prepared, tmp_path, local_responses
 ):
-    config = _config(tmp_path)
-
-    def attach(context):
-        page = context.new_page()
-        context.route(
-            "https://www.pnas.org/**",
-            lambda route: route.fulfill(
-                status=200,
-                content_type="text/html",
-                body="<html><title>Article</title><body>Article</body></html>",
-            ),
+    origin = local_responses(
+        lambda path, headers: (
+            200,
+            {"Content-Type": "text/html"},
+            b"<title>Article</title><script>localStorage.setItem('entitlement','local-test')</script>",
         )
-        return page
-
-    with RuntimeContext(env={}) as runtime:
-        context = runtime.new_browser_context_for_runtime_config(config)
-        page = attach(context)
-        navigate_page(page, "https://www.pnas.org/article", timeout_ms=30000)
-        context.add_cookies(
+    )
+    config = _config(tmp_path)
+    with browser_context(config) as session:
+        navigate_page(session.context.new_page(), origin)
+        session.context.add_cookies(
             [
                 {
                     "name": "auth",
                     "value": "local-test",
-                    "domain": "www.pnas.org",
-                    "path": "/",
+                    "url": origin,
                     "expires": time.time() + 3600,
-                    "secure": True,
                 }
             ]
         )
-        page.evaluate("localStorage.setItem('entitlement','local-test')")
-    with RuntimeContext(env={}) as runtime:
-        context = runtime.new_browser_context_for_runtime_config(config)
-        assert all("www.pnas.org" not in tab.url for tab in context.pages)
-        page = attach(context)
-        navigate_page(page, "https://www.pnas.org/article", timeout_ms=30000)
-        assert page.evaluate("localStorage.getItem('entitlement')") == "local-test"
-        assert any(
-            c["name"] == "auth" and c["value"] == "local-test"
-            for c in context.cookies()
+        state = session.context.storage_states()
+        assert state["engine"] == "chrome"
+    with browser_context(config) as session:
+        assert any(c["name"] == "auth" for c in session.context.cookies())
+        navigate_page(session.context.new_page(), origin)
+        assert (
+            session.context.storage_states()["engines"]["chrome"]["origins"]
+            == state["engines"]["chrome"]["origins"]
         )
-        assert runtime.browser_profile_diagnostics(context)["native_profile_loaded"]
 
 
 def test_cancellation_stops_owned_browser_tree(prepared, site, monkeypatch, tmp_path):
@@ -465,7 +538,7 @@ def test_cancellation_stops_owned_browser_tree(prepared, site, monkeypatch, tmp_
         runtime.close()
     assert process is None or process.poll() is not None
     assert owned_processes and all(_exited(p) for p in owned_processes)
-    assert manager.context is None and manager.browser is None and not work.exists()
+    assert manager.context is None and not work.exists()
     if os.name != "nt":
         assert len(children) >= 2
         assert not any(_process_running(pid) for pid in children)
@@ -516,11 +589,8 @@ def test_native_pdf_click_uses_download_bytes_in_same_chromium(
 
 
 def test_elsevier_final_document_mathjax_and_current_pdf_share_context(
-    prepared, monkeypatch, tmp_path
+    prepared, tmp_path, local_responses
 ):
-    from paper_fetch.providers._elsevier_html import (
-        extract_pdf_candidate_urls_from_html,
-    )
     from paper_fetch.providers.browser_workflow.fetchers.context import (
         BrowserDocumentFetcherOptions,
     )
@@ -528,55 +598,30 @@ def test_elsevier_final_document_mathjax_and_current_pdf_share_context(
         _SharedBrowserFileDocumentFetcher,
     )
 
-    pii = "S016819232400090X"
-    home = "https://www.sciencedirect.com/"
-    url = home + "science/article/pii/" + pii
-    pdf_url = url + "/pdfft?download=true"
+    pdf = b"%PDF-1.7\nowned article bytes\n%%EOF"
     calls = []
-    pdf_bytes = b"%PDF-1.7\nowned article bytes\n%%EOF"
-    article = (
-        '<html><meta name="citation_doi" content="10.1016/example"><title>Example</title>'
-        '<body><div id="body"><h2>Results</h2><p>'
-        + "Observed scientific mechanism. "
-        * 100
-        + "</p>"
-        '<mjx-container id="math-source">rendered glyphs</mjx-container></div>'
-        '<a href="' + pdf_url + '">Download PDF</a>'
-        '<div id="references"><a href="' + url + '/pdf">Reference PDF</a></div>'
-        "<script>window.MathJax={startup:{document:{getMathItemsWithin:()=>["
-        '{typesetRoot:document.getElementById("math-source"),math:"<math><msup><mi>x</mi><mn>2</mn></msup></math>"}'
-        "]}}};</script></body></html>"
-    )
+
+    def respond(path, headers):
+        calls.append(path)
+        if path == "/paper.pdf":
+            return 200, {"Content-Type": "application/pdf"}, pdf
+        article = (
+            '<meta name="citation_doi" content="10.1016/example"><title>Example</title>'
+            '<div id="body"><h2>Results</h2><p>'
+            + "Observed scientific mechanism. "
+            * 100
+            + "</p>"
+            '<mjx-container id="math-source">rendered glyphs</mjx-container></div><a href="/paper.pdf">PDF</a>'
+            "<script>window.MathJax={startup:{document:{getMathItemsWithin:()=>["
+            '{typesetRoot:document.getElementById("math-source"),math:"<math><mi>x</mi></math>"}]}}};</script>'
+        )
+        return 200, {"Content-Type": "text/html"}, article.encode()
+
+    origin = local_responses(respond)
     config = _config(tmp_path, "elsevier")
     with RuntimeContext(env={}) as runtime:
-        context = runtime.new_browser_context_for_runtime_config(config)
-        manager = context._paper_fetch_navigator
-
-        def respond(route):
-            requested = route.request.url
-            calls.append(requested)
-            if requested == pdf_url:
-                route.fulfill(
-                    status=200, content_type="application/pdf", body=pdf_bytes
-                )
-            elif requested == url and calls.count(url) == 1:
-                route.fulfill(
-                    status=403,
-                    content_type="text/html",
-                    body="<html><title>Access</title><script>setTimeout(()=>location.reload(), 100)</script></html>",
-                )
-            else:
-                route.fulfill(
-                    status=200,
-                    content_type="text/html",
-                    body=article
-                    if requested == url
-                    else "<html><title>Home</title></html>",
-                )
-
-        context.route(home + "**", respond)
         result = fetch_html_with_browser(
-            [url],
+            [origin + "/article"],
             publisher="elsevier",
             config=config,
             runtime_context=runtime,
@@ -586,12 +631,7 @@ def test_elsevier_final_document_mathjax_and_current_pdf_share_context(
         )
         assert result.response_status == 200
         assert 'data-paper-fetch-mathml="' in result.html
-        assert "&lt;msup&gt;" in result.html
-        assert calls[0] == url
-        assert calls.count(url) == 2
-        candidate = result.diagnostics["browser_runtime_trace"]["candidates"][-1]
-        assert candidate["main_document_response"]["status"] == 200
-        assert extract_pdf_candidate_urls_from_html(result.html, url) == [pdf_url]
+        assert calls.count("/article") == 1
         fetcher = _SharedBrowserFileDocumentFetcher(
             browser_context_seed_getter=lambda: result.browser_context_seed,
             seed_urls_getter=lambda: [],
@@ -601,231 +641,130 @@ def test_elsevier_final_document_mathjax_and_current_pdf_share_context(
             ),
         )
         try:
-            fetched = fetcher(pdf_url, {"kind": "supplementary", "source_url": pdf_url})
-            assert fetched is not None, str(fetcher.failure_for(pdf_url))
-            assert fetched["body"] == pdf_bytes
-            assert runtime.new_browser_context_for_runtime_config(config) is context
-            assert context._paper_fetch_navigator is manager
+            fetched = fetcher(
+                origin + "/paper.pdf",
+                {"kind": "supplementary", "source_url": origin + "/paper.pdf"},
+            )
+            assert fetched is not None, fetcher.failure_for(origin + "/paper.pdf")
+            assert fetched["body"] == pdf
         finally:
             fetcher.close()
 
 
 def test_elsevier_pdf_route_downloads_in_owned_context_without_http_lane(
-    prepared, monkeypatch, tmp_path
+    prepared, tmp_path, monkeypatch, local_responses
 ):
     from paper_fetch.providers._pdf_common import PdfFetchResult
-    from paper_fetch.providers.browser_workflow.pdf_fallback import (
-        fetch_seeded_browser_pdf_payload,
-    )
-    from paper_fetch.providers.browser_workflow.shared import (
-        default_browser_workflow_deps,
-    )
+    from paper_fetch.providers._pdf_request import PdfRequestContext
 
-    home = "https://www.sciencedirect.com/"
-    url = home + "science/article/pii/S016819232400090X/pdfft?download=true"
-    original = b"%PDF-1.7\nowned current article\n%%EOF"
-    config = _config(tmp_path, "elsevier")
+    body = b"%PDF-1.7\nowned current article\n%%EOF"
+    origin = local_responses(
+        lambda p, h: (
+            200,
+            {
+                "Content-Type": "application/pdf",
+                "Content-Disposition": "attachment; filename=article.pdf",
+            },
+            body,
+        )
+    )
 
     def converted(**kwargs):
-        assert kwargs["pdf_bytes"].path.read_bytes() == original
+        assert kwargs["pdf_bytes"].path.read_bytes() == body
         return PdfFetchResult(
-            kwargs["source_url"], kwargs["final_url"], original, "Converter boundary"
+            kwargs["source_url"], kwargs["final_url"], body, "Converter boundary"
         )
 
     monkeypatch.setattr(_pdf_response, "pdf_fetch_result_from_bytes", converted)
     monkeypatch.setattr(
         _pdf_browser,
         "fetch_pdf_over_http",
-        lambda *a, **k: pytest.fail(
-            "Elsevier browser PDF must stay in its browser context"
-        ),
+        lambda *a, **k: pytest.fail("Unexpected HTTP lane"),
     )
     with RuntimeContext(env={}) as runtime:
-        context = runtime.new_browser_context_for_runtime_config(config)
-        context.route(
-            home + "**",
-            lambda route: route.fulfill(
-                status=200,
-                content_type="application/pdf"
-                if route.request.url == url
-                else "text/html",
-                headers={"Content-Disposition": 'attachment; filename="article.pdf"'}
-                if route.request.url == url
-                else {},
-                body=original
-                if route.request.url == url
-                else "<html><title>Home</title></html>",
-            ),
+        result = _pdf_browser.fetch_pdf_with_browser(
+            [origin + "/paper.pdf"],
+            artifact_dir=tmp_path,
+            browser_config=_config(tmp_path, "elsevier"),
+            allow_pdf_only=True,
+            request=PdfRequestContext(runtime=runtime, browser_only=True),
         )
-
-        def unnecessary_warm(*args, **kwargs):
-            pytest.fail(
-                "Elsevier PDF must reuse HTML context without warming a PDF URL"
-            )
-
-        result = fetch_seeded_browser_pdf_payload(
-            provider="elsevier",
-            doi="10.1016/example",
-            runtime=config,
-            pdf_candidates=[url],
-            html_candidates=[url.split("/pdfft")[0]],
-            landing_page_url=None,
-            context=runtime,
-            browser_context_seed={
-                "browser_final_url": url.split("/pdfft")[0],
-                "browser_cookies": [
-                    {
-                        "name": "session",
-                        "value": "local",
-                        "domain": "www.sciencedirect.com",
-                        "path": "/",
-                    }
-                ],
-            },
-            html_failure_reason="insufficient_body",
-            html_failure_message="Article body unavailable",
-            deps=replace(
-                default_browser_workflow_deps(), warm_browser_context=unnecessary_warm
-            ),
-        )
-        assert result.content.body == original
-        assert runtime.new_browser_context_for_runtime_config(config) is context
-        assert context._paper_fetch_navigator.config.provider == "elsevier"
+        assert result.pdf_bytes == body
 
 
 def test_native_context_preserves_state_and_real_responses(prepared, site, tmp_path):
-    from paper_fetch.providers.browser_runtime.context import open_browser_context
     from paper_fetch.providers.browser_runtime.navigation import context_get
 
-    base, assets, calls = site
-    config = replace(
-        _config(tmp_path),
-        provider="wiley",
-    )
-    owner, context = open_browser_context(config)
-    try:
-        page = context.new_page()
-        response = navigate_page(
-            page, base + "/article", wait_until="domcontentloaded", timeout_ms=10000
-        )
-        assert response.status == 200 and response.url == base + "/article"
-        page.evaluate("localStorage.setItem('replay', 'native-value')")
-        context.add_cookies(
-            [
-                {
-                    "name": "replay",
-                    "value": "native-value",
-                    "url": base,
-                    "expires": time.time() + 3600,
-                }
-            ]
-        )
-        for path, (mime, body) in assets.items():
-            fetched = context_get(context, base + path, timeout=10000)
-            assert fetched.body() == body and fetched.headers["content-type"] == mime
-        assert owner.manager.context is context
-        assert context._paper_fetch_navigator.native_profile == owner.path
-    finally:
-        owner.close()
-    owner, context = open_browser_context(config)
-    try:
-        page = context.new_page()
-        navigate_page(
-            page, base + "/article", wait_until="domcontentloaded", timeout_ms=10000
-        )
-        assert page.evaluate("localStorage.getItem('replay')") == "native-value"
-        assert any(item["name"] == "replay" for item in context.cookies())
-    finally:
-        owner.close()
-
-
-def test_challenged_get_recovers_once_in_same_context(prepared, site, tmp_path):
-    from paper_fetch.providers.browser_runtime.context import open_browser_context
-    from paper_fetch.providers.browser_runtime.navigation import context_get
-
-    base, _, calls = site
-    owner, context = open_browser_context(_config(tmp_path))
-    try:
-        response = context_get(context, base + "/recover", timeout=15000)
+    base, assets, _ = site
+    with browser_context(_config(tmp_path, "wiley")) as session:
+        context = session.context
+        response = navigate_page(context.new_page(), base + "/article")
         assert response.status == 200
-        assert response.body() == bytes(range(256))
-        assert (
-            calls.count("/recover") == 4
-        )  # original GET, page GET, automatic redirect, one retry GET
-        navigations = context._paper_fetch_navigator.diagnostics["navigations"]
-        assert any(entry["stage"] == "cloudflare_challenge" for entry in navigations)
-        browser = context._paper_fetch_navigator.browser
-        assert browser is context or browser.contexts == [context]
-    finally:
-        owner.close()
+        context.add_cookies([{"name": "replay", "value": "native-value", "url": base}])
+        for path, (mime, content) in assets.items():
+            response = context_get(context, base + path)
+            assert (
+                response.body() == content and response.headers["content-type"] == mime
+            )
+        assert any(c["name"] == "replay" for c in context.cookies())
 
 
-def test_click_popup_and_iframe_automatic_validation_keep_relationships(
-    prepared, site, tmp_path
-):
-    from paper_fetch.providers.browser_runtime.context import open_browser_context
-    from paper_fetch.providers.browser_runtime.navigation import managed_action
+def test_challenged_asset_get_is_not_replayed(prepared, site, tmp_path):
+    from paper_fetch.providers.browser_runtime.navigation import context_get
 
     base, _, calls = site
-    owner, context = open_browser_context(_config(tmp_path))
-    try:
-        page = context.new_page()
-        navigate_page(
-            page, base + "/article", timeout_ms=10000, wait_until="domcontentloaded"
+    with browser_context(_config(tmp_path)) as session:
+        response = context_get(session.context, base + "/recover", timeout=15000)
+        assert response.status == 403
+        assert calls.count("/recover") == 1
+        assert session.context.manager.diagnostics["navigations"] == []
+
+
+def test_click_popup_challenge_is_not_replayed(
+    prepared, site, tmp_path, local_responses
+):
+    from paper_fetch.providers.browser_workflow.fetchers.context import (
+        BrowserDocumentFetcherOptions,
+    )
+    from paper_fetch.providers.browser_workflow.fetchers.file import (
+        _SharedBrowserFileDocumentFetcher,
+    )
+
+    base, _, calls = site
+    origin = local_responses(
+        lambda p, h: (
+            200,
+            {"Content-Type": "text/html"},
+            (
+                '<a href="' + base + '/auto" target="_blank">Supplementary data</a>'
+            ).encode(),
         )
-        context.route(
-            base + "/click",
-            lambda route: route.fulfill(
-                content_type="text/html",
-                body=f'<a href="{base}/auto" target="_blank">Open</a>',
+    )
+    config = _config(tmp_path, "science")
+    with RuntimeContext(env={}) as runtime:
+        fetcher = _SharedBrowserFileDocumentFetcher(
+            browser_context_seed_getter=lambda: {"browser_final_url": origin},
+            seed_urls_getter=lambda: [origin],
+            runtime_context=runtime,
+            browser_options=BrowserDocumentFetcherOptions(
+                runtime_config=config, file_fetch_mode="page_click"
             ),
         )
-        navigate_page(
-            page, base + "/click", timeout_ms=10000, wait_until="domcontentloaded"
-        )
-        popup_downloads = []
-        page.on(
-            "popup",
-            lambda popup: popup.on(
-                "download", lambda download: popup_downloads.append(download)
-            ),
-        )
-        with page.expect_popup() as popup_info:
-            with managed_action(page, timeout_ms=15000):
-                page.locator("a").click(no_wait_after=True)
-        popup = popup_info.value
-        assert popup.opener() is page
-        deadline = time.monotonic() + 10
-        while not popup_downloads and time.monotonic() < deadline:
-            page.wait_for_timeout(20)
-        assert popup_downloads and popup_downloads[0].url == base + "/recover"
-        # The auto challenge ends in a download; the original click is issued once.
-        assert calls.count("/auto") == 1
-        context.clear_cookies()
-        context.route(
-            base + "/wrapper",
-            lambda route: route.fulfill(
-                content_type="text/html",
-                body=f'<html><iframe src="{base}/auto"></iframe></html>',
-            ),
-        )
-        with page.expect_download(timeout=10000) as iframe_download:
-            navigate_page(
-                page, base + "/wrapper", timeout_ms=15000, wait_until="domcontentloaded"
+        try:
+            result = fetcher(
+                base + "/auto", {"kind": "supplementary", "source_url": base + "/auto"}
             )
-        assert iframe_download.value.url == base + "/recover"
-        from paper_fetch.providers.browser_runtime.navigation import (
-            settle_page_navigation,
-        )
-
-        settle_page_navigation(page, timeout_ms=10000)
-        records = context._paper_fetch_navigator.diagnostics["navigations"]
-        assert any(record.get("download_started") for record in records)
-    finally:
-        owner.close()
+            assert result is None
+            assert fetcher.failure_for(base + "/auto")["reason"] == "cloudflare_challenge"
+            assert calls.count("/auto") == 1
+        finally:
+            fetcher.close()
 
 
-def test_cancellation_interrupts_inflight_managed_navigation(prepared, site, tmp_path):
+@pytest.mark.parametrize("mode", ["html", "article"])
+def test_cancellation_interrupts_inflight_managed_navigation(
+    prepared, site, tmp_path, mode
+):
     from paper_fetch.http import RequestCancelledError
 
     base, _, _ = site
@@ -840,86 +779,59 @@ def test_cancellation_interrupts_inflight_managed_navigation(prepared, site, tmp
     timer.start()
     try:
         with pytest.raises(RequestCancelledError):
-            navigate_page(page, base + "/slow", timeout_ms=10000)
+            navigate_page(page, base + "/slow", timeout_ms=10000, mode=mode)
         assert time.monotonic() - started < 1.5
     finally:
         timer.join()
         runtime.close()
     assert process is None or process.poll() is not None
     assert owned_processes and all(_exited(p) for p in owned_processes)
-    assert owner.context is None and owner.browser is None
+    assert owner.context is None
 
 
 def test_ieee_iframe_pdf_keeps_real_response_or_download_under_solverr(
-    prepared, tmp_path, monkeypatch, local_responses
+    prepared, tmp_path, local_responses
 ):
-    from paper_fetch.providers import _ieee_pdf
-    from paper_fetch.providers.browser_runtime.context import open_browser_context
-    from paper_fetch.providers.browser_runtime.navigation import (
-        refetch_browser_response,
-    )
-
-    config = replace(_config(tmp_path), provider="ieee", doi="10.1109/test")
     body = b"%PDF-1.7\nlocal IEEE original bytes\n%%EOF"
-    stamp_path = "/stamp/stamp.jsp?arnumber=12345"
-    pdf_path = "/stampPDF/getPDF.jsp?arnumber=12345"
 
-    def server_response(path, _headers):
-        if path == stamp_path:
-            html = f'<html><iframe src="{pdf_path}"></iframe></html>'
-            return 200, {"Content-Type": "text/html"}, html.encode()
-        if path == pdf_path:
-            return 200, {"Content-Type": "application/pdf"}, body
-        return 404, {}, b""
+    def response(path, headers):
+        if path == "/wrapper":
+            return (
+                200,
+                {"Content-Type": "text/html"},
+                b'<html><iframe src="/paper.pdf"></iframe></html>',
+            )
+        return 200, {"Content-Type": "application/pdf"}, body
 
-    origin = local_responses(server_response)
-    monkeypatch.setattr(_ieee_pdf, "_IEEE_ORIGIN", origin)
-    owner, context = open_browser_context(config)
-    try:
-        initial, response, download = _ieee_pdf.navigate_stamp_pdf(
-            context.new_page(),
-            origin + stamp_path,
-            goto_kwargs={"wait_until": "domcontentloaded", "timeout": 10000},
-            timeout_ms=10000,
-            expected_identity={"doi": "10.1109/test"},
+    origin = local_responses(response)
+    with browser_context(_config(tmp_path, "ieee")) as session:
+        value = session.context.manager.call(
+            "pdf",
+            {
+                "url": origin + "/wrapper",
+                "cookies": [],
+                "seed_urls": [],
+                "expected_identity": None,
+            },
         )
-        assert initial.status == 200
-        if download is not None:
-            destination = tmp_path / "ieee.pdf"
-            download.save_as(destination)
-            assert destination.read_bytes() == body
-        else:
-            assert response.status == 200
-            with refetch_browser_response(
-                context, response, timeout_ms=10000
-            ) as refreshed:
-                assert refreshed.body() == body
-        assert context._paper_fetch_navigator.diagnostics["backend"] == "solverr"
-    finally:
-        owner.close()
+        assert Path(value["path"]).read_bytes() == body
+        assert value["url"] == origin + "/paper.pdf"
 
 
-def test_wiley_page_image_captures_original_bytes_under_solverr(prepared, tmp_path):
+def test_wiley_page_image_captures_original_bytes_under_solverr(
+    prepared, tmp_path, local_responses
+):
     from paper_fetch.providers._wiley_page_assets import WileyPageAssetFetcher
     from paper_fetch.providers.browser_workflow.fetchers.context import (
         BrowserDocumentFetcherOptions,
     )
-    from tests.support.wiley_page_assets import figure, png_bytes
+    from tests.support.wiley_page_assets import png_bytes
 
-    root = "https://onlinelibrary.wiley.com"
-    asset = figure(root, 1)
     body = png_bytes(640, 480)
-    config = replace(
-        _config(tmp_path),
-        provider="wiley",
-        doi="10.1111/test",
-    )
+    origin = local_responses(lambda p, h: (200, {"Content-Type": "image/png"}, body))
+    asset = {"url": origin + "/image.png", "kind": "figure"}
+    config = _config(tmp_path, "wiley")
     with RuntimeContext(env={}) as runtime:
-        context = runtime.new_browser_context_for_runtime_config(config)
-        context.route(
-            asset["url"],
-            lambda route: route.fulfill(content_type="image/png", body=body),
-        )
         fetcher = WileyPageAssetFetcher(
             assets=[asset],
             browser_context_seed_getter=lambda: {},
@@ -932,7 +844,6 @@ def test_wiley_page_image_captures_original_bytes_under_solverr(prepared, tmp_pa
             assert result is not None, fetcher.failure_for(asset["url"])
             assert result["body"] == body
             assert fetcher.navigation_count == 1
-            assert fetcher.browser_backend == "solverr"
         finally:
             fetcher.close()
 
@@ -944,8 +855,10 @@ def test_canvas_pixel_limit_precedes_allocation(prepared, site, tmp_path):
     )
 
     src = site[0] + "/image.png"
-    with browser_context(_config(tmp_path)) as session:
-        page = session.context.new_page()
+    from tests.support.offline_chromium import prepared_browser
+
+    with prepared_browser() as browser:
+        page = browser.new_page()
         page.set_content(f'<img src="{src}">')
         page.evaluate("""() => {
             Object.defineProperties(document.images[0], {
@@ -963,9 +876,10 @@ def test_canvas_pixel_limit_precedes_allocation(prepared, site, tmp_path):
 
 def test_large_tandf_embedded_table_in_browser(prepared, tmp_path):
     from paper_fetch.providers._tandf_tables import _TANDF_READ_EMBEDDED_TABLES_SCRIPT
+    from tests.support.offline_chromium import prepared_browser
 
-    with browser_context(_config(tmp_path)) as session:
-        page = session.context.new_page()
+    with prepared_browser() as browser:
+        page = browser.new_page()
         page.evaluate("""() => {
             const content = '<table><!--' + 'x'.repeat(2000000) + '-->'
                 + '<tr><td>A</td></tr>'.repeat(1000)
@@ -987,28 +901,106 @@ def test_launch_signal_survives_without_launch_arguments(tmp_path, monkeypatch):
 
     executable = tmp_path / "private-browser"
     executable.touch()
-    config = BrowserRuntimeConfig("pnas", "10.1073/example", tmp_path, True, None)
+    config = BrowserRuntimeConfig("pnas", "test", tmp_path, True, None)
     manager = solverr.SolverrManager(config, native_profile=tmp_path)
     process = mock.Mock()
     process.process.poll.return_value = -signal.SIGABRT
-    monkeypatch.setattr(solverr, "ManagedProcess", lambda *args: process)
+    process.log = tmp_path / "service.log"
+    process.log.write_text("native startup failed")
+    monkeypatch.setattr(solverr, "ManagedProcess", lambda *a, **k: process)
     monkeypatch.setattr(
         solverr,
         "prepare_solverr",
-        lambda *args, **kw: mock.Mock(
+        lambda *a, **k: mock.Mock(
             source=tmp_path,
+            dependencies=tmp_path,
             chrome=executable,
             driver=executable,
             chrome_version="159",
-            driver_version="159",
+            stealth_executable=None,
         ),
     )
-    with pytest.raises(BrowserRuntimeFailure) as err:
+    with pytest.raises(BrowserRuntimeFailure) as caught:
         manager.new_context()
-    assert err.value.kind == "browser_context_create_failed"
-    assert err.value.details["exit_signal"] == "SIGABRT"
-    assert err.value.details["stage"] == "chromium_launch"
-    assert err.value.details["provider"] == "pnas"
-    assert str(executable) not in str(err.value) and "--user-data-dir" not in str(
-        err.value
+    assert caught.value.kind == "browser_context_create_failed"
+    assert caught.value.details["exit_signal"] == "SIGABRT"
+    assert str(executable) not in str(caught.value)
+
+
+def test_native_engine_fallback_rebinds_business_page(
+    prepared, tmp_path, local_responses
+):
+    from paper_fetch.providers.browser_runtime.service_dependencies import (
+        stealth_supported,
     )
+
+    if not stealth_supported():
+        pytest.skip("native Stealth is not available on this platform")
+
+    def response(path, headers):
+        if "Firefox" in headers.get("user-agent", ""):
+            return (
+                201,
+                {"Content-Type": "text/html"},
+                b"<title>Final engine</title><article>Body</article>",
+            )
+        return 403, {"Content-Type": "text/html"}, b"<title>Access denied</title>"
+
+    origin = local_responses(response)
+    with browser_context(_config(tmp_path)) as session:
+        page = session.context.new_page()
+        response = navigate_page(page, origin)
+        assert response.status == 201 and page.title() == "Final engine"
+        record = session.context.manager.diagnostics["navigations"][-1]
+        assert [attempt["engine"] for attempt in record["engine_attempts"]] == [
+            "chrome",
+            "stealth",
+        ]
+        assert record["engine"] == "stealth"
+        assert session.context.storage_states()["engine"] == "stealth"
+
+
+def test_native_file_larger_than_api_base64_limit(prepared, tmp_path, local_responses):
+    body = bytes(range(256)) * (132 * 1024)
+    origin = local_responses(lambda p,h: (200, {"Content-Type":"application/octet-stream",
+        "Content-Disposition":"attachment; filename=large.bin"}, body))
+    with browser_context(_config(tmp_path,"arxiv")) as session:
+        result = session.context.manager.call("source", {"url":origin+"/large.bin", "file":True, "limit":None})
+        assert Path(result["path"]).read_bytes() == body
+        assert result["downloaded_bytes"] > 32 * 1024 * 1024
+
+
+def test_native_engines_reject_untrusted_certificate(prepared, tmp_path):
+    import shutil
+    import ssl
+    openssl = shutil.which("openssl")
+    if openssl is None:
+        pytest.skip("openssl is required to create the local test certificate")
+    certificate, key = tmp_path/"cert.pem", tmp_path/"key.pem"
+    subprocess.run([openssl,"req","-x509","-newkey","rsa:2048","-nodes","-keyout",str(key),
+        "-out",str(certificate),"-days","1","-subj","/CN=localhost"], check=True, capture_output=True)
+    calls = []
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            calls.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b"private page")
+        def log_message(self,*args):
+            pass
+    server = ThreadingHTTPServer(("127.0.0.1",0),Handler)
+    tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls.load_cert_chain(certificate,key)
+    server.socket = tls.wrap_socket(server.socket,server_side=True)
+    worker = threading.Thread(target=server.serve_forever,daemon=True)
+    worker.start()
+    try:
+        config = replace(_config(tmp_path), solverr_timeout_ms=5000)
+        with browser_context(config) as session:
+            with pytest.raises(BrowserRuntimeFailure):
+                navigate_page(session.context.new_page(),f"https://127.0.0.1:{server.server_port}/",timeout_ms=30000)
+        assert calls == []
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join()

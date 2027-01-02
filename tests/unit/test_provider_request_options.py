@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.extraction.html.assets import download as asset_impl
 from paper_fetch.http import (
@@ -1361,7 +1363,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             fetcher.close()
 
         self.assertIsNone(result)
-        self.assertEqual(fetcher._fetch_with_page.call_count, 2)
+        self.assertEqual(fetcher._fetch_with_page.call_count, 1)
         failure = fetcher.failure_for(image_url)
         assert failure is not None
         self.assertEqual(failure["reason"], "cloudflare_challenge")
@@ -2161,3 +2163,6 @@ def test_access_boundary_scope_is_explicit_and_independent_of_cooldown():
         ).body_access_provider
         is None
     )
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

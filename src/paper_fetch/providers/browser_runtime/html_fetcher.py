@@ -129,6 +129,7 @@ def _navigate_candidate(
     backend_name,
     trace,
     candidate_trace,
+    mode,
 ):
     request_started = time.monotonic()
     trace["navigation_count"] = int(trace.get("navigation_count") or 0) + 1
@@ -139,6 +140,7 @@ def _navigate_candidate(
             page,
             url=normalized_url,
             timeout_ms=candidate_timeout_ms,
+            mode=mode,
         )
     except BrowserRuntimeFailure as exc:
         if exc.kind == "solverr_timeout" and exc.details.get("stage") == "navigation":
@@ -170,14 +172,33 @@ def fetch_browser_html(
     browser_context_seed: Mapping[str, Any] | None = None,
     options: BrowserHtmlFetchOptions = DEFAULT_BROWSER_HTML_FETCH_OPTIONS,
 ) -> BrowserFetchedHtml:
+    from .service_client import fetch_html, is_remote
+
+    if is_remote(config, runtime_context):
+        return fetch_html(
+            candidate_urls,
+            publisher=publisher,
+            config=config,
+            runtime_context=runtime_context,
+            readiness=readiness,
+            options=options,
+            wait_seconds=wait_seconds,
+            max_timeout_ms=max_timeout_ms,
+            disable_media=disable_media,
+            browser_context_seed=browser_context_seed,
+        )
     if not candidate_urls:
         raise BrowserRuntimeFailure(
             "empty_html_attempts", "No publisher HTML candidates were attempted."
         )
     backend_name = config.backend
-    active_blocked_resource_types = _active_browser_resource_types(
-        disable_media=disable_media,
-        options=options,
+    active_blocked_resource_types = (
+        _active_browser_resource_types(
+            disable_media=disable_media,
+            options=options,
+        )
+        if backend_name == "byparr"
+        else set()
     )
     page_policy = browser_page_policy(publisher)
 
@@ -299,7 +320,9 @@ def fetch_browser_html(
         route_handler = _install_page_route_filter(
             page,
             active_blocked_resource_types=active_blocked_resource_types,
-            block_url=page_policy.route_blocker(trace),
+            block_url=page_policy.route_blocker(trace)
+            if backend_name == "byparr"
+            else None,
             trace=trace,
         )
         return owned_tracker
@@ -333,6 +356,11 @@ def fetch_browser_html(
                 backend_name,
                 trace,
                 candidate_trace,
+                "article"
+                if backend_name == "solverr"
+                and not options.lightweight_seed_only
+                and not options.supplementary_index
+                else "html",
             )
             candidate = _HtmlCandidate(
                 page=page,

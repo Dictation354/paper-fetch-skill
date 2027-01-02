@@ -1,5 +1,6 @@
 """Use the locally prepared browser in publisher integration contracts."""
 
+import json
 import os
 import sys
 import tempfile
@@ -8,14 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from paper_fetch.providers.browser_runtime.context import browser_context
 from paper_fetch.providers.browser_runtime.preparation import (
     BROWSER_PACKAGE_PINS,
     browser_cache_dir,
     inspect_chromium,
     package_versions,
 )
-from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 
 
 def prepared_executable() -> Path:
@@ -36,16 +35,25 @@ def prepared_browser(monkeypatch=None, *, headless=True, main_world_eval=False):
         and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
     ):
         pytest.skip("headed Linux browser requires a display")
-    with tempfile.TemporaryDirectory(prefix="paper-fetch-test-chromium-") as directory:
-        config = BrowserRuntimeConfig(
-            provider="pnas",
-            doi="probe://browser/test",
-            artifact_dir=Path(directory) / "artifacts",
-            headless=headless,
-            user_agent=None,
-            binary_path=str(prepared_executable()),
-            profile_dir=Path(directory) / "profile",
-            backend="solverr",
+    # DOM-policy contracts use a local browser directly. Native ownership,
+    # navigation and engine handoff have their own service integration contracts.
+    from playwright.sync_api import sync_playwright
+
+    with (
+        tempfile.TemporaryDirectory(prefix="paper-fetch-dom-") as directory,
+        sync_playwright() as playwright,
+    ):
+        default = Path(directory) / "Default"
+        default.mkdir()
+        (default / "Preferences").write_text(
+            json.dumps({"plugins": {"always_open_pdf_externally": True}})
         )
-        with browser_context(config) as session:
-            yield session.context.browser
+        context = playwright.chromium.launch_persistent_context(
+            directory,
+            executable_path=str(prepared_executable()),
+            headless=headless,
+        )
+        try:
+            yield context.browser
+        finally:
+            context.close()

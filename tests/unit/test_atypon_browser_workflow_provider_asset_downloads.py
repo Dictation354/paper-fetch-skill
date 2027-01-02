@@ -4,6 +4,8 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.providers import acs as acs_provider
 from paper_fetch.providers import ams as ams_provider
 from paper_fetch.providers import pnas as pnas_provider
@@ -881,3 +883,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
         assert transport.calls == []
         fetcher.assert_called_once()
         refresh.assert_not_called()
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

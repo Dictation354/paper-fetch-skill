@@ -59,6 +59,10 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
     def __call__(
         self, file_url: str, asset: Mapping[str, Any]
     ) -> Mapping[str, Any] | None:
+        from ...browser_runtime.service_client import fetch_asset, is_remote
+
+        if is_remote(self._browser_config, self._runtime_context):
+            return fetch_asset(self, file_url, asset, kind="file")
         normalized_url = normalize_text(file_url)
         if not normalized_url:
             return None

@@ -95,7 +95,12 @@ def test_ready_html_snapshot_keeps_delayed_body_math_and_prepared_references(
         + ", 100);"
     )
     html += '</script><section id="bibliography"><div class="biblioentry"><div class="citations" id="R1"><div class="citation-content">First study.</div></div></div>'
-    html += "<button onclick=\"this.remove(); setTimeout(() => document.querySelector('#bibliography').insertAdjacentHTML('beforeend', '<div class=biblioentry><div class=citations id=R2><div class=citation-content>Prepared second study.</div></div></div>'), 100)\">View all references</button></section>"
+    html += """</section><script>
+        const bibliography = document.querySelector('#bibliography');
+        bibliography.scrollIntoView = () => setTimeout(() => bibliography.insertAdjacentHTML(
+            'beforeend', '<div class=biblioentry><div class=citations id=R2><div class=citation-content>Prepared second study.</div></div></div>'
+        ), 100);
+    </script>"""
     context.route(
         "**/*", lambda route: route.fulfill(body=html, content_type="text/html")
     )
@@ -455,3 +460,6 @@ def test_article_summary_access_words_do_not_block_before_body_readiness(
         final_url=result.final_url,
     )
     assert diagnostics.accepted
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

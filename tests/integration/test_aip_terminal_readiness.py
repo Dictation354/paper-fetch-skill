@@ -182,3 +182,6 @@ def test_aip_terminal_challenge_saves_diagnostic_and_advances_candidate(
             json.loads(path.read_text())["failure_code"] == "cloudflare_challenge"
             for path in diagnostic_paths
         )
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

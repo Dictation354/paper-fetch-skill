@@ -644,6 +644,13 @@ class _AttachmentCapture:
         self.phase = "download_timeout"
         self.click_started = time.monotonic()
         if self.direct_target:
+            from ...browser_runtime.navigation import navigator_for
+
+            if getattr(navigator_for(self.page), "navigate_async", None) is not None:
+                navigate_page(
+                    self.page, self.target, timeout_ms=self.remaining_ms(), mode="file"
+                )
+                return
             # Drive navigation on the existing browser loop. The download can
             # finish even when the navigation promise never settles.
             self.navigation = self.page._loop.create_task(

@@ -56,6 +56,7 @@ browser = [
   "invisible-core==79.93.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
   "invisible-playwright==79.67.0; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
   "selenium==4.55.0",
+  "func-timeout==4.3.5",
   "requests==2.34.2",
   "websockets==17.4",
   "packaging==26.4",
@@ -95,7 +96,7 @@ include = ["paper_fetch*"]
 exclude = ["paper_fetch.resources.formula.node_modules*"]
 
 [tool.setuptools.package-data]
-"paper_fetch.providers.browser_runtime" = ["solverr-manifest.json"]
+"paper_fetch.providers.browser_runtime" = ["solverr-manifest.json", "solverr-requirements.in", "solverr-requirements.lock"]
 "paper_fetch.resources.arxiv" = ["*.json"]
 "paper_fetch.resources.formula" = ["*.json", "*.mjs"]
 "paper_fetch.resources.journal_routes" = ["*.json"]

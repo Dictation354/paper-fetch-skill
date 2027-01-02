@@ -354,6 +354,10 @@ class WileyPageAssetFetcher(_BaseBrowserDocumentFetcher):
         ):
             return None
         self._attempted.add(url)
+        from .browser_runtime.service_client import fetch_asset, is_remote
+
+        if is_remote(self._browser_config, self._runtime_context):
+            return fetch_asset(self, source_url, asset, kind="wiley_image")
         key = tuple(asset_urls(asset))
         deadline = self._deadlines.setdefault(key, time.monotonic() + self._timeout)
         try:

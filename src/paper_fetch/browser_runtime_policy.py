@@ -16,6 +16,7 @@ CHROME_VERSION = "159.0.8154.112"
 
 CHROMIUM_PACKAGE_PINS = {
     "selenium": "4.55.0",
+    "func-timeout": "4.3.5",
     "requests": "2.34.2",
     "websockets": "17.4",
     "packaging": "26.4",

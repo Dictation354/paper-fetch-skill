@@ -17,7 +17,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SUPPORT_REQUIREMENTS = ("pip", "setuptools", "wheel")
 
 
@@ -55,6 +55,7 @@ def _dependency_digest(payload: dict[str, Any]) -> str:
                 "arch": target["arch"],
                 "python_tag": target["python_tag"],
                 "dependencies": target["dependencies"],
+                "solverr_dependencies": target["solverr_dependencies"],
             }
             for key, target in sorted(payload["targets"].items())
         },
@@ -175,7 +176,7 @@ def _validate_fragment(value: dict[str, Any], *, source: Path) -> None:
     target = value.get("target")
     if not isinstance(target, dict) or not target.get("key"):
         raise SnapshotError(f"Snapshot target is missing in {source}")
-    for key in ("dependencies", "support_wheels"):
+    for key in ("dependencies", "support_wheels", "solverr_dependencies"):
         records = value.get(key)
         if not isinstance(records, list):
             raise SnapshotError(f"Snapshot {key} is missing in {source}")
@@ -217,9 +218,11 @@ def resolve_snapshot(args: argparse.Namespace) -> int:
                 "--wheel-dir",
                 str(project_dist),
                 str(project_root),
+                # Solverr requires this source-only distribution. Freeze its built wheel.
+                "func-timeout==4.3.5",
             ]
         )
-        project_wheels = sorted(project_dist.glob("*.whl"))
+        project_wheels = sorted(project_dist.glob("paper_fetch_skill-*.whl"))
         if len(project_wheels) != 1:
             raise SnapshotError(
                 f"Expected one project wheel for {project_name}, found {len(project_wheels)}"
@@ -232,6 +235,8 @@ def resolve_snapshot(args: argparse.Namespace) -> int:
                 "download",
                 "--dest",
                 str(runtime_wheels),
+                "--find-links",
+                str(project_dist),
                 "--only-binary=:all:",
                 f"{project_wheels[0]}[full]",
             ]
@@ -283,6 +288,14 @@ def resolve_snapshot(args: argparse.Namespace) -> int:
                 f"with runtime dependency {runtime_version}"
             )
 
+    solverr_wheels = output_dir / "solverr-wheels"
+    from scripts.bundle_solverr_dependencies import build_wheelhouse
+
+    build_wheelhouse(
+        project_root
+        / "src/paper_fetch/providers/browser_runtime/solverr-requirements.lock",
+        solverr_wheels,
+    )
     fragment = {
         "schema_version": SCHEMA_VERSION,
         "generated_at_utc": _utc_now(),
@@ -300,6 +313,7 @@ def resolve_snapshot(args: argparse.Namespace) -> int:
         },
         "dependencies": dependency_records,
         "support_wheels": support_records,
+        "solverr_dependencies": _wheel_records(solverr_wheels),
     }
     _write_json(output_dir / "fragment.json", fragment)
     return 0
@@ -330,6 +344,7 @@ def merge_snapshots(args: argparse.Namespace) -> int:
             "python_tag": target["python_tag"],
             "dependencies": fragment["dependencies"],
             "support_wheels": fragment["support_wheels"],
+            "solverr_dependencies": fragment["solverr_dependencies"],
         }
 
     expected = set(args.expected_target)
@@ -424,6 +439,11 @@ def verify_snapshot(args: argparse.Namespace) -> int:
         snapshot_root / "support-wheels",
         target.get("support_wheels"),
         label="support",
+    )
+    _verify_wheel_directory(
+        snapshot_root / "solverr-wheels",
+        target.get("solverr_dependencies"),
+        label="solverr",
     )
     return 0
 

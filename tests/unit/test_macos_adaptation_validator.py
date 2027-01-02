@@ -180,6 +180,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["executable_env"] = "PLAYWRIGHT_BROWSERS_PATH"
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"
+        contract["browser"]["article_navigation"] = "playwright"
         contract["browser"]["batch_context_lifetime"] = "shared"
         contract["browser"]["fulltext_default_seconds"] = 120
         contract["browser"]["supplement_direct_result"] = "first_response"
@@ -202,8 +203,9 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             diagnostic,
         )
         self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
+        self.assertIn("browser.article_navigation must be 'solverr_native_v1'", diagnostic)
         self.assertIn(
-            "browser.article_page_handoff must be 'request_owner_thread'", diagnostic
+            "browser.article_page_handoff must be 'native_service_loop'", diagnostic
         )
         self.assertIn(
             "browser.batch_context_lifetime must be 'per_request_owner_thread'",

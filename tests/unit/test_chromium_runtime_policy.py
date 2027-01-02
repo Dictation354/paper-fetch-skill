@@ -137,10 +137,18 @@ def test_solverr_cache_requires_verified_source_and_matching_override(
     uc = source.entry.parent / "undetected_chromedriver"
     uc.mkdir()
     (uc / "__init__.py").touch()
+    assert not source.ready()
+    (source.entry.parent / "engines").mkdir()
+    (source.entry.parent / "engines/chrome_engine.py").touch()
+    (source.entry.parent / "utils.py").touch()
+    assert source.ready()
     versions = {binary: "159.0.8154.100", driver: "158.0.7000.1"}
     monkeypatch.setattr(prep, "_version", lambda path, *a, **kw: versions[path])
     with pytest.raises(BrowserRuntimeFailure, match="Incompatible"):
         prep.prepare_solverr(config)
+    from paper_fetch.providers.browser_runtime import service_dependencies
+    monkeypatch.setattr(service_dependencies, "prepare_dependencies", lambda *a: cache)
+    monkeypatch.setattr(service_dependencies, "prepare_stealth", lambda *a, **k: None)
     versions[driver] = "159.0.8154.112"
     runtime = prep.prepare_solverr(config)
     assert (runtime.chrome, runtime.driver) == (binary, driver)

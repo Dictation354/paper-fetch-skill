@@ -99,7 +99,7 @@ Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保�
 
 建库以逐篇回执或最终批次 JSONL 为入口，依次按 DOI、已验证且唯一的规范 URL、manifest 路径识别记录，并保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
 
-HTML/XML 正文与独立附件的提取修订号为 60。修订 59 及更早版本的派生成品不再用于常规读取、自动复用、历史回退或续跑。已核验的正文来源快照仍可用 `reextract` 重建，保留原获取时间和来源关联。新记录使用 `manifest-record-v7.schema.json`，内嵌验收报告为 v5。`request` 包含原始 query 与逻辑参数 `target`、`strategy`、`render`、`supplementary_operation` 和 `save_source_snapshot`。`request_fingerprint` 只覆盖这些内容。格式、模式和显式输出目标记录在 `delivery_binding`。`acquired_at` 是原始获取时间，`completed_at` 是本次记录完成时间。
+HTML/XML 正文与独立附件的提取修订号为 62。修订 61 及更早版本的派生成品不再用于常规读取、自动复用、历史回退或续跑。已核验的正文来源快照仍可用 `reextract` 重建，保留原获取时间和来源关联。新记录使用 `manifest-record-v7.schema.json`，内嵌验收报告为 v5。`request` 包含原始 query 与逻辑参数 `target`、`strategy`、`render`、`supplementary_operation` 和 `save_source_snapshot`。`request_fingerprint` 只覆盖这些内容。格式、模式和显式输出目标记录在 `delivery_binding`。`acquired_at` 是原始获取时间，`completed_at` 是本次记录完成时间。
 
 完整的 `acceptance.fidelity` 还列出来源问题 `source_issue_codes` 与交付问题 `delivery_issue_codes`。两者合并、去重后得到 `issue_codes`。查看 `diagnostics.json` 的 `fidelity.source` 和 `fidelity.delivery` 可追踪已记录的诊断与来源位置。
 

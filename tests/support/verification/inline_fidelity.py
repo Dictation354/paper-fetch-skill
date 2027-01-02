@@ -1177,6 +1177,29 @@ def source_events(
             ):
                 yield from _empty_jats_ref(item, targets, source_url)
                 continue
+        if (
+            name == "inline-formula"
+            and isinstance(item, Element)
+            and targets
+            and targets.doi.startswith("10.1371/journal.")
+            and len(item)
+            and all(
+                not run.strip()
+                if isinstance(run, str)
+                else _name(run) == "underline"
+                and not len(run)
+                and (run.text or "").strip()
+                for run in _items(item)
+            )
+        ):
+            for run in _items(item):
+                if isinstance(run, str):
+                    yield "text", run
+                else:
+                    yield "u", ""
+                    yield "text", run.text
+                    yield "/u", ""
+            continue
         if name in {
             "inline-formula",
             "formula",

@@ -163,6 +163,7 @@ class DocumentSources:
     """Runtime inputs for one article. Only verification summaries leave this scope."""
 
     xml_paths: dict[Element, str] = field(default_factory=dict, repr=False)
+    xml_underlines: set[Element] = field(default_factory=set, repr=False)
     # Original positions backed by a retained projection of the page script.
     projected_script_paths: set[str] = field(default_factory=set, repr=False)
     formula_diagnostics: list[tuple[Literal["fallback", "missing"], str | None]] = (

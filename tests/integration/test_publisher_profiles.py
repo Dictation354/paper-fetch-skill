@@ -22,6 +22,7 @@ from paper_fetch.providers.browser_runtime.context import (
 )
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.runtime import RuntimeContext
+from tests.support.local_http import local_responses as local_responses
 from tests.support.offline_byparr import prepare_offline_byparr
 from tests.support.publisher_profiles import NativeProfileDouble
 
@@ -213,6 +214,7 @@ def offline_assets():
 def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
     native_config,
     offline_assets,
+    local_responses,
 ):
     from paper_fetch.providers._pdf_browser import _open_pdf_browser_context
     from paper_fetch.providers.browser_runtime.html_fetcher import fetch_browser_html
@@ -229,27 +231,29 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
 
     config = native_config
     asset_root, assets = offline_assets
-    url = "https://www.pnas.org/offline-profile-test"
+    url = local_responses(
+        lambda path, headers: (
+            200,
+            {"Content-Type": "text/html"},
+            b"<title>Publisher article</title><script>localStorage.setItem('profile-test','persistent')</script>",
+        )
+    )
+    from paper_fetch.providers.browser_runtime.navigation import (
+        context_get,
+        navigate_page,
+    )
+
     with RuntimeContext(env={}) as runtime:
         _, context = open_browser_context(config, runtime_context=runtime)
-        context.route(
-            "https://www.pnas.org/**",
-            lambda route: route.fulfill(
-                body="<title>Publisher article</title><article>Offline article body</article>",
-                content_type="text/html",
-            ),
-        )
-        initial_pages = list(context.pages)
         page = context.new_page()
-        page.goto(url)
-        page.evaluate("localStorage.setItem('profile-test', 'persistent')")
+        navigate_page(page, url)
+        stored = context.storage_state()["origins"]
         context.add_cookies(
             [
                 {
                     "name": "profile-test",
                     "value": "persistent",
-                    "domain": "www.pnas.org",
-                    "path": "/",
+                    "url": url,
                     "expires": time.time() + 3600,
                 }
             ]
@@ -276,7 +280,7 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
             assert html.context is context
         _, pdf = _open_pdf_browser_context(config, runtime=runtime)
         assert pdf is context
-        response = pdf.request.get(asset_root + "/article.pdf")
+        response = context_get(pdf, asset_root + "/article.pdf")
         assert response.body() == assets["/article.pdf"][1]
         for fetcher_class in (
             _SharedBrowserFileDocumentFetcher,
@@ -301,12 +305,9 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
             assert result is not None
             assert result["body"] == assets[name][1]
             fetcher.close()
-            assert context.pages == initial_pages
             probe = context.new_page()
-            probe.goto(url)
-            assert (
-                probe.evaluate("localStorage.getItem('profile-test')") == "persistent"
-            )
+            navigate_page(probe, url)
+            assert context.storage_state()["origins"] == stored
             probe.close()
     # Reopen the native directory to restore cookies and local storage.
     assert not (profile.profile_path(config) / "storage-state.json").exists()
@@ -317,13 +318,9 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
             ),
             runtime_context=runtime,
         )
-        context.route(
-            "https://www.pnas.org/**",
-            lambda route: route.fulfill(body="<title>Offline</title>"),
-        )
         page = context.new_page()
-        page.goto(url)
-        assert page.evaluate("localStorage.getItem('profile-test')") == "persistent"
+        navigate_page(page, url)
+        assert context.storage_state()["origins"] == stored
         assert any(
             cookie["name"] == "profile-test" and cookie["value"] == "persistent"
             for cookie in context.cookies()
@@ -361,7 +358,9 @@ def test_external_native_socket_is_reported_without_removing_it(config, monkeypa
 
 @pytest.mark.browser
 @pytest.mark.parametrize("provider", ["pnas", "ams"])
-def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
+def test_auth_reopens_same_native_profile(
+    native_config, monkeypatch, provider, local_responses
+):
     if (
         sys.platform == "linux"
         and not os.environ.get("DISPLAY")
@@ -382,18 +381,20 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
 
     original = manager.new_context
     launches = []
-    target = auth.AUTH_TARGETS[provider]
+    origin = local_responses(
+        lambda p, h: (
+            200,
+            {"Content-Type": "text/html"},
+            b"<title>Publisher Article</title><article>Legitimate offline article</article>",
+        )
+    )
+    monkeypatch.setattr(
+        auth, "provider_domain_matches", lambda provider, host: host == "127.0.0.1"
+    )
 
     def routed_context(self):
         context = original(self)
         launches.append((str(self.native_profile), self.config.headless))
-        context.route(
-            target.url,
-            lambda route: route.fulfill(
-                body="<title>Publisher Article</title><article>Legitimate offline article</article>",
-                content_type="text/html",
-            ),
-        )
         return context
 
     monkeypatch.setattr(manager, "new_context", routed_context)
@@ -403,7 +404,7 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
     }
     with RuntimeContext(env=env) as runtime, runtime.fetch_browser_preparation():
         result = auth.authenticate_provider_profile(
-            provider=provider, confirm=lambda prompt: None, env=env
+            provider=provider, target_url=origin, confirm=lambda prompt: None, env=env
         )
     assert result.verified
     assert not (result.profile_dir / "storage-state.json").exists()
@@ -413,3 +414,7 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
     ]
     metadata = json.loads((result.profile_dir / profile.METADATA_FILENAME).read_text())
     assert metadata["auth"]["native_profile_verified"] is True
+
+
+
+pytestmark = pytest.mark.usefixtures("native_local_environment")

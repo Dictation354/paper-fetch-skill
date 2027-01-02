@@ -10,6 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.providers import (
     _pdf_browser,
     _pdf_candidates,
@@ -1760,3 +1762,6 @@ def test_explicit_pdf_limit_rejects_stream_without_declared_length(monkeypatch):
     ):
         _pdf_http.fetch_pdf_over_http(transport, [url])
     assert caught.value.kind == "pdf_download_failed"
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

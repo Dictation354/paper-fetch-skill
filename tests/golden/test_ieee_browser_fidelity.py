@@ -6,6 +6,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from urllib.parse import urljoin
 
+import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.models.codec import article_from_payload
@@ -247,3 +248,10 @@ def test_browser_dom_owns_equations_despite_rest_notification(monkeypatch, tmp_p
         "formula_diagnostic_missing",
         "reference_target_mismatch",
     } <= {issue["code"] for issue in faults}
+
+
+@pytest.fixture(autouse=True)
+def service_side_ieee_replay(monkeypatch):
+    # Replay the archived DOM inside the service-side provider policy boundary.
+    from paper_fetch.providers.browser_runtime import service_client
+    monkeypatch.setattr(service_client, "is_remote", lambda config, runtime: False)

@@ -617,3 +617,6 @@ def test_compiled_asset_scope_selects_unset_profile_and_catalog_mutation_stops_w
 
     assert result == {"assets": [], "asset_failures": []}
     transport.request.assert_not_called()
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

@@ -213,3 +213,6 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             "article_warm=1" in headers.get("cookie", "") for headers in target_requests
         )
         assert target_requests[0]["referer"] == target_requests[1]["referer"]
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

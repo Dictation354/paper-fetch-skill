@@ -131,6 +131,23 @@ class ArxivClient(ProviderClient):
         "arxiv_inline_svg": replay_graphic,
     }
 
+    def regenerate_graphic(self, source, bundle, context):
+        from ._arxiv_graphics import save_arxiv_inline_svgs
+
+        if source.get("source_kind") == "arxiv_inline_svg" and source.get(
+            "download_url"
+        ):
+            # The fresh extraction embedded the verified same-version PNG.
+            # A previous run may only have archived the clipped SVG.
+            return save_arxiv_inline_svgs(
+                [source],
+                output_dir=context.download_dir,
+                article_id=bundle.info["parameters"]["arxiv_id"],
+                source_url=bundle.info["source_url"],
+                context=context,
+            )
+        return None
+
     def replay_source(self, bundle, context):
         import json
 

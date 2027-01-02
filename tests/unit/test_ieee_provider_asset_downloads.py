@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.http import RequestFailure
 from paper_fetch.models.objects import ObjectRegistry
@@ -916,3 +918,6 @@ class IeeeArticleOriginalTests(unittest.TestCase):
                 page.goto.assert_not_called()
                 if entry and not entry["figure"]:
                     page.expect_popup.return_value.__enter__.return_value.value.close.assert_called_once()
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

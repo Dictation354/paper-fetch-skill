@@ -2,7 +2,7 @@
 
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from threading import Event, Thread
+from threading import Event, Thread, Timer
 from urllib.parse import urlsplit
 
 import pytest
@@ -18,8 +18,9 @@ from paper_fetch.providers.arxiv import ArxivClient
 from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 from paper_fetch.runtime import RuntimeContext
 from tests.support.arxiv_browser_replay import abstract_html
+from tests.support.local_http import local_responses as local_responses
 
-pytestmark = [pytest.mark.browser]
+pytestmark = [pytest.mark.usefixtures("native_local_environment"), pytest.mark.browser]
 
 
 @pytest.fixture
@@ -44,15 +45,16 @@ def runtime(tmp_path, monkeypatch):
     assert ordinary_requests == []
 
 
-def test_provider_reads_rendered_abstract_and_body(runtime):
+def test_provider_reads_rendered_abstract_and_body(
+    runtime, monkeypatch, local_responses
+):
     version = "2605.06663v1"
     client = ArxivClient(runtime.transport, runtime.env)
     config = client.browser(runtime, version).config
-    context = runtime.new_browser_context_for_runtime_config(config)
+    runtime.new_browser_context_for_runtime_config(config)
     observed = []
 
-    def serve(route):
-        path = urlsplit(route.request.url).path
+    def serve(path, headers):
         observed.append(path)
         if path == f"/abs/{version}":
             body = (
@@ -68,19 +70,25 @@ def test_provider_reads_rendered_abstract_and_body(runtime):
                 + '<iframe src="/excluded.pdf"></iframe></section></article>'
             ).encode()
         else:
-            route.abort()
-            return
-        route.fulfill(content_type="text/html", body=body)
+            return 404, {"Content-Type": "text/plain"}, b"not found"
+        return 200, {"Content-Type": "text/html"}, body
 
-    context.route("**/*", serve)
+    origin = local_responses(serve)
+    original_read = ArxivBrowser.read_page
+
+    def read_local(self, url):
+        result = original_read(self, url.replace("https://arxiv.org", origin))
+        result["url"] = result["url"].replace(origin, "https://arxiv.org")
+        return result
+
+    monkeypatch.setattr(ArxivBrowser, "read_page", read_local)
     raw = client.fetch_raw_fulltext(f"10.48550/arxiv.{version}", {}, context=runtime)
     assert raw.content.merged_metadata["title"] == "Rendered title"
     assert raw.content.route_name == "browser_html"
     assert raw.content.diagnostics["availability_diagnostics"]["accepted"]
     assert observed.count(f"/abs/{version}") == observed.count(f"/html/{version}") == 1
-    assert not any(
-        path.startswith("/excluded.") or path == "/api/query" for path in observed
-    )
+    assert "/api/query" not in observed
+    assert "/excluded.png" in observed  # Native navigation does not block resources.
     assert not any(
         path.startswith(("/e-print/", "/src/", "/pdf/")) for path in observed
     )
@@ -128,17 +136,16 @@ def test_binary_transfer_and_interrupted_stream_cleanup(runtime, tmp_path):
             pdf = browser.read_file(base + "/data", limit=None)
             assert pdf["pdf_file"].path.read_bytes() == data
             assert pdf["body"] == data[:8192]
-            from dataclasses import replace
-
+            timer = Timer(0.2, runtime.fence_commits)
+            timer.start()
             with pytest.raises(RequestCancelledError):
                 browser.stream_to_file(
                     "GET",
                     base + "/slow",
                     path,
-                    options=replace(
-                        options, on_chunk=lambda _: runtime.fence_commits()
-                    ),
+                    options=options,
                 )
+            timer.join()
             assert not path.exists()
             assert session.pages == pages_before
         finally:

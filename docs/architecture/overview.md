@@ -94,7 +94,7 @@
 | `_provider_fetch_result`、Science 的 `scoped_asset_extractor` 包装 | 客户端用 `fetch_result`。Science 在专属正文入口声明图表及附件，按来源顺序导出获取清单。 |
 | `BrowserPagePolicy.refine_selected_container`、`BrowserPagePolicy.extract_asset_html_scopes` | 由本家的正文提取函数确认区域，必要时用 `prepare_article_links` 绑定来源页内别名。 |
 | `providers._html_asset_engine`、`HtmlAssetExtractionPolicy` | 在论文范围内通过 `ObjectRegistry` 声明对象与表示。不同对象可关联同一文件。 |
-| `BrowserWorkflowPolicy`、`ProviderBrowserProfile.policy` | 资源阻断和附件索引等待时间直接配置在 `ProviderBrowserProfile`。图页发现、预览回退和原图预解析使用 `BrowserAssetPolicy`。候选续试由站点的 `BrowserPagePolicy.finish_http_review` 决定。 |
+| `BrowserWorkflowPolicy`、`ProviderBrowserProfile.policy` | 附件索引等待时间配置在 `ProviderBrowserProfile`；资源阻断仅保留在 Byparr 路线。图页发现、预览回退和原图预解析使用 `BrowserAssetPolicy`。候选续试由站点的 `BrowserPagePolicy.finish_http_review` 决定。 |
 | `BrowserWorkflowBootstrapResult.warnings`、HTML 获取函数参数 | 引导结果不再传递空警告列表。回退警告由实际执行的路线生成。HTML 获取统一使用 `client.deps.fetch_html_with_browser`。 |
 | 浏览器文件和图片获取器工厂 | 在 `BrowserWorkflowDeps` 中通过 `file_fetcher_factory` 和 `image_fetcher_factory` 注入。默认值直接使用 `fetchers` 中对应的 `_SharedBrowserFileDocumentFetcher` 和 `_SharedBrowserImageDocumentFetcher` 类。 |
 | landing HTML 的 `decoder`、`metadata_parser` 参数 | 直接传入响应或 transport，统一调用 `decode_html` 和 `parse_html_metadata`。 |
@@ -204,7 +204,7 @@ manifest record schema 当前为 v7（`schema_version=7`）。每条记录以 `r
 
 附件的独立索引、随文发现和离线重发现由同一 Provider 解释原始控件。共享层负责文件登记、下载校验与状态汇总。无址控件保留失败事实，不进入传输队列。媒体候选拒绝原因、响应验收和预览复用由各家资产策略声明。
 
-常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 60。修订 59 及更早版本的成品不再参与常规读取、回退或续跑，已验证的正文快照可继续重建。归档候选缓存也按提取修订失效。正文来源证据、acquisition、manifest 绑定和可回放快照按 Provider、具体路线及表示类型核对。相同的表示类型不能证明来源路线一致。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
+常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 62。修订 61 及更早版本的成品不再参与常规读取、回退或续跑，已验证的正文快照可继续重建。归档候选缓存也按提取修订失效。正文来源证据、acquisition、manifest 绑定和可回放快照按 Provider、具体路线及表示类型核对。相同的表示类型不能证明来源路线一致。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
 
 修订 60 在现场组装和来源快照中按相同次序投影 Crossref 的 `update_to`。仅保留 `kind`、`doi`、`source` 和 `updated`，结构化日期保留 `date-parts`、`date-time` 和 `timestamp`。旧快照中已经丢失的值不回填。ScienceDirect 的浏览器快照可含 `author-panel.json`，只投影与原文 DOI、PII 相符的公开署名及相关字段。重建时核对身份及原脚本字段路径，旧档缺该资源时沿用主件中已有的证据。
 

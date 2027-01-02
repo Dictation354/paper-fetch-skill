@@ -26,7 +26,6 @@ from ..models.objects import ObjectOrigin
 from ..models.segments import Segment
 from ..utils import normalize_text
 from ._script_json import extract_assignment_json
-from .browser_runtime.navigation import navigator_for, recover_get_result
 
 if TYPE_CHECKING:
     from ..source_snapshot import SourceInputs
@@ -540,9 +539,6 @@ def _fetch_tandf_csv_table_batch(
     if remaining_ms <= 0:
         result["timed_out"] = True
         return []
-    recovery_deadline = min(
-        deadline or float("inf"), time.monotonic() + remaining_ms / 1000
-    )
     try:
         batch = page.evaluate(
             _TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT,
@@ -568,32 +564,6 @@ def _fetch_tandf_csv_table_batch(
     if not isinstance(raw_results, list):
         return []
 
-    if navigator_for(page) is None:
-        return raw_results
-    for index, response in enumerate(raw_results):
-        if not isinstance(response, dict):
-            continue
-        entry = entries[index]
-        if recover_get_result(
-            page, urljoin(page.url, entry["href"]), response, deadline=recovery_deadline
-        ):
-            remaining = int((recovery_deadline - time.monotonic()) * 1000)
-            if remaining <= 0:
-                break
-            retried = page.evaluate(
-                _TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT,
-                {
-                    "entries": [entry],
-                    "perTableTimeoutMs": min(_TANDF_TABLE_FETCH_MS, remaining),
-                    "totalTimeoutMs": remaining,
-                    "concurrency": 1,
-                },
-            )
-            retried = (
-                retried.get("results", []) if isinstance(retried, Mapping) else retried
-            )
-            if isinstance(retried, list) and retried:
-                raw_results[index] = {**retried[0], "index": index}
     return raw_results
 
 

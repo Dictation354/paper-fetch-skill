@@ -302,7 +302,7 @@ build_project_runtime() {
   mkdir -p "$project_dist" "$wheelhouse" "$site_packages"
 
   log "Building project wheel"
-  "$PYTHON_BIN" -m pip wheel --no-deps --wheel-dir "$project_dist" "$REPO_DIR"
+  "$PYTHON_BIN" -m pip wheel --no-deps --wheel-dir "$project_dist" "$REPO_DIR" "func-timeout==4.3.5"
 
   shopt -s nullglob
   local wheels=("$project_dist"/paper_fetch_skill-*.whl)
@@ -311,7 +311,7 @@ build_project_runtime() {
 
   log "Downloading binary dependency wheelhouse"
   "$PYTHON_BIN" -m pip download \
-    --dest "$wheelhouse" \
+    --dest "$wheelhouse" --find-links "$project_dist" \
     --only-binary=:all: \
     "${wheels[0]}[full]"
 
@@ -323,6 +323,12 @@ build_project_runtime() {
     --find-links "$wheelhouse" \
     --only-binary=:all: \
     "${wheels[0]}[full]"
+
+  log "Bundling isolated native Solverr dependencies"
+  PYTHONPATH="$site_packages" "$PYTHON_BIN" "$REPO_DIR/scripts/bundle_solverr_dependencies.py" \
+    --lock "$REPO_DIR/src/paper_fetch/providers/browser_runtime/solverr-requirements.lock" \
+    --wheelhouse "$build_support/solverr-wheels" \
+    --destination "$site_packages/paper_fetch/_solverr_dependencies"
 
   BROWSER_PACKAGE_VERSIONS="$(PYTHONPATH="$site_packages" "$PYTHON_BIN" -c 'import json, sys; from paper_fetch.browser_runtime_policy import verify_browser_package_versions; print(json.dumps(verify_browser_package_versions(sys.argv[1])))' "$site_packages")"
 

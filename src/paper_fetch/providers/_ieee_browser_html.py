@@ -42,7 +42,6 @@ from .browser_runtime.types import (
     BrowserRuntimeFailure,
 )
 from .browser_workflow.fetchers.context import runtime_article_page_session
-from .browser_workflow.shared import BROWSER_HTML_BLOCKED_RESOURCE_TYPES
 
 IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS = int(BROWSER_BODY_READINESS_SECONDS * 1000)
 IEEE_BROWSER_HTML_POLL_INTERVAL_MS = 250
@@ -113,78 +112,84 @@ def fetch_ieee_browser_html_payload(
 
     try:
         _remaining_timeout_ms(context, runtime_config.timeout_ms)
-        browser_session_scope = browser_context(
-            runtime_config,
-            runtime_context=context,
-        )
-        session = browser_session_scope.__enter__()
-        active_browser_context = session.context
-        landing_cookies = list(
-            landing_attempt.browser_context_seed.get("browser_cookies") or []
-        )
-        if landing_cookies:
-            active_browser_context.add_cookies(landing_cookies)
-        page = active_browser_context.new_page()
+        from .browser_runtime.service_client import is_remote, observe_ieee
 
-        def route_handler(route: Any) -> None:
-            try:
-                resource_type = normalize_text(
-                    getattr(route.request, "resource_type", "")
-                ).lower()
-                if resource_type in BROWSER_HTML_BLOCKED_RESOURCE_TYPES:
-                    route.abort()
-                    return
-                route.continue_()
-            except Exception:
-                with contextlib.suppress(Exception):
-                    route.continue_()
-
-        if BROWSER_HTML_BLOCKED_RESOURCE_TYPES:
-            with contextlib.suppress(Exception):
-                page.route("**/*", route_handler)
-
-        def remember_rest_response(response: Any) -> None:
-            response_url = str(getattr(response, "url", "") or "")
-            if ieee_url._is_ieee_rest_document_url(response_url, article_number):
-                notices.record(response, rest_url)
-
-        page.on("response", remember_rest_response)
-        navigation_timed_out = False
-        try:
-            navigation_response = navigate_page(
-                page,
-                document_url,
-                wait_until="domcontentloaded",
-                timeout=_remaining_timeout_ms(context, runtime_config.timeout_ms),
-            )
-        except PlaywrightTimeoutError:
-            navigation_response = None
-            navigation_timed_out = True
-        context.raise_if_cancelled()
-        browser_final_url = (
-            normalize_text(str(getattr(page, "url", "") or "")) or document_url
-        )
-        navigation_status = _playwright_response_status(navigation_response)
-        navigation_headers = _playwright_response_headers(navigation_response)
-
-        rest_wait_deadline = time.monotonic() + (
-            _remaining_timeout_ms(
+        remote = is_remote(runtime_config, context)
+        if remote:
+            observed = observe_ieee(
+                runtime_config,
                 context,
-                min(runtime_config.timeout_ms, IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS),
+                document_url,
+                rest_url,
+                article_number,
+                landing_attempt.browser_context_seed.get("browser_cookies", []),
             )
-            / 1000.0
-        )
-        has_article_dom = _page_has_article(page, article_number)
-        while not has_article_dom and time.monotonic() < rest_wait_deadline:
-            wait_ms = min(
-                IEEE_BROWSER_HTML_POLL_INTERVAL_MS,
-                _remaining_timeout_ms(context, IEEE_BROWSER_HTML_POLL_INTERVAL_MS),
-                max(1, int((rest_wait_deadline - time.monotonic()) * 1000)),
+            page = observed
+            browser_final_url = observed.url
+            navigation_status = observed.status
+            navigation_headers = observed.headers
+            has_article_dom = observed.ready
+            navigation_timed_out = False
+            notices = _RestNotices(**observed.notices)
+        else:
+            browser_session_scope = browser_context(
+                runtime_config,
+                runtime_context=context,
             )
-            page.wait_for_timeout(wait_ms)
-            context.raise_if_cancelled()
-            has_article_dom = _page_has_article(page, article_number)
+            session = browser_session_scope.__enter__()
+            active_browser_context = session.context
+            landing_cookies = list(
+                landing_attempt.browser_context_seed.get("browser_cookies") or []
+            )
+            if landing_cookies:
+                active_browser_context.add_cookies(landing_cookies)
+            page = active_browser_context.new_page()
 
+            def remember_rest_response(response: Any) -> None:
+                response_url = str(getattr(response, "url", "") or "")
+                if ieee_url._is_ieee_rest_document_url(response_url, article_number):
+                    notices.record(response, rest_url)
+
+            page.on("response", remember_rest_response)
+            navigation_timed_out = False
+            try:
+                navigation_response = navigate_page(
+                    page,
+                    document_url,
+                    wait_until="domcontentloaded",
+                    mode="article",
+                    timeout=_remaining_timeout_ms(context, runtime_config.timeout_ms),
+                )
+            except PlaywrightTimeoutError:
+                navigation_response = None
+                navigation_timed_out = True
+            context.raise_if_cancelled()
+            browser_final_url = (
+                normalize_text(str(getattr(page, "url", "") or "")) or document_url
+            )
+            navigation_status = _playwright_response_status(navigation_response)
+            navigation_headers = _playwright_response_headers(navigation_response)
+
+            rest_wait_deadline = time.monotonic() + (
+                _remaining_timeout_ms(
+                    context,
+                    min(
+                        runtime_config.timeout_ms,
+                        IEEE_BROWSER_HTML_REST_WAIT_TIMEOUT_MS,
+                    ),
+                )
+                / 1000.0
+            )
+            has_article_dom = _page_has_article(page, article_number)
+            while not has_article_dom and time.monotonic() < rest_wait_deadline:
+                wait_ms = min(
+                    IEEE_BROWSER_HTML_POLL_INTERVAL_MS,
+                    _remaining_timeout_ms(context, IEEE_BROWSER_HTML_POLL_INTERVAL_MS),
+                    max(1, int((rest_wait_deadline - time.monotonic()) * 1000)),
+                )
+                page.wait_for_timeout(wait_ms)
+                context.raise_if_cancelled()
+                has_article_dom = _page_has_article(page, article_number)
         if not has_article_dom:
             page_html = _page_content(page)
             page_title = _page_title(page)
@@ -265,16 +270,21 @@ def fetch_ieee_browser_html_payload(
             )
 
         context.raise_if_cancelled()
-        browser_context_seed = merge_browser_context_seeds(
-            landing_attempt.browser_context_seed,
-            browser_context_seed_from_session(
-                active_browser_context,
-                final_url=browser_final_url,
-                user_agent=browser_page_user_agent(page) or browser_user_agent,
-                backend=runtime_config.backend,
-                fetcher=f"{runtime_config.backend}_ieee_html",
-            ),
-        )
+        if remote:
+            browser_context_seed = merge_browser_context_seeds(
+                landing_attempt.browser_context_seed, observed.seed
+            )
+        else:
+            browser_context_seed = merge_browser_context_seeds(
+                landing_attempt.browser_context_seed,
+                browser_context_seed_from_session(
+                    active_browser_context,
+                    final_url=browser_final_url,
+                    user_agent=browser_page_user_agent(page) or browser_user_agent,
+                    backend=runtime_config.backend,
+                    fetcher=f"{runtime_config.backend}_ieee_html",
+                ),
+            )
         payload = build_ieee_html_payload(
             provider_name=provider_name,
             landing_attempt=landing_attempt,
@@ -311,11 +321,13 @@ def fetch_ieee_browser_html_payload(
                 f"{runtime_config.backend} HTML fallback route."
             ),
         )
-        if has_article_dom and context.asset_profile in {"body", "all"}:
+        if remote and has_article_dom and context.asset_profile in {"body", "all"}:
+            from .browser_runtime.service_client import confirm_article
+
+            confirm_article(context, provider_name, browser_final_url)
+        if not remote and has_article_dom and context.asset_profile in {"body", "all"}:
             with contextlib.suppress(Exception):
                 page.remove_listener("response", remember_rest_response)
-                if BROWSER_HTML_BLOCKED_RESOURCE_TYPES:
-                    page.unroute("**/*", route_handler)
                 article_session = runtime_article_page_session(
                     context, provider_name, create=True
                 )

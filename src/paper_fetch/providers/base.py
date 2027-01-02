@@ -118,6 +118,10 @@ class ProviderClient:
             NOT_SUPPORTED, f"{self.name} metadata retrieval is not available."
         )
 
+    def regenerate_graphic(self, source, bundle, context):
+        """Publish a current representation from verified source resources, if available."""
+        return None
+
     def restore_material_controls(self, bundle, inputs, result) -> None:
         """Declare controls that require retained subpages before reading the registry."""
 

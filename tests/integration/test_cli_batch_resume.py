@@ -18,6 +18,7 @@ from filelock import FileLock
 from paper_fetch.providers.browser_runtime.profile import PROFILE_LOCK_FILENAME
 from tests.golden_criteria import golden_criteria_sample
 from tests.paths import REPO_ROOT
+from tests.support.local_http import local_responses as local_responses
 from tests.support.offline_chromium import prepared_executable
 
 _CHILD = """
@@ -140,7 +141,7 @@ def fetch(query, *, context, modes, **kwargs):
         if chromium.exists():
             initial = context.browser_profile_diagnostics(native)
             assert initial['doi'] == query and initial['navigations'] == []
-            navigate_page(page, f'data:text/html,<title>{query}</title>', timeout_ms=5000)
+            navigate_page(page, (root / 'local-url').read_text() + query, timeout_ms=15000)
             context._browser_sessions.refresh_browser_profiles()
             history = context.browser_profile_diagnostics(native)['navigations']
             assert len(history) == 1 and query in history[0]['url']
@@ -307,8 +308,8 @@ def _batch_process(root, *args, stdin=subprocess.PIPE):
                 assert event is not None, (fields, events)
                 return event
 
-            def completed(exit_code):
-                assert child.wait(timeout=15) == exit_code, events
+            def completed(exit_code, *, timeout=15):
+                assert child.wait(timeout=timeout) == exit_code, events
                 reader.join(timeout=5)
                 finished = events[-1]
                 assert finished["type"] == "run_finished"
@@ -469,7 +470,17 @@ def test_science_browser_closes_on_request_owner_after_each_item(tmp_path, mode)
 
 
 @pytest.mark.browser
-def test_native_chromium_closes_each_request_on_its_owner_thread(tmp_path):
+def test_native_chromium_closes_each_request_on_its_owner_thread(
+    tmp_path, local_responses
+):
+    url = local_responses(
+        lambda path, headers: (
+            200,
+            {"Content-Type": "text/html"},
+            b"<title>Local article</title>",
+        )
+    )
+    (tmp_path / "local-url").write_text(url + "/")
     (tmp_path / "open-browser").touch()
     (tmp_path / "chromium-executable").write_text(str(prepared_executable()))
     first, second = "10.1109/one", "10.1109/two"
@@ -480,7 +491,8 @@ def test_native_chromium_closes_each_request_on_its_owner_thread(tmp_path):
         _,
         completed,
     ):
-        records, receipts = completed(0)
+        # Two real native-service launches share CPU with the full parallel suite.
+        records, receipts = completed(0, timeout=60)
     browser = [event for event in events if event.get("stage") == "browser_finished"]
     assert [event["index"] for event in browser] == [1, 2]
     for event in browser:

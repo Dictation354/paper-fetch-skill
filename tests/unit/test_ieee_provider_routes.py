@@ -257,7 +257,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
 
         self.assertEqual(result.content.route_kind, "html")
         self.assertEqual(fake_context.route_pattern, "")
-        self.assertEqual(page.route_pattern, "**/*")
+        self.assertEqual(page.route_pattern, "")
 
     def test_landing_nonrecoverable_statuses_do_not_load_browser_runtime(self) -> None:
         doi = "10.1109/example.landing"
@@ -859,7 +859,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
             "no_access",
         )
         self.assertEqual(fake_browser_context.route_pattern, "")
-        self.assertEqual(fake_browser_context.page.route_pattern, "**/*")
+        self.assertEqual(fake_browser_context.page.route_pattern, "")
         self.assertFalse(fake_browser_context.closed)
         self.assertTrue(fake_browser_context.page.closed)
 
@@ -1547,3 +1547,6 @@ def test_ieee_navigation_login_and_article_gate_have_different_owners():
     assert not _ieee_block_page._looks_like_ieee_block_page(nav + body)
     gate = f'<div class="stats-document-banner-purchaseOrSignIn">{login}</div>'
     assert _ieee_block_page._looks_like_ieee_block_page(nav + body + gate)
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

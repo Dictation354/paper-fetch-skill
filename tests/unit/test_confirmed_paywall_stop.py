@@ -760,3 +760,6 @@ def test_assembly_reuses_body_check_but_observes_mutated_body_and_diagnostics():
                 payload, {"doi": DOI}, context=context, checked_input=checked
             )
         assert confirmed_paywall(failure.value)
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

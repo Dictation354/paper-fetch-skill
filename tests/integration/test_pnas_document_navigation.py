@@ -174,3 +174,6 @@ def test_pnas_readiness_samples_body_text_without_layout_resets(monkeypatch, sce
             assert len(samples) >= 4
         if scenario == "unstable":
             assert samples[-1]["fingerprint"] != samples[-2]["fingerprint"]
+
+
+pytestmark = pytest.mark.usefixtures("service_side_policies")

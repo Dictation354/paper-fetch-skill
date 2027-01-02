@@ -108,9 +108,13 @@ _SCIENCE_REFERENCE_SNAPSHOT = r"""selector => {
     const candidates = Array.from(document.querySelectorAll(selector))
         .filter(node => !node.parentElement?.closest(selector));
     const bibliography = document.querySelector('#bibliography');
+    const clamped = bibliography?.querySelector('#bibliography-collapsible-text[data-method="clamp"]');
     const controls = bibliography ? Array.from(bibliography.querySelectorAll('button, a')) : [];
     const pattern = /^(?:show|view|load)\s+(?:all|more|remaining)(?:\s+references)?(?:\s*\(\d+\))?$/i;
     const control = controls.findIndex(node => {
+        // This toggle changes the height of a list already present in the DOM.
+        if (clamped && node.matches('button[data-trigger="collapse"]') &&
+            node.getAttribute('aria-controls') === clamped.id) return false;
         const style = getComputedStyle(node);
         return pattern.test((node.textContent || '').replace(/\s+/g, ' ').trim())
             && node.getClientRects().length > 0
@@ -135,7 +139,7 @@ def prepare_browser_page(
     timeout_ms: int,
     cancel_check: Callable[[], None] | None = None,
 ) -> Mapping[str, Any]:
-    """Wait for extractable references and expand only visible publisher controls."""
+    """Wait for extractable references without expanding display-only lists."""
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
     started = time.monotonic()

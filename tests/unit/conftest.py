@@ -21,3 +21,14 @@ def mock_browser_dependencies(monkeypatch):
 
     monkeypatch.setattr(api, "package_versions", lambda: {})
     monkeypatch.setattr(preparation, "package_versions", lambda: {})
+
+
+@pytest.fixture
+def service_side_policies(monkeypatch):
+    """Exercise publisher policies inside the service, using existing page mocks.
+
+    Host-to-service routing is covered separately in test_native_service_contract.
+    """
+    from paper_fetch.providers.browser_runtime import service_client
+
+    monkeypatch.setattr(service_client, "is_remote", lambda config, runtime: False)
