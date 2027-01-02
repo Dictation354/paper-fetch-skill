@@ -484,6 +484,11 @@ EOF
 done
 
 log "Running installer with network/build command guard"
+BROWSER_HOME="$FAKE_HOME"
+if [ "$TARGET_PLATFORM" = "macos" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  # Chrome session initialization stalls under a synthetic HOME on macOS runners.
+  BROWSER_HOME="$HOME"
+fi
 export HOME="$FAKE_HOME"
 export SHELL="$VERIFY_SHELL"
 export PAPER_FETCH_FAKE_CLI_LOG="$FAKE_CLI_LOG"
@@ -702,7 +707,7 @@ if [ "$VERIFY_CHROMIUM" = "1" ]; then
   CHROMIUM_CACHE="$TMP_ROOT/chromium-cache"
   export INVISIBLE_PLAYWRIGHT_CACHE_DIR="$TMP_ROOT/invisible-cache"
   for attempt in 1 2; do
-    PLAYWRIGHT_BROWSERS_PATH="$CHROMIUM_CACHE" "$RUNTIME_PYTHON" -m paper_fetch.offline_setup \
+    HOME="$BROWSER_HOME" PLAYWRIGHT_BROWSERS_PATH="$CHROMIUM_CACHE" "$RUNTIME_PYTHON" -m paper_fetch.offline_setup \
       --install-root "$INSTALL_ROOT" --prepare-browsers --non-interactive \
       --result "$TMP_ROOT/chromium-$attempt.txt"
     grep -F -q "Browser preparation: ready" "$TMP_ROOT/chromium-$attempt.txt"

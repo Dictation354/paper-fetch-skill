@@ -283,6 +283,23 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn('ln -s "config/zshrc"', script)
         self.assertIn('INSTALL_USER_CONFIG_FLAG="--user-config"', script)
 
+    def test_macos_runner_home_is_scoped_to_browser_preparation(self) -> None:
+        script = VERIFY_OFFLINE_PACKAGE.read_text(encoding="utf-8")
+        self.assertIn('BROWSER_HOME="$FAKE_HOME"', script)
+        self.assertIn(
+            'if [ "$TARGET_PLATFORM" = "macos" ] && [ "${GITHUB_ACTIONS:-}" = "true" ]; then',
+            script,
+        )
+        self.assertLess(
+            script.index('BROWSER_HOME="$HOME"'),
+            script.index('export HOME="$FAKE_HOME"'),
+        )
+        self.assertEqual(script.count('HOME="$BROWSER_HOME"'), 1)
+        self.assertIn(
+            'HOME="$BROWSER_HOME" PLAYWRIGHT_BROWSERS_PATH="$CHROMIUM_CACHE" "$RUNTIME_PYTHON" -m paper_fetch.offline_setup',
+            script,
+        )
+
     def test_posix_checksums_are_portable_to_macos(self) -> None:
         script = BUILD_OFFLINE_PACKAGE.read_text(encoding="utf-8") + (
             REPO_ROOT / "install-offline.sh"

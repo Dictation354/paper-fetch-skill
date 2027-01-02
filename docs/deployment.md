@@ -84,6 +84,8 @@ paper-fetch-skill-windows-x86_64-setup.exe
 [发布前检查](#release-checklist)。离线包按对应原生平台构建和验证，Linux/WSL 不能
 替代 macOS 或 Windows 安装证据。
 
+在 GitHub Actions 的 macOS 验证中，安装、升级和卸载使用临时 HOME。仅两次浏览器准备命令使用运行器原有的 HOME，避免 Chrome 在临时用户目录下初始化会话超时。两次检查使用同一临时浏览器缓存，各自使用独立的临时 profile。
+
 #### 锁定依赖与更新
 
 `browser` 与 `full` 依据平台安装[浏览器依赖](browser-backends.md)。Linux arm64 通过在线安装使用 Solverr Chrome。
