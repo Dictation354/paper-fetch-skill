@@ -113,6 +113,7 @@ def image_tier(asset: Mapping[str, Any], requested: str, final: str) -> str:
         return "preview"
     if (
         same_locator(requested, full)
+        or image_url_policy(requested).original_image_match(asset, requested)
         or looks_like_full_size_asset_url(final)
         or looks_like_full_size_asset_url(requested)
     ):
@@ -122,6 +123,8 @@ def image_tier(asset: Mapping[str, Any], requested: str, final: str) -> str:
 
 def media_conflict(asset: Mapping[str, Any], url: str, article: str = "") -> bool:
     """Explicit publisher identifiers take precedence over a matching container."""
+    if image_url_policy(url).original_image_match(asset, url) is False:
+        return True
     owner = media_article(url)
     page = asset.get("figure_page_url") or ""
     doi = (article or asset.get("doi") or "").lower()
@@ -176,7 +179,9 @@ def image_binding(asset: Mapping[str, Any], article: str = "") -> str:
         or media_conflict(asset, final, article)
     ):
         return "rejected"
-    if any(same_media(ref, requested) for ref in refs):
+    if image_url_policy(requested).original_image_match(asset, requested) or any(
+        same_media(ref, requested) for ref in refs
+    ):
         return "verified"
     return "rejected" if refs else "ambiguous"
 

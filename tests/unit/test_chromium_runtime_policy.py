@@ -147,6 +147,7 @@ def test_solverr_cache_requires_verified_source_and_matching_override(
     with pytest.raises(BrowserRuntimeFailure, match="Incompatible"):
         prep.prepare_solverr(config)
     from paper_fetch.providers.browser_runtime import service_dependencies
+
     monkeypatch.setattr(service_dependencies, "prepare_dependencies", lambda *a: cache)
     monkeypatch.setattr(service_dependencies, "prepare_stealth", lambda *a, **k: None)
     versions[driver] = "159.0.8154.112"

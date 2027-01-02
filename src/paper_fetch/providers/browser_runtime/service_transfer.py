@@ -15,7 +15,7 @@ def encode(value, root: Path):
         return {"paper_fetch_bytes": str(path)}
     if isinstance(value, Path):
         return str(value)
-    if is_dataclass(value):
+    if is_dataclass(value) and not isinstance(value, type):
         return encode(asdict(value), root)
     if isinstance(value, dict):
         return {key: encode(item, root) for key, item in value.items()}

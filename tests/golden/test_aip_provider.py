@@ -267,7 +267,6 @@ def test_original_aip_alt_and_modal_caption_variants_render_once():
 
 
 def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
-    import hashlib
     from types import SimpleNamespace
     from unittest.mock import Mock
 
@@ -338,10 +337,7 @@ def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
     delivered = article.to_ai_markdown(max_tokens="full_text").split(
         f"# {fixture.title}\n", 1
     )[1]
-    assert (
-        hashlib.sha256(delivered.encode()).hexdigest()
-        == fixture.load_expected()["pdf_body_sha256"]
-    )
+    assert delivered == "\n" + converted + "\n\n"
 
 
 def test_archived_aip_reading_columns_round_trip_with_notes_keywords_and_reference_links():

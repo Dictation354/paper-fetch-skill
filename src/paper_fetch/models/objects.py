@@ -196,6 +196,20 @@ class PaperObject:
     notes: tuple[Segment, ...] = ()
     binding_issue: str | None = None
 
+    def structured_formula(self) -> bool:
+        return (
+            self.kind == "formula"
+            and any(
+                rep.selected
+                and rep.role == "structured_markdown"
+                and rep.acquisition_status == "no_binary_required"
+                for rep in self.representations
+            )
+            and not any(
+                rep.selected and rep.role == "image" for rep in self.representations
+            )
+        )
+
     def content_fields(self):
         yield "title", self.rich_title
         yield "caption", self.rich_caption
@@ -843,7 +857,10 @@ class ObjectRegistry:
                         viewer_status=rep.acquisition_status,
                     )
                 elif rep.role == "structured_markdown":
-                    row.setdefault("no_binary_required", True)
+                    row.setdefault(
+                        "no_binary_required",
+                        obj.kind != "formula" or obj.structured_formula(),
+                    )
                     row.setdefault("representation_id", rep.representation_id)
                     if obj.kind == "table":
                         row["table_render_kind"] = "structured"
@@ -1336,10 +1353,9 @@ def audit_objects(envelope, state, profile, *, index_root=None):
     )
     diagnostics = {d.object_id: d for d in audit.diagnostics}
     for row in rows:
-        diagnostic = diagnostics[row["object_id"]]
-        if source_kind(row) == "attachment" and (diagnostic.real_mime or "").startswith(
-            "image/"
-        ):
+        if source_kind(row) == "attachment" and (
+            diagnostics[row["object_id"]].real_mime or ""
+        ).startswith("image/"):
             from ..extraction.html.assets.media import verify_image_record
 
             verify_image_record(row, state.doi or "")

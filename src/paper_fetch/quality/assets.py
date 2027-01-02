@@ -448,13 +448,23 @@ def article_assets_for_audit(
     article: ArticleModel, profile: AssetProfile
 ) -> list[Asset]:
     """Count body media in a body request. The registry retains every declaration."""
-    if profile != "body" or article.object_registry is None:
+    if article.object_registry is None:
         return article.assets
     return [
         asset
         for asset in article.assets
-        if asset.section not in {"supplementary", "appendix"}
-        and logical_asset_kind(asset) in _BODY_ASSET_KINDS
+        if (
+            profile != "body"
+            or (
+                asset.section not in {"supplementary", "appendix"}
+                and logical_asset_kind(asset) in _BODY_ASSET_KINDS
+            )
+        )
+        and not (
+            asset.object_id
+            and (obj := article.object_registry.objects.get(asset.object_id))
+            and obj.structured_formula()
+        )
     ]
 
 
@@ -481,6 +491,9 @@ def build_asset_quality_summary(
             ),
         )
         for asset in assets or []
+        if not (
+            _field(asset, "kind") == "formula" and _field(asset, "no_binary_required")
+        )
     ]
 
     # The tuple comprehension above expands to asset, diagnostic, remote, local,

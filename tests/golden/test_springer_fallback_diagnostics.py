@@ -140,7 +140,7 @@ def test_early_release_retains_public_sections_after_pdf_failure(monkeypatch):
 
 @pytest.mark.parametrize("abstract_variant", [False, True])
 def test_materials_keep_article_scope_through_html_and_pdf_delivery(
-    abstract_variant, tmp_path
+    abstract_variant, tmp_path, monkeypatch
 ):
     import json
     from pathlib import Path
@@ -182,6 +182,28 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
     pdf_response["url"] = pdf_url + "?error=cookies_not_supported&code=fixture-state"
     attachment_bytes = b"%PDF-1.4\nAttachment delivery test body\n"
     if abstract_variant:
+        from paper_fetch.providers import _pdf_common
+        from tests.support.replay import PDF_MARKDOWN
+        from tests.support.wiley_page_assets import png_bytes
+
+        def render_with_images(
+            pdf_path, *, asset_profile, asset_output_dir, source_url
+        ):
+            assert pdf_path.read_bytes() == original_pdf
+            directory = _pdf_common._pdf_image_dir(asset_output_dir, asset_profile)
+            directory.mkdir(parents=True, exist_ok=True)
+            markdown = PDF_MARKDOWN
+            for index in (1, 2):
+                image = directory / f"image-{index}.png"
+                image.write_bytes(png_bytes(width=320 + index))
+                markdown += f"\n\n![]({image.name})"
+            return _pdf_common._normalize_pdf_markdown_image_assets(
+                markdown, image_dir=directory, source_url=source_url
+            )
+
+        monkeypatch.setattr(
+            _pdf_common, "render_pdf_markdown_result", render_with_images
+        )
         # Change only the accepted body region of the captured landing page.
         soup.select_one("article .main-content").clear()
         html = str(soup).encode()

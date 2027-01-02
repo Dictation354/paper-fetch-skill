@@ -17,7 +17,11 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers._pdf_common import PdfFetchFailure
 from paper_fetch.providers.browser_runtime import api as browser_api
-from paper_fetch.providers.browser_runtime import html_fetcher, html_page
+from paper_fetch.providers.browser_runtime import (
+    html_fetcher,
+    html_page,
+    service_client,
+)
 from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.ieee import IeeeClient
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
@@ -36,6 +40,7 @@ PREFIX = "acquisition/ieee-flow-2026-09-15/"
 
 
 def _setup_landing_browser(monkeypatch, tmp_path, raw, metadata):
+    monkeypatch.setattr(service_client, "is_remote", lambda config, runtime: False)
     config = browser_types.BrowserRuntimeConfig(
         provider="ieee",
         doi=DOI,

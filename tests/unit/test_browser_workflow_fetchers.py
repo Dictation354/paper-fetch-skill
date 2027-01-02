@@ -160,9 +160,7 @@ def test_solverr_image_attempt_is_single_and_budget_resets_per_image():
     with mock.patch.object(fetcher, "_fetch_with_page", return_value=None) as fetch:
         for name in ("one", "two"):
             assert fetcher(f"https://example.test/{name}.png", {}) is None
-    first, second = [
-        call.kwargs["budget"] for call in fetch.call_args_list
-    ]
+    first, second = [call.kwargs["budget"] for call in fetch.call_args_list]
     assert first is not second
 
 

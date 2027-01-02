@@ -1488,3 +1488,36 @@ def test_mathml_relationships_and_degree_positions(source, expected, wrong):
     tokens = tuple(_mathml(ET.fromstring(f"<math><mrow>{source}</mrow></math>")))
     assert tuple(_latex_symbols(expected)) == tokens
     assert tuple(_latex_symbols(wrong)) != tokens
+
+
+@pytest.mark.parametrize("extension", ["tif", "tiff", "eps"])
+def test_ams_original_requires_the_same_figure_and_panel(extension):
+    from paper_fetch.extraction.html.assets.media import image_binding, image_tier
+
+    base = "https://journals.ametsoc.org/view/journals/clim/37/24/"
+    stem = "JCLI-D-23-0738.1-f1a"
+    original = f"{base}{stem}.{extension}"
+    asset = dict(
+        kind="figure",
+        dom_id="fig1",
+        full_size_url=f"{base}full-{stem}.jpg",
+        preview_url=f"{base}inline-{stem}.jpg",
+        download_url=original,
+        source_url=original,
+    )
+    assert image_binding(asset) == "verified"
+    assert image_tier(asset, original, original) == "full_size"
+    assert image_binding(dict(asset, dom_id="fig2")) == "rejected"
+    assert image_binding(dict(asset, dom_id="fig1b")) == "rejected"
+    assert image_binding(dict(asset, source_filename="other.tif")) == "rejected"
+    for wrong in (
+        original.replace("f1a", "f2a"),
+        original.replace("f1a", "f1b"),
+        original.replace("/24/", "/25/"),
+        original.replace("journals.ametsoc.org", "other.example"),
+    ):
+        assert (
+            image_binding(dict(asset, download_url=wrong, source_url=wrong))
+            == "rejected"
+        )
+        assert image_tier(asset, wrong, wrong) != "full_size"

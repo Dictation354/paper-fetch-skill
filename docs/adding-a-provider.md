@@ -18,7 +18,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 HTML 容器按 provider 已确认的来源范围渲染，保留独立图注、列表和章节边界。按原始顺序将 `Section` 列表交给 `source_section_payload`，同时取得预览和分开的 `abstract_sections`、`body_sections`。若预览需要另带参考文献，可用 `source_section_diagnostics` 取得相同字段，再将完整章节及文献交给 `render_provider_preview`。XML 结构组装直接传 `body_sections`，保留各节的语言和来源选择器。
 
-站点专用行为在适配器模块的私有策略子类中覆写，实例仍由 `ProviderBundle` 注册。各执行阶段见[迁移表](migration-v9.md)。
+站点专用行为在适配器模块的私有策略子类中覆写，实例仍由 `ProviderBundle` 注册。各执行阶段见[浏览器运行时](browser-runtime.md)。
 
 浏览器主文档由 `BrowserPagePolicy.document_hosts` 限定。共享跟踪器先核对最终 URL，`accepts_document(final_url, html, doi)` 再验证站点身份。PNAS 先发请求，再尝试正文页和页面 fetch。Wiley 等默认依次尝试正文页、页面 fetch 和请求。
 
@@ -71,7 +71,7 @@ HTML 和 XML 正文沿 `body_sections` 向组装器提供有来源的章节。�
 
 先按 DOI 隔离未用于设计的真实原件。同篇的不同获取路线、版本和子文档在同一组。核查正式入口、组装、模型往返、最终文件与 UTF-8 区间，按原件取得预期。发现新问题后将该篇转作开发回归，独立核对另选新论文。原件不足时分别列明核实范围和缺口。
 
-生产将来源、处置、已知损失和文件核验交给 `evaluate_fetch_acceptance()`。测试侧的 `tests/support/verification/` 独立读取原件与成品。保留有证据的诊断，不能将测试中的模板覆盖分数作为交付条件。详见[内容保真架构](../CONTENT_FIDELITY_ARCHITECTURE.md)。
+生产将来源、处置、已知损失和文件核验交给 `evaluate_fetch_acceptance()`。测试侧的 `tests/support/verification/` 独立读取原件与成品。保留有证据的诊断，不能将测试中的模板覆盖分数作为交付条件。详见[内容保真架构](architecture/overview.md#来源保真与独立验证)。
 
 ## 行为测试
 

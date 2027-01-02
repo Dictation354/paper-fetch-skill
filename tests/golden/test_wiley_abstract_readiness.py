@@ -4,7 +4,11 @@ from dataclasses import replace
 
 import pytest
 
-from paper_fetch.providers.browser_runtime import html_fetcher, html_page
+from paper_fetch.providers.browser_runtime import (
+    html_fetcher,
+    html_page,
+    service_client,
+)
 from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
@@ -24,6 +28,7 @@ from tests.support.offline_chromium import prepared_browser
 def test_wiley_readiness_replays_original_responses(
     tmp_path, monkeypatch, suffix, view
 ):
+    monkeypatch.setattr(service_client, "is_remote", lambda config, runtime: False)
     doi = f"10.1111/gcb.{suffix}"
     fixture_name = doi.replace("/", "_")
     fixture = FIXTURE_DIR / "golden_criteria" / fixture_name / "acquisition"

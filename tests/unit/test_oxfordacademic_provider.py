@@ -213,3 +213,31 @@ def test_oxford_attachment_identity_preserves_non_signature_parameters() -> None
         url + "?part=1&Signature=new&Expires=123",
         url + "?part=2&Signature=second",
     ]
+
+
+def test_oxford_table_downloads_keep_required_graphics_and_missing_candidates(tmp_path):
+    source = "https://academic.oup.com/bioinformatics/article/36/11/3409/5802463"
+    url = "https://academic.oup.com/table/cell.png"
+    transport = FixtureHtmlTransport(
+        {url: http_response(url, png_header(32, 32), "image/png")}
+    )
+    client = OxfordAcademicClient(transport, {})
+    payload = build_oxford_html_payload(
+        "<article><p>Measured responses.</p></article>", source, HTML_DOI
+    )
+    payload.content.extracted_assets[:] = [
+        dict(
+            kind="table", heading="Structured", asset_id="grid", no_binary_required=True
+        ),
+        dict(kind="table", heading="Cell", parent_role="table_cell", url=url),
+        dict(kind="table", heading="Image only", asset_id="image"),
+    ]
+    result = client.download_related_assets(
+        HTML_DOI, {"doi": HTML_DOI}, payload, tmp_path, asset_profile="body"
+    )
+    assert [a["heading"] for a in result["assets"]] == ["Cell"]
+    (failure,) = result["asset_failures"]
+    assert (
+        failure["heading"] == "Image only"
+        and failure["reason"] == "no_download_candidate"
+    )

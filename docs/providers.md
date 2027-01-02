@@ -628,6 +628,8 @@ CLI、Python API 当前默认值如下：
 
 默认 `temporary_read` 将正文、逐篇 manifest 和索引保存到独立临时目录，stdout 返回回执。显式格式、目录和资产参数优先。通过 `lookup` 读取已验收的全文交付。[CLI 使用说明](cli.md)。
 
+<a id="public-output-fields"></a>
+
 ## 公开输出里最重要的字段
 
 这些字段最适合拿来判断结果质量和来源：

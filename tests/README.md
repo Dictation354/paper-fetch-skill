@@ -4,11 +4,12 @@
 | --- | --- | --- |
 | unit | 局部解析、状态、请求、错误分类、模型和渲染选项 | 最小来源片段或现有 contract scenario；依赖在边界 mock；允许临时文件和必要的线程 |
 | integration | provider/service/CLI、acceptance、cache/artifact、安装器和进程契约 | 受控响应、代表性输入；真实浏览器仅使用已准备 runtime 和本地页面 |
-| golden | 完整论文回放、HTML/XML 内容、资产集合、正负样本及来源 | 现有 canonical manifest/catalog/provider adapter；PDF 仅获取、身份、完整性、来源及转换结果透传 |
+| golden | 完整论文回放、HTML/XML 内容、资产集合、正负样本及来源 | 现有 canonical manifest/catalog/provider adapter；PDF 仅核对获取、身份、完整性、来源与原样传递。使用固定 Markdown 替换转换器，禁止真实 PDF 转换 |
 
-首次运行前，用 `scripts/dev-bootstrap.sh` 准备仓库的 conda 开发环境。
+首次运行前，用 `scripts/dev-bootstrap.sh` 准备仓库的 conda 开发环境。公式回放需要与源码配套的 MathJax 校验脚本。若安装版设置了 `PAPER_FETCH_FORMULA_TOOLS_DIR`，请在运行 Golden 和发布预检的终端中指向仓库已准备的工具目录。
 
 ```bash
+export PAPER_FETCH_FORMULA_TOOLS_DIR="$PWD/.formula-tools"
 PYTHONPATH=src .venv/bin/python -m pytest tests/unit -q
 PYTHONPATH=src .venv/bin/python -m pytest tests/integration -q
 PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
@@ -169,3 +170,10 @@ PYTHONPATH=src:. .venv/bin/python scripts/refresh_elsevier_baselines.py
 ```bash
 PYTHONPATH=src:. .venv/bin/python scripts/refresh_full_read_baselines.py --sample SAMPLE_ID
 ```
+
+## 随文附件离线验证
+
+运行 `PYTHONPATH=src .venv/bin/python -m pytest tests/golden/test_attached_supplementary.py -q`。[回放测试](golden/test_attached_supplementary.py)按 Provider 能力声明核对样本覆盖。从原件确认附件所属论文、控件和目标地址，再分别模拟全部下载成功与首项失败。
+
+- 成功时核对模型序列化往返、Markdown 相对路径、来源摘要和实际文件 SHA-256。删除一份文件后重新验收，确认能发现缺件。
+- 首项失败时核对失败记录、其余文件和交付状态，防止把下载失败误判为没有附件。

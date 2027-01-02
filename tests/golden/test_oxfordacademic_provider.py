@@ -50,6 +50,23 @@ def test_provider_helper_extracts_markdown_from_html_fixture() -> None:
     assert extraction.extracted_assets
 
 
+def test_structured_tables_have_no_download_candidates_to_request(tmp_path):
+    from tests.support.oxford_html import build_oxford_html_payload
+
+    source_url = "https://academic.oup.com/bioinformatics/article/36/11/3409/5802463"
+    html = golden_criteria_asset(HTML_DOI, "original.html").read_text()
+    payload = build_oxford_html_payload(
+        html, source_url, HTML_DOI, metadata={"doi": HTML_DOI}
+    )
+    tables = [a for a in payload.content.extracted_assets if a["kind"] == "table"]
+    assert len(tables) == 5 and all(a["no_binary_required"] for a in tables)
+    client = OxfordAcademicClient(HttpTransport(), {})
+    result = client.download_related_assets(
+        HTML_DOI, {"doi": HTML_DOI}, payload, tmp_path, asset_profile="body"
+    )
+    assert result == {"assets": [], "asset_failures": []}
+
+
 def test_html_fixture_localizes_all_preview_images_without_duplicates(
     tmp_path: Path,
 ) -> None:
@@ -275,8 +292,9 @@ def test_markdown_contract_pdf_fallback_fixture() -> None:
     # markdown-review: purpose=pdf_fallback doi=10.1093/bioinformatics/btaa153
     markdown = _render_markdown_for_fixture(PDF_DOI, historical=True)
     assert "MIXnorm: normalizing RNA-seq data from formalin-fixed" in markdown
-    assert "## Abstract" in markdown
-    assert "MIXnorm" in markdown
+    from tests.support.replay import PDF_MARKDOWN
+
+    assert PDF_MARKDOWN in markdown
     assert "# Untitled Article" not in markdown
     assert "Google Scholar" not in markdown
     assert "View Article Abstract" not in markdown

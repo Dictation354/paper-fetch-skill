@@ -154,3 +154,24 @@ def persisted_fixture_markdown(fixture, article):
         envelope,
         target_path=golden_criteria_asset(fixture.doi, "extracted.md"),
     )
+
+
+# Long enough to exercise the service token budget. Line breaks are intentional.
+PDF_MARKDOWN = (
+    "## PDF passthrough\n\n" + "First line  \nsecond line.\n\n" * 160 + "End."
+)
+
+
+def assert_persisted_replay(article, actual, expected):
+    from paper_fetch.acquisition import is_pdf_article
+
+    if not is_pdf_article(article):
+        assert actual == expected
+        return
+    # The archived token estimate belongs to the original converter output.
+    assert (
+        actual.partition("token_estimate:")[0]
+        == expected.partition("token_estimate:")[0]
+    )
+    assert article.sections[0].text == PDF_MARKDOWN
+    assert actual.count(PDF_MARKDOWN) == 1

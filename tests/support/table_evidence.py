@@ -48,7 +48,7 @@ class TableSource:
 
 
 def table_sources():
-    with (REPO_ROOT / "docs/v11-table-evidence.tsv").open(encoding="utf-8") as f:
+    with (REPO_ROOT / "tests/fixtures/table-evidence.tsv").open(encoding="utf-8") as f:
         lines = csv.reader(f, delimiter="\t")
         next(lines)
         for (

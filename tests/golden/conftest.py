@@ -3,7 +3,27 @@
 import pytest
 
 from paper_fetch.formula.convert import formula_runtime_env
+from paper_fetch.providers import _pdf_common
 from tests.support.formula_runtime import captured_formula_environment
+from tests.support.replay import PDF_MARKDOWN
+
+
+@pytest.fixture(scope="module", autouse=True)
+def pdf_converter_boundary():
+    """Validate the original bytes and identity before injecting opaque output."""
+
+    def render(pdf_path, **kwargs):
+        return _pdf_common.PdfMarkdownRenderResult(
+            markdown_text=PDF_MARKDOWN, assets=[]
+        )
+
+    def reject_conversion(*args, **kwargs):
+        pytest.fail("Golden must not launch the PDF converter")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(_pdf_common, "render_pdf_markdown_result", render)
+        patch.setattr(_pdf_common, "_render_pdf_in_subprocess", reject_conversion)
+        yield
 
 
 @pytest.fixture(autouse=True)

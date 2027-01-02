@@ -552,7 +552,7 @@ def test_reextract_checks_the_download_not_just_the_preview(
 
 
 @pytest.mark.parametrize(
-    "retained,revision", [(59, 59), (61, 61)], indirect=["retained"]
+    "retained,revision", [(59, 59), (61, 61), (62, 62)], indirect=["retained"]
 )
 def test_old_warm_archive_requires_verified_reextraction(
     retained, revision, tmp_path, capsys, monkeypatch
@@ -587,7 +587,7 @@ def test_old_warm_archive_requires_verified_reextraction(
     )
     receipt = json.loads(capsys.readouterr().out)
     _, updated = load_manifest(Path(receipt["manifest_path"]))
-    assert updated.extraction_revision == updated.fidelity_binding.revision == 62
+    assert updated.extraction_revision == updated.fidelity_binding.revision == 63
     assert updated.reextracted_from.extraction_revision == revision
     assert updated.acquired_at == prior.acquired_at
     assert updated.acceptance.fidelity.status == "passed"

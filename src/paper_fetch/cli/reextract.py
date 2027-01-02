@@ -349,7 +349,9 @@ def _restore_assets(root, record, bundle, client, payload, context):
         attached = supplement.get(source.get("object_id"))
         if attached is not None and materials.operation == "index":
             continue
-        if source.get("no_binary_required") and not source.get("url"):
+        if source.get("no_binary_required") and (
+            source["kind"] == "formula" or not source.get("url")
+        ):
             if attached is not None:
                 attached["archive_state"] = "structured"
             continue

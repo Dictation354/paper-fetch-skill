@@ -5,6 +5,14 @@
 静态 skill 位于 `skills/paper-fetch-skill/`。provider 配置与获取顺序见
 [provider 指南](../providers.md)，提取语义见[规则文档](../extraction-rules.md)。
 
+## 来源保真与独立验证
+
+每家 Provider 根据原始 HTML 或 XML 的结构判断内容归属，负责模板差异、候选来源配对与对象绑定。只有在不同来源具有相同语义时才共享算法。保存原件定位后再清理工作副本，未知容器中的可读内容应保留。共享组装和渲染沿用已确认的归属。
+
+统一模型以 `Section.segments` 表达阅读顺序，以 `ObjectRegistry` 关联对象、表示和文件，以 `RenderMap` 记录最终位置。同一对象可以出现多次，文件去重不能合并对象身份。章节和对象范围均从最终文件的 UTF-8 字节计算，区分直属内容和子树范围。
+
+生产验收在一份报告中分别记录来源损失和交付错误。通过验收只能说明适用检查没有发现阻断问题。独立测试从原件确定预期，覆盖同一规则的保留与排除样本，核对正常入口、适用回退、模型往返、Markdown、索引切片及实际文件。原样回放验证真实遗漏，最小变体验证触发条件。详见[来源保真规则](../extraction-rules.md#rule-source-fidelity)。
+
 ## 当前系统分层
 
 ### 1. CLI 层
@@ -204,13 +212,13 @@ manifest record schema 当前为 v7（`schema_version=7`）。每条记录以 `r
 
 附件的独立索引、随文发现和离线重发现由同一 Provider 解释原始控件。共享层负责文件登记、下载校验与状态汇总。无址控件保留失败事实，不进入传输队列。媒体候选拒绝原因、响应验收和预览复用由各家资产策略声明。
 
-常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 62。修订 61 及更早版本的成品不再参与常规读取、回退或续跑，已验证的正文快照可继续重建。归档候选缓存也按提取修订失效。正文来源证据、acquisition、manifest 绑定和可回放快照按 Provider、具体路线及表示类型核对。相同的表示类型不能证明来源路线一致。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
+常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 63。修订 62 及更早版本的成品不再参与常规读取、回退或续跑，已验证的正文快照可继续重建。归档候选缓存也按提取修订失效。正文来源证据、acquisition、manifest 绑定和可回放快照按 Provider、具体路线及表示类型核对。相同的表示类型不能证明来源路线一致。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
 
-修订 60 在现场组装和来源快照中按相同次序投影 Crossref 的 `update_to`。仅保留 `kind`、`doi`、`source` 和 `updated`，结构化日期保留 `date-parts`、`date-time` 和 `timestamp`。旧快照中已经丢失的值不回填。ScienceDirect 的浏览器快照可含 `author-panel.json`，只投影与原文 DOI、PII 相符的公开署名及相关字段。重建时核对身份及原脚本字段路径，旧档缺该资源时沿用主件中已有的证据。
+在现场组装和来源快照中按相同次序投影 Crossref 的 `update_to`。仅保留 `kind`、`doi`、`source` 和 `updated`，结构化日期保留 `date-parts`、`date-time` 和 `timestamp`。旧快照中已经丢失的值不回填。ScienceDirect 的浏览器快照可含 `author-panel.json`，只投影与原文 DOI、PII 相符的公开署名及相关字段。重建时核对身份及原脚本字段路径，旧档缺该资源时沿用主件中已有的证据。
 
 图注和行内样式由 `ProviderHtmlRules` 声明，查看页选区和匹配由 `BrowserAssetPolicy` 提供。arXiv 的 `ProviderBundle` 在转换后核对原始 MathML 和同次 MathJax 排版树。候选修正只有在重新排版并通过全树核对时才会生效。
 
-修订 56 中，`extract_source_payload` 交由 `ProviderClient.replay_source` 恢复工作副本。通用文档回放负责 HTML 解析范围和既有 PDF 交付，XML 入口、配对响应与专属参数由各家提供。快照层按 `ProviderBundle` 的声明执行安全投影、成员摘要与身份检查。IOP 的索引控件先关联已存子页，只有请求材料时才枚举子页文件。Wiley 和 Cambridge 在同篇主文档和渲染页面之间只配对唯一且相符的文件行。
+`extract_source_payload` 交由 `ProviderClient.replay_source` 恢复工作副本。通用文档回放负责 HTML 解析范围和既有 PDF 交付，XML 入口、配对响应与专属参数由各家提供。快照层按 `ProviderBundle` 的声明执行安全投影、成员摘要与身份检查。IOP 的索引控件先关联已存子页，只有请求材料时才枚举子页文件。Wiley 和 Cambridge 在同篇主文档和渲染页面之间只配对唯一且相符的文件行。
 
 图片按 `ProviderDefinition` 的来源类型和主机登记定位资产策略。arXiv 的原始图形绑定、MDPI 地址、Silverchair 图像关系及 Springer 查看页核对由各家处理。文件真实性、对象身份和最终字节区间仍由共享层检查。
 
@@ -272,7 +280,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 - `resolve.query` 和 `metadata.crossref` 通过 `providers.base.map_request_failure` 转换请求异常。解析 RSC 文章页时，`resolve.query` 按需导入 `providers.rsc.resolve_article_page`。通用 HTML 解析与 Markdown 渲染由提取层负责。
 - 共享章节遍历将子节点渲染回调传给 figure 渲染器。XML 遍历位于 `extraction.xml_nodes`，行内 token 和纯文本渲染位于 `markdown.inline_tokens`。共享渲染器不得反向导入 Provider 实现。
 - 已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在原件中确定区域和角色。正文充分性只评估选定的主文。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。
-- HTML 的 `ProviderContent.body_sections` 为空序列表示已检查且无非摘要章节。值为 `None` 时，`ProviderClient.ensure_html_markdown` 须调用所属发布方入口从原件读取结构。旧预览、提取诊断均不能充当正文。缺少适配器时保留原件和失败说明。JATS 直接从 front、body、back 生成同一模型。摘要块用 `source_order` 表达在全篇中的位置，`language` 传递到序列化模型。嵌套子节前后的父节续段可共用 `source_selector`。分组书目的 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
+- HTML 的 `ProviderContent.body_sections` 为空序列表示已检查且无非摘要章节。值为 `None` 时，`ProviderClient.ensure_html_markdown` 须调用所属发布方入口从原件读取结构。旧预览、提取诊断均不能充当正文。缺少适配器时保留原件和失败说明。JATS 直接从 front、body、back 生成同一模型。摘要块用 `source_order` 表达在全篇中的位置，`language` 传递到序列化模型。嵌套子节前后的父节续段可共用 `source_selector`。分组书目的 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。验证方法见[测试说明](../../tests/README.md)。
 - provider-neutral 的 access signals、section semantics、language filtering 固定在 `extraction.html.signals` / `semantics` / `language`；landing fetch helper 是 provider-neutral。
 - table 展开、formula 默认 token/selector、inline TeX 渲染、citation cleanup / numeric payload 等通用能力位于各自 canonical owner；publisher-specific class/selector/pattern 必须通过 `ProviderHtmlRules` 与调用方 `noise_profile` 注入，不进入通用默认规则。
 - availability verdict 位于 quality 层，reason code 的 canonical owner 是 `paper_fetch.reason_codes`；生产代码和调用方统一依赖该模块。`models.schema.ContentKind` 保持显式 Literal 作为 public wire contract。

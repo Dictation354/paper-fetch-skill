@@ -30,16 +30,7 @@ Paper Fetch 将论文身份解析、provider 路由、官方结构化全文与 P
 
 ## 安装与 Agent 接入
 
-### 源码分支
-
-| 分支 | 浏览器实现 |
-| --- | --- |
-| [`main`](https://github.com/Dictation354/paper-fetch-skill/tree/main) | 开发主线，Linux 和 Windows 的 x86_64 平台上 AMS 使用 Byparr，其余使用 Solverr Chrome |
-| [`feat/Scrapling`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/Scrapling) | 保留修订 60 的 Scrapling 工作区备份 |
-| [`feat/byparr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/byparr) | 保留切换前按平台使用 Byparr + Invisible 或 Scrapling Chromium 的实现，以及早期 Byparr + Camoufox 的提交 |
-| [`feat/FlareSolverr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/FlareSolverr) | 保留旧版 FlareSolverr 实现 |
-
-下文的稳定版安装包与 `paper-fetch update` 使用已发布的 Release。浏览器行为以对应版本为准，例如 `v8.2.2` 使用 Byparr。平台依赖与原生登录态目录见 [浏览器后端](docs/browser-backends.md)。
+下文的稳定版安装包与 `paper-fetch update` 使用已发布的 Release。浏览器行为以对应版本为准。平台依赖与原生登录态目录见 [浏览器后端](docs/browser-backends.md)。
 
 ### 1. 官方离线安装包（推荐最终用户）
 
@@ -133,7 +124,7 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 
 ### 两个预设与五种任务用法
 
-[9.0.0 迁移说明](docs/migration-v9.md)列出接口变更和历史归档读取规则。
+旧版调用和归档升级见[兼容性说明](docs/cli.md#旧版调用与归档升级)。
 
 `fetch` 的 `--preset` 仅补全未显式传入的参数，显式命令行选项始终优先（完整矩阵见 [`presets.md`](skills/paper-fetch-skill/references/presets.md) 与 [`docs/cli.md`](docs/cli.md)）：
 
@@ -228,7 +219,7 @@ paper-fetch reextract --manifest "$manifest_path" --output-dir ./papers
 
 - **带受管 YAML front matter 的论文 Markdown**：记录 `title`、`authors`、`journal`、`doi`、`publication_dates`、`source`、`acquisition`（`provider`/`route`/`representation`/`transport`/`fallback_used`）及 `has_fulltext`、`content_kind`、`has_abstract`、`token_estimate`；正文按源结构恢复摘要、章节、表格、公式、figure caption 和 references。
 - **版本化紧凑回执（`paper-fetch/receipt`，`schema_version=3`）**：每条请求进入终态时均在 `.paper-fetch-results/<run_id>/<index>/receipt.json` 原子保存（`--output -` 时同样保留），顶层提供论文身份、`status`、`target_satisfied`、七分面 `acceptance`、`body_path`、`section_index_path`、`object_index_path`、`manifest_path`、`diagnostic_paths` 及稳定原因码。取得全文（含降级全文）且随文验收通过时退出 `0`，仅摘要/元数据或失败退出 `1`，参数错误退出 `2`。
-- **章节与对象索引**　`sections.json` v3 的 `content_ranges` 和 `subtree_ranges` 分别列出直属片段和整章区间。`objects.json` v2 记录来源对象、表示和文件。每处 `occurrences` 的 `artifact` 指定字节区间对应的文件。详见[回执与索引](docs/cli.md#回执)和[已发布的 v10 迁移说明](docs/migration-v10.md)。
+- **章节与对象索引**　`sections.json` v3 的 `content_ranges` 和 `subtree_ranges` 分别列出直属片段和整章区间。`objects.json` v2 记录来源对象、表示和文件。每处 `occurrences` 的 `artifact` 指定字节区间对应的文件。详见[回执与索引](docs/cli.md#回执)。
 - **逐篇 `manifest.json` 与脱敏诊断**　写入 schema v7。逻辑请求和交付路径分别记录。验收 v5 的 `fidelity` 分列来源与交付问题，旧 manifest 的可信来源快照可通过 `reextract` 离线重建。内部路径相对归档根目录，移动整个目录后可用 `lookup` 获取当前机器上的绝对路径。
 
 项目面向使用者与宿主提供两个主要入口（Python 包亦导出 `fetch_paper`、`resolve_paper` 等底层编程接口供库集成）：

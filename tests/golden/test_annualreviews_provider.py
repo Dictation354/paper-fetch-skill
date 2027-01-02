@@ -213,8 +213,9 @@ def test_markdown_contract_references_fixture() -> None:
 def test_markdown_contract_pdf_fallback_fixture() -> None:
     # markdown-review: purpose=pdf_fallback doi=10.1146/annurev-med-120811-171056
     markdown = _render_markdown_for_fixture(PDF_FALLBACK_DOI)
-    assert "#" in markdown
-    assert "Access Denied" not in markdown
+    from tests.support.replay import PDF_MARKDOWN
+
+    assert markdown == PDF_MARKDOWN
 
 
 def test_extracts_authors_references_and_body_figure_assets() -> None:

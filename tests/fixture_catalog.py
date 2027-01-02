@@ -68,7 +68,17 @@ def _record(
 
 def _iter_manifest_records(source_digest: Callable[[Path], str]) -> list[FixtureRecord]:
     manifest = golden_criteria_manifest()
-    records: list[FixtureRecord] = []
+    records = [
+        _record(
+            "tests/fixtures/table-evidence.tsv",
+            doi="",
+            source_url="tests/fixtures/golden_criteria/manifest.json",
+            publisher="multiple",
+            origin_kind="derived",
+            fixture_family="golden",
+            usage_kind="infrastructure",
+        )
+    ]
     for sample_id, sample in manifest["samples"].items():
         doi = str(sample.get("doi") or sample_id)
         source_url = str(sample.get("source_url") or f"scenario://{sample_id}")

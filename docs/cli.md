@@ -99,7 +99,7 @@ Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保�
 
 建库以逐篇回执或最终批次 JSONL 为入口，依次按 DOI、已验证且唯一的规范 URL、manifest 路径识别记录，并保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
 
-HTML/XML 正文与独立附件的提取修订号为 62。修订 61 及更早版本的派生成品不再用于常规读取、自动复用、历史回退或续跑。已核验的正文来源快照仍可用 `reextract` 重建，保留原获取时间和来源关联。新记录使用 `manifest-record-v7.schema.json`，内嵌验收报告为 v5。`request` 包含原始 query 与逻辑参数 `target`、`strategy`、`render`、`supplementary_operation` 和 `save_source_snapshot`。`request_fingerprint` 只覆盖这些内容。格式、模式和显式输出目标记录在 `delivery_binding`。`acquired_at` 是原始获取时间，`completed_at` 是本次记录完成时间。
+HTML/XML 正文与独立附件的提取修订号为 63。修订 62 及更早版本的派生成品不再用于常规读取、自动复用、历史回退或续跑。已核验的正文来源快照仍可用 `reextract` 重建，保留原获取时间和来源关联。新记录使用 `manifest-record-v7.schema.json`，内嵌验收报告为 v5。`request` 包含原始 query 与逻辑参数 `target`、`strategy`、`render`、`supplementary_operation` 和 `save_source_snapshot`。`request_fingerprint` 只覆盖这些内容。格式、模式和显式输出目标记录在 `delivery_binding`。`acquired_at` 是原始获取时间，`completed_at` 是本次记录完成时间。
 
 完整的 `acceptance.fidelity` 还列出来源问题 `source_issue_codes` 与交付问题 `delivery_issue_codes`。两者合并、去重后得到 `issue_codes`。查看 `diagnostics.json` 的 `fidelity.source` 和 `fidelity.delivery` 可追踪已记录的诊断与来源位置。
 
@@ -108,6 +108,20 @@ HTML/XML 正文与独立附件的提取修订号为 62。修订 61 及更早版�
 适用保真核查时，`fidelity_binding` 将来源摘要、路线、提供方、修订和本次请求、验收报告、文件清单摘要绑定。读取时核对原有报告与实际文件。只有重提取等重新取得原件的操作会重新执行来源核查。单独更新文件哈希不能恢复保真结论。
 
 归档内的 `output_artifacts`、对象索引和诊断文件以 `scope=archive` 标记相对 `output_dir` 的 POSIX 路径。外部导出标为 `scope=external`，仅供审计，移走后不影响内部阅读。Markdown 链接相对各自的文件目录。整体迁移时保留 `.paper-fetch-results` 及引用文件。磁盘回执保留生成时的绝对路径，`lookup` 按新根目录投影当前路径。
+
+### 旧版调用与归档升级
+
+将旧的 `--preset cacheable_read` 改为 `--preset archive`，默认仍为 `temporary_read`。按 `attempt_id` 关联一次尝试的追踪事件。读取 v3 回执时以 `target_satisfied` 判断请求是否满足，沿 `object_index_path` 读取 v2 对象索引，按 `media_id` 查找文件。旧的 `images.json` 不能替代对象索引。
+
+普通读取要求 v7 清单。升级时保留旧目录，将带可信正文快照的 v5、v6 或旧修订 v7 清单逐篇写入新目录，再核对实际交付文件。
+
+```bash
+paper-fetch reextract --manifest "$old_manifest" --output-dir "$new_archive"
+# new_manifest 取自重提取回执中的 manifest_path
+paper-fetch lookup --doi "$doi" --manifest "$new_manifest" --verify-assets
+```
+
+旧媒体须在新提取结果中重新确认归属，并核对路径、大小、摘要和清晰度。若缺少主来源或无法验证其身份与摘要，需要重新抓取并启用 `--save-source-snapshot`。
 
 ## 保存来源与离线重提取
 
@@ -208,7 +222,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$
 
 单篇、批量 stdout 和 `lookup` 的 v3 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。可选的 `acceptance.formula_summary` 按文章内实际使用的公式对象统计。`native_image` 是已确认的原生图片数，`native_image_local` 是其中通过本地验收的数量，`conversion_fallback` 是结构化表达转换回退数，`unknown_image` 是来源无法确认的图片数。v7 manifest 的对应字段为 `acceptance.content.formula_summary`。查看公式图时，在 `object_index_path` 中按正文的 `occurrences` 选择已有 `object_id`。
 
-修订 56 保留全部转换计数。arXiv 的单个转换若有同次排版的等价证据，仍计入回退数，但该处不再触发公式降级。缺少证据、样式不符或依赖外部图形时继续降级。定向补件从对象索引读回出版方声明的规范预览资格，文件仍须通过本地审计。`fetch-assets` 独立输出文件，原清单的验收结果保持不变。
+验收报告保留全部转换计数。arXiv 的单个转换若有同次排版的等价证据，仍计入回退数，但该处不再触发公式降级。缺少证据、样式不符或依赖外部图形时继续降级。定向补件从对象索引读回出版方声明的规范预览资格，文件仍须通过本地审计。`fetch-assets` 独立输出文件，原清单的验收结果保持不变。
 
 PLOS 图片从期刊站点重定向至其 Google Storage 或 R2 存储桶时，按 DOI、版本目录和完整图件编号核对归属。通过身份检查不会提高文件的清晰度等级。
 
@@ -234,7 +248,7 @@ PY
 
 ## 两个抓取预设与五种任务用法
 
-五种任务用法和旧参数对照见[迁移说明](migration-v9.md)。
+五种任务用法见[基本用法](#基本用法)，旧参数见[兼容性说明](#旧版调用与归档升级)。
 
 - `temporary_read` 默认写入独立临时目录，正文图片按需下载。
 - `archive` 将新结果写入持久目录，可显式选择 `body` 或 `all` 归档图片或材料。
@@ -290,7 +304,7 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 
 独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，两个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
 
-支持独立附件的 [21 个来源](attached-supplementary.md) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
+支持独立附件的 [来源](../tests/README.md#随文附件离线验证) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
 
 独立和随文附件共用 `diagnostics.json` 的 `diagnostics.supplementary_inventory`。先用 manifest 对应的 `diagnostic` 记录核对大小和 SHA-256。结合 `identity_verified`、`operation` 和 `discovery_status` 区分未请求 `not_requested`、发现不完整 `incomplete`、确认无附件 `empty`、仅同行评议 `peer_review_only` 和发现完成 `complete`。按来源顺序读取 `items` 的 `name`、`source_url_sha256` 和 `status`。对 `verified` 项复核 `path`、`size`、`sha256`，对 `failed` 查看 `reason`。其余 `not_requested`、`not_archived`、`unverified` 不计入已核验文件。发现完成仍可能只有部分下载成功。
 

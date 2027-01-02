@@ -1,7 +1,6 @@
 """Remaining original PDFs through current provider/service assembly.
 
-Captured PDF/metadata and browser preparation are boundary mocks. The PDF parser,
-route-aware provider assembly and service rendering are the current code.
+Captured PDF/metadata and browser preparation are boundary mocks. The converter returns opaque text. Provider assembly and service rendering run normally.
 """
 
 from unittest import mock

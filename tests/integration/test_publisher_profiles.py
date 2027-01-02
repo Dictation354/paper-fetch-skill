@@ -416,5 +416,4 @@ def test_auth_reopens_same_native_profile(
     assert metadata["auth"]["native_profile_verified"] is True
 
 
-
 pytestmark = pytest.mark.usefixtures("native_local_environment")

@@ -2,7 +2,6 @@
 
 import base64
 import json
-import os
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
@@ -14,6 +13,7 @@ from paper_fetch.source_snapshot import SourceSnapshotBundle
 from tests.support._paper_fetch_support import RecordingTransport, http_response
 from tests.support.acquired_publisher_inputs import _record
 from tests.support.arxiv_browser_replay import replay_client
+from tests.support.formula_runtime import captured_formula_environment
 from tests.support.object_content import assert_svg_content, svg_content_signature
 from tests.support.replay import freeze_reading_artifacts
 from tests.support.verification.source_audit import audit_source
@@ -37,11 +37,7 @@ def _replay(version, tmp_path):
             for url, content in ((landing, abstract), (primary["final_url"], original))
         }
     )
-    env = {
-        k: os.environ[k]
-        for k in ("MATHML_TO_LATEX_NODE_BIN", "PAPER_FETCH_FORMULA_TOOLS_DIR")
-        if k in os.environ
-    }
+    env = captured_formula_environment()
     client = replay_client(transport, env)
     metadata = {"doi": doi, "arxiv_id": version}
     with RuntimeContext(env=env, asset_profile="none") as ctx:

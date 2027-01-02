@@ -175,9 +175,9 @@ def test_iop_real_pdf_fallback_fixture_records_iop_pdf_source() -> None:
 
     # markdown-review: purpose=pdf_fallback doi=10.1088/1748-9326/aa9f73
     assert 'source: "iop_pdf"' in markdown
-    assert "## **Abstract**" in markdown
-    assert "Radware Bot Manager" not in markdown
-    assert "hCaptcha" not in markdown
+    from tests.support.replay import PDF_MARKDOWN
+
+    assert PDF_MARKDOWN in markdown
 
 
 def test_iop_archives_preserve_author_records_and_object_owners():

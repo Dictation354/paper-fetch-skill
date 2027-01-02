@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import time
 from dataclasses import asdict, replace
+from typing import Any
 
 from .async_policy import run_policy
 from .service_transfer import source_inputs_result
@@ -41,7 +42,10 @@ async def fetch_asset(owner, args):
         AssetRequestContext,
         browser_asset_request,
     )
-    from ..browser_workflow.fetchers.context import BrowserDocumentFetcherOptions
+    from ..browser_workflow.fetchers.context import (
+        BrowserDocumentFetcherOptions,
+        _BaseBrowserDocumentFetcher,
+    )
     from ..browser_workflow.fetchers.file import _SharedBrowserFileDocumentFetcher
     from ..browser_workflow.fetchers.image import _SharedBrowserImageDocumentFetcher
 
@@ -56,7 +60,7 @@ async def fetch_asset(owner, args):
         if args["kind"] == "file"
         else _SharedBrowserImageDocumentFetcher
     )
-    fetcher = fetcher_type(
+    fetcher: _BaseBrowserDocumentFetcher = fetcher_type(
         browser_context_seed_getter=lambda: args.get("seed", {}),
         seed_urls_getter=lambda: args.get("seed_urls", []),
         headless=owner.config.headless,
@@ -154,6 +158,7 @@ async def observe_ieee(owner, args):
         session = runtime_article_page_session(
             owner.runtime, owner.config.provider, create=True
         )
+        assert session is not None
         await run_policy(session.close)
         session.bind(manager=None, context=owner.context, page=page)
         await run_policy(session.stage_article, snapshot["url"])
@@ -235,7 +240,7 @@ async def download_pdf(owner, args):
             "timeout": max(1, int((owner.deadline - time.monotonic()) * 1000)),
             "wait_until": "domcontentloaded",
         }
-        extra = {}
+        extra: dict[str, Any] = {}
         if stamp_article_number(args["url"]):
             initial, response, download = await run_policy(
                 navigate_stamp_pdf,

@@ -178,6 +178,10 @@ class BrowserAssetPolicy:
     def media_article(self, url: str, path: str) -> str:
         return ""
 
+    def original_image_match(self, asset: Mapping[str, Any], url: str) -> bool | None:
+        """Match a publisher original to its displayed renditions, if applicable."""
+        return None
+
     def matches_media_redirect(self, requested: str, final: str) -> bool:
         return False
 

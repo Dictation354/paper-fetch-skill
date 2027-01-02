@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.html.assets.media import image_binding, image_tier
 from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
@@ -110,6 +111,10 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertEqual(figure1.get("source_asset_format"), "tiff")
         self.assertTrue(str(figure2.get("download_url", "")).endswith("-f2.eps"))
         self.assertEqual(figure2.get("source_asset_format"), "eps")
+        for figure in (figure1, figure2):
+            original = figure["download_url"]
+            self.assertEqual(image_binding(figure, doi), "verified")
+            self.assertEqual(image_tier(figure, original, original), "full_size")
 
     def test_fulltext_tab_correspondence_and_significance_keep_source_order(
         self,

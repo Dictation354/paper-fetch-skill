@@ -8,6 +8,7 @@ import os
 import platform
 import secrets
 import signal
+import sys
 import tempfile
 import threading
 import time
@@ -97,12 +98,12 @@ class SolverrManager:
         self.config, self.native_profile = config, native_profile
         self.runtime_context = runtime_context
         self.owner_thread = threading.get_ident()
-        self.work_dir = None
-        self.process = None
-        self.context = None
+        self.work_dir: tempfile.TemporaryDirectory[str] | None = None
+        self.process: ManagedProcess | None = None
+        self.context: ServiceContext | None = None
         self.endpoint = ""
         self.token = secrets.token_urlsafe(32)
-        self.executor = None
+        self.executor: ThreadPoolExecutor | None = None
         self.diagnostics = {
             "provider": config.provider,
             "doi": config.doi,
@@ -128,7 +129,7 @@ class SolverrManager:
             )
             self.work_dir = tempfile.TemporaryDirectory(prefix="paper-fetch-solverr-")
             root = Path(self.work_dir.name)
-            stealth = os.sys.platform in {
+            stealth = sys.platform in {
                 "linux",
                 "win32",
             } and platform.machine().lower() in {"x86_64", "amd64"}
@@ -158,18 +159,16 @@ class SolverrManager:
             )
             ready = root / "ready.json"
             while not ready.is_file():
-                if self.process.process.poll() is not None:
+                if (exit_code := self.process.process.poll()) is not None:
                     raise BrowserRuntimeFailure(
                         "browser_context_create_failed",
                         self.process.log.read_text(encoding="utf-8", errors="replace")[
                             -4000:
                         ],
                         details={
-                            "exit_code": self.process.process.returncode,
-                            "exit_signal": signal.Signals(
-                                -self.process.process.poll()
-                            ).name
-                            if self.process.process.poll() < 0
+                            "exit_code": exit_code,
+                            "exit_signal": signal.Signals(-exit_code).name
+                            if exit_code < 0
                             else None,
                             "stage": "native_service_launch",
                             "provider": self.config.provider,
@@ -190,6 +189,8 @@ class SolverrManager:
 
     def _request(self, payload, timeout):
         from ..service_transfer import encode
+
+        assert self.work_dir is not None
 
         request = urllib.request.Request(
             self.endpoint + "/paper-fetch",
@@ -228,6 +229,8 @@ class SolverrManager:
             raise
         self.diagnostics.update(result.get("diagnostics", {}))
         from ..service_transfer import decode, restore_failure
+
+        assert self.work_dir is not None
 
         if error := result.get("error"):
             raise restore_failure(decode(error, Path(self.work_dir.name)))

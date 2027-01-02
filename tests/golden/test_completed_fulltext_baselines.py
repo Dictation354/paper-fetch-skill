@@ -17,7 +17,11 @@ from tests.golden_corpus import (
     replay_springer_pdf_fallback,
 )
 from tests.golden_criteria import golden_criteria_asset
-from tests.support.replay import build_article_from_fixture, persisted_fixture_markdown
+from tests.support.replay import (
+    assert_persisted_replay,
+    build_article_from_fixture,
+    persisted_fixture_markdown,
+)
 from tests.support.trace import trace_facts
 
 FIXTURES = [
@@ -46,9 +50,10 @@ def test_complete_persisted_markdown_matches_provider_replay(fixture, tmp_path):
     markdown = persisted_fixture_markdown(fixture, article)
     store = ArtifactStore.from_download_dir(tmp_path)
     output = store.write_text_file(tmp_path / "extracted.md", markdown)
-    assert (
-        output.read_text()
-        == golden_criteria_asset(fixture.doi, "extracted.md").read_text()
+    assert_persisted_replay(
+        article,
+        output.read_text(),
+        golden_criteria_asset(fixture.doi, "extracted.md").read_text(),
     )
     assert article.quality.has_fulltext
     for image in iter_markdown_images(markdown):

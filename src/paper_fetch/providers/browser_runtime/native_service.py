@@ -98,16 +98,19 @@ class BusinessSession:
                 },
             }
         )
-        self.runtime = RuntimeContext(
+
+        class ServiceRuntime(RuntimeContext):
+            _solverr_service = True
+
+            def new_browser_context_for_runtime_config(runtime, config):
+                return self.context
+
+            def browser_profile_diagnostics(runtime, context):
+                return dict(self.diagnostics)
+
+        self.runtime = ServiceRuntime(
             download_dir=root / "business", artifact_mode="all"
         )
-        self.runtime.new_browser_context_for_runtime_config = lambda _config: (
-            self.context
-        )
-        self.runtime.browser_profile_diagnostics = lambda _context: dict(
-            self.diagnostics
-        )
-        self.runtime._solverr_service = True
         self.lease = None
         self.next_slot = 0
         self.deadline = float("inf")

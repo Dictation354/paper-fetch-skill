@@ -52,8 +52,11 @@ def test_native_navigation_preserves_observed_status(tmp_path, monkeypatch, stat
     page = SimpleNamespace(key="one", url="about:blank")
     assert manager.navigate(page, url, 5000).status == status
     assert page.url == url
-    call.assert_called_once_with("navigate", {"page": "one", "url": url,
-        "timeout_ms": 5000, "mode": "html"}, timeout_ms=5000)
+    call.assert_called_once_with(
+        "navigate",
+        {"page": "one", "url": url, "timeout_ms": 5000, "mode": "html"},
+        timeout_ms=5000,
+    )
 
 
 def test_chromium_reaps_launcher_when_a_process_group_refuses_signal(
@@ -1153,7 +1156,9 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     assert candidate["dom_readiness_result"] == "timeout"
 
 
-def test_solverr_does_not_install_explicit_media_blocking(monkeypatch, tmp_path) -> None:
+def test_solverr_does_not_install_explicit_media_blocking(
+    monkeypatch, tmp_path
+) -> None:
     context = _Context()
     config = BrowserRuntimeConfig(
         provider="science",
@@ -1799,9 +1804,7 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("provider", ["pnas", "science"])
-def test_solverr_does_not_block_sidebar_requests(
-    monkeypatch, tmp_path, provider
-):
+def test_solverr_does_not_block_sidebar_requests(monkeypatch, tmp_path, provider):
     context = _Context()
     monkeypatch.setattr(
         html_page, "open_browser_context", lambda *a, **k: (None, context)

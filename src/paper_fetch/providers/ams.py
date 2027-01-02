@@ -229,6 +229,41 @@ def _propagate_failure(exc: ProviderFailure) -> bool:
 
 
 class _AmsAssetPolicy(BrowserAssetPolicy):
+    def original_image_match(self, asset, url):
+        original = urllib.parse.urlsplit(url)
+        directory, _, filename = original.path.rpartition("/")
+        stem, _, extension = filename.rpartition(".")
+        if original.hostname != "journals.ametsoc.org" or extension.lower() not in {
+            "tif",
+            "tiff",
+            "eps",
+        }:
+            return None
+        matched = False
+        for key in ("full_size_url", "preview_url", "url", "original_url"):
+            if not asset.get(key):
+                continue
+            ref = urllib.parse.urlsplit(asset[key])
+            folder, _, name = ref.path.rpartition("/")
+            rendition = re.fullmatch(r"(?:full|inline)-(.+)\.jpg", name)
+            if not rendition:
+                continue
+            if ref[:2] != original[:2] or folder != directory or rendition[1] != stem:
+                return False
+            matched = True
+        if not matched:
+            return None
+        if asset.get("source_filename") and asset["source_filename"] != filename:
+            return False
+        anchor = asset.get("dom_id") or asset.get("anchor_key") or ""
+        number = re.fullmatch(r"#?(?:fig(?:ure)?|f)[-_]?0*(\d+)([a-z]?)", anchor, re.I)
+        figure = re.search(r"-f(\d+)([a-z]?)$", stem, re.I)
+        if number and figure:
+            return int(number[1]) == int(figure[1]) and (
+                not number[2] or number[2].lower() == figure[2].lower()
+            )
+        return True
+
     def record_candidate_failure(self, asset, failed_attempt, previous):
         if asset.get("kind") != "formula":
             return

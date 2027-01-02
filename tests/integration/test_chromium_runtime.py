@@ -755,7 +755,9 @@ def test_click_popup_challenge_is_not_replayed(
                 base + "/auto", {"kind": "supplementary", "source_url": base + "/auto"}
             )
             assert result is None
-            assert fetcher.failure_for(base + "/auto")["reason"] == "cloudflare_challenge"
+            assert (
+                fetcher.failure_for(base + "/auto")["reason"] == "cloudflare_challenge"
+            )
             assert calls.count("/auto") == 1
         finally:
             fetcher.close()
@@ -962,10 +964,20 @@ def test_native_engine_fallback_rebinds_business_page(
 
 def test_native_file_larger_than_api_base64_limit(prepared, tmp_path, local_responses):
     body = bytes(range(256)) * (132 * 1024)
-    origin = local_responses(lambda p,h: (200, {"Content-Type":"application/octet-stream",
-        "Content-Disposition":"attachment; filename=large.bin"}, body))
-    with browser_context(_config(tmp_path,"arxiv")) as session:
-        result = session.context.manager.call("source", {"url":origin+"/large.bin", "file":True, "limit":None})
+    origin = local_responses(
+        lambda p, h: (
+            200,
+            {
+                "Content-Type": "application/octet-stream",
+                "Content-Disposition": "attachment; filename=large.bin",
+            },
+            body,
+        )
+    )
+    with browser_context(_config(tmp_path, "arxiv")) as session:
+        result = session.context.manager.call(
+            "source", {"url": origin + "/large.bin", "file": True, "limit": None}
+        )
         assert Path(result["path"]).read_bytes() == body
         assert result["downloaded_bytes"] > 32 * 1024 * 1024
 
@@ -973,32 +985,58 @@ def test_native_file_larger_than_api_base64_limit(prepared, tmp_path, local_resp
 def test_native_engines_reject_untrusted_certificate(prepared, tmp_path):
     import shutil
     import ssl
+
     openssl = shutil.which("openssl")
     if openssl is None:
         pytest.skip("openssl is required to create the local test certificate")
-    certificate, key = tmp_path/"cert.pem", tmp_path/"key.pem"
-    subprocess.run([openssl,"req","-x509","-newkey","rsa:2048","-nodes","-keyout",str(key),
-        "-out",str(certificate),"-days","1","-subj","/CN=localhost"], check=True, capture_output=True)
+    certificate, key = tmp_path / "cert.pem", tmp_path / "key.pem"
+    subprocess.run(
+        [
+            openssl,
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-keyout",
+            str(key),
+            "-out",
+            str(certificate),
+            "-days",
+            "1",
+            "-subj",
+            "/CN=localhost",
+        ],
+        check=True,
+        capture_output=True,
+    )
     calls = []
+
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             calls.append(self.path)
             self.send_response(200)
             self.end_headers()
             self.wfile.write(b"private page")
-        def log_message(self,*args):
+
+        def log_message(self, *args):
             pass
-    server = ThreadingHTTPServer(("127.0.0.1",0),Handler)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-    tls.load_cert_chain(certificate,key)
-    server.socket = tls.wrap_socket(server.socket,server_side=True)
-    worker = threading.Thread(target=server.serve_forever,daemon=True)
+    tls.load_cert_chain(certificate, key)
+    server.socket = tls.wrap_socket(server.socket, server_side=True)
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
     try:
         config = replace(_config(tmp_path), solverr_timeout_ms=5000)
         with browser_context(config) as session:
             with pytest.raises(BrowserRuntimeFailure):
-                navigate_page(session.context.new_page(),f"https://127.0.0.1:{server.server_port}/",timeout_ms=30000)
+                navigate_page(
+                    session.context.new_page(),
+                    f"https://127.0.0.1:{server.server_port}/",
+                    timeout_ms=30000,
+                )
         assert calls == []
     finally:
         server.shutdown()

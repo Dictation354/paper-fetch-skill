@@ -30,7 +30,7 @@
 - 作者卡片中的单位和贡献按姓名保存，包括 PNAS、Science 的折叠单位与 Wiley 非通讯作者的字段。Oxford 编辑信息面板的职务和姓名作为文章后置信息保留。Annual Reviews 同语摘要预览仅在确认为同一份摘要时合并。
 - 对已配对的 ACS、AIP 和 Royal Society 图窗，原图已有的图注只呈现一次，弹窗独有的有序段落及说明随原图交付。Springer 权利面板中的独立研究说明保留，开放许可标签和标准权限申请控件仅在其模板边界内移除。
 - IOP 的书目移交核对来源的书目面板或条目标记。ScienceDirect 正文中的关键词面板、表内屏幕阅读器标签和图注下载链接按具体控件识别。Elsevier 的 HTML/XML 书目保留上下标与斜体，XML 段内的普通包装保留陈列公式前后正文。
-- 结构化全文可以在主文证据不足时保留公开摘要、作者注记、声明和书目。已接入的路线先尝试其既有回退，回退失败时保留的来源片段仍标记为非全文。Copernicus 的 XML 节点路径在错置正文恢复后仍指向原文位置，摘要保留 XML 的语言声明。[各 provider 的来源与验证记录](evidence/provider-source-migration.md)
+- 结构化全文可以在主文证据不足时保留公开摘要、作者注记、声明和书目。已接入的路线先尝试其既有回退，回退失败时保留的来源片段仍标记为非全文。Copernicus 的 XML 节点路径在错置正文恢复后仍指向原文位置，摘要保留 XML 的语言声明。
 - Springer/Nature 作者信息中的单位、对应姓名、通讯段、邮件链接、作者注记列表与贡献段按原序交付，移除作者检索控件。Nature 新闻页保留文章页头的导语和主栏末尾的正式勘误。补充附件标题仅在末尾操作文案与下载图标、文件扩展名均吻合时去掉操作提示，保留附件名及链接。[来源样本与验收条件](#rule-springer-source-acceptance)
 - SpringerLink 在所属文章内定位 `.main-content`。普通包装层保留原有段落、作者注记与列表，同一文章正文栏中与 `.c-article-body` 相邻的研究段落、无标题属性的章节和 Box 按来源顺序保留。内嵌附件和数据／代码声明的类别限于所属区域，退出后恢复父节归属。预览页公开的附录、声明、补充材料和书目各有独立归属，主文缺失或为空时依据原始响应执行访问判断与 PDF 回退。独立表页只替换原位表格表示，相邻说明随来源章节交付。Springer 的 HTML 充分性评估使用已确认主文章节中的段落，包括列表、引述以及正文容器内连续的行内文字；与摘要同文的正文也按其独立来源计入。导语、勘误、附录和资产说明按各自归属交付。[SpringerLink 原始样本与 CLI 回放](../tests/golden/test_springerlink_source_sections.py)
 - [Nature 来源覆盖检查](../tests/golden/test_nature_source_sections.py)枚举三份存档 article 内、主文之外的论文段落，核对分离图注、Extended Data 说明及四个独立表页的脚注，并用新增范围外研究段落验证能检测遗漏。作者单位、通信地址、推荐、许可及文章元信息组件未纳入该段落检查；它不覆盖任意 Nature 模板、所有非段落对象或线上页面。
@@ -235,7 +235,6 @@
   - Publisher 私有的 availability override 通过 provider `AvailabilityPolicy` / `ProviderHtmlRules.availability` 注册。浏览器、IEEE 正文入口与最终验收从原始 HTML 读取访问证据。可见的门禁、登录或购买控件和独立完整的拒绝提示参与判定。论文标题、摘要、正文、图表说明、引用及数据声明保留原措辞和位置。访问词本身不构成拒绝。
   - DOM 拒绝标记须可见、归属当前论文，访问属性按明确的值判定。Science、PNAS、Wiley 只从页面的有效出版社脚本读取访问数据。隐藏模板、论文内代码示例和明确归属其他 DOI 的记录不参与判定。摘要及访问路线由 URL 路径识别，查询参数、锚点和 DOI 后缀不参与路线匹配。
   - 正文充分性继续使用原有阈值和来源结构。可见遮挡门禁可以在 DOM 仍包含正文时确认阻断。一旦确认同篇限制，停止继续请求全文或附件。仅摘要或证据不足沿用既有降级路径。
-  - 提取修订号 40 随新抓取重新验收，已有归档继续可读。
   - Springer/Nature 的 `We are providing an unedited version of this manuscript` 只是 Article-in-Press 访问提示；没有真实 `post_abstract_body_run` 时必须作为 blocking fallback signal，触发 provider 内部 PDF fallback，不能用这段提示撑起 HTML fulltext 判定。
   - Nature 的 `We’re sharing this article early` 页面若仅有摘要与补充材料说明，Springer 内部判为 abstract-only 并进入官方正文 PDF fallback。明确的 `data-test="access-message"` 同篇机构全文授权可以排除残留的 `institution-access-preview` 提示；没有明确授权时保留访问限制。真实回放见 [`test_completed_fulltext_baselines.py`](../tests/golden/test_completed_fulltext_baselines.py)。
   - Springer 的准备／PDF 恢复路径必须保留已有 HTML 失败的具体诊断：`springer_html` trace 携带诊断失败码（例如 `abstract_only`）、说明和 HTTP 状态；有落盘诊断时以 `target` 关联其路径。PDF 成功后仍保留该事件及 `content.diagnostics.html_failure`，供最终失败原因与降级验收使用。
@@ -390,7 +389,7 @@ HTML、JATS 和 CALS 的数据表统一进入 `paper_fetch.extraction.table_grid
 
 Science [`adm9732`](../tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/original.html) 尾部的 `rowspan="4"` 按行组恢复为 3，七列结构完整，共享的统计量只出现一次。[`abj3309` 的早期快照](../tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html) 中表 3 末行只有两个源单元格。Science 单行表头、无跨度的简单表仅在最后一行恰缺一个尾格时允许在管道表中保留空位，并附来源缺格说明，模型仍记 `Missing`。
 
-原始文件、锚点、角色和物理行数见[表格证据清单](v11-table-evidence.tsv)。[共享网格测试](../tests/unit/test_table_grid.py)覆盖结构边界，[原件回放](../tests/golden/test_table_evidence.py)逐项核对模型和输出切片。
+原始文件、锚点、角色和物理行数见[表格证据清单](../tests/fixtures/table-evidence.tsv)。[共享网格测试](../tests/unit/test_table_grid.py)覆盖结构边界，[原件回放](../tests/golden/test_table_evidence.py)逐项核对模型和输出切片。
 
 <a id="rule-xml-table-groups"></a>
 ### CALS 多个 `tgroup` 必须按各自列定义独立渲染
@@ -908,7 +907,7 @@ Wiley 的缩略语表按来源位置输出，保留各缩略语和解释的行�
 
 ## PNAS
 
-提取修订号 47。当前与旧模板的正文、图片索引和附件发现共用播放器边界。仅清除 Atypon 播放器内部的播放控件、时间轴、字幕导航和状态提示，保留论文对象、题注、作者文字及独立媒体链接。
+当前与旧模板的正文、图片索引和附件发现共用播放器边界。仅清除 Atypon 播放器内部的播放控件、时间轴、字幕导航和状态提示，保留论文对象、题注、作者文字及独立媒体链接。
 
 表格图、行内图和公式图依照所属对象、同篇 CMS 地址、规格属性和链接关系确定候选。真实原图优先。来源只提供一个明确规格时按实际等级下载，普通预览图仍不自动回退。旧索引缺少来源证据时报告 `no_download_candidate` 和 `candidate_reason`，不从文件后缀推断原图。
 
@@ -949,7 +948,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 - 编号和标题分居同一小节标题的相邻子项时，保留一个分隔空格。文首作者区的直接脚注段按原有顺序分别检查文章许可和共同贡献声明。作者没有相应星号时保留声明，作者范围留空。图注中列明的使用许可只属于该图。
 - 摘要标签页中，包含说明及期刊文章链接的勘误卡保留原有标题、说明、地址与 DOI 关系，位于正文前。同一处的多媒体卡沿用补充材料归属。
 
-- 正文、通讯作者、图表、词汇表及补充文件说明由文章 DOM 和已装载的标签页决定。章节跳转、PowerPoint 和书目数据库搜索分别在本组件内移除，正文和书目题名中的同词短语保留。书目项中的普通链接保留显示文字和原始目标，DOI 优先读取条目属性或其 DOI 链接。主文不足时，公开的摘要、声明与书目可在既有回退之后交付。[来源与回放](evidence/provider-source-migration.md)
+- 正文、通讯作者、图表、词汇表及补充文件说明由文章 DOM 和已装载的标签页决定。章节跳转、PowerPoint 和书目数据库搜索分别在本组件内移除，正文和书目题名中的同词短语保留。书目项中的普通链接保留显示文字和原始目标，DOI 优先读取条目属性或其 DOI 链接。主文不足时，公开的摘要、声明与书目可在既有回退之后交付。
 
 - `.table-caption-container .table-label` 是表格标签，以普通加粗说明呈现，紧邻原图表说明和数据；不进入章节目录，也不沿用网页 H5 字号层级。文章后部已加载的 `#viewGlossaryPopup`、`#viewFootnotePopup` 分别将 Terms And Definitions、Footnotes 作为 H2，与文章主节同级，保留原内容和位置；不提升其他 modal 或真正的正文子标题。源对象、表格单元格／表注、术语／脚注及相邻正文位置见 [`对象回归`](../tests/golden/test_annualreviews_object_ownership.py)。此规则只适用 HTML，不适用 PDF fallback。
 
@@ -1247,8 +1246,8 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - 同类 availability 最终合为一个对应章节，保留不同原文内容；不以语义相近为由删改作者陈述。补充入口及已呈现资产按结构和资产身份去重，不按作者措辞去重。
 - 上述规则仅适用于 HTML/XML；PDF 仍严格遵守 [PDF 转换边界](#rule-pdf-conversion-boundary)。原文的错误、矛盾、重复措辞和异常数学表达式保留原样。
 
-### v10 章节、对象和验收
+### 章节、对象和验收
 
 来源容器决定章节归属。仅在同一容器、同一语义区域的连续真实标题流内使用来源等级。显示等级不改变父级，退出嵌套时显式恢复父节。署名和资助只按来源明示关系连接。文件位置依据渲染游标和最终链接计算。
 
-每个来源对象保留独立身份。分图、表内图和图表中的公式使用直接父对象及角色。结构化表无需二进制文件。查看页候选必须能核对页面、对象与媒体，社交元图或页眉本身不能证明归属。限宽表示为预览，未知清晰度不能满足严格原图要求。跨区域重复媒体只做审计，不删除文件。对照样本见[来源核对记录](v10-evidence.md)，读写契约见[迁移说明](migration-v10.md)。
+每个来源对象保留独立身份。分图、表内图和图表中的公式使用直接父对象及角色。结构化表无需二进制文件。查看页候选必须能核对页面、对象与媒体，社交元图或页眉本身不能证明归属。限宽表示为预览，未知清晰度不能满足严格原图要求。跨区域重复媒体只做审计，不删除文件。读写契约见[回执与索引](cli.md#回执)。

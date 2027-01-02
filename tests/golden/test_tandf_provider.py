@@ -482,9 +482,9 @@ def test_markdown_contract_pdf_fallback_fixture() -> None:
         pdf_bytes=pdf_path.read_bytes(),
     )
 
-    assert "Quantifying cumulative heat effects" in result.markdown_text
-    assert "Just a moment" not in result.markdown_text
-    assert "Access Denied" not in result.markdown_text
+    from tests.support.replay import PDF_MARKDOWN
+
+    assert result.markdown_text == PDF_MARKDOWN
 
 
 def test_tandf_multilingual_fixture_is_authentic_and_keeps_parallel_abstracts() -> None:

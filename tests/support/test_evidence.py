@@ -204,6 +204,7 @@ def asset_role(path):
         return ASSET_ROLES[path]
     name = Path(path).name
     if name in {
+        "table-evidence.tsv",
         "expected.json",
         "article.json",
         "acceptance.json",

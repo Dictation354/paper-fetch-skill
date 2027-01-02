@@ -18,7 +18,11 @@ from paper_fetch.models.render import render_provider_preview
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample
 from tests.paths import REPO_ROOT
-from tests.support.replay import build_article_from_fixture, persisted_fixture_markdown
+from tests.support.replay import (
+    assert_persisted_replay,
+    build_article_from_fixture,
+    persisted_fixture_markdown,
+)
 
 CURRENT = [
     "10.1016_j.edumed.2018.09.002",
@@ -71,7 +75,7 @@ def test_audited_current_output_is_persisted_and_links_are_portable(
     baseline = golden_criteria_asset(fixture.doi, "extracted.md")
     output = tmp_path / "article.md"
     output.write_text(markdown)
-    assert output.read_bytes() == baseline.read_bytes()
+    assert_persisted_replay(article, output.read_text(), baseline.read_text())
     if not is_pdf_article(article):
         assert "javascript:" not in markdown
     html = BeautifulSoup(
@@ -146,12 +150,8 @@ def test_audited_current_output_is_persisted_and_links_are_portable(
         assert article.metadata.title == "High throughput x-ray astronomy"
         assert 'title: "High throughput x-ray astronomy"' in markdown
         assert "# High throughput x-ray astronomy\n" in markdown
-        # The converter's complete body is retained byte for byte.
-        expected = json.loads(
-            golden_criteria_asset(fixture.doi, "expected.json").read_text()
-        )
         body = markdown.split("# High throughput x-ray astronomy\n", 1)[1]
-        assert hashlib.sha256(body.encode()).hexdigest() == expected["pdf_body_sha256"]
+        assert body == "\n" + article.sections[0].text + "\n\n"
 
 
 @pytest.mark.parametrize(

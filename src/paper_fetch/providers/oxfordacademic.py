@@ -846,6 +846,7 @@ class OxfordAcademicClient(ProviderClient):
                 str(item.get("kind") or item.get("asset_type") or "")
             ).lower()
             in {"figure", "formula", "table"}
+            and not item.get("no_binary_required")
         ]
         merged_metadata = content.merged_metadata
         article_id = (

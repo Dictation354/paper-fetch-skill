@@ -203,7 +203,9 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             diagnostic,
         )
         self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
-        self.assertIn("browser.article_navigation must be 'solverr_native_v1'", diagnostic)
+        self.assertIn(
+            "browser.article_navigation must be 'solverr_native_v1'", diagnostic
+        )
         self.assertIn(
             "browser.article_page_handoff must be 'native_service_loop'", diagnostic
         )

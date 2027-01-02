@@ -449,7 +449,12 @@ def test_recovered_tex_and_its_bitmap_are_verified_against_the_two_originals(dis
 
     from paper_fetch.extraction.source_ledger import DocumentSources, Resource
     from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.schema import Asset
     from paper_fetch.models.segments import MathInline
+    from paper_fetch.quality.assets import (
+        article_assets_for_audit,
+        build_asset_quality_summary,
+    )
     from tests.support.silverchair import build_html_payload
     from tests.support.verification.cambridge import check_cambridge_alternatives
     from tests.support.verification.fidelity import Checks
@@ -531,6 +536,24 @@ def test_recovered_tex_and_its_bitmap_are_verified_against_the_two_originals(dis
         obj for obj in article.object_registry.objects.values() if obj.kind == "formula"
     ]
     (bitmap,) = [rep for rep in formula.representations if rep.role == "image"]
+    assert bitmap.source_locator["url"] == image_url
+    asset = Asset("formula", "Equation", url=image_url, object_id=formula.object_id)
+    projected = replace(article, assets=[asset])
+    assert not article_assets_for_audit(projected, "body")
+    rows = article.object_registry.asset_rows()
+    audit = build_asset_quality_summary(rows, asset_profile="all", archive_enabled=True)
+    assert not audit.diagnostics and audit.remote_only_count == 0
+
+    # The same DOM without the TeX response requires the bitmap.
+    image_only = build_html_payload(client, primary, ARTICLE, {"doi": DOI})
+    for required in (
+        image_only.content.source_inputs.sources.registry.asset_rows(),
+        article_assets_for_audit(replace(projected, object_registry=None), "body"),
+    ):
+        audit = build_asset_quality_summary(
+            required, asset_profile="body", archive_enabled=True
+        )
+        assert audit.diagnostics[0].failure_code == "missing_path"
     bitmap.source_locator["url"] = image_url.replace("eq.png", "wrong.png")
     assert "object_binding_unresolved" in check()
 

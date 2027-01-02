@@ -8,6 +8,15 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 11.0.0 - 2027-01-02
+
+- 各 Provider 独立提取 HTML/XML，统一论文模型记录阅读顺序、对象身份和最终位置。PDF 继续原样使用 pymupdf4llm 的转换输出。
+- 结构化验收报告分别列出来源保真问题与交付错误，核对来源、请求、索引和实际文件的绑定。
+- 改进章节层级与字节范围、公式替代表达、表格跨度、图片和附件的来源归属。保留两个抓取预设和五种任务用法。
+- 启用 Solverr 1.11.0 原生服务和隔离依赖，浏览器安装包含 Selenium 与 Playwright。Linux 和 Windows x86_64 上的 AMS 继续用 Byparr。旧 chromium/ 登录目录不迁移，请用 `paper-fetch auth <provider>` 在 solverr/ 或 solverr-stealth/ 重新登录。
+- 常规读取要求 manifest v7、验收 v5、对象索引 v2，章节索引和 CLI 回执保持 v3。HTML/XML 正文及独立附件要求提取修订 63。修订 62 及更早成品不再自动复用。用 `paper-fetch reextract --manifest PATH --output-dir NEW` 离线重建可信正文快照，保留原获取时间。
+- AMS 核对原图的图号和分图，Oxford Academic 核验表格所需图片和缺件，Cambridge 区分已有 TeX 的备用位图与必须交付的图片型公式。
+
 ## 10.0.0 - 2026-12-30
 
 - 图页、媒体重定向、离线重提取、补件和复用均核对文章、对象与媒体身份。区分限宽预览、明确原图和清晰度未知的图片，跨正文与附件检查重复图像，纠正独立来源区域的父节。HTML/XML 复用要求提取修订 52。

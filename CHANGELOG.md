@@ -8,6 +8,15 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 11.0.0 - 2027-01-02
+
+- Give each provider its own HTML/XML extractor. A shared article model tracks reading order, object identity and rendered positions. PDF output from pymupdf4llm remains unchanged.
+- Separate source fidelity issues from delivery errors in structured acceptance reports. Verify the links between sources, requests, indexes and files on disk.
+- Improve section hierarchy and byte ranges, alternative formula representations, table spans, and attribution of images and attachments. Keep both fetch presets and all five task modes.
+- Use the native Solverr 1.11.0 service with isolated dependencies. Browser installs include Selenium and Playwright. AMS retains Byparr on Linux and Windows x86_64. Existing chromium/ profiles stay in place. Run `paper-fetch auth <provider>` to sign in again under solverr/ or solverr-stealth/.
+- Require manifest v7, acceptance v5 and objects v2 for regular reads. Sections and CLI receipts remain at v3. HTML/XML articles and standalone supplements require extraction revision 63. Automatic reuse excludes revision 62 and earlier. Rebuild verified article snapshots offline with `paper-fetch reextract --manifest PATH --output-dir NEW` to preserve acquisition times.
+- Check figure and panel identity for AMS originals, detect missing required table graphics at Oxford Academic, and distinguish optional Cambridge bitmaps backed by TeX from required image-only formulas.
+
 ## 10.0.0 - 2026-12-30
 
 - Verify article, object and media identity through redirects, offline replay, repair and reuse. Distinguish preview, original and unknown resolution, flag duplicate scientific images across body and supplementary material, and keep independent source sections separate. HTML/XML reuse requires extraction revision 52.

@@ -15,7 +15,6 @@ from paper_fetch.extraction.image_payloads import image_dimensions_from_bytes
 from paper_fetch.providers._pdf_common import (
     PdfFetchFailure,
     pdf_fetch_result_from_bytes,
-    render_pdf_markdown_result,
 )
 from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
@@ -30,6 +29,7 @@ from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_
 from tests.support.acquired_publisher_inputs import capture_url_identity
 from tests.support.canonical_content import source_soup
 from tests.support.replay import (
+    PDF_MARKDOWN,
     build_article_from_fixture,
     persisted_fixture_markdown,
     replay_with_content,
@@ -417,11 +417,7 @@ def test_rsc_pdf_replay_validates_bytes_identity_and_converter_passthrough(
     assert content.diagnostics["pdf"]["identity"]["observed_doi"] == DOI
     assert content.diagnostics["pdf"]["identity"]["status"] == "match"
     assert content.diagnostics["pdf"]["bytes_transport"] == "browser_download"
-    assert (
-        article.sections[0].text
-        == content.markdown_text
-        == render_pdf_markdown_result(pdf_path).markdown_text
-    )
+    assert article.sections[0].text == content.markdown_text == PDF_MARKDOWN
 
     for body, doi, reason in [
         (b"<!doctype html><title>SSO</title>", DOI, "downloaded_file_not_pdf"),

@@ -254,4 +254,5 @@ def test_browser_dom_owns_equations_despite_rest_notification(monkeypatch, tmp_p
 def service_side_ieee_replay(monkeypatch):
     # Replay the archived DOM inside the service-side provider policy boundary.
     from paper_fetch.providers.browser_runtime import service_client
+
     monkeypatch.setattr(service_client, "is_remote", lambda config, runtime: False)

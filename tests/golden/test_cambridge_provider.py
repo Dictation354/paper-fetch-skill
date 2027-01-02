@@ -16,6 +16,7 @@ from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeConfig,
 )
 from paper_fetch.providers.cambridge import PROVIDER_BUNDLE, CambridgeClient
+from paper_fetch.quality.assets import article_assets_for_audit
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._browser_workflow_deps import browser_workflow_deps
 from tests.support.acquired_publisher_inputs import capture_records, captured_body
@@ -297,6 +298,8 @@ def test_equivalent_tex_at_different_locations_keeps_each_navigation_origin(tmp_
         for path, _, node in _inspect(original, "html")
         if "tex-math" in node.get("class", ())
     }
+    body = article_assets_for_audit(article, "body")
+    assert len(body) == 12 and all(a.kind == "figure" for a in body)
     occurrences = defaultdict(list)
     for obj in article.object_registry.objects.values():
         if obj.kind != "formula":

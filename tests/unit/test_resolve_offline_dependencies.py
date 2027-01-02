@@ -115,7 +115,12 @@ def test_resolve_downloads_full_runtime_extra(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from scripts import bundle_solverr_dependencies
-    monkeypatch.setattr(bundle_solverr_dependencies, "build_wheelhouse", lambda lock, destination: destination.mkdir())
+
+    monkeypatch.setattr(
+        bundle_solverr_dependencies,
+        "build_wheelhouse",
+        lambda lock, destination: destination.mkdir(),
+    )
     commands: list[list[str]] = []
     _project_name, project_version = module._project_metadata(REPO_ROOT)
     project_wheel = f"paper_fetch_skill-{project_version}-py3-none-any.whl"
@@ -178,6 +183,6 @@ def test_resolve_downloads_full_runtime_extra(
 def test_manifest_digest_includes_private_solverr_dependencies(tmp_path):
     original = _fragment("linux-x86_64-cp311")
     first = _merge(tmp_path / "first", original)
-    original["solverr_dependencies"] = [_record("bottle", "0.13.4", "a"*64)]
+    original["solverr_dependencies"] = [_record("bottle", "0.13.4", "a" * 64)]
     second = _merge(tmp_path / "second", original)
     assert _manifest_digest(first) != _manifest_digest(second)

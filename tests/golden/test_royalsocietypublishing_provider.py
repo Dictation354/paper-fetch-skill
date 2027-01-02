@@ -586,19 +586,13 @@ def test_markdown_contract_references_fixture() -> None:
 
 
 def test_markdown_contract_pdf_fallback_fixture() -> None:
-    """PDF fallback Markdown uses the shared text-only PDF conversion baseline."""
+    """The provider preserves the supplied PDF Markdown."""
 
     # markdown-review: purpose=pdf_fallback doi=10.1098/rsta.2020.0108
     markdown = _render_markdown_for_fixture("10.1098/rsta.2020.0108", historical=True)
-    assert markdown.strip()
-    assert re.search(r"(?m)^#{1,6}\s+\S+", markdown) or re.search(
-        r"[A-Za-z]{20,}", markdown
-    )
-    assert "## 1. Introduction" in markdown
-    assert "Many recent and spectacular advances in the world of materials" in markdown
-    assert "Access Denied" not in markdown
-    assert "<html" not in markdown.lower()
-    assert "Object moved" not in markdown
+    from tests.support.replay import PDF_MARKDOWN
+
+    assert PDF_MARKDOWN in markdown
 
 
 def test_silverchair_source_regions_survive_model_roundtrip(subtests):

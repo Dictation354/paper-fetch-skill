@@ -13,6 +13,12 @@ import os
 import shutil
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from playwright.async_api import Browser, Playwright, Response
+
+    from .native_service import PageSlot
 
 from .async_policy import PolicyObjects
 
@@ -21,20 +27,20 @@ class NativePages:
     def __init__(self, root: Path):
         self.root = root
         self.objects = PolicyObjects()
-        self.contexts = {}
-        self.browsers = {}
-        self.drivers = {}
-        self.slots = {}
-        self.active_slot = None
-        self.engine = None
-        self.response = {}
-        self.documents = []
-        self.pdf_responses = []
-        self.downloads = []
-        self.saved_downloads = set()
-        self.playwright = None
-        self.actual_timeout_ms = None
-        self.attempts = []
+        self.contexts: dict[str, Any] = {}
+        self.browsers: dict[str, Browser] = {}
+        self.drivers: dict[str, Any] = {}
+        self.slots: dict[str, PageSlot] = {}
+        self.active_slot: PageSlot | None = None
+        self.engine: str | None = None
+        self.response: dict[int, Response] = {}
+        self.documents: list[dict[str, Any]] = []
+        self.pdf_responses: list[Response] = []
+        self.downloads: list[dict[str, Any]] = []
+        self.saved_downloads: set[asyncio.Task[None]] = set()
+        self.playwright: Playwright | None = None
+        self.actual_timeout_ms: int | None = None
+        self.attempts: list[dict[str, Any]] = []
 
     async def attach_chrome(self, driver):
         from playwright.async_api import async_playwright
@@ -117,6 +123,7 @@ class NativePages:
 
     async def select(self, engine):
         slot = self.active_slot
+        assert slot is not None
         context = self.contexts[engine]
         page = slot.pages.get(engine)
         if page is None or page.is_closed():
@@ -217,10 +224,9 @@ def install(settings: dict, pages: NativePages):
 
         uc.start_detached = detached
 
-    original_chrome = uc.Chrome
     profile = None
 
-    class ProfileChrome(original_chrome):
+    class ProfileChrome(uc.Chrome):
         def __init__(self, *args, **kwargs):
             options = kwargs["options"]
             for argument in ("--ignore-certificate-errors", "--ignore-ssl-errors"):
@@ -251,9 +257,7 @@ def install(settings: dict, pages: NativePages):
     if settings["stealth"]:
         from engines import stealth_engine
 
-        original_invisible = stealth_engine.InvisiblePlaywright
-
-        class PersistentInvisible(original_invisible):
+        class PersistentInvisible(stealth_engine.InvisiblePlaywright):
             def __init__(self, **kwargs):
                 kwargs["extra_prefs"] = {
                     **kwargs.get("extra_prefs", {}),

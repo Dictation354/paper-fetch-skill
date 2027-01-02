@@ -76,7 +76,7 @@ class PolicyObject:
     def __init__(self, objects: PolicyObjects, value: Any):
         self._objects = objects
         self._value = value
-        self._listeners = {}
+        self._listeners: dict[tuple[str, Any], Any] = {}
 
     def __getattr__(self, name):
         # Do not expose Playwright's sync-dispatch internals to legacy helpers.
