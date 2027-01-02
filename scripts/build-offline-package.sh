@@ -333,7 +333,8 @@ build_project_runtime() {
   BROWSER_PACKAGE_VERSIONS="$(PYTHONPATH="$site_packages" "$PYTHON_BIN" -c 'import json, sys; from paper_fetch.browser_runtime_policy import verify_browser_package_versions; print(json.dumps(verify_browser_package_versions(sys.argv[1])))' "$site_packages")"
 
   log "Precompiling Python runtime bytecode"
-  "$PYTHON_BIN" -m compileall -q "$site_packages"
+  # Both runtimes ship func_timeout's Python 2 helper alongside py3_raise.py.
+  "$PYTHON_BIN" -m compileall -q -x '/func_timeout/py2_raise\.py$' "$site_packages"
 
   PYTHONPATH="$site_packages${PYTHONPATH:+:$PYTHONPATH}" \
     "$PYTHON_BIN" -X utf8 -c 'import playwright; import pymupdf; import paper_fetch.cli; from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation; verify_runtime_package_installation()'

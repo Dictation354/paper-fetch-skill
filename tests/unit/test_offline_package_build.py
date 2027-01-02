@@ -166,7 +166,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn("$runtime/paper-fetch-python", script)
         self.assertIn("$bin/paper-fetch", script)
         self.assertIn("$bin/paper-fetch-install-formula-tools", script)
-        self.assertIn("-m compileall", script)
+        self.assertIn(r"-m compileall -q -x '/func_timeout/py2_raise\.py$'", script)
         self.assertNotIn("source_snapshot", script)
         self.assertNotIn("cleanup_legacy_mcp.py", script)
         self.assertNotIn("legacy_cleanup.py", script)
