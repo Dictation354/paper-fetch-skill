@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,35 @@ from paper_fetch.browser_runtime_policy import CHROMIUM_PACKAGE_PINS
 from tests.support.offline_dependencies import _fragment, _merge, _record
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_frozen_solverr_install_uses_verified_wheels_without_download(
+    monkeypatch, tmp_path
+):
+    from scripts import bundle_solverr_dependencies as bundle
+
+    frozen = tmp_path / "solverr-wheels"
+    monkeypatch.setenv("PAPER_FETCH_FROZEN_SOLVERR_WHEELS", str(frozen))
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "bundle",
+            "--lock",
+            "lock",
+            "--wheelhouse",
+            "build",
+            "--destination",
+            "target",
+        ],
+    )
+    monkeypatch.setattr(
+        bundle, "build_wheelhouse", lambda *_: pytest.fail("unexpected download")
+    )
+    installed = []
+    monkeypatch.setattr(bundle, "install", lambda *args: installed.append(args))
+    bundle.main()
+    assert installed == [(frozen, Path("target"))]
 
 
 def _manifest_digest(path: Path) -> str:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -78,7 +79,11 @@ def main():
     parser.add_argument("--destination", type=Path)
     parser.add_argument("--lock", type=Path)
     args = parser.parse_args()
-    if args.lock is not None:
+    frozen = os.environ.get("PAPER_FETCH_FROZEN_SOLVERR_WHEELS")
+    if frozen:
+        # The release workflow has verified this target's wheel hashes.
+        args.wheelhouse = Path(frozen)
+    elif args.lock is not None:
         build_wheelhouse(args.lock, args.wheelhouse)
     if args.destination is not None:
         install(args.wheelhouse, args.destination)

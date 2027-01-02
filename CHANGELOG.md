@@ -10,6 +10,7 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 ## 11.0.0 - 2027-01-02
 
+- Update Python and formula tool dependencies. Offline releases install verified Solverr wheels directly, avoiding downloads during the offline build.
 - Give each provider its own HTML/XML extractor. A shared article model tracks reading order, object identity and rendered positions. PDF output from pymupdf4llm remains unchanged.
 - Separate source fidelity issues from delivery errors in structured acceptance reports. Verify the links between sources, requests, indexes and files on disk.
 - Improve section hierarchy and byte ranges, alternative formula representations, table spans, and attribution of images and attachments. Keep both fetch presets and all five task modes.

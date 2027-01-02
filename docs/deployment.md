@@ -605,4 +605,4 @@ macOS 的浏览器预置与重试使用[浏览器安装与准备](#浏览器安�
 
 ### Solverr 私有服务依赖
 
-离线构建通过 `scripts/bundle_solverr_dependencies.py` 从完整哈希锁下载服务依赖，在独立 wheelhouse 中构建源包，并安装到包内 `paper_fetch/_solverr_dependencies/`。运行时优先检查该目录，避免覆盖 AMS 依赖。依赖快照 schema 2 的 `solverr_dependencies` 与主环境分开校验，其版本和 wheel 哈希参与依赖集合摘要。服务仍按需准备已校验的上游源码、Chrome/ChromeDriver 和受支持平台的 Stealth 浏览器；完全离线使用须预置相应浏览器缓存。
+发布流程按完整哈希锁在独立的 `solverr-wheels` 目录中准备服务依赖。快照校验通过后，构建任务通过 `PAPER_FETCH_FROZEN_SOLVERR_WHEELS` 将该目录传给 `scripts/bundle_solverr_dependencies.py`。未使用快照的本地构建仍按锁下载和构建。两种路径均安装到包内 `paper_fetch/_solverr_dependencies/`。运行时优先检查该目录，避免覆盖 AMS 依赖。依赖快照 schema 2 的 `solverr_dependencies` 与主环境分开校验，其版本和 wheel 哈希参与依赖集合摘要。服务仍按需准备已校验的上游源码、Chrome/ChromeDriver 和受支持平台的 Stealth 浏览器；完全离线使用须预置相应浏览器缓存。

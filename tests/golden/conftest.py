@@ -2,8 +2,6 @@
 
 import pytest
 
-from paper_fetch.formula.convert import formula_runtime_env
-from paper_fetch.providers import _pdf_common
 from tests.support.formula_runtime import captured_formula_environment
 from tests.support.replay import PDF_MARKDOWN
 
@@ -11,6 +9,9 @@ from tests.support.replay import PDF_MARKDOWN
 @pytest.fixture(scope="module", autouse=True)
 def pdf_converter_boundary():
     """Validate the original bytes and identity before injecting opaque output."""
+
+    # Wait for pytest_configure to isolate the worker's user directories.
+    from paper_fetch.providers import _pdf_common
 
     def render(pdf_path, **kwargs):
         return _pdf_common.PdfMarkdownRenderResult(
@@ -28,6 +29,8 @@ def pdf_converter_boundary():
 
 @pytest.fixture(autouse=True)
 def prepared_formula_tools():
+    from paper_fetch.formula.convert import formula_runtime_env
+
     with formula_runtime_env(captured_formula_environment()):
         yield
 
