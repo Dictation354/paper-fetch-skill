@@ -284,6 +284,25 @@ def _check_printed_year(checks, entry, provider, label, year, path, target):
         elif provider == "plos":
             authors = printed.partition(".")[0]
             years.update(re.findall(r"\((\d{4})\)", authors))
+            if len(citation):
+                if name(citation[0]) == "etal":
+                    after_authors = (citation[0].tail or "").lstrip(". ")
+                    if after_authors.startswith("("):
+                        field = after_authors[1:].partition(")")[0]
+                        if re.fullmatch(r"\d{4}", field):
+                            years.add(field)
+                # The URL and access-date annotation are outside the work.
+                # Check the field immediately preceding that element.
+                for pos, child in enumerate(citation):
+                    if name(child) != "ext-link" and not (
+                        name(child) == "comment"
+                        and any(name(c) == "ext-link" for c in child)
+                    ):
+                        continue
+                    before = (citation[pos - 1].tail if pos else citation.text) or ""
+                    field = before.strip().removesuffix(".")
+                    if found := re.search(r"(?:\.\s+|;\s*)(\d{4})$", field):
+                        years.add(found[1])
             years.update(re.findall(r";\s*(\d{4})\s*[:\[]", printed))
             # Check the last field before the access statement, excluding
             # the linked URL and any year inside the access date itself.
@@ -296,9 +315,10 @@ def _check_printed_year(checks, entry, provider, label, year, path, target):
                 r"\d{4}", slot := work.rpartition(".")[2].strip()
             ):
                 years.add(slot)
-            final = printed.strip().rstrip(".").rpartition(".")[2].strip()
-            if re.fullmatch(r"\d{4}", final):
-                years.add(final)
+            # A DOI ending in .1476 is not a standalone final year.
+            final = printed.strip().rstrip(".")
+            if found := re.search(r"(?:\.\s+|\)\.)(\d{4})$", final):
+                years.add(found[1])
     checks.check(
         "G4",
         years == ({year} if year else set()),
@@ -468,6 +488,33 @@ def check_xml_references(checks, article, facts, nodes, paths, url, targets):
             break
 
 
+def _retained_match(entry, row, keys, ref):
+    """Old snapshots retain the matched citation and its XML keys, not a candidate page."""
+    if "source_name" in row or not keys or set(row.get("reference_keys", ())) != keys:
+        return False
+    evidence = row["evidence"]
+    fields = {
+        "title": ref.title,
+        "year": ref.year,
+        "first_author": next(
+            (text(n) for n in entry.iter() if name(n) == "surname"), ""
+        ),
+        "volume": next((text(n) for n in entry.iter() if name(n) == "volume-nr"), ""),
+        "first_page": next(
+            (
+                text(n)
+                for n in entry.iter()
+                if name(n) in {"first-page", "article-number"}
+            ),
+            "",
+        ),
+    }
+    return all(
+        not evidence.get(key) or visible_key(evidence[key]) == visible_key(value)
+        for key, value in fields.items()
+    )
+
+
 def check_completion_sources(checks, sources, article):
     """Trace every appended DOI back to a unique source row and its actual XML owner."""
     retained = sources.roots.get("subresources/reference_completion.json", [])
@@ -535,7 +582,9 @@ def check_completion_sources(checks, sources, article):
             if isinstance(r, dict)
             and str(r.get("key", "")).casefold().removeprefix(prefix) in keys
         ]
-        if related:
+        if page is retained:
+            valid = _retained_match(entry, row, keys, ref)
+        elif related:
             valid = len(related) == 1 and related[0] is row
         else:
             # Search candidates have no XML keys. Check the work's identifying
@@ -571,7 +620,9 @@ def check_completion_sources(checks, sources, article):
             "subresources/" + r.get("source_name", ""),
             f"/{r.get('source_index')}/{r.get('source_field')}",
         )
-        for r in retained
+        if "source_name" in r
+        else ("subresources/reference_completion.json", f"/{i}/doi")
+        for i, r in enumerate(retained)
     ]
     checks.check(
         "G4",

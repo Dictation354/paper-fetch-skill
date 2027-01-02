@@ -542,7 +542,15 @@ def replay_reference_dois(doi: str, xml_root, evidence: list[dict[str, Any]]) ->
         matched = match_citation(target, candidates, parent_doi=doi)
         if matched:
             candidate, basis = matched
-            matches.append(
-                dict(evidence[candidates.index(candidate)], index=index, basis=basis)
-            )
+            position = candidates.index(candidate)
+            match = dict(evidence[position], index=index, basis=basis)
+            # Earlier snapshots retained the selected records only. The DOI
+            # belongs to that recorded row, not to the XML bibliography item.
+            if "source_name" not in match:
+                match.update(
+                    source_name="reference_completion.json",
+                    source_index=position,
+                    source_field="doi",
+                )
+            matches.append(match)
     return {"matches": matches, "attempts": []}

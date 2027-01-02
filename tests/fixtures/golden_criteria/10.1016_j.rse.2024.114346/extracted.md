@@ -8,7 +8,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14992
+token_estimate: 14990
 ---
 
 # Patterns and Trends in Northern Hemisphere River Ice Phenology from 2000 to 2021
@@ -95,9 +95,9 @@ Our study focused on 7970 ice-covered river segments located in the Northern Hem
 
 First, we conservatively excluded ice-free areas using a criterion of winter average temperatures above 0 °C ([Fig. 1](#elsevier-f0005)a, regions in orange color). These extents closely matched the regions identified by Landsat imagery potentially susceptible to ice (Fig. S1). We excluded river centerline points located in regions where the JRC surface water occurrence was below a 50% threshold. These excluded rivers typically exhibit significant dynamic changes, such as seasonal variations or multi-year fluctuations (e.g., newly formed rivers). Additionally, some points with inaccurate geographical location in the GRWL, particularly in multi-channeled rivers (e.g., centerline points positioned on island), were also removed from the dataset. River segments located in areas with insufficient valid Landsat observations (i.e., pixels unaffected by clouds or shadows) and scarce ice observations were challenging to depict patterns and trends accurately. Therefore, centerline points situated in area with ice observations less than a total of 20 times in the first 11 years during the study period were not considered ([Fig. 1](#elsevier-f0005)a, regions in gray color). The remaining river centerline points underwent further filtering based on the following attributes:
 
-- • Type of waterbody: Points with “lakeFlag” = 0 were chosen, indicating that the centerline points belonged to a river rather than a lake/reservoir, tidal river, or canal.
-- • River width: Rivers with a width &gt;90 m (“width\_m” > 90) were selected. This criterion aimed to prevent interference from land signals observed by Landsat, ensuring a focus on water bodies.
-- • Single-channel rivers: Only points with “nchannels” = 1 were included, ensuring that the data represents rivers with a single channel, as multi-channel rivers often have inaccurate centerlines.
+- Type of waterbody: Points with “lakeFlag” = 0 were chosen, indicating that the centerline points belonged to a river rather than a lake/reservoir, tidal river, or canal.
+- River width: Rivers with a width &gt;90 m (“width\_m” > 90) were selected. This criterion aimed to prevent interference from land signals observed by Landsat, ensuring a focus on water bodies.
+- Single-channel rivers: Only points with “nchannels” = 1 were included, ensuring that the data represents rivers with a single channel, as multi-channel rivers often have inaccurate centerlines.
 
 Furthermore, for centerline points of river segments with longitude or latitude spans exceeding 0.5°, we divided them into multiple shorter segments with an average coverage of &lt;0.5°. This division was implemented to ensure a more spatial homogeneous representation of river segments for the analysis.
 

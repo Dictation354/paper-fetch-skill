@@ -105,6 +105,133 @@ ELSEVIER_BROWSER_PROFILE = ProviderBrowserProfile(
 
 class ElsevierClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+
+    def replay_source(self, bundle, context):
+        if bundle.info["representation"] != "xml":
+            return super().replay_source(bundle, context)
+        info = bundle.info
+        doi, url, mime = info["doi"], info["source_url"], info["content_type"]
+        import json
+
+        from ..source_snapshot import SourceInputs
+        from ._payloads import build_provider_payload
+
+        body = bundle.primary
+        assert body is not None
+        from ._elsevier_reference_completion import replay_reference_dois
+        from ._elsevier_xml import (
+            elsevier_xml_root_from_payload,
+            extract_elsevier_xml_identity,
+        )
+        from .base import PreparedFetchResultPayload
+
+        root = elsevier_xml_root_from_payload(body, context=context, source_url=url)
+        diagnostics = extract_elsevier_xml_identity(
+            body, xml_root=root, context=context, source_url=url
+        )
+        inputs = SourceInputs()
+        if evidence := bundle.resources.get("reference_completion.json"):
+            retained = json.loads(evidence)
+            for match in retained:
+                name = match.get("source_name")
+                if name and name in bundle.resources and name not in inputs.resources:
+                    inputs.add_resource(
+                        name, bundle.resources[name], match["source_url"], "json"
+                    )
+            inputs.add_resource(
+                "reference_completion.json", evidence, url, "json", root=retained
+            )
+            diagnostics["reference_doi_completion"] = replay_reference_dois(
+                doi, root, retained
+            )
+        payload = build_provider_payload(
+            provider=self.name,
+            route_kind=info["route_kind"],
+            route_name=info["route_name"],
+            source_url=url,
+            content_type=mime,
+            body=body,
+            diagnostics=diagnostics,
+            source_inputs=inputs,
+        )
+        self._official_payload_is_usable(
+            bundle.metadata,
+            PreparedFetchResultPayload(raw_payload=payload),
+            context=context,
+        )
+        return payload
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        from ._elsevier_assets import _object_request_headers
+        from .supplementary import download_material_files
+
+        return download_material_files(
+            self,
+            doi,
+            assets,
+            output_dir,
+            context,
+            headers=self._base_headers("*/*"),
+            candidate_headers_filter=_object_request_headers,
+            sensitive_headers=("x-els-apikey",),
+        )
+
+    def attached_materials(self, doi, metadata, raw, context, verified):
+        assets, failures, verified, url = super().attached_materials(
+            doi, metadata, raw, context, verified
+        )
+        if "html" not in raw.content.content_type.lower():
+            assets = [
+                row for row in assets if row.get("source_kind") != "accepted_manuscript"
+            ]
+        return assets, failures, verified, url
+
+    def supplementary_xml_assets(self, doi, metadata, inputs, context):
+        from .supplementary import _verify_identity
+
+        root = inputs.sources.roots["primary"]
+        body = inputs.primary
+        from ._elsevier_xml import (
+            extract_elsevier_xml_identity,
+            first_xml_child_text,
+        )
+
+        identity = extract_elsevier_xml_identity(body, xml_root=root)
+        evidence = identity.get("identity_evidence", {})
+        _verify_identity(
+            metadata,
+            {
+                **evidence,
+                "doi": evidence.get("doi") or first_xml_child_text(root, "doi"),
+            },
+        )
+        from ._elsevier_assets import elsevier_materials
+
+        assets = elsevier_materials(inputs)
+        return assets, {}
+
+    def supplementary_xml_response(self, url):
+        return self.transport.request(
+            "GET",
+            url,
+            headers=self._base_headers("text/xml"),
+            timeout=60,
+            retry_on_transient=True,
+            query={"view": "FULL"},
+        )
+
+    def supplementary_xml_urls(self, doi, metadata, context):
+        yield self._official_article_url(doi)
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from .supplementary import _http_index, _xml_index
+
+        return _xml_index(self, doi, metadata, context=context) or _http_index(
+            self, doi, metadata, context, download=download
+        )
+
     profile = ELSEVIER_BROWSER_PROFILE
 
     _fetch_official_pdf_payload = _elsevier_api._fetch_official_pdf_payload
@@ -757,6 +884,7 @@ class _ElsevierPagePolicy(BrowserPagePolicy):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    plain_text_source=True,
     attachment_role=_elsevier_html.attachment_role,
     xml_attachments=_elsevier_assets.xml_attachments,
     xml_cross_ref_prefix="#" + PREFIX,

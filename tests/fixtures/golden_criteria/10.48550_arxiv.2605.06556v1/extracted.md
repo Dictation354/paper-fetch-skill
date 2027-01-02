@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 23552
+token_estimate: 23589
 ---
 
 # Probability of Quota Violations in Divisor Apportionment Methods with Nonzero Allocations
@@ -454,21 +454,21 @@ This idea may be generalized to $n$ states, resulting in a similar theory which 
 
 ###### <strong>Definition 4.10</strong>**.**
 
-Given a reduced population vector $(1,x,y_{1}\dots,y_{n-2})$, define $\mathbf{τ}$ vector as:
+Given a reduced population vector $(1,x,y_{1}\dots,y_{n-2})$, define $\boldsymbol{τ}$ vector as:
 
 $$
 \begin{aligned}
-{{\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})} = \left(\frac{\frac{1 + x + y_{1}}{3} - x}{y_{1}},\mathrm{…},\frac{\frac{1 + x + y_{n - 2}}{3} - x}{y_{n - 2}} \right)}.
+{{\boldsymbol{τ}} = {(\tau_{1},\mmlToken{mi}[mathvariant="normal"]{…},\tau_{n - 2})} = \left(\frac{\frac{1 + x + y_{1}}{3} - x}{y_{1}},\mmlToken{mi}[mathvariant="normal"]{…},\frac{\frac{1 + x + y_{n - 2}}{3} - x}{y_{n - 2}} \right)}.
 \end{aligned}
 $$
 
 ###### <strong>Lemma 4.11</strong>**.**
 
-*The vector ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$ satisfies $-\frac{1}{3}<\tau_{1}<\dots<\tau_{n-2}<\frac{1}{3}$ under the ordering $(1<x<y_{1}<\ldots<y_{n-2})$.*
+*The vector ${\mathbf{τ}} = {(\tau_{1},\mmlToken{mi}[mathvariant="normal"]{…},\tau_{n - 2})}$ satisfies $-\frac{1}{3}<\tau_{1}<\dots<\tau_{n-2}<\frac{1}{3}$ under the ordering $(1<x<y_{1}<\ldots<y_{n-2})$.*
 
 ###### <strong>Lemma 4.12</strong>**.**
 
-*Given ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$, $\mathbf{τ}$ parameterize a family of population vectors*
+*Given ${\mathbf{τ}} = {(\tau_{1},\mmlToken{mi}[mathvariant="normal"]{…},\tau_{n - 2})}$, $\mathbf{τ}$ parameterize a family of population vectors*
 
 $$
 \begin{aligned}
@@ -478,7 +478,7 @@ $$
 
 ###### <strong>Theorem 4.13</strong>**.**
 
-*(Asymptotic Apportionment) Let $(1,x,y_{1}(x,\tau_{1}),\ldots,y_{n-2}(x,\tau_{n-2}))$ be a reduced population vector with ${\mathbf{τ}} = {(\tau_{1},\mathrm{…},\tau_{n - 2})}$. Let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then for almost every $\mathbf{τ}$ satisfying $-\tfrac{1}{3}<\tau_{1}<\cdots<\tau_{n-2}<\tfrac{1}{3},$*
+*(Asymptotic Apportionment) Let $(1,x,y_{1}(x,\tau_{1}),\ldots,y_{n-2}(x,\tau_{n-2}))$ be a reduced population vector with ${\mathbf{τ}} = {(\tau_{1},\mmlToken{mi}[mathvariant="normal"]{…},\tau_{n - 2})}$. Let $A$ be a divisor method that guarantees nonzero allocations on $M$ seats. Then for almost every $\mathbf{τ}$ satisfying $-\tfrac{1}{3}<\tau_{1}<\cdots<\tau_{n-2}<\tfrac{1}{3},$*
 
 $$
 \begin{aligned}

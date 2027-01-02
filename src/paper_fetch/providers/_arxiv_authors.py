@@ -13,6 +13,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html import assets as html_assets
+from ..extraction.html.semantics import SECTION_HEADING_PATTERN
 from ..extraction.html.shared import class_tokens
 from ..extraction.markdown_render.sections import (
     source_selector,
@@ -30,6 +31,7 @@ from ._arxiv_html import (
     _arxiv_select,
     _arxiv_select_one,
     _clean_arxiv_frontmatter_text,
+    _mark_arxiv_math,
 )
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 from ._attribution import byline_payload
@@ -288,6 +290,36 @@ def tabular_author_cells(person: Tag) -> list[Tag]:
 
 
 def _people(person: Tag, *, individual: bool) -> list[tuple[str, tuple[str, ...]]]:
+    # A failed footnote macro can leave its argument in the name. Require
+    # the matching declaration in the paragraph preceding the document title.
+    command = person.select_one(":scope > .ltx_ERROR.undefined:only-child")
+    if (
+        command
+        and command.get_text(strip=True) == r"\authfootnotemark"
+        and isinstance(command.previous_sibling, str)
+        and command.previous_sibling.strip()
+        and isinstance(command.next_sibling, str)
+        and (number := command.next_sibling.strip()).isdigit()
+        and (article := person.find_parent("article"))
+        and (title := article.select_one(":scope > h1.ltx_title_document"))
+        and (declaration := title.find_previous_sibling())
+        and declaration.css.match(".ltx_para")
+        and (
+            macro := declaration.select_one(":scope > .ltx_ERROR.undefined:first-child")
+        )
+        and macro.get_text(strip=True) == r"\authfootnotetext"
+        and (paragraph := macro.find_next_sibling("p", class_="ltx_p"))
+        and re.match(number + r"(?!\d)", paragraph.get_text(strip=True))
+    ):
+        return [(normalize_text(command.previous_sibling), ())]
+    # A single collective byline can include a literal, spaced @.
+    if (
+        not individual
+        and not person.find(True)
+        and person.css.match(".ltx_authors > .ltx_creator:only-child > .ltx_personname")
+        and " @ " in (name := normalize_text(person.get_text()))
+    ):
+        return [(name, ())]
     # Compact versions put each marker immediately after the corresponding name.
     # A later line beginning with a marker instead defines an affiliation.
     marked = []
@@ -301,7 +333,14 @@ def _people(person: Tag, *, individual: bool) -> list[tuple[str, tuple[str, ...]
         return marked
     if individual:
         value = _clean_arxiv_frontmatter_text(person)
-        if _looks_like_arxiv_author_name(value):
+        # A discrete creator line can itself be an institution. A trailing
+        # institutional term alone cannot establish a second field.
+        if _looks_like_arxiv_author_name(value) or (
+            not person.find(True)
+            and (boundary := _ARXIV_AUTHOR_INSTITUTION_BOUNDARY_PATTERN.search(value))
+            and boundary.end() == len(value)
+            and not re.search(r"[,;@]", value)
+        ):
             return [(value, ())]
     candidate = _candidate_arxiv_author_text_from_person_node(person)
     return [(name, ()) for name in _split_arxiv_author_text(candidate)]
@@ -439,9 +478,77 @@ def _split_name_lines(article: Tag, catalogue: Sequence[str]) -> dict[int, list[
     people = _arxiv_select(article, "author_person_names")
     if not catalogue or len(people) >= len(catalogue):
         return {}
+    # The first paragraph box prints the whole author list. Preserve both
+    # boxes as front matter, without treating the following block as a person.
+    if len(people) == 2 and all(
+        p.select_one(":scope > .ltx_parbox:only-child > .ltx_p") for p in people
+    ):
+        names = [
+            name.strip().removesuffix("*")
+            for name in people[0].get_text(" ", strip=True).split(",")
+        ]
+        if names == list(catalogue):
+            for person in people:
+                person["data-paper-fetch-byline"] = ""
+            return {id(people[0]): names, id(people[1]): []}
     groups = {}
-    ordered = []
+    ordered: list[str] = []
     for person in people:
+        if person.select_one(".ltx_parbox"):
+            return {}
+        # A printed row can carry several separately typeset names. Keep
+        # the row boundaries and accept only a complete ordered match.
+        parts = []
+        if not person.find(True) and re.search("[\u2002\u200a]", person.get_text()):
+            parts = [
+                part.strip()
+                for part in re.split("[\u2002\u2003\u200a]+", person.get_text())
+                if part.strip()
+            ]
+        elif (
+            len(bold_names := person.select(":scope > span.ltx_text.ltx_font_bold")) > 2
+            and len(bold_names) == len(person.find_all(recursive=False))
+            and not any(
+                s.strip() for s in person.find_all(string=True, recursive=False)
+            )
+        ):
+            parts = [
+                "".join(s for s in name.strings if not s.find_parent("sup"))
+                .strip()
+                .lstrip("\u200b")
+                for name in bold_names
+            ]
+        if len(parts) > 1:
+            groups[id(person)] = parts
+            ordered.extend(parts)
+            continue
+        # Some lines contain a pair of names separated by an ampersand,
+        # neighbouring bold spans, or no intervening text at all.
+        if not person.find(True) or all(
+            t.css.match(".ltx_text.ltx_font_bold, .ltx_role_footnotemark")
+            for t in person.find_all(recursive=False)
+        ):
+            text = " ".join(
+                "".join(
+                    str(s)
+                    for s in person.strings
+                    if not s.find_parent(class_="ltx_role_footnotemark")
+                ).split()
+            )
+            pair = list(catalogue[len(ordered) : len(ordered) + 2])
+            bold = person.select(":scope > .ltx_text.ltx_font_bold")
+            if len(pair) == 2 and (
+                not person.find(True)
+                and text in {"".join(pair), " & ".join(pair)}
+                or [node.get_text(strip=True) for node in bold] == pair
+                and text == " ".join(pair)
+            ):
+                groups[id(person)] = pair
+                ordered.extend(pair)
+                continue
+            if text in catalogue:
+                ordered.append(text)
+                continue
         names = [part.strip() for part in person.get_text().split("\u2003\n")]
         if len(names) > 1:
             if not person.css.match(
@@ -451,6 +558,31 @@ def _split_name_lines(article: Tag, catalogue: Sequence[str]) -> dict[int, list[
             groups[id(person)] = names
         ordered.extend(names)
     return groups if ordered == list(catalogue) else {}
+
+
+def _numbered_units(creators: list[Tag], catalogue: Sequence[str]) -> dict[str, Tag]:
+    """Last creator rows can be a key for the superscripts on preceding names."""
+    if not catalogue or len(creators) <= len(catalogue):
+        return {}
+    units = {}
+    used = set()
+    for i, creator in enumerate(creators):
+        marker = creator.select_one(
+            ":scope > .ltx_personname:only-child > sup.ltx_sup:only-child"
+        )
+        if not marker or not (key := marker.get_text(strip=True)).isdigit():
+            return {}
+        before = str(marker.previous_sibling or "").strip()
+        after = str(marker.next_sibling or "").strip()
+        if i < len(catalogue):
+            if before != catalogue[i] or after:
+                return {}
+            used.add(key)
+        elif before or not after or key in units:
+            return {}
+        else:
+            units[key] = marker
+    return units if used == set(units) else {}
 
 
 def _marked_lines(person: Tag, catalogue: Sequence[str]) -> list[str]:
@@ -480,12 +612,14 @@ def _marked_lines(person: Tag, catalogue: Sequence[str]) -> list[str]:
 
 
 def _group_address(creator: Tag) -> Tag | None:
-    """A braced mailbox group can precede a separate linked email field."""
+    """A braced mailbox group can end the unit list or precede a linked email."""
     contact = creator.select_one(
-        ".ltx_contact.ltx_role_affiliation:has(+ .ltx_contact.ltx_role_email)"
+        ".ltx_contact.ltx_role_affiliation:has(+ .ltx_contact.ltx_role_email), "
+        ".ltx_contact.ltx_role_affiliation:last-child"
     )
-    if contact and contact.find_next_sibling().select_one(
-        ':scope > a[href^="mailto:"]'
+    if contact and (
+        not (sibling := contact.find_next_sibling())
+        or sibling.select_one(':scope > a[href^="mailto:"]')
     ):
         address = contact.select_one(
             ":scope > .ltx_contact_name:first-child + .ltx_text.ltx_font_typewriter:last-child"
@@ -616,8 +750,20 @@ def arxiv_byline(
     funding: list[FundingRecord] = []
     owners: dict[int, list[AuthorRecord]] = {}
     lines = _split_name_lines(article, catalogue_authors)
+    numbered = _numbered_units(creators, catalogue_authors)
+    for number, unit in numbered.items():
+        affiliations.append(
+            AffiliationRecord(
+                f"affiliation-{len(affiliations) + 1}",
+                number,
+                normalize_text(unit.next_sibling),
+                source_selector(unit),
+            )
+        )
     starred: list[AuthorRecord] = []
     group_address = None
+    if numbered:
+        creators = creators[: len(catalogue_authors)]
     for creator in creators or _arxiv_select(article, "author_person_names"):
         person = _arxiv_select_one(creator, "author_person_names") or creator
         if rows := _author_macros(creator, catalogue_authors):
@@ -707,7 +853,6 @@ def arxiv_byline(
             ]
         elif marked_names:
             entries = [(name, ()) for name in marked_names]
-            group_address = _group_address(creator)
         elif id(person) in lines:
             entries = [(name, ()) for name in lines[id(person)]]
         elif cells:
@@ -718,6 +863,16 @@ def arxiv_byline(
             ]
         else:
             entries = _people(person, individual=len(creators) > 1)
+        if len(creators) == 1 and person.find("br") and catalogue_authors:
+            # A marker terminates the adjacent name, even where preceding
+            # authors in that same text node have no marker of their own.
+            split: list[tuple[str, tuple[str, ...]]] = []
+            for name, labels in entries:
+                names = name.removeprefix("&").strip().split(", ")
+                split.extend((part, ()) for part in names[:-1])
+                split.append((names[-1], labels))
+            if [name for name, _ in split] == list(catalogue_authors):
+                entries = split
         members = []
         locations = detached_names or cells
         for i, (name, _) in enumerate(entries):
@@ -729,8 +884,60 @@ def arxiv_byline(
             )
             members.append(record)
             authors.append(record)
+        if numbered:
+            members[0].affiliation_ids = [
+                a.affiliation_id
+                for a in affiliations
+                if a.source_label in entries[0][1]
+            ]
         # A note following the whole grid does not identify one of its cells.
         owners[id(creator)] = [] if locations or marked_names else members
+        if lines.get(id(person)) and person.select_one(".ltx_parbox"):
+            # The two paragraph boxes have already been checked against the
+            # complete catalogue. Only a literal star in the name box can
+            # refer to the star in the separate contribution key.
+            symbol = article.select_one(
+                ":scope > .ltx_role_footnotetext:has(+ h1.ltx_title_document) "
+                ".ltx_note_content > .ltx_note_type + math"
+            )
+            if (
+                symbol
+                and isinstance(symbol.previous_sibling, str)
+                and symbol.previous_sibling.strip() == "*,"
+                and symbol.get("alttext") == r"\dagger"
+                and isinstance(symbol.next_sibling, str)
+                and symbol.next_sibling.strip() == "denote equal contribution."
+            ):
+                marked = [
+                    author
+                    for author, printed in zip(
+                        members,
+                        person.get_text(" ", strip=True).split(","),
+                        strict=True,
+                    )
+                    if printed.strip() == author.display_name + "*"
+                ]
+                if len(marked) > 1:
+                    key = f"contribution-{len(contributions) + 1}"
+                    contributions.append(
+                        ContributionRecord(
+                            key,
+                            "equal_contribution",
+                            [a.author_id for a in marked],
+                            symbol.next_sibling.strip(),
+                            [],
+                            source_selector(symbol.parent),
+                        )
+                    )
+                    for author in marked:
+                        author.contribution_ids.append(key)
+                        author.equal_contribution = True
+        if (
+            len(members) > 1
+            and [a.display_name for a in members] == list(catalogue_authors)
+            and (address := _group_address(creator))
+        ):
+            group_address = address
         if marked_names:
             starred = members[: len(person.find_all("sup", recursive=False))]
         if len(members) == 1:
@@ -745,6 +952,46 @@ def arxiv_byline(
         ):
             continue
         units = list(_units(person, creator))
+        if [a.display_name for a in members] == list(catalogue_authors):
+            # A correspondent field can be a key for several different
+            # author roles. Resolve each symbol in place, including two
+            # symbols attached to the same name.
+            keys = creator.select(".ltx_role_correspondent > .ltx_text > sup.ltx_sup")
+            for marker in keys:
+                symbol = marker.get_text(strip=True)
+                value = normalize_text(str(marker.next_sibling)).removeprefix(": ")
+                group = [
+                    a
+                    for a, (_, marks) in zip(members, entries, strict=True)
+                    if symbol in marks
+                ]
+                if (
+                    not group
+                    or sum(key.get_text(strip=True) == symbol for key in keys) != 1
+                    or not isinstance(marker.next_sibling, str)
+                ):
+                    continue
+                linked = [a.author_id for a in group]
+                position = source_selector(marker)
+                if value.casefold() == "corresponding author.":
+                    key = f"note-{len(notes) + 1}"
+                    notes.append(
+                        AuthorNoteRecord(
+                            key, "correspondence", linked, value, [], position
+                        )
+                    )
+                    for author in group:
+                        author.corresponding = True
+                        author.note_ids.append(key)
+                elif value.casefold() in {"core contributors.", "project lead."}:
+                    key = f"contribution-{len(contributions) + 1}"
+                    contributions.append(
+                        ContributionRecord(
+                            key, "contribution", linked, value, [], position
+                        )
+                    )
+                    for author in group:
+                        author.contribution_ids.append(key)
         wrapped = (
             _wrapped_units(person, entries, catalogue_authors) if not units else []
         )
@@ -761,7 +1008,86 @@ def arxiv_byline(
                 )
                 if isinstance(unit.next_sibling, str) and unit.next_sibling.strip()
             )
+        symbols = [label for _, label, _ in units if label]
+        if (
+            [a.display_name for a in members] == list(catalogue_authors)
+            and symbols
+            and all(len(s) == 1 for s in symbols)
+            and len(set(symbols)) == len(symbols)
+            and all(
+                c in symbols for _, labels in entries for mark in labels for c in mark
+            )
+        ):
+            entries = [(name, tuple("".join(labels))) for name, labels in entries]
+        continued = False
         for field, label, value in units:
+            # A layout argument precedes a bold continuation of the byline
+            # in an affiliation row. Only the complete catalogue suffix can
+            # identify it. The printed contact is left in the document.
+            if (
+                not label
+                and (
+                    line := field.select_one(
+                        ":scope > .ltx_contact_name:first-child + .ltx_text.ltx_font_bold:last-child"
+                    )
+                )
+                and isinstance(line.previous_sibling, str)
+                and line.previous_sibling.strip() == "[1pt]"
+            ):
+                names_tail = ", ".join(catalogue_authors[len(authors) :])
+                if (
+                    names_tail
+                    and line.get_text(strip=True) == names_tail
+                    and [a.display_name for a in authors]
+                    == list(catalogue_authors[: len(authors)])
+                ):
+                    value = names_tail
+                    continued = True
+            elif continued and not label and value.startswith("[1pt]"):
+                # The remaining rows are shared with the continued byline.
+                # Keep the printed layout argument in the reading copy only.
+                value = value.removeprefix("[1pt]").strip()
+                link = field.select_one(":scope > a.ltx_url[href]:last-child")
+                mailbox = field.select_one(":scope > .ltx_font_typewriter:last-child")
+                if (link and link["href"] == value) or (
+                    mailbox and re.fullmatch(r"\{[^{}@]+\}@[^\s{}@]+", value)
+                ):
+                    notes.append(
+                        AuthorNoteRecord(
+                            f"note-{len(notes) + 1}",
+                            "author_note" if link else "email",
+                            [],
+                            value,
+                            [value] if link else [],
+                            source_selector(field),
+                        )
+                    )
+                    continue
+            if (
+                label
+                and value.casefold() == "equal contribution."
+                and symbols.count(label) == 1
+            ):
+                credited = [
+                    a
+                    for a, (_, labels) in zip(members, entries, strict=True)
+                    if label in labels
+                ]
+                key = f"contribution-{len(contributions) + 1}"
+                contributions.append(
+                    ContributionRecord(
+                        key,
+                        "equal_contribution",
+                        [a.author_id for a in credited],
+                        value,
+                        [],
+                        source_selector(field),
+                    )
+                )
+                for author in credited:
+                    author.contribution_ids.append(key)
+                    author.equal_contribution = True
+                continue
             if field is group_address:
                 continue
             uid = f"affiliation-{len(affiliations) + 1}"
@@ -771,7 +1097,9 @@ def arxiv_byline(
             for owner, (_, labels) in zip(members, entries, strict=True):
                 if wrapped:
                     labels = tuple(mark.removeprefix("∗") for mark in labels)
-                if (label and label in labels) or (not label and len(members) == 1):
+                if (label and label in labels) or (
+                    not label and len(members) == 1 and not continued
+                ):
                     owner.affiliation_ids.append(uid)
         if wrapped:
             # Keep the complete front matter once. The adjoining creator note
@@ -841,7 +1169,7 @@ def arxiv_byline(
         group = owners.get(id(creator), [])
         if field is definition:
             group = credited
-        elif field.find_parent(class_="ltx_role_affiliation"):
+        elif field is group_address or field.find_parent(class_="ltx_role_affiliation"):
             # This note belongs to the printed row. Only the matching
             # versioned author list can establish the individual owner.
             group = []
@@ -931,7 +1259,7 @@ def arxiv_byline(
             elif not (
                 (not title or title.startswith("acknowledg"))
                 and re.search(
-                    r"\b(?:was supported|was partially supported by|is supported by|acknowledges support from)\b",
+                    r"\b(?:was supported|was partially supported by|is (?:also )?supported by|acknowledges support from)\b",
                     value,
                 )
             ):
@@ -986,6 +1314,7 @@ def _clean_official_html_latexml_noise(article: Any) -> dict[str, int]:
                 normalize_text(panel.get_text(" ", strip=True)),
             ):
                 panel.name = "figcaption"
+                _mark_arxiv_math(panel)
     for node in list(_arxiv_select(article, "latexml_error_nodes")):
         if not isinstance(node, Tag) or node.find(True) or node.find_parent("math"):
             continue
@@ -1028,9 +1357,7 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
             continue
         classes = class_tokens(note)
         standalone = note.css.match(
-            "article.ltx_document > .ltx_abstract + span.ltx_role_footnotetext, "
-            "article.ltx_document > .ltx_abstract + .ltx_pagination.ltx_role_newpage:empty "
-            "+ span.ltx_role_footnotetext, "
+            "article.ltx_document > span.ltx_role_footnotetext, "
             "article.ltx_document > .ltx_keywords + span.ltx_note.ltx_role_affiliationnotice"
         )
         if not standalone and not classes & {
@@ -1090,11 +1417,13 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
                 caption.append(paragraph)
                 normalized_count += 1
                 continue
-            # A list is one reading block. A section nested inside its item
-            # would split neither the paragraph nor the definition correctly.
+            # The whole list is a single reading block. Inserting a Notes
+            # section after an inner list would leave it in the parent item.
+            lists = note.find_parents(["ol", "ul"])
             anchor = (
-                note.find_parent(["ol", "ul"])
+                (lists[-1] if lists else None)
                 or note.find_parent(["p", "figcaption", "li"])
+                or note.find_parent(SECTION_HEADING_PATTERN)
                 or note
             )
             local = by_paragraph.get(id(anchor))

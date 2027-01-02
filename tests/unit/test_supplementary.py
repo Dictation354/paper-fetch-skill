@@ -126,7 +126,7 @@ def test_shared_material_link_cannot_transfer_an_unrelated_download(corruption):
         del download["object_id"], download["representation_id"]
     result = SupplementaryResult(assets=materials, operation="download")
     finish_attached_supplementary(
-        SimpleNamespace(name="science"),
+        ScienceClient(RecordingTransport({}), {}),
         result,
         [download],
         [dict(first, reason="timeout")],
@@ -492,3 +492,75 @@ def test_elsevier_index_ignores_reference_dois(identity, route):
             result, acquisition = fetch()
             assert result.identity_verified
             assert acquisition.representation == route
+
+
+@pytest.mark.parametrize("download", [False, True])
+@pytest.mark.parametrize("has_file", [False, True])
+def test_wiley_missing_file_agrees_across_discovery_paths(tmp_path, download, has_file):
+    from paper_fetch.cli.reextract import _rediscover_materials
+    from paper_fetch.providers.supplementary import attached_supplementary
+    from paper_fetch.providers.wiley import WileyClient
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from paper_fetch.workflow.acceptance.source_audit import audit_supplementary
+    from paper_fetch.workflow.supplementary import render_supplementary_index
+
+    url = "https://onlinelibrary.wiley.com/doi/10.1111/example"
+    doi = "10.1111/example"
+    metadata = {**META, "doi": doi, "landing_page_url": url}
+    table = """<table class="support-info__table"><tbody><tr>
+        <td headers="article-filename"><a href="#">series.csv</a></td>
+        <td headers="article-description">Monthly observations</td>
+        </tr></tbody></table>"""
+    html = html_page(
+        doi,
+        f"""<section class="article-section__supporting">
+        <a role="button">Supporting information</a>{table if has_file else ""}</section>""",
+    )
+    page = BrowserFetchedHtml(
+        source_url=url,
+        final_url=url,
+        html=html,
+        response_status=200,
+        response_headers={},
+        title=metadata["title"],
+        summary="",
+        browser_context_seed={},
+    )
+    deps = replace(
+        default_browser_workflow_deps(),
+        load_runtime_config=mock.Mock(return_value=SimpleNamespace()),
+        ensure_runtime_ready=mock.Mock(),
+        fetch_html_with_browser=mock.Mock(return_value=page),
+    )
+    transport = RecordingTransport({})
+    client = WileyClient(transport, {}, deps)
+    dest = tmp_path if download else None
+    with RuntimeContext(env={}, transport=transport, asset_profile="all") as context:
+        independent, _ = client.fetch_supplementary(
+            doi, metadata, dest, context=context
+        )
+        raw = client.supplementary_index(doi, metadata, context, download=False)
+        sources = raw.content.source_inputs.sources
+        with sources.extract("wiley", doi, "browser_html"):
+            attached = attached_supplementary(client, doi, metadata, raw, dest, context)
+        bundle = SourceSnapshotBundle.capture("wiley", doi, metadata, raw.content)
+        replay = _rediscover_materials(bundle, client, raw, independent.operation)
+    issues = audit_supplementary(independent, "wiley")["checks"]["issues"]
+    assert ("unsupported_media" in {issue["code"] for issue in issues}) == has_file
+    for result in (independent, attached, replay):
+        assert not result.assets
+        assert result.discovery_complete is not has_file
+        assert result.discovery_status == ("incomplete" if has_file else "empty")
+        assert result.operation == ("download" if download else "index")
+        if has_file:
+            (failure,) = result.discovery_failures
+            assert failure["reason"] == "unsupported_media"
+            assert failure["source_anchor"].endswith("/td[1]/a[1]")
+            index = render_supplementary_index(result)
+            assert "series.csv" in index and "Monthly observations" in index
+            assert "](" not in index
+        else:
+            assert not result.discovery_failures and not render_supplementary_index(
+                result
+            )
+    assert not transport.calls

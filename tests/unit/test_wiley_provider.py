@@ -343,3 +343,74 @@ def test_constructed_wiley_manuscript_icon_requires_its_own_article_link():
     assert f"{base}{src}2.svg" in markdown and f"{base}{src}3.svg" in markdown
     assert f"[This manuscript]({base}/doi/am-pdf/10.1111/example)" in markdown
     assert f"[Related manuscript]({base}/doi/am-pdf/10.1111/other)" in markdown
+
+
+def test_wiley_original_document_pairs_only_identical_supporting_rows():
+    from paper_fetch.providers._wiley_html import _prepare_source_objects
+    from paper_fetch.providers.supplementary import _material_inputs
+
+    doi = "10.1111/example"
+    url = "https://onlinelibrary.wiley.com/doi/" + doi
+    page = f"""<meta name="citation_doi" content="{doi}"><article class="article__body">
+    <table class="support-info__table">
+      <tr><td headers="article-filename"><a href="/action/downloadSupplement?file=a.pdf">a.pdf</a></td>
+        <td headers="article-description">Data</td></tr>
+      <tr><td headers="article-filename"><a href="/action/downloadSupplement?file=b.pdf">b.pdf</a></td>
+        <td headers="article-description">Notes</td></tr>
+    </table></article>"""
+    inputs = _material_inputs(page, url)
+    inputs.add_resource(
+        "main-document.html", page.replace("Notes", "Other").encode(), url, "html"
+    )
+    sources = inputs.sources
+    with sources.extract("wiley", doi, "browser_html") as registry:
+        from copy import deepcopy
+
+        _prepare_source_objects(deepcopy(sources.roots["primary"].article), url)
+    first, second = sources.attachments["subresources/main-document.html"]
+    assert first.equivalent_to == sources.attachments["primary"][0].source
+    assert second.equivalent_to is None
+    assert [[o.role for o in obj.origins] for obj in registry.objects.values()] == [
+        ["definition", "reference"],
+        ["definition"],
+    ]
+
+
+def test_summary_list_markers_and_inline_content_survive_once():
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.source_audit import audit_source
+
+    doi = "10.1111/example"
+    url = "https://onlinelibrary.wiley.com/doi/full/" + doi
+    client = wiley_provider.WileyClient(None, {})
+    meta = {"doi": doi, "title": "Plants"}
+    prose = "We measured leaf water potential across the populations. " * 15
+
+    def issues(payload, article):
+        return [
+            i
+            for i in audit_source(payload.content, article)["checks"]["issues"]
+            if i["target"] == "metadata.abstract" or "/list[" in i["target"]
+        ]
+
+    for tag, marker, expected in (
+        ("ul", '<span class="number">•  </span>', "- Wood.\n- *Leaf*<sub>S</sub>."),
+        ("ol", "", "1. Wood.\n2. *Leaf*<sub>S</sub>."),
+    ):
+        html = f"""<main><article class="article__body"><div class="abstract-group">
+        <section class="article-section__abstract"><h2>Summary</h2>
+        <div class="article-section__content"><{tag} class="rlist hanging">
+        <li>{marker}<p>Wood.</p></li><li>{marker}<p><i>Leaf</i><sub>S</sub>.</p></li>
+        </{tag}></div></section></div>
+        <section class="article-section__full"><h2>Methods</h2><p>{prose}</p>
+        <ul class="rlist hanging"><li><span class="number">b</span><p>Note.</p></li></ul>
+        </section></article></main>"""
+        payload = build_html_payload(client, html, url, meta)
+        article = client.to_article_model(meta, payload)
+        body = article.to_ai_markdown(max_tokens="full_text")
+        assert article.metadata.abstract == expected and body.count(expected) == 1
+        assert "- b" in body
+
+        assert not issues(payload, article)
+        article.metadata.abstract = expected.replace("Wood.", "• Wood.")
+        assert issues(payload, article)

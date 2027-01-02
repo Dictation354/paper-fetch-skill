@@ -39,16 +39,16 @@ def _statements(page: Tag):
         }
         for p in panel.select(".article-section-wrapper[data-section-parent-id] > p"):
             if role := roles.get(p.parent["data-section-parent-id"]):
-                yield role, p
+                yield role, p, []
 
 
 def _equal_authors(paragraph: Tag, authors: list[AuthorRecord]) -> list[AuthorRecord]:
     # A stand-alone sentence can explicitly identify both people by full name.
     text = paragraph.get_text(" ", strip=True)
     suffix = " contributed equally to this work."
-    if not text.endswith(suffix):
+    if not text.casefold().endswith(suffix):
         return []
-    names = text.removesuffix(suffix).removesuffix(" authors").split(" and ")
+    names = text[: -len(suffix)].removesuffix(" authors").split(" and ")
     if len(names) != 2 or names[0] == names[1]:
         return []
     people = []
@@ -64,7 +64,7 @@ def author_card_sections(
     page: Tag,
     source_url: str,
     *,
-    statements: Callable[[Tag], Iterable[tuple[str, Tag]]] = _statements,
+    statements: Callable[[Tag], Iterable[tuple[str, Tag, list[Tag]]]] = _statements,
     extra_equal_note: Callable[[str], bool] | None = None,
 ) -> tuple[list[Section], dict[str, Any]]:
     sections = []
@@ -276,8 +276,13 @@ def author_card_sections(
             )
         )
         panel.extract()
-    for role, paragraph in statements(page):
-        owners = _equal_authors(paragraph, authors) if role == "contribution" else []
+    for role, paragraph, names in statements(page):
+        owners = []
+        if names:
+            paths = {source_ref(name, "author").node_path for name in names}
+            owners = [author for author in authors if author.author_id in paths]
+        elif role == "contribution":
+            owners = _equal_authors(paragraph, authors)
         for author in owners:
             author.equal_contribution = True
         append_statement(

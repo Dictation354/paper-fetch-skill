@@ -2126,10 +2126,9 @@ def test_f13_inflated_prose_cost_cannot_hide_a_paragraph_or_following_code(
 
     measured = "Measured α."
     code = 'if signal:\n    yield "  measured  "'
-    original = render.render_segment
+    original = render.render_section_segments
 
-    def inflate(*args, **kwargs):
-        part = original(*args, **kwargs)
+    def inflate(part):
         if part.text != measured:
             return part
         extra = " " * 2000
@@ -2141,7 +2140,11 @@ def test_f13_inflated_prose_cost_cannot_hide_a_paragraph_or_following_code(
         return replace(part, text=text)
 
     if padding:
-        monkeypatch.setattr(render, "render_segment", inflate)
+
+        def inflated_segments(blocks, resolve):
+            return map(inflate, original(blocks, resolve))
+
+        monkeypatch.setattr(render, "render_section_segments", inflated_segments)
     row = paper(
         "--max-tokens",
         "200",

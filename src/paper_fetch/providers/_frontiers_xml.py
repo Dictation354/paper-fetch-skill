@@ -21,6 +21,7 @@ from ..http.body import (
     response_body_bytes,
 )
 from ..http.headers import header_value
+from ..models.attribution import FundingRecord
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..provider_catalog import (
     provider_body_text_thresholds,
@@ -166,7 +167,7 @@ def parse_frontiers_xml(
             and (key := _element_id(attachment))
         ):
             attachment[0].set("id", key)
-    return parse_jats_xml(
+    parsed = parse_jats_xml(
         xml_body,
         source_url=source_url,
         base_metadata=base_metadata,
@@ -174,6 +175,24 @@ def parse_frontiers_xml(
         provider="frontiers",
         xml_root=root,
     )
+    meta = root.find("front/article-meta")
+    if parsed is None or meta is None:
+        return parsed
+    # Early Frontiers NLM puts grant numbers before their sponsors. Only a
+    # direct sibling's rid binds a number, independently of prose in back/ack.
+    for sponsor in meta.findall("grant-sponsor"):
+        path = sources.xml_paths[sponsor]
+        key = sponsor.get("id") or path
+        agency = normalize_text("".join(sponsor.itertext()))
+        numbers = [
+            normalize_text("".join(n.itertext()))
+            for n in meta.findall("grant-num")
+            if key in n.get("rid", "").split()
+        ]
+        parsed.metadata.setdefault("funding", []).append(
+            asdict(FundingRecord(key, agency, numbers, [], agency, path))
+        )
+    return parsed
 
 
 def _fetch_xml_payload(

@@ -370,6 +370,7 @@ def _read_viewer(
 
     viewer = deepcopy(sources.roots[resource_id])
     mark_paths(viewer)
+    _springer_assets.mark_inline_formula_images(viewer, _springer_table_article(url)[1])
     viewer_title = _table_title(viewer, label, final_url, resource=resource_id)
     title = inline_text(
         viewer_title, sources.registry.resolve if sources.registry else None

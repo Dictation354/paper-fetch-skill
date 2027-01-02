@@ -33,7 +33,14 @@ def _hydrate_tandf_figure_originals(
             "a", attrs={"data-popup-event-type": "fig", "data-id": figure_id}
         )
         fragment = viewer_fragment("figure", figure_id, content, control)
-        images = fragment.select("img[src]")
+        # A labelled viewer puts the original directly beside its caption.
+        # The caption can contain its own formula bitmaps and MathJax controls.
+        panel = f"figure-content-{figure_id}"
+        images = (
+            fragment.select(f".{panel} > img[src]")
+            if fragment.find(class_=panel)
+            else fragment.select("img[src]")
+        )
         if len(images) != 1:
             continue
         try:

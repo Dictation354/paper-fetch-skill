@@ -1,0 +1,57 @@
+{
+  "records": [
+    {
+      "doi": "10.1017/jfm.2025.10637",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "primary",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/jfm.2025.10637",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/refraction-of-nearinertial-waves-by-submesoscale-vorticity-filaments/001733FA70153B297F757B2DFEB92F6B",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2027-01-01T01:30:20.208528+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "original.html",
+      "size": 1375611,
+      "sha256": "72663c8e83441981341806144224a36931b83bdaa5ce9230dc255f19877df899",
+      "original_sha256": "6bf16da6f5dec8b857449c52ae3d5089d422d9418f0201fa560443c9684e48b2",
+      "snapshot_sha256": "90c229acf993a0ccfd9bb7ef34a0ea4b1426f5614fa8f204283d15e48ecb39a2",
+      "access_conditions": "The article declares CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ]
+    },
+    {
+      "doi": "10.1017/jfm.2025.10637",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "subresources/main-document.html",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/jfm.2025.10637",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/refraction-of-nearinertial-waves-by-submesoscale-vorticity-filaments/001733FA70153B297F757B2DFEB92F6B",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2027-01-01T01:30:20.208528+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "acquisition/main-document.html",
+      "size": 1376835,
+      "sha256": "a34dece33596847979645a05ef4666a519835f8d386d72630bebae5b0fcbaba8",
+      "original_sha256": "fbd23e55ee8021eb09bda80a8027b6b0140a3af99796ba35a45d3502d27108cc",
+      "snapshot_sha256": "cc37d9b36460175dfe4e7e8a79c8069d9533a963d6095b710dd68e1ee012d75a",
+      "access_conditions": "The article declares CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ],
+      "parent_resource_id": "primary"
+    }
+  ]
+}

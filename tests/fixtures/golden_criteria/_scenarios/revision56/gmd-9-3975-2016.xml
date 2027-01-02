@@ -1,0 +1,149 @@
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table"><back><app-group><app id="App1"><title>Notation</title>
+<table-wrap id="App1.Ch1.T1"><?xmltex \hack{\hsize\textwidth}?><caption><p>Main variables and acronyms used in the text.</p></caption><oasis:table frame="topbot"><oasis:tgroup cols="4">
+     <oasis:colspec colnum="1" colname="col1" align="left"/>
+     <oasis:colspec colnum="2" colname="col2" align="left"/>
+     <oasis:colspec colnum="3" colname="col3" align="left"/>
+     <oasis:colspec colnum="4" colname="col4" align="left"/>
+     <oasis:thead>
+       <oasis:row rowsep="1">
+         <oasis:entry colname="col1">Variable</oasis:entry>
+         <oasis:entry colname="col2">Explanation</oasis:entry>
+         <oasis:entry colname="col3">First introduced</oasis:entry>
+         <oasis:entry colname="col4">Dimensions</oasis:entry>
+       </oasis:row>
+     </oasis:thead>
+     <oasis:tbody>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mi>a</mml:mi></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">minimum surface area for the SUs</oasis:entry>
+         <oasis:entry colname="col3">Sect. <xref ref-type="sec" rid="Ch1.S3.SS1"/></oasis:entry>
+         <oasis:entry colname="col4">m<inline-formula><mml:math display="inline"><mml:msup><mml:mi/><mml:mn mathvariant="normal">2</mml:mn></mml:msup></mml:math></inline-formula></oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mi>c</mml:mi></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">minimum circular variance</oasis:entry>
+         <oasis:entry colname="col3">Sect. <xref ref-type="sec" rid="Ch1.S3.SS1"/></oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mi>r</mml:mi></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">reduction factor</oasis:entry>
+         <oasis:entry colname="col3">Sect. <xref ref-type="sec" rid="Ch1.S3.SS1"/></oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mi>t</mml:mi></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">flow accumulation threshold</oasis:entry>
+         <oasis:entry colname="col3">Sect. <xref ref-type="sec" rid="Ch1.S3.SS1"/></oasis:entry>
+         <oasis:entry colname="col4">m<inline-formula><mml:math display="inline"><mml:msup><mml:mi/><mml:mn mathvariant="normal">2</mml:mn></mml:msup></mml:math></inline-formula></oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mi>I</mml:mi></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">Autocorrelation index</oasis:entry>
+         <oasis:entry colname="col3">Eq. (<xref ref-type="disp-formula" rid="Ch1.E1"/>)</oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mi>V</mml:mi></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">Local aspect variance</oasis:entry>
+         <oasis:entry colname="col3">Eq. (<xref ref-type="disp-formula" rid="Ch1.E2"/>)</oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mrow><mml:mi>F</mml:mi><mml:mo>(</mml:mo><mml:mi>V</mml:mi><mml:mo>,</mml:mo><mml:mi>I</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">Aspect segmentation metric, also <inline-formula><mml:math display="inline"><mml:mrow><mml:mi>F</mml:mi><mml:mo>(</mml:mo><mml:mi>a</mml:mi><mml:mo>,</mml:mo><mml:mi>c</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col3">Eq. (<xref ref-type="disp-formula" rid="Ch1.E3"/>)</oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mrow><mml:mi>R</mml:mi><mml:mo>(</mml:mo><mml:mi>a</mml:mi><mml:mo>,</mml:mo><mml:mi>c</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">AUC<inline-formula><mml:math display="inline"><mml:msub><mml:mi/><mml:mtext>ROC</mml:mtext></mml:msub></mml:math></inline-formula> metric for LRM calibration</oasis:entry>
+         <oasis:entry colname="col3">Sect. <xref ref-type="sec" rid="Ch1.S3.SS1"/></oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"><inline-formula><mml:math display="inline"><mml:mrow><mml:mi>S</mml:mi><mml:mo>(</mml:mo><mml:mi>a</mml:mi><mml:mo>,</mml:mo><mml:mi>c</mml:mi><mml:mo>)</mml:mo></mml:mrow></mml:math></inline-formula></oasis:entry>
+         <oasis:entry colname="col2">Combined segmentation &amp; AUC<inline-formula><mml:math display="inline"><mml:msub><mml:mi/><mml:mtext>ROC</mml:mtext></mml:msub></mml:math></inline-formula> metric</oasis:entry>
+         <oasis:entry colname="col3">Eq. (<xref ref-type="disp-formula" rid="Ch1.E11"/>)</oasis:entry>
+         <oasis:entry colname="col4">–</oasis:entry>
+       </oasis:row>
+     </oasis:tbody>
+   </oasis:tgroup>
+
+  <oasis:tgroup cols="2">
+     <oasis:colspec colnum="1" colname="col1" align="left"/>
+     <oasis:colspec colnum="2" colname="col2" align="left"/>
+     <oasis:thead>
+       <oasis:row rowsep="1">
+         <oasis:entry colname="col1">Acronym</oasis:entry>
+         <oasis:entry colname="col2">Explanation</oasis:entry>
+       </oasis:row>
+     </oasis:thead>
+     <oasis:tbody>
+       <oasis:row>
+         <oasis:entry colname="col1">AP</oasis:entry>
+         <oasis:entry colname="col2">Alluvial plain</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">AUC</oasis:entry>
+         <oasis:entry colname="col2">Area under the curve</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">DEM</oasis:entry>
+         <oasis:entry colname="col2">Digital elevation model</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">FA</oasis:entry>
+         <oasis:entry colname="col2">Flow accumulation</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">FPR</oasis:entry>
+         <oasis:entry colname="col2">False positive rate</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">GIS</oasis:entry>
+         <oasis:entry colname="col2">Geographical information system</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">HB</oasis:entry>
+         <oasis:entry colname="col2">Half basin (left and right portion of a slope unit)</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">LRM</oasis:entry>
+         <oasis:entry colname="col2">Logistic regression model</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">LS</oasis:entry>
+         <oasis:entry colname="col2">Landslide susceptibility</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">MFD</oasis:entry>
+         <oasis:entry colname="col2">Multiple flow direction</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">ROC</oasis:entry>
+         <oasis:entry colname="col2">Receiver operating characteristic</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">SFD</oasis:entry>
+         <oasis:entry colname="col2">Single flow direction</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">SU</oasis:entry>
+         <oasis:entry colname="col2">Slope unit, a morphological terrain unit</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1"/>
+         <oasis:entry colname="col2">bounded by drainage and divide lines</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">TPR</oasis:entry>
+         <oasis:entry colname="col2">True positive rate</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">TU</oasis:entry>
+         <oasis:entry colname="col2">Terrain unit, a subdivision of the terrain</oasis:entry>
+       </oasis:row>
+     </oasis:tbody>
+   </oasis:tgroup></oasis:table></table-wrap>
+</app></app-group></back></article>

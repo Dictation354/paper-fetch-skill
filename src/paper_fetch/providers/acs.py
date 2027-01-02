@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from ..extraction.html.assets.silverchair import viewer_match, viewer_targets
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ATYPON_FRONT_MATTER_EXACT_TEXTS,
@@ -66,11 +67,15 @@ PROVIDER_BUNDLE = ProviderBundle(
         body_selectors=(".article-body", ".widget-ArticleFulltext"),
     ),
     browser_asset_policy=BrowserAssetPolicy(
-        figure_page_discovery=False, click_supplements="during_body"
+        viewer_targets=viewer_targets,
+        viewer_match=viewer_match,
+        figure_page_discovery=False,
+        click_supplements="during_body",
     ),
     client_factory=AcsClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .fig-caption, .caption",
         license_scope=".metadata-copyright .acs-combined-copyright-license, .license .license-icon-wrap",
         name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(

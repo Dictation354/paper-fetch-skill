@@ -30,6 +30,8 @@ class ProviderDefinition:
     rules_name: str = ""
     rules_aliases: tuple[str, ...] = ()
     noise_profile: str = "generic"
+    image_sources: tuple[str, ...] = ()
+    image_hosts: tuple[str, ...] = ()
     dedicated_landing_probe: bool = False
     article_api: tuple[str, str] | None = None
 
@@ -423,6 +425,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             ),
         ),
         targets=("paper", "supplementary"),
+        image_sources=("arxiv_inline_svg", "arxiv_source"),
         rules_name="arxiv",
     ),
     ProviderDefinition(
@@ -493,6 +496,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             routes=_BROWSER_ROUTES,
         ),
         targets=("paper", "supplementary"),
+        image_hosts=("pub.mdpi-res.com",),
         rules_name="mdpi",
         noise_profile="mdpi",
     ),

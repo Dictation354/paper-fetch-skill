@@ -336,3 +336,45 @@ def test_springer_independent_table_uses_the_typed_viewer_without_requesting_bod
     else:
         assert not result.structured_tables()
         assert obj.representation("viewer_entry").acquisition_status == "not_requested"
+
+
+@pytest.mark.parametrize("slug, role", [("example", "formula"), ("other", "image")])
+def test_table_page_formula_image_belongs_to_its_article(slug, role):
+    from tests.support.verification.fidelity import Checks as IndependentChecks
+    from tests.support.verification.table_fidelity import check_rendered_table
+
+    url = f"//media.springernature.com/lw618/springer-static/image/art%3A10.1038%2F{slug}/MediaObjects/x_IEq401_HTML.gif"
+    link = url.replace("/lw618/", "/original/")
+    page = f'<table><tbody><tr><td colspan="2"><p><a href="{link}"><img src="{url}" alt="View full size image"></a></p></td></tr></tbody></table>'
+    inputs = SourceInputs(primary=SOURCE.encode())
+    inputs.sources.add(Resource("primary", "html", inputs.primary, BASE))
+    inputs.parameters["tables"] = [
+        {"url": VIEW, "status": "acquired", "name": "table-001.html"}
+    ]
+    soup, requests = discover_table_requests(SOURCE, BASE, "all")
+    responses = {
+        VIEW: ({"body": page.encode(), "headers": {"content-type": "text/html"}}, VIEW)
+    }
+    with inputs.sources.extract("springer", DOI, "direct_html") as registry:
+        prepared, warnings, assets = apply_table_responses(
+            SpringerClient(TablePageTransport({}), {}),
+            soup,
+            requests,
+            responses,
+            inputs=inputs,
+        )
+        payload = extract_html_payload(SOURCE, BASE, prepared=prepared, tables=assets)
+    assert not warnings
+    [table] = [obj for obj in registry.objects.values() if obj.kind == "table"]
+    [part] = table.parts
+    [anchor] = part.groups[0].rows[0][0].content[0].content
+    [image] = anchor.children
+    assert image.role == role
+    assert anchor.destination == "https:" + link
+    rendered = payload["markdown_text"]
+    assert "https:" + url in rendered
+    visible = rendered[rendered.index("<table>") : rendered.index("</table>") + 8]
+    for value, valid in ((visible, True), (visible.replace("<img ", "<span "), False)):
+        checks = IndependentChecks()
+        check_rendered_table(checks, part, value, target="body.md", registry=registry)
+        assert (not checks.issues) == valid

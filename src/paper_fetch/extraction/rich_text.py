@@ -64,13 +64,11 @@ _STYLE = {
     "italic": "em",
     "jp-italic": "em",
     "html-italic": "em",
-    "ltx_font_italic": "em",
     "b": "strong",
     "strong": "strong",
     "bold": "strong",
     "jp-bold": "strong",
     "html-bold": "strong",
-    "ltx_font_bold": "strong",
     "sup": "sup",
     "superscript": "sup",
     "jp-sup": "sup",
@@ -392,9 +390,7 @@ def _math(node: Node, source: SourceRef, base: str) -> tuple[Inline, ...]:
             ".equation-label, .inline-equation__label, .eqn-num, .eq-no, .label, label"
         )
         label = label_node.get_text(strip=True) if label_node else ""
-        degraded = not latex or bool(
-            selected and (selected.backend or not selected.valid)
-        )
+        degraded = not latex or bool(selected and selected.degraded)
     else:
         display = (
             name in {"disp-formula", "display-equation", "formula"}
@@ -499,9 +495,11 @@ def _inline(
     source: SourceRef,
     base: str,
     skip_children: set[str] | None = None,
+    *,
+    in_code: bool = False,
 ) -> tuple[Inline, ...]:
     if isinstance(node, str):
-        return (Text(source, re.sub(r"\s+", " ", node)),)
+        return (Text(source, node if in_code else re.sub(r"\s+", " ", node)),)
     name = local_name(node)
     if name == "a" and (anchor := attr(node, "data-paper-fetch-anchor")):
         return (Link(replace(source, role="anchor"), "#" + anchor, ()),)
@@ -521,7 +519,9 @@ def _inline(
     if _is_formula(node):
         return _math(node, source, base)
     if name in {"code", "monospace"}:
-        return (Styled(source, "code", (Text(source, _text(node)),)),)
+        if not (node.find(True) if isinstance(node, Tag) else len(node)):
+            return (Styled(source, "code", (Text(source, _text(node)),)),)
+        in_code = True
     if name == "etal" and not _text(node).strip():
         return (
             Text(
@@ -595,10 +595,11 @@ def _inline(
             previous = field
         elif isinstance(child, str) and child.strip():
             previous = ""
-        child_items = _inline(child, ref, base)
+        child_items = _inline(child, ref, base, in_code=in_code)
         # Indentation and an explicit spacing element can describe the same gap.
         if (
-            items
+            not in_code
+            and items
             and isinstance(items[-1], Text)
             and items[-1].value.endswith(" ")
             and child_items
@@ -615,7 +616,7 @@ def _inline(
         if href or ids:
             # XML line indentation around nested labels is layout outside the
             # label, never a word gap inside the link.
-            if isinstance(node, Element) and len(node):
+            if not in_code and isinstance(node, Element) and len(node):
                 if (
                     items
                     and isinstance(items[0], Text)
@@ -645,9 +646,18 @@ def _inline(
             ):
                 source = replace(source, role="document_link")
             return (Link(source, href, tuple(items), target_ids=ids),)
-    style = _STYLE.get(name) or next(
-        (_STYLE[k] for k in attr(node, "class").split() if k in _STYLE), None
-    )
+    style = _STYLE.get(name)
+    if not style and (classes := attr(node, "class").split()):
+        inputs = current_sources.get()
+        rules = inputs.html_rules if inputs and isinstance(node, Tag) else None
+        for token in classes:
+            style = _STYLE.get(token) or (
+                rules.inline_styles.get(token) if rules else None
+            )
+            if style:
+                break
+    if style and items and in_code:
+        return (Styled(source, style, tuple(items)),)  # type: ignore[arg-type]
     if style and items:
         leading = isinstance(items[0], Text) and items[0].value.startswith(" ")
         trailing = isinstance(items[-1], Text) and items[-1].value.endswith(" ")

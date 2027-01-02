@@ -106,6 +106,16 @@ def test_jats_abstract_math_requires_its_own_compiler_diagnostic():
     )
 
 
+def test_empty_funding_source_does_not_supply_an_agency():
+    content, article = _source(
+        JATS.replace(b"<funding-source>Agency</funding-source>", b"<funding-source/>")
+    )
+    award = article.metadata.funding[0]
+    assert award.agency is None and award.award_numbers == ["FX-1"]
+    award.agency = "Invented"
+    assert "attribution_mismatch" in _codes(content, article, "G4")
+
+
 def test_explicit_many_to_many_edges_and_unassigned_original_funding():
     _, article = _source()
     m = article.metadata

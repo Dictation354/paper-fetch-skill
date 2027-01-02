@@ -50,6 +50,7 @@ from ._arxiv_asset_strategy import (
 )
 from ._arxiv_browser import ArxivBrowser
 from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html, arxiv_equation
+from ._arxiv_math import reconcile_mathml
 from ._arxiv_metadata import (
     _arxiv_id_from_metadata_or_doi,
     _first_header_value,
@@ -59,6 +60,7 @@ from ._arxiv_metadata import (
     bind_byline_footnotes,
     metadata_from_abstract,
 )
+from ._arxiv_source_assets import replay_graphic
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._pdf_common import (
@@ -72,7 +74,7 @@ from ._pdf_common import (
     pdf_fetch_result_warnings,
     pdf_max_bytes,
 )
-from ._registry import ProviderBundle
+from ._registry import BrowserAssetPolicy, ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
@@ -121,6 +123,146 @@ def _arxiv_request_failure(exc):
 
 class ArxivClient(ProviderClient):
     name = "arxiv"
+    browser_material_index = True
+    retained_graphics = {
+        "arxiv_source": replay_graphic,
+        "arxiv_inline_svg": replay_graphic,
+    }
+
+    def replay_source(self, bundle, context):
+        import json
+
+        from ._replay import _pdf_payload
+
+        info = bundle.info
+        from ._arxiv_metadata import _minimal_arxiv_metadata
+
+        derived = _minimal_arxiv_metadata(
+            info["parameters"]["arxiv_id"], doi=info["doi"], metadata=bundle.metadata
+        )
+        payload = (
+            _pdf_payload(bundle, context) if info["representation"] == "pdf" else None
+        )
+        page = None
+        metadata: dict[str, Any] | None
+        if info["representation"] == "html" and (
+            raw := bundle.resources.get("arxiv-abstract.html")
+        ):
+            from bs4 import BeautifulSoup
+
+            from ._arxiv_metadata import metadata_from_abstract
+
+            root = BeautifulSoup(raw.decode("utf-8"), "lxml")
+            metadata = dict(
+                metadata_from_abstract(root, info["parameters"]["arxiv_id"])
+            )
+            page = root, raw
+        else:
+            retained = bundle.resources.get("abstract.json")
+            metadata = json.loads(retained) if retained else None
+        if payload is None:
+            payload = self._extract_html_payload(
+                derived,
+                bundle.primary,
+                info["source_url"],
+                info["content_type"],
+                catalogue=metadata if page else None,
+            )
+        return self._payload_with_abstract_metadata(
+            payload,
+            derived_metadata=derived,
+            abstract_metadata=metadata,
+            metadata_warnings=[],
+            abstract_page=page,
+        )
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_abs_url
+        from ..source_snapshot import SourceInputs
+        from ._arxiv_ancillary import discover_arxiv_ancillary_assets
+        from ._errors import ProviderContent, RawFulltextPayload
+
+        arxiv_id = arxiv_id_from_query(str(metadata.get("arxiv_id") or doi))
+        inputs = SourceInputs()
+        arxiv_id, discovery = discover_arxiv_ancillary_assets(
+            self.browser(context, arxiv_id),
+            arxiv_id,
+            user_agent=self.user_agent,
+            context=context,
+            inputs=inputs,
+        )
+        source_url = canonical_arxiv_abs_url(arxiv_id)
+        assets = discovery["assets"]
+
+        return RawFulltextPayload(
+            provider=self.name,
+            content=ProviderContent(
+                route_kind="html",
+                route_name="source_assets",
+                source_url=source_url,
+                content_type="text/html",
+                body=inputs.primary or b"",
+                source_inputs=inputs,
+                extracted_assets=assets,
+                merged_metadata={"arxiv_id": arxiv_id},
+                diagnostics={
+                    "supplementary_discovery_failures": discovery["asset_failures"],
+                    "supplementary_identity_verified": not discovery["asset_failures"],
+                    "supplementary_index_urls": [
+                        f"https://arxiv.org/src/{arxiv_id}/anc"
+                    ]
+                    if assets
+                    else [],
+                },
+            ),
+        )
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        return self.download_ancillary_files(
+            raw.content.merged_metadata["arxiv_id"], assets, output_dir, context=context
+        )
+
+    def separate_material_index(self, raw):
+        return False
+
+    def attached_materials(self, doi, metadata, raw, context, verified):
+        from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_abs_url
+        from ..models.objects import ObjectRegistry
+
+        content = raw.content
+        discovery = content.diagnostics["arxiv_ancillary"]
+        assets = discovery["assets"]
+        failures = discovery["asset_failures"]
+        verified = not failures
+        url = canonical_arxiv_abs_url(
+            arxiv_id_from_query(
+                str((content.merged_metadata or {}).get("arxiv_id") or doi)
+            )
+        )
+        if assets and "pdf" in content.content_type.lower():
+            # The ancillary files are declared on the abstract and listing pages.
+            index = ObjectRegistry(doi, self.name, url, "html", verified)
+            index.declare(assets)
+
+        return assets, failures, verified, url
+
+    def restore_material_controls(self, bundle, inputs, result):
+        from ._arxiv_ancillary import discover_arxiv_ancillary_assets
+
+        _, discovery = discover_arxiv_ancillary_assets(
+            None,
+            bundle.info["parameters"]["arxiv_id"],
+            user_agent="",
+            context=None,
+            inputs=inputs,
+            abstract=inputs.sources.roots.get("subresources/arxiv-abstract.html"),
+            retained=bundle.resources,
+        )
+        result.discovery_failures.extend(discovery["asset_failures"])
+        if inputs.sources.registry:
+            inputs.sources.registry.declare(discovery["assets"])
 
     def __init__(
         self,
@@ -832,13 +974,39 @@ __all__ = [
 ]
 
 
+class _ArxivAssetPolicy(BrowserAssetPolicy):
+    def source_binding(self, asset, article):
+        from ._arxiv_graphics import svg_origin
+
+        if asset.get("source_kind") == "arxiv_inline_svg":
+            return "verified" if svg_origin(asset, article) else "rejected"
+        return (
+            "verified"
+            if asset.get("source_path") or asset.get("source_href")
+            else "ambiguous"
+        )
+
+    def file_issue(self, asset, digest, article=""):
+        from ._arxiv_graphics import inline_svg_matches
+
+        if asset.get("source_kind") == "arxiv_inline_svg" and not inline_svg_matches(
+            asset, digest, article=article
+        ):
+            return "inline_svg_mismatch"
+        return None
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_asset_policy=_ArxivAssetPolicy(recovered_source="arxiv_source"),
+    snapshot_parameters=("arxiv_id",),
     client_factory=ArxivClient,
     attachment_role=arxiv_attachment_role,
     html_equation=arxiv_equation,
+    reconcile_mathml=reconcile_mathml,
     metadata_probe_short_circuit=arxiv_metadata_probe_short_circuit,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
+        inline_styles={"ltx_font_bold": "strong", "ltx_font_italic": "em"},
         name=_PROVIDER_DEFINITION.rules_name,
     ),
 )

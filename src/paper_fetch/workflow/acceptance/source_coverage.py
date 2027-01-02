@@ -409,6 +409,22 @@ def bind_snapshot(
 ) -> None:
     if evidence:
         checks = audit_snapshot(content, bundle)
+        if bundle.primary and (
+            (
+                bundle.info.get("provider"),
+                bundle.info.get("route_name"),
+                bundle.info.get("representation"),
+            )
+            != (
+                evidence.get("provider"),
+                evidence.get("route"),
+                evidence.get("representation"),
+            )
+            or bundle.info.get("route_name") != content.route_name
+        ):
+            checks.issue(
+                "source", "fidelity_evidence_incompatible", "primary", "snapshot/route"
+            )
         checks.append_to(evidence)
         if "snapshot_redaction_mismatch" in checks.codes("projection"):
             return
@@ -427,6 +443,9 @@ def audit_snapshot(content: ProviderContent, bundle: SourceSnapshotBundle) -> Ch
             "snapshot/primary",
         )
         return checks
+    from ...providers._registry import optional_provider_bundle
+
+    policy = optional_provider_bundle(bundle.info.get("provider"))
     inputs = content.source_inputs
     originals = {
         "primary": inputs.primary
@@ -505,8 +524,9 @@ def audit_snapshot(content: ProviderContent, bundle: SourceSnapshotBundle) -> Ch
         if kind == "json":
             html_content = None
             if (
-                content.route_name == "official_html"
-                and key == "subresources/response.json"
+                policy
+                and policy.snapshot_response
+                and key == "subresources/" + policy.snapshot_response
             ):
                 html_content = originals["primary"], bundle.primary
             _json_edits(checks, key, root, after, recorded, ledger, html_content)

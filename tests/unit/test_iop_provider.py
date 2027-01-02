@@ -21,7 +21,11 @@ from paper_fetch.provider_catalog import (
 )
 from paper_fetch.providers import _iop_html
 from paper_fetch.providers._registry import provider_bundle
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.providers.base import (
+    ProviderContent,
+    ProviderFailure,
+    RawFulltextPayload,
+)
 from paper_fetch.providers.iop import IopClient
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.runtime import RuntimeContext
@@ -325,6 +329,24 @@ def test_iop_rejects_radware_hcaptcha_html_challenge() -> None:
     assert diagnostics.accepted is False
     assert "iop_radware_challenge" in diagnostics.blocking_fallback_signals
     assert "iop_captcha_challenge" in diagnostics.blocking_fallback_signals
+
+
+def test_iop_meta_url_is_not_part_of_the_declared_article_doi():
+    client = IopClient(None, {})
+    url = IOP_SAMPLE_LANDING + "/meta"
+    html = _iop_loaded_article_with_residual_challenge_html().replace(
+        "<head>", f'<head><meta name="citation_doi" content="{IOP_SAMPLE_DOI}">'
+    )
+    for requested in (IOP_SAMPLE_DOI, IOP_SAMPLE_DOI + "/meta"):
+        metadata = {"doi": requested, "title": IOP_SAMPLE_TITLE}
+        raw = build_html_payload(client, html, url, metadata)
+        if requested == IOP_SAMPLE_DOI:
+            checked = client.validate_raw_payload_identity(requested, metadata, raw)
+            assert checked.content.diagnostics["identity"]["status"] == "match"
+        else:
+            with pytest.raises(ProviderFailure) as exc:
+                client.validate_raw_payload_identity(requested, metadata, raw)
+            assert exc.value.code == "identity_mismatch"
 
 
 def test_iop_accepts_loaded_article_body_with_residual_challenge_scripts() -> None:
@@ -1014,8 +1036,15 @@ def test_iop_constructed_adjacent_file_descriptions_stop_before_other_controls()
 
 
 def test_iop_constructed_licence_version_and_text_must_agree_in_the_panel():
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.source_audit import audit_source
+
     html = (
-        """<div class="article-content">
+        """<main><div id="page-content"><div class="article-content">
+        <div class="article-abstract"><h2 id="artAbst">Abstract</h2>
+        <div class="article-text"><p>A study of maps.</p></div></div>
+        <div class="linked-articles linked-articles--issue-nav"></div>
         <div class="wd-jnl-art-license">
         <div class="media-body">
         <p>Original content from this work may be used under the terms of the
@@ -1030,7 +1059,7 @@ def test_iop_constructed_licence_version_and_text_must_agree_in_the_panel():
             "We compared the licensing conditions for the independently obtained maps. "
             * 12
         )
-        + """</p></div></div></div>"""
+        + """</p></div></div></div></div></main>"""
     )
     client = IopClient(None, {})
     metadata = {"doi": IOP_SAMPLE_DOI}
@@ -1040,7 +1069,21 @@ def test_iop_constructed_licence_version_and_text_must_agree_in_the_panel():
     assert output.count("Creative Commons Attribution 4.0 licence") == 1
     assert "](http://creativecommons.org/licenses/by/3.0)" in output
     assert output.count("The original map has separate terms.") == 1
-    assert article.sections[0].kind == "back_matter"
+    assert article.sections[1].kind == "back_matter"
+    page = BeautifulSoup(html, "lxml")
+    selector = article.sections[1].source_selector
+    assert page.select_one(selector) is page.select_one(".wd-jnl-art-license")
+
+    def mismatches():
+        return [
+            i
+            for i in audit_source(payload.content, article)["checks"]["issues"]
+            if i["code"] == "section_owner_mismatch"
+        ]
+
+    assert not mismatches()
+    article.sections[1].source_selector = ".linked-articles"
+    assert mismatches()
 
 
 def test_iop_constructed_single_column_numeric_cell_requires_a_proclamation():

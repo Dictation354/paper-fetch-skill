@@ -1,0 +1,210 @@
+<article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta><article-id pub-id-type="doi">10.1371/journal.pgen.1005445</article-id></article-meta></front><body><sec>
+<table-wrap id="pgen.1005445.t001" position="float">
+<object-id pub-id-type="doi">10.1371/journal.pgen.1005445.t001</object-id>
+<label>Table 1</label> <caption><title>C-terminal peroxisomal target sequences (PTS1) of yeast <italic>IDP</italic> genes.</title></caption>
+<alternatives>
+<graphic id="pgen.1005445.t001g" position="float" mimetype="image" xlink:href="info:doi/10.1371/journal.pgen.1005445.t001" xlink:type="simple"/>
+<table>
+<colgroup span="1">
+<col align="left" valign="middle" span="1"/>
+<col align="left" valign="middle" span="1"/>
+<col align="left" valign="middle" span="1"/>
+<col align="left" valign="middle" span="1"/>
+<col align="left" valign="middle" span="1"/>
+</colgroup>
+<thead>
+<tr>
+<th align="left" rowspan="1" colspan="1">Species</th>
+<th align="left" rowspan="1" colspan="1">Gene name</th>
+<th align="left" rowspan="1" colspan="1">C-terminus<xref rid="t001fn001" ref-type="table-fn"><sup>a</sup></xref></th>
+<th align="left" rowspan="1" colspan="1">PTS1 score<xref rid="t001fn002" ref-type="table-fn"><sup>b</sup></xref></th>
+<th align="left" rowspan="1" colspan="1">Evaluation<xref rid="t001fn003" ref-type="table-fn"><sup>c</sup></xref></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>cerevisiae</italic></td>
+<td align="left" rowspan="1" colspan="1">YNL009W (<italic>IDP3</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>SSNEDKKGM<bold>CKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">5.3</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>paradoxus</italic></td>
+<td align="left" rowspan="1" colspan="1">spar257-g2.1 (<italic>IDP3</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>SSNGGKKDM<bold>CKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">6.7</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>mikatae</italic></td>
+<td align="left" rowspan="1" colspan="1">smik639-g9.1 (<italic>IDP3</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>VVNERKKSL<bold>CRL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">4.1</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>bayanus</italic></td>
+<td align="left" rowspan="1" colspan="1">sbayc655-g8.1 (<italic>IDP3</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>MIRSSTGSM<bold>CKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">1.4</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>C</italic>. <italic>glabrata</italic></td>
+<td align="left" rowspan="1" colspan="1">CAGL0H03663g (<italic>IDP3</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>EFNSHFNKP<bold>SKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">5.0</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>castellii</italic></td>
+<td align="left" rowspan="1" colspan="1">Scas695.13 (<italic>IDP3</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>GFEKISPTR<bold>CKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">1.4</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>cerevisiae</italic></td>
+<td align="left" rowspan="1" colspan="1">YLR174W (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>SRLKKEFEAAAL*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-36.0</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>paradoxus</italic></td>
+<td align="left" rowspan="1" colspan="1">spar136-g12.1 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>SRLKKEFEAAAL*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-36.0</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>C</italic>. <italic>glabrata</italic></td>
+<td align="left" rowspan="1" colspan="1">CAGL0B04917g (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>ENRIKSEFQKNF*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-33.2</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>S</italic>. <italic>castellii</italic></td>
+<td align="left" rowspan="1" colspan="1">Scas472.6 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>EKRLTREFKQIF*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-31.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><xref rid="t001fn004" ref-type="table-fn"><sup>d</sup></xref><italic>K</italic>. <italic>lactis</italic></td>
+<td align="left" rowspan="1" colspan="1">KLLA0F12342g (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>KRLDSEFKSSFN*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-45.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><xref rid="t001fn004" ref-type="table-fn"><sup>d</sup></xref><italic>A</italic>. <italic>gossypii</italic></td>
+<td align="left" rowspan="1" colspan="1">AAL022W (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>RLADGYKRLFCE*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-49.6</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"><monospace>RLFVNKKKQ<bold>AKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">5.2</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><xref rid="t001fn004" ref-type="table-fn"><sup>d</sup></xref><italic>S</italic>. <italic>kluyveri</italic></td>
+<td align="left" rowspan="1" colspan="1">SAKL0D08426g (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>EKRLIAAFRDEF*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-54.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"><monospace>FVTNFKSNL<bold>SKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">5.5</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><xref rid="t001fn004" ref-type="table-fn"><sup>d</sup></xref><italic>K</italic>. <italic>thermotolerans</italic></td>
+<td align="left" rowspan="1" colspan="1">KLTH0H12012g (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>EQRLIRSLKEDR*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-53.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"><monospace>VLYVALKRT<bold>ARM</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">1.9</td>
+<td align="left" rowspan="1" colspan="1">Targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><xref rid="t001fn004" ref-type="table-fn"><sup>d</sup></xref><italic>K</italic>. <italic>waltii</italic></td>
+<td align="left" rowspan="1" colspan="1">Kwal0.191 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>ERRLHQGFKSQS*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-33.5</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"/>
+<td align="left" rowspan="1" colspan="1"><monospace>AFIKALNPK<bold>AKL</bold>*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-0.8</td>
+<td align="left" rowspan="1" colspan="1">Twilight zone</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>C</italic>. <italic>lusitaniae</italic></td>
+<td align="left" rowspan="1" colspan="1">CLUG_01682 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>AVQERLNKNLGR*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-51.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>D</italic>. <italic>hansenii</italic></td>
+<td align="left" rowspan="1" colspan="1">DEHA0E24134g (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>AVAKRLNKNLGA*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-51.5</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>C</italic>. <italic>guilliermondii</italic></td>
+<td align="left" rowspan="1" colspan="1">CLUG_01682 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>AVKVRLDKNLAK*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-47.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>C</italic>. <italic>tropicalis</italic></td>
+<td align="left" rowspan="1" colspan="1">CTRG_00909 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>AVANRLNKNLGY*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-36.5</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>C</italic>. <italic>albicans</italic></td>
+<td align="left" rowspan="1" colspan="1">CAWG_01578 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>VANRLNKNLGYA*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-44.9</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+<tr>
+<td align="left" rowspan="1" colspan="1"><italic>L</italic>. <italic>elongisporus</italic></td>
+<td align="left" rowspan="1" colspan="1">LELG_00093 (<italic>IDP2</italic>)</td>
+<td align="left" rowspan="1" colspan="1"><monospace>VASRLNKNLGRS*</monospace></td>
+<td align="char" char="." rowspan="1" colspan="1">-27.6</td>
+<td align="left" rowspan="1" colspan="1">Not targeted</td>
+</tr>
+</tbody>
+</table>
+</alternatives>
+<table-wrap-foot>
+<fn id="t001fn001"><p><sup>a</sup>Marked in bold are the last 3 amino acids and stop codon (*) of the identified PTS1 sequences. Additional C-terminal residues may modulate targeting efficiency, with the last 12 C-terminal residues being most important.</p></fn>
+<fn id="t001fn002"><p><sup>b</sup>The PTS1 scores for the C-terminal sequences (last 12 residues) were obtained using the PTS1 predictor program [<xref rid="pgen.1005445.ref045" ref-type="bibr">45</xref>]. Positive values indicate high probability of peroxisomal targeting.</p></fn>
+<fn id="t001fn003"><p><sup>c</sup>Targeting was evaluated by the program’s value thresholds.</p></fn>
+<fn id="t001fn004"><p><sup>d</sup>The scores of cryptic PTS1 on +1-shifted frame were calculated for the <italic>IDP2</italic> genes of pre-WGD Saccaromycetaceae species, except for <italic>K</italic>. <italic>lactis</italic> where no cryptic PTS1 found. Cryptic PTS1 were also not found in <italic>IDP2</italic> genes of pre-WGD species belonging to the CTG group and of post-WGD species (neither in- or out of frame).</p></fn>
+</table-wrap-foot>
+</table-wrap>
+</sec></body></article>

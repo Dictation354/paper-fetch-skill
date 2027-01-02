@@ -228,11 +228,9 @@ def _asset_headers(self) -> dict[str, str]:
     return {"User-Agent": self.user_agent}
 
 
-def _landing_original_graphics(
-    self: FrontiersClient, landing_url: str, *, inputs=None
-) -> dict[str, str]:
+def _read_article_page(self: FrontiersClient, landing_url: str):
     if not _is_frontiers_url(landing_url):
-        return {}
+        return None
     try:
         landing = fetch_landing_html(
             landing_url,
@@ -243,11 +241,20 @@ def _landing_original_graphics(
             max_redirects=self.landing_max_redirects,
         )
     except (OSError, RequestFailure):
-        return {}
+        return None
     if int(landing.status_code or 200) >= 400:
-        return {}
+        return None
     content_type = header_value(landing.headers, "content-type", "text/html")
     if "html" not in normalize_text(content_type).lower():
+        return None
+    return landing
+
+
+def _landing_original_graphics(
+    self: FrontiersClient, landing_url: str, *, inputs=None
+) -> dict[str, str]:
+    landing = _read_article_page(self, landing_url)
+    if not landing:
         return {}
     if inputs is not None:
         inputs.add_resource(
@@ -260,7 +267,7 @@ def _landing_original_graphics(
     return _frontiers_original_graphics_from_landing(landing.html_text)
 
 
-def _landing_article_id(inputs, doi: str, context=None) -> str | None:
+def _landing_article_id(inputs, doi: str, context=None, *, client=None) -> str | None:
     """Older papers have an internal file number unrelated to the DOI suffix."""
     xml = inputs.sources.roots["primary"]
     route = _canonical_routes_from_url(inputs.sources.resources["primary"].url)
@@ -274,6 +281,22 @@ def _landing_article_id(inputs, doi: str, context=None) -> str | None:
         html = context.get_session_cache(
             ("frontiers_landing_source", route.landing_url)
         )
+        if html is None and client and xml.find(".//fig/graphic") is not None:
+            # An XML-first request may never have visited the article page.
+            # Request it once, only while resolving actual file controls.
+            landing = _read_article_page(client, route.landing_url)
+            html = (
+                landing.html_text
+                if landing and landing.final_url == route.landing_url
+                else ""
+            )
+            context.set_session_cache(
+                ("frontiers_landing_source", route.landing_url), html
+            )
+            context.set_session_cache(
+                ("frontiers_original_graphics", normalize_doi(doi), route.landing_url),
+                _frontiers_original_graphics_from_landing(html) if html else {},
+            )
         if not html:
             return None
         cached = Resource(
@@ -349,19 +372,41 @@ def _pending_supplementary(assets, doi, *, article_id=None):
 
 def apply_supplementary_urls(pending, api_url, entries, inputs) -> None:
     """Bind the publisher response to the XML controls before any transfer."""
+
+    def filename(value: str) -> str:
+        return re.sub(r"[\s_]+", "", value).casefold()
+
+    files: dict[str, list[Mapping[str, Any]]] = {}
+    for entry in entries:
+        if isinstance(entry, Mapping):
+            files.setdefault(filename(str(entry.get("name") or "")), []).append(entry)
+
+    # A shifted numbered series can have a unique filename in common while
+    # referring to different files. Do not assign it to either XML control.
+    requested = {filename(str(a["source_href"])) for a in pending}
+
+    def series(name: str) -> str:
+        return re.sub(r"\d+(?=\.[^.]+$)", "#", name)
+
+    conflicts = {series(n) for n in requested - files.keys()} & {
+        series(n) for n in files.keys() - requested
+    }
     for asset in pending:
-        name = re.sub(r"[\s_]+", "", str(asset["source_href"])).casefold()
-        matches = [
-            entry
-            for entry in entries
-            if isinstance(entry, Mapping)
-            and re.sub(r"[\s_]+", "", str(entry.get("name") or "")).casefold() == name
-        ]
+        name = filename(str(asset["source_href"]))
+        matches = files.get(name, [])
+        if series(name) in conflicts:
+            asset["not_archived_reason"] = (
+                "The numbered file series differs between the XML and the Frontiers index."
+            )
+            continue
         if len(matches) != 1:
             continue
         url = str(matches[0].get("downloadUrl") or "")
         parsed = urllib.parse.urlparse(url)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            continue
+        number = re.match(r"/(?:files/Articles|articles)/(\d+)/", parsed.path, re.I)
+        if number and _supplementary_api_url(number[1]) != api_url:
             continue
         asset.update(
             url=url,
@@ -388,7 +433,9 @@ def _resolve_supplementary_urls(
     resolved, pending, api_url = _pending_supplementary(assets, doi)
     if not pending:
         return resolved
-    article_id = _landing_article_id(inputs, doi, context) if inputs else None
+    article_id = (
+        _landing_article_id(inputs, doi, context, client=self) if inputs else None
+    )
     if article_id:
         api_url = _supplementary_api_url(article_id)
     try:
@@ -531,9 +578,15 @@ def download_related_assets(
             original_graphics = self._landing_original_graphics(
                 landing_url, inputs=inputs
             )
-        elif inputs is not None and (
-            landing := context.get_session_cache(
-                ("frontiers_landing_source", landing_url)
+            if inputs and "landing.html" not in inputs.resources:
+                context.set_session_cache(("frontiers_landing_source", landing_url), "")
+        elif (
+            original_graphics
+            and inputs is not None
+            and (
+                landing := context.get_session_cache(
+                    ("frontiers_landing_source", landing_url)
+                )
             )
         ):
             inputs.add_resource("landing.html", landing.encode(), landing_url, "html")
@@ -577,7 +630,11 @@ def download_related_assets(
         inventory = content.diagnostics.get("attached_supplementary")
         if inventory is None:
             supplementary_assets, failures = discover_frontiers_supplementary(
-                self, supplementary_assets, doi, inputs=content.source_inputs
+                self,
+                supplementary_assets,
+                doi,
+                inputs=content.source_inputs,
+                context=context,
             )
             body_result["asset_failures"].extend(failures)
         else:

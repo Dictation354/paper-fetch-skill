@@ -58,7 +58,18 @@ def published_title(root, heading, metadata, *, formatted=None):
         and re.sub(emphasis, "", alternative, flags=re.I) != visible
         and re.sub(rf"\s*{emphasis}\s*", "", alternative, flags=re.I) == visible
     )
-    if not spaced and visible.translate(str.maketrans("–‐’", "--'")) != alternative:
+    # The resolver can place each script tag on its own line. Require the
+    # complete formatted expression, including script attachment, to agree.
+    scripts = (
+        formatted
+        and re.search(r"\n<(?:sub|sup)>", alternative)
+        and re.sub(r"\s*(</?su[bp]>)\s*", r"\1", alternative) == formatted
+    )
+    if (
+        not spaced
+        and not scripts
+        and visible.translate(str.maketrans("–‐’", "--'")) != alternative
+    ):
         return {}
     selected = formatted or visible
     return {

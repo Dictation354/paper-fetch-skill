@@ -147,7 +147,9 @@ _MACROS = dict(zip(_GREEK, "αβγδεζηθικλμνξοπρστυφχψω", s
 _MACROS.update({k.title(): v.upper() for k, v in _MACROS.items()})
 _MACROS.update(
     {
-        "varepsilon": "ϵ",
+        "varrho": "ϱ",
+        "epsilon": "ϵ",
+        "varepsilon": "ε",
         "textbackslash": "\\",
         "backslash": "\\",
         "varphi": "ϕ",
@@ -164,6 +166,10 @@ _MACROS.update(
         "sim": "∼",
         "cong": "≅",
         "mapsto": "↦",
+        "wp": "℘",
+        "Leftarrow": "⇐",
+        "rightleftharpoons": "⇌",
+        "rightleftarrows": "⇄",
         "longmapsto": "⟼",
         "imath": "ı",
         "jmath": "ȷ",
@@ -181,6 +187,9 @@ _MACROS.update(
         "lceil": "⌈",
         "rceil": "⌉",
         "triangleq": "≜",
+        "bigtriangleup": "△",
+        "uparrow": "↑",
+        "downarrow": "↓",
         "longrightarrow": "⟶",
         "Longrightarrow": "⟹",
         "leftrightarrow": "↔",
@@ -219,11 +228,15 @@ _MACROS.update(
         "le": "≤",
         "ge": "≥",
         "leq": "≤",
+        "leqslant": "⩽",
         "geq": "≥",
         "neq": "≠",
         "cap": "∩",
         "cup": "∪",
         "approx": "≈",
+        "simeq": "≃",
+        "gtrsim": "≳",
+        "lesssim": "≲",
         "propto": "∝",
         "equiv": "≡",
         "hbar": "ℏ",
@@ -243,6 +256,7 @@ _MACROS.update(
         "cdots": "⋯",
         "to": "→",
         "rightarrow": "→",
+        "leftarrow": "←",
         "nabla": "∇",
         "int": "∫",
         "oint": "∮",
@@ -264,7 +278,7 @@ def _symbols(value: str) -> Iterator[str]:
     for char in value.translate(_ALIASES).replace("″", "′′").replace("‴", "′′′"):
         if (
             char
-            in "+-=<>:.,/\\^_!%±∓×÷⋅∑∏∞∩∪≈∝≅≤≥≠≡∫∮∂∇→↦⟼∘∼⟨⟩′⌣¯ˆ()[]{}∗⋆*⚫∥|∀∃∈⊕⇒∅⋮⋱…⋯∙︸;ˇ≪≫≶⪆⊂⊆∨∧⊎⊗⟦⟧⊤⊥⊙∉⌊⌋⌈⌉≜⟶⟹†‡↔⟷⇔≍"
+            in "+-=<>:.,/\\^_!%$±∓×÷⋅∑∏∞∩∪≈≃≳≲∝≅≤⩽≥≠≡∫∮∂∇←→↦⟼∘∼⟨⟩′⌣¯ˆ()[]{}∗⋆*⚫∥|∀∃∈⊕⇒∅⋮⋱…⋯∙︸;ˇ≪≫≶⪆⊂⊆∨∧⊎⊗⟦⟧⊤⊥⊙∉⌊⌋⌈⌉≜⟶⟹✓†‡↔⟷⇔≍℘⇐⇌⇄⌀√∊△↑↓"
         ):
             yield char
         else:
@@ -276,16 +290,31 @@ def _mathml(node: Tag | Element) -> Iterator[str]:
     if name == "mo" and _text(node) == "~":
         yield "∼"
         return
+    if name == "mo" and node.get("mathvariant") == "bold" and _text(node) in {"↑", "↓"}:
+        yield "bold:" + _text(node)
+        return
     if name == "mtext":
+        if (
+            isinstance(node, Tag)
+            and "ltx_mathvariant_bold" in node.get("class", ())
+            and (size := node.get("mathsize"))
+        ):
+            # LaTeXML table headings use sized bold labels, including a
+            # non-breaking space at the start of a subscript.
+            yield f"mtext:bold:{size}:{node.get_text()}"
+            return
         # Elsevier carries the TeX escape for literal underscores in mtext.
         yield from _symbols(_text(node).replace(r"\_", "_"))
         return
     if name in {"mi", "mn", "mo", "ms"}:
+        if name in {"mi", "mo"} and _text(node) in {"⌀", "√", "∊"}:
+            yield name + ":" + _text(node)
+            return
         if name == "mi" and node.get("mathvariant") == "monospace":
             yield "monospace"
         if name == "mi" and node.get("mathvariant") == "bold-fraktur":
             yield "bold-fraktur"
-        elif name == "mi" and (
+        elif name in {"mi", "mn"} and (
             node.get("mathvariant") == "fraktur"
             or len(_text(node)) == 1
             and unicodedata.name(_text(node), "").startswith(
@@ -302,10 +331,16 @@ def _mathml(node: Tag | Element) -> Iterator[str]:
     if name in {"msqrt", "mroot"}:
         yield "root"
     children = node.find_all(recursive=False) if isinstance(node, Tag) else list(node)
+    if name == "menclose" and node.get("notation") == "updiagonalstrike":
+        yield "cancel"
+        for child in children:
+            yield from _mathml(child)
+        yield "/cancel"
+        return
     if (
         name == "mmultiscripts"
         and [_name(child) for child in children]
-        == ["mo", "mprescripts", "mrow", "mrow"]
+        in (["mo", "mprescripts", "mrow", "mrow"], ["mi", "mprescripts", "none", "mo"])
         and not _text(children[2]).strip()
         and _text(children[3]).strip()
     ):
@@ -330,6 +365,13 @@ def _mathml(node: Tag | Element) -> Iterator[str]:
                 yield from _symbols(separators[min(i, len(separators)) - 1])
             yield from _mathml(child)
         yield from _symbols(str(node.get("close", ")")))
+        return
+    if name == "munderover" and len(children) == 3 and _text(children[0]) in {"⇌", "⇄"}:
+        # texmath nests the over-script inside the under-script.
+        yield "under"
+        yield from _mathml(children[1])
+        yield from _mathml(children[2])
+        yield _text(children[0])
         return
     if name == "mover" and len(children) == 2:
         accent = _text(children[1])
@@ -390,6 +432,15 @@ def _mathml(node: Tag | Element) -> Iterator[str]:
             continue
         if index == 1 and name == "mfrac":
             yield "denominator"
+        # A degree sign in a sequence of units or after a number is raised
+        # intrinsically. A lone degree inside msup already has that position.
+        if (
+            name == "mrow"
+            and len(children) > 1
+            and _name(child) == "mo"
+            and _text(child) == "°"
+        ):
+            yield "^"
         if index == 1 and name in {"msub", "msubsup", "munderover", "munder"}:
             yield "subscript"
         if (index == 1 and name == "msup") or (
@@ -401,6 +452,14 @@ def _mathml(node: Tag | Element) -> Iterator[str]:
 
 
 def _latex_symbols(value: str) -> Iterator[str]:
+    # Compare MathML operators as glyphs, keeping their exact position.
+    # Fixed delimiters have equal minimum and maximum sizes.
+    value = re.sub(
+        r'\\mmlToken\{mo\}(?:\[stretchy="false"\]|\[minsize="([0-9.]+em)" maxsize="\1"\])?'
+        r"\{([⊤′()\[\]]|\\U007[BD])\}",
+        lambda m: {r"\U007B": r"\{", r"\U007D": r"\}", "′": r"\prime"}.get(m[2], m[2]),
+        value,
+    )
     # Keep the sequence, including multiple instances of the same identifier.
     # A prime is superscript by definition. A separate caret for the same
     # prime group is optional in TeX and presentation MathML.
@@ -419,10 +478,29 @@ def _latex_symbols(value: str) -> Iterator[str]:
     value = re.sub(
         r"\\underset\{((?:[^{}]|\{[^{}]*\})+)\}\{\\lim\s*\}", r"\\lim_{\1}", value
     )
-    groups: list[bool] = []
+    value = value.replace(r'\mmlToken{mi}[mathvariant="normal"]{…}', "…")
+    groups: list[str] = []
     numerator = False
-    for match in re.finditer(r"\\[A-Za-z]+|\\.|\S", value):
+    for match in re.finditer(
+        r"\\mmlToken\{(mi|mo)\}\{([⌀√∊])\}|"
+        r'\\mmlToken\{mtext\}\[mathvariant="bold" mathsize="([0-9.]+em)"\]\{([^{}]*)\}|'
+        r"\\boldsymbol\{\\(up|down)arrow\}|"
+        r"\\[A-Za-z]+|\\.|\S",
+        value,
+    ):
         term = match.group()
+        if match[1]:
+            yield match[1] + ":" + match[2]
+            continue
+        if match[3]:
+            yield "mtext:bold:" + match[3] + ":" + match[4].replace(r"\U00A0", "\xa0")
+            continue
+        if match[5]:
+            yield "bold:↑" if match[5] == "up" else "bold:↓"
+            continue
+        # Bare TeX dollars delimit math. Only \$ supplies a literal symbol.
+        if term == "$":
+            continue
         if term == r"\\":
             yield "row"
             continue
@@ -433,15 +511,24 @@ def _latex_symbols(value: str) -> Iterator[str]:
             yield "′"
             continue
         if term == "{":
-            groups.append(numerator)
+            groups.append(
+                "denominator"
+                if numerator
+                else "/cancel"
+                if value.endswith(r"\cancel", 0, match.start())
+                else ""
+            )
             numerator = False
             continue
         if term == "}":
-            if groups and groups.pop():
-                yield "denominator"
+            if groups and (end := groups.pop()):
+                yield end
             continue
         if term.startswith("\\"):
             macro = term[1:]
+            if macro == "cancel":
+                yield "cancel"
+                continue
             if macro in _FORMAT or macro in {",", ";", ":", "!"}:
                 continue
             if macro == "mathtt":
@@ -694,7 +781,7 @@ def _tex_diagnostic(
         return False
     rejected = not responses[0].valid
     converted = not original
-    if actual.degraded != rejected or (converted and not rejected):
+    if (not converted and actual.degraded != rejected) or (converted and not rejected):
         return False
     value = actual.latex if converted else expression
     if converted:
@@ -717,6 +804,20 @@ def _tex_diagnostic(
             continue
         if converted:
             styles = d.get("style_degradations")
+            if not actual.degraded:
+                proof = d.get("equivalence") or {}
+                return bool(
+                    not styles
+                    and proof.get("status") == "equivalent"
+                    and proof.get("structure_sha256")
+                    and any(
+                        v.mathml
+                        and v.node_id == node.get("id")
+                        and v.source_tex == expression
+                        and v.backend == d["backend"]
+                        for v in fallback
+                    )
+                )
             if not styles or (
                 re.search(r"\\sc(?![A-Za-z])", expression)
                 and "small-caps" not in styles

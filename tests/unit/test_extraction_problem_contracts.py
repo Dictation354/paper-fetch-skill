@@ -81,8 +81,7 @@ def test_tandf_layout_list_keeps_bullets_numbering_and_inline_semantics():
     parts = read_blocks(soup.section)
     assert [p.explicit_markers for p in parts] == [("•",), ("(3)",)]
     markdown = Section("Results", 2, "body", segments=parts).text
-    assert "- • Highlight *x*." in markdown
-    assert r"- (3) *X*<sup>2</sup>\*D\_LST." in markdown
+    assert markdown == "- Highlight *x*.\n\n" + r"+ (3) *X*<sup>2</sup>\*D\_LST."
 
 
 def test_aip_editor_badge_is_not_part_of_the_article_title():

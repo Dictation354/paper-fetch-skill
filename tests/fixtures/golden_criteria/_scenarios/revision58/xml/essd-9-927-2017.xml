@@ -1,0 +1,14 @@
+<article xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table" dtd-version="3.0"><front><article-meta><article-id pub-id-type="doi">10.5194/essd-9-927-2017</article-id><title-group><article-title>Anthropogenic land use estimates for the Holocene – HYDE 3.2</article-title>
+      </title-group></article-meta></front><body><sec id="Ch1.S3.SS2.SSSx4" specific-use="unnumbered">
+  <title>Grazing land</title>
+<p id="d1e1977">Current reference map for grazing land allocation:
+
+                  <disp-formula id="Ch1.E10" content-type="numbered"><mml:math id="M54" display="block"><mml:mrow><mml:mstyle class="stylechange" displaystyle="true"/><mml:msub><mml:mtext>Wgrazing</mml:mtext><mml:mn mathvariant="normal">2010</mml:mn></mml:msub><mml:mo>=</mml:mo><mml:msub><mml:mtext>Wgrazing_satellite</mml:mtext><mml:mn mathvariant="normal">2010</mml:mn></mml:msub><mml:mo>.</mml:mo></mml:mrow></mml:math></disp-formula>
+
+            We multiply the historical weighting maps for grazing land allocation:
+
+                  <disp-formula id="Ch1.E11" content-type="numbered"><mml:math id="M55" display="block"><mml:mrow><mml:mstyle displaystyle="true" class="stylechange"/><?xmltex \hack{\hbox\bgroup\fontsize{9.2}{9.2}\selectfont$\displaystyle}?><mml:msub><mml:mtext mathvariant="normal">Wgrazing</mml:mtext><mml:mi>t</mml:mi></mml:msub><mml:mo>=</mml:mo><mml:msub><mml:mtext>Wpopd</mml:mtext><mml:mi>t</mml:mi></mml:msub><mml:mo>⋅</mml:mo><mml:mtext>Wbiome</mml:mtext><mml:mo>⋅</mml:mo><mml:mtext>Wnpp</mml:mtext><mml:mo>⋅</mml:mo><mml:mtext>Wtemp_grazing</mml:mtext><mml:mo>.</mml:mo><?xmltex \hack{$\egroup}?></mml:mrow></mml:math></disp-formula>
+
+            See Table S6 for original input data and Fig. 3 for the grazing land
+allocation scheme.</p>
+</sec></body></article>

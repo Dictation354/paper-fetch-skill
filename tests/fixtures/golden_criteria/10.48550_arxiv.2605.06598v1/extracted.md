@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14614
+token_estimate: 14615
 ---
 
 # Mathematical Modeling of Early Embryonic Cell Cycles of *Drosophila melanogaster*
@@ -245,7 +245,7 @@ $$
 \end{aligned}\tag{8}
 $$
 
-With standard numerical techniques (we used the roots method from NumPy which estimates the roots as the eigenvalues of the companion matrix), one can compute its nine roots which are all isolated and simple. Only one root is real and it also lies in the interval $[0,1]$. It leads to the unique steady state
+With standard numerical techniques (we used the `roots` method from NumPy which estimates the roots as the eigenvalues of the companion matrix), one can compute its nine roots which are all isolated and simple. Only one root is real and it also lies in the interval $[0,1]$. It leads to the unique steady state
 
 $$
 \begin{aligned}

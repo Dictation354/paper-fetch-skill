@@ -385,6 +385,11 @@ def read_html_object(
         if node.get("data-paper-fetch-layout") == "equation":
             return read_blocks(node, source, source_url=source_url)
         row = _definition(node, source, "table")
+        parent = node.find_parent(["figure", "table"])
+        if parent and parent.get("data-paper-fetch-panel-group") == "tabular":
+            from .html.shared import source_selector
+
+            row.update(parent_anchor=source_selector(parent), parent_role="table_body")
         if cap := node.find("caption", recursive=False):
             row["rich_caption"] = read_blocks(
                 cap,
@@ -392,7 +397,7 @@ def read_html_object(
                 source_url=source_url,
             )
         return read_table(node, source, source_url, row=row)
-    if node.select_one(
+    if node.get("data-paper-fetch-panel-group") != "tabular" and node.select_one(
         'table:not([data-paper-fetch-layout="equation"]), '
         "[data-paper-fetch-table-key], [data-paper-fetch-object-key]"
     ):
@@ -515,19 +520,19 @@ def _figure(node: Tag, source: SourceRef, source_url: str) -> tuple[Segment, ...
         row["heading"] = label
     if title := attr(node, "data-paper-fetch-title"):
         row["title"] = title
-    captions = node.select(
-        "figcaption, .c-article-section__figure-description, .figure__caption-text, .fig-caption, .caption"
-    )
+    rules = _inputs().html_rules
+    captions = node.select(rules.figure_captions if rules else "figcaption")
     owned = [
         c
         for c in captions
         if c.find_parent("figure") is node
         and not any(any(p is a for a in captions) for p in c.parents)
     ]
+    tabular = node.get("data-paper-fetch-panel-group") == "tabular"
     images = [
         i
         for i in node.select("img")
-        if i.find_parent("figure") is node
+        if i.find_parent(["figure", "table"] if tabular else "figure") is node
         and (
             i.get("data-paper-fetch-inline-src")
             or i.get("data-paper-fetch-source-kind")
@@ -560,7 +565,7 @@ def _figure(node: Tag, source: SourceRef, source_url: str) -> tuple[Segment, ...
         for field in ("source_asset_format", "source_filename", "dom_id"):
             if value := attr(image, "data-paper-fetch-" + field.replace("_", "-")):
                 detail[field] = value
-        if len(images) > 1 and (panel := attr(image, "id")):
+        if (tabular or len(images) > 1) and (panel := attr(image, "id")):
             aliases = (
                 [*row.get("reference_targets", ())]
                 if not group and not definitions

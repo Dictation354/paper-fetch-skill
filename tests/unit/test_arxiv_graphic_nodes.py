@@ -560,6 +560,119 @@ def test_constructed_latexml_table_alias_needs_a_unique_number_and_matching_refe
     assert "https://arxiv.org/html/2401.00001v1#A1.T2" in wrong.markdown_text
 
 
+def test_numbered_figure_owns_interleaved_graphics_and_tabular_panels():
+    from dataclasses import replace
+
+    from paper_fetch.models.render import render_document
+    from paper_fetch.models.render_map import RenderMap
+    from paper_fetch.models.schema import ArticleModel, Metadata
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.latexml import _check_graphics
+    from tests.support.verification.source_coverage import source_elements
+
+    def grid(name):
+        return f"""<div class="ltx_flex_cell"><div class="ltx_figure_panel">
+        <table id="{name}" class="ltx_tabular"><tbody>
+        <tr><th>Run</th><td>{name}</td></tr></tbody></table></div></div>"""
+
+    picture = """<div class="ltx_flex_cell"><img class="ltx_figure_panel"
+        id="S1.F2.g1" src="plot.png"></div>"""
+    native = f"""<figure class="ltx_figure" id="S1.F2">
+        <div class="ltx_flex_figure">{grid("first")}{picture}{grid("last")}</div>
+        <figcaption><span class="ltx_tag_figure">Figure 2:</span> Results</figcaption>
+        </figure>"""
+    result = _section(native)
+    figure, *children = result.sources.registry.objects.values()
+    assert (figure.kind, figure.label, figure.reference_targets) == (
+        "figure",
+        "Figure 2",
+        ("S1.F2",),
+    )
+    assert figure.caption_bound and not figure.parts
+    assert [(c.kind, c.reference_targets, len(c.parts)) for c in children] == [
+        ("table", ("first",), 1),
+        ("figure_panel", ("S1.F2.g1",), 0),
+        ("table", ("last",), 1),
+    ]
+    assert all(c.parent_object_id == figure.object_id for c in children)
+    assert [c.parent_role for c in children] == ["table_body", "panel", "table_body"]
+    text = result.markdown_text
+    assert text.count("plot.png") == text.count("Results") == 1
+    assert text.index("first") < text.index("![Figure 2]") < text.index("last")
+    assert text.index("last") < text.index("**Figure 2:** Results")
+
+    def issues(article, objects):
+        original = article.sources.roots["primary"]
+        paths = {id(node): path for path, node in source_elements(original)}
+        checks = Checks()
+        _check_graphics(
+            checks,
+            original.article,
+            article.sources.resources["primary"],
+            paths,
+            objects,
+            {},
+            {},
+        )
+        return {issue.code for issue in checks.issues}
+
+    first, plot, last = children
+    assert not issues(result, [figure, first, plot, last])
+    assert "block_order_changed" in issues(result, [figure, plot, first, last])
+    assert "object_binding_unresolved" in issues(
+        result, [figure, replace(first, parent_object_id=None), plot, last]
+    )
+    assert "object_binding_unresolved" in issues(
+        result, [figure, first, replace(plot, parent_object_id=None), last]
+    )
+
+    # A figure constructed entirely of tabular panels retains its figure number.
+    grids = _section(native.replace(picture, ""))
+    owner, left, right = grids.sources.registry.objects.values()
+    assert owner.kind == "figure" and owner.label == "Figure 2"
+    assert left.parent_object_id == right.parent_object_id == owner.object_id
+    assert not issues(grids, [owner, left, right])
+
+    article = ArticleModel(
+        doi="10.48550/arxiv.2401.00001v1",
+        source="arxiv_html",
+        metadata=Metadata(title="Panels"),
+        sections=grids.body_sections,
+        object_registry=grids.sources.registry,
+    )
+    cursors = RenderMap()
+    limited, stopped = render_document(
+        article,
+        include_refs="all",
+        asset_profile="none",
+        max_tokens=65,
+        cursors=cursors,
+    )
+    assert stopped and "first" in limited and "last" not in limited
+    assert cursors.visibility(left.object_id) == "fully_rendered"
+    assert cursors.visibility(right.object_id) == "omitted_by_budget"
+    assert cursors.visibility(owner.object_id) == "partially_rendered"
+
+    embedded = _section(
+        native.replace("first</td>", 'first<img src="cell.png"></td>').replace(
+            "Results", 'Results <svg class="ltx_picture"><path d="M1 2"/></svg>'
+        )
+    )
+    owner, grid1, cell, plot, grid2, glyph = embedded.sources.registry.objects.values()
+    assert (cell.parent_role, cell.parent_object_id) == ("table_cell", grid1.object_id)
+    assert (glyph.parent_role, glyph.parent_object_id) == ("caption", owner.object_id)
+    assert not issues(embedded, [owner, grid1, cell, plot, grid2, glyph])
+    assert "object_binding_unresolved" in issues(
+        embedded,
+        [owner, grid1, cell, plot, grid2, replace(glyph, parent_object_id=None)],
+    )
+
+    # LaTeXML also prints table numbers with ltx_tag_figure.
+    table = _section(native.replace("Figure 2:", "Table 2:"))
+    owner = next(iter(table.sources.registry.objects.values()))
+    assert (owner.kind, owner.label, len(owner.parts)) == ("table", "Table 2:", 2)
+
+
 def test_constructed_untitled_flex_column_does_not_replace_an_explicit_panel_parent():
     def panel(label):
         return f"""<div class="ltx_flex_cell"><figure class="ltx_figure ltx_figure_panel" id="S1.F1.{label}">
@@ -1067,6 +1180,12 @@ def test_constructed_prescripts_and_fraktur_require_original_position_and_style(
     assert not compare(script, r"\times_{}^{(0)}")
     assert not compare(script, r"{}_{}^{(0)}")
     assert not compare(script, r"{}_{}^{(1)}\times")
+    degrees = """<mmultiscripts><mi>E</mi><mprescripts></mprescripts>
+    <none></none><mo>∘</mo></mmultiscripts>"""
+    assert compare(degrees, r"{}_{}^{\circ}E")
+    assert not compare(degrees, r"E_{}^{\circ}")
+    assert not compare(degrees, "E")
+    assert not compare(degrees, r"{}_{}^{\circ}N")
     assert compare("<mi>𝔤</mi>", r"\mathfrak{g}")
     assert compare("<mi>ℜ</mi>", r"\Re")
     assert not compare("<mi>ℜ</mi>", r"R")
@@ -2281,3 +2400,87 @@ def test_constructed_multipart_table_has_one_shared_label_and_ordered_grids():
             1,
             1,
         ]
+
+
+def test_shared_name_lines_require_the_complete_ordered_catalogue():
+    from paper_fetch.providers._arxiv_authors import arxiv_byline
+
+    def extract(lines, names):
+        creators = "".join(
+            f'<span class="ltx_creator ltx_role_author"><span class="ltx_personname">{line}</span></span>'
+            for line in lines
+        )
+        article = BeautifulSoup(
+            f'<article class="ltx_document"><div class="ltx_authors">{creators}</div></article>',
+            "lxml",
+        ).article
+        return arxiv_byline(
+            article, "https://arxiv.org/html/2401.00001v1", catalogue_authors=names
+        )
+
+    names = ["Lin Xu", "Fay Li", "Tom Kay", "Jay Rao"]
+    pair = ["Lin XuFay Li", "Tom Kay &amp; Jay Rao"]
+    assert extract(pair, names)["authors"] == names
+    assert extract(pair, names[::-1])["authors"] != names
+    boxes = [
+        f'<span class="ltx_parbox"><span class="ltx_p">{line}</span></span>'
+        for line in ["Lin Xu*, Fay Li*, Tom Kay, Jay Rao", "Lab X, Lab Y"]
+    ]
+    assert extract(boxes, names)["authors"] == names
+    assert extract(boxes, names[:-1])["authors"] != names[:-1]
+    marked = [
+        "Lin Xu<sup>∗†</sup> &amp;Fay Li<sup>∗</sup>, Tom Kay, Jay Rao<sup>†</sup>"
+        "<br><sup>†</sup>Institute<br><sup>∗</sup>Equal contribution."
+    ]
+    result = extract(marked, names)
+    assert result["authors"] == names
+    cards = result["author_records"]
+    assert [bool(c["affiliation_ids"]) for c in cards] == [True, False, False, True]
+    assert result["contributions"][0]["author_ids"] == [
+        c["author_id"] for c in cards[:2]
+    ]
+    assert extract(marked, names[::-1])["authors"] != names
+
+
+def test_bold_name_continuation_in_contact_requires_the_catalogue_suffix():
+    from paper_fetch.providers._arxiv_authors import arxiv_byline
+    from paper_fetch.providers._arxiv_metadata import _merge_byline
+
+    native = """<article class="ltx_document"><div class="ltx_authors">
+      <span class="ltx_creator ltx_role_author"><span class="ltx_personname">Ana Yu</span>
+      <span class="ltx_contact ltx_role_affiliation"><span class="ltx_contact_name">Affiliation:</span>[1pt]
+      <span class="ltx_text ltx_font_bold">Bo Lee, Tom Joy</span></span></span></div></article>"""
+    for last in ["Tom Joy", "Pat Joy"]:
+        names = ["Ana Yu", "Bo Lee", last]
+        article = BeautifulSoup(native, "lxml").article
+        front = arxiv_byline(
+            article, "https://arxiv.org/html/2401.00001v1", catalogue_authors=names
+        )
+        merged = dict(front)
+        _merge_byline(merged, front, {"authors": names})
+        if last == "Tom Joy":
+            assert merged["authors"] == names
+            assert not merged["affiliations"]
+        else:
+            assert merged["authors"] == ["Ana Yu"]
+            assert merged["affiliations"][0]["text"].endswith("Bo Lee, Tom Joy")
+        assert "[1pt]" in article.get_text()
+
+
+def test_mathml_operator_tokens_keep_square_brackets_transpose_and_order():
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    source = BeautifulSoup(
+        '<math><mo stretchy="false">[</mo><msup><mi>x</mi><mo>⊤</mo></msup>'
+        '<mo stretchy="false">]</mo></math>',
+        "lxml",
+    ).math
+    expected = tuple(_mathml(source))
+    value = r'\mmlToken{mo}[stretchy="false"]{[}x^{\mmlToken{mo}{⊤}}\mmlToken{mo}[stretchy="false"]{]}'
+    assert tuple(_latex_symbols(value)) == expected
+    for bad in (
+        value.replace("⊤", "⊥"),
+        value.replace("{]}", "{[}"),
+        value.replace("mo", "mi"),
+    ):
+        assert tuple(_latex_symbols(bad)) != expected

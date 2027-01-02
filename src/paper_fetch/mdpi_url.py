@@ -85,3 +85,14 @@ def mdpi_landing_url_from_doi(doi: str | None) -> str | None:
             f"{int(volume)}/{int(issue)}/{int(article_number)}"
         )
     return None
+
+
+def mdpi_image_locator(host: str, path: str, query: str) -> tuple[str, set[str]]:
+    """Unify the publisher's two image origins and numeric deployment timestamps."""
+    if (
+        host in {*MDPI_HOSTS, "pub.mdpi-res.com"}
+        and "/article_deploy/html/images/" in path
+    ):
+        timestamp = query.removesuffix("=")
+        return "www.mdpi.com", {timestamp} if timestamp.isdigit() else set()
+    return host, set()

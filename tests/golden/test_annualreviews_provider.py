@@ -596,6 +596,10 @@ def test_article_license_precedes_unassigned_equal_contribution(tmp_path):
         "#html-body .article-title-and-authors > .author-footnote > p"
     )
     assert not empty.get_text(strip=True)
+    badge = empty.select_one("span.capture-id > img.inline-formula")
+    logo = "/docserver/ahah/fulltext/control/6/1/combined_OA_CC_logo_XML.png"
+    assert badge["src"].split("?")[0] == logo
+    assert all(logo.encode() not in files[name] for name in ("body.md", "objects.json"))
     assert "This work is licensed under a" in notice.get_text()
     assert notice.a["href"] == "http://creativecommons.org/licenses/by/4.0/"
     assert article.metadata.license_urls == [notice.a["href"]]

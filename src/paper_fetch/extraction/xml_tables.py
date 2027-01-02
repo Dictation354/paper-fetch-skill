@@ -90,7 +90,7 @@ def _jats_blocks(
 
     def add(path: str, block: Segment) -> None:
         head = path[len(ref.node_path) + 1 :].partition("/")[0]
-        key = ref.node_path + "/" + head
+        key = ref.node_path + "/" + head if head else ref.node_path
         pieces[key] = (*pieces.get(key, ()), block)
 
     for child in node:

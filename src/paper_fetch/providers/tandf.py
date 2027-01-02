@@ -30,6 +30,8 @@ __all__ = ["TandfClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    required_resources=lambda params, _: list(params.get("table_csv", {}).values()),
+    snapshot_parameters=("table_csv",),
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_tandf_html.extract_source_markdown,
         prepare_browser_page=_tandf_page.prepare_browser_page,

@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from bs4 import Tag
+from bs4 import NavigableString, Tag
 
 from ..extraction.markdown_render.sections import (
     BodyEvidence,
@@ -276,6 +276,20 @@ def _read_ieee_html(
 
     prepare_retained_object_links(article, source_url)
     mark_source_selectors(article)
+    # Xplore can place a section heading and unsegmented column titles directly
+    # inside a grid, before its first row. The string supplies no cell boundary.
+    for table in article.select(":scope > table, :scope > .section > table"):
+        row = table.select_one(":scope > tr:first-child, :scope > h1:first-child + tr")
+        if not row:
+            continue
+        for prefix in reversed(list(row.previous_siblings)):
+            if isinstance(prefix, Tag):
+                table.insert_before(prefix.extract())
+            elif type(prefix) is NavigableString and prefix.strip():
+                paragraph = Tag(name="p")
+                paragraph["data-paper-fetch-path"] = table["data-paper-fetch-path"]
+                paragraph.append(prefix.extract())
+                table.insert_before(paragraph)
     for obj in article.select("div.figure.figure-full"):
         obj["data-paper-fetch-source"] = source_selector(obj)
     for region in article.select("div.section, div.section_2, div.algorithm"):
@@ -288,13 +302,46 @@ def _read_ieee_html(
         ".section_2 > .header.article-hdr > h2, .algorithm > .header.article-hdr > h2"
     ):
         heading.name = "h3"
-    # TBME has a terminal acknowledgement paragraph after the numbered sections.
+    for region in article.select("section[id]"):
+        if re.fullmatch(r"app\d+[a-z]?", str(region["id"]), re.I):
+            region["data-paper-fetch-section-kind"] = "back_matter"
+    # Xplore places an appendix title and its numbered subsections side by side.
+    for title in article.select(":scope > h1"):
+        appendix = re.match(r"Appendix ([A-Z])\b", title.get_text(" ", strip=True))
+        if not appendix:
+            continue
+        parent = None
+        for part in title.find_next_siblings():
+            subhead = part.select_one(":scope > .header.article-hdr > .kicker + h2")
+            if (
+                part.get("data-paper-fetch-section-kind") != "back_matter"
+                or not subhead
+                or not (marker := subhead.find_previous_sibling())
+                or not re.fullmatch(
+                    appendix[1] + r"\.\d+\.", marker.get_text(strip=True)
+                )
+            ):
+                break
+            subhead.insert(0, marker.get_text(strip=True) + " ")
+            marker.decompose()
+            if parent is None:
+                parent = title.wrap(
+                    Tag(
+                        name="section",
+                        attrs={"data-paper-fetch-section-kind": "back_matter"},
+                    )
+                )
+            parent.append(part.extract())
+    # Acknowledgments may close the article or immediately precede its appendix.
     for heading in article.select(":scope > section + h3"):
         paragraph = heading.find_next_sibling()
         if (
             paragraph is not None
             and paragraph.name == "p"
-            and paragraph.find_next_sibling() is None
+            and (
+                (following := paragraph.find_next_sibling()) is None
+                or following.get("data-paper-fetch-section-kind") == "back_matter"
+            )
             and heading.get_text(" ", strip=True).casefold()
             in {"acknowledgment", "acknowledgments"}
         ):
@@ -307,9 +354,6 @@ def _read_ieee_html(
             )
             heading.wrap(wrapper)
             wrapper.append(paragraph.extract())
-    for region in article.select("section[id]"):
-        if re.fullmatch(r"app\d+[a-z]?", str(region["id"]), re.I):
-            region["data-paper-fetch-section-kind"] = "back_matter"
     for kind, selector in (
         ("abstract", "section.abstract, #abstract, [role=doc-abstract]"),
         ("supplementary", IEEE_SUPPLEMENTARY_SCOPE),

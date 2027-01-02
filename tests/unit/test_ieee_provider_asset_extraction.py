@@ -6,6 +6,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.providers import (
     _ieee_html,
@@ -745,3 +747,160 @@ def test_ieee_formula_diagnostics_survive_the_article_boundary():
         i["code"] == "formula_diagnostic_missing"
         for i in audit_source(raw.content, restored)["checks"]["issues"]
     )
+
+
+def test_ieee_initials_require_a_complete_ordered_byline_for_the_same_doi():
+    doi = "10.1109/example"
+    names = ["Jörg Example", "Mina Van Ho", "Robert Reader"]
+
+    def merged(base, identifier=doi):
+        return _ieee_metadata._merge_ieee_metadata(
+            {"doi": identifier, "authors": base},
+            {"doi": doi, "authors": [{"name": name} for name in names]},
+            "https://ieeexplore.ieee.org/document/123/",
+        )
+
+    abbreviated = ["J Example", names[1], "R Reader"]
+    metadata = merged(abbreviated)
+    assert metadata["authors"] == names
+    assert [a.display_name for a in metadata["author_records"]] == names
+    for fallback in (abbreviated[:1], abbreviated[::-1], ["Jim Example", *names[1:]]):
+        assert merged(fallback)["authors"] == names + [
+            n for n in fallback if n not in names
+        ]
+    assert merged(abbreviated, "10.1109/other")["authors"] == names + [
+        "J Example",
+        "R Reader",
+    ]
+
+
+def test_ieee_ascii_byline_keeps_publisher_accents_without_merging_other_names():
+    doi = "10.1109/example"
+    names = ["Alberto Garcés-Jiménez", "José Antonio Example"]
+
+    def merged(base):
+        return _ieee_metadata._merge_ieee_metadata(
+            {"doi": doi, "authors": base},
+            {"doi": doi, "authors": [{"name": name} for name in names]},
+            "https://ieeexplore.ieee.org/document/123/",
+        )["authors"]
+
+    plain = ["Alberto Garces-Jimenez", "Jose Antonio Example"]
+    assert merged(plain) == names
+    for other in (
+        "Alberto Garcia-Jimenez",
+        "Alberto Garcès-Jiménez",
+        "Albert Garces-Jimenez",
+    ):
+        base = [other, plain[1]]
+        assert merged(base) == names + base
+
+
+def test_ieee_numbered_appendix_headings_stay_with_their_printed_titles():
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from tests.support.verification.source_audit import audit_source
+
+    html = """<div id="article">
+    <div class="section" id="sec1"><div class="header article-hdr">
+    <div class="kicker">SECTION 1</div><h2>Main</h2></div><p>Main paragraph.</p></div>
+    <h3>ACKNOWLEDGMENTS</h3><p>We thank our reviewers.</p>
+    <h1>Appendix A Examples</h1>
+    <div class="section" id="app1A"><h2><div class="header article-hdr">
+    <div class="kicker">A.1.</div><h2>First</h2></div></h2><p>First text.</p></div>
+    <div class="section" id="app1B"><h2><div class="header article-hdr">
+    <div class="kicker">A.2.</div><h2>Second</h2></div></h2><p>Second text.</p></div>
+    </div>"""
+    raw = _raw_ieee_html_payload(
+        doi="10.1109/example",
+        article_number="123",
+        html_text=html,
+        source_url="https://ieeexplore.ieee.org/rest/document/123/",
+    )
+    client = IeeeClient(RecordingTransport({}), {})
+    article = client.to_article_model(raw.content.merged_metadata, raw)
+    restored = article_from_payload(model_to_payload(article))
+    main, thanks, appendix, first, second = restored.sections[-5:]
+    assert main.heading == "1. Main" and main.kind == "body"
+    assert thanks.kind == appendix.kind == first.kind == second.kind == "back_matter"
+    assert first.parent_id == second.parent_id == appendix.section_id
+    assert first.heading == "A.1. First" and second.heading == "A.2. Second"
+    output = restored.to_ai_markdown(max_tokens="full_text")
+    for label in ("## 1. Main", "## A.1. First", "## A.2. Second"):
+        assert output.count(label) == 1
+
+    def issues():
+        return {
+            i["code"] for i in audit_source(raw.content, restored)["checks"]["issues"]
+        }
+
+    assert not issues()
+    first.rich_heading, second.rich_heading = second.rich_heading, first.rich_heading
+    assert "section_owner_mismatch" in issues()
+    first.rich_heading, second.rich_heading = second.rich_heading, first.rich_heading
+    second.rich_heading = second.rich_heading[1:]
+    assert "inline_semantics_lost" in issues()
+    restored.sections.remove(second)
+    assert "block_missing" in issues()
+
+
+@pytest.mark.parametrize(
+    ("title", "prefix"),
+    [("<h1>Glossary</h1>", "KeyMeaning"), ("", "AbbreviationExpansion")],
+)
+def test_ieee_table_prefix_stays_before_the_rows_without_invented_cells(title, prefix):
+    from tests.support.verification.source_audit import audit_source
+
+    html = f"""<div id="article"><table>{title}{prefix}
+    <tr><td>AE</td><td>Autoencoder</td></tr></table></div>"""
+    raw = _raw_ieee_html_payload(
+        doi="10.1109/example",
+        article_number="123",
+        html_text=html,
+        source_url="https://ieeexplore.ieee.org/rest/document/123/",
+    )
+    article = IeeeClient(RecordingTransport({}), {}).to_article_model(
+        raw.content.merged_metadata, raw
+    )
+    section = article.sections[-1]
+    leading, grid = section.segments
+    assert section.heading == ("Glossary" if title else "")
+    assert leading.source.node_path == grid.source.node_path
+    output = article.to_ai_markdown(max_tokens="full_text")
+    assert output.count(prefix) == 1 and output.index(prefix) < output.index("<table>")
+    assert output.count("<td>") == 2
+    if title:
+        assert output.index("# Glossary") < output.index(prefix)
+
+    def issues():
+        return {
+            i["code"] for i in audit_source(raw.content, article)["checks"]["issues"]
+        }
+
+    assert not issues()
+    section.segments = (grid, leading)
+    assert "inline_semantics_lost" in issues()
+    section.segments = (grid,)
+    assert "inline_semantics_lost" in issues()
+    if title:
+        section.source_selector = "#article"
+        assert "section_owner_mismatch" in issues()
+
+
+def test_ieee_explicit_table_header_remains_a_row():
+    result = _ieee_html._extract_ieee_html(
+        """<div id="article"><table><!--not a label--><tr><th>Key</th><th>Meaning</th></tr>
+        <tr><td>AE</td><td>Autoencoder</td></tr></table></div>""",
+        "https://ieeexplore.ieee.org/document/123/",
+        metadata={},
+    )
+    assert "not a label" not in result.markdown_text
+    assert (
+        result.markdown_text.count("Key") == result.markdown_text.count("Meaning") == 1
+    )
+    assert result.markdown_text.splitlines()[0].split() == [
+        "|",
+        "Key",
+        "|",
+        "Meaning",
+        "|",
+    ]

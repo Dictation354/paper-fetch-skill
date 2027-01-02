@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import time
+import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
@@ -455,6 +456,29 @@ def _references_from_ieee_reference_payload(
     return references
 
 
+def _same_ieee_byline(landing: list[str], base: list[str]) -> bool:
+    """Match an entire ordered fallback byline, never isolated surname hits."""
+    if len(landing) < 2 or len(landing) != len(base):
+        return False
+    for name, fallback in zip(landing, base, strict=True):
+        full = canonical_author_key(name)
+        short = canonical_author_key(fallback)
+        # A plain ASCII fallback can omit Latin accents. Preserve the spelling
+        # printed by Xplore and compare every component in the same position.
+        if short.isascii() and not full.isascii():
+            full = "".join(
+                c
+                for c in unicodedata.normalize("NFD", full)
+                if not unicodedata.combining(c)
+            )
+        if full == short:
+            continue
+        given, _, family = full.partition(" ")
+        if not family or short != f"{given[0]} {family}":
+            return False
+    return True
+
+
 def _merge_ieee_metadata(
     base_metadata: Mapping[str, Any],
     landing_metadata: Mapping[str, Any],
@@ -533,6 +557,12 @@ def _merge_ieee_metadata(
     merged = merge_metadata_layers(
         [base_layer, landing_layer], rule=_IEEE_METADATA_MERGE_RULE
     )
+    if (
+        landing_layer["doi"]
+        and landing_layer["doi"] == base_layer.get("doi")
+        and _same_ieee_byline(landing_authors, base_authors)
+    ):
+        base_authors = []
     authors_layer = merge_metadata_layers(
         [{"authors": landing_authors}, {"authors": base_authors}],
         rule=_IEEE_AUTHOR_MERGE_RULE,

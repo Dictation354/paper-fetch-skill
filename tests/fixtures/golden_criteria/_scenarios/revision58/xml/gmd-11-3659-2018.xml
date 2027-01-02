@@ -1,0 +1,111 @@
+<article xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table"><front><article-meta><article-id pub-id-type="doi">10.5194/gmd-11-3659-2018</article-id></article-meta></front><body><sec><p id="d1e345">CMIP6 <xref ref-type="bibr" rid="bib1.bibx14" id="paren.1"/>, the latest Coupled Model Intercomparison
+Project (CMIP), can trace its genealogy back to the “Charney report”
+<xref ref-type="bibr" rid="bib1.bibx8" id="paren.2"/>. This seminal report on the links between
+<inline-formula><mml:math id="M1" display="inline"><mml:mrow class="chem"><mml:msub><mml:mi mathvariant="normal">CO</mml:mi><mml:mn mathvariant="normal">2</mml:mn></mml:msub></mml:mrow></mml:math></inline-formula> and climate was an authoritative summary of the state of the
+science at the time and produced findings that have stood the test of time
+<xref ref-type="bibr" rid="bib1.bibx6" id="paren.3"/>. It is often noted <xref ref-type="bibr" rid="bib1.bibx2" id="paren.4"><named-content content-type="pre">e.g</named-content></xref> that the range and uncertainty bounds on
+equilibrium climate sensitivity generated in this report have not
+fundamentally changed, despite the enormous increase in resources devoted to
+analysing the problem in decades since <xref ref-type="bibr" rid="bib1.bibx28" id="paren.5"><named-content content-type="pre">e.g</named-content></xref></p>
+      </sec></body><back><notes notes-type="codedataavailability">
+
+      <p id="d1e1952">The software and data used for the study of data compression are
+available at the deflation study
+website<fn id="Ch1.Footn48"><p id="d1e1955"><uri>https://public.tableau.com/profile/balticbirch#!/vizhome/NC4/NetCDF4Deflation</uri>
+(last access: 17 August 2018)</p></fn>, courtesy of Garrett Wright.</p>
+
+      <p id="d1e1961">The software and data used for the prediction of data volumes
+are available at the dreqDataVol
+page<fn id="Ch1.Footn49"><p id="d1e1964"><uri>https://www.earthsystemcog.org/site_media/projects/wip/dreqDataVol.py</uri>
+(last access: 17 August 2018)</p></fn>, courtesy of Nalanda Sharadjaya. Much of this
+functionality has now been absorbed into DREQ itself.</p>
+
+      <p id="d1e1970">Most of the software referenced here for which the WIP is providing
+design guidelines and requirements, but not implementation, including
+the ESGF, ESDOC, and DREQ software stacks are open source and freely
+available. They are autonomous projects and, therefore, not listed here.</p>
+  </notes><app-group><app id="App1.Ch1.S1">
+  <title>List of WIP position papers</title>
+      <p id="d1e1982"><list list-type="bullet">
+          <list-item>
+
+      <p id="d1e1987">CDNOT Terms of
+Reference<fn id="App1.Ch1.Footn1"><p id="d1e1990"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CDNOT_Terms_of_Reference.pdf</uri>
+(last access: 17 August 2018)</p></fn>: a charter for the CMIP6 Data Node
+Operations Team. Authorship: WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e1999">CMIP6 Global Attributes, DRS, Filenames, Directory Structure, and
+CVs<fn id="App1.Ch1.Footn2"><p id="d1e2002"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_global_attributes_filenames_CVs_v6.2.6.pdf</uri><?xmltex \hack{\break}?>(last access: 17 August 2018)</p></fn>: conventions and controlled vocabularies for
+consistent naming of files and variables. Authorship: Karl E. Taylor, Martin Juckes,
+Venkatramani Balaji, Luca Cinquini, Sébastien Denvil,
+Paul J. Durack, Mark Elkington, Eric Guilyardi, Slava Kharin,
+Michael Lautenschlager, Bryan Lawrence, Denis Nadeau, and Martina Stockhause, and the WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2012">CMIP6 Persistent Identifiers Implementation
+Plan<fn id="App1.Ch1.Footn3"><p id="d1e2015"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_PID_Implementation_Plan.pdf</uri><?xmltex \hack{\break}?>(last access: 17 August 2018)</p></fn>: a system of identifying and citing datasets
+used in studies, at a fine grain. Authorship: Tobias Weigel, Michael Lautenschlager, Martin Juckes and the WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2025">CMIP6 Replication and
+Versioning<fn id="App1.Ch1.Footn4"><p id="d1e2028"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_Replication_and_Versioning.pdf</uri><?xmltex \hack{\break}?>(last access: 17 August 2018)</p></fn>: a system for ensuring reliable and
+verifiable replication; tracking of dataset versions, retractions,
+and errata. Authors: Stephan Kindermann, Sebastien Denvil and the
+WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2038">CMIP6 Quality
+Assurance<fn id="App1.Ch1.Footn5"><p id="d1e2041"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_Quality_Assurance.pdf</uri>
+(last access: 17 August 2018)</p></fn>: systems for ensuring data compliance with
+rules and conventions listed above. Authorship: Frank Toussaint,
+Martina Stockhause, Michael Lautenschlager and the WIP.</p>
+          </list-item>
+        </list><?xmltex \hack{\newpage}?><list list-type="bullet">
+          <list-item>
+
+      <p id="d1e2053">CMIP6 Data Citation and Long Term
+Archival<fn id="App1.Ch1.Footn6"><p id="d1e2056"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_Data_Citation_LTA.pdf</uri>
+(last access: 17 August 2018)</p></fn>: a system for generating Document Object
+Identifies (DOIs) to ensure long-term data curation. Authorship:
+Martina Stockhause, Frank Toussaint, Michael Lautenschlager, Bryan Lawrence and the WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2065">CMIP6 Licensing and Access Control<fn id="App1.Ch1.Footn7"><p id="d1e2068"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_Licensing_and_Access_Control.pdf</uri>
+<?xmltex \hack{\break}?>(last access: 17 August 2018)</p></fn>: terms of use and licences to use data.
+Authorship: Bryan Lawrence and the WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2079">CMIP6 ESGF Publication
+Requirements<fn id="App1.Ch1.Footn8"><p id="d1e2082"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_ESGF_Publication_Requirements.pdf</uri><?xmltex \hack{\break}?>(last access: 17 August 2018)</p></fn>: linking WIP specifications to the ESGF
+software stack, conventions that software developers can build
+against. Authorship: Martin Juckes and the WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2092">Errata System for
+CMIP6<fn id="App1.Ch1.Footn9"><p id="d1e2095"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_Errata_System.pdf</uri>
+(last access: 17 August 2018)</p></fn>: a system for tracking and discovery of
+reported errata in the CMIP6 system. Authorship: Guillaume Levavasseur, Sébastien Denvil, Atef Ben Nasser, and the WIP.</p>
+          </list-item>
+          <list-item>
+
+      <p id="d1e2104">ESDOC
+Documentation<fn id="App1.Ch1.Footn10"><p id="d1e2107"><uri>https://www.earthsystemcog.org/site_media/projects/wip/CMIP6_ESDOC_documentation.pdf</uri>
+(last access: 17 August 2018)</p></fn>: An overview of the process for providing
+structured documentation of the models, experiments and simulations
+that produce the CMIP6 output datasets. Authorship: the ES-DOC Team.</p>
+          </list-item>
+        </list><?xmltex \hack{\clearpage}?></p>
+</app>
+  </app-group><ref-list><ref id="bib1.bibx39"><label>Stockhause and
+Lautenschlager(2017)</label><mixed-citation>Stockhause, M. and
+Lautenschlager, M.: CMIP6 Data Citation of Evolving Data, Data Science
+Journal, 16, 1–13, <ext-link xlink:href="https://doi.org/10.5334/dsj-2017-030" ext-link-type="DOI">10.5334/dsj-2017-030</ext-link>, 2017.</mixed-citation></ref>
+      </ref-list></back></article>

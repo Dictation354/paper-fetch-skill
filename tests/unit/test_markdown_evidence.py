@@ -1445,7 +1445,7 @@ def test_declared_colour_preserves_emphasis_and_only_trusted_highlights():
     from dataclasses import asdict
 
     from paper_fetch.extraction.rich_text import read_inline
-    from paper_fetch.extraction.source_ledger import editable_html
+    from paper_fetch.extraction.source_ledger import editable_html, html_document
     from paper_fetch.models.segments import (
         inline_from_payload,
         render_inline,
@@ -1461,7 +1461,10 @@ def test_declared_colour_preserves_emphasis_and_only_trusted_highlights():
     bold["data-paper-fetch-color"] = "#C1615D"
     italic["data-paper-fetch-color"] = "#306998"
     value["data-paper-fetch-background-color"] = "#FFE6E6"
-    original = Paragraph(SOURCE, read_inline(node))
+    # Only the LaTeXML adapter gives these classes a font meaning.
+    assert "**A**" not in render_inline(read_inline(node)).text
+    with html_document("arxiv", str(node), "https://arxiv.org/html/sample"):
+        original = Paragraph(SOURCE, read_inline(node))
     payload = asdict(original)
     restored = segment_from_payload(payload)
     assert restored == original
@@ -1508,3 +1511,74 @@ def test_whitespace_only_emphasis_has_one_separator(middle, expected):
 
     source = editable_html(f"<p>A{middle}B</p>")
     assert render_inline(read_inline(source.p)).text == expected
+
+
+def test_unlabelled_bullet_lists_keep_their_source_boundaries():
+    from paper_fetch.models.schema import Section
+    from tests.support.markdown_presentation import markdown_soup
+
+    def group(label):
+        return ListBlock(SOURCE, False, ((Paragraph(SOURCE, (Text(SOURCE, label),)),),))
+
+    paper = article()
+    paper.sections = [
+        Section(
+            "Results",
+            2,
+            "body",
+            section_id="s",
+            segments=(
+                group("A"),
+                group("B"),
+                group("C"),
+                Paragraph(SOURCE, (Text(SOURCE, "Break"),)),
+                group("D"),
+            ),
+        )
+    ]
+    section = paper.sections[0]
+    assert section.text == "- A\n\n+ B\n\n- C\n\nBreak\n\n- D"
+    for budget in ("full_text", 1000):
+        rendered = markdown_soup(paper.to_ai_markdown(max_tokens=budget))
+        assert [ul.get_text(strip=True) for ul in rendered.select("ul")] == list("ABCD")
+    for text, valid in (
+        (section.text, True),
+        (section.text.replace("+ B", "- B"), False),
+    ):
+        checks = Checks()
+        check_blocks(checks, section.segments, text, target="body.md")
+        assert (not checks.issues) == valid
+
+
+def test_nested_lists_preserve_their_own_groups_and_child_byte_ranges():
+    from xml.etree import ElementTree as ET
+
+    from paper_fetch.extraction.rich_text import read_blocks
+    from paper_fetch.models.schema import Section
+    from tests.support.markdown_presentation import markdown_soup
+
+    # Minimal variant of the two sibling lists in gmd-11-3659-2018.
+    blocks = read_blocks(
+        ET.fromstring("""
+        <sec><list><list-item><p>Outer</p>
+          <list><list-item><p>α</p></list-item><list-item><p>β</p></list-item></list>
+          <list><list-item><p>γ</p></list-item></list>
+        </list-item></list><list><list-item><p>Next</p></list-item></list></sec>
+        """)
+    )
+    text = Section("Results", 2, "body", segments=blocks).text
+    reader = markdown_soup(text)
+    assert len(reader.select("body > ul")) == 2
+    assert [ul.get_text(strip=True) for ul in reader.select("li > ul")] == ["αβ", "γ"]
+    checks = Checks()
+    spans = check_blocks(checks, blocks, text, target="body.md")
+    assert not checks.issues
+    assert [text.encode()[lo:hi].decode() for _, (lo, hi) in spans] == [
+        "Outer",
+        "α",
+        "β",
+        "γ",
+        "Next",
+    ]
+    check_blocks(checks, blocks, text.replace("+ γ", "- γ"), target="body.md")
+    assert "block_boundary_lost" in checks.codes("G4")

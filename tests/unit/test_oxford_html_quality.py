@@ -176,10 +176,12 @@ def test_source_mathop_is_preserved_and_normalization_is_idempotent(operator):
 
 
 def test_tex_wrappers_and_equation_environment_preserve_mathematical_pipes():
-    assert (
-        normalize_tex_formula_text(r"|$|x| + \left|y\right|$|⁠")
-        == r"$|x| + \left|y\right|$"
+    wrapped = r"|$|x| + \left|y\right|$|"
+    assert normalize_tex_formula_text(wrapped) == wrapped
+    result = extract(
+        f'<article><p>Value <span class="inline-formula">{wrapped}\u2060</span>.</p></article>'
     )
+    assert result.markdown_text == r"Value $|x| + \left|y\right|$."
     soup = BeautifulSoup(
         r"""<div class="disp-formula"><div class="mathjax-tex">
       $$\begin{equation}\mathop \sum_{i=1}^n |x_i|\end{equation}$$
@@ -473,6 +475,20 @@ def test_oxford_table_tex_pipes_are_local_to_the_formula(viewer_tex, code, parts
     assert markdown.count("Printed note.") == markdown.count("Viewer only.") == 1
 
 
+def test_oxford_styled_monospace_survives_table_viewer_reconciliation():
+    html = """<article><h2>Results</h2><p>Measurements.</p>
+    <div class="table-wrap"><div class="table-wrap-title" id="tbl1" data-id="tbl1">
+    <span class="label">Table 1.</span></div>
+    <div class="table-overflow"><table><tr><td><span class="monospace">x<sup>2</sup></span></td></tr></table></div>
+    <div class="table-modal"><table><tr><td><monospace>x<sup>2</sup></monospace></td></tr></table></div>
+    </div></article>"""
+    article = build_oxford_html_article(html, URL)
+    [table] = article.object_registry.objects.values()
+    assert len(table.parts) == 1
+    markdown = article.to_ai_markdown(max_tokens="full_text")
+    assert markdown.count("<code>x<sup>2</sup></code>") == 1
+
+
 def test_oxford_control_titles_do_not_exclude_matching_article_headings():
     """Constructed same-title controls and two real article headings."""
     from tests.support.verification.publisher_regions import publisher_owner
@@ -481,13 +497,18 @@ def test_oxford_control_titles_do_not_exclude_matching_article_headings():
     <div class="widget-ArticleFulltext"><h2>Comments</h2><p>One.</p>
     <h2>Astrophysics Data System</h2><p>Two.</p></div>
     <div class="comments"><div class="widget-UserCommentBody">
-    <div class="comment-body__title"><h2>Comments</h2></div></div></div></div></div>
+    <div class="comment-body__title"><h2>Comments</h2></div>
+    <div class="comment-body__entry"><div class="comment-body__text"><p>One.</p></div></div>
+    </div></div></div></div>
     <div class="page-column--right"><div class="widget-AstrophysicsDataSystem">
     <h2>Astrophysics Data System</h2></div></div>"""
-    nodes = BeautifulSoup(html, "lxml").select("h2")
+    nodes = BeautifulSoup(html, "lxml").select("h2, p")
     assert [publisher_owner(n, "oxfordacademic") for n in nodes] == [
         "prose",
         "prose",
+        "prose",
+        "prose",
+        "publisher_controls",
         "publisher_controls",
         "publisher_controls",
     ]
@@ -541,4 +562,50 @@ def test_literal_dollar_text_is_distinct_from_table_tex():
     assert not any(
         isinstance(v, MathInline)
         for v in walk_content(literal.groups[0].rows[0][0].content)
+    )
+
+
+def test_mixed_monospace_preserves_nested_styles_and_literal_whitespace():
+    from paper_fetch.extraction.source_ledger import editable_html
+
+    source = editable_html(
+        "<code>  a &amp; &lt; <em>x<sup>2</sup></em>  <strong>b</strong>_\t</code>",
+    ).code
+    [code] = read_inline(source)
+    assert code.children[0].value == "  a & < "
+    assert code.children[1].children[1].style == "sup"
+    assert code.children[2].value == "  "
+    text = inline_text((code,))
+    assert (
+        text
+        == "<code>  a &amp; &lt; <em>x<sup>2</sup></em>  <strong>b</strong>&#95;\t</code>"
+    )
+    assert render_html_inline_node(source) == text
+    assert (
+        inline_text(read_inline(BeautifulSoup("<code>a  b</code>", "lxml").code))
+        == "`a  b`"
+    )
+
+
+def test_formula_under_an_ordinary_section_id_is_not_a_figure():
+    from paper_fetch.extraction.html.formula_rules import looks_like_formula_image
+
+    for container in ('section id="data-files"', 'div data-content-id="a-f4"'):
+        soup = BeautifulSoup(
+            f'<{container}><img alt="Equation 1" src="/a.png">', "lxml"
+        )
+        assert looks_like_formula_image(soup.img, noise_profile="oxfordacademic")
+
+
+@pytest.mark.parametrize("citation", ["One, Alice", "One, Alex"])
+def test_oxford_complete_cards_and_citation_authors_must_agree(citation):
+    html = f"""<head><meta name="citation_author" content="{citation}"></head>
+    <article><div class="widget-ArticleTopInfo"><div class="wi-authors">
+    <span class="al-author-name"><div class="al-author-info-wrap">
+    <div class="info-card-author"><div class="name-role-wrap">
+    <div class="info-card-name">Alice One</div></div></div></div></span>
+    </div></div><div id="ContentTab"><p>Text.</p></div></article>"""
+    result = extract_markdown(html, URL, metadata={"authors": ["A. One"]})
+    assert result.metadata["authors"] == (
+        ["Alice One"] if citation == "One, Alice" else ["A. One", "One, Alex"]
     )

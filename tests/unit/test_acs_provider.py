@@ -556,6 +556,14 @@ def test_acs_ad_pixel_is_outside_the_article_only_in_its_page_slot():
     ("statement", "shared"),
     [
         ("A.D., B.P., and C.R. contributed equally.", True),
+        (
+            "A.D., B.P., and C.R. contributed equally to this work. All authors revised the manuscript.",
+            True,
+        ),
+        (
+            "A.D., B.P., and C.R. contributed equally to this work package. All authors revised it.",
+            False,
+        ),
         ("A.D., B.P., and C.R. supervised the study equally.", False),
         ("A.D., B.P., and C.R. have a shared affiliation.", False),
         ("A.D. wrote that the research assistants contributed equally.", False),

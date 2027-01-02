@@ -496,7 +496,7 @@ In its original form, Optimization Problem 2 involves exponentially many variabl
 
 <sup>4</sup>   The entire computation for $q\in\{3,\ldots,8\}$ took less than an hour. The complete *Mathematica* program and output accompany the arXiv version of this paper.
 
-Let us illustrate this process by showing what needs to be done for the partition $7=2+2+3$. This corresponds to maximizing $\alpha_{A}\log\frac{2}{7}+\alpha_{B}\log\frac{2}{7}+\alpha_{C}\log\frac{3}{7}$ subject to the constraints $\alpha_{A}\alpha_{B}+\alpha_{B}\alpha_{C}+\alpha_{C}\alpha_{A}\geq 1$ and ${\boldsymbol{\alpha}}\geq 0$. By Lemma [4.5](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem5)(iii), we may assume $\alpha_{A}=\alpha_{B}$, so it suffices to maximize $2x\log\frac{2}{7}+y\log\frac{3}{7}$ subject to $x^{2}+2xy\geq 1$ and $x,y\geq 0$. This is achieved by *Mathematica*’s Maximize function:
+Let us illustrate this process by showing what needs to be done for the partition $7=2+2+3$. This corresponds to maximizing $\alpha_{A}\log\frac{2}{7}+\alpha_{B}\log\frac{2}{7}+\alpha_{C}\log\frac{3}{7}$ subject to the constraints $\alpha_{A}\alpha_{B}+\alpha_{B}\alpha_{C}+\alpha_{C}\alpha_{A}\geq 1$ and ${\boldsymbol{\alpha}}\geq 0$. By Lemma [4.5](https://arxiv.org/html/0811.2625v2#S4.Thmtheorem5)(iii), we may assume $\alpha_{A}=\alpha_{B}$, so it suffices to maximize $2x\log\frac{2}{7}+y\log\frac{3}{7}$ subject to $x^{2}+2xy\geq 1$ and $x,y\geq 0$. This is achieved by *Mathematica*’s `Maximize` function:
 
 ```
 

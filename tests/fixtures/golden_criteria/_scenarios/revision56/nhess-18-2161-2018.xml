@@ -1,0 +1,128 @@
+<article xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table" xml:lang="en" dtd-version="3.0">
+<front><article-meta>
+<article-id pub-id-type="doi">10.5194/nhess-18-2161-2018</article-id>
+</article-meta></front><body>
+<table-wrap id="Ch1.T1" specific-use="star"><caption><p id="d1e140">Landslide trigger classification.</p></caption><oasis:table frame="topbot"><?xmltex \begin{scaleboxenv}{.85}[.85]?><oasis:tgroup cols="3">
+     <oasis:colspec colnum="1" colname="col1" align="justify" colwidth="142.26378pt"/>
+     <oasis:colspec colnum="2" colname="col2" align="justify" colwidth="256.074803pt"/>
+     <oasis:colspec colnum="3" colname="col3" align="justify" colwidth="142.26378pt"/>
+     <oasis:thead>
+       <oasis:row rowsep="1">
+         <oasis:entry colname="col1">Classification</oasis:entry>
+         <oasis:entry colname="col2">Definition</oasis:entry>
+         <oasis:entry colname="col3">Keyword search terms</oasis:entry>
+       </oasis:row>
+     </oasis:thead>
+     <oasis:tbody>
+       <oasis:row>
+         <oasis:entry colname="col1">Unknown</oasis:entry>
+         <oasis:entry colname="col2">No trigger or obvious cause specified.</oasis:entry>
+         <oasis:entry colname="col3">–</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Rainfall</oasis:entry>
+         <oasis:entry colname="col2">Rainfall raises pore pressure in slope materials triggering failure.</oasis:entry>
+         <oasis:entry colname="col3">“rain”, “sleet”, “storm”, “hurricane”, “precipitation”, “flood”, “water”, “torrent”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Earthquake</oasis:entry>
+         <oasis:entry colname="col2">Strong ground motion associated with an earthquake weakens slope materials triggering failure (coseismic landslides).</oasis:entry>
+         <oasis:entry colname="col3">“earthquake”, “aftershock”, “seismic”, “tremor”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Illegal mining</oasis:entry>
+         <oasis:entry colname="col2">Unregulated or informal mining of slope materials in designated quarry or mine, where permission to extract material has not been granted.</oasis:entry>
+         <oasis:entry colname="col3">“illegal”, “permit”, “regulat”, “close”, “informal”, “pick”, “illicit”, “abandoned”, “traditional”, “license”, “ban”, “mine”, “quarry”, “spoil”, “pit”, “excavat”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Illegal hill cutting</oasis:entry>
+         <oasis:entry colname="col2">Hill cutting refers to the process of removing material from a hillslope for the purposes of altering its shape and/or to obtain slope material for use in construction, manufacture or farming. It is differentiated from mining because it occurs on slopes that are not within a designated site of mining or quarrying; instead hill cutting typically occurs on individual slopes on steep agricultural land or on man-made slopes such as those along transport routes. Hill cutting differs from construction because slope modification does not follow an engineering design to ensure slope stability. Hill cutting is assumed to be undertaken in an informal, unregulated manner (this is frequently noted in landslide reports).</oasis:entry>
+         <oasis:entry colname="col3">“hillcut”, “illegal”, “permit”, “regulat”, “informal”, “illicit”, “traditional”, “license”, “ban”, “excavat”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Legal mining</oasis:entry>
+         <oasis:entry colname="col2">Regulated and/or permitted mining of slope materials in designated quarry or mine, where permission to extract material has been granted and operations are managed.</oasis:entry>
+         <oasis:entry colname="col3">“legal”, “permit”, “regulat”, “pick”, “license”, “mine”, “quarry”, “spoil”, “pit”, “excavat”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Mining (unknown)</oasis:entry>
+         <oasis:entry colname="col2">Slope materials are extracted from a designated quarry or mine, but the report does not make it clear whether the extraction is permitted or not.</oasis:entry>
+         <oasis:entry colname="col3">“quarry”, “mine”, “spoil”, “pit”, “excavat”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Construction</oasis:entry>
+         <oasis:entry colname="col2">Permitted modification of a slope for the purposes of a construction project undertaken by professional labourers, following planning approval.</oasis:entry>
+         <oasis:entry colname="col3">“excavat”, “construction”, “site”, “road”, “build”, “dig”, “labour”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Conflict and explosion</oasis:entry>
+         <oasis:entry colname="col2">Landslide triggered by the detonation of an explosive device during military combat.</oasis:entry>
+         <oasis:entry colname="col3">“bomb”, “mine”, “soldier”, “army”, “explode”, “explosion”, “war”, “conflict”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Leaking pipe</oasis:entry>
+         <oasis:entry colname="col2">Utility pipes carrying water have been damaged and leak water onto a slope surface or within the hillslope, compromising its stability.</oasis:entry>
+         <oasis:entry colname="col3">“pipe”, “leak”, “burst”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Garbage collapse</oasis:entry>
+         <oasis:entry colname="col2">Collapse of piles of municipal waste onto people, where stability of waste piles was disturbed by the passage of a person or persons.</oasis:entry>
+         <oasis:entry colname="col3">“waste”, “trash”, “rubbish”, “garbage”, “dump”, “pick”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Recreation</oasis:entry>
+         <oasis:entry colname="col2">Triggered by passage of a person or persons walking or climbing over a hillslope for recreation.</oasis:entry>
+         <oasis:entry colname="col3">“climb”, “mountain”, “expedition”, “ascent”, “trek”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Human action (unspecified)</oasis:entry>
+         <oasis:entry colname="col2">Landslide report refers to a person or people present on a hillslope that collapses, without specifying the reason people occupied the slope or the landslide trigger.</oasis:entry>
+         <oasis:entry colname="col3">“people”, “person”, “men”, “women”, “children”, “occup”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Animal activity</oasis:entry>
+         <oasis:entry colname="col2">Occupation of slope by animal triggering failure, either by weight and movement of animal on slope surface or by burrowing within the slope subsurface.</oasis:entry>
+         <oasis:entry colname="col3">“animal”, “burrow”, “tunnel”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Fire</oasis:entry>
+         <oasis:entry colname="col2">Naturally occurring or man-made fires, typically occurring in dry climates on vegetated terrain.</oasis:entry>
+         <oasis:entry colname="col3">“fire”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Natural dam or riverbank collapse</oasis:entry>
+         <oasis:entry colname="col2">Collapse of a riverbank or natural dam without an apparent trigger, but likely caused by pore pressures building over time to a critical threshold in response to water levels. Material typically fails into a body of water and often generates a flood wave.</oasis:entry>
+         <oasis:entry colname="col3">“river”, “bank”, “dam”, “earth”, “flood”, “wave”, “collapse”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Freezing</oasis:entry>
+         <oasis:entry colname="col2">Heavy snowfall and expansion of water in hillslopes due to freezing, acting solely or together to destabilise the slope.</oasis:entry>
+         <oasis:entry colname="col3">“snow”, “extreme”, “freeze”, “ice”, “cold”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Freeze–thaw (temperature change cold to hot), snowmelt</oasis:entry>
+         <oasis:entry colname="col2">Failure of slope materials in response to temperature rise, including landslides triggered by the melting of snow or permafrost (in a non-volcanic setting).</oasis:entry>
+         <oasis:entry colname="col3">“snow”, “melt”, “permafrost”, “spring”, “temperature”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Volcanic eruption</oasis:entry>
+         <oasis:entry colname="col2">Landslides (and mudflows) occurring in a volcanic environment triggered by volcanic activity such as explosions and volcano-tectonic seismicity. This does not include events in active volcanic environments triggered by rainfall.</oasis:entry>
+         <oasis:entry colname="col3">“volcan”, “seismic”, “activity”, “eruption”</oasis:entry>
+       </oasis:row>
+       <oasis:row>
+         <oasis:entry colname="col1">Marine erosion</oasis:entry>
+         <oasis:entry colname="col2">Triggered by sea erosion (only) repeat wave impact.</oasis:entry>
+         <oasis:entry colname="col3">“coast”, “sea”, “erode”</oasis:entry>
+       </oasis:row>
+     </oasis:tbody>
+   </oasis:tgroup><?xmltex \end{scaleboxenv}?></oasis:table></table-wrap>
+<fig id="Ch1.F1" specific-use="star"><caption><p id="d1e500"><bold>(a)</bold> The location of non-seismically triggered fatal
+landslide events from 2004 to 2016. Individual landslide events shown by a
+black dot. <bold>(b)</bold> Number of non-seismically triggered fatal landslide
+events from 2004 to 2016 by country. <bold>(c)</bold> The gross national income
+per capita (USD) by country (World Bank, 2018a), and the location of major
+urban centres globally (ESRI, 2018).</p></caption>
+        <?xmltex \igopts{width=398.338583pt}?><graphic xlink:href="https://nhess.copernicus.org/articles/18/2161/2018/nhess-18-2161-2018-f01.pdf"/>
+
+      </fig>
+</body></article>

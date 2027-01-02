@@ -101,6 +101,8 @@ def _asset_bindings(
             assets[index] = {**item, **assets[index], "attached": True}
         else:
             assets.append(dict(item, attached=True))
+    from ..providers._registry import browser_asset_policy
+
     bindings = []
     for item in assets:
         binding = public_data(
@@ -111,7 +113,9 @@ def _asset_bindings(
                 {"stage": "preview_fallback", "provider": attempt["provider"]}
                 for attempt in item.get("recovery_attempts") or []
                 if attempt.get("stage") == "preview_fallback"
-                and attempt.get("provider") in {"wiley", "oxfordacademic"}
+                and browser_asset_policy(
+                    attempt.get("provider")
+                ).degrade_figure_preview_fallback
             ]
         binding["urls"] = sorted(asset_urls(binding))
         if item.get("path"):
@@ -239,12 +243,25 @@ def read_source_snapshot(
         )
         or record.acceptance.identity.status != "resolved"
         or record.acceptance.target != "paper"
-        or (
-            record.acceptance.provenance.acquisition
-            and info["provider"] != record.acceptance.provenance.acquisition.provider
-        )
     ):
         raise ValueError("Source snapshot identity mismatch.")
+    acquisition = record.acceptance.provenance.acquisition
+    binding = getattr(record, "fidelity_binding", None)
+    if (
+        acquisition
+        and (
+            info["provider"] != acquisition.provider
+            or info["route_name"] != acquisition.route
+            or info["representation"] != acquisition.representation
+        )
+    ) or (
+        binding
+        and binding.source_digest
+        and (
+            info["provider"] != binding.provider or info["route_name"] != binding.route
+        )
+    ):
+        raise ValueError("fidelity_evidence_incompatible")
     if not info.get("replay_capabilities", {}).get("body"):
         raise ValueError("Source snapshot does not support safe offline extraction.")
     representation = info["representation"]
@@ -257,10 +274,13 @@ def read_source_snapshot(
     ):
         raise ValueError("Incomplete source snapshot.")
     artifacts = {a.path: a for a in sources}
+    from ..providers._registry import provider_bundle
+
+    prefix = provider_bundle(info["provider"]).optional_page_prefix
     optional_pages = {
         "subresources/" + p["name"]
         for p in info["parameters"].get("supplementary_pages", [])
-        if info["provider"] == "iop" and p["name"].startswith("iop-data-")
+        if prefix and p["name"].startswith(prefix)
     }
     files = {}
     for name, digest in members.items():

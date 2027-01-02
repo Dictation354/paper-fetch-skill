@@ -280,7 +280,11 @@ def _read_frontiers_index(doi, tmp_path):
         index, _ = fetch_provider_supplementary(
             client, doi, metadata, None, context=context
         )
-    assert [c["url"] for c in transport.calls] == [url, api_url, url, api_url]
+    assert [c["url"] for c in transport.calls] == [
+        url,
+        metadata["landing_page_url"],
+        api_url,
+    ] * 2
     entries = json.loads(data)
     expected = (
         entries[0]["downloadUrl"]
@@ -517,13 +521,16 @@ def test_frontiers_legacy_file_number_and_original_empty_index(tmp_path):
     assert f"/articles/440991/file/{filename}/" in entry["downloadUrl"]
     legacy = f"https://www.frontiersin.org/articles/{doi}/full"
     observations = []
-    for numbered in (False, True):
+    for mode in ("historical", "discovered", "xml_first"):
+        numbered = mode != "historical"
         api, data = (page_api, full) if numbered else (suffix_api, empty)
         target = (
             entry["downloadUrl"] if numbered else landing + "#supplementary-material"
         )
         metadata = (
-            {"doi": doi} if numbered else {"doi": doi, "landing_page_url": landing}
+            {"doi": doi}
+            if mode == "discovered"
+            else {"doi": doi, "landing_page_url": landing}
         )
         transport = FixtureHtmlTransport(
             {
@@ -534,7 +541,11 @@ def test_frontiers_legacy_file_number_and_original_empty_index(tmp_path):
                     status_code=302,
                     headers={"location": landing},
                 ),
-                landing: http_response(landing, html, "text/html"),
+                **(
+                    {landing: http_response(landing, html, "text/html")}
+                    if numbered
+                    else {}
+                ),
                 url: http_response(url, source, "text/xml"),
                 api: http_response(api, data, "application/json"),
             }
@@ -551,7 +562,11 @@ def test_frontiers_legacy_file_number_and_original_empty_index(tmp_path):
             separate, _ = fetch_provider_supplementary(
                 client, doi, metadata, None, context=ctx
             )
-        calls = [legacy, landing, url, page_api] if numbered else [url, suffix_api]
+        calls = (
+            [legacy, landing, url, page_api]
+            if mode == "discovered"
+            else [url, landing, api]
+        )
         assert [c["url"] for c in transport.calls] == calls * 2
         bundle = SourceSnapshotBundle.capture(
             "frontiers", doi, metadata, result.content
@@ -599,7 +614,7 @@ def test_frontiers_legacy_file_number_and_original_empty_index(tmp_path):
             [] if numbered else ["discovery_incomplete"]
         )
         files, checks = freeze_reading_artifacts(
-            article, tmp_path / str(numbered), "all", root=tmp_path, operation="index"
+            article, tmp_path / mode, "all", root=tmp_path, operation="index"
         )
         assert [i.code for i in checks.issues] == (
             [] if numbered else ["discovery_incomplete"]
@@ -645,4 +660,4 @@ def test_frontiers_legacy_file_number_and_original_empty_index(tmp_path):
                     ]
             observed.append((obj["object_id"], obj["section_id"], fragment))
         observations.append(observed)
-    assert observations[0] == observations[1]
+    assert observations[0] == observations[1] == observations[2]

@@ -226,7 +226,7 @@ We thank Sergio Ferrara, Paul Howe, Harald Ita, David Kosower and Kelly Stelle f
 
 - \[22\] P. S. Howe and K. S. Stelle, Phys. Lett. B **554**, 190 (2003) \[hep-th/0211279\].
 
-- \[23\] aux/\* in the source of the arXiv version of this manuscript. \[0905.2326\].
+- \[23\] `aux/*` in the source of the arXiv version of this manuscript. \[0905.2326\].
 
 - \[24\] Z. Bern, M. Czakon, L. J. Dixon, D. A. Kosower and V. A. Smirnov, Phys. Rev. D **75**, 085010 (2007) \[hep-th/0610248\].
 

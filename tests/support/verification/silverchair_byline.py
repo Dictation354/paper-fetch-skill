@@ -94,6 +94,7 @@ def check_card_fields(
     notes = defaultdict(list)
     full_names = defaultdict(list)
     shared = set()
+    card_notes = defaultdict(list)
     addresses = iter(metadata.affiliations)
     remarks = iter(metadata.author_notes)
     contributions = iter(metadata.contributions)
@@ -202,6 +203,9 @@ def check_card_fields(
                 "author_records",
             )
             continue
+        if provider == "oxfordacademic":
+            for entry in card.select(":scope > .info-card-note > p"):
+                card_notes[entry.get_text(" ", strip=True)].append(author.author_id)
         dialog = card.find_parent(class_="al-author-name")
         contacts = card.select(".info-author-correspondence > [content-id]")
         for contact in contacts:
@@ -317,6 +321,8 @@ def check_card_fields(
             and all(len(full_names.get(n, ())) == 1 for n in pair.groups())
         ):
             owners = [full_names[n][0] for n in pair.groups()]
+        if not owners and p.css.match(".footnote-content > p.footnote-compatibility"):
+            owners = card_notes.get(p.get_text(" ", strip=True), [])
         statement(p, owners)
 
     for author, name in zip(people, names, strict=False):

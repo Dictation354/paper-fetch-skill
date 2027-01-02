@@ -35,6 +35,17 @@ _RECORDS = {
 
 def _records(root, provider):
     owners = root.select(_RECORDS[provider])
+    if (
+        provider == "cambridge"
+        and owners
+        and owners[0].css.match(
+            "#references-list > div:first-of-type:has(> h4):not(.circle-list__item) "
+            "> .circle-list__item__grouped "
+            "> .circle-list__item__grouped__content:only-child:empty"
+        )
+    ):
+        # The list heading uses the same layout as the records below it.
+        owners = owners[1:]
     if provider == "royalsocietypublishing":
         # Some pages expose only the search toolbar in the list. In that
         # case their actual records remain in the article's citation metadata.

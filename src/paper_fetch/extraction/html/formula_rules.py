@@ -126,16 +126,6 @@ def _has_formula_container_identity(
     return False
 
 
-def _silverchair_content_id_looks_like_figure(node: Any) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    for key in ("data-content-id", "data-id", "content-id", "id"):
-        value = normalize_text(str(node.get(key) or "")).lower()
-        if "-f" in value:
-            return True
-    return False
-
-
 def html_node_is_figure_asset_context(
     node: Any,
     *,
@@ -154,15 +144,7 @@ def html_node_is_figure_asset_context(
     while isinstance(current, Tag) and depth < max_depth:
         if normalize_text(current.name or "").lower() == "figure":
             return True
-        classes = _class_tokens(current)
-        if {"fig", "fig-section"} <= classes or "js-fig-section" in classes:
-            return True
-        if _silverchair_content_id_looks_like_figure(current):
-            return True
-        if "graphic-wrap" in classes and (
-            current.select_one(".fig-label, .fig-caption, .caption") is not None
-            or _silverchair_content_id_looks_like_figure(current.parent)
-        ):
+        if current.get("data-paper-fetch-object-kind") == "figure":
             return True
         current = (
             current.parent

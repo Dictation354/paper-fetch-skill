@@ -654,9 +654,16 @@ def test_aip_empty_video_players_have_separate_origins_without_downloads(tmp_pat
     from tests.support.silverchair import build_html_payload
 
     def player(key):
+        template = '<div class="cmpl_iframe_div"></div>'
+        if key != "v1":
+            alt = "unrelated" if key == "v3" else key
+            template = (
+                '<div class="cmpl_picture_pop embed-template" data-delayed="true" '
+                f'data-altid="{alt}"></div>'
+            )
         return f"""<figure><div class="video-wrap">
         <div class="js-cadmore-embed-placeholder" data-cadmoreid="{key}">
-        <div class="cmpl_iframe_div"></div></div></div></figure>"""
+        {template}</div></div></figure>"""
 
     def pair(anchor, other):
         return f"""<div class="article-section-wrapper">
@@ -670,7 +677,7 @@ def test_aip_empty_video_players_have_separate_origins_without_downloads(tmp_pat
 
     html = f"""<article class="article-body"><h2>Results</h2>
     <p>Close video analysis allowed us to inspect fluctuations in the experimental response.</p>
-    {pair("v1", "v1")}{pair("v2", "unrelated")}
+    {pair("v1", "v1")}{pair("v2", "unrelated")}<div class="article-section-wrapper"><div class="video video-section" data-id="v3">{player("v3")}</div></div>
     <p><a class="close-reveal-modal" href="/notes">Additional records</a></p></article>"""
     client = AipClient(None, {})
     raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
@@ -1025,6 +1032,37 @@ def test_aip_reference_uses_printed_doi_only_for_an_empty_resolver_target():
             )
             assert f"]({expected})" in output and f"]({repository})" in output
             assert not audit_source(raw.content, model)["checks"]["issues"]
+
+
+def test_aip_sici_reference_keeps_the_empty_fragment_in_the_published_link():
+    """Reference 55 of 10.1063/5.0156691 ends its resolver URL in a hash."""
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.markdown_evidence import check_reference
+    from tests.support.verification.source_audit import audit_source
+
+    address = "https://doi.org/10.1002/1521-396X(200112)188:2&lt;575::AID-PSSA575&gt;3.0.CO;2-#"
+    html = f"""<article class="article-body"><h2>Results</h2>
+    <p>The sample temperatures followed the daily cycle of the reference readings.</p>
+    <p>Both experiments gave consistent values for the material throughout the second week.</p>
+    <div class="ref-list"><div class="ref"><div class="ref-content">
+    <span class="label">55.</span><div class="ref-body"><div class="citation mixed-citation">
+    Author (2001).<div class="pub-id-doi"><a href="{address}">{address}</a></div>
+    </div></div></div></div></div></article>"""
+    client = AipClient(None, {})
+    raw = build_html_payload(client, html, AIP_STRUCTURE_LANDING, {})
+    article = client.to_article_model({}, raw)
+    [ref] = article.references
+    assert ref.raw.endswith("%3E3.0.CO;2-#)")
+    assert not audit_source(raw.content, article)["checks"]["issues"]
+    for ending in ("#", "", "#other"):
+        checks = Checks()
+        value = ref.raw.removesuffix("#)") + ending + ")"
+        check_reference(checks, ref, value, source="ref", target="body.md")
+        if ending == "#":
+            assert not checks.issues
+        else:
+            assert "reference_target_mismatch" in checks.codes("G4")
 
 
 def test_aip_author_statement_follows_explicit_legacy_heading_links():

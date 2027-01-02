@@ -89,8 +89,27 @@ _BROWSER_WORKFLOW_ACCESS_FAILURE_REASONS = frozenset(
 
 class BrowserWorkflowClient(ProviderClient):
     name = "browser_workflow"
+    browser_material_index = True
     profile: ProviderBrowserProfile | None = None
     _browser_asset_image_fetcher: Callable[..., Any] | None = None
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        return self._download_browser_backed_related_assets(
+            doi,
+            metadata,
+            raw,
+            output_dir,
+            asset_profile="all",
+            assets=list(assets),
+            context=context,
+        )
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from ..supplementary import _browser_index
+
+        return _browser_index(self, doi, metadata, context, download=download)
 
     def __init__(
         self,

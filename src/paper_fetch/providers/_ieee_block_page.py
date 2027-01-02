@@ -17,7 +17,7 @@ from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from ._ieee_html_rules import IEEE_ACCESS_BLOCK_TEXT_TOKENS
 
-IEEE_BLOCK_PAGE_SCANNER_VERSION = "article-access-controls-v5"
+IEEE_BLOCK_PAGE_SCANNER_VERSION = "article-access-controls-v6"
 
 
 def _contains_ieee_block_page_token(text: str) -> bool:

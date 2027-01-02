@@ -89,3 +89,22 @@ def test_extraction_documents_isolate_macros_inside_one_fetch_session(validator)
     assert not extract(r"\documentOnly").valid
     assert [item["source_tex"] for item in formula_diagnostics()] == [r"\documentOnly"]
     assert validator.worker is None  # Parent fetch only collects diagnostics.
+
+
+def test_arxiv_same_compilation_verifies_conversion_but_retains_failure(validator):
+    from paper_fetch.formula.validation import capture_formula_diagnostics
+    from paper_fetch.models.schema import SemanticLosses
+
+    html = r'<math id="m1" class="ltx_Math" alttext="\mathds{1}"><semantics><mn>𝟙</mn><annotation encoding="application/x-tex">\mathds{1}</annotation></semantics></math>'
+    with html_document("arxiv", html, "https://arxiv.org/html/2412.19437v2"):
+        [inline] = read_inline(BeautifulSoup(html, "lxml").math)
+        losses = SemanticLosses()
+        capture_formula_diagnostics(losses, count_fallbacks=True)
+    [entry] = losses.formula_diagnostics
+    assert entry["backend"] and entry["validation_errors"]
+    assert entry["final_latex"] == inline.latex and entry["source_tex"] == r"\mathds{1}"
+    assert entry["equivalence"]["status"] == "equivalent"
+    assert losses.formula_fallback_count == losses.rejected_tex_count == 1
+    assert not losses.degraded_formulas and not inline.degraded
+    entry.pop("equivalence")
+    assert losses.degraded_formulas

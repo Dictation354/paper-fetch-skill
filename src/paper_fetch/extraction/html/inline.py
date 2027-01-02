@@ -73,6 +73,11 @@ def html_inline_tokens(
     if node.get("data-paper-fetch-markdown") is not None:
         return [RawMarkdownToken(node.get_text("\n\n", strip=False))]
     if name in {"code", "monospace"}:
+        if node.find(True):
+            from ...models.segments import inline_text
+            from ..rich_text import read_inline
+
+            return [RawMarkdownToken(inline_text(read_inline(node)))]
         return [RawMarkdownToken(code_span(node.get_text("", strip=False)))]
     if name == "br":
         return [BreakToken()]

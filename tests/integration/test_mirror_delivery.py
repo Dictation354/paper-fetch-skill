@@ -66,8 +66,8 @@ def test_f08_modal_notes_and_grids_survive_delivery_and_lookup(
     if case == "lost":
         reconcile = _oxfordacademic_html.reconcile_table_viewers
 
-        def drop_note(body, source_url):
-            reconcile(body, source_url)
+        def drop_note(body, source_url, *, viewer_cell_key):
+            reconcile(body, source_url, viewer_cell_key=viewer_cell_key)
             body.select_one(".table-modal > .table-note").decompose()
 
         monkeypatch.setattr(_oxfordacademic_html, "reconcile_table_viewers", drop_note)

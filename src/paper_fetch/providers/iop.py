@@ -94,7 +94,7 @@ def _redact_iop_supplementary_urls(
     return redacted
 
 
-def _retain_data_page(inputs, url, html_text, *, name=None, request_url="", root=None):
+def _register_data_page(inputs, url, body, *, name=None, request_url="", root=None):
     pages = inputs.parameters.setdefault("supplementary_pages", [])
     sources = inputs.sources
     name = name or next(
@@ -117,7 +117,7 @@ def _retain_data_page(inputs, url, html_text, *, name=None, request_url="", root
         )
         if not any(p["name"] == name for p in pages):
             pages.append(dict(url=url, name=name))
-        body = inputs.resources[name] = html_text.encode()
+        inputs.resources[name] = body
         sources.add(
             Resource(
                 key,
@@ -130,7 +130,14 @@ def _retain_data_page(inputs, url, html_text, *, name=None, request_url="", root
             ),
             root=root,
         )
-    return sources.attachment_entries("iop", key)
+    return key
+
+
+def _retain_data_page(inputs, url, html_text, *, name=None, request_url="", root=None):
+    key = _register_data_page(
+        inputs, url, html_text.encode(), name=name, request_url=request_url, root=root
+    )
+    return inputs.sources.attachment_entries("iop", key)
 
 
 def replay_supplementary_pages(bundle, materials, *, inputs=None):
@@ -189,6 +196,73 @@ def _dedupe_iop_index_urls(values: Sequence[str]) -> list[tuple[str, str]]:
 
 class IopClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+
+    def validate_raw_payload_identity(self, doi, metadata, raw_payload):
+        # A /meta URL can return the article even when the suffix was
+        # mistakenly included in the requested DOI.
+        diagnostics = raw_payload.content.diagnostics
+        if raw_payload.content.route_kind == "html":
+            page = diagnostics.get("extraction", {}).get("metadata", {})
+            if observed := page.get("doi"):
+                diagnostics["response_doi"] = observed
+        return super().validate_raw_payload_identity(doi, metadata, raw_payload)
+
+    def replay_source(self, bundle, context):
+        payload = super().replay_source(bundle, context)
+        # Register the response against its original index control after the
+        # article scope closes. File controls belong to material discovery.
+        for page in bundle.info["parameters"].get("supplementary_pages", ()):
+            name = page["name"]
+            if body := bundle.resources.get(name):
+                _register_data_page(
+                    payload.content.source_inputs, page["url"], body, name=name
+                )
+        return payload
+
+    def material_page_links(self, doi, raw, html, context):
+        inputs = raw.content.source_inputs
+        url = raw.content.source_url
+        from ._iop_html import extract_supplementary_index_urls
+
+        urls = extract_supplementary_index_urls(
+            html, url, doi=doi, sources=inputs.sources
+        )
+        raw.content.diagnostics["supplementary_index_urls"] = urls
+        return self._resolve_supplementary_data_assets(doi, raw, urls, context=context)
+
+    def material_declarations(self, assets, sources):
+        return _redact_iop_supplementary_urls(assets)
+
+    def public_materials(self, rows):
+        return _redact_iop_supplementary_urls(rows)
+
+    def attached_materials(self, doi, metadata, raw, context, verified):
+        from dataclasses import replace
+
+        from .supplementary import (
+            _declare_materials,
+            _page_materials,
+            verified_material_html,
+        )
+
+        content = raw.content
+        url = content.source_url
+        html, sources = verified_material_html(content, metadata, verified)
+        assets, failures = _page_materials(self, doi, raw, html, context)
+        if assets and sources and sources.registry:
+            _declare_materials(self, sources.registry, assets, sources)
+            raw.content = replace(
+                content, extracted_assets=[*content.extracted_assets, *assets]
+            )
+
+        return assets, failures, True, url
+
+    def restore_material_controls(self, bundle, inputs, result):
+        if bundle.info["parameters"].get("supplementary_pages"):
+            replay_supplementary_pages(bundle, result, inputs=inputs)
+            if inputs.sources.registry:
+                inputs.sources.registry.declare(result.assets)
+
     profile = IOP_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
@@ -564,6 +638,8 @@ def _activate_directory_attachment(page, link, remaining_ms):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    optional_page_prefix="iop-data-",
+    snapshot_parameters=("supplementary_pages",),
     attachment_role=_iop_html.attachment_role,
     attachment_identity=_iop_html.attachment_identity,
     browser_page_policy=BrowserPagePolicy(

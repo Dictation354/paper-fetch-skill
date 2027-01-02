@@ -271,3 +271,38 @@ def test_plos_figure_oracle_requires_same_object_and_official_rendition():
         url.replace("plosone", "plosbiology"),
     ):
         assert not image_matches_source(wrong, None, source, "plos")
+
+
+def test_copernicus_unlabelled_figure_needs_an_exact_unique_target():
+    from defusedxml.ElementTree import fromstring
+
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.inline_fidelity import (
+        check_content,
+        source_events,
+        xml_targets,
+    )
+
+    url = "https://hess.copernicus.org/articles/21/2923/2017/paper.xml"
+    figure = '<fig id="Ch1.F5"><caption><p>Diagram</p></caption></fig>'
+    for target, label, href, valid in (
+        (figure, "Ch1.F5", "#Ch1.F5", True),
+        (figure, "Ch1.F6", "#Ch1.F5", False),
+        (figure, "Ch1.F5", "#Ch1.F6", False),
+        (figure + figure, "Ch1.F5", "#Ch1.F5", False),
+        ('<sec id="Ch1.F5"/>', "Ch1.F5", "#Ch1.F5", False),
+    ):
+        root = fromstring(
+            f'<article><p><xref ref-type="fig" rid="Ch1.F5"/></p>{target}</article>'
+        )
+        targets = xml_targets({str(i): el for i, el in enumerate(root.iter())})
+        checks = Checks()
+        check_content(
+            checks,
+            "source",
+            "model",
+            source_events(root[0], url, targets=targets),
+            [("a", href), ("text", label), ("/a", "")],
+            source_url=url,
+        )
+        assert (not checks.issues) == valid

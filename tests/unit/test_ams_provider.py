@@ -1467,3 +1467,24 @@ def test_ams_figure_panels_share_caption_but_never_share_a_download(tmp_path):
         assert "Blank.svg" not in output
         assert output.count("full-b.jpg") == 1
         assert output.count("full-a.jpg") == int(recovered)
+
+
+@pytest.mark.parametrize(
+    "source, expected, wrong",
+    [
+        ("<mo>≃</mo>", r"\simeq", r"\approx"),
+        ("<mo>≳</mo>", r"\gtrsim", r"\lesssim"),
+        ("<mo>≲</mo>", r"\lesssim", "<"),
+        ("<mn>30</mn><mo>°</mo>", r"30{^\circ}", r"30\circ"),
+        ("<mo>°</mo><mtext>lat</mtext>", r"{^\circ}\text{lat}", r"\text{lat}{^\circ}"),
+        ("<msup><mn>30</mn><mo>°</mo></msup>", r"30^{\circ}", "30"),
+    ],
+)
+def test_mathml_relationships_and_degree_positions(source, expected, wrong):
+    from xml.etree import ElementTree as ET
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    tokens = tuple(_mathml(ET.fromstring(f"<math><mrow>{source}</mrow></math>")))
+    assert tuple(_latex_symbols(expected)) == tokens
+    assert tuple(_latex_symbols(wrong)) != tokens

@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16168
+token_estimate: 16169
 ---
 
 # UniPool: A Globally Shared Expert Pool for Mixture-of-Experts
@@ -232,7 +232,7 @@ The vanilla MoE baseline uses 8 private expert FFNs per layer with top-1 softmax
 
 #### Implementation and Training details
 
-We implement UniPool in Megatron-LM \[[45](https://arxiv.org/html/2605.06665v1#bib.bib14)\] by instantiating the expert pool once and reusing the same experts module across MoE layers, while keeping routers layer-specific. All models are trained on the Pile dataset \[[15](https://arxiv.org/html/2605.06665v1#bib.bib27)\] for 60,000 iterations with batch size 512 and sequence length 1,024, totaling approximately 30B tokens. We use AdamW \[[31](https://arxiv.org/html/2605.06665v1#bib.bib26)\] with a cosine learning-rate schedule and bf16 Megatron-LM training \[[45](https://arxiv.org/html/2605.06665v1#bib.bib14)\]; Appendix [D](https://arxiv.org/html/2605.06665v1#A4) reports the complete optimizer and systems settings. For variance checks, the 182M main results are averaged over three random seeds, while larger-scale results use one run per configuration due to training cost.
+We implement UniPool in Megatron-LM \[[45](https://arxiv.org/html/2605.06665v1#bib.bib14)\] by instantiating the expert pool once and reusing the same `experts` module across MoE layers, while keeping routers layer-specific. All models are trained on the Pile dataset \[[15](https://arxiv.org/html/2605.06665v1#bib.bib27)\] for 60,000 iterations with batch size 512 and sequence length 1,024, totaling approximately 30B tokens. We use AdamW \[[31](https://arxiv.org/html/2605.06665v1#bib.bib26)\] with a cosine learning-rate schedule and bf16 Megatron-LM training \[[45](https://arxiv.org/html/2605.06665v1#bib.bib14)\]; Appendix [D](https://arxiv.org/html/2605.06665v1#A4) reports the complete optimizer and systems settings. For variance checks, the 182M main results are averaged over three random seeds, while larger-scale results use one run per configuration due to training cost.
 
 #### Expert-size scaling experiment.
 
@@ -290,7 +290,7 @@ The endpoint gains are also visible throughout optimization: after warmup, UniPo
 
 ### 5.3 Downstream Evaluation
 
-To verify that the perplexity improvements translate to task-level gains, we evaluate all models on seven standard zero-shot benchmarks: ARC-Easy and ARC-Challenge \[[5](https://arxiv.org/html/2605.06665v1#bib.bib31)\], PIQA \[[2](https://arxiv.org/html/2605.06665v1#bib.bib32)\], HellaSwag \[[57](https://arxiv.org/html/2605.06665v1#bib.bib33)\], WinoGrande \[[41](https://arxiv.org/html/2605.06665v1#bib.bib44)\], LAMBADA \[[36](https://arxiv.org/html/2605.06665v1#bib.bib34)\], and RACE \[[26](https://arxiv.org/html/2605.06665v1#bib.bib36)\]. Table [3](https://arxiv.org/html/2605.06665v1#S5.T3) reports raw accuracy (acc) for each task.
+To verify that the perplexity improvements translate to task-level gains, we evaluate all models on seven standard zero-shot benchmarks: ARC-Easy and ARC-Challenge \[[5](https://arxiv.org/html/2605.06665v1#bib.bib31)\], PIQA \[[2](https://arxiv.org/html/2605.06665v1#bib.bib32)\], HellaSwag \[[57](https://arxiv.org/html/2605.06665v1#bib.bib33)\], WinoGrande \[[41](https://arxiv.org/html/2605.06665v1#bib.bib44)\], LAMBADA \[[36](https://arxiv.org/html/2605.06665v1#bib.bib34)\], and RACE \[[26](https://arxiv.org/html/2605.06665v1#bib.bib36)\]. Table [3](https://arxiv.org/html/2605.06665v1#S5.T3) reports raw accuracy (`acc`) for each task.
 
 ### 5.4 Ablation Studies
 

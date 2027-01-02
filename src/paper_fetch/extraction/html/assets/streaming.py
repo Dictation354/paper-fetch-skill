@@ -206,7 +206,12 @@ def stream_asset_candidate(
 ) -> AssetFetchResponse:
     last_failure: RequestFailure | None = None
     retry_wait_seconds = 0.0
-    aip_figure = request_context.provider_name == "aip" and kind.name == "figure"
+    from ....providers._registry import browser_asset_policy
+
+    time_transfer = (
+        kind.name == "figure"
+        and browser_asset_policy(request_context.provider_name).time_figure_transfers
+    )
     attempt_timings: dict[str, float] = {}
     request_policy = HttpRequestPolicy(
         allowed_hosts=request_context.allowed_hosts,
@@ -317,7 +322,7 @@ def stream_asset_candidate(
                 )
             if progress is not None:
                 progress.finish("downloaded")
-            if aip_figure:
+            if time_transfer:
                 attempt_timings[attempt_phase] = (
                     attempt_timings.get(attempt_phase, 0) + time.monotonic() - started
                 )
@@ -376,7 +381,7 @@ def stream_asset_candidate(
             raise
         except RequestFailure as exc:
             reservation.rollback()
-            if aip_figure:
+            if time_transfer:
                 attempt_timings[attempt_phase] = (
                     attempt_timings.get(attempt_phase, 0) + time.monotonic() - started
                 )

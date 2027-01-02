@@ -637,3 +637,24 @@ def test_numbered_citation_keeps_the_separator_and_the_original_doi(field):
             issue["code"]
             for issue in audit_source(content, article)["checks"]["issues"]
         }
+
+
+def test_annualreviews_badge_requires_a_matching_license_notice():
+    notice = "http://creativecommons.org/licenses/by/4.0/"
+    badge = "combined_OA_CC_logo_XML.png"
+
+    def footnote(link, image):
+        return f"""<span class="author-footnote"><p><a href="{link}">Terms</a></p>
+        <p><span class="capture-id"><img class="inline-formula" src="/docserver/{image}"/></span></p></span>"""
+
+    html = f"""<div id="itemFullTextId"><div id="html-body">
+      <div class="article-title-and-authors">
+        {footnote(notice, badge)}
+        {footnote(notice, "eq-001.gif")}
+        {footnote("/research", badge)}
+      </div><div class="articleSection">{BODY}</div></div></div>"""
+    _, article = _assemble(html)
+    output = article.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+    assert notice in output and output.count(badge) == 1
+    assert "eq-001.gif" in output
+    assert [o.kind for o in article.object_registry.objects.values()] == ["formula"] * 2

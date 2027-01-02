@@ -434,3 +434,26 @@ def test_f05_plos_caption_alone_has_no_table_representation_after_roundtrip():
         and i["target"] == obj.object_id
         for i in issues
     )
+
+
+def test_xml_table_label_checks_the_paired_panel_when_xml_has_no_label():
+    from tests.support.verification.inline_fidelity import xml_targets
+
+    xml = '<table-wrap id="T4"><table><tbody><tr><td>A</td></tr></tbody></table></table-wrap>'
+    _, registry, _ = xml_table_case(xml)
+    (obj,) = registry.objects.values()
+    targets = xml_targets({})
+    targets.panel_labels["T4"] = "Table 3"
+    for value in ("Table 3", "Table 4", None):
+        checks = Checks()
+        check_xml_table(
+            checks,
+            fromstring(xml),
+            replace(obj, label=value),
+            source=SourceRef("primary", "/table-wrap[1]", "table"),
+            source_url=URL,
+            targets=targets,
+        )
+        assert checks.codes("G2") == (
+            () if value == "Table 3" else ("inline_semantics_lost",)
+        )

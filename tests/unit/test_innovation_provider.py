@@ -275,22 +275,26 @@ def test_material_discovery_requires_a_control_in_an_explicit_scope():
     """Constructed positive control next to the publisher's in-page citations."""
     from bs4 import BeautifulSoup
 
-    from paper_fetch.extraction.attachment_ledger import (
-        discover_attachments,
-        material_section_role,
-    )
-    from paper_fetch.providers.innovation import PROVIDER_BUNDLE
+    from paper_fetch.extraction.attachment_ledger import discover_attachments
 
-    assert PROVIDER_BUNDLE.attachment_role is material_section_role
     root = BeautifulSoup(
         f"""<section class="section1"><a href="/ordinary.pdf">Paper</a>
         <a ref-type="fig" href="#Suppl-FigureS1">Figure S1</a></section>
         <section class="rep-href"><h3>Supplementary information</h3>
         <li><a href="https://doi.org/{DOI}">Article</a>
-        <a href="/data/archive.zip">Archive</a></li></section>""",
+        <a href="/data/archive.zip">Archive</a></li></section>
+        <div class="metrics right-sup"><ul>
+        <li><span class="sup-mark">SI-Extended</span>
+        <a class="download_supplementary" data="4283">Download</a></li>
+        </ul></div>
+        <li><a class="download_supplementary" data="4292">Unrelated</a></li>""",
         "lxml",
     )
-    (material,) = discover_attachments(root, provider="innovation", source_url=URL)
+    material, unavailable = discover_attachments(
+        root, provider="innovation", source_url=URL
+    )
+    assert unavailable.rule == "innovation.supplementary"
+    assert unavailable.targets == () and unavailable.control["data"] == "4283"
     assert material.targets[0] == "https://www.the-innovation.org/data/archive.zip"
     assert material.rule == "publisher.material_section"
 

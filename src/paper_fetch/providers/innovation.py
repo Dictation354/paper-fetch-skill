@@ -377,6 +377,27 @@ def _extract_body(fragment, url, metadata, page):
 class InnovationClient(ProviderClient):
     name = "innovation"
 
+    def replay_source(self, bundle, context):
+        info = bundle.info
+        from bs4 import BeautifulSoup
+
+        from ..extraction.html.parsing import choose_parser
+
+        html = bundle.resources["landing.html"].decode()
+        url = info["source_url"]
+        page = BeautifulSoup(html, choose_parser())
+        metadata = _landing_metadata(html, page, url, info["doi"], bundle.metadata)
+        return self._extract_html_payload(
+            info["doi"],
+            url,
+            html,
+            bundle.primary.decode(),
+            page,
+            metadata,
+            info["parameters"]["body_url"],
+            bundle.resources.get("response.json"),
+        )
+
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
         self.env = env
@@ -617,10 +638,25 @@ class InnovationClient(ProviderClient):
         )
 
 
+def _attachment_role(link, source_url):
+    row = link.find_parent("li")
+    if (
+        "download_supplementary" in link.get("class", ())
+        and link.get("data")
+        and row
+        and row.select_one(".sup-mark")
+    ):
+        # The numeric control ID alone does not identify a retrievable file.
+        return "attachment", "innovation.supplementary"
+    return material_section_role(link, source_url)
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    snapshot_response="response.json",
+    snapshot_parameters=("body_url",),
     catalog=_DEFINITION.catalog,
     client_factory=InnovationClient,
-    attachment_role=material_section_role,
+    attachment_role=_attachment_role,
     html_equation=_equation,
     html_rules=ProviderHtmlRules(
         name=_DEFINITION.rules_name,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -107,10 +107,70 @@ class ProviderClient:
 
     name = "provider"
     official_provider = True
+    browser_material_index = False
+    separate_discovery_failures = False
+    time_material_discovery = False
+    reuse_material_registry = False
+    retained_graphics: Mapping[str, Callable[..., dict | None]] = {}
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
         raise ProviderFailure(
             NOT_SUPPORTED, f"{self.name} metadata retrieval is not available."
+        )
+
+    def restore_material_controls(self, bundle, inputs, result) -> None:
+        """Declare controls that require retained subpages before reading the registry."""
+
+    def resolve_retained_materials(self, bundle, result) -> None:
+        """Apply retained file responses to the article's material declarations."""
+
+    def matches_retained_kind(self, expected, item) -> bool:
+        return False
+
+    def supplementary_landing_url(self, doi, metadata):
+        return str(metadata.get("landing_page_url") or f"https://doi.org/{doi}")
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from .supplementary import _http_index
+
+        return _http_index(self, doi, metadata, context, download=download)
+
+    def replay_source(self, bundle, context):
+        from ._replay import replay_document
+
+        return replay_document(self, bundle, context)
+
+    def material_declarations(self, assets, sources):
+        return assets
+
+    def project_materials(self, registry, assets, sources):
+        return []
+
+    def material_page_links(self, doi, raw, html, context):
+        from .supplementary import _html_assets
+
+        return _html_assets(raw.content.source_inputs, self.name)
+
+    def attached_materials(self, doi, metadata, raw, context, verified):
+        from .supplementary import article_materials
+
+        return article_materials(self, doi, metadata, raw, context, verified)
+
+    def separate_material_index(self, raw):
+        return "pdf" in raw.content.content_type.lower()
+
+    def cached_material_index(self, doi, context):
+        return None
+
+    def public_materials(self, rows):
+        return rows
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        raw.content = replace(raw.content, extracted_assets=assets)
+        return self.download_related_assets(
+            doi, metadata, raw, output_dir, asset_profile="all", context=context
         )
 
     def fetch_supplementary(

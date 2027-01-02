@@ -19,6 +19,7 @@ from ..extraction.markdown_render.sections import (
     BodyEvidence,
     mark_source_selectors,
     prepend_generated_heading,
+    render_retained_text_from_html,
     render_source_sections,
     source_section_payload,
     source_selector,
@@ -43,7 +44,7 @@ from ..reason_codes import (
     METADATA_ONLY,
 )
 from ..rsc_url import is_rsc_main_pdf, is_rsc_silverchair_article, rsc_legacy_doi
-from ._attribution import byline_payload
+from ._attribution import byline_payload, published_title
 from ._silverchair_authors import author_card_sections
 from ._silverchair_figures import mark_viewer, prepare_figures
 from ._silverchair_references import citation_entry, citation_identifier
@@ -729,6 +730,23 @@ def _extract(
             for code in codes:
                 code.name = "span"
     sections, attribution = author_card_sections(soup, source_url)
+    if original := soup.select_one(
+        ".widget-ArticleTopInfo h1.wi-article-title[id]:has(sub, sup)"
+    ):
+        heading = deepcopy(original)
+        for icon in heading.select(
+            ":scope > span[data-resource-id-access] > .js-access-icon-placeholder"
+        ):
+            icon.decompose()
+        for note in heading.select(":scope > sup > a.xref-fn[data-open][reveal-id]"):
+            if note["data-open"] == note["reveal-id"]:
+                note.decompose()
+        formatted = render_retained_text_from_html(
+            heading, source_url=source_url
+        ).strip()
+        attribution.update(
+            published_title(soup, heading, metadata, formatted=formatted)
+        )
     if not attribution.get("author_records"):
         attribution.update(_citation_byline(soup))
     notes = soup.select(".widget-ArticleTopInfo .wi-footnotes .article-footnote")

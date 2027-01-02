@@ -1032,3 +1032,27 @@ PYTHONPATH=src PYTEST_XDIST_AUTO_NUM_WORKERS=4 .venv/bin/python -m pytest tests/
     - `tests/integration`（含 LitRoot 阅读器及经 apt SHA-256 核实的本地解包 Linux zsh 5.9）：**993 passed, 2,557 subtests passed**（0 failed, 0 skipped）
     - `tests/golden`（含 LitRoot 阅读器）：**5,211 passed, 50,129 subtests passed**（0 failed, 0 skipped）
   - 未更改发布版本号，未修改 PDF 转换结果，未提交、未推送、未触发 CI、未发布。
+
+## 2027-01-01 提取修订 54
+
+[本次重采、独立验证及离线交付对照](v11-revision54.md)单独记录本轮结论。以上修订 53 的原件、失败记录和验收统计保持不变。
+
+## 2027-01-01 提取修订 55
+
+[路线覆盖、原件重采与逐项核验](v11-revision55.md)分别记录原件回放、实际文件验收和历史快照重建结果。修订 54 的台账保留原值。
+
+## 2027-01-01 提取修订 56
+
+[各正文路线的原件与交付核对](v11-revision56.md)记录原有 264 份输入、新增 536 份输入和 Desk 的 413 份历史记录。各组按原请求分别统计。
+
+## 2027-01-01 提取修订 57
+
+[arXiv 与 Oxford 的定向回放](v11-revision57.md)记录 119 份输入的核对范围、独立验证和未决项。修订 56 的留出稿一旦用于定位本轮问题，就只计作回归证据。
+
+## 2027-01-01 提取修订 58
+
+[本轮原件、交付与留出验证](v11-revision58.md)列出历史输入、补采结果、模型与正文变化以及仍缺证据的范围。各轮历史判定保留原值。
+
+## 2027-01-01 提取修订 59
+
+[列表和来源核对](v11-revision59.md)记录列表交付变化、独立核验修正、专项回放和本机与 Desk 受管浏览器取件情况。

@@ -271,7 +271,7 @@ def _byline(
                 else:
                     awards = [text(n) for n in node if name(n) == "award-id"]
                 agency = (
-                    _value(node, "funding-source")
+                    (_value(node, "funding-source") or None)
                     if tag == "award-group"
                     else fact.value
                     if tag in {"grant-sponsor", "contract-sponsor"}
@@ -563,14 +563,25 @@ def _statements(
                         groups.append([])
                     else:
                         groups[-1].append(item)
+                # An empty JATS funding-source supplies no printed field.
+                fields = [
+                    child
+                    for child in node
+                    if not (
+                        name(child) == "funding-source"
+                        and not len(child)
+                        and not child.attrib
+                        and not (child.text or "").strip()
+                    )
+                ]
                 checks.check(
                     "G2",
-                    len(groups) == len(node),
+                    len(groups) == len(fields),
                     "inline_semantics_lost",
                     fact.location,
                     "sections.funding",
                 )
-                for child, group in zip(node, groups, strict=False):
+                for child, group in zip(fields, groups, strict=False):
                     compare(child, tuple(group))
             elif (
                 tag == "contract-sponsor"

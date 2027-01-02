@@ -1,6 +1,112 @@
 {
   "version": 2,
   "modules": {
+    "tests/golden/test_arxiv_list_markers.py": {
+      "default": {
+        "kind": "content",
+        "scope": "核对 LaTeXML 原始列表的可见标记、条目内容与交付。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/unit/test_arxiv_list_markers.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "区分 LaTeXML 项目标记、TeX 注释与条目正文。"
+      }
+    },
+    "tests/golden/test_xml_list_markers.py": {
+      "default": {
+        "kind": "content",
+        "scope": "核对 XML 原生列表标签、模型往返及阅读文件中的项目符号。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/unit/test_xml_list_markers.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "无序列表中显式圆点、其他标签和正文符号的保留边界。"
+      }
+    },
+    "tests/golden/test_plos58.py": {
+      "default": {
+        "kind": "content",
+        "scope": "按 PLOS 原始 XML 核对公式符号、引文年份、模型往返和交付。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/unit/test_plos58.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "PLOS 原生公式符号、印刷年份和 DOI 边界的最小正反例。"
+      }
+    },
+    "tests/golden/test_revision58_xml.py": {
+      "default": {
+        "kind": "content",
+        "scope": "原件片段核对 Copernicus 脚注、公式文本和 Frontiers 附件编号冲突。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/golden/test_arxiv_math.py": {
+      "default": {
+        "kind": "content",
+        "scope": "原始 arXiv 公式的逐节点等价证据与交付。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/unit/test_arxiv_math.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "最小反例核对 arXiv 公式的结构与样式差异。"
+      }
+    },
+    "tests/golden/test_oxford_revision58.py": {
+      "default": {
+        "kind": "content",
+        "scope": "核对 Oxford 原件中的图号、查看链接、同名公式与弹窗表格。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/unit/test_oxford_revision58.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "最小变体核对无地址图片、图号、脚注、公式和镜像表的归属冲突。"
+      }
+    },
+    "tests/golden/test_arxiv_listings.py": {
+      "default": {
+        "kind": "content",
+        "scope": "原件片段核对清单的行号、代码、差分、归属及文件顺序。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
+      }
+    },
+    "tests/unit/test_arxiv_listings.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "最小片段核对 LaTeXML 清单对应、冲突与降级。"
+      }
+    },
     "tests/golden/test_targeted_source_routes.py": {
       "default": {
         "kind": "content",
@@ -4191,6 +4297,37 @@
         ]
       }
     },
+    "tests/unit/test_arxiv_inline_styles.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "用最小 LaTeXML 片段核对等宽文字、嵌套样式和独立公式边界。"
+      }
+    },
+    "tests/unit/test_arxiv_style_verification.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "用构造片段及丢失等宽标记的模型验证独立核验器。"
+      }
+    },
+    "tests/unit/test_arxiv_notes58.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "LaTeXML 图内程序、嵌套 SVG 与共用表格锚点。",
+        "reason": "最小结构变体和破坏性核对，不作为原文内容证据。"
+      }
+    },
+    "tests/golden/test_arxiv_notes58.py": {
+      "default": {
+        "kind": "content",
+        "scope": "LaTeXML 标题脚注、SVG 命名空间、图组和多表标题的原位回放。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": [
+          "snapshot"
+        ]
+      }
+    },
     "tests/unit/test_arxiv_graphic_nodes.py": {
       "default": {
         "kind": "mechanism",
@@ -4208,7 +4345,7 @@
     "tests/golden/test_arxiv_graphic_nodes.py": {
       "default": {
         "kind": "content",
-        "scope": "arXiv LaTeXML graphic nodes, original positions and frontmatter; P09 independent source-object corruption checks",
+        "scope": "arXiv LaTeXML inline styles, graphic positions, tabular panels, linked icons, frontmatter and independent source-object corruption checks",
         "primary": [
           "source"
         ],
@@ -4713,6 +4850,16 @@
         "kind": "mechanism",
         "scope": "同节点 MathML 回退、MathJax 校验与文档宏隔离",
         "reason": "最小片段和工具进程契约；不代替整篇原文回放。"
+      }
+    },
+    "tests/golden/test_revision56.py": {
+      "default": {
+        "kind": "content",
+        "scope": "修订 56 的原件片段，核对序列强调、共同一作与作者卡、同节点公式、分组表格和公式行引用。",
+        "primary": [
+          "source"
+        ],
+        "auxiliary": []
       }
     },
     "tests/golden/test_tex_validation_replay.py": {

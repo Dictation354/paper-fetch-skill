@@ -14,7 +14,7 @@ acquisition:
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 28171
+token_estimate: 28168
 ---
 
 # Quantifying cumulative heat effects on heat-related mortality using MODIS land surface temperature data
@@ -115,11 +115,11 @@ The increasing persistence of high daytime and nighttime temperatures poses a gr
 
 ## Article highlights
 
-- • Cumulative-effect models (R<sup>2</sup> = 0.679) beat single-week models by 75% R<sup>2</sup> boost.
-- • The model still performs well in independently validated cities (R<sup>2</sup> = 0.584).
-- • Cumulative heat effects impact heat-related mortality for an average of four weeks.
-- • Previous week's temperatures contribute up to 70% to current heat-related mortality.
-- • Cumulative heat effects last five weeks in Northern Europe, while under three weeks in Southern.
+- Cumulative-effect models (R<sup>2</sup> = 0.679) beat single-week models by 75% R<sup>2</sup> boost.
+- The model still performs well in independently validated cities (R<sup>2</sup> = 0.584).
+- Cumulative heat effects impact heat-related mortality for an average of four weeks.
+- Previous week's temperatures contribute up to 70% to current heat-related mortality.
+- Cumulative heat effects last five weeks in Northern Europe, while under three weeks in Southern.
 
 ## 1. Introduction
 

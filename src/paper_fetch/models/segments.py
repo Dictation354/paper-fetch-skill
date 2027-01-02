@@ -357,7 +357,10 @@ def emphasis_in_word(parts: list[str | Fragment], following: Inline | None) -> b
 
 
 def render_inline(
-    items: tuple[Inline, ...], resolve: RenderEmbed | None = None
+    items: tuple[Inline, ...],
+    resolve: RenderEmbed | None = None,
+    *,
+    in_code: bool = False,
 ) -> Fragment:
     from ..markdown.inline_tokens import (
         code_span,
@@ -367,6 +370,17 @@ def render_inline(
     pieces: list[str | Fragment] = []
     for index, item in enumerate(items):
         if isinstance(item, Text):
+            if in_code:
+                # HTML tags in Markdown do not protect their children from
+                # Markdown delimiters. Entities also survive HTML table cells.
+                pieces.append(
+                    re.sub(
+                        r"[\\`*_$|\[\]]",
+                        lambda m: f"&#{ord(m[0])};",
+                        escape(item.value, quote=False),
+                    ).replace("\n", "<br>")
+                )
+                continue
             # Flattened equation text is character data. Adjacent brackets
             # and parentheses must not form a Markdown link.
             if (
@@ -398,11 +412,24 @@ def render_inline(
                     )
                 )
                 continue
-            label = render_inline(item.children, resolve)
+            label = render_inline(item.children, resolve, in_code=in_code)
             if item.destination and label.text:
-                label = render_link(item, label, resolve)
+                label = render_link(item, label, resolve, html=in_code)
             pieces.append(label)
         elif isinstance(item, Styled):
+            if in_code:
+                pieces.append(
+                    item.wrap_html(render_inline(item.children, resolve, in_code=True))
+                )
+                continue
+            if item.style == "code" and not all(
+                isinstance(t, Text)
+                and t.source.role not in {"br", "break", "line-break"}
+                for t in item.children
+            ):
+                content = render_inline(item.children, resolve, in_code=True)
+                pieces.append(item.wrap_html(content))
+                continue
             if item.style == "code":
                 pieces.append(
                     code_span(
@@ -437,7 +464,24 @@ def render_inline(
     return Fragment.join("", pieces)
 
 
-def render_segment(block: Segment, resolve: RenderEmbed | None = None) -> Fragment:
+def render_section_segments(
+    blocks: Iterable[Segment], resolve: RenderEmbed | None
+) -> Iterator[Fragment]:
+    # CommonMark merges adjacent bullet lists even across a blank line.
+    # Alternate markers among siblings, resetting at each nesting level.
+    bullet = "-"
+    for block in blocks:
+        piece = render_segment(block, resolve, bullet=bullet)
+        # A custom label such as "(3)" also uses a Markdown bullet.
+        bullet = (
+            "+" if isinstance(block, ListBlock) and piece.text.startswith("- ") else "-"
+        )
+        yield piece
+
+
+def render_segment(
+    block: Segment, resolve: RenderEmbed | None = None, *, bullet: str = "-"
+) -> Fragment:
     if isinstance(block, Paragraph):
         if block.source.role == "equation":
             aligned: list[list[str]] = [[]]
@@ -497,17 +541,20 @@ def render_segment(block: Segment, resolve: RenderEmbed | None = None) -> Fragme
         fence = "`" * max(3, size + 1)
         return Fragment(f"{fence}{block.language or ''}\n{block.text}\n{fence}")
     lines = []
+    # A uniform bullet is already supplied by Markdown. Mixed labels carry
+    # their own meaning and must stay attached to their original items.
+    markers = block.explicit_markers
+    if not block.ordered and all(marker in (None, "•") for marker in markers):
+        markers = ()
     for i, children in enumerate(block.items):
-        marker = block.explicit_markers[i] if block.explicit_markers else None
-        prefix = (marker or (f"{i + 1}." if block.ordered else "-")) + " "
-        body = Fragment.join(
-            "\n\n", (render_segment(child, resolve) for child in children)
-        )
+        marker = markers[i] if markers else None
+        prefix = (marker or (f"{i + 1}." if block.ordered else bullet)) + " "
+        body = Fragment.join("\n\n", render_section_segments(children, resolve))
         if marker and not block.ordered and re.fullmatch(r"[0-9]{1,9}[.)]", marker):
-            prefix = "- "
+            prefix = bullet + " "
             body = body.wrap(marker[:-1] + "\\" + marker[-1] + " ", "")
         elif marker and not re.fullmatch(r"(?:[0-9]{1,9}[.)]|[-+*])", marker):
-            prefix = "- "
+            prefix = bullet + " "
             body = body.wrap(marker + " ", "")
         lines.append(body.indent(" " * len(prefix)).wrap(prefix, ""))
     return Fragment.join("\n", lines)

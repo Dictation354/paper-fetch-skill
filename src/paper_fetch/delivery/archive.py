@@ -59,7 +59,16 @@ class ArchiveIndex:
         self._entries: dict[Path, _ArchiveEntry] = {}
 
     def _update(self, path: Path, st: os.stat_result) -> _ArchiveEntry | None:
-        state = st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+        from ..models.schema import EXTRACTION_REVISION
+
+        state = (
+            EXTRACTION_REVISION,
+            st.st_dev,
+            st.st_ino,
+            st.st_size,
+            st.st_mtime_ns,
+            st.st_ctime_ns,
+        )
         entry = self._entries.get(path)
         if entry and entry.state == state:
             return entry

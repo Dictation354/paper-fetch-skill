@@ -20,6 +20,7 @@ from ..extraction.markdown_render.sections import (
     source_section_payload,
     source_selector,
 )
+from ..extraction.rich_text import source_ref
 from ..extraction.source_ledger import (
     DocumentSources,
     current_sources,
@@ -27,10 +28,11 @@ from ..extraction.source_ledger import (
     html_document,
 )
 from ..metadata.types import ReferenceMetadata
+from ..models.objects import ObjectOrigin
 from ..models.schema import AssetProfile, Section
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
-from ..utils import extend_unique, normalize_text
+from ..utils import canonical_author_key, extend_unique, normalize_text
 from . import _silverchair_attachments
 from ._html_references import (
     _reference_label,
@@ -44,6 +46,7 @@ from ._silverchair_authors import author_card_sections
 from ._silverchair_figures import prepare_figures, reconcile_figure_viewers
 from ._silverchair_references import citation_entry, citation_identifier, meta_reference
 from ._silverchair_tables import (
+    _field_signature,
     prepare_silverchair_tables,
     reconcile_table_viewers,
 )
@@ -300,12 +303,34 @@ def _bibliography(soup: BeautifulSoup, source_url: str) -> list[dict[str, Any]]:
 
 
 def _normalize_oxford_body_for_rendering(body: Tag) -> None:
+    # Unnumbered displays can all carry the same empty jump-link prefix.
+    # Let the original source position identify each formula in that case.
+    displays = body.select(
+        '.formula-wrap > .disp-formula[id="jumplink-"]:has(.jumplink-placeholder)'
+    )
+    if len(displays) > 1:
+        for display in displays:
+            del display["id"]
+    for label in body.select("figcaption .fig-label"):
+        # prepare_figures already makes the whole printed label strong.
+        if len(label.contents) == 1 and (bold := label.find("strong", recursive=False)):
+            bold.unwrap()
     for node in body.select("div.block-child-p"):
         node.name = "p"
     for node in body.select(".inline-formula, .tex-math"):
         # These are text-bearing OUP TeX nodes. MathML and bitmap formulas
         # continue through their existing renderers.
-        text = node.get_text("", strip=True).strip("\u2060\u200b\ufeff")
+        text = node.get_text("", strip=True).strip("\u2060\u200b\ufeff").strip()
+        # The older inline wrapper carries word joiners outside its TeX.
+        # Let the single expression supply its own delimiters and text.
+        if (
+            expression := node.select_one(":scope > .tex-math.display-math:only-child")
+        ) and text == expression.get_text(strip=True):
+            continue
+        # OUP encloses inline TeX in pipes, including in captions and table cells.
+        if not node.find(True) and text.startswith("|$") and text.endswith("$|"):
+            text = text[1:-1]
+            node.string = text
         if not node.find(["math", "img"]) and (
             text.startswith(("|$", "$", r"\(", r"\["))
             or node.css.match(".disp-formula > .tex-math.display-math")
@@ -328,18 +353,44 @@ def _author_statements(page: Tag):
         if role := roles.get(heading.get_text(" ", strip=True).casefold()):
             paragraph = heading.find_next_sibling()
             if paragraph and paragraph.css.match("p.chapter-para"):
-                yield role, paragraph
+                yield role, paragraph, []
     # The header flyout mirrors these notes. Only the full-text occurrences
     # own the statements, including those following a separate contact note.
     for note in page.select(
         "#ContentTab #authorNotesSectionTitle ~ .footnote .footnote-content > p"
     ):
-        text = note.get_text(" ", strip=True)
+        text = note.get_text(" ", strip=True).casefold()
         if (
-            text.endswith(("contributed equally to this work.", "Joint First Authors."))
-            or text == "Equally contributed to this work."
+            text.endswith(("contributed equally to this work.", "joint first authors."))
+            or text == "equally contributed to this work."
         ):
-            yield "contribution", note
+            yield "contribution", note, []
+
+    # A second template puts a numbered note in the full text and repeats
+    # the declaration on the individual author cards (without an opener).
+    cards: dict[str, list[Tag]] = defaultdict(list)
+    for field in page.select(
+        ".widget-ArticleTopInfo .info-card-author > .info-card-note > p"
+    ):
+        text = field.get_text(" ", strip=True)
+        if text.casefold() != "these authors contributed equally to this work.":
+            continue
+        card = field.find_parent(class_="info-card-author")
+        if name := card.select_one(":scope > .name-role-wrap > .info-card-name"):
+            cards[text].append(name)
+    for text, names in cards.items():
+        copies = [
+            p
+            for p in page.select(
+                "#ContentTab .widget-ArticleFulltext .footnote[content-id] .footnote-content > p.footnote-compatibility"
+            )
+            if p.get_text(" ", strip=True) == text
+            and not p.find_parent(class_="footnote").find_previous_sibling(
+                id="authorNotesSectionTitle"
+            )
+        ]
+        if len(copies) == 1:
+            yield "contribution", copies[0], names
 
 
 def _retain_author_footnotes(soup: BeautifulSoup, body: Tag) -> None:
@@ -476,9 +527,13 @@ def _mark_article_regions(
         region["data-paper-fetch-source"] = source_selector(heading)
         level = int(heading.name[1]) if re.fullmatch("h[1-6]", heading.name) else 2
         for sibling in list(heading.next_siblings):
-            if (
-                isinstance(sibling, Tag)
-                and re.fullmatch("h[1-6]", sibling.name)
+            # An independent footnote starts its own back-matter region.
+            # Notes under the publisher's explicit note headings stay there.
+            if isinstance(sibling, Tag) and (
+                sibling.css.match(
+                    '.footnote[data-paper-fetch-section-kind="back_matter"]'
+                )
+                or re.fullmatch("h[1-6]", sibling.name)
                 and int(sibling.name[1]) <= level
             ):
                 break
@@ -508,8 +563,41 @@ def _prepare_abstracts(body: Tag, soup: BeautifulSoup) -> None:
             abstract.insert(0, heading)
 
 
+def _missing_figure(owner: Tag, image: Tag, row: dict[str, Any]) -> None:
+    """Keep the matching viewer on the printed label, never as an image URL."""
+    sources = current_sources.get()
+    assert sources is not None
+    sources.unresolved_media.append(source_ref(image, "image"))
+    row["no_binary_required"] = True
+    path = image.get("data-path-from-xml")
+    label = owner.select_one("figcaption .fig-label")
+    controls = [
+        a
+        for a in owner.select(".figure-button-wrap a.fig-view-orig[href]")
+        if path
+        and a.get("data-path-from-xml") == path
+        and urlparse(str(a["href"])).hostname == "academic.oup.com"
+        and urlparse(str(a["href"])).path.startswith("/view-large/figure/")
+    ]
+    if len(controls) == 1 and label:
+        control = controls[0]
+        row["figure_page_url"] = control["href"]
+        row["origins"].append(
+            ObjectOrigin(
+                source_ref(control, "viewer_entry"),
+                row["section"],
+                None,
+                "viewer_entry",
+            )
+        )
+        control.clear()
+        control["class"] = []
+        label.wrap(control.extract())
+
+
 def _prepare_tables(body: Tag, source_url: str) -> None:
     # Drop the viewer's copy only when the same table wrapper owns an inline rendering.
+    paired = {}
     for wrapper in body.select(".table-wrap"):
         wrapper["data-paper-fetch-nonprose"] = "1"
         for punctuation in wrapper.select('th > span[aria-hidden="true"]'):
@@ -517,8 +605,7 @@ def _prepare_tables(body: Tag, source_url: str) -> None:
                 punctuation.get("style", "")
             ).replace(" ", ""):
                 punctuation.decompose()
-        # The HTML grid wraps inline TeX in pipes. Its XML-like viewer uses
-        # only the TeX delimiters. Do not touch neighbouring text or |x|.
+        # Both views now expose the same delimiters on explicit TeX nodes.
         for formula in wrapper.select(
             ":scope > .table-overflow > table span.inline-formula.mathjax-tex, "
             ":scope > .table-modal > table inline-formula > tex-math[notation=LaTeX]"
@@ -526,20 +613,57 @@ def _prepare_tables(body: Tag, source_url: str) -> None:
             if formula.find(True):
                 continue
             value = formula.get_text()
-            if formula.name == "span":
-                if not (value.startswith("|$") and value.endswith("$|")):
-                    continue
-                formula.string = value[1:-1]
-            elif not (value.startswith("$") and value.endswith("$")):
-                continue
-            formula["data-paper-fetch-table-tex"] = "1"
+            if value.startswith("$") and value.endswith("$"):
+                formula["data-paper-fetch-table-tex"] = "1"
         for code in wrapper.select(
             ":scope > .table-overflow > table span.monospace, "
             ":scope > .table-modal > table monospace"
         ):
-            if not code.find(True):
-                code.name = "code"
-    reconcile_table_viewers(body, source_url)
+            code.name = "code"
+        for link in wrapper.select(
+            ':scope > .table-modal > table ext-link[ext-link-type="uri"][href]'
+        ):
+            link.name = "a"
+        # Match OUP's XML filename and the same cell position. Compare
+        # copies so that a different viewer grid retains its original markup.
+        for viewer in wrapper.select(
+            ":scope > .table-overflow + .table-modal > table:has(inline-graphic)"
+        ):
+            main = viewer.parent.find_previous_sibling().find("table", recursive=False)
+            if not main:
+                continue
+            for cell, mirror in zip(
+                main.select("th,td"), viewer.select("th,td"), strict=False
+            ):
+                if not mirror.find("inline-graphic"):
+                    continue
+                copy = deepcopy(mirror)
+                graphic = copy.select_one(
+                    ":scope > inline-formula > inline-graphic[href]:only-child, "
+                    ":scope > inline-graphic[href]:only-child"
+                )
+                if not graphic or graphic.contents:
+                    continue
+                image = cell.select_one(
+                    ':scope > img[data-path-from-xml][alt="graphic"][src]:only-child'
+                    if graphic.parent is copy
+                    else ':scope > .inline-formula > img[data-path-from-xml][alt="formula"][src]:only-child'
+                )
+                if (
+                    image
+                    and image["src"]
+                    and graphic["href"]
+                    and image["data-path-from-xml"] == graphic["href"]
+                ):
+                    graphic.replace_with(deepcopy(image))
+                    paired[id(mirror)] = copy
+    reconcile_table_viewers(
+        body,
+        source_url,
+        viewer_cell_key=lambda cell, url: _field_signature(
+            paired.get(id(cell), cell), url
+        ),
+    )
 
 
 def extract_markdown(
@@ -660,7 +784,12 @@ def _extract(
                 control.append(label.extract())
             control["class"] = []
     _normalize_oxford_body_for_rendering(body)
-    prepare_figures(body, source_url, caption_controls=":scope > .figure-button-wrap")
+    prepare_figures(
+        body,
+        source_url,
+        caption_controls=":scope > .figure-button-wrap",
+        missing_rendition=_missing_figure,
+    )
     for node in body.select(", ".join(OXFORDACADEMIC_EXTRACTION_CLEANUP_SELECTORS)):
         node.decompose()
     # The rendition targets have been captured on their owning figures.
@@ -692,6 +821,15 @@ def _extract(
         merged_metadata["abstract"] = payload["abstract_text"]
     sources = current_sources.get()
     assert sources and sources.registry
+    # Older OUP pages mix abbreviated resolver names and the complete
+    # citation byline. Use the cards only when both source lists agree.
+    names = [a["display_name"] for a in attribution.get("author_records", [])]
+    if names and len(merged_metadata.get("authors") or []) > len(names):
+        citations = soup.select('meta[name="citation_author"][content]')
+        if [canonical_author_key(str(n["content"])) for n in citations] == [
+            canonical_author_key(name) for name in names
+        ]:
+            merged_metadata["authors"] = names
     merged_metadata.update(attribution)
     return OxfordAcademicExtraction(
         sources=sources,

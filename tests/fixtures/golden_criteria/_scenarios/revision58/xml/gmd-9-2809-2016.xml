@@ -1,0 +1,26 @@
+<article xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table" dtd-version="3.0"><front><article-meta><article-id pub-id-type="doi">10.5194/gmd-9-2809-2016</article-id></article-meta></front>
+<body><sec>
+<p>Complementary experiments following an almost identical setup as LFMIP, but
+limiting the prescription of land surface variables to snow-related
+variables and thus leaving soil moisture free-running, are carried out in
+the framework of the ESM-SnowMIP carried out within the WCRP Grand Challenge
+“Melting Ice and Global Consequences”<xref ref-type="fn" rid="d3e1498"><sup>10</sup></xref><fn symbol="10" fn-type="other" id="d3e1498"><p><uri>http://www.climate-cryosphere.org/activities/targeted/esm-snowmip</uri></p></fn>.
+ESM-SnowMIP being tightly linked to LS3MIP, these complementary experiments
+will allow separating effects of soil moisture and snow feedbacks.</p>
+<p><list list-type="bullet">
+<list-item>
+      <p><italic>Complementary snow-related offline experiments</italic> – Additional offline experiments are enabled by the provision of a collection
+of localized forcing data in the Land-Hist experiment (see above). For snow,
+a network of well-equipped sites is analyzed in detail for characteristic
+features (for example, snow–vegetation interactions for taiga snow; wind-driven processes for tundra snow; snow–rain partitioning for maritime snow).
+Reference simulations at these sites, consistent with previous SnowMIP
+experiments (Essery et al., 2009), will be complemented by additional
+experiments with (1) a fixed snow albedo; and (2) the insulative properties
+of snow removed in order to isolate the contributions of snow to the surface
+energy budget and ground thermal regime. This will be implemented within the
+ESM-SnowMIP<xref ref-type="fn" rid="d3e1742"><sup>16</sup></xref><fn symbol="16" fn-type="other" id="d3e1742"><p><uri>http://www.climate-cryosphere.org/activities/targeted/esm-snowmip</uri></p></fn>
+initiative, aimed at improving our understanding of sources of coupled model
+biases (global offline and site scale experiments) in order to identify
+priority avenues for future model development.</p></list-item>
+</list></p>
+</sec></body></article>

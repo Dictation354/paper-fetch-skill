@@ -7,7 +7,7 @@ import json
 import re
 from collections.abc import Mapping, Sequence
 from contextvars import ContextVar
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from email.message import Message
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 _PRIVATE = re.compile(
     r"cookie|authorization|csrf|xsrf|passw(?:or)?d|secret|(?:access|auth|id|refresh)?[-_]?token|"
     r"session(?:id)?|(?:x-amz|x-goog)-|signature|^sig$|^policy$|key-pair-id|"
-    r"(?:api|access)[-_]?key|credential|^view_only$|^data-videoaccess$|"
+    r"(?:api|access)[-_]?key|credential|^view_only$|^data-(?:videoaccess|delayedaccesscode)$|"
     r"storage[-_]?state|browser[-_]?context|account|user(?:[-_]?(?:name|id|info|email))?$|"
     r"(?:^|[-_])(?:auth|jwt|sid|csrfmiddlewaretoken)$",
     re.I,
@@ -80,6 +80,12 @@ def public_data(
 
 
 def public_diagnostics(value: Any, *, compact_body_metrics: bool = False) -> Any:
+    from .models.schema import Section
+    from .models.segments import Segment
+
+    # Provider diagnostics can include structured abstracts and reference text.
+    if isinstance(value, Section | Segment):
+        value = asdict(value)
     if isinstance(value, dict):
         return {
             str(k): public_diagnostics(
@@ -128,7 +134,17 @@ def source_metadata(metadata: Mapping[str, Any]) -> dict[str, Any]:
         "publication_dates": PublicationDate.__annotations__,
         "references": ReferenceMetadata.__annotations__,
         "fulltext_links": FulltextLink.__annotations__,
-        "relations": {"relation", "type", "id", "id_type", "doi", "label", "title"},
+        "relations": {
+            "kind",
+            "source",
+            "relation",
+            "type",
+            "id",
+            "id_type",
+            "doi",
+            "label",
+            "title",
+        },
         "update_to": {"type", "doi", "label", "updated", "date"},
     }
     result: dict[str, Any] = {}
@@ -246,7 +262,7 @@ class _PageFilter(HTMLParser):
             span = spans[index]
             if remove:
                 self.edits.append((start + span.start(), start + span.end(), ""))
-                if k == "data-videoaccess":
+                if k in {"data-videoaccess", "data-delayedaccesscode"}:
                     self.redactions.append((start + span.start(1), start + span.end()))
             else:
                 self.edits.append(
@@ -523,7 +539,10 @@ class SourceSnapshotBundle:
     def with_recovered_images(
         self, assets: Sequence[Mapping[str, Any]]
     ) -> SourceSnapshotBundle:
-        recovered = tuple(a for a in assets if a.get("source_kind") == "arxiv_source")
+        from .providers._registry import browser_asset_policy
+
+        kind = browser_asset_policy(self.info.get("provider")).recovered_source
+        recovered = tuple(a for a in assets if kind and a.get("source_kind") == kind)
         return replace(self, recovered_images=recovered) if recovered else self
 
     @classmethod
@@ -541,28 +560,21 @@ class SourceSnapshotBundle:
         inputs = content.source_inputs or SourceInputs()
         representation = _representation(content)
         mime, charset = mime_charset(content.content_type)
-        if not representation and mime == "text/plain" and provider == "elsevier":
+        from .providers._registry import optional_provider_bundle
+
+        policy = optional_provider_bundle(provider)
+        if (
+            not representation
+            and mime == "text/plain"
+            and policy
+            and policy.plain_text_source
+        ):
             representation = "text"
+        keys = policy.snapshot_parameters if policy else ()
         parameters = {
             k: v
             for k, v in inputs.parameters.items()
-            if k
-            in {
-                "landing_url",
-                "reference_count",
-                "article_number",
-                "frontiers_article_id",
-                "requested_url",
-                "multimedia_url",
-                "journal_path",
-                "discovery_reason",
-                "tables",
-                "table_csv",
-                "body_url",
-                "arxiv_id",
-                "supplementary_pages",
-                "viewer_pages",
-            }
+            if k in keys or k == "viewer_pages"
         }
         metadata = source_metadata(metadata)
         if failure := content.diagnostics.get("html_failure"):
@@ -653,7 +665,7 @@ class SourceSnapshotBundle:
                         security_redactions=redactions,
                         resource_id="subresources/" + name,
                         html_content=(original, primary)
-                        if provider == "innovation" and name == "response.json"
+                        if policy and name == policy.snapshot_response
                         else None,
                     )
                 except (ValueError, LookupError):
@@ -688,7 +700,7 @@ class SourceSnapshotBundle:
         if unavailable:
             info["unavailable_resources"] = unavailable
         info["replay_capabilities"] = {"body": True, "level": 2 if resources else 1}
-        if provider == "iop" and parameters.get("supplementary_pages"):
+        if parameters.get("supplementary_pages"):
             info["replay_capabilities"]["supplementary"] = all(
                 entry["name"] in resources
                 for entry in parameters["supplementary_pages"]
@@ -713,21 +725,18 @@ def snapshot_status(
     ):
         return "partial"
     params = bundle.info.get("parameters", {})
-    required = list(params.get("table_csv", {}).values())
-    for table in params.get("tables", ()):
-        if table.get("status") == "excluded_by_profile" and not supplementary_requested:
-            continue
-        if table.get("status") != "acquired":
-            return "partial"
-        required.append(table.get("name"))
+    from .providers._registry import optional_provider_bundle
+
+    policy = optional_provider_bundle(bundle.info.get("provider"))
+    required = (
+        policy.required_resources(params, supplementary_requested)
+        if policy and policy.required_resources
+        else []
+    )
     if supplementary_requested:
         if capabilities.get("supplementary") is False:
             return "partial"
         required.extend(p.get("name") for p in params.get("supplementary_pages", ()))
-        if params.get("multimedia_url"):
-            required.append("multimedia.json")
-    if bundle.info.get("provider") == "ieee" and params.get("reference_count"):
-        required.append("references.json")
     if any(not bundle.resources.get(name) for name in required):
         return "partial"
     return "replayable"

@@ -453,8 +453,8 @@ def check_entry_owners(
     nodes: Mapping[str, Any],
     article,
     received: Mapping[SourceRef, Resource],
-) -> None:
-    """Account for visible controls outside the requested and downloaded lists."""
+) -> dict[SourceRef, SourceRef]:
+    """Check visible controls and identify companion tables matching the primary XML."""
     from paper_fetch.models.segments import (
         CodeBlock,
         Link,
@@ -540,8 +540,15 @@ def check_entry_owners(
 
         if icon := title_icon(sources, article):
             registered.add(id(icon))
+    mirrors = {}
     if registry.provider == "copernicus" and key == "subresources/landing.html":
-        registered.update(_copernicus_landing(checks, sources, resource, registry))
+        covered, copies = _copernicus_landing(checks, sources, resource, registry)
+        registered.update(covered)
+        mirrors = {
+            SourceRef(key, path, "table"): copies[id(node)]
+            for path, node in nodes.items()
+            if id(node) in copies
+        }
     if registry.provider == "cambridge" and key == "primary":
         from .cambridge import check_gallery
 
@@ -581,6 +588,41 @@ def check_entry_owners(
                     )
                 ):
                     registered.add(id(icon))
+    if (
+        registry.provider == "tandf"
+        and resource.parent
+        and key.startswith("subresources/figure-")
+        and (
+            caption := sources.roots[key].select_one(
+                "caption > p.captionText:has(math)"
+            )
+        )
+    ):
+        # The popup repeats the article caption, including its formula
+        # controls. Require the same owner and the whole original subtree.
+        parent = resource.parent
+        control = dict(source_elements(sources.roots[parent.resource_id])).get(
+            parent.node_path
+        )
+        if (
+            isinstance(control, Tag)
+            and control.css.match(
+                '.figureView > a[data-popup-event-type="fig"][data-id]'
+            )
+            and key == f"subresources/figure-{control['data-id']}.html"
+            and caption
+            == control.parent.select_one(":scope > .short-legend > p.captionText")
+        ):
+            for native in caption.select(
+                ".NLM_disp-formula-image + .NLM_disp-formula:has(math)"
+            ):
+                for wrapper in (native.find_previous_sibling(), native):
+                    registered.update(
+                        id(img)
+                        for img in wrapper.select(
+                            ':scope > img[src="//:0"][data-formula-source]'
+                        )
+                    )
     if registry.provider == "tandf" and key == "primary":
         expected: dict[str, list[str]] = {}
         bitmaps = {}
@@ -671,16 +713,127 @@ def check_entry_owners(
             }:
                 continue
         checks.issue("G1", "source_unclaimed", key + ref.node_path, ref.role)
+    return mirrors
+
+
+def copernicus_panel_labels(xml: Element, page: Tag) -> dict[str, str]:
+    """Index printed numbers from the companion resource, apart from XML order."""
+    doi = xml.findtext("./front/article-meta/article-id[@pub-id-type='doi']")
+    cited = {
+        str(tag["content"]).removeprefix("https://doi.org/")
+        for tag in page.select("meta[name=citation_doi][content]")
+    }
+    if not doi or cited != {doi}:
+        return {}
+    labels = {}
+    for title in page.select("div[id] > div.caption > p > .caption-number"):
+        panel = title.parent.parent.parent
+        key = str(panel["id"])
+        owners = [x for x in xml.iter() if x.get("id") == key]
+        if len(owners) != 1 or len(page.find_all(id=key)) != 1:
+            continue
+        obj = owners[0]
+        if (
+            obj.tag in ("fig", "table-wrap")
+            and obj.tag in panel.get("class", ())
+            and obj.find("label") is None
+        ):
+            labels[key] = "" if key in labels else " ".join(title.get_text().split())
+    return labels
+
+
+def _copernicus_appendix_table(
+    xml: Element, page: Tag, panel: Tag, url: str
+) -> tuple[Tag, SourceRef] | None:
+    """Match the unnumbered appendix grid to its one native CALS definition."""
+    anchor = panel["id"]
+    owner = panel.find_parent("div", class_="app")
+    if not owner or not anchor or len(page.find_all(id=anchor)) != 1:
+        return None
+    headings = owner.select(".h1[id]")
+    tables = panel.select(":scope > table:only-child")
+    if (
+        len(headings) != 1
+        or len(tables) != 1
+        or len(page.find_all(id=headings[0]["id"])) != 1
+    ):
+        return None
+    apps = [
+        app
+        for app in xml.findall("back/app-group/app")
+        if app.get("id") == headings[0]["id"]
+    ]
+    matches = [(path, n) for path, n in source_elements(xml) if n.get("id") == anchor]
+    if len(apps) != 1 or len(matches) != 1:
+        return None
+    path, wrap = matches[0]
+    if wrap not in apps[0].findall("p/table-wrap[@position='anchor']"):
+        return None
+    cals = "{http://docs.oasis-open.org/ns/oasis-exchange/table}"
+    groups = wrap.findall(f"{cals}table/{cals}tgroup")
+    table = tables[0]
+    if (
+        len(groups) != 1
+        or wrap.find("label") is not None
+        or groups[0].find(cals + "thead") is not None
+        or table.select_one("th, thead, tfoot, caption, [rowspan], [colspan]")
+    ):
+        return None
+    rows = groups[0].findall(f"{cals}tbody/{cals}row")
+    copies = table.select(":scope > tbody > tr")
+    if not rows or len(rows) != len(copies):
+        return None
+    for row, copy in zip(rows, copies, strict=True):
+        cells = copy.find_all("td", recursive=False)
+        if len(row) != len(cells) or str(len(row)) != groups[0].get("cols"):
+            return None
+        for i, (entry, cell) in enumerate(zip(row, cells, strict=True), 1):
+            if entry.tag != cals + "entry" or entry.attrib != {"colname": f"col{i}"}:
+                return None
+            native = " ".join((entry.text or "").split())
+            if len(entry):
+                if not _copernicus_table_citation(xml, entry, cell, url):
+                    return None
+            elif cell.find(True) or native != " ".join(cell.get_text().split()):
+                return None
+    return table, SourceRef("primary", path, "table")
+
+
+def _copernicus_table_citation(
+    xml: Element, entry: Element, cell: Tag, url: str
+) -> bool:
+    """The page prints the author and year as two links for one empty xref."""
+    from .inline_fidelity import _citation_label
+
+    if len(entry) != 1 or entry[0].tag != "xref" or entry[0].get("ref-type") != "bibr":
+        return False
+    ref = entry[0]
+    key = ref.get("rid")
+    citations = cell.select(":scope > span.cit")
+    refs = [r for r in xml.findall("back/ref-list/ref") if r.get("id") == key]
+    if not key or len(citations) != 1 or len(refs) != 1 or len(ref) or ref.text:
+        return False
+    citation = citations[0]
+    links = citation.find_all("a", recursive=False)
+    label = citation.get_text()
+    return (
+        len(links) == 2
+        and cell.find_all(True) == [citation, *links]
+        and all(a.get("href") == url + "#" + key for a in links)
+        and _citation_label(refs[0].findtext("label", ""), label)
+        and cell.get_text().split()
+        == ((entry.text or "") + label + (ref.tail or "")).split()
+    )
 
 
 def _copernicus_landing(
     checks: Checks, sources: DocumentSources, resource: Resource, registry
-) -> set[int]:
+) -> tuple[set[int], dict[int, SourceRef]]:
     """Account for the article page's renditions of the primary XML objects."""
     key = resource.resource_id
     page = sources.roots[key]
     if sources.resources["primary"].kind != "xml" or not page.select_one("div.article"):
-        return set()
+        return set(), {}
     xml = sources.roots["primary"]
     doi = xml.findtext("./front/article-meta/article-id[@pub-id-type='doi']")
     meta = page.select_one('meta[name="citation_doi"][content]')
@@ -696,7 +849,7 @@ def _copernicus_landing(
     )
     checks.check("G1", same_article, "source_unclaimed", key, "article_id")
     if not same_article:
-        return set()
+        return set(), {}
     paper = sources.resources["primary"].url.removesuffix(".xml")
     covered = {
         id(icon)
@@ -734,11 +887,12 @@ def _copernicus_landing(
 
     # The landing page collapses continued table wraps under a single
     # .splitted panel. Each individual XML wrap must still be registered.
+    printed = copernicus_panel_labels(xml, page)
     native = [
         (
             "figure" if n.tag == "fig" else "table",
             n.get("id", ""),
-            " ".join(n.findtext("label", "").split()),
+            " ".join(n.findtext("label", "").split()) or printed.get(n.get("id", "")),
         )
         for n in xml.iter()
         if n.tag in {"fig", "table-wrap"}
@@ -759,8 +913,16 @@ def _copernicus_landing(
             continue
         expected.append((kind, anchor.removeprefix("Ch1."), label))
     panels = []
+    copies = {}
     for panel in page.select("div.fig[id], div.table-wrap[id]"):
         kind = "figure" if "fig" in panel["class"] else "table"
+        if kind == "table" and "tabular" in panel["class"]:
+            mirror = _copernicus_appendix_table(xml, page, panel, resource.url)
+            if mirror:
+                table, original = mirror
+                copies[id(table)] = original
+                panels.append((kind, panel["id"], None))
+            continue
         images = panel.select(f":scope > a.{kind}-link[href] > img[src]")
         caption = panel.select_one(".caption-number")
         if len(images) != 1 or not caption:
@@ -782,7 +944,7 @@ def _copernicus_landing(
             if link["href"] == image.get("data-csvversion") == stem + ".xlsx":
                 covered.add(id(link))
     checks.check("G1", panels == expected, "source_unclaimed", key, "landing_objects")
-    return covered
+    return covered, copies
 
 
 def _pnas_players(page: Tag, registered: set[int]) -> set[int]:
@@ -1188,6 +1350,19 @@ def _publisher_control(node: Tag, provider: str) -> bool:
         "img[src='/images/jp/spinner.gif'][alt='Loading full text...']"
     ):
         return True
+    if provider == "annualreviews" and node.css.match(
+        "#html-body .article-title-and-authors > .author-footnote > "
+        "p:has(> a[href='http://creativecommons.org/licenses/by/4.0/']) "
+        "+ p > span.capture-id > img.inline-formula[src]"
+    ):
+        return bool(
+            re.fullmatch(
+                r"/docserver/ahah/fulltext/[^/]+/\d+/\d+/combined_OA_CC_logo_XML\.png",
+                urlsplit(node["src"]).path,
+            )
+            and not urlsplit(node["src"]).netloc
+            and not node.parent.parent.get_text(strip=True)
+        )
     if provider == "innovation":
         return node.css.match(
             ".header-nav .top-menu .journals-down a > img, "

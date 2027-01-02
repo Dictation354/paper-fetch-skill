@@ -27,6 +27,7 @@ from . import _springer_assets
 from ._springer_attempt import (
     SpringerHtmlAttempt,
 )
+from ._springer_supplementary import inspect_springer_landing
 from .base import (
     ProviderFailure,
     RawFulltextPayload,
@@ -34,7 +35,6 @@ from .base import (
 from .supplementary import (
     _declare_materials,
     finalize_supplementary_archive,
-    inspect_springer_landing,
     supplementary_result_from_index,
 )
 
@@ -90,12 +90,12 @@ def _supplementary_from_attempt(
             inputs=attempt.source_inputs,
             materials=attempt.materials if html_assets is not None else None,
         )
-        result = supplementary_result_from_index(index, attached=True)
+        result = supplementary_result_from_index(index, separate_discovery=True)
         if html_assets is None and result.assets:
             inputs = index.content.source_inputs
             assert inputs is not None
             sources = inputs.sources
-            _declare_materials(self.name, sources.registry, result.assets, sources)
+            _declare_materials(self, sources.registry, result.assets, sources)
         if result.discovery_status == "empty" and html_assets is None:
             # An abstract-only page can omit the material inventory.
             result.discovery_complete = False

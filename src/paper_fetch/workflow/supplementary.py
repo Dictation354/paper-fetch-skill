@@ -61,6 +61,16 @@ def render_supplementary_index(
         if spans is not None:
             spans.append((source_order, offset, offset + len(line)))
             offset += len(line)
+    # A file named by its publisher without a target is not a downloadable object.
+    for failure in result.discovery_failures:
+        if failure.get("reason") == "unsupported_media" and failure.get(
+            "filename_hint"
+        ):
+            label = " — ".join(
+                filter(None, (failure["filename_hint"], failure.get("caption")))
+            )
+            label = label.replace("\n", " ").replace("[", "\\[").replace("]", "\\]")
+            lines.append(f"- {label} (unsupported_media)\n")
     return "".join(lines)
 
 

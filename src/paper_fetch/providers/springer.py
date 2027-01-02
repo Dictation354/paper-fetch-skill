@@ -59,7 +59,7 @@ from ._pdf_common import (
 )
 from ._pdf_http import fetch_pdf_over_http
 from ._pdf_request import PdfRequestContext
-from ._registry import ProviderBundle
+from ._registry import BrowserAssetPolicy, ProviderBundle
 from ._springer_assets import springer_attachment_role
 from ._springer_attempt import (
     MARKDOWN_TEXT_KEY,
@@ -70,6 +70,7 @@ from ._springer_attempt import (
     _springer_html_payload_from_attempt,
     _springer_html_unusable_warning,
 )
+from ._springer_dom import promote_springer_media_url_to_full_size
 from ._springer_downloads import (
     _filter_springer_assets_for_profile,
 )
@@ -127,6 +128,81 @@ def _springer_request(doi: str, metadata: Mapping[str, Any]) -> tuple[str, str]:
 
 class SpringerClient(ProviderClient):
     name = "springer"
+    time_material_discovery = True
+    reuse_material_registry = True
+    separate_discovery_failures = True
+
+    def replay_source(self, bundle, context):
+        if bundle.info["representation"] != "html":
+            return super().replay_source(bundle, context)
+        from ._springer_html import replay_springer_html
+
+        return replay_springer_html(self, bundle, context)
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        from ._springer_assets import download_assets_for_springer
+
+        return download_assets_for_springer(
+            self.transport,
+            article_id=doi,
+            assets=assets,
+            output_dir=output_dir,
+            user_agent=self.user_agent,
+            runtime_context=context,
+            transfer_diagnostics=result.transfers,
+        )
+
+    def separate_material_index(self, raw):
+        return True
+
+    def material_declarations(self, assets, sources):
+        if not sources:
+            return assets
+        tables = {r["anchor_key"]: r for r in sources.objects if r["kind"] == "table"}
+        return [tables.get(a.get("anchor_key"), a) for a in assets]
+
+    def project_materials(self, registry, assets, sources):
+        from ._springer_assets import project_material_fields
+
+        rows = (
+            sources.ordered_asset_rows()
+            if sources and sources.registry is registry
+            else registry.asset_rows()
+        )
+        project_material_fields(assets, rows)
+        owners = {r["object_id"] for r in assets}
+        embedded = [
+            row
+            for row in rows
+            if row.get("parent_object_id") in owners
+            and not row.get("no_binary_required")
+        ]
+
+        return embedded
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from ._springer_supplementary import _springer_index
+
+        context.report_progress("stage", stage="supplementary_discovery")
+        return _springer_index(
+            self,
+            doi,
+            metadata,
+            context,
+            self.supplementary_landing_url(doi, metadata),
+            download=download,
+        )
+
+    def resolve_retained_materials(self, bundle, result):
+        for row in result.assets:
+            if (
+                row["kind"] == "table"
+                and row.get("figure_page_url")
+                and not row.get("url")
+            ):
+                row["source_url"] = row["figure_page_url"]
 
     _supplementary_from_attempt = _springer_downloads._supplementary_from_attempt
     download_related_assets = _springer_downloads.download_related_assets
@@ -676,13 +752,50 @@ def _empty_body_root(soup: Any) -> bool:
     return bool(roots and roots[1] and roots[1].css.match(":empty"))
 
 
+class _SpringerAssetPolicy(BrowserAssetPolicy):
+    def viewer_conflict(self, page, url):
+        import re
+        from urllib.parse import urlsplit
+
+        viewer = re.search(r"/figures/(\d+)/?$", urlsplit(page).path)
+        main = re.search(r"_Fig(\d+)_HTML[.]", urlsplit(url).path, re.I)
+        return bool(viewer and main and int(viewer[1]) != int(main[1]))
+
+    def media_article(self, url, path):
+        import re
+        from urllib.parse import urlsplit
+
+        match = re.search(r"/articles/([^/]+)(?:/(?:figures|tables)/|$)", path)
+        if match and urlsplit(url).hostname in {"www.nature.com", "nature.com"}:
+            return "10.1038/" + match[1].lower()
+        return ""
+
+
+def _required_resources(params, supplementary):
+    return [
+        page.get("name") if page.get("status") == "acquired" else None
+        for page in params.get("tables", ())
+        if supplementary or page.get("status") != "excluded_by_profile"
+    ]
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    required_resources=_required_resources,
+    snapshot_parameters=("landing_url", "tables"),
+    browser_asset_policy=_SpringerAssetPolicy(
+        viewer_targets=lambda soup: (
+            soup.select(".c-article-section__figure-picture, .c-article-table-image")
+            or soup.select("figure")
+        ),
+        promote_viewer_image=promote_springer_media_url_to_full_size,
+    ),
     download_pdf=download_pdf,
     client_factory=SpringerClient,
     attachment_role=springer_attachment_role,
     owns_attachment_inventory=True,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .c-article-section__figure-description",
         license_scope="#rightslink-content p",
         name=_PROVIDER_DEFINITION.rules_name,
         aliases=_PROVIDER_DEFINITION.rules_aliases,

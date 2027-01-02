@@ -476,3 +476,20 @@ def test_plos_review_files_require_a_separate_linked_work(
     assert md.count("A section about peer reviews and author replies.") == 28
     assert md.count("Main citation.") == md.count("File 1") == 1
     assert md.count("Secondary citation.") == md.count("File 2") == int(included)
+
+
+def test_plos_formula_redirect_matches_bucket_article_and_object():
+    from paper_fetch.extraction.html.assets.media import same_media
+
+    requested = "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0293418.e012&type=thumbnail"
+    host = "corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com"
+    final = f"https://{host}/10.1371/journal.pone.0293418/3/pone.0293418.e012.PNG"
+    assert same_media(requested, final)
+    assert not same_media(requested, final.replace("e012", "e013"))
+    assert not same_media(
+        requested, final.replace("journal.pone.0293418", "journal.pone.0293419")
+    )
+    assert not same_media(
+        requested, final.replace(host, "other.r2.cloudflarestorage.com")
+    )
+    assert not same_media(requested, final.replace("/3/", "/"))

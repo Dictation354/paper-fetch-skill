@@ -218,6 +218,13 @@ def _fields(node: Tag, provider: str) -> Iterator[tuple[Tag, str, str, Tag]]:
         ".fig-ada, .figure, .fig-section, .fig-modal"
     ):
         yield owner, "figure", "caption", node
+    elif (
+        provider == "arxiv"
+        and "ltx_caption" in classes
+        and node.select_one(":scope > .ltx_tag_block")
+        and (panel := node.find_parent("p", class_="ltx_figure_panel"))
+    ):
+        yield panel, "table", "title", node
     elif node.name == "figcaption" and (figure := node.find_parent("figure")):
         if provider == "science" and (field := node.select_one(":scope > .caption")):
             yield figure, "figure", "title", field
@@ -231,13 +238,36 @@ def _fields(node: Tag, provider: str) -> Iterator[tuple[Tag, str, str, Tag]]:
         ):
             yield figure, "figure", "title", field
         elif (
+            provider == "arxiv"
+            and (marker := node.select_one(":scope > .ltx_tag_table"))
+            and re.fullmatch(r"\([a-z]\)", marker.get_text(strip=True))
+        ):
+            if figure.css.match(".ltx_figure_panel"):
+                figure = figure.find_parent("figure", class_="ltx_table") or figure
+            yield figure, "table", "caption", node
+        elif (
             "ltx_table" in figure.get("class", ())
             or node.select_one(".ltx_tag_table")
             or (
                 node.select_one(".ltx_tag_figure")
                 and len(figure.select(":scope > table.ltx_tabular")) == 1
+                and not (
+                    figure.select_one(":scope > table.ltx_tabular th")
+                    and figure.select_one(":scope > table.ltx_tabular :is(img, object)")
+                )
             )
         ):
+            if (
+                provider == "arxiv"
+                and len(figure.select(":scope > figcaption > .ltx_tag_table")) > 1
+            ):
+                row = (
+                    node.find_next_sibling()
+                    if figure.find(recursive=False).name == "figcaption"
+                    else node.find_previous_sibling()
+                )
+                if row and row.css.match(".ltx_flex_figure"):
+                    figure = row
             yield figure, "table", "title", node
         elif (
             (panel := node.find_previous_sibling())
@@ -549,7 +579,7 @@ def check_object_fields(
                 label = part if role == "label" else part.select_one(".FigText")
                 if role == "title":
                     label = part.select_one(
-                        ".captionLabel, .table-caption__label, .ltx_tag_table, .ltx_tag_figure"
+                        ".captionLabel, .table-caption__label, .ltx_tag_table, .ltx_tag_figure, .ltx_tag_block"
                     )
                 if role == "title" and owner.css.match(".html-table-wrap"):
                     label = part.select_one(":scope > b:first-child")
@@ -565,6 +595,7 @@ def check_object_fields(
                             "table-caption__label",
                             "ltx_tag_table",
                             "ltx_tag_figure",
+                            "ltx_tag_block",
                         }
                         else " ".join(label.stripped_strings) == obj.label,
                         "table_label_mismatch",
@@ -698,6 +729,16 @@ def check_object_fields(
             expected = normalized(
                 source_events(part, resource.url, omit=omit, targets=targets)
             )
+            if (
+                kind == "table"
+                and role == "caption"
+                and part.css.match("figure.ltx_table.ltx_figure_panel > figcaption")
+            ):
+                panel = deepcopy(part)
+                panel.select_one(".ltx_tag_table").name = "strong"
+                expected = normalized(
+                    source_events(panel, resource.url, targets=targets)
+                )
             if part.css.match(".table-wrap > .table-modal > table > caption"):
                 # A duplicate caption may use the in-page occurrence only
                 # when both unmodified fields have the same inline evidence.
@@ -744,6 +785,36 @@ def check_object_fields(
                     for k, v in actual
                 )
             if kind == "figure":
+                if registry.provider == "oxfordacademic" and role == "caption":
+                    # For a missing image the printed number may carry the
+                    # publisher's viewer. Verify the link before its label.
+                    blank = owner.select(
+                        'figure > img.content-image[src=""][data-path-from-xml]'
+                    )
+                    if len(blank) == 1:
+                        links = [
+                            urljoin(resource.url, a["href"])
+                            for a in owner.select(
+                                ".figure-button-wrap a.fig-view-orig[href]"
+                            )
+                            if a.get("data-path-from-xml")
+                            == blank[0]["data-path-from-xml"]
+                        ]
+                        if len(links) == 1:
+                            checks.check(
+                                "G4",
+                                actual[:1] == (("a", links[0]),)
+                                and actual[4:5] == (("/a", ""),),
+                                "reference_target_mismatch",
+                                location,
+                                target,
+                            )
+                            if (
+                                actual
+                                and actual[0][0] == "a"
+                                and actual[4:5] == (("/a", ""),)
+                            ):
+                                actual = (*actual[1:4], *actual[5:])
                 expected, actual = _labelled_caption(
                     checks, location, target, owner, part, expected, actual
                 )

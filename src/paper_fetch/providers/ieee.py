@@ -123,6 +123,94 @@ _ieee_html_browser_recovery_allowed = ieee_recovery_policy.html_browser_recovery
 class IeeeClient(ProviderClient):
     name = "ieee"
 
+    def replay_source(self, bundle, context):
+        import json
+
+        if bundle.info["representation"] != "html":
+            return super().replay_source(bundle, context)
+        from ..source_snapshot import SourceInputs
+        from ._ieee_html_payload import apply_multimedia, build_ieee_html_payload
+        from ._ieee_metadata import (
+            IeeeLandingAttempt,
+            _merge_ieee_metadata,
+            replay_references,
+        )
+        from ._ieee_supplementary import register_multimedia
+
+        info = bundle.info
+        assert bundle.primary is not None
+        params = info["parameters"]
+        landing = json.loads(bundle.resources["landing.json"])
+        url = params["landing_url"]
+        metadata = _merge_ieee_metadata(bundle.metadata, landing, url)
+        metadata["doi"] = metadata.get("doi") or info["doi"]
+        metadata["article_number"] = metadata["articleNumber"] = params[
+            "article_number"
+        ]
+        if pages := bundle.resources.get("references.json"):
+            if references := replay_references(
+                json.loads(pages), params["reference_count"]
+            ):
+                metadata["references"] = references
+        attempt = IeeeLandingAttempt(
+            normalized_doi=info["doi"],
+            landing_url=url,
+            response_url=url,
+            html_text="",
+            merged_metadata=metadata,
+            article_number=params["article_number"],
+            landing_metadata=landing,
+            source_inputs=SourceInputs(
+                parameters=dict(params),
+                resources={
+                    name: body
+                    for name, body in bundle.resources.items()
+                    if name in {"landing.json", "references.json", "multimedia.json"}
+                },
+            ),
+        )
+        payload = build_ieee_html_payload(
+            provider_name="ieee",
+            landing_attempt=attempt,
+            context=context,
+            html_text=bundle.primary.decode(info["charset"]),
+            source_url=info["source_url"],
+            requested_url=params["requested_url"],
+            response_status=200,
+            response_headers={},
+            browser_context_seed={},
+            reason="Re-extracted IEEE source.",
+            source_bytes=bundle.primary,
+            browser_diagnostics={} if info["route_name"] == "browser_html" else None,
+        )
+        if multimedia := bundle.resources.get("multimedia.json"):
+            apply_multimedia(
+                payload,
+                register_multimedia(
+                    json.loads(multimedia),
+                    params["multimedia_url"],
+                    raw_body=multimedia,
+                    inputs=payload.content.source_inputs,
+                ),
+            )
+        return payload
+
+    def cached_material_index(self, doi, context):
+        return context.get_session_cache(("ieee-supplementary", doi), copy_value=False)
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from ._ieee_supplementary import _ieee_index
+
+        return _ieee_index(self, doi, metadata, context, download=download)
+
+    def resolve_retained_materials(self, bundle, result):
+        if bundle.info["parameters"].get("multimedia_url") and not bundle.resources.get(
+            "multimedia.json"
+        ):
+            result.discovery_failures.append(
+                {"kind": "supplementary", "reason": "source_entry_missing"}
+            )
+
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
         self.env = dict(env)
@@ -693,7 +781,7 @@ class IeeeClient(ProviderClient):
                 or landing_attempt.browser_context_seed,
             )
         if runtime_context.asset_profile == "all":
-            from .supplementary import _ieee_index
+            from ._ieee_supplementary import _ieee_index
 
             # Only the selected HTML response owns the discovery ledger. A PDF
             # fallback must not inherit the primary of a rejected REST response.
@@ -840,7 +928,24 @@ class _IeeeAssetPolicy(BrowserAssetPolicy):
     accepts_control_alias = staticmethod(media_control_matches)
 
 
+def _required_resources(params, supplementary):
+    names = []
+    if params.get("reference_count"):
+        names.append("references.json")
+    if supplementary and params.get("multimedia_url"):
+        names.append("multimedia.json")
+    return names
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    required_resources=_required_resources,
+    snapshot_parameters=(
+        "landing_url",
+        "article_number",
+        "reference_count",
+        "requested_url",
+        "multimedia_url",
+    ),
     attachment_role=ieee_supplementary.attachment_role,
     json_attachments=ieee_supplementary.multimedia_entries,
     navigate_pdf=handle_stamp_pdf,
@@ -860,6 +965,9 @@ PROVIDER_BUNDLE = ProviderBundle(
         availability=AvailabilityPolicy(
             landing_identity=_landing_identity,
             trust_confirmed_sections=True,
+            paywall_remove_selectors=(
+                "xpl-navbar .navbar-container xpl-login-modal-trigger > a.inst-sign-in"
+            ),
             paywall_gate_selectors=".stats-document-banner-purchaseOrSignIn",
             site_rule_overrides=IEEE_SITE_RULE_OVERRIDES,
             text_marker_signal_set=IEEE_TEXT_MARKER_SIGNAL_SET,

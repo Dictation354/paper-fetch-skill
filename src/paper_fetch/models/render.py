@@ -53,6 +53,7 @@ from .segments import (
     RenderEmbed,
     literal_segments,
     render_inline,
+    render_section_segments,
     render_segment,
     walk_content,
 )
@@ -339,8 +340,7 @@ def render_document(
                 headings[sid] = heading
         billed = 0
         previous_quote = ""
-        for n, segment in enumerate(section.segments):
-            piece = render_segment(segment, resolve)
+        for n, piece in enumerate(render_section_segments(section.segments, resolve)):
             if piece.text:
                 size += (2 if size else 0) + len(piece.text)
                 if piece.quote_path and piece.quote_path == previous_quote:
@@ -457,7 +457,9 @@ def render_document(
     cursors.components = document.components
     cursors.destinations = document.destinations
     for obj in registry.objects.values():
-        if obj.kind == "figure_panel" and obj.parent_object_id:
+        if obj.parent_object_id and (
+            obj.kind == "figure_panel" or obj.parent_role == "table_body"
+        ):
             states = cursors.definitions.get((obj.object_id, None), set())
             cursors.definitions.setdefault((obj.parent_object_id, None), set()).update(
                 states
@@ -1318,7 +1320,7 @@ def render_provider_preview(
             )
         elif section.heading:
             blocks.append(Fragment(render_heading(section)))
-        blocks.extend(render_segment(segment, renderer) for segment in section.segments)
+        blocks.extend(render_section_segments(section.segments, renderer))
     if references:
         blocks.append(Fragment("## References"))
         blocks.extend(_reference_fragment(ref, resolve) for ref in references)

@@ -175,7 +175,12 @@ def build_metadata(
         publication_dates=normalize_publication_dates(
             metadata.get("publication_dates")
         ),
-        relations=list(metadata.get("relations") or []),
+        # Snapshots sort JSON keys. Keep the live kind/doi/source field order
+        # in the object index without inferring a kind for older snapshots.
+        relations=[
+            {"kind": relation["kind"], **relation} if "kind" in relation else relation
+            for relation in metadata.get("relations") or []
+        ],
         update_to=list(metadata.get("update_to") or []),
         field_conflicts=list(metadata.get("field_conflicts") or []),
         keywords=[

@@ -323,7 +323,18 @@ class ManifestRecord(_ManifestModel):
             ):
                 raise ValueError("failed/aborted records cannot have completed fetch")
 
-        required = self.acceptance.fidelity.scope != "not_applicable"
+        fidelity = self.acceptance.fidelity
+        acquisition = self.acceptance.provenance.acquisition
+        if (
+            fidelity.scope == "fulltext"
+            and fidelity.status == "passed"
+            and self.fidelity_binding
+            and acquisition
+            and (self.fidelity_binding.provider, self.fidelity_binding.route)
+            != (acquisition.provider, acquisition.route)
+        ):
+            raise ValueError("fidelity_evidence_incompatible")
+        required = fidelity.scope != "not_applicable"
         if required != (self.fidelity_binding is not None) or (
             self.fidelity_binding != _bound_evidence(self)
         ):
@@ -486,7 +497,13 @@ def eligible_record(record: ManifestRecord) -> bool:
         if (
             not route
             or route.kind not in {"html", "xml"}
-            or (acquisition and acquisition.representation != route.kind)
+            or (
+                acquisition
+                and (
+                    acquisition.representation != route.kind
+                    or acquisition.route != expected.route
+                )
+            )
         ):
             return False
     return True

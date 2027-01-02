@@ -38,6 +38,9 @@
 - Science 页头导语、Science 与 PNAS 作者或文章页签的说明、Wiley 通讯卡、arXiv 混排作者块及 Annual Reviews 共同贡献标记按源节点保留姓名、标号与原文的对应关系。Wiley 按作者配对桌面与移动卡片。Wiley、PNAS、Science 的作者卡及 arXiv LaTeXML 作者名旁明示的 ORCID 链接随所属作者信息交付一次。Elsevier 从 XML 和 ScienceDirect HTML 各自的显式译题节点读取题名及语言，XML 通讯说明通过来源交叉引用关联作者。导语、作者注、编辑说明与资助说明使用各自章节角色。有来源定位的 `lead`、`front_matter`、`back_matter` 章节参与 Markdown 交付，计算正文词数、段数及判定全文时跳过这些章节。
 - Frontiers 与 Copernicus 保留前置资助节点中的机构名和编号，并独立交付后置资助说明。IEEE 使用与请求 DOI 及落地页文章编号均相符的文章元数据中的 `fundingAgencies`。
 - JATS 段落在包装内遇到列表或陈列公式时按文档顺序分块，前后文字和行内格式随所属段落交付。SpringerLink 主文内的书目移交需要可识别的书目容器或条目。ACS 成组引文按可见编号与来源 ID 逐一配对，PLOS 表内脚注链接使用所属表注的 ID。
+- Oxford 作者注中的共同一作声明按原文和原位置保存，匹配时忽略英文大小写。带编号的共同贡献脚注与作者卡中逐字相同的说明按唯一脚注关联。没有明确关联或无歧义全名时只记录声明，不以署名顺序分配贡献。
+- Oxford 同页署名重复时，按作者卡和引用元数据核对完整姓名及顺序。ACS 共同贡献脚注可含后续说明，保留整段，个人关系只取明确指向该脚注的作者卡。
+- arXiv 连排姓名、跨行署名和标记紧邻多位作者时，须由同版本目录的完整有序姓名确认拆分。单个姓名后的标记只归该人。多符号组合须有逐个唯一的定义，独立的机构与贡献说明分开登记。
 - Silverchair 与 T&F 作者卡保留姓名、单位、职责、通信信息及 ORCID。AIP 主题面板中的本站分类链接进入关键词字段，面板中的研究说明与独立链接随文交付。T&F 的成对表题按内容和链接目标核对，表内及表注中的书目链接保留来源目标。Science、PNAS 的作者脚注依同篇显式引用关联署名。Nature 新闻导语、署名简介、随文编辑摘要和勘误文章关系各自保留归属，独立于主文充分性计数。
 - JATS 图注及表注按来源段落、脚注和混合包装的原序呈现，图注中的公式图归属于图注。Elsevier XML 正文与摘要中的外链保留可见标签和来源目标。ScienceDirect 仅在本站主题导航组件中将链接转为文字。
 - 配对弹窗中的表题、表注和不同单元格按各自内容保留。T&F 依据原 MathML 运算符、公式编号及公式后的文本渲染，只在广告容器中移除已识别的站点组件。[原件与同篇变体的回放断言](../tests/golden/test_publisher_source_fidelity.py)
@@ -84,6 +87,8 @@
 - HTML/XML 按源节点顺序保留段落中的公式、图表与列表；相邻行内公式之间须分隔定界符。列表、字面字符和行内格式统一见 [科学格式与补充内容保留](#rule-source-inline-and-supplementary-fidelity)。
 - MathML 的空底数保留显式空组，可见花括号保留为可见定界符；组合公式保留各行的原始标签。源缩进空白不转换为由波浪符组成的运算符名，显式间距继续按源单位处理。
 - LaTeXML 方程表按源行列组装对齐公式并保留编号；算法保留可排版数学和源层级，列表保留显式标签、续段与嵌套。HTML/XML 文末的致谢、基金、贡献及利益声明按源顺序保留，图形摘要独立于摘要文字呈现。
+- arXiv LaTeXML 的 `ltx_text.ltx_font_typewriter` 按行内等宽文字保留，遇到衬线字体复位或 MathML 时停止，其后仍在等宽范围内的文字恢复等宽样式。保留其中的换行与链接目标。代码清单仍按清单原文处理。
+- Oxford 仅在纯文本 `.inline-formula` 或 `.tex-math` 节点中移除 `|$…$|` 的外层竖线，正文、图注和单元格沿用同一规则。共享 TeX 渲染器保留来源中的竖线。
 - arXiv 方程同一单元格内的多式、间隔文字和尾文保持在同一对齐位置。式间和式尾文本使用已有 `Text` 的 `equation_join` 和 `equation_suffix` 来源角色，仅影响所在方程。无这两个角色的旧片段沿用原有分格。若公式内嵌的 SVG 和原始 TeX 指令能按顺序逐一对应，在式中保留图形标识，在同一段的公式下方按源顺序逐行交付图片。每幅图独立绑定对象和字节区间，保留公式转换降级诊断。布局表不产生数据表单元格归属。
 - arXiv 中无标记的扉页只在同版题名、署名、摘要和目录前的结构均可核实时拆分。表格中有独立 SVG 的箭头数值，按原图保存箭头与数值的替代文字、覆盖底色及完整图形。没有本地文件时，只在本格中用转义后的文字和明确的六位底色表示，禁止把数据网址写入表格。已有本地文件时显示原图。两者均定位到同一对象。旧表示缺少 `source_locator.background_color` 时沿用原有图像规则。
 - arXiv SVG 的 `foreignObject` 内嵌图片保留位置和重复次数。仅在转存副本中将可验证的同版目录地址解析为绝对地址，脱敏查询参数。依赖外图的每幅 SVG 记录一条 `unsupported_media`，定位到 `embedded_image`。该事实只影响本篇的对象报告，独立附件发现沿用原规则。交付与读回使用表示已有的获取来源，核对版本化页面、片段、SVG 根 ID 和字节摘要。缺少来源的旧文件不能据此判为已核实。
@@ -288,6 +293,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 - PLOS XML 的最终文件渲染按完整远程地址匹配已下载资产，保留查询参数中的对象身份；未匹配的公式必须保留原远程引用，不能通过共享的 `/article/file` 路径或文件名绑定到另一公式。[整篇部分下载回归](../tests/golden/test_plos_partial_asset_output.py) 覆盖 0/1/2/7 个公式下载完成条件。
 - arXiv 源码图优先按 HTML 图片路径与源码成员唯一对应；只有 HTML 缺少地址或使用生成占位地址时，才允许高相似且唯一的图注匹配。不能按图索引或第一个剩余成员填充缺口；同一成员在原文不同位置合法复用时应全部保留。
 - arXiv 源码下载记录保留 HTML 图地址作为 `original_url`，源码压缩包及成员继续记录在 `download_url`、`source_url`、`source_path`。插图按图号、来源别名及出现位置判断是否已有图片，不能全文按文件名去重。
+- arXiv 带共用图号的 LaTeXML 图组按来源顺序交付图片和数据表面板。图号、共用图注与正文对整图的引用归父图，图例归图注，格内图片归表格。任一面板可见时，父图计入可见范围。表内没有独立 ID 的图片按各自来源位置绑定，相同地址可以多次出现。
 - arXiv 组装保留未下载正文图，并核对最终 Markdown 图片与原始正文 figure 节点；未本地化的正文图必须进入资产验收分母。文章首页的博客、搜索等外围图标不计入正文资产。`none` 不下载资产，但文章模型仍可保留发现记录。
 - arXiv 在遍历 LaTeXML 对象时原位输出算法和表格，保留源图号、程序、表格单元格和容器之后的段落。回归见 [arXiv 复核测试](../tests/golden/test_arxiv_review_regressions.py)。
 - 交叉引用、图注内提到的其他图号都不构成新定义。同一地址出现在两个不同原始定义中时分别保留。已有 Markdown 的链接本地化须保留图片所在列表项和原说明，同一段提到图片也不插图。
@@ -307,7 +313,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 
 - HTML-derived Markdown 保留源文献链接和原有括号、前缀及分隔；使用源 ID、别名与显式弹窗映射解析书目、图表、公式、章节及脚注目标。对象 ID 未在输出中保留时，使用已核实的来源对象地址；缺少目标的空 `#` 控件只保留文字。没有目标关系的数字引用 sentinel 继续渲染为 `<sup>...</sup>`，不把普通数字、年份范围、科学指数或图片 opener `![...]` 当作引用。
 - 目标身份须在 DOM 清理或公式替换前解析。Oxford 表脚注将 `content-id` 映射到相邻的源脚注锚点；Science 使用显式 `data-xml-rid` 解析真实书目 ID。Wiley/IOP 动态书目即使不在静态 DOM 中，也保留源文给出的 fragment 并补全同篇来源 URL；Nature 摘要与正文的根相对链接均补全来源 URL。无可解析目标的脚本控件仅保留文字和上下标。
-- PNAS 的源 `blockquote` 保持块引用结构；源文已有的 pullquote 内容保留。JATS 同一容器内连续的纯 `monospace` 代码段合用一个围栏，保留原字符、提示符、缩进与换行，在说明段、列表或章节边界结束。
+- PNAS 的源 `blockquote` 保持块引用结构；源文已有的 pullquote 内容保留。JATS 的混合 `monospace` 和 HTML 的混合 `code` 在模型中保留嵌套样式和原始空白，行内与表格输出用 HTML 表达内部强调、上下标及链接。纯文本行内代码使用 Markdown 代码跨度。JATS 同一容器内连续的纯 `monospace` 代码段合用一个围栏，保留原字符、提示符、缩进与换行，在说明段、列表或章节边界结束。
 - ACS 同一源 wrapper 的可见表格分段复用分组表格表示，共用表号、题注和表注；跨系数列的模型表达式每组呈现一次，后续列使用原短列名，并保持所有数据与列归属。
 - Frontiers 附件以已有 `anchor_key`、`source_href` 保留身份。共同的章节入口不构成文件去重依据。已有 supplemental-data 查询仅在文件名唯一匹配时使用直链，下载后使用本地路径。无文件入口时分别保留文件名与共同来源入口，列表并入原补充章节。
 - 离线重提取仍按 Frontiers XML 中的文件声明检查附件。需要接口确认时，缺少原始响应报 `source_entry_missing`，原始响应未给出唯一地址报 `supplementary_url_unresolved`，两种情况均保留未完成状态。只有标题且无表体的 XML 表保留表对象及相应损失，不重复计入文件清单。
@@ -379,6 +385,8 @@ HTML、JATS 和 CALS 的数据表统一进入 `paper_fetch.extraction.table_grid
 | 多级表头、无表头、有效跨度、显式关联、多段、列表、图片或嵌套表等 | `semantic_html` 保留行组、物理单元格和验证过的跨度。表头 `id` 与 `headers` 成对重映射，保留合法的 `scope` | 保留各级标题和原分组行。两段 `10`、`20` 分别渲染为 `<p>10</p><p>20</p>`。公式、链接、上下标和图片单独核对 |
 | 未能解释的缺格、冲突跨度、表头关系不明或超限 | 告警后输出 `<table data-grid-status="unresolved">`。按物理顺序输出全部行、值和空格，跨度声明改放 `data-source-rowspan`、`data-source-colspan` | 报告 `table_column_mapping_unresolved` 并降级。禁止用物理下标拼接表头和值。超过 1,000 行、256 列或 100,000 个槽位时停止逻辑展开，保留物理载荷 |
 
+表格中的 FTP 文献链接保留原显示文字和地址。该引用不触发资源下载，文件访问策略保持不变。
+
 Science [`adm9732`](../tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/original.html) 尾部的 `rowspan="4"` 按行组恢复为 3，七列结构完整，共享的统计量只出现一次。[`abj3309` 的早期快照](../tests/fixtures/golden_criteria/10.1126_sciadv.abj3309/acquisition/source-completion-2026-09-18/001-browser_rendered_dom.html) 中表 3 末行只有两个源单元格。Science 单行表头、无跨度的简单表仅在最后一行恰缺一个尾格时允许在管道表中保留空位，并附来源缺格说明，模型仍记 `Missing`。
 
 原始文件、锚点、角色和物理行数见[表格证据清单](v11-table-evidence.tsv)。[共享网格测试](../tests/unit/test_table_grid.py)覆盖结构边界，[原件回放](../tests/golden/test_table_evidence.py)逐项核对模型和输出切片。
@@ -391,7 +399,11 @@ Science [`adm9732`](../tests/fixtures/golden_criteria/10.1126_sciadv.adm9732/ori
 [Elsevier 双表体原件](../tests/fixtures/golden_criteria/10.1016_j.apgeog.2012.04.006/original.xml)的两组各有 6 行和 21 行，列宽不同。[三表体原件](../tests/fixtures/golden_criteria/10.1016_j.envres.2018.12.059/original.xml)按 WBGT、T、AT 顺序各有 21 行。PLOS 的 `alternatives` 中同属一个表对象的结构化表和图形都须登记，未请求图片下载也须交付已取得的结构化表体。
 
 <a id="rule-html-list-marker-rendering"></a>
-### HTML 列表必须只保留一层 Markdown marker
+### HTML 和 XML 列表的项目符号与边界
+
+- 无序列表的显式标签若全部为圆点 `•` 或缺省，Markdown 每项只显示一个项目符号。模型保留 XML 原标签。混合标签、数字标签和段落中的圆点仍按原义保留。
+- 同一章节或列表项内，相邻的这类无序列表交替使用 `-` 和 `+`，避免 CommonMark 将两组内容合并。子列表在自己的层级判断相邻关系。
+- arXiv 的 LaTeXML 项目标记若以 MathML 同时给出符号与 TeX 注释，只读取可见符号。该规则不处理列表正文中的公式。
 
 - 已选正文中的 HTML 列表和 ARIA 列表按原序保留条目。普通包装中的条目仍归属于该列表，条目之间的独立说明保留原位，不占用条目编号。嵌套列表的可见序号只用于它所属的条目。
 
@@ -584,6 +596,8 @@ arXiv 官方 HTML 从 `article.ltx_document` 读取研究内容。每个章节�
 - 内部 MathML renderer 在相邻节点拼接处保留 TeX 控制词边界：`∫` 后接 `SMB`、`D` 或 `∑` / `∬` / `∞` 后接 `x`，分别输出 `\int SMB`、`\int D`、`\sum x`、`\iint x`、`\infty x`；嵌套行、根式和表格单元同样适用。不得对已经成形的源 TeX 按命令前缀猜拆，变量与源节点顺序保持不变。
 - MathML 叶节点中的字面 `%` 必须转义，不能变成 TeX 注释；源 TeX 的注释语义不据此重写。HTML 的块级公式以独占行的 `$$` 保留到最终渲染，不能在 inline token 空白压缩时退化为行内公式；列表中的公式续行按项目缩进。arXiv `ltx_eqn_cell` 明确建立块级公式上下文，即使其内部 MathML 标为 `display="inline"`；纯货币数值（例如 `\$75`）保留为转义的普通文本；其它行内 TeX 含美元符号（包括单独 `\$` 和文本参数里的 `$…$`）时，共享渲染入口使用比内部最长连续美元符号串更长的外层定界，保持原始 TeX 与行内位置，不改写内部定界符。
 - HTML、XML、arXiv 和 Atypon 的公式统一按“源 TeX → MathJax 校验 → 必要时同节点 MathML 转换 → 再校验”选择。源 TeX 通过时原样保留内部内容；失败时只使用同一公式节点唯一可配对的 MathML，不猜选多节点配对。转换副本移除 annotation、alttext 等 TeX 提示，原始捕获不变；沿用既有后端顺序，转换输出须通过 MathJax 编译及 SVG 排版。全部失败时保留原 TeX 和失败诊断；无源 TeX 时沿用图片、文字、缺失回退。PDF 转换结果不进入此流程。
+- arXiv 仅对同一节点的唯一 MathML 和最终 TeX 在同一次 MathJax 排版中产生的辅助 MathML 作比较。按操作数保留符号顺序、上下标、根式、分数、矩阵行列、定界符和字形变体。无语义的行包装及间距可以不同。未识别的样式、图形依赖、配对不明和校验失败均不能解除降级。
+- `formula_diagnostics` 每条转换可有 `equivalence`。仅 `equivalent` 且有结构摘要、校验通过、无样式损失的条目可以解除该处降级。原 TeX、错误、后端、最终表达和计数保留。旧数据缺少证据时仍降级，其他未通过的公式继续影响全篇判级。仅 arXiv 注册该比较。原生位图仍按文件审计判定。
 - `normalize_latex()` 只处理公式外侧空白和成对数学定界符；HTML 入口另外识别 Oxford `|$…$|` 包装。内部命令、字符、空格、注释换行、零宽间距和反斜杠原样保留，包括 `\up…`、`\mspace`、`\unicode`、`\mathop`、`\begin{equation}` 等环境；不添加 `\limits`，不改写字符别名。
 - 公式复用原始 Markdown token 保护机制，避开正文、引用清理和最终文章组装中的空白压缩；列表续行缩进、表格的 `<br>` 与竖线转义仍按 Markdown 容器要求编码。
 - MathML 后端转换产物修正仅适用于私有 MathML 转换入口，例如后端拆分标识符、标识符中转义的下划线及空 delimiter；源 TeX 不经过该入口。MathML 生成合法 TeX 必需的分组、字面字符转义和控制词边界继续保留。
@@ -1115,6 +1129,9 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 ### Copernicus NLM/JATS XML 必须保留正文结构、公式、图表和 references
 
 - Copernicus XML 主路径要从 NLM/JATS 结构中提取标题、作者、摘要、正文 section、figure/table caption、表格、MathML display formula、data/code availability、supplementary link 和 references，不能只把 XML 当纯文本拼接。
+- 图表以 XML 自有 `label` 为准。仅在缺少该元素、关联页面的 DOI 与主件相符、两边同一 ID 唯一且对象类型一致时，取对应面板唯一的 `caption-number`。保留原始 XML 和页面，锚点仍指向该 XML 对象。没有独立面板的续表不按文件名或次序补号。
+- 对 `mfenced` 明确将 `open` 或 `close` 置空的 MathML，保留单侧定界符。在解析副本中只移除同一 `mrow` 内配对的 Copernicus `xmltex` 字号包装指令，使转换器能读取原式。保留公式内容、未知指令与原始快照，不改写源 TeX。
+- 多行陈列式在同一顶层 `mtable` 中混用 `mtr` 与唯一的 `mlabeledtr` 时，若整式没有 `label`，取编号行的首格作为整式编号。保留所有续行和对齐关系。空编号、多个编号行不按顺序推断整式编号。
 - 书目中的显式数字 label 以 `1.` 等形式保留一次，正文和 DOI 取自对应的 mixed-citation。
 - 空 `xref[ref-type=bibr]` 按 `rid` 指向的真实书目 label 恢复可读引文；Copernicus natbib 标签仅取已有作者年份短标签，多目标保持源顺序。已有显示文字不改写，未知目标明确报告，链接指向同篇官方 XML 对象，不能依赖可能被过滤的本地 References。
 - 代表性 HTML / XML：
@@ -1207,7 +1224,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 - HTML 表格中的相同值仍属于各自单元格，不能按文本去重或移到首列；表格内图片不拆为独立 Markdown 段落。
 - Springer 的 Reporting summary 保留在正文原位置，不作为摘要前置；只有官方入口的 Extended Data Table 保留题注和表页链接，不据此声称取得表格内容。Extended Data 统一属于现有 `supplementary` 语义，完整输出按原编号及内部顺序保留图、表、说明与入口，包括主文容器外的节点；受 `include_supplementary`、`asset_profile` 和既有预算控制，不增加正文充分性。关闭补充内容也排除所属图表资产；已在该章节呈现的同一资产不追加图注。已取得同篇官方表页及真实表图时，沿用既有资产链路保留图片和来源，不将图片内容转写为表格。
 - Wiley 参考文献的显示编号不进入引用正文；Royal Society 优先使用 HTML 完整书目；PLOS XML 作者姓名与相邻作者之间保留边界。
-- Copernicus 的空图表 xref 按明确 rid 对应的 label 恢复文字，保留已有文字；章节标题经现有公式渲染器保留 MathML。PDF 身份比较仅去除该 provider 元数据题名中的 HTML 标记，不改变 PDF 转换结果或降低身份阈值。
+- Copernicus 的空图表 xref 按明确 rid 对应的 label 恢复文字，保留已有文字。公式引用也核对陈列公式内的 MathML `mlabeledtr`，第一格为原始编号。缺编号时保留目标 ID，无法唯一对应的空公式行引用记录 `reference_target_mismatch`；章节标题经现有公式渲染器保留 MathML。PDF 身份比较仅去除该 provider 元数据题名中的 HTML 标记，不改变 PDF 转换结果或降低身份阈值。
 - Oxford Academic 的 Abstract 标题和下载幻灯片控件不构成摘要内容；ACS 图像式表格计入正文资产发现和严格本地验收。ACS 表图使用所属表格标签区分身份；同为通用 `Graphic` alt 的不同表图不能在下载结果合并时互相覆盖。
 - Science 在浏览器中展开可见参考文献控件；仍缺正文引用目标时输出 `reference_targets_missing` 及缺失列表，统一验收降级。
 - Science 已加载的 `.biblioentry` 书目保留引用正文及其相邻外部 DOI 链接。IOP `citation_reference` 的会议名称和学位授予机构与其余书目字段一并保留。

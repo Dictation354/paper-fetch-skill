@@ -677,3 +677,81 @@ def test_completed_doi_needs_its_original_crossref_record(endpoint, fault):
         )
         for i in issues
     )
+
+
+@pytest.mark.parametrize("legacy", [True, False])
+def test_replay_binds_completed_doi_to_the_retained_response(legacy):
+    import json
+
+    from paper_fetch.models.codec import article_from_payload, model_to_payload
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from tests.support.verification.source_audit import audit_source
+
+    client, context, crossref, _ = setup(
+        parent=[parent_record(key="unrelated"), parent_record()]
+    )
+    payload, original = complete(client, context)
+    metadata = {"doi": DOI, "title": "Example"}
+    bundle = SourceSnapshotBundle.capture("elsevier", DOI, metadata, payload.content)
+    name = "reference_completion.json"
+    (match,) = json.loads(bundle.resources[name])
+    expected = ("subresources/" + match["source_name"], "/1/DOI")
+    if legacy:
+        # Older snapshots stored the selected result without its candidate page.
+        row = {
+            k: match[k]
+            for k in ("basis", "source", "doi", "evidence", "reference_keys")
+        }
+        bundle = replace(bundle, resources={name: json.dumps([row]).encode()})
+        expected = ("subresources/" + name, "/0/doi")
+    before = bundle.digest()
+    replay = extract_source_payload(client, bundle, context)
+    article = client.to_article_model(metadata, replay, context=context)
+    restored = article_from_payload(model_to_payload(article))
+    ref = restored.references[0]
+    suffix = ref.segments[0].content[-1]
+    assert suffix.source.role == "reference_completion"
+    assert (suffix.source.resource_id, suffix.source.node_path) == expected
+    assert ref.raw == original.references[0].raw and ref.doi == REF_DOI
+    assert ref.segments[0].source.resource_id == "primary"
+    assert bundle.digest() == before
+    crossref.fetch_metadata.assert_not_called()
+    crossref.search_bibliographic_candidates.assert_not_called()
+
+    def issues():
+        return {
+            i["code"]
+            for i in audit_source(replay.content, restored)["checks"]["issues"]
+        }
+
+    assert not issues()
+    if legacy:
+        retained = replay.content.source_inputs.sources.roots[expected[0]][0]
+        retained["reference_keys"] = ["wrong-xml-owner"]
+        assert "reference_target_mismatch" in issues()
+        retained["reference_keys"] = row["reference_keys"]
+        retained["evidence"]["title"] = "Another work"
+        assert "reference_target_mismatch" in issues()
+    else:
+        original_row = replay.content.source_inputs.sources.roots[expected[0]][1]
+        original_row["DOI"] = "10.1000/another"
+        assert "reference_target_mismatch" in issues()
+
+
+def test_inequality_preserves_both_slanted_operators():
+    from xml.etree import ElementTree
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    source = ElementTree.fromstring(
+        "<math><mn>0</mn><mo>⩽</mo><mi>f</mi><mo>⩽</mo><mn>1</mn></math>"
+    )
+    expected = tuple(_mathml(source))
+    value = r"0 \leqslant f \leqslant 1"
+    assert tuple(_latex_symbols(value)) == expected
+    for replacement in ("", r"\geq", r"\leq"):
+        assert (
+            tuple(_latex_symbols(value.replace(r"\leqslant", replacement, 1)))
+            != expected
+        )

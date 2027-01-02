@@ -60,6 +60,13 @@ HTML 和 XML 正文沿 `body_sections` 向组装器提供有来源的章节。�
 
 `ProviderClient.fetch_result()` 委托唯一组装函数，扩展现有 hooks 即可。在 `fetch_raw_fulltext()` 中组织具体路线。多路线通过 `run_provider_waterfall()` 按顺序执行 `WaterfallStep.run(state)`。需要逐路线校验身份时传入 client、DOI 与 metadata。HTML 正文可用性直接调用 `assess_html_fulltext_availability()`。下载中间状态使用 `AssetFetchResponse` / `AssetBinaryPayload`，只有公开资产和诊断扩展保持字典。
 
+## 附件和媒体的来源一致性
+
+- 在 `ProviderClient.supplementary_index` 中选择独立入口，随文使用 `attached_materials`。普通页面复用已有 HTML 登记与身份核对。专有子页由 `restore_material_controls` 恢复，接口返回的文件映射由 `resolve_retained_materials` 绑定。离线入口只使用已保存的原件。
+- 正式材料区有文件但缺少有效地址时，用 `ProviderBundle.unavailable_material` 识别具体控件，配合 `material_fields` 保留文件名与同一行的说明。核对索引、下载、随文和离线结果，并用没有文件控件的页面验证零项判定。多份来源中的同一文件须有对象、地址及上下文证据，原位置均须保留。
+- 共享图注和公式组件保留跨模板规则。特殊媒体地址和重定向由对应 Provider 的 `BrowserAssetPolicy` 核对。需要重放内嵌或源码图形时在 `retained_graphics` 指定本家校验函数，仍须核对文件证据。
+- 对多条同类型路线，分别验证证据、获取记录及快照的正向匹配和双向错绑。用实际 CLI 检查诊断写入、回执和断网重建。单独组装模型不能补出 CLI 的解析和终态事件。
+
 ## 独立核验
 
 先按 DOI 隔离未用于设计的真实原件。同篇的不同获取路线、版本和子文档在同一组。核查正式入口、组装、模型往返、最终文件与 UTF-8 区间，按原件取得预期。发现新问题后将该篇转作开发回归，独立核对另选新论文。原件不足时分别列明核实范围和缺口。
@@ -79,6 +86,10 @@ PDF 测试仅覆盖获取、身份/完整性、来源、落盘与转换输出透
 验收目标；见 [PDF 转换边界](extraction-rules.md#rule-pdf-conversion-boundary)。
 
 ## 来源回放
+
+普通 HTML 继承 `ProviderClient.replay_source`。特殊主件或 XML 路线在本家实现该方法，使用已验证的字节和原提取入口。通过 `ProviderBundle.snapshot_parameters`、`snapshot_response`、`plain_text_source`、`required_resources` 和 `optional_page_prefix` 声明实际所需的参数、配对响应和子件。注册 `capture_document` 的浏览器路线才能在通用回放时恢复导航响应。来源登记与附件发现分开，分别验证仅正文、材料索引和缺件结果。
+
+自有图片来源和额外主机在 `ProviderDefinition.image_sources` 与 `image_hosts` 中登记。用本家的 `BrowserAssetPolicy` 核对来源绑定、文件摘要、地址及查看页冲突。不要在通用审计或离线入口按出版社名称分支。
 
 浏览器页面如需保留动态内容，由本家的 `BrowserPagePolicy.public_article_fields(root, source_url)` 从原始 DOM 选出与本文控件对应的公开字段，返回按 JSON 文件名分组的数据。只保留重放所需的片段及关联标识。内嵌 HTML 先按 HTML 脱敏，再由快照统一检查 JSON。主件继续移除脚本，不保存页面状态。绑定前核对本次生成的字段，归档与读回沿用现有成员摘要。
 

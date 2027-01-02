@@ -50,6 +50,171 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["frontiers"]
 
 class FrontiersClient(ProviderClient):
     name = "frontiers"
+    separate_discovery_failures = True
+
+    def replay_source(self, bundle, context):
+        if bundle.info["representation"] != "xml":
+            return super().replay_source(bundle, context)
+        info = bundle.info
+        doi, url, mime = info["doi"], info["source_url"], info["content_type"]
+        parameters = info["parameters"]
+        body = bundle.primary
+        assert body is not None
+        import json
+        from dataclasses import replace
+
+        from ._frontiers_assets import (
+            _retained_original_graphics,
+            apply_original_graphics,
+            apply_supplementary_urls,
+        )
+        from ._frontiers_xml import extract_xml_payload
+
+        payload = extract_xml_payload(
+            self,
+            doi,
+            bundle.metadata,
+            body,
+            url,
+            mime,
+            parameters["landing_url"],
+            parameters["discovery_reason"],
+        )
+        inputs = payload.content.source_inputs
+        assert inputs is not None
+        if landing := bundle.resources.get("landing.html"):
+            inputs.add_resource(
+                "landing.html", landing, parameters["landing_url"], "html"
+            )
+        if attachments := bundle.resources.get("supplemental-data.json"):
+            from ._frontiers_assets import _landing_article_id, _pending_supplementary
+
+            article_id = parameters.get("frontiers_article_id")
+            if article_id is not None:
+                if article_id != _landing_article_id(inputs, doi):
+                    raise ValueError(
+                        "Frontiers attachment number does not match the article page."
+                    )
+                inputs.parameters["frontiers_article_id"] = article_id
+            assets, pending, url = _pending_supplementary(
+                payload.content.extracted_assets, doi, article_id=article_id
+            )
+            entries = json.loads(attachments)
+            inputs.add_resource(
+                "supplemental-data.json", attachments, url, "json", root=entries
+            )
+            apply_supplementary_urls(pending, url, entries, inputs)
+            payload.content = replace(payload.content, extracted_assets=assets)
+        if landing:
+            payload.content = apply_original_graphics(
+                payload.content, _retained_original_graphics(inputs)
+            )
+        return payload
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        from ._frontiers_assets import archive_frontiers_supplementary
+
+        return archive_frontiers_supplementary(
+            self, doi, assets, output_dir, context=context
+        )
+
+    def attached_materials(self, doi, metadata, raw, context, verified):
+        from dataclasses import replace
+
+        from ..extraction.html.assets import split_body_and_supplementary_assets
+
+        content = raw.content
+        _, assets = split_body_and_supplementary_assets(content.extracted_assets)
+        failures = []
+        if verified:
+            from ._frontiers_assets import (
+                _retained_original_graphics,
+                apply_original_graphics,
+                discover_frontiers_supplementary,
+            )
+
+            assets, failures = discover_frontiers_supplementary(
+                self,
+                assets,
+                doi,
+                inputs=content.source_inputs,
+                context=context,
+            )
+            # Only the article registry binds the captured response to the
+            # original controls. With detached XML, a resolved file belongs
+            # to this inventory alone and must not replace the XML input.
+            inputs = content.source_inputs
+            if assets and inputs and inputs.sources.registry:
+                resolved = {item["object_id"]: item for item in assets}
+                raw.content = replace(
+                    content,
+                    extracted_assets=[
+                        resolved.get(row["object_id"], row)
+                        for row in content.extracted_assets
+                    ],
+                )
+                if "landing.html" in inputs.resources:
+                    raw.content = apply_original_graphics(
+                        raw.content, _retained_original_graphics(inputs)
+                    )
+
+        return assets, failures, verified, content.source_url
+
+    def supplementary_xml_assets(self, doi, metadata, inputs, context):
+        from .supplementary import jats_materials
+
+        assets = jats_materials(self, doi, metadata, inputs)
+        source_url = inputs.sources.resources["primary"].url
+        diagnostics = {}
+        from ._frontiers_assets import (
+            _normalize_frontiers_extracted_assets,
+            discover_frontiers_supplementary,
+        )
+
+        assets = _normalize_frontiers_extracted_assets(
+            assets,
+            doi=doi,
+            landing_url=str(metadata.get("landing_page_url") or source_url),
+        )
+        assets, failures = discover_frontiers_supplementary(
+            self, assets, doi, inputs=inputs, context=context
+        )
+        diagnostics["supplementary_discovery_failures"] = failures
+        return assets, diagnostics
+
+    def supplementary_xml_response(self, url):
+        return self.transport.request(
+            "GET", url, headers=self._xml_headers(), timeout=60, retry_on_transient=True
+        )
+
+    def supplementary_xml_urls(self, doi, metadata, context):
+        seen = set()
+        for discover_landing in (False, True):
+            for route in self.route_candidates(
+                doi, metadata, discover_landing=discover_landing, context=context
+            ):
+                if route.xml_url and route.xml_url not in seen:
+                    seen.add(route.xml_url)
+                    yield route.xml_url
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from .supplementary import _http_index, _xml_index
+
+        return _xml_index(self, doi, metadata, context=context) or _http_index(
+            self, doi, metadata, context, download=download
+        )
+
+    def resolve_retained_materials(self, bundle, result):
+        from ._frontiers_assets import replay_frontiers_supplementary
+
+        if bundle.info["representation"] == "xml":
+            result.assets, failures = replay_frontiers_supplementary(
+                result.assets, bundle.info["doi"], bundle.resources
+            )
+            result.discovery_failures.extend(failures)
+
     landing_max_redirects = 8
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
@@ -265,6 +430,7 @@ __all__ = ["FrontiersClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    snapshot_parameters=("landing_url", "discovery_reason", "frontiers_article_id"),
     client_factory=FrontiersClient,
     xml_attachments=jats_attachments,
     catalog=_PROVIDER_DEFINITION.catalog,

@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16578
+token_estimate: 16579
 ---
 
 # Emo: Pretraining Mixture of Experts<br>for Emergent Modularity
@@ -17,7 +17,7 @@ token_estimate: 16578
 
 Ryan Wang:
 
-Email: [akshitab@allenai.org](mailto:)
+Email: [`akshitab@allenai.org`](mailto:)
 
 ## Author notes
 
@@ -25,13 +25,13 @@ Akshita Bhagia:
 
 Affiliation:  Allen Institute for AI
 
-Email: [sewonm@berkeley.edu](mailto:)
+Email: [`sewonm@berkeley.edu`](mailto:)
 
 ## Author notes
 
 Sewon Min:
 
-Affiliation:  ryanyxw@berkeley.edu
+Affiliation:  `ryanyxw@berkeley.edu`
 
 ## Author notes
 

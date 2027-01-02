@@ -9,6 +9,7 @@ from typing import Any
 from urllib.parse import quote
 
 from ..extraction.html._metadata import parse_html_metadata
+from ..extraction.html.assets.silverchair import viewer_match, viewer_targets
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import LandingHtmlFetchResult
 from ..extraction.html.provider_rules import ProviderHtmlRules
@@ -221,6 +222,8 @@ PROVIDER_BUNDLE = ProviderBundle(
         finish_http_review=_rsc_html.finish_html_review,
     ),
     browser_asset_policy=BrowserAssetPolicy(
+        viewer_targets=viewer_targets,
+        viewer_match=viewer_match,
         click_supplements="serial",
         supplement_link=partial(
             page_link, exact_href=True, scope=".widget-ArticleDataSupplements"
@@ -229,6 +232,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     ),
     browser_pdf_mode="browser",
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .fig-caption, .caption",
         # A separate, hidden badge follows the article's own licence statement.
         # Its default version can differ. A standalone badge remains evidence.
         license_scope=(

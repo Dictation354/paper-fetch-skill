@@ -676,7 +676,11 @@ def _source_visibility(
                 reasons[item.object_id, None].add(code)
                 if article.object_registry:
                     obj = article.object_registry.objects.get(item.object_id)
-                    if obj and obj.parent_role == "panel" and obj.parent_object_id:
+                    if (
+                        obj
+                        and obj.parent_role in {"panel", "table_body"}
+                        and obj.parent_object_id
+                    ):
                         reasons[obj.parent_object_id, None].add(code)
                     if obj and item.role in {"formula", "figure", "image"}:
                         for rep in obj.representations:

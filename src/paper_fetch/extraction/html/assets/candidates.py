@@ -15,8 +15,8 @@ from ....http.ranges import RangeDownloads
 from ....image_tools import (
     ImageConversionFailure,
 )
+from ....providers._registry import browser_asset_policy
 from ....utils import normalize_text
-from ...image_payloads import image_mime_type_from_bytes
 from ._kind import (
     AssetDownloadKind,
 )
@@ -222,21 +222,9 @@ def _recover_direct_failure(
     request_context = options.request
     document_fetcher = options.document_fetcher
     candidate_url = failed_attempt.candidate_url
-    if request_context.provider_name == "ams" and asset.get("kind") == "formula":
-        assert failed_attempt.failure is not None
-        diagnostic = failed_attempt.failure.diagnostic
-        diagnostic["formula_urls"] = asset.get("formula_urls") or [asset["url"]]
-        previous = loop_state.last_attempt
-        if previous and previous.failure:
-            prior = previous.failure.diagnostic
-            diagnostic["candidate_failures"] = [
-                *prior.get("candidate_failures", []),
-                {
-                    k: prior[k]
-                    for k in ("source_url", "reason", "status", "recovery_attempts")
-                    if k in prior
-                },
-            ]
+    browser_asset_policy(request_context.provider_name).record_candidate_failure(
+        asset, failed_attempt, loop_state.last_attempt
+    )
     if recovery_allowed and options.browser_recovery_filter is not None:
         recovery_allowed = options.browser_recovery_filter(status, headers, bytes(body))
     if (
@@ -464,23 +452,10 @@ def _attempt_candidate(
         body = b""
     content_type = header_value(response.get("headers"), "content-type")
     block_reason = kind.response_block_reason(content_type, bytes(body))
-    if request_context.provider_name == "wiley" and kind.name == "figure":
-        image_type = image_mime_type_from_bytes(body)
-        if image_type and response.get("dimensions"):
-            if image_type != content_type:
-                headers = {
-                    key: value
-                    for key, value in (response.get("headers") or {}).items()
-                    if key.lower() != "content-type"
-                }
-                response.diagnostics["headers"] = {
-                    **headers,
-                    "content-type": image_type,
-                }
-        elif not block_reason:
-            block_reason = (
-                "Wiley image has no measurable dimensions or image signature."
-            )
+    if kind.name == "figure":
+        block_reason = browser_asset_policy(
+            request_context.provider_name
+        ).review_figure_response(response, content_type, body, block_reason)
     if block_reason:
         rollback_response_reservation(response)
         failed_attempt = blocked_response_attempt(
@@ -595,9 +570,9 @@ def _resolve_candidate_loop(
         failure["candidate_reason"] = (
             "missing_source_url"
             if not source
-            else "original_or_single_rendition_unconfirmed"
-            if request_context.provider_name == "pnas"
-            else "no_eligible_rendition"
+            else browser_asset_policy(
+                request_context.provider_name
+            ).missing_rendition_reason
         )
         loop_state.last_attempt = AssetDownloadAttempt(
             candidate_url="", failure=asset_failure(failure)

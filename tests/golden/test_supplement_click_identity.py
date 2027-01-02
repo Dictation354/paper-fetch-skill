@@ -280,8 +280,8 @@ def test_independent_iop_index_expands_only_declared_directory_files(monkeypatch
 
 def test_independent_springer_scope_keeps_extended_and_source_data():
     from paper_fetch.extraction.html.landing import build_landing_html_result
+    from paper_fetch.providers._springer_supplementary import inspect_springer_landing
     from paper_fetch.providers.springer import SpringerClient
-    from paper_fetch.providers.supplementary import inspect_springer_landing
 
     doi = "10.1038/s41561-022-00912-7"
     url = "https://www.nature.com/articles/s41561-022-00912-7"

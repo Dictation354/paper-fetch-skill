@@ -7,6 +7,7 @@ from dataclasses import asdict
 from typing import Any
 from urllib.parse import quote, urlsplit
 
+from ..extraction.html.assets.silverchair import viewer_match, viewer_targets
 from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..models.schema import AssetProfile
 from ..provider_catalog import provider_domain_matches
@@ -201,12 +202,15 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
     ),
     browser_asset_policy=BrowserAssetPolicy(
+        viewer_targets=viewer_targets,
+        viewer_match=viewer_match,
         click_supplements="serial",
         preload_figure_selector="img.content-image[src], img.content-image[data-src]",
     ),
     client_factory=RoyalsocietypublishingClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .fig-caption, .caption",
         license_scope=".license .license-p",
         name=_PROVIDER_DEFINITION.rules_name,
     ),

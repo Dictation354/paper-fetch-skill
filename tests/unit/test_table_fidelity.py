@@ -559,6 +559,14 @@ def test_f07_model_and_file_agree_on_a_lost_boundary():
     "source,correct,corrupt",
     [
         ("<mi>x</mi>", "x", "y"),
+        ('<mn mathvariant="fraktur">1</mn>', r"\mathfrak{1}", "1"),
+        ("<mi>ϱ</mi>", r"\varrho", r"\pi"),
+        (
+            '<mi mathvariant="normal">…</mi>',
+            r'\mmlToken{mi}[mathvariant="normal"]{…}',
+            r"\cdots",
+        ),
+        ('<mi mathvariant="italic">✓</mi>', r"\mathit{✓}", "x"),
         ("<msub><mi>x</mi><mn>2</mn></msub>", "x_{2}", "x^{2}"),
         ("<mfrac><mi>x</mi><mi>y</mi></mfrac>", r"\frac{x}{y}", r"\frac{y}{x}"),
         ("<mo>~</mo>", r"\sim", "="),
@@ -767,3 +775,19 @@ def test_table_highlight_stays_on_its_value_and_uses_only_a_plain_background():
         raw.replace("#FFE6E6", "#FF66E6"),
     ):
         assert frozen(part, fault).issues
+
+
+@pytest.mark.parametrize("pipe", [False, True])
+def test_table_citation_preserves_ftp_but_rejects_script_links(pipe):
+    from paper_fetch.extraction.table_parts import _inline
+
+    source = ref(TBODY)
+    link = Link(source, "ftp://data.example/file.txt", (Text(source, "series"),))
+    rendered = _inline((link,), None, pipe=pipe)
+    assert rendered.text == (
+        "[series](ftp://data.example/file.txt)"
+        if pipe
+        else '<a href="ftp://data.example/file.txt">series</a>'
+    )
+    with pytest.raises(ValueError, match="Invalid table link destination"):
+        _inline((replace(link, destination="javascript:alert(1)"),), None, pipe=pipe)

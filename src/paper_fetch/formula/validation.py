@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from copy import deepcopy
@@ -29,6 +30,7 @@ class TexValidation:
     node_id: str = ""
     source_tex: str = ""
     backend: str | None = None
+    mathml: dict[str, Any] | None = None
 
 
 TexResponses = dict[tuple[str, bool], list[TexValidation]]
@@ -46,10 +48,24 @@ class FormulaSelection:
     validation_errors: list[str] = field(default_factory=list)
     backend: str | None = None
     style_degradations: list[str] = field(default_factory=list)
+    equivalence: dict[str, Any] | None = None
+
+    @property
+    def degraded(self) -> bool:
+        return not self.valid or bool(
+            self.backend
+            and (
+                self.style_degradations
+                or not self.equivalence
+                or self.equivalence["status"] != "equivalent"
+            )
+        )
 
 
 class TexValidationSession:
     def __init__(self) -> None:
+        self.reconcile_mathml: Callable[..., tuple[str, dict]] | None = None
+        self.native_mathml_latex: Callable[[ET.Element, str, str], str] | None = None
         self.session_id = uuid4().hex
         self.worker: convert.MathMLToLatexWorker | None = None
         self.unavailable: str | None = None
@@ -64,7 +80,10 @@ class TexValidationSession:
         source_tex: str = "",
         backend: str | None = None,
     ) -> TexValidation:
-        response = self._validate(expression, display_mode)
+        if self.reconcile_mathml and backend and source_tex:
+            response = self._validate(expression, display_mode, assistive=True)
+        else:
+            response = self._validate(expression, display_mode)
         evidence = tex_responses.get()
         if evidence is not None:
             # Preserve the worker response before any backend selection or
@@ -76,7 +95,9 @@ class TexValidationSession:
             evidence.setdefault(key, []).append(response)
         return response
 
-    def _validate(self, expression: str, display_mode: bool) -> TexValidation:
+    def _validate(
+        self, expression: str, display_mode: bool, *, assistive: bool = False
+    ) -> TexValidation:
         if self.unavailable:
             return TexValidation(False, self.unavailable, available=False)
         try:
@@ -106,6 +127,7 @@ class TexValidationSession:
                     "session": self.session_id,
                     "expression": expression,
                     "displayMode": display_mode,
+                    "assistive": assistive,
                 },
                 timeout_seconds=convert.DEFAULT_TIMEOUT_SECONDS,
             )
@@ -113,6 +135,7 @@ class TexValidationSession:
             return TexValidation(
                 bool(result.get("valid")),
                 error.get("message") if isinstance(error, dict) else error,
+                mathml=result.get("mathml"),
             )
         except (
             OSError,
@@ -161,7 +184,14 @@ def formula_validation_session(*, new_document: bool = False):
 
 def formula_diagnostics() -> list[dict[str, Any]]:
     session = _SESSION.get()
-    return [asdict(s) for s in session.selections.values()] if session else []
+    results = []
+    if session:
+        for item in session.selections.values():
+            data = asdict(item)
+            if item.equivalence is None:
+                del data["equivalence"]
+            results.append(data)
+    return results
 
 
 def capture_formula_diagnostics(losses, *, count_fallbacks: bool = False) -> None:
@@ -207,6 +237,7 @@ def conversion_mathml(element: ET.Element) -> ET.Element:
     for parent in clone.iter():
         for key in list(parent.attrib):
             if _local_name(key).lower() in {
+                "data-paper-fetch-alttext-tex",
                 "alttext",
                 "alt-text",
                 "tex",
@@ -274,11 +305,14 @@ def select_formula_latex(
                 prepared, display_mode=display_mode, backend=name
             )
             if result.status == "ok" and result.latex:
-                validation = compile_candidate(result.latex, name)
+                latex = result.latex
+                if not source_tex and session.native_mathml_latex:
+                    latex = session.native_mathml_latex(prepared, latex, name)
+                validation = compile_candidate(latex, name)
                 if validation.valid:
                     selected.backend, selected.final_latex, selected.valid = (
                         name,
-                        result.latex,
+                        latex,
                         True,
                     )
                     break
@@ -309,7 +343,21 @@ def select_formula_latex(
                 "small-caps" in v for v in variants
             ):
                 selected.style_degradations.append("small-caps")
-            if source_tex:
+            if (
+                source_tex
+                and session.reconcile_mathml
+                and validation.mathml
+                and node_id
+                and same_node_mathml(prepared) is prepared
+            ):
+                selected.final_latex, selected.equivalence = session.reconcile_mathml(
+                    prepared,
+                    validation.mathml,
+                    source_tex,
+                    selected.final_latex,
+                    lambda candidate: compile_candidate(candidate, selected.backend),
+                )
+            if source_tex and selected.degraded:
                 selected.style_degradations.append(
                     "MathML font styling may differ from source TeX"
                 )

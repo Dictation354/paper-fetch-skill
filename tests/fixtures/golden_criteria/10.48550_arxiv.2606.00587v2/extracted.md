@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13894
+token_estimate: 13926
 ---
 
 # Hashprice moderates the electricity demand response of Bitcoin miners
@@ -220,7 +220,7 @@ The estimating equation is
 $$
 \begin{aligned}
 \displaystyle\log(\text{Mining Load}_{zt})={} & \displaystyle\alpha_{z}+\gamma_{t}+\beta_{1}\,\text{SDT}_{t}+\beta_{2}\,\text{SDT}_{t}\times\mathbf{1}\{t\in 2022\} \\
- & {{+ {\theta\hspace{0pt}{\log \left(\text{growth}_{z\hspace{0pt}t} \right)}}} + {f{(\text{Weather}_{z\hspace{0pt}t})}} + \epsilon_{z\hspace{0pt}t}},
+ & {{+ {\theta\hspace{0pt}{\log \left(\text{growth}_{z\hspace{0pt}t} \right)}}} + {f⁡{(\text{Weather}_{z\hspace{0pt}t})}} + \epsilon_{z\hspace{0pt}t}},
 \end{aligned}\tag{4}
 $$
 
@@ -243,7 +243,7 @@ The second-stage equation is
 $$
 \begin{aligned}
 \displaystyle\log(\text{Mining Load}_{zt})={} & \displaystyle\alpha_{z}+\gamma_{t}+\beta_{p}\log P_{zt}+\beta_{h}\log H_{t}+\beta_{ph}\big(\log P_{zt}\,\log H_{t}\big) \\
- & {{+ {\delta^{\top}\hspace{0pt}X_{z\hspace{0pt}t}}} + u_{z\hspace{0pt}t}},
+ & {{+ {\delta^{\mmlToken{mo}{⊤}}\hspace{0pt}X_{z\hspace{0pt}t}}} + u_{z\hspace{0pt}t}},
 \end{aligned}\tag{5}
 $$
 
@@ -256,7 +256,7 @@ For each endogenous regressor $Z_{zt}\in\{\log P_{zt},\log H_{t},\log P_{zt}\log
 $$
 \begin{aligned}
 \displaystyle Z_{zt}={} & \displaystyle\alpha_{z}+\gamma_{t}+\pi_{1}\,\text{Wind}_{t}+\pi_{2}\,\log(\text{BTC price}_{t}) \\
- & {{+ {\pi_{3}\hspace{0pt}\left({\text{Wind}_{t} \times {\log {(\text{BTC price}_{t})}}} \right)}} + {\rho^{\top}\hspace{0pt}X_{z\hspace{0pt}t}} + \eta_{z\hspace{0pt}t}}.
+ & {{+ {\pi_{3}\hspace{0pt}\mmlToken{mo}[minsize="1.200em" maxsize="1.200em"]{(}{\text{Wind}_{t} \times {\log {(\text{BTC price}_{t})}}} \mmlToken{mo}[minsize="1.200em" maxsize="1.200em"]{)}}} + {\rho^{\mmlToken{mo}{⊤}}\hspace{0pt}X_{z\hspace{0pt}t}} + \eta_{z\hspace{0pt}t}}.
 \end{aligned}\tag{6}
 $$
 
@@ -291,7 +291,7 @@ $$
 \displaystyle\log(\text{Mining Load}_{zt})={} & \displaystyle\alpha_{z}+\gamma_{t} \\
  & {+ {\beta_{R}\hspace{0pt}\text{NP-risk}_{t}}} + {\beta_{R\hspace{0pt}H}\hspace{0pt}\text{NP-risk}_{t}\hspace{0pt}{\log H_{t}}} \\
  & {+ {\beta_{P}\hspace{0pt}{\log P_{z\hspace{0pt}t}}}} + {\beta_{P\hspace{0pt}H}\hspace{0pt}{\log {P_{z\hspace{0pt}t}\hspace{0pt}\log }}\hspace{0pt}H_{t}} \\
- & {{+ {\beta_{H}\hspace{0pt}{\log H_{t}}}} + {\theta^{\top}\hspace{0pt}X_{z\hspace{0pt}t}} + \nu_{z\hspace{0pt}t}},
+ & {{+ {\beta_{H}\hspace{0pt}{\log H_{t}}}} + {\theta^{\mmlToken{mo}{⊤}}\hspace{0pt}X_{z\hspace{0pt}t}} + \nu_{z\hspace{0pt}t}},
 \end{aligned}\tag{9}
 $$
 

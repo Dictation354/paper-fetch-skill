@@ -109,6 +109,13 @@ def _ams_pdf_candidate_urls_from_landing_url(
 
 class AmsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from ..auth import require_ams_auth
+
+        require_ams_auth(self.env, provider=self.name)
+        return super().supplementary_index(doi, metadata, context, download=download)
+
     profile = AMS_BROWSER_PROFILE
 
     def to_article_model(self, metadata, raw_payload, *, asset_failures=None, **kwargs):
@@ -221,6 +228,25 @@ def _propagate_failure(exc: ProviderFailure) -> bool:
     )
 
 
+class _AmsAssetPolicy(BrowserAssetPolicy):
+    def record_candidate_failure(self, asset, failed_attempt, previous):
+        if asset.get("kind") != "formula":
+            return
+        assert failed_attempt.failure is not None
+        diagnostic = failed_attempt.failure.diagnostic
+        diagnostic["formula_urls"] = asset.get("formula_urls") or [asset["url"]]
+        if previous and previous.failure:
+            prior = previous.failure.diagnostic
+            diagnostic["candidate_failures"] = [
+                *prior.get("candidate_failures", []),
+                {
+                    k: prior[k]
+                    for k in ("source_url", "reason", "status", "recovery_attempts")
+                    if k in prior
+                },
+            ]
+
+
 PROVIDER_BUNDLE = ProviderBundle(
     attachment_role=_ams_assets.attachment_role,
     attachment_alias=_ams_assets.attachment_alias,
@@ -239,7 +265,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
     ),
     propagate_failure=_propagate_failure,
-    browser_asset_policy=BrowserAssetPolicy(click_supplements="during_body"),
+    browser_asset_policy=_AmsAssetPolicy(click_supplements="during_body"),
     client_factory=AmsClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(

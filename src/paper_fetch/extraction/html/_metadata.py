@@ -319,11 +319,15 @@ def include_citation_fields(
         )
     ):
         metadata["title"] = protect_literal_entities(title)
-    if not metadata.get("journal_title"):
-        for key in JOURNAL_META_KEYS:
-            if fields.get(key):
-                metadata["journal_title"] = normalize_text(fields[key][0])
-                break
+    for key in JOURNAL_META_KEYS:
+        if fields.get(key):
+            journal = normalize_text(fields[key][0])
+            # Accept an escaped resolver spelling only against the parsed page.
+            if not metadata.get("journal_title") or metadata[
+                "journal_title"
+            ] == journal.replace("&", "&amp;"):
+                metadata["journal_title"] = journal
+            break
     if "citation_author" in fields and not metadata.get("authors"):
         metadata["authors"] = dedupe_authors(fields["citation_author"])
     if declaration := _article_type(fields):

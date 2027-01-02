@@ -528,3 +528,28 @@ def test_iop_control_identity_keeps_public_parameters_and_original_locations():
     assert len(attachment_assets(observed, URL)) == 3
     assert not entries(links, "iop")
     assert not entries(markup, "pnas")
+
+
+@pytest.mark.parametrize(
+    "control",
+    [
+        "<a>data.csv</a>",
+        '<a href="#">data.csv</a>',
+        '<a href="javascript:void(0)">data.csv</a>',
+        "data.csv",
+    ],
+)
+def test_wiley_unavailable_supporting_file_keeps_its_row(control):
+    from paper_fetch.providers.supplementary import _html_assets, _material_inputs
+
+    html = f"""<section class="article-section__supporting"><a role="button">Supporting information</a>
+    <table class="support-info__table"><tbody><tr>
+    <td headers="article-filename">{control}</td>
+    <td headers="article-description"><p>Raw values.</p></td></tr></tbody></table></section>"""
+    assets, failures = _html_assets(_material_inputs(html, URL), "wiley")
+    assert not assets
+    (failure,) = failures
+    assert failure["reason"] == "unsupported_media"
+    assert failure["filename_hint"] == "data.csv"
+    assert failure["caption"] == "Raw values."
+    assert "/td[1]" in failure["source_anchor"]

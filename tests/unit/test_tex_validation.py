@@ -122,3 +122,38 @@ def test_html_ambiguous_mathml_is_not_paired(payload):
         f'<span class="inline-formula">{payload}</span>', "html.parser"
     ).span
     assert mathml_element_from_html_node(node) is None
+
+
+@pytest.mark.parametrize(
+    ("source", "result"),
+    [
+        ("<msub><mi>x</mi><mn>2</mn></msub>", "<msup><mi>x</mi><mn>2</mn></msup>"),
+        ("<mfrac><mi>x</mi><mi>y</mi></mfrac>", "<mfrac><mi>y</mi><mi>x</mi></mfrac>"),
+        ("<mi>𝒑</mi>", '<mi mathvariant="bold">p</mi>'),
+        ("<mo>(</mo><mi>x</mi><mo>)</mo>", "<mo>[</mo><mi>x</mi><mo>]</mo>"),
+        (
+            "<mtable><mtr><mtd><mi>x</mi></mtd><mtd><mi>y</mi></mtd></mtr></mtable>",
+            "<mtable><mtr><mtd><mi>x</mi><mi>y</mi></mtd></mtr></mtable>",
+        ),
+        ('<mtext class="ltx_font_smallcaps">A</mtext>', "<mtext>A</mtext>"),
+        ('<mi mathcolor="blue">x</mi>', "<mi>x</mi>"),
+        ('<mi intent=":unit">x</mi>', "<mi>x</mi>"),
+    ],
+)
+def test_arxiv_formula_requires_style_and_structure(source, result):
+    from paper_fetch.providers._arxiv_math import compare_mathml
+
+    def hast(node):
+        children = [hast(c) for c in node]
+        if node.text:
+            children.append({"type": "text", "value": node.text})
+        return {
+            "type": "element",
+            "tagName": node.tag,
+            "properties": node.attrib,
+            "children": children,
+        }
+
+    tree = ET.fromstring("<math>" + source + "</math>")
+    rendered = hast(ET.fromstring("<math>" + result + "</math>"))
+    assert compare_mathml(tree, rendered, "x")["status"] != "equivalent"

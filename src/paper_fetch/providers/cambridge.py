@@ -76,6 +76,7 @@ def _show_materials(capture, link, raw_href):
 PROVIDER_BUNDLE = ProviderBundle(
     catalog=_DEFINITION.catalog,
     client_factory=CambridgeClient,
+    owns_attachment_inventory=True,
     attachment_role=_cambridge_html.attachment_role,
     material_fields=_cambridge_html.material_fields,
     browser_pdf_mode="browser",

@@ -21,6 +21,7 @@ from ..extraction.html.assets import (
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.assets.dom import supplementary_response_block_reason
+from ..extraction.html.assets.silverchair import viewer_match, viewer_targets
 from ..extraction.html.assets.streaming import browser_asset_request
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import REDIRECT_STATUS_CODES, fetch_landing_html
@@ -72,7 +73,7 @@ from ._pdf_common import (
     pdf_fetch_result_from_response,
     pdf_fetch_result_warnings,
 )
-from ._registry import ProviderBundle
+from ._registry import BrowserAssetPolicy, ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
@@ -941,11 +942,17 @@ __all__ = ["OxfordAcademicClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_asset_policy=BrowserAssetPolicy(
+        viewer_targets=viewer_targets,
+        viewer_match=viewer_match,
+        degrade_figure_preview_fallback=True,
+    ),
     attachment_role=oxford_html.attachment_role,
     attachment_alias=oxford_html.attachment_alias,
     client_factory=OxfordAcademicClient,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .fig-caption, .caption",
         license_scope=".license .license-p",
         name=_PROVIDER_DEFINITION.rules_name,
         noise_profile=_PROVIDER_DEFINITION.noise_profile,

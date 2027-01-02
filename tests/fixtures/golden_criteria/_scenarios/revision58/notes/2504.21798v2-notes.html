@@ -1,0 +1,30 @@
+<ol id="A6.I4" class="ltx_enumerate">
+<li id="A6.I4.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">1.</span> 
+<div id="A6.I4.i1.p1" class="ltx_para">
+<p id="A6.I4.i1.p1.1" class="ltx_p"><span id="A6.I4.i1.p1.1.1" class="ltx_text ltx_font_bold">Error conditions:</span> If the agent terminates due to an error (environment errors, inability of the LM to correctly format its messages, etc.) or because it exceeded its maximum context window, we return the <span id="A6.I4.i1.p1.1.2" class="ltx_text ltx_font_bold">error</span> or <span id="A6.I4.i1.p1.1.3" class="ltx_text ltx_font_bold">context</span> category.</p>
+</div></li>
+<li id="A6.I4.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">2.</span> 
+<div id="A6.I4.i2.p1" class="ltx_para">
+<p id="A6.I4.i2.p1.1" class="ltx_p"><span id="A6.I4.i2.p1.1.1" class="ltx_text ltx_font_bold">Early termination:</span> If the agent was terminated because of a step or cost limit, we return one of the <span id="A6.I4.i2.p1.1.2" class="ltx_text ltx_font_bold">stuck …</span> subcategories. Note that the SWE-agent still attempts to extract a submission (list of changes/patch).
+We determine the subcategory based on which part of the workflow agentic loop was terminated:</p>
+<ol id="A6.I4.i2.I1" class="ltx_enumerate">
+<li id="A6.I4.i2.I1.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">(a)</span> 
+<div id="A6.I4.i2.I1.i1.p1" class="ltx_para">
+<p id="A6.I4.i2.I1.i1.p1.1" class="ltx_p">If no source (i.e., non-test) file was modified<span id="footnote4" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">4</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">4</sup>
+                            <span class="ltx_tag ltx_tag_note">4</span>
+                            
+                            
+                            
+                          We exclude added files because solving SWE-bench instances always requires <em id="footnote4.2" class="ltx_emph ltx_font_italic">changes</em> to existing files.</span></span></span> and no attempt at testing was made, we return <span id="A6.I4.i2.I1.i1.p1.1.1" class="ltx_text ltx_font_bold">stuck at localization</span>. If test commands were run (i.e., <span id="A6.I4.i2.I1.i1.p1.1.2" class="ltx_text ltx_font_typewriter">python</span>, <span id="A6.I4.i2.I1.i1.p1.1.3" class="ltx_text ltx_font_typewriter">pytest</span>, …, or similar commands), we return <span id="A6.I4.i2.I1.i1.p1.1.4" class="ltx_text ltx_font_bold">stuck at reproduction</span>.</p>
+</div></li>
+<li id="A6.I4.i2.I1.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">(b)</span> 
+<div id="A6.I4.i2.I1.i2.p1" class="ltx_para">
+<p id="A6.I4.i2.I1.i2.p1.1" class="ltx_p">If source files <em id="A6.I4.i2.I1.i2.p1.1.1" class="ltx_emph ltx_font_italic">were</em> modified, we check whether the changes include changes to all source files that are modified in the gold patch. If not, we return <span id="A6.I4.i2.I1.i2.p1.1.2" class="ltx_text ltx_font_bold">incorrect localization (stuck)</span>, else <span id="A6.I4.i2.I1.i2.p1.1.3" class="ltx_text ltx_font_bold">incorrect edit (stuck)</span>.</p>
+</div></li>
+</ol>
+</div></li>
+<li id="A6.I4.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">3.</span> 
+<div id="A6.I4.i3.p1" class="ltx_para">
+<p id="A6.I4.i3.p1.1" class="ltx_p"><span id="A6.I4.i3.p1.1.1" class="ltx_text ltx_font_bold">Successful submission:</span> If the agent terminated and submitted a solution naturally, we return <span id="A6.I4.i3.p1.1.2" class="ltx_text ltx_font_bold">incorrect localization</span> or <span id="A6.I4.i3.p1.1.3" class="ltx_text ltx_font_bold">incorrect edit</span>, depending on whether the changes from the submitted patch included changes to all files from the SWE-bench gold patch.</p>
+</div></li>
+</ol>

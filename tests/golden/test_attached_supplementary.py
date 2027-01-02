@@ -30,10 +30,10 @@ from paper_fetch.providers._elsevier_xml import extract_elsevier_xml_identity
 from paper_fetch.providers._frontiers_assets import (
     _normalize_frontiers_extracted_assets,
 )
+from paper_fetch.providers._ieee_supplementary import _ieee_index
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.copernicus import parse_copernicus_xml
 from paper_fetch.providers.supplementary import (
-    _ieee_index,
     attached_supplementary,
     fetch_provider_supplementary,
     finish_attached_supplementary,

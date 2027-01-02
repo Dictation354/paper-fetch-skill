@@ -65,7 +65,11 @@ def _image_key(url: str) -> str:
     if loc.netloc and loc.hostname != "static.cambridge.org":
         return ""
     path = unquote(loc.path)
-    if not path.startswith("/binary/version/id/urn:cambridge.org:id:"):
+    if not (
+        path.startswith("/binary/version/id/urn:cambridge.org:id:")
+        or loc.scheme == "urn"
+        and path.startswith("cambridge.org:id:binary:")
+    ):
         return ""
     match = re.search(r"[:-]([a-zA-Z0-9]+_(?:fig|tab)[a-zA-Z0-9]+)\.[\w]+$", path)
     return match[1] if match else ""
@@ -104,6 +108,11 @@ def check_gallery(
         identity = _image_key(_graphic_key(original)) if original else ""
         valid = bool(
             identity
+            and original
+            and (
+                not original.get("data-src")
+                or _image_key(str(original["data-src"])) == identity
+            )
             and mirror
             and all(
                 _image_key(str(mirror.get(k, ""))) == identity

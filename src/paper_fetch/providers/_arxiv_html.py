@@ -11,7 +11,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import quote, urljoin
 
-from bs4 import Tag
+from bs4 import NavigableString, Tag
 
 from ..common_patterns import WORD_TOKEN_PATTERN
 from ..extraction.markdown_render.sections import (
@@ -290,14 +290,20 @@ def _mark_arxiv_legends(article: Tag) -> None:
                 span["data-paper-fetch-underline"] = "double"
 
 
+def _mark_arxiv_math(article: Tag) -> None:
+    for math in _arxiv_select(article, "math_nodes"):
+        if not math.find_parent("svg"):
+            math["data-paper-fetch-alttext-tex"] = "1"
+
+
 def _prepare_arxiv_text_styles(article: Tag) -> None:
     def style_run(node: Tag, tag: str, reset: str) -> None:
         # A caption can reset its font weight immediately after the figure label.
         run = None
         for child in list(node.contents):
-            if isinstance(child, Tag) and reset in child.get("class", []):
+            if isinstance(child, Tag) and child.css.match(reset):
                 run = None
-            elif isinstance(child, Tag) and child.find(class_=reset):
+            elif isinstance(child, Tag) and child.select_one(reset):
                 style_run(child, tag, reset)
                 run = None
             elif run is None:
@@ -306,23 +312,61 @@ def _prepare_arxiv_text_styles(article: Tag) -> None:
                 child.wrap(run)
             else:
                 run.append(child.extract())
+            # A generated code run must not turn indentation beside <br>
+            # into a second printed line break.
+            if tag == "code" and isinstance(child, NavigableString) and "\n" in child:
+                child.replace_with(re.sub(r"\s+", " ", child))
 
     for font, reset, tag in (
-        ("ltx_font_bold", "ltx_font_medium", "strong"),
-        ("ltx_font_italic", "ltx_font_upright", "em"),
+        ("ltx_font_bold", ".ltx_font_medium", "strong"),
+        ("ltx_font_italic", ".ltx_font_upright", "em"),
+        # MathML within typewriter text must remain independently renderable.
+        ("ltx_font_typewriter", ".ltx_font_serif, math", "code"),
     ):
         for node in article.select(f".ltx_text.{font}"):
+            # Listings need their printed runs intact to match the embedded source.
+            if tag == "code" and node.css.match(
+                ":is(.ltx_listing, pre, code, math, svg) *"
+            ):
+                continue
             if node.has_attr("data-paper-fetch-color"):
                 continue
             if (
                 node.name == "span"
                 and not node.has_attr("data-paper-fetch-underline")
-                and not node.find(class_=reset)
+                and not node.select_one(reset)
             ):
-                node.name = tag
+                if tag == "code":
+                    # LaTeXML typewriter text still folds HTML whitespace before a br.
+                    node["class"].append("monospace")
+                else:
+                    node.name = tag
             elif node.name != tag:
                 style_run(node, tag, reset)
                 node["class"] = [c for c in node.get("class", ()) if c != font]
+
+
+_LISTING_GLYPHS = {"’": "'", "‘": "`", "…": "...", "—": "---", "”": "''"}
+
+
+def _printed_diff_line(source: str, row: Tag) -> str | None:
+    """A listings escape prints a signed diff row, not literal TeX source."""
+    command = re.fullmatch(
+        r"~\\diff(add|remove)\{(\\hspace\*\{\d+(?:\.\d+)?cm\})?(.*)\}~", source
+    )
+    if not command:
+        return source
+    panel = row.select_one(":scope > span.ltx_inline-block:only-child")
+    visible = row.get_text().removesuffix("\n")
+    if not panel or panel.get_text() != visible:
+        return None
+    sign = "+" if command[1] == "add" else "-"
+    # Keep the actual space characters. A physical width in cm does not
+    # establish a number of source spaces.
+    padding = r"[\u2002\u2003\u200a]+" if command[2] else ""
+    if re.fullmatch(re.escape(sign) + padding + re.escape(command[3]), visible):
+        return visible
+    return None
 
 
 def _listing_parts(text: str, lines: list[Tag]) -> list[str | Tag] | None:
@@ -342,11 +386,19 @@ def _listing_parts(text: str, lines: list[Tag]) -> list[str | Tag] | None:
             cursor = pair.end()
         text = "".join(clean) + text[cursor:]
     raw = text.splitlines()
-    if len(raw) != len(lines):
+    # LaTeXML omits trailing empty rows. Keep their newlines in the download.
+    if len(raw) < len(lines) or any(raw[len(lines) :]):
         return None
+    if not marked and r"~\diff" in text:
+        for i, line in enumerate(lines):
+            value = _printed_diff_line(raw[i], line)
+            if value is None:
+                return None
+            raw[i] = value
+        text = "\n".join(raw) + ("\n" if text.endswith("\n") else "")
     offset = 0
     ranges = []
-    for source, row in zip(raw, lines, strict=True):
+    for source, row in zip(raw, lines, strict=False):
         visible = row.get_text().removesuffix("\n")
         if not marked:
             if visible.strip() == source.strip():
@@ -366,10 +418,10 @@ def _listing_parts(text: str, lines: list[Tag]) -> list[str | Tag] | None:
         for i, shown in enumerate(visible):
             if cursor == len(source):
                 return None
-            value = source[cursor]
-            if shown != value and (shown, value) not in {("’", "'"), ("‘", "`")}:
+            token = shown if source[cursor] == shown else _LISTING_GLYPHS.get(shown)
+            if not token or not source.startswith(token, cursor):
                 return None
-            cursor += 1
+            cursor += len(token)
             if i in spaces and not visible.startswith(" ", i + 1):
                 while source.startswith(" ", cursor):
                     cursor += 1
@@ -416,7 +468,7 @@ def _listing_parts(text: str, lines: list[Tag]) -> list[str | Tag] | None:
     return parts
 
 
-def _listing_source(listing: Tag) -> list[str | Tag] | None:
+def _listing_source(listing: Tag, control: Tag) -> list[str | Tag] | None:
     """Only use an embedded source at the position of its own typeset listing."""
     figure = listing.find_parent("figure")
     if not (
@@ -436,13 +488,9 @@ def _listing_source(listing: Tag) -> list[str | Tag] | None:
         )
     ):
         return None
-    control = listing.select_one(
-        ':scope > .ltx_listing_data > a[download][href^="data:text/plain;base64,"]'
-    )
     lines = listing.select(":scope > .ltx_listingline")
     if (
-        not control
-        or not lines
+        not lines
         or len(control.parent.contents) != 1
         or len(listing.find_all(recursive=False)) != len(lines) + 1
         or any(s.strip() for s in listing.find_all(string=True, recursive=False))
@@ -455,37 +503,69 @@ def _listing_source(listing: Tag) -> list[str | Tag] | None:
         ).decode()
     except ValueError:
         return None
+    if "ltx_lst_numbers_left" in listing.get("class", ()):
+        # Exclude only a complete gutter sequence on the comparison copy.
+        # These generated numbers are not part of the Python statements.
+        lines = [deepcopy(line) for line in lines]
+        for number, line in enumerate(lines, 1):
+            label = line.select_one(":scope > span.ltx_tag_listingline:first-child")
+            if not label or label.string != str(number):
+                return None
+            label.decompose()
     return _listing_parts(text, lines)
 
 
-def _prepare_arxiv_lists(article: Tag) -> dict[str, int]:
+def _prepare_arxiv_lists(article: Tag, sources: DocumentSources) -> dict[str, int]:
     for item in article.select("li.ltx_item"):
         if printed := item.select_one(":scope > .ltx_tag_item"):
+            # In a LaTeXML operator marker the TeX annotation is an alternate
+            # encoding of the glyph, not a second part of the printed label.
+            if annotation := printed.select_one(
+                ":scope > math.ltx_Math:only-child > semantics:only-child"
+                " > mo:first-child + annotation[encoding='application/x-tex']:last-child"
+            ):
+                annotation.decompose()
             if printed.select_one("img.ltx_graphics") and not printed.get_text(
                 strip=True
             ):
                 continue
             marker = printed.get_text(strip=True)
-            if item.parent.name == "ol" or marker not in {"•", "◦", "—", "–", "-", "▪"}:
+            if item.parent.name == "ol" or not (
+                marker in {"•", "◦", "—", "–", "-", "▪"}
+                or (annotation is not None and marker in {"∙", "∘"})
+            ):
                 item["data-list-item-label"] = marker
             printed.decompose()
     listings = article.select("div.ltx_listing")
     for listing in listings:
-        if "ltx_lstlisting" in listing.get("class", ()) and (
-            program := _listing_source(listing)
-        ):
-            listing.name = "pre"
-            listing.clear()
-            listing.extend(program)
-            for token in listing.get("class", ()):
-                if token.startswith("ltx_lst_language_"):
-                    listing["language"] = token.removeprefix("ltx_lst_language_")
-                    break
-            continue
+        program_listing = "ltx_lstlisting" in listing.get("class", ())
+        if program_listing:
+            control = listing.select_one(
+                ':scope > .ltx_listing_data > a[download][href^="data:text/plain;base64,"]'
+            )
+            if control and (program := _listing_source(listing, control)):
+                listing.name = "pre"
+                listing.clear()
+                listing.extend(program)
+                for token in listing.get("class", ()):
+                    if token.startswith("ltx_lst_language_"):
+                        listing["language"] = token.removeprefix("ltx_lst_language_")
+                        break
+                continue
+            if control and control.string == "⬇":
+                control.decompose()
+            sources.unresolved_blocks.append(source_ref(listing, "code"))
         for line in listing.select(".ltx_listingline"):
             for marker in _arxiv_select(line, "listing_noise"):
                 marker.decompose()
             line.name = "div"
+            if program_listing:
+                # A visible comment must not turn into a Markdown heading if
+                # the download disagrees with the printed listing.
+                code = Tag(name="code")
+                code["data-paper-fetch-path"] = line["data-paper-fetch-path"]
+                code.extend(list(line.contents))
+                line.append(code)
     return {"listing_block_count": len(listings)}
 
 
@@ -855,6 +935,7 @@ def _read_article(
     ):
         node["data-paper-fetch-source"] = source_selector(node)
     mark_source_selectors(article)
+    _mark_arxiv_math(article)
     _mark_article_sections(article)
     _mark_arxiv_legends(article)
     prepare_retained_object_links(article, source_url)
@@ -1009,7 +1090,7 @@ def _read_article(
     grouped = set()
     for name in article.select(".ltx_authors .ltx_personname:has(.ltx_parbox)"):
         cells = tabular_author_cells(name)
-        if not cells:
+        if not cells and not name.has_attr("data-paper-fetch-byline"):
             continue
         grouped.add(id(name.find_parent(class_="ltx_creator")))
         owner = name.find_parent(class_="ltx_authors")
@@ -1104,7 +1185,7 @@ def _read_article(
                 "class", []
             ) or heading.find_next_sibling(class_="ltx_biblist"):
                 heading.decompose()
-    counts = _prepare_arxiv_lists(article)
+    counts = _prepare_arxiv_lists(article, sources)
     prepare_arxiv_floats(article, source_url)
 
     for selector in _arxiv_ar5iv_selectors("article_chrome"):

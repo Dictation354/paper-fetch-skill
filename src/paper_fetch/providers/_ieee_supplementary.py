@@ -22,7 +22,7 @@ from ..extraction.html import decode_html
 from ..extraction.html.assets import (
     split_body_and_supplementary_assets,
 )
-from ..extraction.source_ledger import SourceRef
+from ..extraction.source_ledger import Resource, SourceRef
 from ..http import RequestFailure
 from ..http.headers import header_value
 from ..models.objects import ObjectOrigin
@@ -425,4 +425,124 @@ def download_ieee_related_assets(
         content=content,
         browser_runtime_config=browser_runtime_config,
         runtime_context=runtime_context,
+    )
+
+
+def _ieee_index(client, doi, metadata, context, attempt=None, *, download=False):
+    from dataclasses import replace
+
+    from ..extraction.html._metadata import parse_html_metadata
+    from ..reason_codes import IDENTITY_MISMATCH
+    from ._errors import ProviderContent, ProviderFailure
+    from ._ieee_metadata import index_landing_responses, landing_input
+    from ._ieee_url import _article_number_from_metadata, _article_number_from_url
+    from .supplementary import _html_assets, _material_inputs, _verify_identity
+
+    if attempt is None:
+        attempt = client._fetch_landing_attempt(doi, metadata, context=context)
+    observed = (
+        {}
+        if attempt.landing_metadata.get("doi") and attempt.landing_metadata.get("title")
+        else parse_html_metadata(attempt.html_text, attempt.response_url)
+    )
+    _verify_identity(
+        metadata,
+        {
+            "doi": attempt.landing_metadata.get("doi") or observed.get("doi"),
+            "title": attempt.landing_metadata.get("title") or observed.get("title"),
+        },
+    )
+    observed_numbers = {
+        number
+        for number in (
+            _article_number_from_metadata(attempt.landing_metadata),
+            _article_number_from_url(attempt.response_url),
+        )
+        if number
+    }
+    expected_numbers = {
+        number
+        for number in (
+            _article_number_from_metadata(metadata),
+            _article_number_from_url(attempt.landing_url),
+        )
+        if number
+    }
+    if (
+        observed_numbers != {attempt.article_number}
+        or expected_numbers - observed_numbers
+    ):
+        raise ProviderFailure(
+            IDENTITY_MISMATCH, "IEEE landing article number mismatch."
+        )
+    inputs = attempt.source_inputs or _material_inputs(
+        attempt.html_text, attempt.response_url
+    )
+    if not attempt.source_inputs:
+        attempt = replace(attempt, source_inputs=inputs)
+    if "primary" not in inputs.sources.resources:
+        inputs.sources.add(
+            Resource(
+                "primary", "html", attempt.html_text.encode(), attempt.response_url
+            )
+        )
+    if "landing.json" not in inputs.resources:
+        inputs.add_json("landing.json", landing_input(attempt.landing_metadata))
+    index_landing_responses(inputs, attempt.response_url)
+    assets, failures = _html_assets(inputs, client.name)
+    multimedia_url = client._multimedia_url(attempt.article_number)
+    diagnostic: dict[str, Any] = {}
+
+    def recover():
+        from ._ieee_asset_recovery import recover_multimedia_response
+        from .browser_runtime import api as browser_api
+
+        config = browser_api.load_runtime_config(
+            context.env if context.env is not None else client.env,
+            provider=client.name,
+            doi=attempt.normalized_doi,
+        )
+        return recover_multimedia_response(
+            attempt, multimedia_url, context, config, diagnostic
+        )
+
+    try:
+        assets.extend(
+            fetch_ieee_multimedia_assets(
+                client.transport,
+                attempt,
+                multimedia_url=multimedia_url,
+                headers=client._multimedia_headers(attempt.response_url),
+                recover=recover if download else None,
+                runtime_context=context,
+                strict=True,
+            )
+        )
+    except (ProviderFailure, RequestFailure, ValueError, TypeError) as exc:
+        failures.append(
+            {
+                "kind": "supplementary",
+                "heading": "Multimedia index",
+                "source_url": multimedia_url,
+                "reason": "ieee_multimedia_discovery_failed",
+                **({"diagnostic": diagnostic} if diagnostic else {}),
+                "message": str(exc),
+            }
+        )
+    return RawFulltextPayload(
+        provider=client.name,
+        content=ProviderContent(
+            route_kind="html",
+            source_url=attempt.response_url,
+            content_type="text/html",
+            body=attempt.html_text.encode(),
+            source_inputs=inputs,
+            merged_metadata=attempt.merged_metadata,
+            extracted_assets=assets,
+            browser_context_seed=dict(attempt.browser_context_seed or {}),
+            diagnostics={
+                "supplementary_discovery_failures": failures,
+                "supplementary_index_urls": [multimedia_url],
+            },
+        ),
     )

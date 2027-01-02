@@ -4,24 +4,29 @@ from __future__ import annotations
 
 import base64
 import copy
+import hashlib
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
 from ..artifacts import ArtifactStore
-from ..arxiv_id import arxiv_id_from_url, canonical_arxiv_html_url
+from ..arxiv_id import arxiv_id_from_url, canonical_arxiv_doi, canonical_arxiv_html_url
 from ..asset_budget import AssetBudget, AssetBudgetExceeded
 from ..extraction.html.assets import FIGURE_KIND
 from ..extraction.html.shared import source_selector
 from ..extraction.rich_text import read_blocks, read_inline, source_ref
 from ..extraction.source_ledger import current_sources
-from ..extraction.source_objects import read_table_fields
+from ..extraction.source_objects import mark_component, read_table_fields
 from ..models.objects import ObjectOrigin
+from ..models.segments import Segment
+from ..publisher_identity import doi_matches_expected
 from ..redaction import redact_url_parameters
 from ..utils import normalize_text, sanitize_filename
+from ..xml_security import parse_xml
 from ._arxiv_parsing import ARXIV_HTML_PARSER
 
 INLINE_SVG_PREFIX = "data:image/svg+xml;base64,"
@@ -70,7 +75,9 @@ def _standalone_svg(node: Tag, source_url: str) -> bytes:
                 child["xmlns"] = "http://www.w3.org/1999/xhtml"
         if element.name == "math":
             element["xmlns"] = "http://www.w3.org/1998/Math/MathML"
-    svg["xmlns"] = "http://www.w3.org/2000/svg"
+        # An inner drawing in foreignObject returns from XHTML to SVG.
+        if element.name == "svg":
+            element["xmlns"] = "http://www.w3.org/2000/svg"
     svg["xmlns:xlink"] = "http://www.w3.org/1999/xlink"
     return str(svg).encode("utf-8")
 
@@ -165,28 +172,52 @@ def _resource_badge(cells: list[Tag], *, address_list: bool) -> Tag | None:
 def _prepare_transformed_tables(article: Tag) -> None:
     """Restore the grid LaTeXML put inside its scaling spans, keeping native paths."""
     for grid in article.select(
-        "figure.ltx_table .ltx_transformed_inner span.ltx_tabular"
+        "figure.ltx_table .ltx_transformed_inner span.ltx_tabular, "
+        "section > .ltx_para > p.ltx_p .ltx_transformed_inner span.ltx_tabular"
     ):
-        if grid.find_parent(class_="ltx_tabular"):
+        if grid.find_parent(class_="ltx_tabular") or grid.find_parent("svg"):
             continue
         figure = grid.find_parent("figure")
-        if not figure.select_one(":scope > figcaption .ltx_tag_table"):
+        owner = figure or grid.find_parent("section")
+        panel = grid.find_parent("p", class_="ltx_figure_panel")
+        caption = None
+        if panel and panel.css.match(".ltx_flex_table > .ltx_flex_cell > p"):
+            caption = grid.parent.select_one(":scope > .ltx_caption > .ltx_tag_block")
+            if caption:
+                owner = panel
+        elif figure:
+            caption = figure.select_one(
+                ":scope > .ltx_block:only-child > figcaption > .ltx_tag_block"
+            )
+        if caption:
+            if not re.fullmatch(r"Table\s+\d+[:.]?", caption.get_text(strip=True)):
+                continue
+        elif figure and not figure.select_one(":scope > figcaption .ltx_tag_table"):
             continue
         # Only the wrappers of the grid can be discarded. A sibling paragraph
         # or another independent table remains in the float, in native order.
         wrapper = grid
-        while wrapper.parent is not figure:
+        while wrapper.parent is not owner:
             parent = wrapper.parent
             if (
                 parent.name not in {"div", "p", "span"}
-                or len(parent.find_all(recursive=False)) != 1
+                or any(
+                    child is not wrapper and not (caption and child is caption.parent)
+                    for child in parent.find_all(recursive=False)
+                )
                 or any(t.strip() for t in parent.find_all(string=True, recursive=False))
             ):
                 break
             wrapper = parent
-        if wrapper.parent is not figure:
+        if wrapper.parent is not owner:
             continue
         rows = grid.find_all(recursive=False)
+        groups = []
+        if rows and all(
+            item.css.match("span.ltx_thead, span.ltx_tbody") for item in rows
+        ):
+            groups = rows
+            rows = [row for group in groups for row in group.find_all(recursive=False)]
         if not rows or not all(
             row.css.match("span.ltx_tr")
             and (cells := row.find_all(recursive=False))
@@ -194,12 +225,26 @@ def _prepare_transformed_tables(article: Tag) -> None:
             for row in rows
         ):
             continue
+        if caption:
+            sub = caption.parent
+            if owner is panel:
+                panel.name = "figure"
+                caption["class"].append("ltx_tag_figure")
+            else:
+                caption["class"].append("ltx_tag_table")
+            sub.name = "figcaption"
+            if sub.find_next("span", class_="ltx_tabular") is grid:
+                wrapper.insert_before(sub.extract())
+            else:
+                wrapper.insert_after(sub.extract())
         wrapper.replace_with(grid.extract())
         grid.name = "table"
+        for group in groups:
+            group.name = "thead" if "ltx_thead" in group["class"] else "tbody"
         for row in rows:
             row.name = "tr"
             for cell in row.select(":scope > span.ltx_td"):
-                cell.name = "td"
+                cell.name = "th" if "ltx_th" in cell["class"] else "td"
                 for token in cell["class"]:
                     if match := re.fullmatch(r"ltx_(rowspan|colspan)_(\d+)", token):
                         cell[match[1]] = match[2]
@@ -419,7 +464,8 @@ def prepare_arxiv_graphics(article: Tag, source_url: str) -> None:
         # A retained abstract table can use an SVG object as a group heading.
         # Title badges and inline mathematical glyphs stay outside this route.
         if node.find_parent(["figure", "section"]) is None and not node.css.match(
-            ".ltx_abstract > table.ltx_tabular td object[data]"
+            ".ltx_abstract > table.ltx_tabular td object[data], "
+            "article > .ltx_abstract + .ltx_para > .ltx_inline-block > svg.ltx_picture"
         ):
             continue
         if node.name == "svg" and node.find_parent("figure") is None:
@@ -487,6 +533,12 @@ def prepare_arxiv_graphics(article: Tag, source_url: str) -> None:
             )
             if src:
                 image["data-paper-fetch-inline-src"] = src
+                # The table ID would merge anonymous cell images. Let each
+                # use its own source path, even if several share one URL.
+                if not image.get("id") and image.find_parent(
+                    "table", class_="ltx_tabular"
+                ):
+                    del image["data-paper-fetch-dom-id"]
             else:
                 image["data-paper-fetch-source-kind"] = "arxiv_source"
                 image["data-paper-fetch-source-placeholder"] = "true"
@@ -553,16 +605,38 @@ def _separate_numbered_tables(article: Tag, source_url: str) -> dict[int, str]:
     aliases = {}
     for outer in article.select("figure.ltx_table[id]"):
         layout = outer.select_one(":scope > .ltx_flex_table:only-child")
-        if not layout:
-            continue
-        tables = layout.select(":scope > .ltx_flex_cell > figure.ltx_figure_panel")
+        if layout:
+            tables = layout.select(":scope > .ltx_flex_cell > figure.ltx_figure_panel")
+            pairs = [
+                (table, table.select_one(":scope > figcaption .ltx_tag_figure"))
+                for table in tables
+            ]
+        else:
+            # Separate, fully numbered tables can alternate their captions
+            # with flex rows in either order inside one LaTeXML float.
+            children = outer.find_all(recursive=False)
+            if len(children) < 4 or len(children) % 2:
+                continue
+            first = int(children[0].name == "figcaption")
+            tables = children[first::2]
+            captions = children[1 - first :: 2]
+            if not all(
+                table.css.match("div.ltx_flex_figure")
+                and len(table.select("table.ltx_tabular")) == 1
+                and caption.name == "figcaption"
+                for table, caption in zip(tables, captions, strict=True)
+            ):
+                continue
+            pairs = [
+                (table, caption.select_one(".ltx_tag_table"))
+                for table, caption in zip(tables, captions, strict=True)
+            ]
         numbers = []
-        for table in tables:
-            label = table.select_one(":scope > figcaption .ltx_tag_figure")
+        for table, label in pairs:
             match = label and re.fullmatch(
                 r"Table\s+(\d+)[:.]?", label.get_text(strip=True)
             )
-            if match and table.select_one(":scope > table.ltx_tabular"):
+            if match and (not layout or table.select_one(":scope > table.ltx_tabular")):
                 numbers.append(match[1])
         if len(numbers) < 2 or len(set(numbers)) != len(tables):
             continue
@@ -572,9 +646,20 @@ def _separate_numbered_tables(article: Tag, source_url: str) -> dict[int, str]:
         if (
             number in numbers
             and links
-            and all(a.get_text(strip=True) == number for a in links)
+            and all(
+                normalize_text(a.get_text()) in {number, f"Table {number}"}
+                for a in links
+            )
         ):
             aliases[id(tables[numbers.index(number)])] = native
+        if not layout:
+            for table, caption in reversed(list(zip(tables, captions, strict=True))):
+                table["data-paper-fetch-source"] = source_selector(table)
+                table.name = "figure"
+                if first:
+                    table.insert(0, caption.extract())
+                else:
+                    table.append(caption.extract())
         outer.name = "div"
     return aliases
 
@@ -630,6 +715,22 @@ def prepare_arxiv_floats(article: Tag, source_url: str) -> None:
                 wrapper.name = "figure"
                 wrapper.append(panel.extract())
         if outer.select_one(grid_selector):
+            # A figure can have a grid at the same level as its labelled
+            # subfigures, or a header row over plots in the grid itself.
+            if (
+                (marker := outer.select_one(":scope > figcaption .ltx_tag_figure"))
+                and _arxiv_figure_label_from_text(marker.get_text())
+                and outer.select_one(
+                    ":scope > table.ltx_tabular th, "
+                    ":scope > .ltx_flex_figure > .ltx_flex_cell > table.ltx_figure_panel"
+                )
+                and outer.select_one("img[data-paper-fetch-asset-order]")
+                and not outer.select_one(".ltx_tag_table")
+            ):
+                outer["data-paper-fetch-panel-group"] = "tabular"
+                for child in outer.select("figure.ltx_figure_panel"):
+                    if child.find_parent("figure") is outer:
+                        child["data-paper-fetch-parent-anchor"] = source_selector(outer)
             continue
         # A shared float can be just a layout container. Separate printed
         # figure numbers with their own captions do not make a panel group.
@@ -663,11 +764,29 @@ def prepare_arxiv_floats(article: Tag, source_url: str) -> None:
                 if child.find_parent("figure") is outer:
                     child["data-paper-fetch-parent-anchor"] = source_selector(outer)
     for figure in article.select("figure"):
+        if figure.name != "figure":  # Already bound to its enclosing table.
+            continue
         caption = figure.find("figcaption", recursive=False)
         label = caption.select_one(".ltx_tag_table") if caption else None
         grid = figure.select_one(grid_selector)
         if caption and not label and grid and not figure.find("figure"):
             label = caption.select_one(".ltx_tag_figure")
+            # A numbered figure can have tabular panels alongside plots or
+            # on their own. The shared caption and target belong to the figure.
+            if (
+                label
+                and _arxiv_figure_label_from_text(label.get_text())
+                and figure.css.match("figure.ltx_figure")
+                and (
+                    figure.get("data-paper-fetch-panel-group") == "tabular"
+                    or figure.select_one(
+                        ":scope > .ltx_flex_figure > .ltx_flex_cell > table.ltx_figure_panel.ltx_tabular, "
+                        ":scope > .ltx_flex_figure > .ltx_flex_cell .ltx_figure_panel table.ltx_tabular"
+                    )
+                )
+            ):
+                figure["data-paper-fetch-panel-group"] = "tabular"
+                label = None
         if ("ltx_table" in figure.get("class", ()) or label) and grid:
             source = source_ref(figure, "definition")
             key = source_selector(figure)
@@ -696,8 +815,34 @@ def prepare_arxiv_floats(article: Tag, source_url: str) -> None:
                         note["data-paper-fetch-object-role"] = "note:" + str(index)
                         caption.insert_after(note.extract())
                 row["rich_title"] = read_inline(caption, source_url=source_url)
-                caption["data-paper-fetch-object-key"] = key
-                caption["data-paper-fetch-object-role"] = "table"
+                mark_component(caption, key, "table")
+                # Lettered panels share the numbered table's grids. Keep
+                # their captions at the original positions, without declaring
+                # the same physical cells again on the child wrappers.
+                descriptions: list[Segment] = []
+                for panel in figure.select(
+                    ":scope > figcaption, :scope > .ltx_flex_table > .ltx_flex_cell > figure.ltx_table.ltx_figure_panel > figcaption"
+                ):
+                    if panel is caption:
+                        continue
+                    tag = panel.select_one(".ltx_tag_table")
+                    if not tag or not re.fullmatch(
+                        r"\([a-z]\)", tag.get_text(strip=True)
+                    ):
+                        continue
+                    owner = panel.parent
+                    if owner is not figure:
+                        owner.name = "div"
+                        if owner.get("id"):
+                            row.setdefault("reference_targets", []).append(owner["id"])
+                        tag.name = "strong"
+                    ref = source_ref(panel, "caption")
+                    row["origins"] += (ObjectOrigin(ref, "body", None, "caption"),)
+                    start = len(descriptions)
+                    descriptions.extend(read_blocks(panel, ref, source_url=source_url))
+                    mark_component(panel, key, f"caption:{start}:{len(descriptions)}")
+                if descriptions:
+                    row["rich_caption"] = tuple(descriptions)
             read_table_fields(figure, source, source_url, row=row)
             grids = [g for g in figure.find_all("table") if not g.find_parent("table")]
             for grid, part in zip(grids, row["parts"], strict=True):
@@ -775,3 +920,37 @@ def save_arxiv_inline_svgs(assets, *, output_dir, article_id, source_url, contex
             failure["message"] = str(exc)
             result["asset_failures"].append(failure)
     return result
+
+
+def svg_origin(asset: Mapping[str, Any], article: str = "") -> str | None:
+    """The vector comes from an identified HTML element, not a separate download."""
+    page = asset.get("source_url") or ""
+    address = urlsplit(page)
+    image_id = asset.get("image_id") or asset.get("source_alt")
+    doi = canonical_arxiv_doi(arxiv_id_from_url(page))
+    if (
+        doi
+        and address.path.startswith("/html/")
+        and (not article or doi_matches_expected(canonical_arxiv_doi(article), doi))
+        and image_id
+        and unquote(address.fragment) == image_id
+        and (asset.get("url") or "").startswith(INLINE_SVG_PREFIX)
+    ):
+        return image_id
+    return None
+
+
+def inline_svg_matches(
+    asset: Mapping[str, Any], digest: str, *, article: str = ""
+) -> bool:
+    """Check the original data URI against the file's digest and the element ID."""
+    if not (image_id := svg_origin(asset, article)):
+        return False
+    try:
+        data = base64.b64decode(asset["url"][len(INLINE_SVG_PREFIX) :], validate=True)
+        if hashlib.sha256(data).hexdigest() != digest:
+            return False
+        root = parse_xml(data, source="arXiv inline SVG")
+    except ValueError:
+        return False
+    return root.tag == "{http://www.w3.org/2000/svg}svg" and root.get("id") == image_id

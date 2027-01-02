@@ -125,6 +125,21 @@ def _groups(node: Node, path: str) -> Iterator[tuple[str, str, list[tuple[str, N
         if direct:
             yield direct[0][0], "tbody", direct
             direct = []
+        if (
+            scaled
+            and isinstance(child, Tag)
+            and child.css.match("span.ltx_thead,span.ltx_tbody")
+        ):
+            yield (
+                location,
+                "thead" if child.css.match(".ltx_thead") else "tbody",
+                [
+                    (p, r)
+                    for p, r in _positions(child, location)
+                    if isinstance(r, Tag) and r.css.match("span.ltx_tr")
+                ],
+            )
+            continue
         if _name(child) in _GROUPS:
             yield (
                 location,
@@ -215,9 +230,12 @@ def _extent(raw: Node, name: str) -> str | None:
 
 
 def _declared(cell: SourceCell, raw: Node, source: SourceRef) -> bool:
+    tag = _name(raw)
+    if tag == "span" and isinstance(raw, Tag):
+        tag = "th" if "ltx_th" in raw.get("class", ()) else "td"
     return (
         cell.source == source
-        and cell.tag == ("td" if _name(raw) == "span" else _name(raw))
+        and cell.tag == tag
         and cell.native_id
         == (_attr(raw, "id") or _attr(raw, "{http://www.w3.org/XML/1998/namespace}id"))
         and cell.headers == tuple((_attr(raw, "headers") or "").split())
@@ -833,12 +851,15 @@ def check_xml_table(
         location,
         target,
     )
+    expected_label = source_events(label, source_url) if label is not None else ()
+    if (
+        label is None
+        and targets
+        and (printed := targets.panel_labels.get(node.get("id", "")))
+    ):
+        expected_label = (("text", printed),)
     check_content(
-        checks,
-        location,
-        target,
-        source_events(label, source_url) if label is not None else (),
-        markdown_events(obj.label or ""),
+        checks, location, target, expected_label, markdown_events(obj.label or "")
     )
     check_content(
         checks,

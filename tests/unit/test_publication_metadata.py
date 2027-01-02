@@ -1,3 +1,4 @@
+import json
 from dataclasses import asdict
 
 import pytest
@@ -13,6 +14,7 @@ from paper_fetch.resolve.query import (
     _author_match_score,
     score_candidates,
 )
+from paper_fetch.source_snapshot import source_metadata
 
 
 @pytest.mark.parametrize(
@@ -66,6 +68,10 @@ def test_multiple_upstream_dates_and_relations_survive_merge_codec_and_scoring()
     assert metadata_from_payload(asdict(model)) == model
     assert "published" not in asdict(model)
     assert model.relations[0]["kind"] == "is-correction-of"
+    saved = json.loads(json.dumps(source_metadata(metadata), sort_keys=True))
+    assert json.dumps(build_metadata(saved).relations) == json.dumps(model.relations)
+    old = [{"doi": "10.1000/original"}]
+    assert build_metadata({"relations": old}).relations == old
     candidates = score_candidates(
         StructuredResolveRequest(title="Satellite response", year=2025), [metadata]
     )
@@ -363,3 +369,26 @@ def test_article_metadata_is_local_to_the_exact_response(monkeypatch):
     assert redirect["publication_dates"][0]["value"] == "2022-04-05"
     assert redirect["lookup_redirect_url"] == "https://example.org/redirect?q=1&b=2"
     assert not redirect["keywords"]
+
+
+@pytest.mark.parametrize(
+    ("resolver", "page", "expected"),
+    [
+        ("A &amp; B", "A &amp; B", "A & B"),
+        ("A &amp; B", "A &amp;amp; B", "A &amp; B"),
+        ("A &amp; B", "A &amp; C", "A &amp; B"),
+    ],
+)
+def test_escaped_journal_spelling_requires_the_same_parsed_citation(
+    resolver, page, expected
+):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.html._metadata import include_citation_fields
+
+    root = BeautifulSoup(
+        f'<meta name="citation_journal_title" content="{page}">', "lxml"
+    )
+    metadata = {"journal_title": resolver}
+    include_citation_fields(metadata, root, provider="springer")
+    assert build_metadata(metadata, document_title=True).journal == expected

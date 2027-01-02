@@ -62,6 +62,10 @@ PNAS_BROWSER_PROFILE = ProviderBrowserProfile(
 
 class PnasClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+
+    def matches_retained_kind(self, expected, item):
+        return expected == "table" and item.get("parent_role") == "table_cell"
+
     profile = PNAS_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata) -> list[str]:
@@ -106,6 +110,21 @@ class _PnasPagePolicy(BrowserPagePolicy):
 
 
 class _PnasAssetPolicy(BrowserAssetPolicy):
+    def rendition_parameters(self, host):
+        return {"source"} if host in {"www.pnas.org", "pnas.org"} else set()
+
+    missing_rendition_reason = "original_or_single_rendition_unconfirmed"
+
+    def reusable_image(self, asset, url):
+        from ..extraction.html.assets.dom import looks_like_full_size_asset_url
+
+        # A preview and a confirmed single rendition can share a URL.
+        return bool(
+            asset.get("download_url")
+            or asset.get("full_size_url")
+            or looks_like_full_size_asset_url(url)
+        )
+
     def image_payload(self, article, fetch, request):
         return request() or article() or fetch()
 

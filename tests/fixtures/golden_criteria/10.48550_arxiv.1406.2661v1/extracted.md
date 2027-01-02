@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 8022
+token_estimate: 8220
 ---
 
 # Generative Adversarial Nets
@@ -65,7 +65,7 @@ Finally, some techniques do not involve defining a probability distribution expl
 
 ## 3 Adversarial nets
 
-The adversarial modeling framework is most straightforward to apply when the models are both multilayer perceptrons. To learn the generator’s distribution $p_{g}$ over data $\mathbf{x}$, we define a prior on input noise variables $p_{\mathbf{z}}\hspace{0pt}{({\mathbf{z}})}$, then represent a mapping to data space as $G{({\mathbf{z}},\theta_{g})}$, where $G$ is a differentiable function represented by a multilayer perceptron with parameters $\theta_{g}$. We also define a second multilayer perceptron $D{({\mathbf{x}},\theta_{d})}$ that outputs a single scalar. $D{({\mathbf{x}})}$ represents the probability that $\mathbf{x}$ came from the data rather than $p_{g}$. We train $D$ to maximize the probability of assigning the correct label to both training examples and samples from $G$. We simultaneously train $G$ to minimize $\log {({1 - {D{({G{({\mathbf{z}})}})}}})}$:
+The adversarial modeling framework is most straightforward to apply when the models are both multilayer perceptrons. To learn the generator’s distribution $p_{g}$ over data $\boldsymbol{x}$, we define a prior on input noise variables $p_{\boldsymbol{z}}\hspace{0pt}{({\boldsymbol{z}})}$, then represent a mapping to data space as $G⁡{({\boldsymbol{z}},\theta_{g})}$, where $G$ is a differentiable function represented by a multilayer perceptron with parameters $\theta_{g}$. We also define a second multilayer perceptron $D⁡{({\boldsymbol{x}},\theta_{d})}$ that outputs a single scalar. $D⁡{({\boldsymbol{x}})}$ represents the probability that $\boldsymbol{x}$ came from the data rather than $p_{g}$. We train $D$ to maximize the probability of assigning the correct label to both training examples and samples from $G$. We simultaneously train $G$ to minimize $\log {({1 - {D⁡{({G⁡{({\boldsymbol{z}})}})}}})}$:
 
 In other words, $D$ and $G$ play the following two-player minimax game with value function $V(G,D)$:
 
@@ -77,7 +77,7 @@ $$
 
 In the next section, we present a theoretical analysis of adversarial nets, essentially showing that the training criterion allows one to recover the data generating distribution as $G$ and $D$ are given enough capacity, i.e., in the non-parametric limit. See Figure [1](https://arxiv.org/html/1406.2661v1#S3.F1) for a less formal, more pedagogical explanation of the approach. In practice, we must implement the game using an iterative, numerical approach. Optimizing $D$ to completion in the inner loop of training is computationally prohibitive, and on finite datasets would result in overfitting. Instead, we alternate between $k$ steps of optimizing $D$ and one step of optimizing $G$. This results in $D$ being maintained near its optimal solution, so long as $G$ changes slowly enough. This strategy is analogous to the way that SML/PCD \[[31](https://arxiv.org/html/1406.2661v1#bib.bib31), [29](https://arxiv.org/html/1406.2661v1#bib.bib29)\] training maintains samples from a Markov chain from one learning step to the next in order to avoid burning in a Markov chain as part of the inner loop of learning. The procedure is formally presented in Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1).
 
-In practice, equation [1](https://arxiv.org/html/1406.2661v1#S3.E1) may not provide sufficient gradient for $G$ to learn well. Early in learning, when $G$ is poor, $D$ can reject samples with high confidence because they are clearly different from the training data. In this case, $\log {({1 - {D{({G{({\mathbf{z}})}})}}})}$ saturates. Rather than training $G$ to minimize $\log {({1 - {D{({G{({\mathbf{z}})}})}}})}$ we can train $G$ to maximize $\log {D{({G{({\mathbf{z}})}})}}$. This objective function results in the same fixed point of the dynamics of $G$ and $D$ but provides much stronger gradients early in learning.
+In practice, equation [1](https://arxiv.org/html/1406.2661v1#S3.E1) may not provide sufficient gradient for $G$ to learn well. Early in learning, when $G$ is poor, $D$ can reject samples with high confidence because they are clearly different from the training data. In this case, $\log {({1 - {D⁡{({G⁡{({\boldsymbol{z}})}})}}})}$ saturates. Rather than training $G$ to minimize $\log {({1 - {D⁡{({G⁡{({\boldsymbol{z}})}})}}})}$ we can train $G$ to maximize $\log {D⁡{({G⁡{({\boldsymbol{z}})}})}}$. This objective function results in the same fixed point of the dynamics of $G$ and $D$ but provides much stronger gradients early in learning.
 
 ![Figure 1](acquisition/asset-evidence-2026-09-18/d9f028b208d0a878ee.svg)
 
@@ -97,7 +97,7 @@ In practice, equation [1](https://arxiv.org/html/1406.2661v1#S3.E1) may not prov
 
 (d)
 
-**Figure 1:** Generative adversarial nets are trained by simultaneously updating the <strong>d</strong>iscriminative distribution ($D$, blue, dashed line) so that it discriminates between samples from the data generating distribution (black, dotted line) $p_{\mathbf{x}}$ from those of the <strong>g</strong>enerative distribution $p_{g}$ (G) (green, solid line). The lower horizontal line is the domain from which $\mathbf{z}$ is sampled, in this case uniformly. The horizontal line above is part of the domain of $\mathbf{x}$. The upward arrows show how the mapping ${\mathbf{x}} = {G{({\mathbf{z}})}}$ imposes the non-uniform distribution $p_{g}$ on transformed samples. $G$ contracts in regions of high density and expands in regions of low density of $p_{g}$. (a) Consider an adversarial pair near convergence: $p_{g}$ is similar to $p_{\text{data}}$ and $D$ is a partially accurate classifier. (b) In the inner loop of the algorithm $D$ is trained to discriminate samples from data, converging to ${D^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}$. (c) After an update to $G$, gradient of $D$ has guided $G{({\mathbf{z}})}$ to flow to regions that are more likely to be classified as data. (d) After several steps of training, if $G$ and $D$ have enough capacity, they will reach a point at which both cannot improve because $p_{g}=p_{\text{data}}$. The discriminator is unable to differentiate between the two distributions, i.e. ${D{({\mathbf{x}})}} = \frac{1}{2}$.
+**Figure 1:** Generative adversarial nets are trained by simultaneously updating the <strong>d</strong>iscriminative distribution ($D$, blue, dashed line) so that it discriminates between samples from the data generating distribution (black, dotted line) $p_{\boldsymbol{x}}$ from those of the <strong>g</strong>enerative distribution $p_{g}$ (G) (green, solid line). The lower horizontal line is the domain from which $\boldsymbol{z}$ is sampled, in this case uniformly. The horizontal line above is part of the domain of $\boldsymbol{x}$. The upward arrows show how the mapping ${\boldsymbol{x}} = {G⁡{({\boldsymbol{z}})}}$ imposes the non-uniform distribution $p_{g}$ on transformed samples. $G$ contracts in regions of high density and expands in regions of low density of $p_{g}$. (a) Consider an adversarial pair near convergence: $p_{g}$ is similar to $p_{\text{data}}$ and $D$ is a partially accurate classifier. (b) In the inner loop of the algorithm $D$ is trained to discriminate samples from data, converging to ${D^{\ast}\hspace{0pt}{({\boldsymbol{x}})}} = \frac{p_{\text{data}}\hspace{0pt}{({\boldsymbol{x}})}}{{p_{\text{data}}\hspace{0pt}{({\boldsymbol{x}})}} + {p_{g}\hspace{0pt}{({\boldsymbol{x}})}}}$. (c) After an update to $G$, gradient of $D$ has guided $G⁡{({\boldsymbol{z}})}$ to flow to regions that are more likely to be classified as data. (d) After several steps of training, if $G$ and $D$ have enough capacity, they will reach a point at which both cannot improve because $p_{g}=p_{\text{data}}$. The discriminator is unable to differentiate between the two distributions, i.e. ${D⁡{({\boldsymbol{x}})}} = \frac{1}{2}$.
 
 **Algorithm 1**  Minibatch stochastic gradient descent training of generative adversarial nets. The number of steps to apply to the discriminator, $k$, is a hyperparameter. We used $k=1$, the least expensive option, in our experiments.
 
@@ -105,9 +105,9 @@ In practice, equation [1](https://arxiv.org/html/1406.2661v1#S3.E1) may not prov
 
 **for** $k$ steps **do**
 
-$\bullet$ Sample minibatch of $m$ noise samples $\{{\mathbf{z}}^{(1)},\mathrm{…},{\mathbf{z}}^{(m)}\}$ from noise prior $p_{g}\hspace{0pt}{({\mathbf{z}})}$.
+$\bullet$ Sample minibatch of $m$ noise samples $\mmlToken{mo}[stretchy="false"]{\U007B}{\boldsymbol{z}}^{(1)},\mmlToken{mi}[mathvariant="normal"]{…},{\boldsymbol{z}}^{(m)}\mmlToken{mo}[stretchy="false"]{\U007D}$ from noise prior $p_{g}\hspace{0pt}{({\boldsymbol{z}})}$.
 
-$\bullet$ Sample minibatch of $m$ examples $\{{\mathbf{x}}^{(1)},\mathrm{…},{\mathbf{x}}^{(m)}\}$ from data generating distribution $p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}$.
+$\bullet$ Sample minibatch of $m$ examples $\mmlToken{mo}[stretchy="false"]{\U007B}{\boldsymbol{x}}^{(1)},\mmlToken{mi}[mathvariant="normal"]{…},{\boldsymbol{x}}^{(m)}\mmlToken{mo}[stretchy="false"]{\U007D}$ from data generating distribution $p_{\text{data}}\hspace{0pt}{({\boldsymbol{x}})}$.
 
 $\bullet$ Update the discriminator by ascending its stochastic gradient:
 
@@ -119,7 +119,7 @@ $$
 
 **end** **for**
 
-$\bullet$ Sample minibatch of $m$ noise samples $\{{\mathbf{z}}^{(1)},\mathrm{…},{\mathbf{z}}^{(m)}\}$ from noise prior $p_{g}\hspace{0pt}{({\mathbf{z}})}$.
+$\bullet$ Sample minibatch of $m$ noise samples $\mmlToken{mo}[stretchy="false"]{\U007B}{\boldsymbol{z}}^{(1)},\mmlToken{mi}[mathvariant="normal"]{…},{\boldsymbol{z}}^{(m)}\mmlToken{mo}[stretchy="false"]{\U007D}$ from noise prior $p_{g}\hspace{0pt}{({\boldsymbol{z}})}$.
 
 $\bullet$ Update the generator by descending its stochastic gradient:
 
@@ -133,7 +133,7 @@ $$
 
 ## 4 Theoretical Results
 
-The generator $G$ implicitly defines a probability distribution $p_{g}$ as the distribution of the samples $G{({\mathbf{z}})}$ obtained when ${\mathbf{z}} \sim p_{\mathbf{z}}$. Therefore, we would like Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1) to converge to a good estimator of $p_{\text{data}}$, if given enough capacity and training time. The results of this section are done in a non-parametric setting, e.g. we represent a model with infinite capacity by studying convergence in the space of probability density functions.
+The generator $G$ implicitly defines a probability distribution $p_{g}$ as the distribution of the samples $G⁡{({\boldsymbol{z}})}$ obtained when ${\boldsymbol{z}} \sim p_{\boldsymbol{z}}$. Therefore, we would like Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1) to converge to a good estimator of $p_{\text{data}}$, if given enough capacity and training time. The results of this section are done in a non-parametric setting, e.g. we represent a model with infinite capacity by studying convergence in the space of probability density functions.
 
 We will show in section [4.1](https://arxiv.org/html/1406.2661v1#S4.SS1) that this minimax game has a global optimum for $p_{g}=p_{\text{data}}$. We will then show in section [4.2](https://arxiv.org/html/1406.2661v1#S4.SS2) that Algorithm [1](https://arxiv.org/html/1406.2661v1#alg1) optimizes Eq [1](https://arxiv.org/html/1406.2661v1#S3.E1), thus obtaining the desired result.
 
@@ -169,7 +169,7 @@ $$
 
 For any $(a,b)\in\mathbb{R}^{2}\setminus\{0,0\}$, the function $y\rightarrow a\log(y)+b\log(1-y)$ achieves its maximum in $[0,1]$ at $\frac{a}{a+b}$. The discriminator does not need to be defined outside of $Supp(p_{\text{data}})\cup Supp(p_{g})$, concluding the proof. ∎
 
-Note that the training objective for $D$ can be interpreted as maximizing the log-likelihood for estimating the conditional probability $P\left. ({Y = y} \middle| {\mathbf{x}}) \right.$, where $Y$ indicates whether $\mathbf{x}$ comes from $p_{\text{data}}$ (with $y=1$) or from $p_{g}$ (with $y=0$). The minimax game in Eq. [1](https://arxiv.org/html/1406.2661v1#S3.E1) can now be reformulated as:
+Note that the training objective for $D$ can be interpreted as maximizing the log-likelihood for estimating the conditional probability $P\left. ({Y = y} \middle| {\mathbf{x}}) \right.$, where $Y$ indicates whether $\boldsymbol{x}$ comes from $p_{\text{data}}$ (with $y=1$) or from $p_{g}$ (with $y=0$). The minimax game in Eq. [1](https://arxiv.org/html/1406.2661v1#S3.E1) can now be reformulated as:
 
 $$
 \begin{aligned}
@@ -179,19 +179,19 @@ $$
 
 $$
 \begin{aligned}
-\displaystyle= & {{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}{\lbrack{{\log D_{G}^{\ast}}\hspace{0pt}{({\mathbf{x}})}}\rbrack}} + {{\mathbb{E}}_{{\mathbf{z}} \sim p_{\mathbf{z}}}\hspace{0pt}{\lbrack{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({G{({\mathbf{z}})}})}}})}}\rbrack}}
+\displaystyle= & {{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{\text{data}}}\hspace{0pt}{\mmlToken{mo}[stretchy="false"]{[}{{\log D_{G}^{\ast}}\hspace{0pt}{({\boldsymbol{x}})}}\mmlToken{mo}[stretchy="false"]{]}}} + {{\mathbb{E}}_{{\boldsymbol{z}} \sim p_{\boldsymbol{z}}}\hspace{0pt}{\mmlToken{mo}[stretchy="false"]{[}{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({G⁡{({\boldsymbol{z}})}})}}})}}\mmlToken{mo}[stretchy="false"]{]}}}
 \end{aligned}\tag{4}
 $$
 
 $$
 \begin{aligned}
-\displaystyle= & {{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}{\lbrack{{\log D_{G}^{\ast}}\hspace{0pt}{({\mathbf{x}})}}\rbrack}} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}{\lbrack{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}}})}}\rbrack}}
+\displaystyle= & {{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{\text{data}}}\hspace{0pt}{\mmlToken{mo}[stretchy="false"]{[}{{\log D_{G}^{\ast}}\hspace{0pt}{({\boldsymbol{x}})}}\mmlToken{mo}[stretchy="false"]{]}}} + {{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{g}}\hspace{0pt}{\mmlToken{mo}[stretchy="false"]{[}{\log {({1 - {D_{G}^{\ast}\hspace{0pt}{({\boldsymbol{x}})}}})}}\mmlToken{mo}[stretchy="false"]{]}}}
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-\displaystyle= & {{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}\left\lbrack {\log \frac{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}}{{P_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}} \right\rbrack} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}\left\lbrack {\log \frac{p_{g}\hspace{0pt}{({\mathbf{x}})}}{{p_{\text{data}}\hspace{0pt}{({\mathbf{x}})}} + {p_{g}\hspace{0pt}{({\mathbf{x}})}}}} \right\rbrack}
+\displaystyle= & {{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{\text{data}}}\hspace{0pt}\left\lbrack {\log \frac{p_{\text{data}}\hspace{0pt}{({\boldsymbol{x}})}}{{P_{\text{data}}\hspace{0pt}{({\boldsymbol{x}})}} + {p_{g}\hspace{0pt}{({\boldsymbol{x}})}}}} \right\rbrack} + {{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{g}}\hspace{0pt}\left\lbrack {\log \frac{p_{g}\hspace{0pt}{({\boldsymbol{x}})}}{{p_{\text{data}}\hspace{0pt}{({\boldsymbol{x}})}} + {p_{g}\hspace{0pt}{({\boldsymbol{x}})}}}} \right\rbrack}
 \end{aligned}
 $$
 
@@ -201,11 +201,11 @@ $$
 
 ###### Proof.
 
-For $p_{g}=p_{\text{data}}$, ${D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{1}{2}$, (consider Eq. [2](https://arxiv.org/html/1406.2661v1#S4.E2)). Hence, by inspecting Eq. [4](https://arxiv.org/html/1406.2661v1#S4.Ex4) at ${D_{G}^{\ast}\hspace{0pt}{({\mathbf{x}})}} = \frac{1}{2}$, we find $C(G)=\log\frac{1}{2}+\log\frac{1}{2}=-\log 4$. To see that this is the best possible value of $C(G)$, reached only for $p_{g}=p_{\text{data}}$, observe that
+For $p_{g}=p_{\text{data}}$, ${D_{G}^{\ast}\hspace{0pt}{({\boldsymbol{x}})}} = \frac{1}{2}$, (consider Eq. [2](https://arxiv.org/html/1406.2661v1#S4.E2)). Hence, by inspecting Eq. [4](https://arxiv.org/html/1406.2661v1#S4.Ex4) at ${D_{G}^{\ast}\hspace{0pt}{({\boldsymbol{x}})}} = \frac{1}{2}$, we find $C(G)=\log\frac{1}{2}+\log\frac{1}{2}=-\log 4$. To see that this is the best possible value of $C(G)$, reached only for $p_{g}=p_{\text{data}}$, observe that
 
 $$
 \begin{aligned}
-{{{\mathbb{E}}_{{\mathbf{x}} \sim p_{\text{data}}}\hspace{0pt}\left\lbrack {- {\log 2}} \right\rbrack} + {{\mathbb{E}}_{{\mathbf{x}} \sim p_{g}}\hspace{0pt}\left\lbrack {- {\log 2}} \right\rbrack}} = {- {\log 4}}
+{{{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{\text{data}}}\hspace{0pt}\left\lbrack {- {\log 2}} \right\rbrack} + {{\mathbb{E}}_{{\boldsymbol{x}} \sim p_{g}}\hspace{0pt}\left\lbrack {- {\log 2}} \right\rbrack}} = {- {\log 4}}
 \end{aligned}
 $$
 
@@ -245,7 +245,7 @@ $$
 
 Consider $V(G,D)=U(p_{g},D)$ as a function of $p_{g}$ as done in the above criterion. Note that $U(p_{g},D)$ is convex in $p_{g}$. The subderivatives of a supremum of convex functions include the derivative of the function at the point where the maximum is attained. In other words, if $f(x)=\sup_{\alpha\in\cal{A}}f_{\alpha}(x)$ and $f_{\alpha}(x)$ is convex in $x$ for every $\alpha$, then $\partial f_{\beta}(x)\in\partial f$ if $\beta=\arg\sup_{\alpha\in\cal{A}}f_{\alpha}(x)$. This is equivalent to computing a gradient descent update for $p_{g}$ at the optimal $D$ given the corresponding $G$. $\sup_{D}U(p_{g},D)$ is convex in $p_{g}$ with a unique global optima as proven in Thm [1](https://arxiv.org/html/1406.2661v1#Thmtheorem1), therefore with sufficiently small updates of $p_{g}$, $p_{g}$ converges to $p_{x}$, concluding the proof. ∎
 
-In practice, adversarial nets represent a limited family of $p_{g}$ distributions via the function $G{({\mathbf{z}},\theta_{g})}$, and we optimize $\theta_{g}$ rather than $p_{g}$ itself. Using a multilayer perceptron to define $G$ introduces multiple critical points in parameter space. However, the excellent performance of multilayer perceptrons in practice suggests that they are a reasonable model to use despite their lack of theoretical guarantees.
+In practice, adversarial nets represent a limited family of $p_{g}$ distributions via the function $G⁡{({\boldsymbol{z}},\theta_{g})}$, and we optimize $\theta_{g}$ rather than $p_{g}$ itself. Using a multilayer perceptron to define $G$ introduces multiple critical points in parameter space. However, the excellent performance of multilayer perceptrons in practice suggests that they are a reasonable model to use despite their lack of theoretical guarantees.
 
 ## 5 Experiments
 
@@ -286,7 +286,7 @@ d)
 
 ![Figure 3](https://arxiv.org/html/1406.2661v1/1dsubspace2.png)
 
-**Figure 3:** Digits obtained by linearly interpolating between coordinates in $\mathbf{z}$ space of the full model.
+**Figure 3:** Digits obtained by linearly interpolating between coordinates in $\boldsymbol{z}$ space of the full model.
 
 <table>
 <tbody>
@@ -303,7 +303,7 @@ d)
 
 ## 6 Advantages and disadvantages
 
-This new framework comes with advantages and disadvantages relative to previous modeling frameworks. The disadvantages are primarily that there is no explicit representation of $p_{g}\hspace{0pt}{({\mathbf{x}})}$, and that $D$ must be synchronized well with $G$ during training (in particular, $G$ must not be trained too much without updating $D$, in order to avoid “the Helvetica scenario” in which $G$ collapses too many values of $\mathbf{z}$ to the same value of $\mathbf{x}$ to have enough diversity to model $p_{\text{data}}$), much as the negative chains of a Boltzmann machine must be kept up to date between learning steps. The advantages are that Markov chains are never needed, only backprop is used to obtain gradients, no inference is needed during learning, and a wide variety of functions can be incorporated into the model. Table [2](https://arxiv.org/html/1406.2661v1#S5.T2) summarizes the comparison of generative adversarial nets with other generative modeling approaches.
+This new framework comes with advantages and disadvantages relative to previous modeling frameworks. The disadvantages are primarily that there is no explicit representation of $p_{g}\hspace{0pt}{({\boldsymbol{x}})}$, and that $D$ must be synchronized well with $G$ during training (in particular, $G$ must not be trained too much without updating $D$, in order to avoid “the Helvetica scenario” in which $G$ collapses too many values of $\mathbf{z}$ to the same value of $\mathbf{x}$ to have enough diversity to model $p_{\text{data}}$), much as the negative chains of a Boltzmann machine must be kept up to date between learning steps. The advantages are that Markov chains are never needed, only backprop is used to obtain gradients, no inference is needed during learning, and a wide variety of functions can be incorporated into the model. Table [2](https://arxiv.org/html/1406.2661v1#S5.T2) summarizes the comparison of generative adversarial nets with other generative modeling approaches.
 
 The aforementioned advantages are primarily computational. Adversarial models may also gain some statistical advantage from the generator network not being updated directly with data examples, but only with gradients flowing through the discriminator. This means that components of the input are not copied directly into the generator’s parameters. Another advantage of adversarial networks is that they can represent very sharp, even degenerate distributions, while methods based on Markov chains require that the distribution be somewhat blurry in order for the chains to be able to mix between modes.
 
@@ -311,9 +311,9 @@ The aforementioned advantages are primarily computational. Adversarial models ma
 
 This framework admits many straightforward extensions:
 
-1. A *conditional generative* model $p{({\mathbf{x}}\mid{\mathbf{c}})}$ can be obtained by adding $\mathbf{c}$ as input to both $G$ and $D$.
-2. *Learned approximate inference* can be performed by training an auxiliary network to predict $\mathbf{z}$ given $\mathbf{x}$. This is similar to the inference net trained by the wake-sleep algorithm \[[15](https://arxiv.org/html/1406.2661v1#bib.bib15)\] but with the advantage that the inference net may be trained for a fixed generator net after the generator net has finished training.
-3. One can approximately model all conditionals $p{({\mathbf{x}}_{S}\mid{\mathbf{x}}_{\mathit{S̸}})}$ where $S$ is a subset of the indices of $\mathbf{x}$ by training a family of conditional models that share parameters. Essentially, one can use adversarial nets to implement a stochastic extension of the deterministic MP-DBM \[[11](https://arxiv.org/html/1406.2661v1#bib.bib11)\].
+1. A *conditional generative* model $p{({\mathbf{x}}\mid{\mathbf{c}})}$ can be obtained by adding $\boldsymbol{c}$ as input to both $G$ and $D$.
+2. *Learned approximate inference* can be performed by training an auxiliary network to predict $\boldsymbol{z}$ given $\boldsymbol{x}$. This is similar to the inference net trained by the wake-sleep algorithm \[[15](https://arxiv.org/html/1406.2661v1#bib.bib15)\] but with the advantage that the inference net may be trained for a fixed generator net after the generator net has finished training.
+3. One can approximately model all conditionals $p{({\mathbf{x}}_{S}\mid{\mathbf{x}}_{\mathit{S̸}})}$ where $S$ is a subset of the indices of $\boldsymbol{x}$ by training a family of conditional models that share parameters. Essentially, one can use adversarial nets to implement a stochastic extension of the deterministic MP-DBM \[[11](https://arxiv.org/html/1406.2661v1#bib.bib11)\].
 4. *Semi-supervised learning*: features from the discriminator or inference net could improve performance of classifiers when limited labeled data is available.
 5. *Efficiency improvements:* training could be accelerated greatly by divising better methods for coordinating $G$ and $D$ or determining better distributions to sample $\mathbf{z}$ from during training.
 

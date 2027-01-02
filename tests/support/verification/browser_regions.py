@@ -336,6 +336,50 @@ def check_layout_list(checks, node: Tag, path, by_path, resource, targets) -> bo
     return True
 
 
+def _check_ieee_table_prefixes(checks, root, article):
+    """Verify text outside the first grid row at its own table occurrence."""
+    from bs4 import NavigableString
+
+    from .source_coverage import source_elements, source_selector
+
+    grids = {
+        block.source.node_path: (section, i)
+        for section in article.sections
+        for i, block in enumerate(section.segments)
+        if block.source.role == "table_body"
+    }
+    for path, node in source_elements(root):
+        if not isinstance(node, Tag) or node.name != "table" or path not in grids:
+            continue
+        row = node.find("tr", recursive=False)
+        if not row or not node.css.match(
+            "#article > table, #article > .section > table"
+        ):
+            continue
+        section, index = grids[path]
+        if heading := node.find("h1", recursive=False):
+            checks.check(
+                "G4",
+                section.source_selector == source_selector(heading)
+                and section.heading == heading.get_text(" ", strip=True),
+                "section_owner_mismatch",
+                path,
+                section.section_id,
+            )
+        label = row.previous_sibling
+        if type(label) is NavigableString and label.strip():
+            previous = section.segments[index - 1] if index else None
+            checks.check(
+                "G2",
+                isinstance(previous, Paragraph)
+                and previous.source.node_path == path
+                and tuple(model_events(previous.content)) == (("text", label.strip()),),
+                "inline_semantics_lost",
+                path,
+                section.section_id,
+            )
+
+
 def check_ieee_metadata(checks, sources, article) -> None:
     """Verify Xplore's JSON fields at their own coordinates, including page overlaps."""
     from bs4 import BeautifulSoup
@@ -347,6 +391,7 @@ def check_ieee_metadata(checks, sources, article) -> None:
     from .inline_fidelity import check_abstract
     from .source_facts import Fact, check_identifier
 
+    _check_ieee_table_prefixes(checks, sources.roots["primary"], article)
     key = "subresources/landing.json"
     landing = sources.roots.get(key, {})
     metadata = article.metadata

@@ -73,11 +73,21 @@ def _inline(
             if not item.destination:
                 parts.append(body)
                 continue
-            if urlsplit(item.destination).scheme not in {"", "http", "https", "mailto"}:
+            # An FTP citation is a link in the article, never a download request.
+            if urlsplit(item.destination).scheme not in {
+                "",
+                "http",
+                "https",
+                "mailto",
+                "ftp",
+            }:
                 raise ValueError("Invalid table link destination")
             parts.append(render_link(item, body, resolve, html=not pipe))
         elif isinstance(item, Styled):
             style = item.style
+            if style == "code" and not all(isinstance(t, Text) for t in item.children):
+                parts.append(render_inline((item,), resolve))
+                continue
             if (
                 pipe
                 and style == "code"

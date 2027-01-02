@@ -28,6 +28,7 @@ from tests.support.verification.source_coverage import source_elements
 JFM = "10.1017/jfm.2024.1175"
 LANGUAGE = "10.1017/s030500092400045x"
 JFM_READY = "10.1017/jfm.2025.248"
+MOVIES = {"10.1017/jfm.2025.10637": 1, "10.1017/jfm.2026.11336": 2}
 QRD = "10.1017/qrd.2022.16"
 
 
@@ -38,7 +39,7 @@ def _replay(doi, tmp_path, *, asset_profile="all"):
     (dom,) = [r for r in records if r["capture_kind"] == "browser_rendered_dom"]
     html = captured_body(doi, dom).decode()
     responses = [r for r in records if r["capture_kind"] == "http_response_entity"]
-    assert len(responses) == int(doi in {JFM, JFM_READY})
+    assert len(responses) == int(doi in {JFM, JFM_READY, *MOVIES})
     raw = captured_body(doi, responses[0]) if responses else None
     original = BeautifulSoup(raw.decode() if raw else html, "lxml")
 
@@ -482,3 +483,30 @@ def test_collapsed_byline_and_captions_keep_their_own_targets(tmp_path):
         issue["gate"] == "G4" and issue["code"] == "attribution_mismatch"
         for issue in audit_source(content, article)["checks"]["issues"]
     )
+
+
+@pytest.mark.parametrize("doi", MOVIES)
+def test_movie_controls_survive_hydration_once(doi, tmp_path):
+    original, article, _, content = _replay(doi, tmp_path)
+    rows = original.select("#supplementary-materials-tab .materials-table__item")
+    files = [a for a in article.assets if a.kind == "supplementary"]
+    objects = [
+        o for o in article.object_registry.objects.values() if o.kind == "attachment"
+    ]
+    assert len(rows) == MOVIES[doi]
+    for row, asset, obj in zip(rows, files, objects, strict=True):
+        link = row.select_one(".materials-table__row__download-button")
+        assert asset.original_url == link["href"] and asset.original_url.endswith(
+            ".mp4"
+        )
+        assert asset.heading == row.select_one(".materials-table__row__title").get_text(
+            " ", strip=True
+        )
+        assert asset.caption == row.select_one(
+            ".materials-table__row__description"
+        ).get_text(" ", strip=True)
+        assert [o.source.resource_id for o in obj.origins] == [
+            "primary",
+            "subresources/main-document.html",
+        ]
+    assert not audit_source(content, article)["checks"]["issues"]

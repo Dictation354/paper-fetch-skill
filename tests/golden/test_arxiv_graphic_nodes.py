@@ -1,4 +1,4 @@
-"""Seven captured LaTeXML articles: node identity, in-place figures and title."""
+"""Captured LaTeXML articles and excerpts with inline and figure content."""
 
 import base64
 from dataclasses import replace
@@ -437,3 +437,131 @@ def test_reference_years_follow_archived_author_year_labels(arxiv_id):
                 checked += 1
                 break
     assert checked
+
+
+def _arxiv_excerpt(version):
+    from tests.paths import FIXTURE_DIR
+    from tests.support.arxiv_graphic_replay import arxiv_html_payload
+
+    path = FIXTURE_DIR / "golden_criteria/_scenarios/revision57" / f"{version}.html"
+    excerpt = path.read_text()
+    html = f'<article class="ltx_document"><section>{excerpt}</section></article>'
+    client, extracted, payload = arxiv_html_payload(
+        version, f"https://arxiv.org/html/{version}", html.encode()
+    )
+    article, _ = graphic_article(client, extracted, payload)
+    return BeautifulSoup(excerpt, "lxml"), article, payload.content
+
+
+def test_python_identifiers_keep_their_printed_typewriter_runs(tmp_path):
+    from paper_fetch.models.segments import Styled, walk_content
+    from tests.support.replay import freeze_reading_artifacts
+
+    source, article, _ = _arxiv_excerpt("2404.10830v2")
+    expected = [node.get_text() for node in source.select("p > .ltx_font_typewriter")]
+    assert len(expected) == 8
+    [section] = article.sections
+    assert [
+        item.children[0].value
+        for item in walk_content(section.segments)
+        if isinstance(item, Styled) and item.style == "code"
+    ] == expected
+    saved, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "none", root=tmp_path
+    )
+    assert not checks.issues and not checks.publication.issues
+    assert saved["body.md"].decode().split("`")[1::2] == expected
+
+
+def test_same_plot_in_two_numbered_figures_keeps_each_grid_and_caption(tmp_path):
+    import json
+
+    from tests.support.replay import freeze_reading_artifacts
+    from tests.support.verification.source_audit import audit_source
+
+    source, article, content = _arxiv_excerpt("2412.04403v2")
+    issues = audit_source(content, article)["checks"]["issues"]
+    assert not [issue for issue in issues if "/figcaption[" in issue["source"]]
+    saved, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "none", root=tmp_path
+    )
+    assert not checks.issues and not checks.publication.issues
+    entries = {o["object_id"]: o for o in json.loads(saved["objects.json"])["objects"]}
+    targets = {
+        target: obj
+        for obj in article.object_registry.objects.values()
+        for target in obj.reference_targets
+    }
+    first, last = source.select("figure")
+    assert first.img["src"] == last.img["src"]
+    assert targets[first["id"]].object_id != targets[last["id"]].object_id
+    end = 0
+    for native in (first, last):
+        owner = targets[native["id"]]
+        label = native.figcaption.select_one(".ltx_tag_figure").get_text(strip=True)
+        assert owner.kind == "figure" and owner.label == label.rstrip(":")
+        plot = targets[native.img["id"]]
+        grid = targets[native.table["id"]]
+        legend = targets[native.figcaption.svg["id"]]
+        for child, role in ((plot, "panel"), (grid, "table_body"), (legend, "caption")):
+            assert child.parent_role == role
+            assert (
+                child.parent_object_id
+                == entries[child.object_id]["parent_object_id"]
+                == owner.object_id
+            )
+        for obj in (plot, grid, owner):
+            [use] = entries[obj.object_id]["occurrences"]
+            start = use["start_byte"]
+            assert start >= end
+            end = use["end_byte"]
+            block = saved["body.md"][start:end].decode()
+            if obj is plot:
+                assert (
+                    block
+                    == f"![{owner.label}](https://arxiv.org/html/{native.img['src']})"
+                )
+            elif obj is grid:
+                cells = BeautifulSoup(block, "lxml").select("td, th")
+                assert [c.get_text(strip=True) for c in cells] == [
+                    c.get_text(strip=True) for c in native.table.select("td, th")
+                ]
+            else:
+                assert block.startswith(f"**{label}**")
+                [symbol] = entries[legend.object_id]["occurrences"]
+                assert start < symbol["start_byte"] < symbol["end_byte"] <= end
+                assert f"${native.figcaption.math['alttext']}$" in block
+
+
+def test_anonymous_dataset_icons_keep_their_cell_links_and_source_positions(tmp_path):
+    import json
+
+    from tests.support.replay import freeze_reading_artifacts
+
+    source, article, _ = _arxiv_excerpt("2506.14965v1")
+    saved, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "none", root=tmp_path
+    )
+    assert not checks.issues and not checks.publication.issues
+    table, *icons = json.loads(saved["objects.json"])["objects"]
+    original = source.select("td a[href] img")
+    delivered = BeautifulSoup(saved["body.md"].decode(), "lxml").select(
+        "td a[href] img"
+    )
+    assert (
+        table["kind"] == "table"
+        and table["label"] == source.select_one(".ltx_tag_table").get_text().strip()
+    )
+    assert len(original) == len({icon["object_id"] for icon in icons}) == 14
+    end = 0
+    for native, icon, shown in zip(original, icons, delivered, strict=True):
+        assert icon["parent_object_id"] == table["object_id"]
+        assert icon["parent_role"] == "table_cell" and icon["kind"] == "table_graphic"
+        assert shown.find_parent("a")["href"] == native.find_parent("a")["href"]
+        expected = urljoin("https://arxiv.org/html/2506.14965v1", native["src"])
+        assert shown["src"] == expected
+        [use] = icon["occurrences"]
+        start = use["start_byte"]
+        assert start >= end
+        end = use["end_byte"]
+        assert BeautifulSoup(saved["body.md"][start:end].decode(), "lxml").img == shown

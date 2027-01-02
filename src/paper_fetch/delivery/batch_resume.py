@@ -133,7 +133,10 @@ def verify_record_outputs(
 ) -> ManifestRecord | None:
     try:
         asset = record.acceptance.asset
-        if parameters.get("save_source_snapshot"):
+        if (
+            parameters.get("save_source_snapshot")
+            or record.acceptance.fidelity.snapshot_status == "replayable"
+        ):
             from .source_snapshot import read_source_snapshot
 
             read_source_snapshot(root, record)

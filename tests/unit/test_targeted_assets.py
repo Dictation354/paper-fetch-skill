@@ -90,7 +90,16 @@ def test_body_positions_index_all_image_kinds(kind, tmp_path):
         render=RenderOptions(asset_profile="body"),
     )
     save_reading_artifacts(tmp_path, envelope=result)
-    (indexed,) = descriptors(json.loads((tmp_path / "objects.json").read_bytes()))
+    index = json.loads((tmp_path / "objects.json").read_bytes())
+    (indexed,) = descriptors(index)
+    if kind == "formula":
+        rep = index["objects"][0]["representations"][0]
+        rep["source_locator"]["preview_accepted"] = "true"
+        rep["preview_accepted"] = False
+        assert next(descriptors(index))["preview_accepted"] is False
+        rep["acquisition_status"] = "not_requested"
+        rep["preview_accepted"] = None
+        assert next(descriptors(index))["preview_accepted"] is True
     lines = (tmp_path / "body.md").read_text().splitlines()
     line = next(n for n, text in enumerate(lines, 1) if text.startswith("An !["))
     assert indexed["body_positions"] == [

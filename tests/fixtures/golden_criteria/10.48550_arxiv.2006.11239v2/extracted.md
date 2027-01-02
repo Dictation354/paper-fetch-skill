@@ -8,7 +8,7 @@ source: "arxiv_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15480
+token_estimate: 15482
 ---
 
 # Denoising Diffusion Probabilistic Models
@@ -25,7 +25,7 @@ Jonathan Ho:
 
 Affiliation: UC Berkeley
 
-Email: [jonathanho@berkeley.edu](mailto:)
+Email: [`jonathanho@berkeley.edu`](mailto:)
 
 ## Author notes
 
@@ -33,7 +33,7 @@ Ajay Jain:
 
 Affiliation: UC Berkeley
 
-Email: [ajayj@berkeley.edu](mailto:)
+Email: [`ajayj@berkeley.edu`](mailto:)
 
 ## Author notes
 
@@ -41,7 +41,7 @@ Pieter Abbeel:
 
 Affiliation: UC Berkeley
 
-Email: [pabbeel@cs.berkeley.edu](mailto:)
+Email: [`pabbeel@cs.berkeley.edu`](mailto:)
 
 ## Abstract
 

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from pydantic import BaseModel, ConfigDict, model_validator
 
 if TYPE_CHECKING:
+    from ...acquisition import AcquisitionProvenance
     from ...extraction.source_ledger import DocumentSources
     from ...models.schema import FetchEnvelope
 
@@ -169,12 +170,23 @@ def summarize_evidence(
     scope: Scope,
     delivery_checks: Checks | None,
     snapshot_status: SnapshotStatus,
+    acquisition: AcquisitionProvenance | None = None,
 ) -> Fidelity:
     source: set[str] = set()
     delivery: set[str] = set()
     if scope != "not_applicable":
         binding = Checks()
         check_source_binding(binding, evidence, scope)
+        if (
+            scope == "fulltext"
+            and acquisition
+            and evidence
+            and any(
+                evidence.get(key) != getattr(acquisition, key)
+                for key in ("provider", "route", "representation")
+            )
+        ):
+            source.add("fidelity_evidence_incompatible")
         source.update(i.code for i in binding.issues)
         source.update(i["code"] for i in evidence.get("checks", {}).get("issues", ()))
         if delivery_checks:
@@ -220,6 +232,7 @@ def assess_fidelity(
     return summarize_evidence(
         source_evidence(envelope) if envelope else {},
         scope=scope,
+        acquisition=envelope.acquisition if envelope else None,
         delivery_checks=delivery_checks,
         snapshot_status=snapshot_status,
     )

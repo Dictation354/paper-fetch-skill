@@ -276,6 +276,57 @@ def _discover_link_urls(html_text: str, base_url: str, *, suffix: str) -> list[s
 
 class CopernicusClient(ProviderClient):
     name = "copernicus"
+
+    def replay_source(self, bundle, context):
+        if bundle.info["representation"] != "xml":
+            return super().replay_source(bundle, context)
+        info = bundle.info
+        doi, url, mime = info["doi"], info["source_url"], info["content_type"]
+        parameters = info["parameters"]
+        body = bundle.primary
+        assert body is not None
+        from ..extraction.html._metadata import merge_html_metadata, parse_html_metadata
+        from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+
+        metadata = dict(bundle.metadata)
+        landing_url = parameters["landing_url"]
+        if landing := bundle.resources.get("landing.html"):
+            metadata = dict(
+                merge_html_metadata(
+                    metadata, parse_html_metadata(landing.decode(), landing_url)
+                )
+            )
+        metadata.setdefault("doi", doi)
+        metadata.setdefault("landing_page_url", landing_url)
+        payload, rejection = self._extract_xml_payload(
+            doi,
+            metadata,
+            body,
+            url,
+            mime,
+            landing_html=landing.decode() if landing else None,
+        )
+        if landing is not None:
+            assert payload.content.source_inputs is not None
+            payload.content.source_inputs.add_resource(
+                "landing.html", landing, landing_url, "html"
+            )
+        if rejection:
+            payload.content.diagnostics["extraction"]["quality_flags"] = [
+                QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+            ]
+        return payload
+
+    def download_materials(
+        self, doi, metadata, raw, assets, output_dir, result, context
+    ):
+        from .supplementary import download_material_files
+
+        return download_material_files(self, doi, assets, output_dir, context)
+
+    def supplementary_landing_url(self, doi, metadata):
+        return self._resolve_landing_url(doi, metadata)
+
     landing_max_redirects = 4
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
@@ -552,6 +603,7 @@ class CopernicusClient(ProviderClient):
                     response_url,
                     content_type,
                     inputs,
+                    landing_html=attempt.html_text,
                 )
                 if attempt.html_text:
                     assert payload.content.source_inputs is not None
@@ -604,6 +656,8 @@ class CopernicusClient(ProviderClient):
         response_url: str,
         content_type: str,
         inputs: SourceInputs | None = None,
+        *,
+        landing_html: str | None = None,
     ) -> tuple[RawFulltextPayload, ProviderFailure | None]:
         try:
             xml_root = parse_xml(
@@ -621,6 +675,7 @@ class CopernicusClient(ProviderClient):
             source_url=response_url,
             base_metadata=metadata,
             xml_root=xml_root,
+            landing_html=landing_html,
         )
         rejection = None
         try:
@@ -1034,6 +1089,7 @@ def _publication_year(item: ET.Element, label: str) -> str | None:
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    snapshot_parameters=("landing_url",),
     attachment_role=_attachment_role,
     attachment_alias=_attachment_alias,
     material_fields=_material_fields,

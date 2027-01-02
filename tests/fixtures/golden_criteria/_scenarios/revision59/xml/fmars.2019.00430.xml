@@ -1,0 +1,19 @@
+<article><front><article-meta>
+<article-id pub-id-type="doi">10.3389/fmars.2019.00430</article-id>
+<title-group>
+<article-title>Air-Sea Fluxes With a Focus on Heat and Momentum</article-title>
+</title-group>
+</article-meta></front><body>
+<sec id="S5">
+<title>Roadmap for Improving Air-Sea Fluxes</title>
+<sec id="S5.SS2">
+<title>Major Recommendation #2</title>
+<list list-type="simple" id="S5.I1">
+<list-item><label>&#x2022;</label><p>The TRL for ASV and other new flux platforms must be increased before being used to form a large global network. These platforms must be continually evaluated against satellite and proven technology, including RVs, flux towers with vertical extent, and OceanSITES and OOI moorings. It is recommended that an international ASV expert group form to coordinate ASV data stream, evaluate data, and develop best practices and standardizations.</p></list-item>
+<list-item><label>&#x2022;</label><p>Array designs for the <italic>in situ</italic> flux network must be studied. It is likely that a flux network would have some similarities to an Argo array in being globally distributed, but also have some distinct differences due to the importance of fronts and rapid variations in flux EOV/ECV. Likewise, in contrast to Argo, adaptive sampling capabilities of ASV could allow the globally distributed array to target certain phenomena and to sample in combination with other fixed platforms. Determining the optimal array design will require both model studies and pilot field studies.</p></list-item>
+<list-item><label>&#x2022;</label><p>International coordination of data management and archival must be extended to flux-related data streams, including for all underway RV observations, ASVs, drifting and other flux platforms, and for observations transmitted in near real time in support of NWP on the Global Telecommunications System (GTS).</p></list-item>
+<list-item><label>&#x2022;</label><p>With the expanded <italic>in situ</italic> array of platforms that measure all flux EOV/ECV including direct covariance flux estimates of the turbulent fluxes, the state of the art bulk aerodynamic flux algorithm can be improved, leading to reduced uncertainties. It is critical that the bulk algorithm in NWP be improved.</p></list-item>
+<list-item><label>&#x2022;</label><p>Parameterizations for transforming bulk EOV/ECV into bulk algorithm state variables must be improved. These include (but are not limited to) extrapolation of bulk sea surface state variables to the air-sea interface, and parameterizations of albedo and emissivity.</p></list-item>
+<list-item><label>&#x2022;</label><p>Cross-platform and cross-product intercomparisons must take place and differences must be reconciled. Sensors across all <italic>in situ</italic> platforms should have laboratory calibrations traceable to international standards, and field intercomparisons to verify consistency. Identification of field errors should lead to changes in best practices. Identification of model errors should lead to recommendations for improved physics and parameterizations.</p></list-item>
+</list>
+</sec></sec></body></article>

@@ -11,8 +11,9 @@ from urllib.parse import parse_qs, unquote, urldefrag, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from ..extraction.attachment_ledger import AttachmentEntry
+from ..extraction.attachment_ledger import AttachmentEntry, document_aliases
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
+from ..extraction.html.assets.supplementary import attachment_assets
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.signals import HtmlExtractionFailure
@@ -96,6 +97,12 @@ def material_fields(entry: AttachmentEntry, asset: dict[str, Any]) -> None:
         for key, field in (("heading", "title"), ("caption", "description")):
             if child := owner.select_one(".materials-table__row__" + field):
                 asset[key] = child.get_text(" ", strip=True)
+
+
+def _material_key(entry: AttachmentEntry):
+    fields: dict[str, Any] = {}
+    material_fields(entry, fields)
+    return entry.targets, fields.get("heading"), fields.get("caption")
 
 
 def _core_path(url: str) -> str:
@@ -527,9 +534,16 @@ def _prepare_article(html_text: str, source_url: str) -> BeautifulSoup:
     soup = editable_html(html_text)
     sources = current_sources.get()
     assert sources and sources.registry
+    entries = list(sources.attachment_entries("cambridge"))
     if original := sources.roots.get("subresources/main-document.html"):
         if _page_doi_matches(original, sources.registry.article_id):
             _apply_document_tex(soup, original)
+            entries.extend(
+                document_aliases(
+                    sources, entries, "cambridge", "cambridge.materials", _material_key
+                )
+            )
+    sources.registry.declare(attachment_assets(entries, source_url))
     prepare_retained_object_links(soup, source_url)
     for hint in soup.select("a.xref.bibr > span.show-for-sr"):
         if any(sibling.get_text(strip=True) for sibling in hint.next_siblings):

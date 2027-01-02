@@ -130,8 +130,14 @@ class BrowserAssetPolicy:
     supplement_activate: Callable[..., None] | None = None
     download_filename: Callable[[str, str], str] | None = None
     supplement_budget_ms: int | None = None
+    viewer_targets: Callable[[Tag], list[Tag]] | None = None
+    viewer_match: (
+        Callable[[str, str, Tag, Mapping[str, Any], list[str]], bool | None] | None
+    ) = None
+    promote_viewer_image: Callable[[str | None], str | None] | None = None
     figure_page_discovery: bool = True
     preview_fallback: bool = True
+    degrade_figure_preview_fallback: bool = False
     # A selector requests direct-original priority and owner-thread preloading.
     preload_figure_selector: str | None = None
     annotate_preview: PreviewAssetAnnotator | None = None
@@ -143,6 +149,43 @@ class BrowserAssetPolicy:
 
     click_failure_prefix = "supplement_click"
     retry_supplements = True
+
+    time_figure_transfers = False
+    missing_rendition_reason = "no_eligible_rendition"
+
+    def record_candidate_failure(self, asset, failed_attempt, previous) -> None:
+        """Retain provider-specific details for a rejected candidate."""
+
+    def review_figure_response(self, response, content_type, body, block_reason):
+        return block_reason
+
+    recovered_source: str | None = None
+
+    def source_binding(self, asset, article: str) -> str | None:
+        return None
+
+    def file_issue(self, asset, digest: str, article: str = "") -> str | None:
+        return None
+
+    def image_locator(
+        self, host: str, path: str, query: str, rendition: bool
+    ) -> tuple[str, str, set[str]]:
+        return host, path, set()
+
+    def viewer_conflict(self, page: str, url: str) -> bool:
+        return False
+
+    def media_article(self, url: str, path: str) -> str:
+        return ""
+
+    def matches_media_redirect(self, requested: str, final: str) -> bool:
+        return False
+
+    def rendition_parameters(self, host: str) -> set[str]:
+        return set()
+
+    def reusable_image(self, asset, url) -> bool:
+        return True
 
     def accepts_control_alias(self, url: str, targets: list[str]) -> bool:
         return False
@@ -156,12 +199,35 @@ class BrowserAssetPolicy:
         return article() or fetch() or request()
 
 
+def image_source_policy(kind: str | None) -> BrowserAssetPolicy | None:
+    if kind:
+        from ._definitions import BUILTIN_PROVIDER_DEFINITIONS
+
+        for definition in BUILTIN_PROVIDER_DEFINITIONS:
+            if kind in definition.image_sources:
+                return browser_asset_policy(definition.catalog.name)
+    return None
+
+
+def image_url_policy(url: str) -> BrowserAssetPolicy:
+    from urllib.parse import urlsplit
+
+    from ..publisher_identity import infer_provider_from_url
+    from ._definitions import BUILTIN_PROVIDER_DEFINITIONS
+
+    host = urlsplit(url).hostname
+    for definition in BUILTIN_PROVIDER_DEFINITIONS:
+        if host in definition.image_hosts:
+            return browser_asset_policy(definition.catalog.name)
+    return browser_asset_policy(infer_provider_from_url(url))
+
+
 def browser_page_policy(provider: str) -> BrowserPagePolicy:
     bundle = optional_provider_bundle(provider)
     return bundle.browser_page_policy if bundle else BrowserPagePolicy()
 
 
-def browser_asset_policy(provider: str) -> BrowserAssetPolicy:
+def browser_asset_policy(provider: str | None) -> BrowserAssetPolicy:
     bundle = optional_provider_bundle(provider)
     return bundle.browser_asset_policy if bundle else BrowserAssetPolicy()
 
@@ -171,6 +237,11 @@ class ProviderBundle:
     catalog: ProviderSpec
     # Browser page behavior stays with the declaring provider.
     client_factory: ProviderClientFactory
+    snapshot_parameters: tuple[str, ...] = ()
+    snapshot_response: str | None = None
+    plain_text_source: bool = False
+    optional_page_prefix: str | None = None
+    required_resources: Callable[[dict[str, Any], bool], list[str]] | None = None
     metadata_probe_short_circuit: MetadataProbeShortCircuit | None = None
     html_rules: ProviderHtmlRules | None = None
     browser_page_policy: BrowserPagePolicy = BrowserPagePolicy()
@@ -182,10 +253,13 @@ class ProviderBundle:
     propagate_failure: Callable[[ProviderFailure], bool] | None = None
     terminal_error_category: str | None = None
     attachment_role: Callable[[Tag, str], tuple[str, str] | None] | None = None
+    unavailable_material: Callable[[Tag, str], bool] | None = None
     attachment_alias: Callable[[Tag, str, str], tuple[str, bool] | None] | None = None
     # Repeated file controls share both a publisher ID and a public target.
     attachment_identity: Callable[[Tag, str, str], tuple[str, str] | None] | None = None
     material_fields: Callable[[AttachmentEntry, dict[str, Any]], None] | None = None
+    reconcile_mathml: Callable[..., tuple[str, dict]] | None = None
+    native_mathml_latex: Callable[[Element, str, str], str] | None = None
     html_equation: Callable[[Tag, str], Paragraph | None] | None = None
     allow_missing_trailing_cell: bool = False
     owns_attachment_inventory: bool = False

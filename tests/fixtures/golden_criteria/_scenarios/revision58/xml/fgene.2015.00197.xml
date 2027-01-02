@@ -1,0 +1,43 @@
+<article xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink" article-type="research-article">
+<front>
+<journal-meta>
+<journal-id journal-id-type="publisher-id">Front. Genet.</journal-id>
+<journal-title>Frontiers in Genetics</journal-title>
+<abbrev-journal-title abbrev-type="pubmed">Front. Genet.</abbrev-journal-title>
+<issn pub-type="epub">1664-8021</issn>
+<publisher>
+<publisher-name>Frontiers Media S.A.</publisher-name>
+</publisher>
+</journal-meta>
+<article-meta>
+<article-id pub-id-type="doi">10.3389/fgene.2015.00197</article-id>
+<title-group>
+<article-title>Future opportunities and trends for e-infrastructures and life sciences: going beyond the grid to enable life science data analysis</article-title>
+</title-group>
+<grant-num rid="g001">SFRH/BPD/78075/2011</grant-num>
+<grant-num rid="g001">EXPL/BBBBEP/1356/2013</grant-num>
+<grant-num rid="g004">261572</grant-num>
+<grant-num rid="g006">273655</grant-num>
+<grant-num rid="g007">RI-261323</grant-num>
+<grant-num rid="g007">284209</grant-num>
+<grant-sponsor id="g001">Funda&#x00E7;&#x00E3;o para a Ci&#x00EA;ncia e a Tecnologia</grant-sponsor>
+<grant-sponsor id="g002">National Grid Infrastructure NGI_GRNET, HellasGRID</grant-sponsor>
+<grant-sponsor id="g003">National Infrastructures in Biology and Health</grant-sponsor>
+<grant-sponsor id="g004">European FP7 e-Infrastructure</grant-sponsor>
+<grant-sponsor id="g005">UK&#x2019;s BBSRC core funding</grant-sponsor>
+<grant-sponsor id="g006">Academy of Finland</grant-sponsor>
+<grant-sponsor id="g007">European Commission</grant-sponsor>
+</article-meta></front><body>
+<sec><title>Introduction</title>
+<p>Life sciences have become a data-rich industry and with that, new issues emerge challenging the established ways of doing research. In the new era of Big Data, toward which life sciences are rapidly transitioning, data algorithms and knowledge are becoming increasingly available for all (<xref ref-type="bibr" rid="B2">Costa, 2014</xref>; <xref ref-type="bibr" rid="B12">Verheggen et al., 2014</xref>; <xref ref-type="bibr" rid="B1">Calabrese and Cannataro, 2015</xref>; <xref ref-type="bibr" rid="B5">Griebel et al., 2015</xref>). Ever since 2007, when sequencers began giving copious amounts of data, life sciences have been steadily moving toward the analysis of massive data sets (<xref ref-type="bibr" rid="B11">Stein, 2010</xref>), by establishing new integrative infrastructures and proposing radical new ways of doing research (<xref ref-type="bibr" rid="B14">White, 2014</xref>). European e-infrastructures, and particularly the European Grid Infrastructure (EGI<sup><xref ref-type="fn" rid="fn01">1</xref></sup>) can play a key role in this transition and shape future research infrastructures to drive life sciences research forward.</p>
+<p>A good example of Big Data complexity is the information resources that can be combined to elucidate how bio-molecules interact with each other. As with all complex problems, multidisciplinary approaches are the basis for the discovery of such connections, which can lead for example to the development of new drugs. Structural biology and bioinformatics are key tools providing insight into interactions at the molecular level. However, the rapid expansion of available data on structure, chemistry and dynamics of biomolecules poses new computational challenges. e-infrastructures can facilitate access to tools and applications and provide the required resources to run complex data analyses. Therefore synergies between life sciences and ICT<sup><xref ref-type="fn" rid="fn02">2</xref></sup> researchers are fundamental in moving modern research forward.</p>
+<p>Recently, the emergence of new tools driven by production e-infrastructures such as EGI have given way to an explosion in the number of publications, ranging from large-scale simulations to disease-oriented structural models in proteomics (<bold>Figure <xref ref-type="fig" rid="F1">1</xref></bold>). Although these results are far from new, they do point out a critical change: research has shifted radically from hypothesis-driven studies to data-driven simulations of whole systems. At this point it is worth mentioning that the use of large-scale computer resources (e.g., local clusters, super-computers, EU e-infrastructures) is often mislabeled in literature; many results are obtained in local clusters and supercomputers as opposed through distributed collaboration across e-infrastructures. On the other hand, it is becoming quite evident that e-infrastructures combine ICT infrastructure with distributed collaboration aspect. This is a key aspect from which life sciences could hugely benefit from.</p>
+<fig id="F1" position="float">
+<label>FIGURE 1</label>
+<caption><p><bold>Number of articles in PubMed related to selected Life Science fields and Big Data technologies (using a low, inclusive threshold).</bold> We searched the PubMed database to reconstruct the story so far. Until April 2015, there are 2125 articles combining &#x201C;Big Data,&#x201D; &#x201C;Grid Computing,&#x201D; &#x201C;Cloud computing,&#x201D; &#x201C;Parallel Computing,&#x201D; and/or &#x201C;Distributed Computing,&#x201D; following a yearly distribution shown in the figure. It should be noted that the bar corresponding to year 2015 corresponds to the expected number of manuscripts based on linear regression. The actual number of abstracts until April 2015 is 278, which roughly corresponds to half the number of abstracts published in the previous year. It is evident that there is a significant increase in publications, we an ever increasing rate. The word-cloud in the background of the figure has been produced from the retrieved abstracts.</p></caption>
+<graphic xlink:href="fgene-06-00197-g001.tif"/>
+</fig>
+<p>European Grid Infrastructure hosted a dedicated workshop and networking session at the EGI Community forum in May 2014 in Helsinki, Finland to facilitate interactions between life sciences and ICT communities. We present here a short overview of the outcomes of this workshop, which include concrete collaborations and sustainable synergies between the two communities, ushering life sciences in the Big Data era with the joint effort of ICT.</p>
+</sec></body><back><ack>
+<p>AD was supported by Funda&#x00E7;&#x00E3;o para a Ci&#x00EA;ncia e a Tecnologia, Portugal (SFRH/BPD/78075/2011 and EXPL/BBB-BEP/1356/2013). FP has been supported by the National Grid Infrastructure NGI_GRNET, HellasGRID, as part of the EGI. IFB acknowledges funding from the &#x201C;National Infrastructures in Biology and Health&#x201D; call of the French &#x201C;Investments for the Future&#x201D; initiative. The WeNMR project has been funded by a European FP7 e-Infrastructure grant, contract no. 261572. AF was supported by a grant from Labex CEBA (Centre d&#x2019;&#x00E9;tudes de la Biodiversit&#x00E9; Amazonienne) from ANR. MC is supported by UK&#x2019;s BBSRC core funding. CSC was supported by Academy of Finland grant No. 273655 for ELIXIR Finland. The EGI-InSPIRE project (Integrated Sustainable Pan-European Infrastructure for Researchers in Europe) is co-funded by the European Commission (contract number: RI-261323). The BioMedBridges project is funded by the European Commission within Research Infrastructures of the FP7 Capacities Specific Programme, grant agreement number 284209.</p>
+</ack></back></article>

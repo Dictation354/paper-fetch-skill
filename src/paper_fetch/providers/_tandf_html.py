@@ -258,6 +258,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         node.name = "section"
     roles = {
         "abstract": ".hlFld-Abstract",
+        "front_matter": ".hlFld-Fulltext > .article-relations:has(> ul.related-list[aria-labelledby])",
         "back_matter": "#ack, #coi-statement, #infos-holder, #references-Section1",
         "supplementary": ".supplemental-material-container",
         "data_availability": "#data-availability, .data-availability",

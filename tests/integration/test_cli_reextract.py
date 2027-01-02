@@ -52,7 +52,7 @@ def test_replay_restricts_worker_threads(tmp_path):
 
 
 @pytest.fixture
-def retained(tmp_path, monkeypatch, capsys):
+def retained(tmp_path, monkeypatch, capsys, request):
     content = ProviderContent(
         route_kind="official",
         route_name="xml_api",
@@ -92,12 +92,18 @@ def retained(tmp_path, monkeypatch, capsys):
         return result
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
-    assert (
-        cli.main(
-            ["fetch", DOI, "--output-dir", str(tmp_path), "--save-source-snapshot"]
+    from paper_fetch.models import quality, schema
+
+    with monkeypatch.context() as build:
+        if hasattr(request, "param"):
+            build.setattr(schema, "EXTRACTION_REVISION", request.param)
+            build.setattr(quality, "EXTRACTION_REVISION", request.param)
+        assert (
+            cli.main(
+                ["fetch", DOI, "--output-dir", str(tmp_path), "--save-source-snapshot"]
+            )
+            == 0
         )
-        == 0
-    )
     receipt = json.loads(capsys.readouterr().out)
     manifest = Path(receipt["manifest_path"])
     assert json.loads(manifest.read_bytes())["acceptance"]["overall"] == "complete"
@@ -232,6 +238,7 @@ def test_iop_data_page_is_optional_for_article_replay(tmp_path):
         {},
         ProviderContent(
             route_kind="html",
+            route_name="browser_html",
             source_url="https://example.org",
             content_type="text/html",
             body=b"<article>Text</article>",
@@ -261,7 +268,11 @@ def test_iop_data_page_is_optional_for_article_replay(tmp_path):
         acceptance=SimpleNamespace(
             target="paper",
             identity=SimpleNamespace(doi=DOI, status="resolved"),
-            provenance=SimpleNamespace(acquisition=SimpleNamespace(provider="iop")),
+            provenance=SimpleNamespace(
+                acquisition=SimpleNamespace(
+                    provider="iop", route="browser_html", representation="html"
+                )
+            ),
         ),
     )
     (directory / "source_snapshot" / "subresources" / name).unlink()
@@ -538,3 +549,113 @@ def test_reextract_checks_the_download_not_just_the_preview(
     else:
         assert not rep["media_id"] and rep["binding_status"] != "verified"
         assert not list((tmp_path / "replay").rglob("*.png"))
+
+
+@pytest.mark.parametrize("retained", [58], indirect=True)
+def test_revision_58_warm_archive_requires_verified_reextraction(
+    retained, tmp_path, capsys, monkeypatch
+):
+    from paper_fetch.delivery.archive import ArchiveIndex
+    from paper_fetch.delivery.archive_reader import load_manifest
+    from paper_fetch.manifest import eligible_record
+    from paper_fetch.models import schema
+
+    manifest = Path(retained["manifest_path"])
+    archive = ArchiveIndex(tmp_path)
+    with monkeypatch.context() as old:
+        old.setattr(schema, "EXTRACTION_REVISION", 58)
+        _, prior = load_manifest(manifest)
+        assert prior.extraction_revision == prior.fidelity_binding.revision == 58
+        assert len(archive.candidates(doi=DOI)) == 1
+    assert not archive.candidates(doi=DOI)
+    assert not eligible_record(prior)
+    with pytest.raises(ValueError, match="revision"):
+        load_manifest(manifest)
+    assert (
+        cli.main(
+            [
+                "reextract",
+                "--manifest",
+                str(manifest),
+                "--output-dir",
+                str(tmp_path / "upgrade"),
+            ]
+        )
+        == 0
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    _, updated = load_manifest(Path(receipt["manifest_path"]))
+    assert updated.extraction_revision == updated.fidelity_binding.revision == 59
+    assert updated.reextracted_from.extraction_revision == 58
+    assert updated.acquired_at == prior.acquired_at
+    assert updated.acceptance.fidelity.status == "passed"
+
+
+@pytest.mark.parametrize(
+    "route,other", [("browser_html", "rest_html"), ("rest_html", "browser_html")]
+)
+def test_ieee_snapshot_conflicts_even_with_valid_hashes(tmp_path, route, other):
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from paper_fetch.acquisition import AcquisitionProvenance
+    from paper_fetch.delivery.source_snapshot import (
+        read_source_snapshot,
+        save_source_snapshot,
+    )
+    from paper_fetch.manifest import (
+        DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
+        snapshot_output_artifact,
+    )
+
+    run = uuid4()
+    content = ProviderContent(
+        route_kind="html",
+        route_name=route,
+        source_url="https://ieeexplore.ieee.org/document/123/",
+        content_type="text/html",
+        body=b'<article id="article">Text</article>',
+    )
+    bundle = SourceSnapshotBundle.capture("ieee", DOI, {}, content)
+    specs = save_source_snapshot(
+        tmp_path / ".paper-fetch-results" / str(run) / "1",
+        tmp_path,
+        bundle,
+        sample_envelope(modes={"article"}),
+    )
+    deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
+    artifacts = [
+        snapshot_output_artifact(
+            spec, archive_root=tmp_path, completed_at=deps.clock(), deps=deps
+        )
+        for spec in specs
+    ]
+    provenance = SimpleNamespace(
+        acquisition=AcquisitionProvenance(
+            "ieee", route, "html", "http" if route == "rest_html" else "browser"
+        )
+    )
+    binding = SimpleNamespace(provider="ieee", route=route, source_digest="1" * 64)
+    record = SimpleNamespace(
+        run_id=run,
+        index=1,
+        archive_fallback=None,
+        resumed_from=None,
+        output_artifacts=artifacts,
+        fidelity_binding=binding,
+        acceptance=SimpleNamespace(
+            target="paper",
+            identity=SimpleNamespace(doi=DOI, status="resolved"),
+            provenance=provenance,
+        ),
+    )
+    assert read_source_snapshot(tmp_path, record)[0].info["route_name"] == route
+    binding.route = other
+    with pytest.raises(ValueError, match="fidelity_evidence_incompatible"):
+        read_source_snapshot(tmp_path, record)
+    binding.route = route
+    provenance.acquisition = AcquisitionProvenance(
+        "ieee", other, "html", "browser" if other == "browser_html" else "http"
+    )
+    with pytest.raises(ValueError, match="fidelity_evidence_incompatible"):
+        read_source_snapshot(tmp_path, record)

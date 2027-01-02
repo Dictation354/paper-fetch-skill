@@ -17,6 +17,22 @@ from .observations import Node, Observation
 _TAGS = {"sub", "sup", "i", "b", "br", "thead", "tbody", "tfoot", "tr", "td", "th"}
 
 
+def redirected_landing(xml: Element, url: str, original: str, landing: str) -> bool:
+    """Bind a legacy resolver link to the journal and DOI of the XML response."""
+    doi = xml.findtext("./front/article-meta/article-id[@pub-id-type='doi']")
+    if not doi or not re.fullmatch(
+        rf"https://www\.frontiersin\.org/journals/[^/?#]+/articles/{re.escape(doi)}/xml",
+        url,
+    ):
+        return False
+    return landing == url.removesuffix("/xml") + "/full" and original in {
+        f"https://www.frontiersin.org/article/{doi}/full",
+        f"https://www.frontiersin.org/articles/{doi}/full",
+        f"http://journal.frontiersin.org/article/{doi}/full",
+        f"http://journal.frontiersin.org/Article/{doi}/abstract",
+    }
+
+
 def _field(node) -> str:
     """Compare mirror text and styles, retaining the positions of empty math slots."""
     if isinstance(node, Element):

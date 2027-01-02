@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import replace
@@ -13,6 +14,8 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 from ..extraction.source_ledger import DocumentSources
+from ..models.segments import SourceRef
+from ..publisher_identity import normalize_doi
 from ..reason_codes import OFFICIAL_FULL_SIZE_NOT_EXPOSED
 from ..utils import normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
@@ -202,20 +205,88 @@ def _copernicus_full_size_score(alternative: Mapping[str, Any]) -> tuple[int, in
     return score, -panel_index
 
 
-def _restore_empty_object_xrefs(root: ET.Element, source_url: str) -> None:
+def _restore_panel_labels(
+    root: ET.Element, landing_html: str, sources: DocumentSources
+) -> None:
+    """Older XML can omit numbers printed in the matching article panel."""
+    kinds = {"fig", "table-wrap"}
+    owners = [
+        node
+        for node in root.iter()
+        if xml_local_name(node.tag) in kinds and node.get("id")
+    ]
+    missing = [node for node in owners if first_child(node, "label") is None]
+    if not missing:
+        return
+    doi = normalize_doi(
+        root.findtext("./front/article-meta/article-id[@pub-id-type='doi']")
+    )
+    page = BeautifulSoup(landing_html, "lxml")
+    if not doi or {
+        normalize_doi(tag["content"])
+        for tag in page.select('meta[name="citation_doi"][content]')
+    } != {doi}:
+        return
+    ids = Counter(node.get("id") for node in root.iter() if node.get("id"))
+    for owner in missing:
+        key = owner.get("id")
+        if ids[key] != 1:
+            continue
+        panels = page.find_all(id=key)
+        if (
+            len(panels) != 1
+            or panels[0].name != "div"
+            or kinds.intersection(panels[0].get("class", ()))
+            != {xml_local_name(owner.tag)}
+        ):
+            continue
+        labels = panels[0].select(":scope > .caption > p > .caption-number")
+        if len(labels) != 1 or not (value := normalize_text(labels[0].get_text())):
+            continue
+        # Work on the parsing copy. Keep the original XML owner as the
+        # anchor rather than making up an ordinal for an absent XML label.
+        label = ET.Element("label")
+        label.text = value
+        sources.xml_paths[label] = sources.xml_paths[owner]
+        owner.insert(0, label)
+
+
+def _restore_empty_object_xrefs(
+    root: ET.Element, source_url: str, sources: DocumentSources
+) -> None:
     parents = {child: parent for parent in root.iter() for child in parent}
     kinds = {
-        "fig": "fig",
-        "table": "table-wrap",
-        "disp-formula": "disp-formula",
-        "sec": "sec",
+        "fig": ("fig",),
+        "table": ("table-wrap",),
+        "disp-formula": ("disp-formula",),
+        # Copernicus also uses ref-type="sec" for top-level appendices.
+        "sec": ("sec", "app"),
+        "app": ("app",),
     }
     targets = {
-        (kind, node.get("id")): normalize_text(child_text(node, "label"))
-        for kind, tag in kinds.items()
+        (kind, node.get("id")): (
+            normalize_text(child_text(node, "label"))
+            or normalize_text(child_text(node, "title"))
+            or node.get("id", "")
+        )
+        for kind, tags in kinds.items()
+        for tag in tags
         for node in iter_descendants(root, tag)
         if node.get("id")
     }
+    # A multi-line display can put the referenced id on its MathML row.
+    # Only the first cell of mlabeledtr is the equation label.
+    for display in iter_descendants(root, "disp-formula"):
+        for row in iter_descendants(display, "mlabeledtr"):
+            if (
+                not (rid := row.get("id"))
+                or len(row) < 2
+                or xml_local_name(row[0].tag) != "mtd"
+            ):
+                continue
+            key = ("disp-formula", rid)
+            label = normalize_text("".join(row[0].itertext()))
+            targets[key] = "" if key in targets else label or rid
     for node in iter_descendants(root, "xref"):
         kind = node.get("ref-type", "")
         if kind not in kinds or normalize_text("".join(node.itertext())):
@@ -223,7 +294,7 @@ def _restore_empty_object_xrefs(root: ET.Element, source_url: str) -> None:
         ids = (node.get("rid") or "").split()
         labels = [targets.get((kind, rid), "") for rid in ids]
         if labels and all(labels):
-            if kind == "sec" and len(ids) == 1 and source_url:
+            if kind in {"sec", "app"} and len(ids) == 1 and source_url:
                 node.set("href", source_url + "#" + ids[0])
             parent = parents[node]
             index = list(parent).index(node)
@@ -236,19 +307,25 @@ def _restore_empty_object_xrefs(root: ET.Element, source_url: str) -> None:
                     for label in labels
                 ]
             node.text = ", ".join(labels)
+        else:
+            sources.unresolved_references.append(
+                SourceRef("primary", sources.xml_paths[node], kind)
+            )
 
 
 def _separate_copernicus_footnotes(
-    root: ET.Element, source: str, sources: DocumentSources
+    owner: ET.Element, sources: DocumentSources, *, body_source: str = ""
 ) -> None:
-    body = next(iter(iter_descendants(root, "body")), None)
-    if body is None:
-        return
-    notes = ET.Element("notes", {"data-paper-fetch-source": source})
-    notes.set("notes-type", "footnotes")
-    parents = {child: parent for parent in body.iter() for child in parent}
-    for index, node in enumerate(iter_descendants(body, "fn"), 1):
+    notes = ET.Element("notes", {"notes-type": "footnotes"})
+    if body_source:
+        notes.set("data-paper-fetch-source", body_source)
+    parents = {child: parent for parent in owner.iter() for child in parent}
+    for index, node in enumerate(iter_descendants(owner, "fn"), 1):
         parent = parents[node]
+        # A definition embedded in a back-matter paragraph must not split
+        # that paragraph or the list containing it. Leave fn-groups intact.
+        if not body_source and xml_local_name(parent.tag) != "p":
+            continue
         # Table footnotes retain their own table scope.
         ancestor = parent
         while ancestor in parents and ancestor.tag.rsplit("}", 1)[-1] not in {
@@ -258,7 +335,11 @@ def _separate_copernicus_footnotes(
             ancestor = parents[ancestor]
         if ancestor.tag.rsplit("}", 1)[-1] in {"table-wrap", "table"}:
             continue
-        marker = normalize_text(child_text(node, "label")) or str(index)
+        marker = (
+            normalize_text(child_text(node, "label"))
+            or normalize_text(node.get("symbol"))
+            or str(index if body_source else len(notes) + 1)
+        )
         paragraph = ET.SubElement(notes, "p")
         sources.xml_paths[paragraph] = sources.xml_paths[node]
         rendered_marker = ET.SubElement(paragraph, "sup")
@@ -270,15 +351,37 @@ def _separate_copernicus_footnotes(
                 previous = paragraph[-1]
                 previous.tail = (previous.tail or "") + (child.tail or "")
             else:
+                if (
+                    not body_source
+                    and xml_local_name(child.tag) == "p"
+                    and len(paragraph) == 1
+                ):
+                    # Keep the marker and the first paragraph together.
+                    child.tag = "named-content"
+                    rendered_marker.tail = (rendered_marker.tail or "") + " "
                 paragraph.append(child)
         tail = node.tail
+        # An explicit reference can immediately precede its inline definition.
+        # Keep the source xref (including its target) as the only callout.
+        if node.get("id") and (position := list(parent).index(node)):
+            previous = parent[position - 1]
+            if (
+                xml_local_name(previous.tag) == "xref"
+                and previous.get("ref-type") == "fn"
+                and previous.get("rid") == node.get("id")
+                and not normalize_text(previous.tail)
+                and normalize_text(child_text(previous, "sup")) == marker
+            ):
+                previous.tail = (previous.tail or "") + (tail or "")
+                parent.remove(node)
+                continue
         node.clear()
         node.tag = "sup"
         node.text = marker
         node.tail = tail
     if len(notes):
         sources.xml_paths[notes] = sources.xml_paths[notes[0]]
-        body.append(notes)
+        owner.append(notes)
 
 
 def _group_copernicus_renditions(root: ET.Element) -> None:
@@ -345,12 +448,71 @@ def _promote_copernicus_official_graphics(
     return replace(extraction, assets=promoted)
 
 
+def _restore_aligned_formula_labels(root: ET.Element, sources: DocumentSources) -> None:
+    """A single numbered row among continuation rows labels the entire display."""
+    for display in iter_descendants(root, "disp-formula"):
+        if first_child(display, "label") is not None:
+            continue
+        math = first_child(display, "math")
+        if math is None or len(math) != 1 or xml_local_name(math[0].tag) != "mtable":
+            continue
+        table = math[0]
+        numbered = iter_children(table, "mlabeledtr")
+        if len(numbered) != 1 or first_child(table, "mtr") is None:
+            continue
+        row = numbered[0]
+        if len(row) < 2 or xml_local_name(row[0].tag) != "mtd":
+            continue
+        if value := normalize_text("".join(row[0].itertext())):
+            label = ET.Element("label")
+            label.text = value
+            sources.xml_paths[label] = sources.xml_paths[row[0]]
+            display.insert(0, label)
+
+
+def _unwrap_split_math_fonts(root: ET.Element) -> None:
+    """Let texmath see split fences and literal underscores inside text tokens."""
+    for math in iter_descendants(root, "math"):
+        split_fence = any(
+            fence.get("open") == "" or fence.get("close") == ""
+            for fence in iter_descendants(math, "mfenced")
+        )
+        for row in iter_descendants(math, "mrow"):
+            controls = [
+                child
+                for child in row
+                if child.tag == "{urn:paper-fetch:xml}instruction"
+                and child.get("target") == "xmltex"
+            ]
+            if not controls or not (
+                split_fence
+                or any(
+                    "_" in (token.text or "")
+                    for token in iter_descendants(row, "mtext")
+                )
+            ):
+                continue
+            for start, end in pairwise(controls):
+                if (
+                    re.fullmatch(
+                        r"\\hack\{\\hbox\\bgroup\\fontsize\{[\d.]+\}\{[\d.]+\}\\selectfont\$\\displaystyle\}",
+                        start.get("data", ""),
+                    )
+                    and end.get("data") == r"\hack{$\egroup}"
+                    and not (start.tail or "").strip()
+                    and not (end.tail or "").strip()
+                ):
+                    row.remove(start)
+                    row.remove(end)
+
+
 def parse_copernicus_xml(
     xml_body: bytes,
     *,
     source_url: str,
     base_metadata: Mapping[str, Any] | None = None,
     xml_root: ET.Element | None = None,
+    landing_html: str | None = None,
 ) -> CopernicusExtraction | None:
     try:
         original = (
@@ -369,6 +531,17 @@ def parse_copernicus_xml(
     sources = DocumentSources.xml(
         xml_body, source_url, root, original=original, retain_instructions=True
     )
+    # Line wrapping in plain XML name fields is not a paragraph boundary.
+    # Leave mixed content and explicit break elements intact.
+    for path in (
+        "{*}front/{*}article-meta/{*}contrib-group/{*}contrib/{*}name/{*}given-names",
+        "{*}back/{*}ref-list/{*}ref/{*}label",
+    ):
+        for field in root.iterfind(path):
+            if not len(field) and field.text and "\n" in field.text:
+                field.text = " ".join(field.text.split())
+    _unwrap_split_math_fonts(root)
+    _restore_aligned_formula_labels(root, sources)
     for instruction in root.iter("{urn:paper-fetch:xml}instruction"):
         if instruction.get("target") == "xmltex" and re.search(
             r"\\hack\{(?:\\hfill\\break|\\newline|\\\\)\}", instruction.get("data", "")
@@ -391,9 +564,18 @@ def parse_copernicus_xml(
                 body.append(block)
     _restore_embedded_inline_html(root, sources)
     _restore_empty_bibliography_xrefs(root, source_url, sources)
-    _restore_empty_object_xrefs(root, source_url)
+    if landing_html:
+        _restore_panel_labels(root, landing_html, sources)
+    _restore_empty_object_xrefs(root, source_url, sources)
     _group_copernicus_renditions(root)
-    _separate_copernicus_footnotes(root, footnote_source, sources)
+    if body is not None:
+        _separate_copernicus_footnotes(body, sources, body_source=footnote_source)
+    if back is not None:
+        for owner in (
+            *back.findall("{*}notes"),
+            *back.findall("{*}app-group/{*}app"),
+        ):
+            _separate_copernicus_footnotes(owner, sources)
     extraction = parse_jats_xml(
         xml_body,
         source_url=source_url,

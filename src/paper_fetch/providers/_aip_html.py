@@ -157,15 +157,25 @@ def _viewer_cell_key(cell: Tag, source_url: str) -> tuple[str, tuple[str, ...]]:
 
 def _declare_video_placeholders(body: Tag) -> None:
     """The Cadmore slot names a video even when no media URL is published."""
-    player = (
-        ":scope > figure > .video-wrap > .js-cadmore-embed-placeholder"
-        "[data-cadmoreid]:has(> .cmpl_iframe_div:empty)"
-    )
+
+    def placeholder(container: Tag) -> Tag | None:
+        slot = container.select_one(
+            ":scope > figure > .video-wrap > .js-cadmore-embed-placeholder[data-cadmoreid]"
+        )
+        if not slot or slot.select_one(":scope > .cmpl_iframe_div:empty"):
+            return slot
+        delayed = slot.select_one(
+            ':scope > .cmpl_picture_pop.embed-template[data-delayed="true"]:empty'
+        )
+        if delayed and delayed.get("data-altid") == slot["data-cadmoreid"]:
+            return slot
+        return None
+
     rows = []
     for video in body.select(
         ".article-section-wrapper > .video.video-section[data-id]"
     ):
-        slot = video.select_one(player)
+        slot = placeholder(video)
         if not slot:
             continue
         key = video["data-id"]
@@ -179,7 +189,7 @@ def _declare_video_placeholders(body: Tag) -> None:
             modal
             and modal.css.match(".video.video-modal")
             and modal.get("content-id") == key
-            and (copy := modal.select_one(player))
+            and (copy := placeholder(modal))
             and copy["data-cadmoreid"] == slot["data-cadmoreid"]
         ):
             origins.append(

@@ -259,6 +259,7 @@ def _source_sections(
                     and not (child.text or "").strip()
                     and all(
                         local_name(c) in {"monospace", "break"}
+                        and not len(c)
                         and not (c.tail or "").strip()
                         for c in child
                     )

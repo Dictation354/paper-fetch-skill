@@ -122,13 +122,23 @@ def _attr(node: Node, key: str) -> str | None:
     return value
 
 
-def _items(node: Node) -> Iterator[Node | str]:
+def _items(node: Node, *, typewriter: bool = False) -> Iterator[Node | str]:
     if isinstance(node, Tag):
         for item in node.children:
             if isinstance(item, Tag):
                 yield item
             elif isinstance(item, NavigableString) and not isinstance(item, Comment):
-                yield str(item)
+                text = str(item)
+                if "\n" in text and (
+                    typewriter
+                    or node.name == "span"
+                    and node.find_parent("span", class_="ltx_font_typewriter")
+                ):
+                    # HTML layout whitespace is separate from an explicit br.
+                    if item.next_sibling is None:
+                        text = text.rstrip("\n")
+                    text = re.sub(r"[ \t]*\n[ \t]*", " ", text)
+                yield text
         return
     if node.text:
         yield node.text
@@ -177,18 +187,26 @@ def _target(node: Node, base: str) -> str:
     return urljoin(base, href) if href and not href.startswith("#") else unquote(href)
 
 
+def arxiv_list_label(printed: Tag, ordered: bool) -> str:
+    # Read the visible characters from the untouched label. In MathML the
+    # annotation is metadata even when it contains a second spelling of a mark.
+    label = "".join(
+        text.strip() for text in printed.strings if not text.find_parent("annotation")
+    )
+    if not ordered and (
+        label in {"•", "◦", "—", "–", "-", "▪"}
+        or (label in {"∙", "∘"} and printed.find("mo"))
+    ):
+        return ""
+    return label
+
+
 def _list_marker(node: Node) -> str:
     if isinstance(node, Tag):
         if printed := node.select_one(":scope > span.label.title-label:first-child"):
             return printed.get_text(strip=True)
         if block := node.select_one(":scope > .ltx_tag_item"):
-            marker = block.get_text(strip=True)
-            return (
-                marker
-                if node.parent.name == "ol"
-                or marker not in {"•", "◦", "—", "–", "-", "▪"}
-                else ""
-            )
+            return arxiv_list_label(block, node.parent.name == "ol")
         if marker := _attr(node, "data-list-item-label"):
             return marker
         value = _attr(node, "value")
@@ -201,6 +219,7 @@ def _list_marker(node: Node) -> str:
 
 @dataclass(frozen=True, slots=True)
 class XmlTargets:
+    objects: dict[str, Element | None]
     labels: dict[str, str]
     doi: str
     popup_anchors: dict[str, str]
@@ -210,6 +229,7 @@ class XmlTargets:
     canonical: str
     preview_scripts: dict[int, tuple[str, Tag, Tag]]
     projected_frames: dict[int, Tag]
+    panel_labels: dict[str, str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -297,6 +317,7 @@ def _popup(node: Tag, targets: XmlTargets | None, base: str) -> _Popup | None:
 
 def xml_targets(nodes: Mapping[str, Node]) -> XmlTargets:
     """Index source labels and explicit popup ownership without resolving production links."""
+    objects: dict[str, Element | None] = {}
     labels: dict[str, str] = {}
     doi = ""
     popup_anchors: dict[str, str] = {}
@@ -424,6 +445,13 @@ def xml_targets(nodes: Mapping[str, Node]) -> XmlTargets:
             and "/article-meta[" in path
         ):
             doi = "".join(node.itertext()).strip().casefold()
+        if (
+            name in {"table-wrap", "fig", "disp-formula", "sec", "app"}
+            or (
+                name == "mlabeledtr" and "/disp-formula[" in path and "/mtable[" in path
+            )
+        ) and (key := node.get("id")):
+            objects[key] = node if key not in objects else None
         if name not in {"ref", "table-wrap", "fig", "disp-formula", "sec"} or not (
             key := node.get("id")
         ):
@@ -457,6 +485,7 @@ def xml_targets(nodes: Mapping[str, Node]) -> XmlTargets:
         else {}
     )
     return XmlTargets(
+        objects,
         labels,
         doi,
         popup_anchors,
@@ -465,6 +494,7 @@ def xml_targets(nodes: Mapping[str, Node]) -> XmlTargets:
         lazy,
         canonical,
         preview_scripts,
+        {},
         {},
     )
 
@@ -531,11 +561,51 @@ def _empty_jats_ref(
             yield "text", ")"
     else:
         yield "a", "#" + " ".join(keys)
-        yield "object_label", tuple(targets.labels.get(key, "") for key in keys)
+        # Empty Copernicus pointers use a unique, typed target. Unnumbered
+        # figures may have only a caption, leaving the XML id as their label.
+        labels = []
+        kind = node.get("ref-type")
+        for key in keys:
+            obj = targets.objects.get(key)
+            if (
+                obj is not None
+                and kind == "disp-formula"
+                and _name(obj) == "mlabeledtr"
+            ):
+                cells = [c for c in obj if _name(c) == "mtd"]
+                labels.append(
+                    (" ".join("".join(cells[0].itertext()).split()) or key)
+                    if len(cells) > 1
+                    else ""
+                )
+                continue
+            if obj is None or not (
+                _name(obj) == kind
+                or (kind == "table" and _name(obj) == "table-wrap")
+                or (kind == "sec" and _name(obj) == "app")
+            ):
+                labels.append("")
+                continue
+            fields = {
+                _name(c): " ".join("".join(c.itertext()).split())
+                for c in obj
+                if _name(c) in {"title", "label"}
+            }
+            labels.append(
+                fields.get("label")
+                or targets.panel_labels.get(key)
+                or fields.get("title")
+                or key
+            )
+        yield "object_label", tuple(labels)
         yield "/a", ""
 
 
-_FONT_RESET = {"strong": "ltx_font_medium", "em": "ltx_font_upright"}
+_FONT_RESET = {
+    "strong": "ltx_font_medium",
+    "em": "ltx_font_upright",
+    "code": "ltx_font_serif",
+}
 
 
 def _latexml_highlight(item: Tag, color: str) -> bool:
@@ -702,14 +772,14 @@ def source_events(
 ) -> Iterator[Event]:
     """Read only boundaries, text, explicit marks and targets of this source node."""
     active = False
-    for item in _items(node):
+    for item in _items(node, typewriter=inherited_font == "code"):
         if slots and id(item) in slots:
             yield "object_slot", slots[id(item)]
             continue
         if item is omit or isinstance(omit, tuple) and any(item is n for n in omit):
             continue
         if inherited_font:
-            # LaTeXML can switch weight inside an otherwise bold caption.
+            # LaTeXML may reset one font property inside an otherwise styled run.
             reset = _FONT_RESET[inherited_font]
             nested = (
                 isinstance(item, Tag)
@@ -717,7 +787,12 @@ def source_events(
                 and item.find(class_=reset) is not None
             )
             styled = not nested and not (
-                isinstance(item, Tag) and reset in item.get("class", ())
+                isinstance(item, Tag)
+                and (
+                    reset in item.get("class", ())
+                    or inherited_font == "code"
+                    and item.name == "math"
+                )
             )
             if styled != active:
                 yield inherited_font if styled else "/" + inherited_font, ""
@@ -805,6 +880,32 @@ def source_events(
                     if index:
                         yield "br", ""
                     yield from source_events(line, source_url, targets=targets)
+                continue
+            if (
+                name == "span"
+                and {"ltx_text", "ltx_font_typewriter"} <= set(classes)
+                # Note and bibliography checks use detached source subtrees.
+                and item.find_parent(
+                    class_=["ltx_document", "ltx_note_content", "ltx_bibitem"]
+                )
+                and not item.find_parent(["svg", "math", "pre", "code"])
+                and not item.find_parent(class_="ltx_listing")
+            ):
+                # The text run carries its own font, independently of a link
+                # around it. A nested serif reset leaves its weight intact.
+                bold = "ltx_font_bold" in classes
+                if bold:
+                    yield "strong", ""
+                yield from source_events(
+                    item,
+                    source_url,
+                    targets=targets,
+                    inherited_font="code",
+                    omit=omit,
+                    slots=slots,
+                )
+                if bold:
+                    yield "/strong", ""
                 continue
             if name == "span" and (legend := _legend_mark(item)):
                 yield legend
@@ -1014,6 +1115,19 @@ def source_events(
             and targets
             and item in targets.note_markers
         ):
+            # The adjacent Copernicus xref already supplied the marker and
+            # target. Its definition is independently checked in Notes.
+            if (
+                isinstance(node, Element)
+                and item.get("id")
+                and (position := list(node).index(item))
+                and _name(ref := node[position - 1]) == "xref"
+                and ref.get("ref-type") == "fn"
+                and ref.get("rid") == item.get("id")
+                and not (ref.tail or "").strip()
+                and (ref.findtext("{*}sup") or "").strip() == targets.note_markers[item]
+            ):
+                continue
             yield "sup", ""
             yield "text", targets.note_markers[item]
             yield "/sup", ""
@@ -1023,6 +1137,17 @@ def source_events(
             and is_source_display(item)
             and not item.find_parent(["table", "figure"])
         ):
+            if item.css.match(
+                "li > div > .NLM_disp-formula.disp-formula"
+            ) and item.select_one(
+                ":scope > img[data-formula-source]:first-child + math:last-child"
+            ):
+                # The T&F display occupies a separate paragraph inside the
+                # item. Compare its MathML here, including its position.
+                yield "p", ""
+                yield "math", item
+                yield "/p", ""
+                continue
             yield "display", str(item.get("id", ""))
             continue
         if isinstance(item, Tag) and (
@@ -1039,7 +1164,8 @@ def source_events(
             continue
         if name == "xref" and isinstance(item, Element) and targets and item.get("rid"):
             if (
-                item.get("ref-type") in {"bibr", "fig", "table", "disp-formula", "sec"}
+                item.get("ref-type")
+                in {"bibr", "fig", "table", "disp-formula", "sec", "app"}
                 and not (item.text or "").strip()
                 and all(
                     _name(c) == "named-content"
@@ -1083,6 +1209,13 @@ def source_events(
                 and (
                     item.find(["math", "tex-math"])
                     or name == "img"
+                    or (
+                        urlsplit(source_url).hostname == "academic.oup.com"
+                        and item.select_one(
+                            ':scope > img[alt="formula"][src][data-path-from-xml]:only-child'
+                        )
+                        and not item.get_text(strip=True).strip("\u2060")
+                    )
                     or item.get_text(strip=True)
                     .lstrip("\u2060\u200b\ufeff")
                     .startswith("|$")
@@ -1129,13 +1262,18 @@ def source_events(
         if (
             name == "svg"
             and isinstance(item, Tag)
-            and item.css.match(
-                "article.ltx_document figure.ltx_table td > .ltx_inline-block > svg.ltx_picture"
+            and (
+                item.css.match(
+                    "article.ltx_document figure > figcaption svg.ltx_picture"
+                )
+                or item.css.match(
+                    "article.ltx_document figure.ltx_table td > .ltx_inline-block > svg.ltx_picture"
+                )
+                and item.find("foreignobject")
             )
-            and item.find("foreignobject")
         ):
-            # The MathML arrow is inside the embedded SVG. LaTeXML's
-            # graphic check compares its contents and the visible label.
+            # Each vector occupies one inline position, including a legend
+            # symbol before a separate MathML expression.
             yield "image", item
             continue
         if (
@@ -1177,10 +1315,14 @@ def source_events(
                     ):
                         yield "math", item
                         continue
-                if image.hostname == "media.springernature.com" and re.search(
-                    r"/springer-static/image/art:10\.\d+/[^/]+/MediaObjects/[^/]+_IEq\d+_HTML\.(?:gif|png|jpg)$",
-                    unquote(image.path),
-                    re.I,
+                if (
+                    not rendered
+                    and image.hostname == "media.springernature.com"
+                    and re.search(
+                        r"/springer-static/image/art:10\.\d+/[^/]+/MediaObjects/[^/]+_IEq\d+_HTML\.(?:gif|png|jpg)$",
+                        unquote(image.path),
+                        re.I,
+                    )
                 ):
                     yield "math", item
                     continue
@@ -1505,7 +1647,8 @@ def model_events(
             for index, part in enumerate(item.value.split("\n")):
                 if index:
                     yield "br", ""
-                yield "text", part
+                if part:
+                    yield "text", part
         elif isinstance(item, MathInline):
             yield "math", item
         elif isinstance(item, Styled):
@@ -1518,7 +1661,9 @@ def model_events(
             if isinstance(item, ColoredText):
                 css = ("background-color:" if tag == "mark" else "color:") + item.color
             yield tag, css
-            if item.style == "code" and all(isinstance(t, Text) for t in item.children):
+            if item.style == "code" and all(
+                isinstance(t, Text) and t.source.role != "br" for t in item.children
+            ):
                 yield (
                     "text",
                     "".join(t.value for t in item.children if isinstance(t, Text)),
@@ -1593,6 +1738,7 @@ def source_link_destination(url: str) -> str:
     hosts = {"doi.org", "dx.doi.org"}
     if outer.hostname not in hosts:
         return url
+    original_path = outer.path
     while outer.path.endswith("%20"):
         outer = outer._replace(path=outer.path[:-3])
     nested = urlsplit(outer.path.removeprefix("/"))
@@ -1602,7 +1748,9 @@ def source_link_destination(url: str) -> str:
             return outer._replace(
                 scheme="https", netloc="doi.org", path="/" + identifier
             ).geturl()
-    return outer.geturl()
+    # geturl() drops an empty fragment delimiter, including the trailing
+    # hash printed in some SICI references. Preserve an unmodified link.
+    return url if outer.path == original_path else outer.geturl()
 
 
 def attachment_origin(
@@ -1741,6 +1889,7 @@ _MARKDOWN_INLINE = re.compile(
     r"(?P<escape>\\[\\`*_$|{}\[\]<>])"
     r"|(?P<math>(?P<dollars>\$+)(?!\$).*?(?<![\\$])(?P=dollars)(?!\$))"
     r'|<a id="(?P<anchor>[^"<>]+)"></a>'
+    r'|<a href="(?P<href>[^"<>]+)">|</a>'
     r'|<(?P<mark>u|span|mark) style="(?P<css>(?:background-)?color:#[0-9a-fA-F]{6}|text-decoration-style:double)">'
     r"|(?P<tag></?(?:sup|sub|strong|em|code|br|u|span|mark)\s*/?>)"
     r"|(?P<link>!?\[)"
@@ -1779,6 +1928,10 @@ def markdown_events(
             yield "text", value[1:]
         elif match["anchor"]:
             yield "anchor", unescape(match["anchor"])
+        elif match["href"]:
+            yield "a", unquote(unescape(match["href"]))
+        elif value == "</a>":
+            yield "/a", ""
         elif match["mark"]:
             yield match["mark"], match["css"]
         elif match["tag"]:
@@ -1795,6 +1948,15 @@ def markdown_events(
             if width > 1 and value.startswith("\n") and value.endswith("\n"):
                 yield "math_display", value[1:-1]
             else:
+                # A literal edge dollar requires a space on both sides of
+                # the payload to keep it separate from the outer fence.
+                if (
+                    width > 1
+                    and value.startswith(" ")
+                    and value.endswith(" ")
+                    and (value.startswith(" $") or value.endswith("$ "))
+                ):
+                    value = value[1:-1]
                 yield "math", value
         elif match["link"]:
             end = _find_balanced_markdown_delimiter(text, offset - 1, "[", "]")

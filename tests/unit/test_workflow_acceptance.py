@@ -1461,3 +1461,31 @@ def test_supplementary_image_bytes_require_matching_download_evidence(tmp_path) 
     assert evaluate_fetch_acceptance(
         env, asset_profile="all"
     ).supplementary_goal_satisfied("download")
+
+
+@pytest.mark.parametrize(
+    "route,other", [("browser_html", "rest_html"), ("rest_html", "browser_html")]
+)
+def test_ieee_source_must_match_exact_acquisition_route(route, other):
+    from paper_fetch.acquisition import AcquisitionProvenance
+    from paper_fetch.workflow.acceptance.fidelity import Checks, assess_fidelity
+    from tests.support.workflow_acceptance import _envelope
+
+    envelope = _envelope()
+    envelope.article.acquisition = envelope.acquisition = AcquisitionProvenance(
+        "ieee", route, "html", "browser" if route == "browser_html" else "http"
+    )
+    evidence = envelope.article.source_evidence
+    evidence.update(provider="ieee", route=route, representation="html")
+
+    def assess():
+        return assess_fidelity(
+            envelope,
+            target="paper",
+            delivery_checks=Checks(delivery_verified=True),
+            snapshot_status="not_requested",
+        )
+
+    assert assess().status == "passed"
+    evidence["route"] = other
+    assert assess().source_issue_codes == ("fidelity_evidence_incompatible",)

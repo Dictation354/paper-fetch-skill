@@ -194,13 +194,9 @@ def _replay_image(bundle, source, item):
     fresh = dict(source)
     page = fresh.get("figure_page_url")
     if page:
-        promote = None
-        if bundle.info["provider"] == "springer":
-            from ..providers._springer_dom import (
-                promote_springer_media_url_to_full_size,
-            )
+        from ..providers._registry import browser_asset_policy
 
-            promote = promote_springer_media_url_to_full_size
+        promote = browser_asset_policy(bundle.info["provider"]).promote_viewer_image
         for viewer in bundle.info["parameters"].get("viewer_pages", ()):
             if viewer.get("name") in bundle.resources and same_locator(
                 viewer["requested_url"], page
@@ -240,17 +236,12 @@ def _replay_image(bundle, source, item):
     return fresh
 
 
-def _candidate_binding(bundle, source, item):
+def _candidate_binding(client, bundle, source, item):
     """Historical locators are candidates, never new object declarations."""
     requested = item.get("download_url") or item.get("source_url")
     if not requested or item.get("binding_status") in {"ambiguous", "rejected"}:
         return None
-    if bundle.info["provider"] == "arxiv" and item.get("source_kind") in {
-        "arxiv_source",
-        "arxiv_inline_svg",
-    }:
-        from ..providers._arxiv_source_assets import replay_graphic
-
+    if replay_graphic := client.retained_graphics.get(item.get("source_kind")):
         return replay_graphic(bundle.info, source, item)
     if source.get("kind") not in {"supplementary", "source_data"}:
         return _replay_image(bundle, source, item)
@@ -278,28 +269,8 @@ def _rediscover_materials(bundle, client, payload, operation):
         source_urls=[payload.content.source_url],
     )
     registry = inputs.sources.registry if inputs else None
-    params = bundle.info["parameters"]
-    if client.name == "iop" and params.get("supplementary_pages"):
-        from ..providers.iop import replay_supplementary_pages
-
-        replay_supplementary_pages(bundle, result, inputs=inputs)
-        if registry:
-            registry.declare(result.assets)
-    if client.name == "arxiv" and inputs is not None:
-        from ..providers._arxiv_ancillary import discover_arxiv_ancillary_assets
-
-        _, discovery = discover_arxiv_ancillary_assets(
-            None,
-            params["arxiv_id"],
-            user_agent="",
-            context=None,
-            inputs=inputs,
-            abstract=inputs.sources.roots.get("subresources/arxiv-abstract.html"),
-            retained=bundle.resources,
-        )
-        result.discovery_failures.extend(discovery["asset_failures"])
-        if registry:
-            registry.declare(discovery["assets"])
+    if inputs:
+        client.restore_material_controls(bundle, inputs, result)
     if registry is None or not inputs or not inputs.sources.ledgers:
         result.discovery_failures.append(
             {"kind": "supplementary", "reason": "source_unavailable"}
@@ -317,27 +288,15 @@ def _rediscover_materials(bundle, client, payload, operation):
                 for o in row.get("origins", ())
             )
         ]
-        if client.name == "frontiers" and bundle.info["representation"] == "xml":
-            from ..providers._frontiers_assets import replay_frontiers_supplementary
+        from ..providers.supplementary import _unsupported_materials
 
-            result.assets, failures = replay_frontiers_supplementary(
-                result.assets, bundle.info["doi"], bundle.resources
-            )
-            result.discovery_failures.extend(failures)
-        if (
-            any(not e.targets for e in entries)
-            or any(
-                e.source.role == "index"
-                and not any(
-                    r.parent == e.source for r in inputs.sources.resources.values()
-                )
-                for e in entries
-            )
-            or (
-                client.name == "ieee"
-                and params.get("multimedia_url")
-                and not bundle.resources.get("multimedia.json")
-            )
+        result.discovery_failures.extend(
+            _unsupported_materials(entries, payload.content.source_url)
+        )
+        if any(
+            e.source.role == "index"
+            and not any(r.parent == e.source for r in inputs.sources.resources.values())
+            for e in entries
         ):
             result.discovery_failures.append(
                 {"kind": "supplementary", "reason": "source_entry_missing"}
@@ -347,14 +306,7 @@ def _rediscover_materials(bundle, client, payload, operation):
         for row in result.assets:
             if row["kind"] == "source_data":
                 row["kind"] = "supplementary"
-            elif (
-                client.name == "springer"
-                and row["kind"] == "table"
-                and row.get("figure_page_url")
-                and not row.get("url")
-            ):
-                # The viewer identifies the material even without a binary.
-                row["source_url"] = row["figure_page_url"]
+        client.resolve_retained_materials(bundle, result)
     result.discovery_complete = not result.discovery_failures
     if not result.discovery_complete:
         result.discovery_status = "incomplete"
@@ -404,7 +356,7 @@ def _restore_assets(root, record, bundle, client, payload, context):
         if (
             not asset_urls(source)
             and source.get("viewer_status") != "failed"
-            and source.get("source_kind") != "arxiv_source"
+            and source.get("source_kind") not in client.retained_graphics
         ):
             continue
         candidates = {}
@@ -419,12 +371,10 @@ def _restore_assets(root, record, bundle, client, payload, context):
             if actual != expected and not (
                 expected == "source_data"
                 and actual == "supplementary"
-                or client.name == "pnas"
-                and expected == "table"
-                and item.get("parent_role") == "table_cell"
+                or client.matches_retained_kind(expected, item)
             ):
                 continue
-            if not (asset := _candidate_binding(bundle, source, item)):
+            if not (asset := _candidate_binding(client, bundle, source, item)):
                 if source.get("object_id") and source["object_id"] == item.get(
                     "object_id"
                 ):
@@ -439,7 +389,7 @@ def _restore_assets(root, record, bundle, client, payload, context):
                 reason = "asset_verification_failed"
                 continue
             evidence = dict(item, kind=source["kind"], downloaded_bytes=proof.size)
-            if asset.get("source_kind") == "arxiv_inline_svg":
+            if (asset.get("url") or "").startswith("data:"):
                 evidence["url"] = asset["url"]
             if not verified_media(root, evidence):
                 reason = "asset_verification_failed"

@@ -66,6 +66,8 @@ class ProviderHtmlRules:
     )
     formula: ProviderFormulaRules = field(default_factory=ProviderFormulaRules)
     availability: AvailabilityPolicy = field(default_factory=AvailabilityPolicy)
+    inline_styles: dict[str, str] = field(default_factory=dict)
+    figure_captions: str = "figcaption"
     license_scope: str = ""
     prefer_stated_license: bool = False
 

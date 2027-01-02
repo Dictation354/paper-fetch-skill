@@ -314,7 +314,11 @@ def prepare_citation_links(soup: Tag, source_url: str) -> None:
 def _equal_contribution_note(text: str) -> bool:
     # Initials describe the type of note. Only the card links identify its authors.
     return bool(
-        re.fullmatch(r"(?:(?:[A-Z]\.)+, )+and (?:[A-Z]\.)+ contributed equally\.", text)
+        re.match(
+            r"(?:(?:[A-Z]\.)+, )+and (?:[A-Z]\.)+ contributed equally"
+            r"(?:\.$| to this work\.(?: |$))",
+            text,
+        )
     )
 
 

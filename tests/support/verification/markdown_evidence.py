@@ -470,18 +470,26 @@ def _check_list(
         else:
             rows.append([line])
     _check_boundary(checks, len(rows) == len(expected.items), source, target)
+    plain = not expected.ordered and all(
+        label in (None, "•") for label in expected.explicit_markers
+    )
+    bullet = "+" if text.startswith("+ ") else "-"
     offset = 0
     positions: list[tuple[Segment, Span]] = []
     for n, (row, items) in enumerate(zip(rows, expected.items, strict=False)):
-        marker = expected.explicit_markers[n] if expected.explicit_markers else None
-        prefix = (marker or (f"{n + 1}." if expected.ordered else "-")) + " "
+        marker = (
+            expected.explicit_markers[n]
+            if not plain and expected.explicit_markers
+            else None
+        )
+        prefix = (marker or (f"{n + 1}." if expected.ordered else bullet)) + " "
         indent = len(prefix)
         number = marker and re.fullmatch(r"[0-9]{1,9}[.)]", marker)
         if marker and number and not expected.ordered:
-            prefix = "- " + marker[:-1] + "\\" + marker[-1] + " "
+            prefix = bullet + " " + marker[:-1] + "\\" + marker[-1] + " "
             indent = 2
         elif marker and not number and marker not in {"-", "+", "*"}:
-            prefix = "- " + prefix
+            prefix = bullet + " " + prefix
             indent = 2
         valid = row[0].startswith(prefix) and all(
             not line or line.startswith(" " * indent) for line in row[1:]
@@ -742,6 +750,15 @@ def _check_quote_join(
     return owner
 
 
+def _check_list_boundary(checks, item, text, previous, target):
+    if isinstance(item, ListBlock) and text.startswith(("- ", "+ ", "* ")):
+        # Blank lines alone do not end a CommonMark list with the same marker.
+        marker = text[:1]
+        _check_boundary(checks, marker != previous, item.source.node_path, target)
+        return marker
+    return None
+
+
 def check_blocks(
     checks: Checks,
     expected: Sequence[Segment],
@@ -759,6 +776,7 @@ def check_blocks(
     positions: list[tuple[Segment, Span]] = []
     cursor = 0
     previous_quote = None
+    previous_bullet = None
     for item in expected:
         count = _visible_count(registry, item)
         if cursor + count > len(spans):
@@ -770,6 +788,9 @@ def check_blocks(
             checks, doc.raw, start, previous_quote, item, target
         )
         value = doc.raw[start:end].decode()
+        previous_bullet = _check_list_boundary(
+            checks, item, value, previous_bullet, target
+        )
         children = check_block(
             checks,
             item,
@@ -1331,11 +1352,15 @@ def inspect_body(
             continue
         owner = begin(section)
         previous_quote = None
+        previous_bullet = None
         for source, item in visible:
             span, text = take(source, _visible_count(article.object_registry, item))
             location = f"{target}:{span[0]}"
             previous_quote = _check_quote_join(
                 checks, doc.raw, span[0], previous_quote, item, location
+            )
+            previous_bullet = _check_list_boundary(
+                checks, item, text, previous_bullet, location
             )
             children = check_block(
                 checks,

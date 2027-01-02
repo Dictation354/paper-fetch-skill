@@ -925,3 +925,39 @@ def test_tandf_snapshot_replays_table_notes_from_the_associated_viewer(
     rendered = body[note["start_byte"] : note["end_byte"]].decode()
     expected = "".join(node.get_text() for node in notes)
     assert "".join(visible_markdown(rendered).split()) == "".join(expected.split())
+
+
+def test_article_and_correction_keep_reciprocal_notices_outside_the_body():
+    from tests.support.silverchair import build_html_payload
+
+    folder = REPO_ROOT / "tests/fixtures/golden_criteria/_scenarios/revision58/tandf"
+    paper = "10.1080/10095020.2020.1864232"
+    correction = "10.1080/10095020.2021.1903714"
+    base = "https://www.tandfonline.com"
+    for name, doi, other in (
+        ("article", paper, correction),
+        ("correction", correction, paper),
+    ):
+        html = (folder / f"{name}.html").read_text()
+        source = BeautifulSoup(html, "lxml")
+        panel = source.select_one(".article-relations")
+        label = panel.find("p")
+        assert panel.ul["aria-labelledby"] == label["id"]
+        assert panel.a["href"] == f"/doi/full/{other}"
+        client = TandfClient(None, {})
+        metadata = {"doi": doi}
+        raw = build_html_payload(client, html, f"{base}/doi/full/{doi}", metadata)
+        article = client.to_article_model(metadata, raw)
+        restored = article_from_payload(article.to_dict())
+        [notice] = [s for s in restored.sections if s.kind == "front_matter"]
+        assert notice.parent_id is None
+        assert label.text in notice.text
+        link = f"[{panel.a.text}]({base}{panel.a['href']})"
+        assert link in notice.text
+        body = next(s for s in restored.sections if s.kind == "body")
+        assert body.parent_id is None
+        rendered = restored.to_ai_markdown(max_tokens="full_text")
+        assert rendered.count(link) == 1 and rendered.index(link) < rendered.index(
+            body.text
+        )
+        assert rendered == article.to_ai_markdown(max_tokens="full_text")

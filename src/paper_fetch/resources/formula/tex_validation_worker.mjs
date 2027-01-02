@@ -17,9 +17,12 @@ for await (const line of readline.createInterface({ input: process.stdin, crlfDe
       renderer = createMathRenderer()
       sessions.set(request.session, renderer)
     }
-    const { error } = renderer.render(String(request.expression ?? ''), Boolean(request.displayMode))
+    const { node, error } = renderer.render(String(request.expression ?? ''), Boolean(request.displayMode))
+    const mathml = request.assistive && !error
+      ? node.children.find(child => child.tagName === 'mjx-assistive-mml')?.children[0]
+      : undefined
     // Rendering errors are validation results, distinct from protocol/tool failures.
-    process.stdout.write(JSON.stringify({ id: request.id, ok: true, valid: !error, error }) + '\n')
+    process.stdout.write(JSON.stringify({ id: request.id, ok: true, valid: !error, error, mathml }) + '\n')
   } catch (error) {
     process.stdout.write(JSON.stringify({ id: request?.id ?? null, ok: false, error: String(error?.message ?? error) }) + '\n')
   }

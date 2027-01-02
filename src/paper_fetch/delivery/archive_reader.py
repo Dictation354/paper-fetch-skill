@@ -121,7 +121,10 @@ def _current_record(payload, *, archive_root):
     if (
         not pdf
         and record.extraction_revision != EXTRACTION_REVISION
-        and any(a.kind == "object_index" for a in record.output_artifacts)
+        and (
+            record.acceptance.fidelity.scope != "not_applicable"
+            or any(a.kind == "object_index" for a in record.output_artifacts)
+        )
     ):
         raise ValueError("Extraction revision mismatch")
     return record
@@ -268,6 +271,7 @@ def _verify_diagnostics(
     retained = summarize_evidence(
         source,
         scope=binding.scope,
+        acquisition=record.acceptance.provenance.acquisition,
         delivery_checks=Checks.from_summary(evidence["delivery"]),
         snapshot_status=fidelity.snapshot_status,
     )

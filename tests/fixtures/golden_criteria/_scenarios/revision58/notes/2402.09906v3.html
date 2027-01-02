@@ -1,0 +1,355 @@
+<figure id="S3.T6" class="ltx_table">
+<div class="ltx_flex_figure ltx_flex_table">
+<div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf1" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf1.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:345.0pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf1.2.1" class="ltx_tr">
+<th id="S3.T6.sf1.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" colspan="2">Attention Emb</th>
+<th id="S3.T6.sf1.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" colspan="2">Attention Gen</th>
+<th id="S3.T6.sf1.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_tt" rowspan="2"><span id="S3.T6.sf1.2.1.3.1" class="ltx_text">Pooling</span></th>
+<th id="S3.T6.sf1.2.1.4" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" rowspan="2"><span id="S3.T6.sf1.2.1.4.1" class="ltx_text">Emb</span></th>
+<th id="S3.T6.sf1.2.1.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt" rowspan="2"><span id="S3.T6.sf1.2.1.5.1" class="ltx_text">Gen</span></th></tr>
+<tr id="S3.T6.sf1.2.2" class="ltx_tr">
+<th id="S3.T6.sf1.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_column">Instruction</th>
+<th id="S3.T6.sf1.2.2.2" class="ltx_td ltx_align_center ltx_th ltx_th_column">Sample</th>
+<th id="S3.T6.sf1.2.2.3" class="ltx_td ltx_align_center ltx_th ltx_th_column">Instruction</th>
+<th id="S3.T6.sf1.2.2.4" class="ltx_td ltx_align_center ltx_th ltx_th_column">Sample</th></tr>
+<tr id="S3.T6.sf1.2.3" class="ltx_tr">
+<th id="S3.T6.sf1.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t" colspan="7"><span id="S3.T6.sf1.2.3.1.1" class="ltx_text ltx_font_italic">Embedding Only</span></th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf1.2.4" class="ltx_tr">
+<td id="S3.T6.sf1.2.4.1" class="ltx_td ltx_align_center ltx_border_t" colspan="2">Causal</td>
+<td id="S3.T6.sf1.2.4.2" class="ltx_td ltx_border_t"></td>
+<td id="S3.T6.sf1.2.4.3" class="ltx_td ltx_border_t"></td>
+<td id="S3.T6.sf1.2.4.4" class="ltx_td ltx_align_center ltx_border_r ltx_border_t">Wmean</td>
+<td id="S3.T6.sf1.2.4.5" class="ltx_td ltx_align_center ltx_border_t">60.0</td>
+<td id="S3.T6.sf1.2.4.6" class="ltx_td ltx_align_center ltx_border_t">-</td></tr>
+<tr id="S3.T6.sf1.2.5" class="ltx_tr">
+<td id="S3.T6.sf1.2.5.1" class="ltx_td ltx_align_center">Causal</td>
+<td id="S3.T6.sf1.2.5.2" class="ltx_td ltx_align_center">Bidirectional</td>
+<td id="S3.T6.sf1.2.5.3" class="ltx_td"></td>
+<td id="S3.T6.sf1.2.5.4" class="ltx_td"></td>
+<td id="S3.T6.sf1.2.5.5" class="ltx_td ltx_align_center ltx_border_r">Mean</td>
+<td id="S3.T6.sf1.2.5.6" class="ltx_td ltx_align_center">61.0</td>
+<td id="S3.T6.sf1.2.5.7" class="ltx_td ltx_align_center">-</td></tr>
+<tr id="S3.T6.sf1.2.6" class="ltx_tr">
+<td id="S3.T6.sf1.2.6.1" class="ltx_td ltx_align_center" colspan="2">Bidirectional</td>
+<td id="S3.T6.sf1.2.6.2" class="ltx_td"></td>
+<td id="S3.T6.sf1.2.6.3" class="ltx_td"></td>
+<td id="S3.T6.sf1.2.6.4" class="ltx_td ltx_align_center ltx_border_r">Mean</td>
+<td id="S3.T6.sf1.2.6.5" class="ltx_td ltx_align_center">61.8</td>
+<td id="S3.T6.sf1.2.6.6" class="ltx_td ltx_align_center">-</td></tr>
+<tr id="S3.T6.sf1.2.7" class="ltx_tr">
+<td id="S3.T6.sf1.2.7.1" class="ltx_td ltx_align_center ltx_border_t" colspan="7"><span id="S3.T6.sf1.2.7.1.1" class="ltx_text ltx_font_italic">Generative Only</span></td></tr>
+<tr id="S3.T6.sf1.2.8" class="ltx_tr">
+<th id="S3.T6.sf1.2.8.1" class="ltx_td ltx_th ltx_th_column ltx_border_t"></th>
+<th id="S3.T6.sf1.2.8.2" class="ltx_td ltx_th ltx_th_column ltx_border_t"></th>
+<th id="S3.T6.sf1.2.8.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t" colspan="2">Causal</th>
+<th id="S3.T6.sf1.2.8.4" class="ltx_td ltx_th ltx_th_column ltx_border_r ltx_border_t"></th>
+<th id="S3.T6.sf1.2.8.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t">-</th>
+<th id="S3.T6.sf1.2.8.6" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t"><span id="S3.T6.sf1.2.8.6.1" class="ltx_text ltx_font_bold">55.2</span></th></tr>
+<tr id="S3.T6.sf1.2.9" class="ltx_tr">
+<th id="S3.T6.sf1.2.9.1" class="ltx_td ltx_th ltx_th_column"></th>
+<th id="S3.T6.sf1.2.9.2" class="ltx_td ltx_th ltx_th_column"></th>
+<th id="S3.T6.sf1.2.9.3" class="ltx_td ltx_align_center ltx_th ltx_th_column">Bidirectional</th>
+<th id="S3.T6.sf1.2.9.4" class="ltx_td ltx_align_center ltx_th ltx_th_column">Causal</th>
+<th id="S3.T6.sf1.2.9.5" class="ltx_td ltx_th ltx_th_column ltx_border_r"></th>
+<th id="S3.T6.sf1.2.9.6" class="ltx_td ltx_align_center ltx_th ltx_th_column">-</th>
+<th id="S3.T6.sf1.2.9.7" class="ltx_td ltx_align_center ltx_th ltx_th_column">50.7</th></tr>
+<tr id="S3.T6.sf1.2.10" class="ltx_tr">
+<th id="S3.T6.sf1.2.10.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t" colspan="7"><span id="S3.T6.sf1.2.10.1.1" class="ltx_text ltx_font_italic">Unified</span></th></tr>
+<tr id="S3.T6.sf1.2.11" class="ltx_tr">
+<td id="S3.T6.sf1.2.11.1" class="ltx_td ltx_align_center ltx_border_t" colspan="2">Causal</td>
+<td id="S3.T6.sf1.2.11.2" class="ltx_td ltx_align_center ltx_border_t" colspan="2">Causal</td>
+<td id="S3.T6.sf1.2.11.3" class="ltx_td ltx_align_center ltx_border_r ltx_border_t">Last token</td>
+<td id="S3.T6.sf1.2.11.4" class="ltx_td ltx_align_center ltx_border_t">61.2</td>
+<td id="S3.T6.sf1.2.11.5" class="ltx_td ltx_align_center ltx_border_t">53.0</td></tr>
+<tr id="S3.T6.sf1.2.12" class="ltx_tr">
+<td id="S3.T6.sf1.2.12.1" class="ltx_td ltx_align_center" colspan="2">Causal</td>
+<td id="S3.T6.sf1.2.12.2" class="ltx_td ltx_align_center" colspan="2">Causal</td>
+<td id="S3.T6.sf1.2.12.3" class="ltx_td ltx_align_center ltx_border_r">Wmean</td>
+<td id="S3.T6.sf1.2.12.4" class="ltx_td ltx_align_center">62.8</td>
+<td id="S3.T6.sf1.2.12.5" class="ltx_td ltx_align_center">52.8</td></tr>
+<tr id="S3.T6.sf1.2.13" class="ltx_tr">
+<td id="S3.T6.sf1.2.13.1" class="ltx_td ltx_align_center ltx_border_bb" colspan="2"><span id="S3.T6.sf1.2.13.1.1" class="ltx_text ltx_font_bold">Bidirectional</span></td>
+<td id="S3.T6.sf1.2.13.2" class="ltx_td ltx_align_center ltx_border_bb" colspan="2"><span id="S3.T6.sf1.2.13.2.1" class="ltx_text ltx_font_bold">Causal</span></td>
+<td id="S3.T6.sf1.2.13.3" class="ltx_td ltx_align_center ltx_border_bb ltx_border_r"><span id="S3.T6.sf1.2.13.3.1" class="ltx_text ltx_font_bold">Mean</span></td>
+<td id="S3.T6.sf1.2.13.4" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf1.2.13.4.1" class="ltx_text ltx_font_bold">64.0</span></td>
+<td id="S3.T6.sf1.2.13.5" class="ltx_td ltx_align_center ltx_border_bb">52.9</td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">(a) </span>
+Attention and pooling ablations. Wmean is position-weighted mean pooling&nbsp;<cite class="ltx_cite ltx_citemacro_cite">[<a href="#bib.bib106" title="" class="ltx_ref">106</a>]</cite>.
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf2" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf2.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf2.2.1" class="ltx_tr">
+<th id="S3.T6.sf2.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">Variant</th>
+<th id="S3.T6.sf2.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th>
+<th id="S3.T6.sf2.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf2.2.2" class="ltx_tr">
+<th id="S3.T6.sf2.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t"><span id="S3.T6.sf2.2.2.1.1" class="ltx_text ltx_font_bold">Mistral 7B</span></th>
+<td id="S3.T6.sf2.2.2.2" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf2.2.2.2.1" class="ltx_text ltx_font_bold">54.6</span></td>
+<td id="S3.T6.sf2.2.2.3" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf2.2.2.3.1" class="ltx_text ltx_font_bold">22.4</span></td></tr>
+<tr id="S3.T6.sf2.2.3" class="ltx_tr">
+<th id="S3.T6.sf2.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r">Llama 2 7B</th>
+<td id="S3.T6.sf2.2.3.2" class="ltx_td ltx_align_center">48.2</td>
+<td id="S3.T6.sf2.2.3.3" class="ltx_td ltx_align_center">20.8</td></tr>
+<tr id="S3.T6.sf2.2.4" class="ltx_tr">
+<th id="S3.T6.sf2.2.4.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r">GPT-J 6B</th>
+<td id="S3.T6.sf2.2.4.2" class="ltx_td ltx_align_center ltx_border_bb">51.9</td>
+<td id="S3.T6.sf2.2.4.3" class="ltx_td ltx_align_center ltx_border_bb">14.0</td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(b) </span>
+Base model
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf3" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf3.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf3.2.1" class="ltx_tr">
+<th id="S3.T6.sf3.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_tt">Dataset</th>
+<th id="S3.T6.sf3.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf3.2.2" class="ltx_tr">
+<td id="S3.T6.sf3.2.2.1" class="ltx_td ltx_align_center ltx_border_r ltx_border_t">MEDI</td>
+<td id="S3.T6.sf3.2.2.2" class="ltx_td ltx_align_center ltx_border_t">64.0</td></tr>
+<tr id="S3.T6.sf3.2.3" class="ltx_tr">
+<td id="S3.T6.sf3.2.3.1" class="ltx_td ltx_align_center ltx_border_r">MEDI2</td>
+<td id="S3.T6.sf3.2.3.2" class="ltx_td ltx_align_center">64.7</td></tr>
+<tr id="S3.T6.sf3.2.4" class="ltx_tr">
+<td id="S3.T6.sf3.2.4.1" class="ltx_td ltx_align_center ltx_border_bb ltx_border_r"><span id="S3.T6.sf3.2.4.1.1" class="ltx_text ltx_font_bold">E5</span></td>
+<td id="S3.T6.sf3.2.4.2" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf3.2.4.2.1" class="ltx_text ltx_font_bold">66.0</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(c) </span>
+Embedding dataset
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf4" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf4.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf4.2.1" class="ltx_tr">
+<th id="S3.T6.sf4.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_tt">Dataset</th>
+<th id="S3.T6.sf4.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf4.2.2" class="ltx_tr">
+<td id="S3.T6.sf4.2.2.1" class="ltx_td ltx_align_center ltx_border_r ltx_border_t"><span id="S3.T6.sf4.2.2.1.1" class="ltx_text ltx_font_bold">Tülu 2</span></td>
+<td id="S3.T6.sf4.2.2.2" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf4.2.2.2.1" class="ltx_text ltx_font_bold">55.2</span></td></tr>
+<tr id="S3.T6.sf4.2.3" class="ltx_tr">
+<td id="S3.T6.sf4.2.3.1" class="ltx_td ltx_align_center ltx_border_r">OASST</td>
+<td id="S3.T6.sf4.2.3.2" class="ltx_td ltx_align_center">37.7</td></tr>
+<tr id="S3.T6.sf4.2.4" class="ltx_tr">
+<td id="S3.T6.sf4.2.4.1" class="ltx_td ltx_align_center ltx_border_bb ltx_border_r">UltraChat</td>
+<td id="S3.T6.sf4.2.4.2" class="ltx_td ltx_align_center ltx_border_bb">47.4</td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(d) </span>
+Generative dataset
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf5" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf5.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf5.2.1" class="ltx_tr">
+<th id="S3.T6.sf5.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">Variant</th>
+<th id="S3.T6.sf5.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th>
+<th id="S3.T6.sf5.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf5.2.2" class="ltx_tr">
+<th id="S3.T6.sf5.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t"><span id="S3.T6.sf5.2.2.1.1" class="ltx_text ltx_font_bold">No head</span></th>
+<td id="S3.T6.sf5.2.2.2" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf5.2.2.2.1" class="ltx_text ltx_font_bold">62.7</span></td>
+<td id="S3.T6.sf5.2.2.3" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf5.2.2.3.1" class="ltx_text ltx_font_bold">49.2</span></td></tr>
+<tr id="S3.T6.sf5.2.3" class="ltx_tr">
+<th id="S3.T6.sf5.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r">-&gt; 1024</th>
+<td id="S3.T6.sf5.2.3.2" class="ltx_td ltx_align_center ltx_border_bb">62.1</td>
+<td id="S3.T6.sf5.2.3.3" class="ltx_td ltx_align_center ltx_border_bb">48.0</td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(e) </span>
+Embedding head
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf6" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf6.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf6.2.1" class="ltx_tr">
+<th id="S3.T6.sf6.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">BS Emb:Gen</th>
+<th id="S3.T6.sf6.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th>
+<th id="S3.T6.sf6.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf6.2.2" class="ltx_tr">
+<th id="S3.T6.sf6.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t">256:256</th>
+<td id="S3.T6.sf6.2.2.2" class="ltx_td ltx_align_center ltx_border_t">63.2</td>
+<td id="S3.T6.sf6.2.2.3" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf6.2.2.3.1" class="ltx_text ltx_font_bold">53.4</span></td></tr>
+<tr id="S3.T6.sf6.2.3" class="ltx_tr">
+<th id="S3.T6.sf6.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r">4096:256</th>
+<td id="S3.T6.sf6.2.3.2" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf6.2.3.2.1" class="ltx_text ltx_font_bold">64.2</span></td>
+<td id="S3.T6.sf6.2.3.3" class="ltx_td ltx_align_center ltx_border_bb">53.3</td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">(f) </span>
+Batch size (BS)
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf7" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf7.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf7.2.1" class="ltx_tr">
+<th id="S3.T6.sf7.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">Precision</th>
+<th id="S3.T6.sf7.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th>
+<th id="S3.T6.sf7.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf7.2.2" class="ltx_tr">
+<th id="S3.T6.sf7.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t">FP32</th>
+<td id="S3.T6.sf7.2.2.2" class="ltx_td ltx_align_center ltx_border_t">66.3</td>
+<td id="S3.T6.sf7.2.2.3" class="ltx_td ltx_align_center ltx_border_t">52.4</td></tr>
+<tr id="S3.T6.sf7.2.3" class="ltx_tr">
+<th id="S3.T6.sf7.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r"><span id="S3.T6.sf7.2.3.1.1" class="ltx_text ltx_font_bold">BF16<sup id="S3.T6.sf7.2.3.1.1.1" class="ltx_sup">∗</sup></span></th>
+<td id="S3.T6.sf7.2.3.2" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf7.2.3.2.1" class="ltx_text ltx_font_bold">66.5</span></td>
+<td id="S3.T6.sf7.2.3.3" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf7.2.3.3.1" class="ltx_text ltx_font_bold">55.0</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(g) </span>
+Precision
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf8" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf8.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf8.2.1" class="ltx_tr">
+<th id="S3.T6.sf8.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">IBN origin</th>
+<th id="S3.T6.sf8.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th>
+<th id="S3.T6.sf8.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf8.2.2" class="ltx_tr">
+<th id="S3.T6.sf8.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t">Any dataset</th>
+<td id="S3.T6.sf8.2.2.2" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf8.2.2.2.1" class="ltx_text ltx_font_bold">66.0</span></td>
+<td id="S3.T6.sf8.2.2.3" class="ltx_td ltx_align_center ltx_border_t">50.9</td></tr>
+<tr id="S3.T6.sf8.2.3" class="ltx_tr">
+<th id="S3.T6.sf8.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r"><span id="S3.T6.sf8.2.3.1.1" class="ltx_text ltx_font_bold">Same dataset</span></th>
+<td id="S3.T6.sf8.2.3.2" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf8.2.3.2.1" class="ltx_text ltx_font_bold">66.0</span></td>
+<td id="S3.T6.sf8.2.3.3" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf8.2.3.3.1" class="ltx_text ltx_font_bold">51.1</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(h) </span>
+In-batch negatives (IBN)
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf9" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf9.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf9.2.1" class="ltx_tr">
+<th id="S3.T6.sf9.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">Format</th>
+<th id="S3.T6.sf9.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf9.2.2" class="ltx_tr">
+<th id="S3.T6.sf9.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t"><span id="S3.T6.sf9.2.2.1.1" class="ltx_text ltx_font_bold">Tülu 2</span></th>
+<td id="S3.T6.sf9.2.2.2" class="ltx_td ltx_align_center ltx_border_t"><span id="S3.T6.sf9.2.2.2.1" class="ltx_text ltx_font_bold">55.2</span></td></tr>
+<tr id="S3.T6.sf9.2.3" class="ltx_tr">
+<th id="S3.T6.sf9.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r">Zephyr <math id="S3.T6.sf9.m1" class="ltx_Math" alttext="\beta" display="inline" intent=":literal"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math></th>
+<td id="S3.T6.sf9.2.3.2" class="ltx_td ltx_align_center ltx_border_bb">49.0</td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(i) </span>
+Format
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf10" class="ltx_table ltx_figure_panel">
+<table id="S3.T6.sf10.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_minipage ltx_align_middle" style="width:103.8pt;">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf10.2.1" class="ltx_tr">
+<th id="S3.T6.sf10.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_r ltx_border_tt">Tokens</th>
+<th id="S3.T6.sf10.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Emb</th>
+<th id="S3.T6.sf10.2.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf10.2.2" class="ltx_tr">
+<th id="S3.T6.sf10.2.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_r ltx_border_t">512</th>
+<td id="S3.T6.sf10.2.2.2" class="ltx_td ltx_align_center ltx_border_t">64.1</td>
+<td id="S3.T6.sf10.2.2.3" class="ltx_td ltx_align_center ltx_border_t">52.2</td></tr>
+<tr id="S3.T6.sf10.2.3" class="ltx_tr">
+<th id="S3.T6.sf10.2.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb ltx_border_r"><span id="S3.T6.sf10.2.3.1.1" class="ltx_text ltx_font_bold">2048</span></th>
+<td id="S3.T6.sf10.2.3.2" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf10.2.3.2.1" class="ltx_text ltx_font_bold">64.7</span></td>
+<td id="S3.T6.sf10.2.3.3" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf10.2.3.3.1" class="ltx_text ltx_font_bold">53.8</span></td></tr>
+</tbody>
+</table>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">(j) </span>
+Emb training max tokens
+
+</figcaption>
+</figure></div><div class="ltx_flex_break"></div><div class="ltx_flex_cell ltx_flex_size_1">
+<figure id="S3.T6.sf11" class="ltx_table ltx_figure_panel ltx_align_center">
+<div id="S3.T6.sf11.2" class="ltx_block ltx_minipage ltx_align_middle" style="width:345.0pt;">
+<table id="S3.T6.sf11.2.1" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf11.2.1.1" class="ltx_tr">
+<th id="S3.T6.sf11.2.1.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_tt">Gen loss type</th>
+<th id="S3.T6.sf11.2.1.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_tt"><math id="S3.T6.sf11.m1" class="ltx_Math" alttext="\mathcal{L}_{\text{Rep}}/\mathcal{L}_{\text{Gen}}" display="inline" intent=":literal"><semantics><mrow><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mtext>Rep</mtext></msub><mo>/</mo><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mtext>Gen</mtext></msub></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{Rep}}/\mathcal{L}_{\text{Gen}}</annotation></semantics></math></th>
+<th id="S3.T6.sf11.2.1.1.3" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_th_row ltx_border_tt">Emb</th>
+<th id="S3.T6.sf11.2.1.1.4" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Gen</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf11.2.1.2" class="ltx_tr">
+<th id="S3.T6.sf11.2.1.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_t">Token</th>
+<td id="S3.T6.sf11.2.1.2.2" class="ltx_td ltx_align_center ltx_border_r ltx_border_t">2.4</td>
+<th id="S3.T6.sf11.2.1.2.3" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_t">66.1</th>
+<td id="S3.T6.sf11.2.1.2.4" class="ltx_td ltx_align_center ltx_border_t">54.4</td></tr>
+<tr id="S3.T6.sf11.2.1.3" class="ltx_tr">
+<th id="S3.T6.sf11.2.1.3.1" class="ltx_td ltx_align_center ltx_th ltx_th_row">Token</th>
+<td id="S3.T6.sf11.2.1.3.2" class="ltx_td ltx_align_center ltx_border_r">6.0</td>
+<th id="S3.T6.sf11.2.1.3.3" class="ltx_td ltx_align_center ltx_th ltx_th_row">66.5</th>
+<td id="S3.T6.sf11.2.1.3.4" class="ltx_td ltx_align_center">55.0</td></tr>
+<tr id="S3.T6.sf11.2.1.4" class="ltx_tr">
+<th id="S3.T6.sf11.2.1.4.1" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb"><span id="S3.T6.sf11.2.1.4.1.1" class="ltx_text ltx_font_bold">Mix (32&nbsp;-&gt;&nbsp;8)</span></th>
+<td id="S3.T6.sf11.2.1.4.2" class="ltx_td ltx_align_center ltx_border_bb ltx_border_r">4.1</td>
+<th id="S3.T6.sf11.2.1.4.3" class="ltx_td ltx_align_center ltx_th ltx_th_row ltx_border_bb"><span id="S3.T6.sf11.2.1.4.3.1" class="ltx_text ltx_font_bold">66.7</span></th>
+<td id="S3.T6.sf11.2.1.4.4" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf11.2.1.4.4.1" class="ltx_text ltx_font_bold">55.4</span></td></tr>
+</tbody>
+</table>
+<table id="S3.T6.sf11.2.2" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="S3.T6.sf11.2.2.1" class="ltx_tr">
+<th id="S3.T6.sf11.2.2.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_tt">Gen loss type</th>
+<th id="S3.T6.sf11.2.2.1.2" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">AlpacaEval</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="S3.T6.sf11.2.2.2" class="ltx_tr">
+<td id="S3.T6.sf11.2.2.2.1" class="ltx_td ltx_align_center ltx_border_r ltx_border_t">Mix (4&nbsp;-&gt;&nbsp;64)</td>
+<td id="S3.T6.sf11.2.2.2.2" class="ltx_td ltx_align_center ltx_border_t">67.6</td></tr>
+<tr id="S3.T6.sf11.2.2.3" class="ltx_tr">
+<td id="S3.T6.sf11.2.2.3.1" class="ltx_td ltx_align_center ltx_border_bb ltx_border_r"><span id="S3.T6.sf11.2.2.3.1.1" class="ltx_text ltx_font_bold">Mix (32&nbsp;-&gt;&nbsp;8)</span></td>
+<td id="S3.T6.sf11.2.2.3.2" class="ltx_td ltx_align_center ltx_border_bb"><span id="S3.T6.sf11.2.2.3.2.1" class="ltx_text ltx_font_bold">74.7</span></td></tr>
+</tbody>
+</table>
+</div>
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">(k) </span>
+Loss ablations. <math id="S3.T6.sf11.m5" class="ltx_Math" alttext="\mathcal{L}_{\text{Rep}}/\mathcal{L}_{\text{Gen}}" display="inline" intent=":literal"><semantics><mrow><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mtext>Rep</mtext></msub><mo>/</mo><msub><mi class="ltx_font_mathcaligraphic">ℒ</mi><mtext>Gen</mtext></msub></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\text{Rep}}/\mathcal{L}_{\text{Gen}}</annotation></semantics></math> is the loss ratio of the 1st step adjusted via <math id="S3.T6.sf11.m6" class="ltx_Math" alttext="\lambda_{\text{Rep}}" display="inline" intent=":literal"><semantics><msub><mi>λ</mi><mtext>Rep</mtext></msub><annotation encoding="application/x-tex">\lambda_{\text{Rep}}</annotation></semantics></math> and <math id="S3.T6.sf11.m7" class="ltx_Math" alttext="\lambda_{\text{Gen}}" display="inline" intent=":literal"><semantics><msub><mi>λ</mi><mtext>Gen</mtext></msub><annotation encoding="application/x-tex">\lambda_{\text{Gen}}</annotation></semantics></math>. Mix refers to mixing sample and token level loss, e.g. (32-&gt;8) is token level loss across 32 samples and then sample level loss across 8 sub-batches for a total batch size of 256.
+
+</figcaption>
+</figure></div></div>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table">Table 6: </span><span id="S3.T6.6" class="ltx_text ltx_font_bold ltx_font_smallcaps">GRIT<span id="S3.T6.6.1" class="ltx_text ltx_font_upright"> ablations.</span></span> Emb corresponds to the MTEB average, while Gen corresponds to the average across generative tasks (<a href="#A5" title="Appendix E Evaluation ‣ Generative Representational Instruction Tuning" class="ltx_ref ltx_refmacro_autoref"><span class="ltx_text ltx_ref_tag">Appendix&nbsp;E</span></a>). The embedding head variant “-&gt;&nbsp;1024” corresponds to down-projecting the final hidden state with a linear layer from 4096 to 1024 dimensions, only for embedding tasks. BF16<sup id="S3.T6.7" class="ltx_sup">∗</sup> means that some computations are still in FP32 as explained in <a href="#S3.SS3" title="3.3 Ablations ‣ 3 Experiments ‣ Generative Representational Instruction Tuning" class="ltx_ref ltx_refmacro_autoref"><span class="ltx_text ltx_ref_tag">§3.3</span></a>. The setting chosen for <span id="S3.T6.8" class="ltx_text ltx_font_smallcaps">GritLM</span> is <span id="S3.T6.9" class="ltx_text ltx_font_bold">bold</span>. Once an ablation was successful, we adopted its setting, thus the bold performance slightly varies from one table to the next. For example, the base model ablation (b) is done for just 100 hundred steps with sub-optimal formatting. Full results are in <a href="#A6" title="Appendix F Ablations Detailed Results ‣ Generative Representational Instruction Tuning" class="ltx_ref ltx_refmacro_autoref"><span class="ltx_text ltx_ref_tag">Appendix&nbsp;F</span></a>.</figcaption>
+</figure>

@@ -7,7 +7,7 @@ from typing import Any
 from bs4 import Tag
 
 from ..extraction.html.asset_fields import best_url_from_srcset
-from ..extraction.html.assets.figures import (
+from ..extraction.html.assets.silverchair import (
     _figure_assets_from_soup_node,
     _image_is_formula_asset,
 )
@@ -62,6 +62,7 @@ def prepare_figures(
     caption_controls: str = "",
     report_missing_full_size: bool = False,
     single_rendition: Callable[[Tag, dict[str, str], str], None] | None = None,
+    missing_rendition: Callable[[Tag, Tag, dict[str, Any]], None] | None = None,
     bind_table_graphic: Callable[[Tag, Tag, dict[str, Any]], bool] | None = None,
 ) -> None:
     """Read renditions at the source image and captions at the original figure."""
@@ -85,6 +86,7 @@ def prepare_figures(
             continue
         if owner.find("table") is not None or owner.find_parent("table") is not None:
             continue
+        owner["data-paper-fetch-object-kind"] = "figure"
         images = [
             i
             for i in owner.select("img")
@@ -92,7 +94,7 @@ def prepare_figures(
         ]
         if not images:
             continue
-        definitions = _figure_assets_from_soup_node(owner, root, source_url)
+        definitions = _figure_assets_from_soup_node(owner, source_url)
         if not definitions:
             continue
         if (
@@ -193,6 +195,8 @@ def prepare_figures(
                 source_href=image.get("data-src") or image.get("src"),
                 caption=None,
             )
+            if missing_rendition and len(images) == 1 and not fields.get("url"):
+                missing_rendition(owner, image, row)
             if not fields.get("full_size_url") and report_missing_full_size:
                 row["provenance"] = [OFFICIAL_FULL_SIZE_NOT_EXPOSED]
             if index:

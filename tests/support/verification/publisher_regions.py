@@ -547,6 +547,7 @@ def publisher_owner(node: Tag, provider: str) -> str:
     if provider in _SILVERCHAIR:
         if provider == "oxfordacademic" and node.css.match(
             "#ContentTab > .comments > .widget-UserCommentBody .comment-body__title > h2, "
+            "#ContentTab > .comments > .widget-UserCommentBody .comment-body__entry .comment-body__text :is(p,h3), "
             ".page-column--right .widget-AstrophysicsDataSystem > h2"
         ):
             return "publisher_controls"

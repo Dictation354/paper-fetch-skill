@@ -29831,6 +29831,819 @@
         "raw.html": "tests/fixtures/block/10.1080_01431161.2025.2516689/raw.html"
       }
     },
+    "scenario_revision59_xml_fmars_2019_00430": {
+      "doi": "10.3389/fmars.2019.00430",
+      "publisher": "frontiers",
+      "source_url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00430/xml",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision59/xml/fmars.2019.00430.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision59_arxiv_2503_06823v1": {
+      "doi": "10.48550/arxiv.2503.06823v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2503.06823v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision59/arxiv/2503.06823v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision59_arxiv_2512_13961v2": {
+      "doi": "10.48550/arxiv.2512.13961v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2512.13961v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision59/arxiv/2512.13961v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2401_10241v1": {
+      "doi": "10.48550/arxiv.2401.10241v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2401.10241v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2401.10241v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2402_12550v4": {
+      "doi": "10.48550/arxiv.2402.12550v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.12550v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2402.12550v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2405_04434v5": {
+      "doi": "10.48550/arxiv.2405.04434v5",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2405.04434v5",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2405.04434v5.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2407_21783v3": {
+      "doi": "10.48550/arxiv.2407.21783v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2407.21783v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2407.21783v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2408_15664v1": {
+      "doi": "10.48550/arxiv.2408.15664v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2408.15664v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2408.15664v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2410_12881v2": {
+      "doi": "10.48550/arxiv.2410.12881v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2410.12881v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2410.12881v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2410_23771v5": {
+      "doi": "10.48550/arxiv.2410.23771v5",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2410.23771v5",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2410.23771v5.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2502_10341v3": {
+      "doi": "10.48550/arxiv.2502.10341v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2502.10341v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2502.10341v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2504_06792v3": {
+      "doi": "10.48550/arxiv.2504.06792v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2504.06792v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2504.06792v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2512_13961v2": {
+      "doi": "10.48550/arxiv.2512.13961v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2512.13961v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2512.13961v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2401_10165v4": {
+      "doi": "10.48550/arxiv.2401.10165v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2401.10165v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2401.10165v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_math_2504_13161v2": {
+      "doi": "10.48550/arxiv.2504.13161v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2504.13161v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/math/2504.13161v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0064618": {
+      "doi": "10.1371/journal.pone.0064618",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0064618",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0064618.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0096992": {
+      "doi": "10.1371/journal.pone.0096992",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0096992",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0096992.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0241890": {
+      "doi": "10.1371/journal.pone.0241890",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0241890",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0241890.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0258091": {
+      "doi": "10.1371/journal.pone.0258091",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0258091",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0258091.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pclm_0000338": {
+      "doi": "10.1371/journal.pclm.0000338",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pclm.0000338",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pclm.0000338.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pcbi_1008248": {
+      "doi": "10.1371/journal.pcbi.1008248",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pcbi.1008248",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pcbi.1008248.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pcbi_1006740": {
+      "doi": "10.1371/journal.pcbi.1006740",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pcbi.1006740",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pcbi.1006740.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0162366": {
+      "doi": "10.1371/journal.pone.0162366",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0162366",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0162366.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0144717": {
+      "doi": "10.1371/journal.pone.0144717",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0144717",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0144717.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_plos_pone_0064789": {
+      "doi": "10.1371/journal.pone.0064789",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pone.0064789",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/plos/pone.0064789.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_listings_2401_04088v1": {
+      "doi": "10.48550/arxiv.2401.04088v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2401.04088v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/listings/2401.04088v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_listings_2402_19173v1": {
+      "doi": "10.48550/arxiv.2402.19173v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.19173v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/listings/2402.19173v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_listings_2412_04139v4": {
+      "doi": "10.48550/arxiv.2412.04139v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2412.04139v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/listings/2412.04139v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_listings_2506_04178v2": {
+      "doi": "10.48550/arxiv.2506.04178v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2506.04178v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/listings/2506.04178v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2401_00788v2": {
+      "doi": "10.48550/arxiv.2401.00788v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2401.00788v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2401.00788v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_00159v2": {
+      "doi": "10.48550/arxiv.2402.00159v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.00159v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00159v2-authors.html",
+        "notes.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00159v2-notes.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_00159v2_catalogue": {
+      "doi": "10.48550/arxiv.2402.00159v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2402.00159v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00159v2-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_00838v4": {
+      "doi": "10.48550/arxiv.2402.00838v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.00838v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00838v4-authors.html",
+        "header.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00838v4-header.html",
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00838v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_00838v4_catalogue": {
+      "doi": "10.48550/arxiv.2402.00838v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2402.00838v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.00838v4-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_09906v3": {
+      "doi": "10.48550/arxiv.2402.09906v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.09906v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.09906v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_12550v4": {
+      "doi": "10.48550/arxiv.2402.12550v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.12550v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.12550v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2402_19173v1": {
+      "doi": "10.48550/arxiv.2402.19173v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2402.19173v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "tables.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.19173v1-tables.html",
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2402.19173v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2404_14219v4": {
+      "doi": "10.48550/arxiv.2404.14219v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2404.14219v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "table.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2404.14219v4-table.html",
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2404.14219v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2407_21783v3": {
+      "doi": "10.48550/arxiv.2407.21783v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2407.21783v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2407.21783v3-authors.html",
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2407.21783v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2410_12881v2": {
+      "doi": "10.48550/arxiv.2410.12881v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2410.12881v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2410.12881v2-authors.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2411_04905v3": {
+      "doi": "10.48550/arxiv.2411.04905v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2411.04905v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2411.04905v3-authors.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2411_04905v3_catalogue": {
+      "doi": "10.48550/arxiv.2411.04905v3",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2411.04905v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2411.04905v3-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2412_04139v4": {
+      "doi": "10.48550/arxiv.2412.04139v4",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2412.04139v4",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2412.04139v4.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2412_10302v1": {
+      "doi": "10.48550/arxiv.2412.10302v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2412.10302v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2412.10302v1-authors.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2412_10302v1_catalogue": {
+      "doi": "10.48550/arxiv.2412.10302v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2412.10302v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2412.10302v1-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2501_08197v1": {
+      "doi": "10.48550/arxiv.2501.08197v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2501.08197v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2501.08197v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2503_04697v2": {
+      "doi": "10.48550/arxiv.2503.04697v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2503.04697v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2503.04697v2-authors.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2503_04697v2_catalogue": {
+      "doi": "10.48550/arxiv.2503.04697v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2503.04697v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2503.04697v2-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2503_19786v1": {
+      "doi": "10.48550/arxiv.2503.19786v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2503.19786v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2503.19786v1-authors.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2504_01943v2": {
+      "doi": "10.48550/arxiv.2504.01943v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2504.01943v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2504.01943v2-authors.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2504_01943v2_catalogue": {
+      "doi": "10.48550/arxiv.2504.01943v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2504.01943v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2504.01943v2-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2504_21318v1": {
+      "doi": "10.48550/arxiv.2504.21318v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2504.21318v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2504.21318v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2504_21798v2": {
+      "doi": "10.48550/arxiv.2504.21798v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2504.21798v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2504.21798v2-authors.html",
+        "notes.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2504.21798v2-notes.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2504_21798v2_catalogue": {
+      "doi": "10.48550/arxiv.2504.21798v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2504.21798v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2504.21798v2-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2505_24864v1": {
+      "doi": "10.48550/arxiv.2505.24864v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2505.24864v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "figures.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2505.24864v1-figures.html",
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2505.24864v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2506_04178v2": {
+      "doi": "10.48550/arxiv.2506.04178v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2506.04178v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "authors.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2506.04178v2-authors.html",
+        "funding.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2506.04178v2-funding.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_notes_2506_04178v2_catalogue": {
+      "doi": "10.48550/arxiv.2506.04178v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/abs/2506.04178v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "catalogue.html": "tests/fixtures/golden_criteria/_scenarios/revision58/notes/2506.04178v2-catalogue.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision57_2404_10830v2": {
+      "doi": "10.48550/arxiv.2404.10830v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2404.10830v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision57/2404.10830v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision57_2412_04403v2": {
+      "doi": "10.48550/arxiv.2412.04403v2",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2412.04403v2",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision57/2412.04403v2.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision57_2506_14965v1": {
+      "doi": "10.48550/arxiv.2506.14965v1",
+      "publisher": "arxiv",
+      "source_url": "https://arxiv.org/html/2506.14965v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision57/2506.14965v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_2502_10341v3": {
+      "doi": "10.48550/arxiv.2502.10341v3",
+      "publisher": "arxiv",
+      "source_url": "https://doi.org/10.48550/arxiv.2502.10341v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision56/2502.10341v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_2503_06823v1": {
+      "doi": "10.48550/arxiv.2503.06823v1",
+      "publisher": "arxiv",
+      "source_url": "https://doi.org/10.48550/arxiv.2503.06823v1",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision56/2503.06823v1.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_2504_06792v3": {
+      "doi": "10.48550/arxiv.2504.06792v3",
+      "publisher": "arxiv",
+      "source_url": "https://doi.org/10.48550/arxiv.2504.06792v3",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision56/2504.06792v3.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_gku359": {
+      "doi": "10.1093/nar/gku359",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gku359",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision56/gku359.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_gky828": {
+      "doi": "10.1093/nar/gky828",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gky828",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision56/gky828.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_gmd_10_2057_2017": {
+      "doi": "10.5194/gmd-10-2057-2017",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/gmd-10-2057-2017",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/gmd-10-2057-2017.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_ascmo_5_37_2019": {
+      "doi": "10.5194/ascmo-5-37-2019",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/ascmo-5-37-2019",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/ascmo-5-37-2019.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_gmd_16_3809_2023": {
+      "doi": "10.5194/gmd-16-3809-2023",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/gmd-16-3809-2023",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/gmd-16-3809-2023.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_gmd_8_3071_2015": {
+      "doi": "10.5194/gmd-8-3071-2015",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/gmd-8-3071-2015",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/gmd-8-3071-2015.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_gmd_9_3975_2016": {
+      "doi": "10.5194/gmd-9-3975-2016",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/gmd-9-3975-2016",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/gmd-9-3975-2016.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_nhess_18_2161_2018": {
+      "doi": "10.5194/nhess-18-2161-2018",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/nhess-18-2161-2018",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/nhess-18-2161-2018.xml",
+        "landing.html": "tests/fixtures/golden_criteria/_scenarios/revision56/nhess-18-2161-2018.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_pgen_1005445": {
+      "doi": "10.1371/journal.pgen.1005445",
+      "publisher": "plos",
+      "source_url": "https://doi.org/10.1371/journal.pgen.1005445",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/pgen.1005445.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision56_tc_15_1215_2021": {
+      "doi": "10.5194/tc-15-1215-2021",
+      "publisher": "copernicus",
+      "source_url": "https://doi.org/10.5194/tc-15-1215-2021",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision56/tc-15-1215-2021.xml"
+      },
+      "fixture_family": "scenario"
+    },
     "scenario_ams_caption_aies-d-23-0093_1": {
       "doi": "10.1175/aies-d-23-0093.1",
       "publisher": "ams",
@@ -31915,6 +32728,179 @@
         "acquisition/supplemental-data.json": "real_replay",
         "acquisition/provenance.json": "derived"
       }
+    },
+    "10.1017_jfm.2025.10637": {
+      "doi": "10.1017/jfm.2025.10637",
+      "publisher": "cambridge",
+      "source_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/refraction-of-nearinertial-waves-by-submesoscale-vorticity-filaments/001733FA70153B297F757B2DFEB92F6B",
+      "title": "Refraction of near-inertial waves by submesoscale vorticity filaments",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Match file controls from the article response to the hydrated supplementary material rows without losing their descriptions or registering duplicate movies.",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1017_jfm.2025.10637/original.html",
+        "acquisition/main-document.html": "tests/fixtures/golden_criteria/10.1017_jfm.2025.10637/acquisition/main-document.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1017_jfm.2025.10637/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1017_jfm.2026.11336": {
+      "doi": "10.1017/jfm.2026.11336",
+      "publisher": "cambridge",
+      "source_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/trapping-of-nearinertial-waves-and-critical-layer-formation-in-baroclinic-currents/B3D5B14BCBC9FDE9F4F0D5D664F5D434",
+      "title": "Trapping of near-inertial waves and critical layer formation in baroclinic currents",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "purpose": "Match file controls from the article response to the hydrated supplementary material rows without losing their descriptions or registering duplicate movies.",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1017_jfm.2026.11336/original.html",
+        "acquisition/main-document.html": "tests/fixtures/golden_criteria/10.1017_jfm.2026.11336/acquisition/main-document.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1017_jfm.2026.11336/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "scenario_revision58_gkv777": {
+      "doi": "10.1093/nar/gkv777",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gkv777",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/oxford/gkv777.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_gkp1204": {
+      "doi": "10.1093/nar/gkp1204",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gkp1204",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/oxford/gkp1204.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_gkq871": {
+      "doi": "10.1093/nar/gkq871",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gkq871",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/oxford/gkq871.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_gki490": {
+      "doi": "10.1093/nar/gki490",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gki490",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/oxford/gki490.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_gkx1132": {
+      "doi": "10.1093/nar/gkx1132",
+      "publisher": "oxfordacademic",
+      "source_url": "https://doi.org/10.1093/nar/gkx1132",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/oxford/gkx1132.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_essd_9_927_2017": {
+      "doi": "10.5194/essd-9-927-2017",
+      "publisher": "copernicus",
+      "source_url": "https://essd.copernicus.org/articles/9/927/2017/essd-9-927-2017.xml",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/xml/essd-9-927-2017.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_gmd_9_2809_2016": {
+      "doi": "10.5194/gmd-9-2809-2016",
+      "publisher": "copernicus",
+      "source_url": "https://gmd.copernicus.org/articles/9/2809/2016/gmd-9-2809-2016.xml",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/xml/gmd-9-2809-2016.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_gmd_11_3659_2018": {
+      "doi": "10.5194/gmd-11-3659-2018",
+      "publisher": "copernicus",
+      "source_url": "https://gmd.copernicus.org/articles/11/3659/2018/gmd-11-3659-2018.xml",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/xml/gmd-11-3659-2018.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_fpubh_2021_682341": {
+      "doi": "10.3389/fpubh.2021.682341",
+      "publisher": "frontiers",
+      "source_url": "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2021.682341/xml",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/xml/fpubh.2021.682341.xml",
+        "supplemental-data.json": "tests/fixtures/golden_criteria/_scenarios/revision58/xml/supplemental-data.json"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_fgene_2015_00197": {
+      "doi": "10.3389/fgene.2015.00197",
+      "publisher": "frontiers",
+      "source_url": "https://www.frontiersin.org/journals/genetics/articles/10.3389/fgene.2015.00197/xml",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.xml": "tests/fixtures/golden_criteria/_scenarios/revision58/xml/fgene.2015.00197.xml"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_tandf_article": {
+      "doi": "10.1080/10095020.2020.1864232",
+      "publisher": "tandf",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/10095020.2020.1864232",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/tandf/article.html"
+      },
+      "fixture_family": "scenario"
+    },
+    "scenario_revision58_tandf_correction": {
+      "doi": "10.1080/10095020.2021.1903714",
+      "publisher": "tandf",
+      "source_url": "https://www.tandfonline.com/doi/full/10.1080/10095020.2021.1903714",
+      "origin_kind": "real_excerpt",
+      "usage_kind": "content",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/revision58/tandf/correction.html"
+      },
+      "fixture_family": "scenario"
     }
   },
   "rejected_sources": [

@@ -68,6 +68,13 @@ def _origin(item: Mapping[str, Any] | ObjectOrigin) -> ObjectOrigin:
     return ObjectOrigin(**{**item, "source": SourceRef(**item["source"])})
 
 
+def _preview_acceptance(locator, status, accepted):
+    # A descriptor for a later download still needs the publisher's decision.
+    if status == "not_requested":
+        return True if locator.get("preview_accepted") in {True, "true"} else None
+    return accepted
+
+
 def source_anchor(asset: Mapping[str, Any]) -> str:
     anchor = (
         asset.get("source_anchor")
@@ -859,14 +866,11 @@ class ObjectRegistry:
                         no_binary_required=False,
                         download_tier=rep.download_tier,
                         binding_status=rep.binding_status,
-                        preview_accepted=(
-                            True
-                            if rep.source_locator.get("preview_accepted")
-                            in {True, "true"}
-                            else None
-                        )
-                        if rep.acquisition_status == "not_requested"
-                        else rep.preview_accepted,
+                        preview_accepted=_preview_acceptance(
+                            rep.source_locator,
+                            rep.acquisition_status,
+                            rep.preview_accepted,
+                        ),
                         source_kind=rep.source_kind,
                         capture_kind=rep.capture_kind,
                         conversion=rep.conversion,
@@ -1664,7 +1668,11 @@ def descriptors(index):
         a.update(
             representation_id=rep["representation_id"],
             download_tier=rep["download_tier"],
-            preview_accepted=rep["preview_accepted"],
+            preview_accepted=_preview_acceptance(
+                rep["source_locator"],
+                rep["acquisition_status"],
+                rep["preview_accepted"],
+            ),
             no_binary_required=rep["acquisition_status"] == "no_binary_required",
             source_kind=rep["source_kind"],
             binding_status=rep["binding_status"],

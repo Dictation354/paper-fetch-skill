@@ -768,7 +768,11 @@ def test_frontiers_unresolved_supplementary_asset_maps_to_landing_anchor(
             "message": "Frontiers supplementary entry did not expose a downloadable URL.",
         }
     ]
-    assert [call["url"] for call in transport.calls] == [XML_URL, SUPPLEMENT_API_URL]
+    assert [call["url"] for call in transport.calls] == [
+        XML_URL,
+        CANONICAL_FULL_URL,
+        SUPPLEMENT_API_URL,
+    ]
 
 
 @mock.patch(
@@ -1058,6 +1062,7 @@ def test_standalone_supplement_uses_known_xml_and_one_lookup(tmp_path, resolved)
         )
     assert [call["url"] for call in transport.calls] == [
         XML_URL,
+        CANONICAL_FULL_URL,
         SUPPLEMENT_API_URL,
         *([SUPPLEMENT_URL] if resolved else []),
     ]
@@ -1215,6 +1220,46 @@ def test_frontiers_nlm_identifiers_keep_mixed_citation_text_and_tails():
         assert printed in ref.raw and printed in md
 
 
+def test_redirected_frontiers_metadata_requires_same_xml_and_article_address():
+    from tests.support.verification.source_audit import audit_source
+
+    raw = _frontiers_xml().replace(
+        b"</article-meta>",
+        b"<kwd-group><kwd><italic>TP53</italic> gene</kwd></kwd-group></article-meta>",
+    )
+    client = FrontiersClient(
+        _frontiers_transport({XML_URL: http_response(XML_URL, raw, "text/xml")}), {}
+    )
+    meta = {"doi": DOI, "landing_page_url": LEGACY_FULL_URL}
+    payload = client.fetch_raw_fulltext(DOI, meta)
+    article = client.to_article_model(meta, payload)
+    assert article.metadata.landing_page_url == CANONICAL_FULL_URL
+    assert article.metadata.keywords == ["*TP53* gene"]
+
+    def mismatches():
+        return {
+            issue["target"]
+            for issue in audit_source(payload.content, article)["checks"]["issues"]
+            if issue["code"] == "metadata_mismatch"
+        }
+
+    assert not mismatches()
+    article.metadata.landing_page_url = XML_URL
+    assert mismatches() == {"metadata.landing_page_url"}
+    article.metadata.landing_page_url = CANONICAL_FULL_URL
+    article.metadata.keywords = ["TP53 gene"]
+    assert mismatches() == {"metadata.keywords"}
+    article.metadata.keywords = ["*TP53* gene"]
+    inputs = payload.content.source_inputs
+    inputs.parameters["landing_url"] = TARGET_CANONICAL_FULL_URL
+    assert mismatches() == {"metadata.landing_page_url"}
+    inputs.parameters["landing_url"] = CANONICAL_FULL_URL
+    inputs.sources.resolver_metadata["landing_page_url"] = LEGACY_FULL_URL.replace(
+        DOI, TARGET_DOI
+    )
+    assert mismatches() == {"metadata.landing_page_url"}
+
+
 def test_frontiers_jats_role_targets_fundref_fields_and_graphic_alt():
     # Constructed positive and negative controls for the original field boundaries.
     from tests.support.verification.source_audit import audit_source
@@ -1324,7 +1369,11 @@ def test_frontiers_attached_and_independent_indexes_keep_only_the_file_control(
     with RuntimeContext(env={}, transport=FixtureHtmlTransport({})) as context:
         payload = extract_source_payload(client, snapshot, context)
         replayed = client.to_article_model(metadata, payload, context=context)
-    assert [call["url"] for call in transport.calls] == [XML_URL, SUPPLEMENT_API_URL]
+    assert [call["url"] for call in transport.calls] == [
+        XML_URL,
+        CANONICAL_FULL_URL,
+        SUPPLEMENT_API_URL,
+    ]
     url = SUPPLEMENT_URL if resolved else CANONICAL_FULL_URL + "#supplementary-material"
     for article in (result.article, replayed):
         assert article.object_registry is not None
@@ -1466,6 +1515,59 @@ def test_frontiers_mathml_reference_checks_require_the_ordered_title_and_scripts
             and "reference_title" in i["source"]
             for i in audit_source(content, article)["checks"]["issues"]
         )
+
+
+def test_frontiers_caption_dollar_counts_and_adjacent_emphasis():
+    # F2 in fnins.2023.1134153 includes a text dollar and two MathML runs.
+    # Compare the compiler's escaped symbols and the delivered fences separately.
+    from xml.etree import ElementTree
+
+    from paper_fetch.models.segments import MathInline, SourceRef
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.formula_fidelity import check_formula
+    from tests.support.verification.inline_fidelity import (
+        check_content,
+        markdown_events,
+    )
+
+    for count in (2, 3):
+        symbols = "<mi>&#x0024;</mi>" * count
+        node = ElementTree.fromstring(f"<math><mrow>{symbols}</mrow></math>")
+        source = SourceRef("primary", "/math[1]", "formula")
+        escaped = r"\$" * count
+        expression = MathInline(source, escaped)
+        checks = Checks()
+        assert check_formula(checks, node, expression, source="F2", target="caption")
+        assert not checks.issues
+        for wrong in (escaped[:-2], "$" * count):
+            assert not check_formula(
+                Checks(),
+                node,
+                replace(expression, latex=wrong),
+                source="F2",
+                target="caption",
+            )
+
+        expected = [("math", expression), ("em", ""), ("text", "p"), ("/em", "")]
+        delivered = f"$$ {escaped} $$*p*"
+        for spelling in (
+            delivered,
+            delivered.replace(escaped, escaped[:-2]),
+            delivered.replace("*p*", "p"),
+        ):
+            checks = Checks()
+            check_content(
+                checks,
+                "F2",
+                "body.md",
+                expected,
+                markdown_events(spelling),
+                rendered=True,
+            )
+            if spelling == delivered:
+                assert not checks.issues
+            else:
+                assert "artifact_semantics_mismatch" in checks.codes("G5")
 
 
 def test_frontiers_only_terminal_author_credits_belong_to_the_declarations():
@@ -1840,3 +1942,66 @@ def test_frontiers_linked_file_needs_no_page_number():
     assert "frontiers_article_id" not in result.content.source_inputs.parameters
     [control] = result.article.diagnostics["attached_supplementary"]["assets"]
     assert control["url"] == SUPPLEMENT_URL
+
+
+def test_numbered_controls_distinguish_omitted_files_from_conflicting_names():
+    from paper_fetch.providers._frontiers_assets import apply_supplementary_urls
+
+    for numbers, bound in (((2,), [2]), ((2, 3), []), ((1, 2, 3), [1, 2])):
+        controls = [{"source_href": f"Table_{i}.docx"} for i in (1, 2)]
+        entries = [
+            {
+                "name": f"Table {i}.DOCX",
+                "downloadUrl": SUPPLEMENT_URL.replace("Table_1", f"Table_{i}"),
+            }
+            for i in numbers
+        ]
+        apply_supplementary_urls(controls, SUPPLEMENT_API_URL, entries, None)
+        assert [i for i, a in enumerate(controls, 1) if a.get("download_url")] == bound
+
+
+def test_frontiers_legacy_grants_follow_sibling_rids_and_preserve_number_order():
+    from tests.support.verification.source_audit import audit_source
+
+    xml = _frontiers_xml(table_xml=" ").replace(
+        b"</article-meta>",
+        b"""<grant-num rid="two">02</grant-num>
+        <grant-num rid="one">01</grant-num>
+        <grant-num rid="unknown">Unlinked</grant-num>
+        <custom-meta><grant-num rid="two">Nested</grant-num></custom-meta>
+        <grant-sponsor id="one">Agency</grant-sponsor>
+        <grant-sponsor id="two">Agency</grant-sponsor>
+        <grant-num rid="two">03</grant-num>
+        </article-meta>""",
+    )
+    content, article = _frontiers_variant(xml)
+    first, second = article.metadata.funding
+    assert (first.funding_id, first.award_numbers) == ("one", ["01"])
+    assert (second.funding_id, second.award_numbers) == ("two", ["02", "03"])
+    assert not audit_source(content, article)["checks"]["issues"]
+    second.award_numbers.reverse()
+    assert any(
+        i["code"] == "attribution_mismatch"
+        for i in audit_source(content, article)["checks"]["issues"]
+    )
+
+
+def test_frontiers_formula_operators_keep_triangle_and_arrow_directions():
+    from xml.etree import ElementTree
+
+    from tests.support.verification.formula_fidelity import _latex_symbols, _mathml
+
+    # fmars.2023.1085679 M25 and fmars.2019.00430 M2, M3.
+    node = ElementTree.fromstring(
+        "<math><mo>△</mo><mi>ψ</mi><mo>↓</mo><mo>-</mo><mo>↑</mo></math>"
+    )
+    expected = tuple(_mathml(node))
+    value = r"\left. \bigtriangleup \psi \middle\downarrow - \middle\uparrow \right."
+    assert tuple(_latex_symbols(value)) == expected
+    for wrong in (
+        value.replace(r"\bigtriangleup", r"\Delta"),
+        value.replace(r"\bigtriangleup", ""),
+        value.replace(r"\downarrow", r"\uparrow"),
+        value.replace(r"\middle\uparrow", ""),
+    ):
+        assert tuple(_latex_symbols(wrong)) != expected

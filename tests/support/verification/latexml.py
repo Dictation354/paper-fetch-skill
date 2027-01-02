@@ -966,6 +966,28 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
         if catalogue
         else []
     )
+    if versioned and len(people) > len(versioned):
+        names = people[: len(versioned)]
+        suffix = people[len(versioned) :]
+        numbers = [p.select_one(":scope > sup.ltx_sup") for p in suffix]
+        if (
+            all(
+                marker
+                and marker.get_text(strip=True).isdigit()
+                and not str(marker.previous_sibling or "").strip()
+                and isinstance(marker.next_sibling, str)
+                and marker.next_sibling.strip()
+                for marker in numbers
+            )
+            and [str(n.contents[0]).strip() if n.contents else "" for n in names]
+            == versioned
+            and {
+                m.get_text(strip=True) for n in names for m in n.select(":scope > sup")
+            }
+            == {m.get_text(strip=True) for m in numbers}
+        ):
+            people = names
+            unit_rows.extend(suffix)
     separate = not people and _check_separate_byline(root, versioned, article, verify)
     if not people and not cards and not separate:
         return
@@ -1050,7 +1072,69 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
     confirmed = _detached_contribution(
         root, data, people, versioned, by_source, verify, stars
     )
+    observed_notes = set(confirmed.values())
+    if len(people) == 2 and all(p.select_one(".ltx_parbox > .ltx_p") for p in people):
+        printed = [
+            name.strip() for name in people[0].get_text(" ", strip=True).split(",")
+        ]
+        if [name.removesuffix("*") for name in printed] == versioned:
+            first = source_selector(people[0])
+            verify(
+                data.authors == versioned and by_source[first] == cards,
+                first,
+                "authors",
+            )
+            declaration = root.select_one(
+                "article > .ltx_role_footnotetext:has(+ h1) .ltx_note_content"
+            )
+            if declaration:
+                text = "".join(
+                    s
+                    for s in declaration.strings
+                    if not s.find_parent("annotation")
+                    and not s.find_parent(class_=["ltx_note_mark", "ltx_note_type"])
+                )
+                if text.strip().startswith("*,† denote equal contribution."):
+                    owners = [
+                        a.author_id
+                        for a, n in zip(cards, printed, strict=False)
+                        if n.endswith("*")
+                    ]
+                    position = source_selector(declaration)
+                    records = [
+                        c for c in data.contributions if c.source_selector == position
+                    ]
+                    verify(
+                        len(records) == 1
+                        and records[0].role == "equal_contribution"
+                        and records[0].author_ids == owners
+                        and [
+                            a.author_id
+                            for a in cards
+                            if a.equal_contribution
+                            and records[0].record_id in a.contribution_ids
+                        ]
+                        == owners,
+                        position,
+                        "contributions",
+                    )
+                    observed_notes.add(position)
+            _check_byline_notes(
+                root, data, by_source, verify, url, observed_notes, shared=True
+            )
+            return
+    if len(people) == 1 and len(versioned) > 1 and data.authors == versioned:
+        for address in root.select(
+            ".ltx_authors .ltx_role_affiliation:last-child > .ltx_font_typewriter:only-of-type, "
+            ".ltx_authors .ltx_role_affiliation:last-child > .ltx_contact_name + .ltx_font_typewriter"
+        ):
+            if re.fullmatch(
+                r"\{[^{}\s@,]+(?:,\s*[^{}\s@,]+)+\}@[^\s@,{}]+",
+                address.get_text(strip=True),
+            ):
+                shared_address = address.parent
     wrapped = {}
+    contribution_keys = {}
     for node in people:
         path = source_selector(node)
         group = by_source.get(path, ())
@@ -1074,9 +1158,122 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
                 )
             )
         )
+        if (
+            macro := node.select_one(":scope > .ltx_ERROR.undefined")
+        ) and macro.get_text(strip=True) == r"\authfootnotemark":
+            number = str(macro.next_sibling).strip()
+            if number.isdigit() and any(
+                marker.get_text(strip=True) == r"\authfootnotetext"
+                and re.match(
+                    number + r"(?!\d)",
+                    marker.find_next_sibling("p").get_text(strip=True),
+                )
+                for marker in root.select(
+                    "article > .ltx_para:has(+ h1.ltx_title_document) > .ltx_ERROR:has(+ p)"
+                )
+            ):
+                names = _identity_text(str(macro.previous_sibling))
         markers = [
             m for m in node.select("sup, math") if not m.find_parent(class_="ltx_note")
         ]
+        # A star or dagger in a separately styled name does not establish
+        # an institutional edge without a keyed affiliation.
+        if (
+            len(group) > 1
+            and all(m.find_parent("span", class_="ltx_font_bold") for m in markers)
+            and not any(unit.source_label for unit in units.values())
+            and all(m.get_text(strip=True) in {"*", "†"} for m in markers)
+            and [a.display_name for a in group]
+            == [
+                "".join(t for t in b.strings if not t.find_parent("sup"))
+                .strip()
+                .lstrip("\u200b")
+                for b in node.select(":scope > .ltx_font_bold")
+            ]
+        ):
+            markers = []
+        if len(group) > 1 and [a.display_name for a in group] == versioned:
+            for mark in markers[len(group) :]:
+                if not (
+                    isinstance(mark.next_sibling, str)
+                    and mark.next_sibling.strip().casefold() == "equal contribution."
+                ):
+                    continue
+                key = mark.get_text(strip=True)
+                location = source_selector(mark)
+                contributors = [
+                    c for c in data.contributions if c.source_selector == location
+                ]
+                owners = [
+                    a.author_id
+                    for a, tag in zip(group, markers, strict=False)
+                    if key in tag.get_text(strip=True)
+                ]
+                verify(
+                    len(contributors) == 1
+                    and contributors[0].role == "equal_contribution"
+                    and contributors[0].author_ids == owners
+                    and [
+                        a.author_id
+                        for a in group
+                        if a.equal_contribution
+                        and contributors[0].record_id in a.contribution_ids
+                    ]
+                    == owners,
+                    location,
+                    "contributions",
+                )
+                observed_notes.add(location)
+                contribution_keys[path] = key
+        if owner and group and [a.display_name for a in group] == versioned:
+            keys = owner.select(".ltx_role_correspondent sup.ltx_sup")
+            for key in keys:
+                symbol = key.get_text(strip=True)
+                value = str(key.next_sibling).strip().removeprefix(": ")
+                if value not in {
+                    "Core contributors.",
+                    "Project lead.",
+                    "Corresponding author.",
+                }:
+                    continue
+                # A marker follows the last name before it, not necessarily
+                # the next person in the full list (unmarked names can intervene).
+                credited = [
+                    a.author_id
+                    for a in group
+                    if any(
+                        symbol in mark.get_text(strip=True).split(",")
+                        and str(mark.previous_sibling).split(",")[-1].strip()
+                        == a.display_name
+                        for mark in markers
+                    )
+                ]
+                position = source_selector(key)
+                contact = value == "Corresponding author."
+                records = data.author_notes if contact else data.contributions
+                found = [n for n in records if n.source_selector == position]
+                verify(
+                    len(found) == 1
+                    and found[0].source_text == value
+                    and found[0].author_ids == credited
+                    and found[0].role
+                    == ("correspondence" if contact else "contribution")
+                    and [
+                        a.author_id
+                        for a in group
+                        if (
+                            a.corresponding and found[0].record_id in a.note_ids
+                            if contact
+                            else found[0].record_id in a.contribution_ids
+                        )
+                    ]
+                    == credited,
+                    position,
+                    "author_notes",
+                )
+                observed_notes.add(position)
+            if keys and all(source_selector(key) in observed_notes for key in keys):
+                markers = []
         definitions = [
             m
             for m in node.select(":scope > .ltx_text:only-child > sup.ltx_sup")
@@ -1104,7 +1301,7 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
             name = _identity_text(author.display_name)
             names = names.lstrip(",")
             if i and not names.startswith(name):
-                names = names.removeprefix("and")
+                names = names.removeprefix("and").removeprefix("&")
             verify(names.startswith(name), path, "authors")
             names = names.removeprefix(name)
             actual = [units[k] for k in author.affiliation_ids if k in units]
@@ -1138,6 +1335,15 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
                 )
                 if path in wrapped:
                     symbols = symbols.removeprefix("∗")
+                if path in contribution_keys:
+                    symbols = symbols.replace(contribution_keys[path], "")
+                    # Multiple unit IDs follow the order of the definitions.
+                    verify(
+                        sorted(symbols) == sorted(a.source_label or "" for a in actual),
+                        path,
+                        "author_records.affiliation_ids",
+                    )
+                    continue
                 verify(
                     _identity_text(symbols).replace(",", "")
                     == "".join(a.source_label or "" for a in actual),
@@ -1168,6 +1374,15 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
         and full == versioned
         and all(s.endswith(",") for s in lines[:-1])
     )
+    shared_rows = set()
+    if len(continuation) == 1 and full == versioned:
+        row = continuation[0]
+        prefix = row.find(class_="ltx_font_bold").previous_sibling
+        if isinstance(prefix, str) and prefix.strip() == "[1pt]":
+            shared_rows = {
+                id(row),
+                *(id(f) for f in row.find_next_siblings(class_="ltx_role_affiliation")),
+            }
     for field in fields:
         extra = by_source.get(source_selector(field), ())
         printed = _identity_text(
@@ -1181,6 +1396,8 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
                 )
             )
         )
+        if id(field) in shared_rows:
+            printed = printed.removeprefix("[1pt]")
         prefix = [card.display_name for card in order]
         remaining = cited[len(prefix) :]
         if (
@@ -1242,6 +1459,27 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
                         class_=["ltx_contact_name", "ltx_role_footnote"]
                     )
                 )
+                if id(field) in shared_rows:
+                    members = []
+                    value = value.strip().removeprefix("[1pt]").strip()
+                    if field.select_one("a.ltx_url[href]") or re.fullmatch(
+                        r"\{[^{}]+\}@\S+", value
+                    ):
+                        matches = [
+                            n for n in data.author_notes if n.source_selector == path
+                        ]
+                        verify(
+                            not bound
+                            and len(matches) == 1
+                            and not matches[0].author_ids
+                            and matches[0].source_text == value
+                            and matches[0].links
+                            == [a["href"] for a in field.select("a[href]")],
+                            path,
+                            "author_notes",
+                        )
+                        observed_notes.add(path)
+                        continue
                 verify(
                     len(bound) == 1
                     and _identity_text(bound[0].text)
@@ -1263,6 +1501,8 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
                     seen.append(u.affiliation_id)
         for mark in marks:
             key = source_selector(mark)
+            if key in observed_notes:
+                continue
             symbol = (
                 mark.get_text(strip=True)
                 if mark.name == "sup"
@@ -1285,7 +1525,7 @@ def check_byline(checks, root, article, resolver, url, catalogue=None):
         by_source,
         verify,
         url,
-        set(confirmed.values()),
+        observed_notes,
         shared=bool(stars),
         shared_address=shared_address,
     )
@@ -1323,7 +1563,7 @@ def _check_byline_notes(
             )
         )
         value = public_field(value)
-        if shared and creator:
+        if field is shared_address or shared and creator:
             members = []
         elif row := field.find_parent(class_="ltx_role_affiliation"):
             names = by_source.get(source_selector(row), ())
@@ -1602,7 +1842,7 @@ def check_section_owners(checks, root, paths, headings):
 
 
 def program_control(listing, program):
-    """Claim a plain-text download only for its byte-matched program."""
+    """Check literal lines against the download and diff escapes against both layers."""
     if not isinstance(listing, Tag) or not listing.css.match(
         "div.ltx_listing.ltx_lstlisting"
     ):
@@ -1612,10 +1852,42 @@ def program_control(listing, program):
     )
     if not control:
         return None
-    raw = base64.b64decode(control["href"].partition(",")[2], validate=True).decode()
+    try:
+        raw = base64.b64decode(
+            control["href"].partition(",")[2], validate=True
+        ).decode()
+    except ValueError:
+        return None
     runs = getattr(program, "colors", ())
     if not runs:
-        return control if raw == program.text else None
+        if r"~\diff" not in raw:
+            return control if raw == program.text else None
+        rows = listing.find_all(class_="ltx_listingline", recursive=False)
+        source = raw.split("\n")
+        actual = program.text.split("\n")
+        if len(source) != len(actual):
+            return None
+        for i, (value, line) in enumerate(zip(source, actual, strict=True)):
+            if not value.startswith((r"~\diffadd{", r"~\diffremove{")):
+                if line != value:
+                    return None
+                continue
+            command, _, argument = value.partition("{")
+            sign = {r"~\diffadd": "+", r"~\diffremove": "-"}.get(command)
+            if not sign or not argument.endswith("}~") or i >= len(rows):
+                return None
+            if not line.startswith(sign) or rows[i].get_text().rstrip("\n") != line:
+                return None
+            body = argument[:-2]
+            code = line[1:]
+            if body.startswith(r"\hspace*{"):
+                _, _, body = body.partition("}")
+                if not code or not code[0].isspace():
+                    return None
+                code = code.lstrip()
+            if code != body:
+                return None
+        return control
     # Reinsert the paired escapes using model offsets. A coloured region can
     # go across several source lines, including an intervening empty line.
     result = []
@@ -1799,7 +2071,11 @@ def check_latexml(
         key = paths[id(listing)]
         blocks_here = programs.get(key, ())
         if not blocks_here:
-            continue  # Unclaimed controls and missing captions are checked separately.
+            if listing.select_one(
+                ':scope > .ltx_listing_data > a[download][href^="data:text/plain;base64,"]'
+            ):
+                checks.issue("G4", "block_boundary_lost", rid + key)
+            continue
         block = blocks_here[0]
         checks.check(
             "G4",
@@ -1924,9 +2200,7 @@ def check_latexml(
     }
     for note in node.select(
         "span.ltx_note:is(.ltx_role_footnote, .ltx_role_endnote), "
-        ":scope > .ltx_abstract + span.ltx_note.ltx_role_footnotetext, "
-        ":scope > .ltx_abstract + .ltx_pagination.ltx_role_newpage:empty "
-        "+ span.ltx_note.ltx_role_footnotetext, "
+        ":scope > span.ltx_note.ltx_role_footnotetext, "
         ":scope > .ltx_keywords + span.ltx_note.ltx_role_affiliationnotice"
     ):
         content = note.select_one(".ltx_note_content")
@@ -1965,8 +2239,7 @@ def check_latexml(
             continue
         i, section, block = actual
         if note.css.match(
-            ".ltx_abstract + .ltx_role_footnotetext, "
-            ".ltx_abstract + .ltx_pagination.ltx_role_newpage:empty + .ltx_role_footnotetext, "
+            "article > .ltx_role_footnotetext, "
             ".ltx_keywords + .ltx_role_affiliationnotice"
         ):
             checks.check(
@@ -2016,13 +2289,114 @@ def check_latexml(
     _check_graphics(checks, node, resource, paths, objects, links, programs)
 
 
+def _caption_images(checks, resource, paths, objects, outer, parent):
+    images = outer.select(":scope > figcaption > img.ltx_graphics[src]")
+    if not images:
+        return set()
+    rid = resource.resource_id
+    expected = [paths[id(img)] for img in images]
+    members = [
+        (origin.source.node_path, obj)
+        for obj in objects
+        for origin in obj.origins
+        if origin.role == "image"
+        and origin.source.resource_id == rid
+        and origin.source.node_path in expected
+    ]
+    checks.check(
+        "G4",
+        [path for path, _ in members] == expected
+        and parent is not None
+        and [
+            (item.source.node_path, item.object_id, item.role)
+            for item in walk_content(parent.rich_caption)
+            if isinstance(item, ObjectEmbed) and item.source.node_path in expected
+        ]
+        == [(path, obj.object_id, "image") for path, obj in members],
+        "block_order_changed",
+        rid + paths[id(outer)],
+    )
+    for img, (path, obj) in zip(images, members, strict=False):
+        checks.check(
+            "G3",
+            parent is not None
+            and obj.parent_object_id == parent.object_id
+            and obj.parent_role == "caption"
+            and [
+                rep.source_locator.get("url")
+                for rep in obj.representations
+                if rep.role == "image"
+            ]
+            == [urljoin(resource.url, img["src"])],
+            "object_binding_unresolved",
+            rid + path,
+            obj.object_id,
+        )
+    return set(expected)
+
+
+def _panel_groups(checks, rid, paths, objects, definitions, outer, parent, graphics):
+    # A panel with two plots of its own is a distinct intermediate object.
+    # A column wrapping other labelled figures is only a layout container.
+    groups = {}
+    containers = set()
+    for panel in outer.select("figure.ltx_figure_panel"):
+        if panel.find_parent("figure") is not outer:
+            continue
+        plots = [g for g in graphics if g.find_parent("figure") is panel]
+        if len(plots) < 2:
+            continue
+        location = paths[id(panel)]
+        container = definitions.get(location)
+        checks.check(
+            "G4",
+            container is not None
+            and container.kind == "figure_panel"
+            and container.parent_role == "panel"
+            and container.parent_object_id == parent.object_id
+            and [r.role for r in container.representations] == ["structured_markdown"],
+            "object_binding_unresolved",
+            rid + location,
+            parent.object_id,
+        )
+        containers.add(id(panel))
+        for plot in plots:
+            groups[id(plot)] = container
+    if groups:
+        nodes = containers | {id(graphic) for graphic in graphics}
+        order = [
+            paths[id(outer)],
+            *(paths[id(n)] for n in outer.descendants if id(n) in nodes),
+        ]
+        checks.check(
+            "G4",
+            [
+                origin.source.node_path
+                for obj in objects
+                for origin in obj.origins
+                if origin.source.resource_id == rid and origin.source.node_path in order
+            ]
+            == order,
+            "block_order_changed",
+            rid + paths[id(outer)],
+            parent.object_id,
+        )
+    return groups
+
+
 def _check_graphics(checks, node, resource, paths, objects, links, programs):
     """Each printed figure owns its media, whether in one float or in a shared layout."""
     rid = resource.resource_id
-    for svg in node.select(
+    pictures = node.select(
         ".ltx_inline-block svg.ltx_picture:has(foreignobject), "
-        "figure svg.ltx_picture:has(img[src])"
-    ):
+        "figure svg.ltx_picture:has(img[src], svg)"
+    )
+    picture_ids = {id(picture) for picture in pictures}
+    for svg in pictures:
+        # An embedded drawing must survive in its containing vector. It does
+        # not have a second independent image representation.
+        if any(id(parent) in picture_ids for parent in svg.parents):
+            continue
         location = paths[id(svg)]
         images = [
             (obj, rep.source_locator)
@@ -2043,6 +2417,26 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
         obj, locator = images[0]
         raw = base64.b64decode(locator["url"][len(prefix) :], validate=True)
         vector = ElementTree.fromstring(raw)
+        if svg.select_one("foreignobject :is(svg, pre, code)"):
+            children = [
+                (item.tag, item.get("id"), "".join(item.itertext()))
+                for item in vector.iter()
+                if item is not vector
+                and item.tag.split("}")[-1] in {"svg", "pre", "code"}
+            ]
+            expected = [
+                (
+                    "{http://www.w3.org/2000/svg}svg"
+                    if child.name == "svg"
+                    else "{http://www.w3.org/1999/xhtml}" + child.name,
+                    child.get("id"),
+                    child.get_text(),
+                )
+                for child in svg.select("svg, pre, code")
+            ]
+            checks.check(
+                "G4", children == expected, "inline_semantics_lost", rid + location
+            )
         checks.check(
             "G4",
             "".join(vector.itertext()) == svg.get_text()
@@ -2330,14 +2724,13 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
                 )
                 targets[figure["id"]] = owner
     for outer in node.select("figure.ltx_figure"):
-        if (
-            outer.select_one(".ltx_tag_table")
-            or outer.find("table", class_="ltx_tabular")
-            and outer.find("figure")
-        ):
+        if outer.select_one(".ltx_tag_table"):
             continue
-        if (ancestor := outer.find_parent("figure")) and not ancestor.find(
-            "table", class_="ltx_tabular"
+        ancestor = outer.find_parent("figure")
+        if ancestor and (
+            not ancestor.find("table", class_="ltx_tabular")
+            or ancestor.select_one(":scope > figcaption .ltx_tag_figure")
+            and ancestor.find("table", class_="ltx_figure_panel")
         ):
             continue
         graphics = [
@@ -2345,7 +2738,24 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
             for img in outer.select("img, object[data], svg.ltx_picture")
             if not img.find_parent(["figcaption", "svg", "object"])
         ]
-        if not graphics:
+        grids = [
+            grid
+            for grid in outer.select("table.ltx_tabular")
+            if grid.find_parent(["figure", "table", "figcaption"]) is outer
+            and (
+                grid.find_parent(class_="ltx_figure_panel")
+                or "ltx_figure_panel" in grid.get("class", ())
+                or grid.find("th")
+                and grid.find(["img", "object"])
+            )
+        ]
+        if (
+            outer.find("table", class_="ltx_tabular")
+            and outer.find("figure")
+            and not grids
+        ):
+            continue
+        if not graphics and not grids:
             continue
         root = paths[id(outer)]
         parent = definitions.get(root)
@@ -2367,6 +2777,11 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
                 )
             )
         ]
+        tabular = len(numbers) == 1 and bool(grids)
+        if tabular:
+            graphics = [img for img in graphics if not img.find_parent("table")]
+        elif not graphics:
+            continue
         independent = len(set(numbers)) == len(graphics) > 1
         if independent:
             checks.check("G3", parent is None, "object_binding_unresolved", rid + root)
@@ -2379,7 +2794,7 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
             )
             if not parent:
                 continue
-            if len(graphics) > 1 or nested_panel:
+            if len(graphics) > 1 or nested_panel or tabular:
                 checks.check(
                     "G3",
                     [r.role for r in parent.representations] == ["structured_markdown"],
@@ -2387,6 +2802,77 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
                     rid + root,
                     parent.object_id,
                 )
+            if tabular:
+                # A single printed figure number covers all plots and grids
+                # in their original interleaving, not the caption's symbols.
+                panel_ids = {id(p) for p in grids}
+                for graphic in graphics:
+                    owner = graphic.find_parent("figure")
+                    panel_ids.add(id(graphic if owner is outer else owner))
+                panels = [p for p in outer.descendants if id(p) in panel_ids]
+                children = [
+                    obj
+                    for obj in objects
+                    if obj.parent_object_id == parent.object_id
+                    and obj.parent_role != "caption"
+                ]
+                checks.check(
+                    "G4",
+                    [paths[id(p)] for p in panels]
+                    == [child.origins[0].source.node_path for child in children],
+                    "block_order_changed",
+                    rid + root,
+                    parent.object_id,
+                )
+                checks.check(
+                    "G3",
+                    len(panels) == len(children)
+                    and parent.label == "Figure " + numbers[0]
+                    and parent.caption_bound
+                    and outer.get("id") in parent.reference_targets
+                    and all(
+                        p.name != "table"
+                        or (
+                            child.kind == "table"
+                            and child.parent_role == "table_body"
+                            and [part.source.node_path for part in child.parts]
+                            == [paths[id(p)]]
+                        )
+                        for p, child in zip(panels, children, strict=True)
+                    ),
+                    "object_binding_unresolved",
+                    rid + root,
+                    parent.object_id,
+                )
+        icons.update(_caption_images(checks, resource, paths, objects, outer, parent))
+        groups = (
+            _panel_groups(
+                checks, rid, paths, objects, definitions, outer, parent, graphics
+            )
+            if parent and not independent
+            else {}
+        )
+        for glyph in outer.select(":scope > figcaption svg.ltx_picture"):
+            location = paths[id(glyph)]
+            icons.add(location)
+            checks.check(
+                "G3",
+                bool(
+                    parent
+                    and [
+                        obj.parent_object_id
+                        for obj in objects
+                        if obj.parent_role == "caption"
+                        and any(
+                            o.role == "image" and o.source.node_path == location
+                            for o in obj.origins
+                        )
+                    ]
+                    == [parent.object_id]
+                ),
+                "object_binding_unresolved",
+                rid + location,
+            )
         members = [
             (origin.source.node_path, obj)
             for obj in objects
@@ -2395,6 +2881,7 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
             and origin.role == "image"
             and origin.source.node_path.startswith(root + "/")
             and origin.source.node_path not in icons
+            and not (tabular and obj.parent_role == "table_cell")
         ]
         checks.check(
             "G4",
@@ -2416,13 +2903,14 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
                     and child.parent_object_id is None
                     and child.label == "Figure " + numbers[index]
                 )
-            elif len(graphics) == 1 and not nested_panel:
+            elif len(graphics) == 1 and not nested_panel and not tabular:
                 related = child is parent
             else:
+                owner = groups.get(id(graphic), parent)
                 related = (
-                    parent is not None
+                    owner is not None
                     and child.kind == "figure_panel"
-                    and child.parent_object_id == parent.object_id
+                    and child.parent_object_id == owner.object_id
                     and child.parent_role == "panel"
                 )
             checks.check(

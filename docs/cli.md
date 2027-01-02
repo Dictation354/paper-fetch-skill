@@ -69,6 +69,8 @@ paper-fetch fetch --query "$doi" --format json --output article.json > receipt.j
 | `issue_codes` | 保真检查发现的差异及未完成的核查 |
 | `snapshot_status` | `not_requested`、`replayable`、`partial` 或 `unavailable` |
 
+来源证据、实际获取记录和快照必须对应同一 Provider、具体路线和表示类型。IEEE 的 `rest_html` 和 `browser_html` 均产生 HTML，交叉绑定仍报告 `fidelity_evidence_incompatible`。快照与记录冲突时拒绝离线重建。
+
 例如，HTML 全文中表格列映射未决时，正文目标可以满足且退出 0，同时 `acceptance.overall=degraded`。请求下载的随文附件缺失会使 `target_satisfied=false`。独立附件只检查来源、对象、交付和请求范围，全部通过时为 `passed`。PDF、仅摘要、仅元数据及没有取得全文的正文任务不评定 HTML/XML 全文保真。
 
 使用 HTML/XML 全文做科研分析前，核验当前 manifest 和阅读文件，按回执确认 `target_satisfied=true`、`acceptance.has_fulltext=true`、`acceptance.overall=complete` 和 `acceptance.fidelity.status=passed`。同时确认 `truncated=false`，请求未排除下游需要的内容。需要离线复核时另查相关快照能力。
@@ -97,7 +99,7 @@ Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保�
 
 建库以逐篇回执或最终批次 JSONL 为入口，依次按 DOI、已验证且唯一的规范 URL、manifest 路径识别记录，并保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
 
-当前工作区的正文提取修订号为 53。新记录使用 `manifest-record-v7.schema.json`，内嵌验收报告为 v5。`request` 包含原始 query 与逻辑参数 `target`、`strategy`、`render`、`supplementary_operation` 和 `save_source_snapshot`。`request_fingerprint` 只覆盖这些内容。格式、模式和显式输出目标记录在 `delivery_binding`。`acquired_at` 是原始获取时间，`completed_at` 是本次记录完成时间。
+HTML/XML 正文与独立附件的提取修订号为 59。修订 58 及更早版本的派生成品不再用于常规读取、自动复用、历史回退或续跑。已核验的正文来源快照仍可用 `reextract` 重建，保留原获取时间和来源关联。新记录使用 `manifest-record-v7.schema.json`，内嵌验收报告为 v5。`request` 包含原始 query 与逻辑参数 `target`、`strategy`、`render`、`supplementary_operation` 和 `save_source_snapshot`。`request_fingerprint` 只覆盖这些内容。格式、模式和显式输出目标记录在 `delivery_binding`。`acquired_at` 是原始获取时间，`completed_at` 是本次记录完成时间。
 
 完整的 `acceptance.fidelity` 还列出来源问题 `source_issue_codes` 与交付问题 `delivery_issue_codes`。两者合并、去重后得到 `issue_codes`。查看 `diagnostics.json` 的 `fidelity.source` 和 `fidelity.delivery` 可追踪已记录的诊断与来源位置。
 
@@ -120,6 +122,8 @@ paper-fetch reextract --manifest "$manifest_path" --output-dir ./papers
 快照只保存最终交付来源，含提取前的 `metadata.json`、主响应 `primary/article.*` 和已获得的命名附属响应 `subresources/`。浏览器来源的一级回放从准备完成的脱敏 DOM 开始，二级可再使用独立公式、表格等证据。快照清单中的 `replay_capabilities.body=false` 表示无法安全保存可供重提取的正文。必要文件缺失、被改动或不支持回放时，命令报错并退出 1。IOP 的独立附件页缺失只影响附件验收。
 
 `reextract` 沿用原记录的渲染和资产要求，使用当前提取器，不联网、不启动浏览器。支持当前 manifest，另可只读恢复两类历史记录中通过校验的来源快照，即 manifest v5 搭配验收 v3、manifest v6 搭配验收 v4。旧派生正文、旧索引和旧验收不能直接供 `lookup`、续跑、自动复用或定向补件使用。
+
+新快照保留论文关系 `metadata.relations` 中已有的类型 `kind` 和来源 `source`。离线重提取会把这两个字段写回 `objects.json`。旧快照若只保存了关联 DOI，重提取不会从 DOI 推断关系类型或来源。
 
 离线重提取从快照重新发现附件和媒体，逐项核验已归档文件，保留未归档或来源缺失的问题。新结果使用独立 `run_id`，沿用 `acquired_at`，通过 `reextracted_from` 关联保存快照的原记录。主导出保存在新逐篇目录的 `output/` 中。即使提取降级或失败也保留本次记录，不触发历史回退，原快照和顶层主文件保持不变。
 
@@ -204,6 +208,12 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$
 
 单篇、批量 stdout 和 `lookup` 的 v3 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。可选的 `acceptance.formula_summary` 按文章内实际使用的公式对象统计。`native_image` 是已确认的原生图片数，`native_image_local` 是其中通过本地验收的数量，`conversion_fallback` 是结构化表达转换回退数，`unknown_image` 是来源无法确认的图片数。v7 manifest 的对应字段为 `acceptance.content.formula_summary`。查看公式图时，在 `object_index_path` 中按正文的 `occurrences` 选择已有 `object_id`。
 
+修订 56 保留全部转换计数。arXiv 的单个转换若有同次排版的等价证据，仍计入回退数，但该处不再触发公式降级。缺少证据、样式不符或依赖外部图形时继续降级。定向补件从对象索引读回出版方声明的规范预览资格，文件仍须通过本地审计。`fetch-assets` 独立输出文件，原清单的验收结果保持不变。
+
+PLOS 图片从期刊站点重定向至其 Google Storage 或 R2 存储桶时，按 DOI、版本目录和完整图件编号核对归属。通过身份检查不会提高文件的清晰度等级。
+
+请求 Frontiers 附件时，若仍有文件待解析且 XML 含可核对的图，客户端可补读一次尚未取得的官方文章页。正文单独提取不触发这次补读，离线重提取只用已存来源。
+
 紧凑回执分别按 `target_satisfied` 和 `acceptance.has_fulltext` 统计目标满足数与全文数。最终 manifest 的全文字段是 `acceptance.content.has_fulltext`。
 
 ```bash
@@ -285,6 +295,8 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 独立和随文附件共用 `diagnostics.json` 的 `diagnostics.supplementary_inventory`。先用 manifest 对应的 `diagnostic` 记录核对大小和 SHA-256。结合 `identity_verified`、`operation` 和 `discovery_status` 区分未请求 `not_requested`、发现不完整 `incomplete`、确认无附件 `empty`、仅同行评议 `peer_review_only` 和发现完成 `complete`。按来源顺序读取 `items` 的 `name`、`source_url_sha256` 和 `status`。对 `verified` 项复核 `path`、`size`、`sha256`，对 `failed` 查看 `reason`。其余 `not_requested`、`not_archived`、`unverified` 不计入已核验文件。发现完成仍可能只有部分下载成功。
 
 回执的 `supplementary_index_path` 指向 `supplementary.md`。随文验收见 `acceptance.asset_summary.supplementary`，对应 manifest 中的 `acceptance.asset.supplementary`。从 `diagnostic_paths` 找到 `diagnostics.json`，其中 `diagnostics.supplementary_files` 记录路径、来源地址哈希和文件 SHA-256，`diagnostics.supplementary_failures` 记录发现或下载失败。未提供随文验收字段的旧交付仍可用 `lookup` 读取，无法满足新的严格 `all` 请求或跳过相应批次项。
+
+Wiley 正式附件区的文件缺少有效地址时，发现状态为 `incomplete`，诊断中的 `unsupported_media` 保留文件名、行内说明和来源位置。索引列出已知文件名和说明，不生成下载链接。只有确认没有附件入口时才报告空清单。
 
 Springer 回退到正文 PDF 时复用已取得的同篇 HTML 发现材料。PDF 提取的 PNG 可从 `object_index_path` 查看各自的 `object_id` 和正文行号，再用原 manifest 定向获取。
 

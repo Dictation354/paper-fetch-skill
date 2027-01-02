@@ -363,6 +363,13 @@ def audit_source(
     checks = Checks()
     received = check_resources(checks, sources)
     _check_captures(checks, content)
+    for ref in sources.unresolved_references:
+        checks.issue(
+            "relations",
+            "reference_target_mismatch",
+            ref.resource_id + ref.node_path,
+            ref.role,
+        )
     for ref in sources.unresolved_affiliations:
         checks.issue(
             "relations",
@@ -374,12 +381,12 @@ def audit_source(
         checks.issue(
             "objects", "unsupported_media", ref.resource_id + ref.node_path, ref.role
         )
+    for ref in sources.unresolved_blocks:
+        checks.issue(
+            "content", "block_boundary_lost", ref.resource_id + ref.node_path, ref.role
+        )
     losses = article.quality.semantic_losses
-    if (
-        losses.degraded_formulas
-        or losses.formula_missing_count
-        or losses.rejected_tex_count
-    ):
+    if losses.degraded_formulas or losses.formula_missing_count:
         checks.issue("content", "formula_degraded", "primary", "semantic_losses")
     if losses.table_semantic_loss_count:
         checks.issue("content", "table_semantic_loss", "primary", "semantic_losses")

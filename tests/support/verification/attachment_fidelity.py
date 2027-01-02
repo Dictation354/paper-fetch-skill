@@ -150,7 +150,7 @@ def check_attachment_sources(
     source_url: str,
     entries: Sequence[AttachmentEntry],
     resource_id: str = "primary",
-    arxiv_sources: DocumentSources | None = None,
+    sources: DocumentSources | None = None,
 ) -> bool:
     """Check raw controls before comparing the inventory to registered objects."""
     if isinstance(root, bytes):
@@ -165,10 +165,10 @@ def check_attachment_sources(
     )
     by_path = {entry.source.node_path: entry for entry in entries}
     catalogue = (
-        _arxiv_abstract_controls(arxiv_sources, root, source_url)
+        _arxiv_abstract_controls(sources, root, source_url)
         if provider == "arxiv"
         and resource_id == "subresources/arxiv-files.html"
-        and arxiv_sources is not None
+        and sources is not None
         and isinstance(root, Tag)
         else {}
     )
@@ -276,7 +276,36 @@ def check_attachment_sources(
             )
         if entry.equivalent_to:
             owner = by_path.get(entry.equivalent_to.node_path)
-            if provider == "arxiv":
+            if (
+                provider in {"cambridge", "wiley"}
+                and resource_id == "subresources/main-document.html"
+                and sources
+            ):
+                matches = [
+                    e
+                    for e in sources.attachments["primary"]
+                    if isinstance(e.control, Tag) and e.control.get("href") == href
+                ]
+                owner = matches[0] if len(matches) == 1 else None
+
+                def material_row(link):
+                    if provider == "wiley":
+                        return link.find_parent("tr") or link
+                    return link.find_parent(class_="materials-table__item")
+
+                row = material_row(node)
+                rendered = (
+                    material_row(owner.control)
+                    if owner and isinstance(owner.control, Tag)
+                    else None
+                )
+                alias = bool(
+                    row
+                    and rendered
+                    and row.get_text(" ", strip=True).split()
+                    == rendered.get_text(" ", strip=True).split()
+                )
+            elif provider == "arxiv":
                 url = urljoin(source_url, href)
                 owner = catalogue.get(url)
                 alias = bool(

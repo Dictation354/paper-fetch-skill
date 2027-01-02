@@ -199,7 +199,15 @@ manifest record schema 当前为 v7（`schema_version=7`）。每条记录以 `r
 - 每个 `output_artifacts[*]` 记录 path、scope、kind、size、SHA-256、mtime、record completion time 和 `verified/missing/unreadable` 快照状态。stat 与 hash reader 可注入，builder 只读文件，不落盘。
 - artifact facts 只表示 record 完成时观察到的状态，不证明文件现在仍存在或内容未变。
 
-常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 53。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
+附件的独立索引、随文发现和离线重发现由同一 Provider 解释原始控件。共享层负责文件登记、下载校验与状态汇总。无址控件保留失败事实，不进入传输队列。媒体候选拒绝原因、响应验收和预览复用由各家资产策略声明。
+
+常规入口只接受 v7 清单。HTML/XML 正文及独立附件采用提取修订 59。修订 58 及更早版本的成品不再参与常规读取、回退或续跑，已验证的正文快照可继续重建。归档候选缓存也按提取修订失效。正文来源证据、acquisition、manifest 绑定和可回放快照按 Provider、具体路线及表示类型核对。相同的表示类型不能证明来源路线一致。已发布 v6 清单内嵌验收 v4，缺少新的来源和交付证明。v5 与 v6 可用经校验的来源快照[离线重提取](../cli.md#保存来源与离线重提取)。
+
+图注和行内样式由 `ProviderHtmlRules` 声明，查看页选区和匹配由 `BrowserAssetPolicy` 提供。arXiv 的 `ProviderBundle` 在转换后核对原始 MathML 和同次 MathJax 排版树。候选修正只有在重新排版并通过全树核对时才会生效。
+
+修订 56 中，`extract_source_payload` 交由 `ProviderClient.replay_source` 恢复工作副本。通用文档回放负责 HTML 解析范围和既有 PDF 交付，XML 入口、配对响应与专属参数由各家提供。快照层按 `ProviderBundle` 的声明执行安全投影、成员摘要与身份检查。IOP 的索引控件先关联已存子页，只有请求材料时才枚举子页文件。Wiley 和 Cambridge 在同篇主文档和渲染页面之间只配对唯一且相符的文件行。
+
+图片按 `ProviderDefinition` 的来源类型和主机登记定位资产策略。arXiv 的原始图形绑定、MDPI 地址、Silverchair 图像关系及 Springer 查看页核对由各家处理。文件真实性、对象身份和最终字节区间仍由共享层检查。
 
 打包资源 `paper_fetch.resources.manifest/manifest-record-v7.schema.json` 是对外稳定的 Draft 2020-12 schema；测试要求它与 `generated_manifest_record_json_schema()` 同步并能验证真实 round-trip payload。删除字段、改变必填性或含义、收窄既有值域时要提升 manifest schema 版本，并保留已发布的 v3–v6 资源。缺少版本、fingerprint 或违反派生字段一致性的 record 必须拒绝。
 

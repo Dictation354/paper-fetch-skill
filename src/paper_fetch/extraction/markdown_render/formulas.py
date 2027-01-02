@@ -55,10 +55,6 @@ def normalize_tex_formula_text(value: str | None) -> str:
     text = str(value or "").strip()
     if not text:
         return ""
-    # Silverchair's pipes delimit the HTML TeX payload, not absolute values.
-    wrapper = text.strip("\u2060\u200b\ufeff").strip()
-    if wrapper.startswith("|$") and wrapper.endswith("$|"):
-        text = wrapper[1:-1]
     delimiter = (
         "$$"
         if text.startswith(("$$", r"\["))
@@ -123,8 +119,7 @@ def html_formula_selection(node: Any) -> FormulaSelection | None:
         isinstance(math_node, Tag)
         and math_node.get("alttext")
         and (
-            "ltx_Math" in math_node.get("class", ())
-            or "ltx_math_unparsed" in math_node.get("class", ())
+            math_node.get("data-paper-fetch-alttext-tex") == "1"
             or re.search(r"\\[A-Za-z]+", str(math_node["alttext"]))
             or math_node.find(["mi", "mn", "mo", "mrow", "msup", "msub"]) is None
         )

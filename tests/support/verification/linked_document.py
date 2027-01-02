@@ -14,13 +14,22 @@ from .fidelity import Checks
 from .fidelity_templates import Template
 
 
-def _observations(page: Tag, selector: str, url: str):
-    regions = page.select(selector)
+def _observations(page: Tag, template: Template, url: str):
+    regions = page.select(template.selector)
     roots = {id(r) for r in regions}
     for region in regions:
         if any(id(p) in roots for p in region.parents):
             continue
         part = deepcopy(region)
+        if template.provider == "cambridge":
+            # Hydration can add a zoom button after the equation bitmap.
+            # Keep the bitmap itself in the image comparison.
+            for icon in part.select(
+                ".disp-formula > .alternatives > img.mathjax-alternative "
+                "+ button.enlarge-image-icon > img.app-icon.enlarge-image"
+                "[alt=''][src^='data:image/svg+xml,']:not([data-src]):only-child"
+            ):
+                icon.decompose()
         # Structured formulae and their hydrated alternatives are checked
         # separately at each source position. Compare all other content here.
         for formula in part.select(
@@ -75,8 +84,8 @@ def check_linked_document(
             rid,
             "primary",
         )
-    before = list(_observations(root, template.selector, url))
-    after = list(_observations(primary, template.selector, url))
+    before = list(_observations(root, template, url))
+    after = list(_observations(primary, template, url))
     checks.check(
         "G1", bool(before) and before == after, "source_unclaimed", rid, "primary"
     )

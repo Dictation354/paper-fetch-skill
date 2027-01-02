@@ -607,7 +607,7 @@ def test_separate_numbers_in_one_latexml_float_keep_native_targets(tmp_path):
     ("identifier", "parent_id", "child_id", "resumed_id", "formula_issues"),
     [
         ("0811.2625v2", "S3", "S3.Thmtheorem1", "S3.p5", 185),
-        ("2605.06556v1", "S5.SS2", "S5.SS2.3", "S5.SS2.p13", 11),
+        ("2605.06556v1", "S5.SS2", "S5.SS2.3", "S5.SS2.p13", 0),
     ],
 )
 def test_latexml_text_resumes_its_source_container_after_a_theorem_or_proof(
@@ -627,10 +627,54 @@ def test_latexml_text_resumes_its_source_container_after_a_theorem_or_proof(
     assert nested.parent is parent
     content, article = replay_with_content(fixture, asset_profile="none")
     issues = audit_source(content, article)["checks"]["issues"]
-    assert Counter(i["code"] for i in issues) == {"formula_degraded": formula_issues}
+    assert Counter(i["code"] for i in issues) == Counter(
+        formula_degraded=formula_issues
+    )
     files, checked = freeze_reading_artifacts(
         article, tmp_path / "run", "none", root=tmp_path
     )
+    if identifier == "2605.06556v1":
+        # Six original nodes use bold tau. Earlier nodes also use bold italic
+        # tau, or a different token for the ellipsis in their longer formula.
+        tau = r"\mathbf{τ}"
+        sub = "x_{" + tau + "}"
+        expected = {
+            "S4.Thmtheorem12.p1.m2": tau,
+            "S4.Thmtheorem13.p1.m5": tau,
+            "S4.Thmtheorem14.p1.m1": tau,
+            "S4.Thmtheorem14.p1.m2": sub,
+            "S4.Thmtheorem14.p1.m3": r"x \geq " + sub,
+            "S4.Thmtheorem14.p3.m2": tau,
+        }
+        italic = r"\boldsymbol{τ}"
+        dots = r'\mmlToken{mi}[mathvariant="normal"]{…}'
+        sequence = r" = {(\tau_{1}," + dots + r",\tau_{n - 2})}"
+        expected.update(
+            {
+                "S4.Thmtheorem10.p1.m2": italic,
+                "S4.Ex26.m1": "{{"
+                + italic
+                + "}"
+                + sequence
+                + r" = \left(\frac{\frac{1 + x + y_{1}}{3} - x}{y_{1}},"
+                + dots
+                + r",\frac{\frac{1 + x + y_{n - 2}}{3} - x}{y_{n - 2}} \right)}.",
+                "S4.Thmtheorem11.p1.m1": "{" + tau + "}" + sequence,
+                "S4.Thmtheorem12.p1.m1": "{" + tau + "}" + sequence,
+                "S4.Thmtheorem13.p1.m2": "{" + tau + "}" + sequence,
+            }
+        )
+        diagnostics = article.quality.semantic_losses.formula_diagnostics
+        assert {
+            d["node_id"]: d["final_latex"]
+            for d in diagnostics
+            if d.get("equivalence", {}).get("status") == "equivalent"
+        } == expected
+        for node_id, expression in expected.items():
+            tokens = [n.text for n in source.find(id=node_id).select("mi")]
+            assert ("𝝉" if italic in expression else "𝛕") in tokens
+            assert tokens.count("…") == expression.count(dots)
+            assert expression in files["body.md"].decode()
     assert not checked.issues
     rows = json.loads(files["sections.json"])["sections"]
 

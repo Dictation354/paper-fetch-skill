@@ -43,6 +43,7 @@ from .html_facts import (
 from .inline_fidelity import (
     Event,
     XmlTargets,
+    arxiv_list_label,
     bind_lazy_displays,
     check_content,
     inside_source,
@@ -766,7 +767,8 @@ def _check_copernicus_notes(
         if "/table-wrap[" in path or "/table[" in path:
             continue
         marker = next(
-            (text(n) for n in note if name(n) == "label" and text(n)), str(index)
+            (text(n) for n in note if name(n) == "label" and text(n)),
+            (note.get("symbol") or "").strip() or str(index),
         )
         targets.note_markers[note] = marker
         destinations = by_path[path]
@@ -1023,14 +1025,9 @@ def _list_label(
         if provider == "arxiv" and (
             printed := node.select_one(":scope > .ltx_tag_item")
         ):
-            number = printed.get_text(strip=True)
-            if not number and printed.select_one(".ltx_graphics"):
+            marker = arxiv_list_label(printed, ordered)
+            if not marker and printed.select_one(".ltx_graphics"):
                 printed = None
-            marker = (
-                number
-                if ordered or number not in {"•", "◦", "—", "–", "-", "▪"}
-                else ""
-            )
         if node.get("role") == "listitem" and isinstance(parent_node, Tag):
             labels = [
                 n
@@ -1050,6 +1047,19 @@ def _list_label(
             marker = text(printed) if text(printed) != "•" else ""
         if provider == "ieee" and node.get("data-list-item-label"):
             marker = str(node["data-list-item-label"])
+        if provider == "wiley" and node.css.match(
+            ".article-section__abstract > .article-section__content > ul.rlist.hanging > li"
+        ):
+            label = node.find("span", class_="number", recursive=False)
+            if (
+                label
+                and node.find(True) is label
+                and not label.find(True)
+                and text(label) == "•"
+                and (following := label.find_next_sibling())
+                and following.name == "p"
+            ):
+                printed = label
         if provider == "iop" and "indices-list" in node.get("class", ()):
             if printed := node.select_one(":scope > .indices-id:first-child"):
                 marker = text(printed)
@@ -1201,6 +1211,36 @@ def _check_list_item(
         fact.location,
         target,
     )
+    if (
+        provider == "plos"
+        and isinstance(node, Element)
+        and len(node) == 1
+        and name(node[0]) == "p"
+        and len(node[0]) == 1
+        and name(node[0][0]) == "list"
+        and not (node[0][0].tail or "").strip()
+        and len(items) == 2
+        and isinstance(items[0], Paragraph)
+        and isinstance(items[1], ListBlock)
+        and nodes.get(items[0].source.node_path) is node[0]
+        and nodes.get(items[1].source.node_path) is node[0][0]
+    ):
+        # JATS permits the final list inside the introductory paragraph.
+        # The model represents it as a sibling within that same list item.
+        check_content(
+            checks,
+            fact.location,
+            target,
+            source_events(node, resource.url, targets=targets),
+            [
+                ("p", ""),
+                *model_events(items[0].content),
+                *_list_events(items[1:], nodes, checks, fact.location),
+                ("/p", ""),
+            ],
+            source_url=resource.url,
+        )
+        return
     if (
         provider == "elsevier"
         and isinstance(node, Tag)
@@ -2204,6 +2244,40 @@ def check_document(
                 target,
             )
         if (
+            provider == "tandf"
+            and isinstance(node, Tag)
+            and node.css.match(".article-relations > .alert-content-other > p[id]")
+            and (listing := node.parent.find_next_sibling("ul"))
+            and listing.get("aria-labelledby") == node["id"]
+        ):
+            checks.check(
+                "G4",
+                section.kind == "front_matter"
+                and section.parent_id is None
+                and bool(section.source_selector)
+                and root.select_one(section.source_selector) is node.parent.parent,
+                "section_owner_mismatch",
+                fact.location,
+                target,
+            )
+        elif (
+            provider == "iop"
+            and isinstance(node, Tag)
+            and node.css.match(
+                ".article-content > .wd-jnl-art-license > .media-body > p"
+            )
+        ):
+            checks.check(
+                "G4",
+                section.kind == "back_matter"
+                and section.parent_id is None
+                and bool(section.source_selector)
+                and root.select_one(section.source_selector) is node.parent.parent,
+                "section_owner_mismatch",
+                fact.location,
+                target,
+            )
+        elif (
             provider == "iop"
             and isinstance(node, Tag)
             and node.css.match(

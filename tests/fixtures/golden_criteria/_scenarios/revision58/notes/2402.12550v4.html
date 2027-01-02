@@ -1,0 +1,154 @@
+<figure id="A9.T10.st2" class="ltx_table">
+
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span id="A9.T10.st2.4" class="ltx_text" style="font-size:90%;">Table 10</span>: </span><span id="A9.T10.st2.5" class="ltx_text ltx_font_bold" style="font-size:90%;">Hierarchical <math id="A9.T10.st2.m7" class="ltx_Math" alttext="\boldsymbol{\mu}" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\boldsymbol{\mu}</annotation></semantics></math>MoEs<span id="A9.T10.st2.5.1" class="ltx_text ltx_font_medium">: Mean validation-set accuracy with a CLIP ViT-B-32 fine-tuned with hierarchical <math id="A9.T10.st2.m8" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoE final layers on ImageNET1k. Shown are the number of parameters as the number of total experts increases to <math id="A9.T10.st2.m9" class="ltx_Math" alttext="8192" display="inline" intent=":literal"><semantics><mn>8192</mn><annotation encoding="application/x-tex">8192</annotation></semantics></math> with 4 levels of hierarchy, and the corresponding number of parameters needed for each expert total using a hierarchy <math id="A9.T10.st2.m10" class="ltx_Math" alttext="1" display="inline" intent=":literal"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> <math id="A9.T10.st2.m11" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoE, and regular MoE. Results are the average over 5 runs with different seeds.
+Additional expert modes for TR<math id="A9.T10.st2.m12" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoEs have the additional ranks set equal to the corresponding number of experts at the new mode(s) (e.g. 2 and 4).
+</span></span></figcaption>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table"><span id="A9.T10.st2.8" class="ltx_text" style="font-size:90%;">(a)</span> </span><span id="A9.T10.st2.9" class="ltx_text" style="font-size:90%;">Hierarchical <span id="A9.T10.st2.9.1" class="ltx_text ltx_font_typewriter">CP<math id="A9.T10.st2.m15" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoE</span>s (<math id="A9.T10.st2.m16" class="ltx_Math" alttext="R=512" display="inline" intent=":literal"><semantics><mrow><mi>R</mi><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">R=512</annotation></semantics></math>) fine-tuning CLIP <span id="A9.T10.st2.9.2" class="ltx_text ltx_font_typewriter">ViT-B-32</span> on ImageNET1k.</span></figcaption><div class="ltx_flex_figure">
+<div class="ltx_flex_cell ltx_flex_size_1">
+<div id="A9.T10.st2.10" class="ltx_inline-block ltx_figure_panel ltx_transformed_outer" style="width:345.0pt;height:40.9pt;vertical-align:-19.4pt;"><span class="ltx_transformed_inner" style="transform:translate(-241.7pt,28.6pt) scale(0.416487043329597,0.416487043329597) ;">
+<table id="A9.T10.st2.10.1" class="ltx_tabular ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="A9.T10.st2.10.1.1" class="ltx_tr">
+<th id="A9.T10.st2.10.1.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Hierarchy</th>
+<th id="A9.T10.st2.10.1.1.2" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">Val acc</th>
+<th id="A9.T10.st2.10.1.1.3" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">Weight tensor shape</th>
+<th id="A9.T10.st2.10.1.1.4" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">Total # experts</th>
+<th id="A9.T10.st2.10.1.1.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt"># Params</th>
+<th id="A9.T10.st2.10.1.1.6" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt"># Params needed (w/ 1 hierarchy <math id="A9.T10.st2.m17" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoE)</th>
+<th id="A9.T10.st2.10.1.1.7" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt"># Params needed (w/ regular MoE)</th></tr>
+<tr id="A9.T10.st2.10.1.2" class="ltx_tr">
+<th id="A9.T10.st2.10.1.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t">1</th>
+<th id="A9.T10.st2.10.1.2.2" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_t"><math id="A9.T10.st2.m18" class="ltx_Math" alttext="73.78\pm 0.07" display="inline" intent=":literal"><semantics><mrow><mn>73.78</mn><mo>±</mo><mn>0.07</mn></mrow><annotation encoding="application/x-tex">73.78\pm 0.07</annotation></semantics></math></th>
+<th id="A9.T10.st2.10.1.2.3" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_t"><math id="A9.T10.st2.m19" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times I\times O}</annotation></semantics></math></th>
+<th id="A9.T10.st2.10.1.2.4" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_t">128</th>
+<th id="A9.T10.st2.10.1.2.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t">1,069,568</th>
+<th id="A9.T10.st2.10.1.2.6" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t">1,069,568</th>
+<th id="A9.T10.st2.10.1.2.7" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t">98,432,000</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="A9.T10.st2.10.1.3" class="ltx_tr">
+<td id="A9.T10.st2.10.1.3.1" class="ltx_td ltx_align_center ltx_border_t">2</td>
+<td id="A9.T10.st2.10.1.3.2" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m20" class="ltx_Math" alttext="73.84\pm 0.11" display="inline" intent=":literal"><semantics><mrow><mn>73.84</mn><mo>±</mo><mn>0.11</mn></mrow><annotation encoding="application/x-tex">73.84\pm 0.11</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.3.3" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m21" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 2\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 2\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.3.4" class="ltx_td ltx_align_left ltx_border_t">256</td>
+<td id="A9.T10.st2.10.1.3.5" class="ltx_td ltx_align_center ltx_border_t">1,072,128</td>
+<td id="A9.T10.st2.10.1.3.6" class="ltx_td ltx_align_center ltx_border_t">1,233,408</td>
+<td id="A9.T10.st2.10.1.3.7" class="ltx_td ltx_align_center ltx_border_t">196,864,000</td></tr>
+<tr id="A9.T10.st2.10.1.4" class="ltx_tr">
+<td id="A9.T10.st2.10.1.4.1" class="ltx_td ltx_align_center">3</td>
+<td id="A9.T10.st2.10.1.4.2" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m22" class="ltx_Math" alttext="73.80\pm 0.14" display="inline" intent=":literal"><semantics><mrow><mn>73.80</mn><mo>±</mo><mn>0.14</mn></mrow><annotation encoding="application/x-tex">73.80\pm 0.14</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.4.3" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m23" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.4.4" class="ltx_td ltx_align_left">512</td>
+<td id="A9.T10.st2.10.1.4.5" class="ltx_td ltx_align_center">1,074,688</td>
+<td id="A9.T10.st2.10.1.4.6" class="ltx_td ltx_align_center">1,561,088</td>
+<td id="A9.T10.st2.10.1.4.7" class="ltx_td ltx_align_center">393,728,000</td></tr>
+<tr id="A9.T10.st2.10.1.5" class="ltx_tr">
+<td id="A9.T10.st2.10.1.5.1" class="ltx_td ltx_align_center">4</td>
+<td id="A9.T10.st2.10.1.5.2" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m24" class="ltx_Math" alttext="73.82\pm 0.06" display="inline" intent=":literal"><semantics><mrow><mn>73.82</mn><mo>±</mo><mn>0.06</mn></mrow><annotation encoding="application/x-tex">73.82\pm 0.06</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.5.3" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m25" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times 2\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times 2\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.5.4" class="ltx_td ltx_align_left">1024</td>
+<td id="A9.T10.st2.10.1.5.5" class="ltx_td ltx_align_center">1,077,248</td>
+<td id="A9.T10.st2.10.1.5.6" class="ltx_td ltx_align_center">2,216,448</td>
+<td id="A9.T10.st2.10.1.5.7" class="ltx_td ltx_align_center">787,456,000</td></tr>
+<tr id="A9.T10.st2.10.1.6" class="ltx_tr">
+<td id="A9.T10.st2.10.1.6.1" class="ltx_td ltx_align_center ltx_border_t">2</td>
+<td id="A9.T10.st2.10.1.6.2" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m26" class="ltx_Math" alttext="\textbf{73.89}\pm\textbf{0.10}" display="inline" intent=":literal"><semantics><mrow><mtext class="ltx_mathvariant_bold">73.89</mtext><mo>±</mo><mtext class="ltx_mathvariant_bold">0.10</mtext></mrow><annotation encoding="application/x-tex">\textbf{73.89}\pm\textbf{0.10}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.6.3" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m27" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 4\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 4\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.6.4" class="ltx_td ltx_align_left ltx_border_t">512</td>
+<td id="A9.T10.st2.10.1.6.5" class="ltx_td ltx_align_center ltx_border_t">1,074,688</td>
+<td id="A9.T10.st2.10.1.6.6" class="ltx_td ltx_align_center ltx_border_t">1,561,088</td>
+<td id="A9.T10.st2.10.1.6.7" class="ltx_td ltx_align_center ltx_border_t">393,728,000</td></tr>
+<tr id="A9.T10.st2.10.1.7" class="ltx_tr">
+<td id="A9.T10.st2.10.1.7.1" class="ltx_td ltx_align_center">3</td>
+<td id="A9.T10.st2.10.1.7.2" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m28" class="ltx_Math" alttext="73.85\pm 0.08" display="inline" intent=":literal"><semantics><mrow><mn>73.85</mn><mo>±</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">73.85\pm 0.08</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.7.3" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m29" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.7.4" class="ltx_td ltx_align_left">2048</td>
+<td id="A9.T10.st2.10.1.7.5" class="ltx_td ltx_align_center">1,079,808</td>
+<td id="A9.T10.st2.10.1.7.6" class="ltx_td ltx_align_center">3,527,168</td>
+<td id="A9.T10.st2.10.1.7.7" class="ltx_td ltx_align_center">1,574,912,000</td></tr>
+<tr id="A9.T10.st2.10.1.8" class="ltx_tr">
+<td id="A9.T10.st2.10.1.8.1" class="ltx_td ltx_align_center ltx_border_bb">4</td>
+<td id="A9.T10.st2.10.1.8.2" class="ltx_td ltx_align_left ltx_border_bb"><math id="A9.T10.st2.m30" class="ltx_Math" alttext="73.82\pm 0.09" display="inline" intent=":literal"><semantics><mrow><mn>73.82</mn><mo>±</mo><mn>0.09</mn></mrow><annotation encoding="application/x-tex">73.82\pm 0.09</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.8.3" class="ltx_td ltx_align_left ltx_border_bb"><math id="A9.T10.st2.m31" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times 4\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times 4\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.10.1.8.4" class="ltx_td ltx_align_left ltx_border_bb">8192</td>
+<td id="A9.T10.st2.10.1.8.5" class="ltx_td ltx_align_center ltx_border_bb">1,084,928</td>
+<td id="A9.T10.st2.10.1.8.6" class="ltx_td ltx_align_center ltx_border_bb">11,391,488</td>
+<td id="A9.T10.st2.10.1.8.7" class="ltx_td ltx_align_center ltx_border_bb">6,299,648,000</td></tr>
+</tbody>
+</table>
+</span></div></div></div>
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_table"><span id="A9.T10.st2.13" class="ltx_text" style="font-size:90%;">(b)</span> </span><span id="A9.T10.st2.14" class="ltx_text" style="font-size:90%;">Hierarchical <span id="A9.T10.st2.14.1" class="ltx_text ltx_font_typewriter">TR<math id="A9.T10.st2.m34" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoE</span>s (<math id="A9.T10.st2.m35" class="ltx_Math" alttext="R_{3}=512" display="inline" intent=":literal"><semantics><mrow><msub><mi>R</mi><mn>3</mn></msub><mo>=</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">R_{3}=512</annotation></semantics></math>) fine-tuning CLIP <span id="A9.T10.st2.14.2" class="ltx_text ltx_font_typewriter">ViT-B-32</span> on ImageNET1k.</span></figcaption><div class="ltx_flex_figure">
+<div class="ltx_flex_cell ltx_flex_size_1">
+<div id="A9.T10.st2.15" class="ltx_inline-block ltx_figure_panel ltx_transformed_outer" style="width:345.0pt;height:42.4pt;vertical-align:-20.1pt;"><span class="ltx_transformed_inner" style="transform:translate(-226.8pt,27.9pt) scale(0.432017208599875,0.432017208599875) ;">
+<table id="A9.T10.st2.15.1" class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+<thead class="ltx_thead">
+<tr id="A9.T10.st2.15.1.1" class="ltx_tr">
+<th id="A9.T10.st2.15.1.1.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">Hierarchy</th>
+<th id="A9.T10.st2.15.1.1.2" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">Val acc</th>
+<th id="A9.T10.st2.15.1.1.3" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">Weight tensor shape</th>
+<th id="A9.T10.st2.15.1.1.4" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">Total # experts</th>
+<th id="A9.T10.st2.15.1.1.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt"># Params</th>
+<th id="A9.T10.st2.15.1.1.6" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt"># Params needed (w/ 1 hierarchy <math id="A9.T10.st2.m36" class="ltx_Math" alttext="\mu" display="inline" intent=":literal"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>MoE)</th>
+<th id="A9.T10.st2.15.1.1.7" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt"># Params needed (w/ regular MoE)</th></tr>
+<tr id="A9.T10.st2.15.1.2" class="ltx_tr">
+<th id="A9.T10.st2.15.1.2.1" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">1</th>
+<th id="A9.T10.st2.15.1.2.2" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt"><math id="A9.T10.st2.m37" class="ltx_Math" alttext="74.66\pm 0.09" display="inline" intent=":literal"><semantics><mrow><mn>74.66</mn><mo>±</mo><mn>0.09</mn></mrow><annotation encoding="application/x-tex">74.66\pm 0.09</annotation></semantics></math></th>
+<th id="A9.T10.st2.15.1.2.3" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt"><math id="A9.T10.st2.m38" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times I\times O}</annotation></semantics></math></th>
+<th id="A9.T10.st2.15.1.2.4" class="ltx_td ltx_align_left ltx_th ltx_th_column ltx_border_tt">128</th>
+<th id="A9.T10.st2.15.1.2.5" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">3,723,264</th>
+<th id="A9.T10.st2.15.1.2.6" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">3,723,264</th>
+<th id="A9.T10.st2.15.1.2.7" class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_tt">98,432,000</th></tr>
+</thead>
+<tbody class="ltx_tbody">
+<tr id="A9.T10.st2.15.1.3" class="ltx_tr">
+<td id="A9.T10.st2.15.1.3.1" class="ltx_td ltx_align_center ltx_border_t">2</td>
+<td id="A9.T10.st2.15.1.3.2" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m39" class="ltx_Math" alttext="74.72\pm 0.08" display="inline" intent=":literal"><semantics><mrow><mn>74.72</mn><mo>±</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">74.72\pm 0.08</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.3.3" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m40" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 2\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 2\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.3.4" class="ltx_td ltx_align_left ltx_border_t">256</td>
+<td id="A9.T10.st2.15.1.3.5" class="ltx_td ltx_align_center ltx_border_t">3,724,832</td>
+<td id="A9.T10.st2.15.1.3.6" class="ltx_td ltx_align_center ltx_border_t">3,823,616</td>
+<td id="A9.T10.st2.15.1.3.7" class="ltx_td ltx_align_center ltx_border_t">196,864,000</td></tr>
+<tr id="A9.T10.st2.15.1.4" class="ltx_tr">
+<td id="A9.T10.st2.15.1.4.1" class="ltx_td ltx_align_center">3</td>
+<td id="A9.T10.st2.15.1.4.2" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m41" class="ltx_Math" alttext="74.75\pm 0.14" display="inline" intent=":literal"><semantics><mrow><mn>74.75</mn><mo>±</mo><mn>0.14</mn></mrow><annotation encoding="application/x-tex">74.75\pm 0.14</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.4.3" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m42" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.4.4" class="ltx_td ltx_align_left">512</td>
+<td id="A9.T10.st2.15.1.4.5" class="ltx_td ltx_align_center">3,726,400</td>
+<td id="A9.T10.st2.15.1.4.6" class="ltx_td ltx_align_center">4,024,320</td>
+<td id="A9.T10.st2.15.1.4.7" class="ltx_td ltx_align_center">393,728,000</td></tr>
+<tr id="A9.T10.st2.15.1.5" class="ltx_tr">
+<td id="A9.T10.st2.15.1.5.1" class="ltx_td ltx_align_center">4</td>
+<td id="A9.T10.st2.15.1.5.2" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m43" class="ltx_Math" alttext="74.76\pm 0.11" display="inline" intent=":literal"><semantics><mrow><mn>74.76</mn><mo>±</mo><mn>0.11</mn></mrow><annotation encoding="application/x-tex">74.76\pm 0.11</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.5.3" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m44" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times 2\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>2</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 2\times 2\times 2\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.5.4" class="ltx_td ltx_align_left">1024</td>
+<td id="A9.T10.st2.15.1.5.5" class="ltx_td ltx_align_center">3,727,968</td>
+<td id="A9.T10.st2.15.1.5.6" class="ltx_td ltx_align_center">8,851,456</td>
+<td id="A9.T10.st2.15.1.5.7" class="ltx_td ltx_align_center">787,456,000</td></tr>
+<tr id="A9.T10.st2.15.1.6" class="ltx_tr">
+<td id="A9.T10.st2.15.1.6.1" class="ltx_td ltx_align_center ltx_border_t">2</td>
+<td id="A9.T10.st2.15.1.6.2" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m45" class="ltx_Math" alttext="\textbf{74.82}\pm\textbf{0.11}" display="inline" intent=":literal"><semantics><mrow><mtext class="ltx_mathvariant_bold">74.82</mtext><mo>±</mo><mtext class="ltx_mathvariant_bold">0.11</mtext></mrow><annotation encoding="application/x-tex">\textbf{74.82}\pm\textbf{0.11}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.6.3" class="ltx_td ltx_align_left ltx_border_t"><math id="A9.T10.st2.m46" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 4\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 4\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.6.4" class="ltx_td ltx_align_left ltx_border_t">512</td>
+<td id="A9.T10.st2.15.1.6.5" class="ltx_td ltx_align_center ltx_border_t">3,726,400</td>
+<td id="A9.T10.st2.15.1.6.6" class="ltx_td ltx_align_center ltx_border_t">4,024,320</td>
+<td id="A9.T10.st2.15.1.6.7" class="ltx_td ltx_align_center ltx_border_t">393,728,000</td></tr>
+<tr id="A9.T10.st2.15.1.7" class="ltx_tr">
+<td id="A9.T10.st2.15.1.7.1" class="ltx_td ltx_align_center">3</td>
+<td id="A9.T10.st2.15.1.7.2" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m47" class="ltx_Math" alttext="74.67\pm 0.12" display="inline" intent=":literal"><semantics><mrow><mn>74.67</mn><mo>±</mo><mn>0.12</mn></mrow><annotation encoding="application/x-tex">74.67\pm 0.12</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.7.3" class="ltx_td ltx_align_left"><math id="A9.T10.st2.m48" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.7.4" class="ltx_td ltx_align_left">2048</td>
+<td id="A9.T10.st2.15.1.7.5" class="ltx_td ltx_align_center">3,729,536</td>
+<td id="A9.T10.st2.15.1.7.6" class="ltx_td ltx_align_center">5,228,544</td>
+<td id="A9.T10.st2.15.1.7.7" class="ltx_td ltx_align_center">1,574,912,000</td></tr>
+<tr id="A9.T10.st2.15.1.8" class="ltx_tr">
+<td id="A9.T10.st2.15.1.8.1" class="ltx_td ltx_align_center ltx_border_bb">4</td>
+<td id="A9.T10.st2.15.1.8.2" class="ltx_td ltx_align_left ltx_border_bb"><math id="A9.T10.st2.m49" class="ltx_Math" alttext="74.73\pm 0.11" display="inline" intent=":literal"><semantics><mrow><mn>74.73</mn><mo>±</mo><mn>0.11</mn></mrow><annotation encoding="application/x-tex">74.73\pm 0.11</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.8.3" class="ltx_td ltx_align_left ltx_border_bb"><math id="A9.T10.st2.m50" class="ltx_Math" alttext="\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times 4\times I\times O}" display="inline" intent=":literal"><semantics><mrow><mi class="ltx_font_mathcaligraphic">𝒲</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mn>128</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mn>4</mn><mo lspace="0.222em" rspace="0.222em">×</mo><mi>I</mi><mo lspace="0.222em" rspace="0.222em">×</mo><mi>O</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathcal{W}\in\mathbb{R}^{128\times 4\times 4\times 4\times I\times O}</annotation></semantics></math></td>
+<td id="A9.T10.st2.15.1.8.4" class="ltx_td ltx_align_left ltx_border_bb">8192</td>
+<td id="A9.T10.st2.15.1.8.5" class="ltx_td ltx_align_center ltx_border_bb">3,732,672</td>
+<td id="A9.T10.st2.15.1.8.6" class="ltx_td ltx_align_center ltx_border_bb">10,045,440</td>
+<td id="A9.T10.st2.15.1.8.7" class="ltx_td ltx_align_center ltx_border_bb">6,299,648,000</td></tr>
+</tbody>
+</table>
+</span></div></div></div>
+</figure>

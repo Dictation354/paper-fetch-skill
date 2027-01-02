@@ -25,6 +25,7 @@ from .inline_fidelity import (
     normalized,
     source_events,
 )
+from .observations import ieee_appendix_number
 from .publisher_regions import publisher_owner
 from .source_coverage import source_selector
 from .source_facts import Fact, check_identifier, visible_key
@@ -409,6 +410,64 @@ def check_html_abstract(checks, root, article, nodes, by_path, source_headings):
             from .latexml import check_abstract_grid
 
             abstract = check_abstract_grid(checks, scope, article)
+        if provider == "wiley" and abstract:
+            # A single list contributes one Markdown line per abstract paragraph.
+            lists = scope.select(":scope > .article-section__content > :is(ul,ol)")
+            if len(lists) == 1:
+                rows = lists[0].find_all("li", recursive=False)
+                lines = abstract.splitlines()
+                if len(rows) == len(fields) and all(
+                    len(row.find_all("p", recursive=False)) == 1 for row in rows
+                ):
+                    marks = [
+                        f"{i + 1}. " if lists[0].name == "ol" else "- "
+                        for i in range(len(rows))
+                    ]
+                    if len(lines) == len(rows) and all(
+                        line.startswith(mark)
+                        for line, mark in zip(lines, marks, strict=True)
+                    ):
+                        abstract = "\n\n".join(
+                            line[len(mark) :]
+                            for line, mark in zip(lines, marks, strict=True)
+                        )
+                    else:
+                        checks.issue(
+                            "G2",
+                            "metadata_mismatch",
+                            "primary" + scope_path,
+                            "metadata.abstract",
+                        )
+        if (
+            provider == "tandf"
+            and abstract
+            and (listing := scope.select_one(":scope > ul.NLM_list-list_type-bullet"))
+        ):
+            # A terminal list of single-paragraph policy points shares one
+            # Markdown block. Check every bullet before comparing the fields.
+            rows = listing.select(":scope > li")
+            if (
+                rows
+                and len(listing.select(":scope > li > p:only-child")) == len(rows)
+                and all(
+                    s.name == "p" and not s.contents
+                    for s in listing.find_next_siblings()
+                )
+            ):
+                start, sep, tail = abstract.rpartition("\n\n")
+                lines = tail.splitlines()
+                valid = len(lines) == len(rows) and all(
+                    line.startswith("- ") for line in lines
+                )
+                checks.check(
+                    "G2",
+                    valid,
+                    "metadata_mismatch",
+                    "primary" + scope_path,
+                    "metadata.abstract",
+                )
+                if valid:
+                    abstract = start + sep + "\n\n".join(line[2:] for line in lines)
         check_abstract(checks, abstract, fields, registry=registry)
 
 
@@ -1008,7 +1067,15 @@ def heading_events(node, url, targets):
         if kicker and "kicker" in kicker.get("class", ()):
             prefix = kicker.get_text(" ", strip=True)
             if prefix.upper().startswith("SECTION "):
-                events.insert(0, ("text", prefix.split(" ", 1)[1] + " "))
+                label = prefix.split(" ", 1)[1]
+                if (
+                    urlsplit(url).hostname == "ieeexplore.ieee.org"
+                    and label.isdecimal()
+                ):
+                    label += "."
+                events.insert(0, ("text", label + " "))
+            elif number := ieee_appendix_number(node, url):
+                events.insert(0, ("text", number + " "))
     if not isinstance(node, Tag) or "c-article-supplementary__title" not in node.get(
         "class", ()
     ):

@@ -23,6 +23,7 @@ from ..models.schema import (
     AssetProfile,
     AssetQualitySummary,
 )
+from ..providers._registry import image_source_policy
 from ..utils import normalize_text
 
 ASSET_SHA256_CHUNK_BYTES = 1024 * 1024
@@ -180,12 +181,14 @@ def is_full_size(tier: object) -> bool:
 def preview_asset_is_accepted(asset: AssetLike) -> bool:
     """Classify a preview from explicit evidence or the shared size threshold."""
 
-    # These providers retain explicit original-image degradation even when
-    # the preview exceeds the ordinary acceptable-preview dimensions.
+    from ..providers._registry import browser_asset_policy
+
     if _text_field(asset, "kind") == "figure" and any(
         isinstance(attempt, Mapping)
-        and attempt.get("provider") in {"wiley", "oxfordacademic"}
         and attempt.get("stage") == "preview_fallback"
+        and browser_asset_policy(
+            attempt.get("provider")
+        ).degrade_figure_preview_fallback
         for attempt in (_field(asset, "recovery_attempts") or [])
     ):
         return False
@@ -311,12 +314,10 @@ def _diagnose_asset(
                 width, height = dimensions
         except OSError:
             path_failure_code = "unreadable_path"
-        if sha256 and _field(asset, "source_kind") == "arxiv_inline_svg":
-            from ..extraction.html.assets.media import inline_svg_matches
-
+        if sha256 and (policy := image_source_policy(_field(asset, "source_kind"))):
             fields = asset if isinstance(asset, Mapping) else vars(asset)
-            if not inline_svg_matches(fields, sha256):
-                suspected_reasons.append("inline_svg_mismatch")
+            if issue := policy.file_issue(fields, sha256):
+                suspected_reasons.append(issue)
         if byte_count == 0:
             suspected_reasons.append("zero_byte")
         elif (

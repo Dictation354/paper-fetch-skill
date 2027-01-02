@@ -1536,3 +1536,14 @@ def test_landing_transport_budget(monkeypatch, hops, status, requests):
             fetch()
         build.assert_not_called()
     assert len(calls) == requests
+
+
+def test_ieee_navigation_login_and_article_gate_have_different_owners():
+    login = (
+        '<a class="inst-sign-in" href="javascript:void(0)">Institutional Sign In</a>'
+    )
+    nav = f'<xpl-navbar><div class="navbar-container"><xpl-login-modal-trigger>{login}</xpl-login-modal-trigger></div></xpl-navbar>'
+    body = '<div id="article"><div class="section"><p>Measurements.</p></div></div>'
+    assert not _ieee_block_page._looks_like_ieee_block_page(nav + body)
+    gate = f'<div class="stats-document-banner-purchaseOrSignIn">{login}</div>'
+    assert _ieee_block_page._looks_like_ieee_block_page(nav + body + gate)

@@ -489,6 +489,29 @@ def _indexed_iop_article(doi, tmp_path):
             archive_state="not_archived",
             not_archived_reason=standalone["not_archived_reason"],
         )
+    if indexes:
+        from paper_fetch.cli.reextract import offline_context
+        from paper_fetch.delivery.contracts import FetchExecutionOptions
+        from paper_fetch.providers._replay import extract_source_payload
+        from paper_fetch.source_snapshot import SourceSnapshotBundle
+        from paper_fetch.workflow.acceptance.source_audit import audit_source as check
+
+        saved = SourceSnapshotBundle.capture("iop", doi, metadata, result.content)
+        with offline_context(
+            tmp_path, FetchExecutionOptions(asset_profile="none")
+        ) as ctx:
+            offline = ctx.get_clients().get("iop")
+            raw = extract_source_payload(offline, saved, ctx)
+            model = offline.to_article_model(metadata, raw, context=ctx)
+            assert not check(raw.content, model)["checks"]["issues"]
+            inputs = raw.content.source_inputs
+            name = saved.info["parameters"]["supplementary_pages"][0]["name"]
+            resource = inputs.sources.resources["subresources/" + name]
+            assert resource.parent.role == "index"
+            assert resource.body == captured_body(doi, index)
+            inputs.resources.pop(name)
+            issues = check(raw.content, model)["checks"]["issues"]
+            assert [issue["code"] for issue in issues] == ["source_entry_missing"]
     checks = audit_source(result.content, restored, materials=materials)["checks"]
     assert not checks["issues"]
     files, delivery = freeze_reading_artifacts(

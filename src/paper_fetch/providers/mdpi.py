@@ -127,6 +127,14 @@ class MdpiClient(BrowserWorkflowClient):
         )
 
 
+class _MdpiAssetPolicy(BrowserAssetPolicy):
+    def image_locator(self, host, path, query, rendition):
+        from ..mdpi_url import mdpi_image_locator
+
+        host, ignored = mdpi_image_locator(host, path, query)
+        return host, path, ignored
+
+
 PROVIDER_BUNDLE = ProviderBundle(
     attachment_role=_mdpi_assets.attachment_role,
     attachment_alias=_mdpi_assets.attachment_alias,
@@ -137,7 +145,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         finish_http_review=_finish_html_review,
         body_selectors=(".html-article-content", "#article-contents", ".prose-article"),
     ),
-    browser_asset_policy=BrowserAssetPolicy(
+    browser_asset_policy=_MdpiAssetPolicy(
         supplement_link=partial(page_link, prefer_visible=True),
         prepare_control=partial(reveal_control, reveal=reveal_supplement),
         click_supplements="serial",

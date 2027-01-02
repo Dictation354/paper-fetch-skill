@@ -210,6 +210,18 @@ def extract_springer_table_image(
     return scored_candidates[0][2:]
 
 
+def mark_inline_formula_images(article: Tag, source_url: str) -> None:
+    slug = urllib.parse.urlsplit(source_url).path.rstrip("/").rsplit("/", 1)[-1]
+    for image in article.select("img[src]"):
+        target = urllib.parse.urlsplit(image["src"])
+        if target.hostname == "media.springernature.com" and re.search(
+            rf"/springer-static/image/art%3A10\.\d+%2F{re.escape(slug)}/MediaObjects/[^/]+_IEq\d+_HTML\.(?:jpg|png|gif)$",
+            target.path,
+            re.I,
+        ):
+            image["class"] = [*image.get("class", []), "inline-formula"]
+
+
 def prepare_image_sources(article: Tag, source_url: str) -> None:
     """Describe acquisition tiers on the nodes read by the shared object reader."""
 
@@ -231,15 +243,7 @@ def prepare_image_sources(article: Tag, source_url: str) -> None:
     for image in article.select(".c-article-box__content > img[src]"):
         renditions(image, str(image["src"]), "")
 
-    slug = urllib.parse.urlsplit(source_url).path.rstrip("/").rsplit("/", 1)[-1]
-    for image in article.select("img[src]"):
-        target = urllib.parse.urlsplit(image["src"])
-        if target.hostname == "media.springernature.com" and re.search(
-            rf"/springer-static/image/art%3A10\.\d+%2F{re.escape(slug)}/MediaObjects/[^/]+_IEq\d+_HTML\.(?:jpg|png|gif)$",
-            target.path,
-            re.I,
-        ):
-            image["class"] = [*image.get("class", []), "inline-formula"]
+    mark_inline_formula_images(article, source_url)
     for equation in article.select(".c-article-equation, .c-article-equation__content"):
         if equation.select_one("img, math, tex-math"):
             equation["class"] = [*equation.get("class", []), "disp-formula"]

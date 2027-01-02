@@ -129,6 +129,14 @@ def assert_source_list_items(body, rendered):
                         matched.find_previous_siblings("li")
                     )
                     assert number == int(explicit_label.rstrip(".)"))
+                elif explicit_label == "•" and set(labels) <= {"", "•"}:
+                    # The ul supplies the label. Compare any leading dots in
+                    # the paragraph separately from that structural marker.
+                    prose = item.get_text(strip=True).removeprefix("•")
+                    visible = matches[0].get_text(strip=True)
+                    assert len(visible) - len(visible.lstrip("•")) == len(prose) - len(
+                        prose.lstrip("•")
+                    )
                 else:
                     assert matches[0].get_text(strip=True).startswith(explicit_label)
             cursor = 0

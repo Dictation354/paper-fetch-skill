@@ -579,7 +579,9 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     title = str(source_metadata.get("title") or title or "")
     meta = {**(metadata or {}), "title": title}
     mark_source_selectors(column)
-    for region in column.select(f"{_ABSTRACT}, {_REFERENCE_PANEL}"):
+    for region in column.select(
+        f"{_ABSTRACT}, {_REFERENCE_PANEL}, .article-content > .wd-jnl-art-license"
+    ):
         region["data-paper-fetch-source"] = source_selector(region)
     statements = _mark_regions(column, soup, source_url)
     if heading := column.select_one(":scope > h1"):

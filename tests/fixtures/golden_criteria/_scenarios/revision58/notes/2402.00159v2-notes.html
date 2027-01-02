@@ -1,0 +1,125 @@
+<ul id="A14.I6" class="ltx_itemize" style="--ltx-enum-leftmargin:1em;">
+<li id="A14.I6.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i1.p1" class="ltx_para">
+<p id="A14.I6.i1.p1.1" class="ltx_p"><span id="A14.I6.i1.p1.1.1" class="ltx_text ltx_font_bold ltx_font_italic">Only <span id="A14.I6.i1.p1.1.1.1" class="ltx_text ltx_underline">Common Crawl</span>, as part of their distribution pipeline</span>: Linearize all HTML into plain text files (<span id="A14.I6.i1.p1.1.2" class="ltx_text ltx_font_typewriter">WET</span> files generation<sup id="A14.I6.i1.p1.1.3" class="ltx_sup"><a href="#footnote24" title="footnote 24 ‣ 1st item ‣ Is everything included or does the data rely on external resources? (e.g., websites, tweets, datasets) If external resources, a) are there guarantees that they will exist, and remain constant, over time; b) is there an official archival version. Are there licenses, fees or rights associated with any of the data? ‣ N.2 Dataset Composition ‣ Appendix N Datasheet ‣ Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research" class="ltx_ref"><span class="ltx_text ltx_ref_tag">24</span></a></sup>);</p>
+</div></li>
+<li id="A14.I6.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i2.p1" class="ltx_para">
+<p id="A14.I6.i2.p1.1" class="ltx_p"><span id="A14.I6.i2.p1.1.1" class="ltx_text ltx_font_bold ltx_font_italic">Only <span id="A14.I6.i2.p1.1.1.1" class="ltx_text ltx_underline">Common Crawl</span>, as part of CCNet pipeline</span>: We remove frequently occurring paragraph in Common Crawl by identifying repeated paragraphs on small subsets of each snapshots. This step gets rid of headers that are shared across many pages, such as navigational headers.
+Removal is operationalized as follows: given <math id="A14.I6.i2.p1.m1" class="ltx_Math" alttext="1\ldots,n,\ldots,N" display="inline" intent=":literal"><semantics><mrow><mrow><mn>1</mn><mo lspace="0em" rspace="0em">​</mo><mi mathvariant="normal">…</mi></mrow><mo>,</mo><mi>n</mi><mo>,</mo><mi mathvariant="normal">…</mi><mo>,</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">1\ldots,n,\ldots,N</annotation></semantics></math> shards each snapshot is comprised to, group shards in sets <math id="A14.I6.i2.p1.m2" class="ltx_Math" alttext="S=\{n-k,n\}" display="inline" intent=":literal"><semantics><mrow><mi>S</mi><mo>=</mo><mrow><mo stretchy="false">{</mo><mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><mo>,</mo><mi>n</mi></mrow><mo stretchy="false">}</mo></mrow></mrow><annotation encoding="application/x-tex">S=\{n-k,n\}</annotation></semantics></math>; then, remove exact duplicates of paragraphs in <math id="A14.I6.i2.p1.m3" class="ltx_Math" alttext="S" display="inline" intent=":literal"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>. Paragraphs are defined as newline-separated slices of documents, and compared using their SHA1. We choose <math id="A14.I6.i2.p1.m4" class="ltx_Math" alttext="k" display="inline" intent=":literal"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> such that each set is at most 20GB<span id="footnote33" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">33</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">33</sup>
+                      <span class="ltx_tag ltx_tag_note">33</span>
+                      
+                      
+                      
+                    This is a slight modification of the original CCNet pipeline, where <math id="footnote33.m1" class="ltx_Math" alttext="k" display="inline" intent=":literal"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> is chose so that each set is 2% of snapshot. We chose to use a fixed shard size, rather an a percentage of the corpus, because fixed size is more predictable in terms of resource usage, leading to less-error prone code. Conceptually it’s equivalent to putting a threshold on the absolute probability of a paragraph occurring</span></span></span>. (<span id="A14.I6.i2.p1.1.2" class="ltx_text ltx_font_italic">approximately 70% of paragraph removed</span>);</p>
+</div></li>
+<li id="A14.I6.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i3.p1" class="ltx_para">
+<p id="A14.I6.i3.p1.1" class="ltx_p"><span id="A14.I6.i3.p1.1.1" class="ltx_text ltx_font_bold ltx_font_italic">Only <span id="A14.I6.i3.p1.1.1.1" class="ltx_text ltx_underline">Common Crawl</span>, deduplication by URL</span>: We deduplicate pages by URL (<span id="A14.I6.i3.p1.1.2" class="ltx_text ltx_font_italic">53% of duplicates removed</span>);</p>
+</div></li>
+<li id="A14.I6.i4" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i4.p1" class="ltx_para">
+<p id="A14.I6.i4.p1.1" class="ltx_p"><span id="A14.I6.i4.p1.1.1" class="ltx_text ltx_font_bold">Language identification</span>: remove all documents with an English score lower than 0.5, as determined by FastText language identification models&nbsp;<cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib73" title="" class="ltx_ref">Joulin et&nbsp;al., 2016a</a>; <a href="#bib.bib74" title="" class="ltx_ref">Joulin et&nbsp;al., 2016b</a>)</cite> (<span id="A14.I6.i4.p1.1.2" class="ltx_text ltx_font_italic">removed 61.69% of web pages by size</span>);</p>
+</div></li>
+<li id="A14.I6.i5" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i5.p1" class="ltx_para">
+<p id="A14.I6.i5.p1.1" class="ltx_p"><span id="A14.I6.i5.p1.1.1" class="ltx_text ltx_font_bold">Quality filter<span id="footnote34" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">34</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">34</sup>
+                        <span class="ltx_tag ltx_tag_note"><span id="footnote34.1" class="ltx_text ltx_font_medium">34</span></span>
+                        
+                        
+                        
+                      <span id="footnote34.6" class="ltx_text ltx_font_medium">The term “quality filter”, while widely used in literature, does not appropriately describe the outcome of filtering a dataset. Quality might be perceived as a comment on the informativeness, comprehensiveness, or other characteristics valued by humans. However, the filters used in Dolma and other language models efforts select text according to criteria that are inherently ideological&nbsp;</span><cite class="ltx_cite ltx_citemacro_citep"><span id="footnote34.7" class="ltx_text ltx_font_medium">(</span><a href="#bib.bib62" title="" class="ltx_ref">Gururangan et&nbsp;al., 2022</a><span id="footnote34.9" class="ltx_text ltx_font_medium">)</span></cite><span id="footnote34.10" class="ltx_text ltx_font_medium">.</span></span></span></span></span>: Remove documents with more than half of their line not ending in “<span id="A14.I6.i5.p1.1.2" class="ltx_text ltx_font_typewriter">.</span>”, “<span id="A14.I6.i5.p1.1.3" class="ltx_text ltx_font_typewriter">?</span>”, “<span id="A14.I6.i5.p1.1.4" class="ltx_text ltx_font_typewriter">!</span>”, or “<span id="A14.I6.i5.p1.1.5" class="ltx_text ltx_font_typewriter">"</span>”. (<span id="A14.I6.i5.p1.1.6" class="ltx_text ltx_font_italic">22.73% of characters tagged for removal</span>);</p>
+</div></li>
+<li id="A14.I6.i6" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i6.p1" class="ltx_para">
+<p id="A14.I6.i6.p1.1" class="ltx_p"><span id="A14.I6.i6.p1.1.1" class="ltx_text ltx_font_bold">Quality filter<sup id="A14.I6.i6.p1.1.1.1" class="ltx_sup"><a href="#footnote34" title="footnote 34 ‣ 5th item ‣ What preprocessing/cleaning was done? (e.g., discretization or bucketing, tokenization, part-of-speech tagging, SIFT feature extraction, removal of instances, processing of missing values, etc.) ‣ N.4 Data Preprocessing ‣ Appendix N Datasheet ‣ Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research" class="ltx_ref ltx_font_medium"><span class="ltx_text ltx_ref_tag">34</span></a></sup></span>: Remove any document that does not pass any of the Gopher rules&nbsp;<cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib127" title="" class="ltx_ref">Rae et&nbsp;al., 2021</a>)</cite> (<span id="A14.I6.i6.p1.1.2" class="ltx_text ltx_font_italic">15.23% of characters tagged for removal</span>);</p>
+<ul id="A14.I6.i6.I1" class="ltx_itemize">
+<li id="A14.I6.i6.I1.i1" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i1.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i1.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i1.p1.1" class="ltx_p">Fraction of characters in most common ngram greater than a threshold<span id="footnote35" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">35</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">35</sup>
+                            <span class="ltx_tag ltx_tag_note">35</span>
+                            
+                            
+                            
+                          For bigrams, threshold of 0.20. For trigrams, 0.18. For 4-grams, 0.16.</span></span></span></p>
+</div></li>
+<li id="A14.I6.i6.I1.i2" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i2.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i2.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i2.p1.1" class="ltx_p">Fraction of characters in duplicate ngrams greater than a threshold<span id="footnote36" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">36</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">36</sup>
+                            <span class="ltx_tag ltx_tag_note">36</span>
+                            
+                            
+                            
+                          For 5-grams, 0.15. For 6-grams, 0.14. For 7-grams, 0.13. For 8-grams, 0.12. For 9-grams, 0.11. For 10-grams, 0.10.</span></span></span></p>
+</div></li>
+<li id="A14.I6.i6.I1.i3" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i3.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i3.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i3.p1.1" class="ltx_p">Contains fewer than 50 or more than 100K words</p>
+</div></li>
+<li id="A14.I6.i6.I1.i4" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i4.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i4.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i4.p1.1" class="ltx_p">Median word length is less than 3 or greater than 10</p>
+</div></li>
+<li id="A14.I6.i6.I1.i5" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i5.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i5.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i5.p1.1" class="ltx_p">Symbol to word ratio greater than 0.10</p>
+</div></li>
+<li id="A14.I6.i6.I1.i6" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i6.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i6.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i6.p1.1" class="ltx_p">Fraction of words with alpha character less than 0.80</p>
+</div></li>
+<li id="A14.I6.i6.I1.i7" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i7.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i7.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i7.p1.1" class="ltx_p">Contains fewer than 2 of a set of required words<span id="footnote37" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">37</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">37</sup>
+                            <span class="ltx_tag ltx_tag_note">37</span>
+                            
+                            
+                            
+                          “the”, “be”, “to”, “of”, “and”, “that”, “have”, “with”</span></span></span></p>
+</div></li>
+<li id="A14.I6.i6.I1.i8" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i8.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i8.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i8.p1.1" class="ltx_p">Fraction of lines in document starting with bullet point greater than 0.90</p>
+</div></li>
+<li id="A14.I6.i6.I1.i9" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i9.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i9.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i9.p1.1" class="ltx_p">Fraction of lines in document ending with ellipsis greater than 0.30</p>
+</div></li>
+<li id="A14.I6.i6.I1.i10" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i10.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i10.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i10.p1.1" class="ltx_p">Fraction of lines in document that are duplicated greater than 0.30</p>
+</div></li>
+<li id="A14.I6.i6.I1.i11" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item"><span id="A14.I6.i6.I1.i11.1" class="ltx_text ltx_font_bold">–</span></span> 
+<div id="A14.I6.i6.I1.i11.p1" class="ltx_para">
+<p id="A14.I6.i6.I1.i11.p1.1" class="ltx_p">Fraction of characters in duplicated lines greater than 0.30</p>
+</div></li>
+</ul>
+</div></li>
+<li id="A14.I6.i7" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i7.p1" class="ltx_para">
+<p id="A14.I6.i7.p1.1" class="ltx_p"><span id="A14.I6.i7.p1.1.1" class="ltx_text ltx_font_bold">Quality filter<sup id="A14.I6.i7.p1.1.1.1" class="ltx_sup"><a href="#footnote34" title="footnote 34 ‣ 5th item ‣ What preprocessing/cleaning was done? (e.g., discretization or bucketing, tokenization, part-of-speech tagging, SIFT feature extraction, removal of instances, processing of missing values, etc.) ‣ N.4 Data Preprocessing ‣ Appendix N Datasheet ‣ Dolma: an Open Corpus of Three Trillion Tokens for Language Model Pretraining Research" class="ltx_ref ltx_font_medium"><span class="ltx_text ltx_ref_tag">34</span></a></sup></span>: Remove any document that contains a token or sequence of tokens repeating over 100 times<span id="footnote38" class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">38</sup><span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">38</sup>
+                      <span class="ltx_tag ltx_tag_note">38</span>
+                      
+                      
+                      
+                    We use <a href="https://huggingface.co/allenai/gpt-neox-olmo-dolma-v1_5" title="" class="ltx_ref ltx_href"><span class="ltx_ref ltx_nolink ltx_path ltx_font_typewriter">allenai/gpt-neox-olmo-dolma-v1\_5</span></a> to obtain tokens.</span></span></span>
+(<span id="A14.I6.i7.p1.1.2" class="ltx_text ltx_font_italic">0.003% of characters tagged for removal</span>);</p>
+</div></li>
+<li id="A14.I6.i8" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i8.p1" class="ltx_para">
+<p id="A14.I6.i8.p1.1" class="ltx_p"><span id="A14.I6.i8.p1.1.1" class="ltx_text ltx_font_bold">Content filter</span>: Remove sentences that get ranked as toxic by a FastText classifier (score above <math id="A14.I6.i8.p1.m1" class="ltx_Math" alttext="0.4" display="inline" intent=":literal"><semantics><mn>0.4</mn><annotation encoding="application/x-tex">0.4</annotation></semantics></math>). We train a bigram classifier on the Jigsaw dataset&nbsp;<cite class="ltx_cite ltx_citemacro_citep">(<a href="#bib.bib39" title="" class="ltx_ref">cjadams et&nbsp;al., 2017</a>)</cite> (<span id="A14.I6.i8.p1.1.2" class="ltx_text ltx_font_italic">1.01% of data tagged for removal</span>);</p>
+</div></li>
+<li id="A14.I6.i9" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i9.p1" class="ltx_para">
+<p id="A14.I6.i9.p1.1" class="ltx_p"><span id="A14.I6.i9.p1.1.1" class="ltx_text ltx_font_bold">Content filter</span>: Mask Personal Identifiable Information (PII) using regular expressions that identify emails, phone numbers,
+and IP addresses; pages containing 6 or more PIIs are completely removed from the corpus (<span id="A14.I6.i9.p1.1.2" class="ltx_text ltx_font_italic">0.05% tagged for masking, 0.11% tagged for removal</span>);</p>
+</div></li>
+<li id="A14.I6.i10" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i10.p1" class="ltx_para">
+<p id="A14.I6.i10.p1.1" class="ltx_p"><span id="A14.I6.i10.p1.1.1" class="ltx_text ltx_font_bold">Exact document deduplication</span>: duplicate documents the same text. No punctuation or whitespace is removed. Empty documents count as duplicates (<span id="A14.I6.i10.p1.1.2" class="ltx_text ltx_font_italic">14.9% of documents tagged for removal</span>).</p>
+</div></li>
+<li id="A14.I6.i11" class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">•</span> 
+<div id="A14.I6.i11.p1" class="ltx_para">
+<p id="A14.I6.i11.p1.1" class="ltx_p"><span id="A14.I6.i11.p1.1.1" class="ltx_text ltx_font_bold ltx_font_italic">Only <span id="A14.I6.i11.p1.1.1.1" class="ltx_text ltx_underline">Common Crawl</span>, deduplication by paragraph</span>: We deduplicate the web subset at a paragraph level using a Bloom filter (<span id="A14.I6.i11.p1.1.2" class="ltx_text ltx_font_italic">19.1% of UTF-8 characters tagged for removal</span>).</p>
+</div></li>
+</ul>

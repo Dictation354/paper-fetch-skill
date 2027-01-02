@@ -191,6 +191,72 @@ def test_article_body_keeps_figure_caption_and_equation_in_order(tmp_path):
     client.deps.fetch_pdf_with_browser.assert_not_called()
 
 
+@pytest.mark.parametrize("prefix", ["", "Prior work.", '<img src="/earlier.png">'])
+def test_cambridge_reference_heading_only_skips_an_empty_container(prefix):
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.source_audit import audit_source
+
+    # The heading in jfm.2020.709 owns the first layout slot, before ref1.
+    page = (
+        PREVIEW
+        + f"""
+    <div id="content-container"><div class="article NLM"><div class="body">
+      <div class="sec"><p>{"We measured ocean currents. " * 14}</p></div></div></div>
+      <div id="references-list"><h2>References</h2>
+        <div><h4>REFERENCES</h4><div class="circle-list__item__grouped">
+          <div class="circle-list__item__grouped__content">{prefix}</div></div></div>
+        <div class="circle-list__item" id="ref1"><div class="circle-list__item__grouped">
+          <div class="circle-list__item__grouped__content">Li 2020. Turbulence.<a class="ref-link"
+            aria-label="CrossRef" href="https://dx.doi.org/10.1000/example">CrossRef</a></div>
+        </div></div>
+      </div>
+    </div>"""
+    )
+    client = CambridgeClient(None, {})
+    payload = build_html_payload(client, page, ARTICLE, {"doi": DOI})
+    article = client.to_article_model({"doi": DOI}, payload)
+    assert len(article.references) == (2 if prefix else 1)
+    assert article.references[-1].doi == "10.1000/example"
+    assert not audit_source(payload.content, article)["checks"]["issues"]
+    article.references = article.references[1:]
+    issues = audit_source(payload.content, article)["checks"]["issues"]
+    assert "reference_target_mismatch" in {issue["code"] for issue in issues}
+
+
+def test_cambridge_display_zoom_button_does_not_hide_an_equation_image_change():
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.fidelity_templates import Template
+    from tests.support.verification.linked_document import _observations
+
+    template = Template(
+        "cambridge",
+        "browser_html",
+        "cambridge-document",
+        "subresources/main-document.html",
+        ".body .sec",
+    )
+    icon = """<button class="enlarge-image-icon"><img class="app-icon enlarge-image"
+        alt="" src="data:image/svg+xml,%3Csvg/%3E"></button>"""
+    page = f"""<div class="body"><div class="sec"><div class="disp-formula">
+        <span class="alternatives"><img class="mathjax-alternative" data-src="/eq.png">{icon}</span>
+        </div></div></div>"""
+
+    def images(source):
+        rows = _observations(BeautifulSoup(source, "lxml"), template, ARTICLE)
+        return [row[-1] for row in rows if row[0] == "img"]
+
+    expected = images(page.replace(icon, ""))
+    assert images(page) == expected == ["https://www.cambridge.org/eq.png"]
+    for altered in (
+        page.replace("eq.png", "other.png"),
+        page.replace('alt=""', 'alt="Formula"'),
+        page.replace("data:image/svg+xml,%3Csvg/%3E", "/second.png"),
+        page.replace("mathjax-alternative", "graphic"),
+    ):
+        assert images(altered) != expected
+
+
 def test_tex_recovery_requires_same_navigation_article_and_graphic():
     from paper_fetch.source_snapshot import SourceInputs
 
@@ -623,8 +689,15 @@ def test_caption_citations_and_gallery_need_both_printed_text_and_image_identity
         assert link in asset.caption
         assert article.to_ai_markdown(asset_profile="all").count(link) == 1
 
+    native = html.replace(
+        'class="aop-lazy-load-image"',
+        'class="aop-lazy-load-image" data-original-image="urn:cambridge.org:id:binary:001:X:X_fig01.jpeg"',
+    )
     for source, valid in (
         (html, True),
+        (native, True),
+        (native.replace("X_fig01.jpeg", "X_fig02.jpeg"), False),
+        (native.replace("X_fig01.jpg", "X_fig02.jpg", 1), False),
         (html.replace(mirror, mirror.replace("Other paper", "Different paper")), False),
         (
             html.replace(
@@ -702,3 +775,31 @@ def test_media_and_repeated_material_titles_have_separate_owners(tmp_path):
     assert figure.kind == "figure" and figure.original_url == url
     assert f"]({url})" in article.to_ai_markdown(asset_profile="all")
     assert [(a.heading, a.caption, a.original_url) for a in supplements] == expected
+
+
+@pytest.mark.parametrize("description", ["Original data", "Different data"])
+def test_document_download_requires_matching_material_row(description):
+    from paper_fetch.extraction.source_ledger import DocumentSources, Resource
+    from paper_fetch.providers._cambridge_html import _prepare_article
+
+    panel = f"""<div id="supplementary-materials-tab"><div class="materials-table__item">
+      <h3 class="materials-table__row__title">Measurements</h3>
+      <div class="materials-table__row__description">Original data</div>
+      <a class="materials-table__row__download-button" href="{SUPPLEMENT}"></a>
+    </div></div>"""
+    primary = PREVIEW + panel
+    original = primary.replace("Original data", description)
+    sources = DocumentSources()
+    sources.add(Resource("primary", "html", primary.encode(), ARTICLE))
+    key = "subresources/main-document.html"
+    sources.add(Resource(key, "html", original.encode(), ARTICLE))
+    with sources.extract("cambridge", DOI, "browser_html") as registry:
+        _prepare_article(primary, ARTICLE)
+    (obj,) = registry.objects.values()
+    (control,) = sources.attachments[key]
+    if description == "Original data":
+        assert control.equivalent_to == sources.attachments["primary"][0].source
+        assert [o.source.resource_id for o in obj.origins] == ["primary", key]
+    else:
+        assert control.equivalent_to is None
+        assert [o.source.resource_id for o in obj.origins] == ["primary"]

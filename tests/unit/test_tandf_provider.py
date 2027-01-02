@@ -618,6 +618,85 @@ def test_tandf_viewer_original_survives_body_scope_cleanup(
         assert asset["provenance"] == ["official_full_size_not_exposed"]
 
 
+def test_tandf_abstract_keeps_each_policy_bullet_in_source_order():
+    from tests.support.browser_assets import asset_fragment_page
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.source_audit import audit_source
+
+    html = asset_fragment_page(
+        "tandf",
+        """<article><div class="hlFld-Fulltext">
+        <div class="hlFld-Abstract"><h2>ABSTRACT</h2><p>Summary.</p>
+        <p><b>Key policy insights</b></p><ul class="NLM_list NLM_list-list_type-bullet">
+        <li><p>First point.</p></li><li><p>Second point.</p></li></ul><p></p></div>
+        <div class="NLM_sec"><h2>Results</h2><p>Observations.</p></div>
+        </div></article>""",
+    )
+    client = TandfClient(None, {})
+    url = f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}"
+    meta = {"doi": STRUCTURE_DOI}
+    raw = build_html_payload(client, html, url, meta)
+    article = client.to_article_model(meta, raw)
+    original = article.metadata.abstract
+    bullets = "- First point.\n- Second point."
+    assert original.endswith(bullets)
+    assert not audit_source(raw.content, article)["checks"]["issues"]
+    for changed in ("First point.\n\nSecond point.", "- Second point.\n- First point."):
+        article.metadata.abstract = original.replace(bullets, changed)
+        issues = audit_source(raw.content, article)["checks"]["issues"]
+        assert "metadata_mismatch" in {i["code"] for i in issues}
+
+
+@pytest.mark.parametrize("variant", ["paired", "second-image", "other-caption"])
+def test_tandf_viewer_keeps_the_original_beside_a_mathml_caption(variant, tmp_path):
+    # Minimal variants of figure F0007 and a displayed equation in section 3.
+    from tests.support.browser_assets import asset_fragment_page
+    from tests.support.replay import freeze_reading_artifacts
+    from tests.support.silverchair import build_html_payload
+    from tests.support.verification.source_audit import audit_source
+
+    pair = """<span class="NLM_disp-formula-image inline-formula"><img class="mml-formula"
+    src="//:0" data-formula-source='{"type":"image","src":"/cms/asset/eq.gif"}'></span><span
+    class="NLM_disp-formula inline-formula"><img src="//:0" data-formula-source='{"type":"mathjax"}'><math><mi>x</mi></math></span>"""
+    caption = f'<p class="captionText"><span class="captionLabel">Figure 7.</span> Variation of {pair}.</p>'
+    mirror = caption.replace(">x<", ">y<") if variant == "other-caption" else caption
+    extra = '<img src="/cms/asset/other.jpg">' if variant == "second-image" else ""
+    fragment = f"""<div class="figure-content-F7"><div class="paragraph"><caption>{mirror}</caption></div>
+    <img src="/cms/asset/original.jpg">{extra}</div>"""
+    viewer = {"figures": [{"id": "F7", "content": fragment}]}
+    display = pair.replace("inline-formula", "disp-formula")
+    html = asset_fragment_page(
+        "tandf",
+        f"""<article><div class="hlFld-Fulltext"><div class="NLM_sec"><h2>Results</h2>
+        <ul><li><p>Results for x.</p><div id="UM1">{display}</div><p></p></li></ul>
+        <div class="figureView"><div class="short-legend">{caption}</div>
+        <a href="#" data-popup-event-type="fig" data-id="F7"><img src="/cms/asset/preview.gif"></a>
+        </div></div></div></article><script>tandf.tfviewerdata={json.dumps(viewer)};</script>""",
+    )
+    client = TandfClient(None, {})
+    url = f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}"
+    metadata = {"doi": STRUCTURE_DOI}
+    raw = build_html_payload(client, html, url, metadata)
+    article = client.to_article_model(metadata, raw)
+    issues = audit_source(raw.content, article)["checks"]["issues"]
+    files, checks = freeze_reading_artifacts(
+        article, tmp_path / "reading", "none", root=tmp_path
+    )
+    assert not checks.issues
+    body = files["body.md"].decode()
+    assert "- Results for x.\n\n  $$\n  x\n  $$" in body
+    assert "Variation of $x$." in body and "/eq.gif" not in body
+    if variant == "second-image":
+        assert "/preview.gif" in body and "/original.jpg" not in body
+        assert "object_binding_unresolved" in {i["code"] for i in issues}
+    else:
+        assert "/original.jpg" in body and "/preview.gif" not in body
+        if variant == "other-caption":
+            assert "source_unclaimed" in {i["code"] for i in issues}
+        else:
+            assert not issues
+
+
 def test_tandf_download_related_assets_contract_marker(monkeypatch, tmp_path) -> None:
     """asset-download-contract: provider=tandf"""
     asset_path = tmp_path / "tandf-figure-1.jpeg"
@@ -899,3 +978,34 @@ def test_tandf_viewer_template_requires_its_original_control_and_wrapper(kind):
         [template] = identify(resource, root, "tandf", "browser_html")
         assert template.name == ("tandf-" + kind if known else "unknown")
         assert bool(template.version) is known
+
+
+def test_tandf_relation_does_not_become_the_parent_of_the_introduction():
+    from tests.support.silverchair import build_html_payload
+
+    html = f"""<article><div class="hlFld-Fulltext">
+      <div class="hlFld-Abstract"><h2>Abstract</h2><p>Summary.</p></div>
+      <div class="article-relations">
+        <div class="alert-content-other"><p id="notice">View correction statement:</p></div>
+        <ul class="related-list" aria-labelledby="notice">
+          <li><a href="/doi/full/10.1080/1234">Correction</a></li>
+        </ul>
+      </div>
+      <div class="NLM_sec"><h2>Introduction</h2>
+        <p>{"Observation over a full year confirmed the predictions. " * 12}</p>
+        <div class="article-relations"><p>Discussion of related results.</p></div>
+      </div></div></article>"""
+    client = TandfClient(None, {})
+    url = f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}"
+    meta = {"doi": STRUCTURE_DOI}
+    raw = build_html_payload(client, html, url, meta)
+    article = client.to_article_model(meta, raw)
+    summary, notice, intro = article.sections
+    assert summary.kind == "abstract" and "Correction" not in summary.text
+    assert notice.kind == "front_matter"
+    assert "View correction statement:" in notice.text
+    assert (
+        "[Correction](https://www.tandfonline.com/doi/full/10.1080/1234)" in notice.text
+    )
+    assert intro.kind == "body" and intro.parent_id is None
+    assert "Discussion of related results." in intro.text

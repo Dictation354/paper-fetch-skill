@@ -785,7 +785,7 @@ def audit_source(
             source_url=res.url,
             entries=entries,
             resource_id=key,
-            arxiv_sources=sources if provider == "arxiv" else None,
+            sources=sources,
         )
         if (
             key == "subresources/main-document.html"
@@ -806,27 +806,36 @@ def audit_source(
         if not isinstance(root, (Tag, Element)):
             continue
         nodes = {path: node for path, _, node in _inspect(root, res.kind)}
+        frontiers_page = (
+            provider == "frontiers"
+            and sources.route == "xml"
+            and key == "subresources/landing.html"
+            and isinstance(root, Tag)
+        )
+        if registry and not frontiers_page:
+            table_mirrors.update(
+                check_entry_owners(checks, sources, res, nodes, article, received)
+            )
         observation = observe(res, root, table_mirrors=table_mirrors)
         targets = xml_targets(nodes)
+        if provider == "copernicus" and key == "primary" and isinstance(root, Element):
+            from .source_coverage import copernicus_panel_labels
+
+            page = sources.roots.get("subresources/landing.html")
+            if isinstance(page, Tag):
+                targets.panel_labels.update(copernicus_panel_labels(root, page))
         mdpi_rows = []
         if provider == "mdpi" and key == "primary" and isinstance(root, Tag):
             mdpi_rows = projected_fields(checks, sources, root, nodes, targets)
         for path, script, preview in targets.preview_scripts.values():
             check_preview(checks, key + path, script, preview)
         if registry:
-            if (
-                provider == "frontiers"
-                and sources.route == "xml"
-                and key == "subresources/landing.html"
-                and isinstance(root, Tag)
-            ):
+            if frontiers_page:
                 from .frontiers import check_landing
 
                 observation = check_landing(
                     checks, sources, res, registry, nodes, observation
                 )
-            else:
-                check_entry_owners(checks, sources, res, nodes, article, received)
             _native_objects(
                 checks,
                 res,
@@ -850,15 +859,22 @@ def audit_source(
 
                 check_ams_projection(checks, sources, root, nodes, article)
         metadata = sources.resolver_metadata
-        if (
-            provider == "frontiers"
-            and key == "primary"
-            and isinstance(root, Element)
-            and not metadata.get("landing_page_url")
-            and (page := sources.resources.get("subresources/landing.html"))
-        ):
-            # The same page is checked against its canonical link and the XML.
-            metadata = {**metadata, "landing_page_url": page.url}
+        if provider == "frontiers" and key == "primary" and isinstance(root, Element):
+            from .frontiers import redirected_landing
+
+            original = metadata.get("landing_page_url")
+            landing = inputs.parameters.get("landing_url")
+            if not original and (
+                page := sources.resources.get("subresources/landing.html")
+            ):
+                # The same page is checked against its canonical link and the XML.
+                metadata = {**metadata, "landing_page_url": page.url}
+            elif inputs.parameters.get(
+                "discovery_reason"
+            ) == "landing_redirect" and redirected_landing(
+                root, res.url, original, landing
+            ):
+                metadata = {**metadata, "landing_page_url": landing}
         check_document(
             checks,
             res,
@@ -981,7 +997,7 @@ def audit_supplementary(result: SupplementaryResult, provider: str) -> dict[str,
             resource_id=key,
             source_url=resource.url,
             entries=controls,
-            arxiv_sources=sources if provider == "arxiv" else None,
+            sources=sources,
         )
         entries.extend(controls)
     objects = list(registry.objects.values()) if registry else []

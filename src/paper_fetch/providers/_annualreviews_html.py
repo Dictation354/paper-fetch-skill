@@ -486,6 +486,23 @@ def _article_dom(
             )
             if token in styles
         )
+    # The CC BY notice repeats its licence as a badge in an equation wrapper.
+    for badge in article.select(
+        ".article-title-and-authors > .author-footnote > p + p > "
+        ".capture-id:only-child > img.inline-formula:only-child[src]"
+    ):
+        paragraph = badge.parent.parent
+        address = urlsplit(urljoin(source_url, str(badge["src"])))
+        if (
+            address.hostname == urlsplit(source_url).hostname
+            and address.path.rsplit("/", 1)[-1] == "combined_OA_CC_logo_XML.png"
+            and not paragraph.get_text(strip=True)
+            and paragraph.find_previous_sibling("p").select_one(
+                'a[href="http://creativecommons.org/licenses/by/4.0/"], '
+                'a[href="https://creativecommons.org/licenses/by/4.0/"]'
+            )
+        ):
+            badge.decompose()
     for image in article.select(".disp-formula img[src], img.inline-formula[src]"):
         image["src"] = urljoin(source_url, str(image["src"]))
         if "inline-formula" in image.get("class", ()):

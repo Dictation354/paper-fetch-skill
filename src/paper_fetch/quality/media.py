@@ -16,6 +16,7 @@ from ..extraction.image_payloads import (
     is_placeholder_image_url,
     payload_mime_type_from_bytes,
 )
+from ..providers._registry import image_source_policy
 from .assets import (
     PLACEHOLDER_SUSPECT_MAX_AREA,
     PLACEHOLDER_SUSPECT_MAX_BYTES,
@@ -86,11 +87,10 @@ def verified_media(
     )
     if not file or not file.stat.st_size:
         return None
-    if asset.get("source_kind") == "arxiv_inline_svg":
-        from ..extraction.html.assets.media import inline_svg_matches
-
-        if not inline_svg_matches(asset, file.sha256, article=article):
-            return None
+    if (policy := image_source_policy(asset.get("source_kind"))) and policy.file_issue(
+        asset, file.sha256, article
+    ):
+        return None
     suffix = file.path.suffix.lower()
     expected = mimetypes.guess_type(file.path.name)[0]
     if expected == "application/octet-stream":

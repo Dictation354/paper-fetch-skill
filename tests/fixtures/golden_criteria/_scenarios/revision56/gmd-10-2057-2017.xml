@@ -1,0 +1,136 @@
+<article xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:mml="http://www.w3.org/1998/Math/MathML"><body><sec>
+<table-wrap id="Ch1.T4" orientation="landscape"><caption><p>Raw data used for <inline-formula><mml:math id="M111" display="inline"><mml:mrow class="chem"><mml:msub><mml:mi mathvariant="normal">N</mml:mi><mml:mn mathvariant="normal">2</mml:mn></mml:msub><mml:mi mathvariant="normal">O</mml:mi></mml:mrow></mml:math></inline-formula> surface concentration field
+derivation.</p></caption><oasis:table frame="topbot"><?xmltex \begin{scaleboxenv}{.85}[.85]?><oasis:tgroup cols="5">
+     <oasis:colspec colnum="1" colname="col1" align="left"/>
+     <oasis:colspec colnum="2" colname="col2" align="left"/>
+     <oasis:colspec colnum="3" colname="col3" align="left"/>
+     <oasis:colspec colnum="4" colname="col4" align="left"/>
+     <oasis:colspec colnum="5" colname="col5" align="left"/>
+     <oasis:thead>
+       <oasis:row rowsep="1">  
+         <oasis:entry colname="col1">Dataset</oasis:entry>  
+         <oasis:entry colname="col2">Reference/URL</oasis:entry>  
+         <oasis:entry colname="col3">Stations/location</oasis:entry>  
+         <oasis:entry colname="col4">Used for</oasis:entry>  
+         <oasis:entry colname="col5">Description/filtering</oasis:entry>
+       </oasis:row>
+     </oasis:thead>
+     <oasis:tbody>
+       <oasis:row>  
+         <oasis:entry colname="col1">NOAA ESRL</oasis:entry>  
+         <oasis:entry colname="col2">Combined <inline-formula><mml:math id="M114" display="inline"><mml:mrow class="chem"><mml:msub><mml:mi mathvariant="normal">N</mml:mi><mml:mn mathvariant="normal">2</mml:mn></mml:msub><mml:mi mathvariant="normal">O</mml:mi></mml:mrow></mml:math></inline-formula> data from</oasis:entry>  
+         <oasis:entry colname="col3">13 stations of</oasis:entry>  
+         <oasis:entry colname="col4">Observational period estimation</oasis:entry>  
+         <oasis:entry colname="col5">This study uses station averages, which</oasis:entry>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1">GMD Surface</oasis:entry>  
+         <oasis:entry colname="col2">the NOAA/ESRL Global</oasis:entry>  
+         <oasis:entry colname="col3">the NOAA HATS global<inline-formula><mml:math id="M115" display="inline"><mml:msup><mml:mi/><mml:mi mathvariant="normal">a</mml:mi></mml:msup></mml:math></inline-formula>:</oasis:entry>  
+         <oasis:entry colname="col4">of global mean, latitudinal</oasis:entry>  
+         <oasis:entry colname="col5">include all sample points which have</oasis:entry>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1">Flask data</oasis:entry>  
+         <oasis:entry colname="col2">Monitoring Division,</oasis:entry>  
+         <oasis:entry colname="col3">alt, brw, cgo, kum,</oasis:entry>  
+         <oasis:entry colname="col4">gradient, seasonality and</oasis:entry>  
+         <oasis:entry colname="col5">an “accepted” flag, i.e. initial two</oasis:entry>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"><ext-link xlink:href="ftp://ftp.cmdl.noaa.gov/hats/n2o/combined/HATS_global_N2O.txt">ftp://ftp.cmdl.noaa.gov/hats/n2o/</ext-link>,</oasis:entry>  
+         <oasis:entry colname="col3">mhd, mlo, nwr, psa,</oasis:entry>  
+         <oasis:entry colname="col4">seasonality change over 1990–2013.</oasis:entry>  
+         <oasis:entry colname="col5">dots (“..*”) in the three-digit flag.</oasis:entry>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2">file date: “Wednesday, Aug 19 2015,</oasis:entry>  
+         <oasis:entry colname="col3">smo, spo, sum, tdf, thd</oasis:entry>  
+         <oasis:entry colname="col4">Optimization of global mean and</oasis:entry>  
+         <oasis:entry colname="col5">(“.mop” file endings in</oasis:entry>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry rowsep="1" colname="col1"/>  
+         <oasis:entry rowsep="1" colname="col2">2:40:55 PM”</oasis:entry>  
+         <oasis:entry rowsep="1" colname="col3"/>  
+         <oasis:entry colname="col4">latitudinal gradient in 2014.</oasis:entry>  
+         <oasis:entry colname="col5">case of AGAGE).</oasis:entry>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1">AGAGE GC-MD</oasis:entry>  
+         <oasis:entry colname="col2">Prinn et al. (1990, 2000b)</oasis:entry>  
+         <oasis:entry colname="col3">AGAGE GC-MD network<inline-formula><mml:math id="M116" display="inline"><mml:msup><mml:mi/><mml:mi mathvariant="normal">b</mml:mi></mml:msup></mml:math></inline-formula>:</oasis:entry>  
+         <oasis:entry colname="col4"/>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row rowsep="1">  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3">CGO, MHD, RPB, SMO, THD</oasis:entry>  
+         <oasis:entry colname="col4"/>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1">Law Dome</oasis:entry>  
+         <oasis:entry colname="col2">Updated data from</oasis:entry>  
+         <oasis:entry colname="col3">Law Dome ice core at</oasis:entry>  
+         <oasis:entry colname="col4">Long-term high-latitude Southern Hemisphere</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2">MacFarling Meure et al. (2006)</oasis:entry>  
+         <oasis:entry colname="col3"><inline-formula><mml:math id="M117" display="inline"><mml:mo>-</mml:mo></mml:math></inline-formula>66.73<inline-formula><mml:math id="M118" display="inline"><mml:msup><mml:mi/><mml:mo>∘</mml:mo></mml:msup></mml:math></inline-formula> south</oasis:entry>  
+         <oasis:entry colname="col4">reference point with piecewise third-degree</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row rowsep="1">  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3"/>  
+         <oasis:entry colname="col4">polynomial smoothing over years 155 to 1974.</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1">Gap</oasis:entry>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3"/>  
+         <oasis:entry colname="col4">Sparse data availability in the period 1968–1986 suggested</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3"/>  
+         <oasis:entry colname="col4">against optimizations of global-means with annual</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3"/>  
+         <oasis:entry colname="col4">data points, which is why an interpolation between 1968</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3"/>  
+         <oasis:entry colname="col4">(starting from smoothed Law Dome record) and 1986 (ending</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+       <oasis:row>  
+         <oasis:entry colname="col1"/>  
+         <oasis:entry colname="col2"/>  
+         <oasis:entry colname="col3"/>  
+         <oasis:entry colname="col4">with optimized global mean to fit observational data) was assumed.</oasis:entry>  
+         <oasis:entry colname="col5"/>
+       </oasis:row>
+     </oasis:tbody>
+   </oasis:tgroup><?xmltex \end{scaleboxenv}?></oasis:table><?xmltex \begin{scaleboxenv}{.85}[.85]?><table-wrap-foot><p><?xmltex \hack{\vspace*{2mm}}?> <inline-formula><mml:math id="M112" display="inline"><mml:msup><mml:mi/><mml:mi mathvariant="normal">a</mml:mi></mml:msup></mml:math></inline-formula> NOAA station descriptions here:
+<uri>http://www.esrl.noaa.gov/gmd/dv/site/site_table.html</uri>.<?xmltex \hack{\\ }?>
+<inline-formula><mml:math id="M113" display="inline"><mml:msup><mml:mi/><mml:mi mathvariant="normal">b</mml:mi></mml:msup></mml:math></inline-formula> AGAGE station descriptions here:
+<uri>https://agage.mit.edu/global-network</uri>.</p></table-wrap-foot><?xmltex \end{scaleboxenv}?></table-wrap>
+</sec></body></article>

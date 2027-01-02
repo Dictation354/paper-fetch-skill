@@ -12,8 +12,9 @@ from bs4 import Tag
 from paper_fetch.extraction.source_ledger import Resource
 
 _SCALED_GRID = (
-    "figure.ltx_table:has(.ltx_tag_table) .ltx_transformed_inner "
-    "span.ltx_tabular:not(.ltx_tabular *):has(> span.ltx_tr)"
+    ":is(figure.ltx_table:has(.ltx_tag_table,.ltx_tag_block), section > .ltx_para > p.ltx_p) "
+    ".ltx_transformed_inner span.ltx_tabular:not(.ltx_tabular *,svg *)"
+    ":has(> span.ltx_tr, > span.ltx_tbody)"
 )
 
 

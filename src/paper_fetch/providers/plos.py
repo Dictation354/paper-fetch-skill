@@ -9,6 +9,7 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, unquote, urlsplit
 from xml.etree.ElementTree import Element
 
 from ..config import build_publisher_user_agent, resolve_asset_download_concurrency
@@ -66,7 +67,7 @@ from ._payloads import (
     fetch_jats_pdf_fallback,
     pdf_fallback_artifacts,
 )
-from ._registry import ProviderBundle
+from ._registry import BrowserAssetPolicy, ProviderBundle
 from .base import (
     ProviderClient,
     ProviderFailure,
@@ -219,7 +220,62 @@ def _plos_publication_year(item: Element, label: str) -> str | None:
         or re.search(r"\.\s+(\d{4})\s+\[cited\s", start)
         or re.search(r"(?:\.\s+|\)\.)(\d{4})\.?\s*$", end)
     )
-    return match[1] if match else None
+    if match:
+        return match[1]
+    if len(item) and xml_local_name(item[0].tag) == "etal":
+        if match := re.match(r"^\.*\s*\((\d{4})\)\s", item[0].tail or ""):
+            return match[1]
+    if item.get("publication-type") != "other":
+        return None
+    # A corporate author may have a parenthesised abbreviation. The year is
+    # still in the leading author field, before the title and any date range.
+    match = re.match(r"^[^.;()]+\s+(?:\([A-Z]+\)\s+)?\((\d{4})\)\.?\s", start)
+    if match:
+        return match[1]
+    for i, child in enumerate(item):
+        tag = xml_local_name(child.tag)
+        if tag == "ext-link" or (
+            tag == "comment" and iter_descendants(child, "ext-link")
+        ):
+            # A URL can follow the final publication field, or precede a
+            # publisher and another URL. Do not search inside either link.
+            field = start if not i else item[i - 1].tail or ""
+            match = re.search(
+                r";\s*(\d{4})(?:\.\s*Available from:|\s+\[Available from:)\s*$",
+                field,
+            ) or re.search(r"\.\s+(\d{4})\.\s*$", field)
+            if match:
+                return match[1]
+    return None
+
+
+def _plos_native_mathml_latex(math: Element, latex: str, backend: str) -> str:
+    """Keep literal MathML tokens that texmath turns into unrelated operations."""
+    if backend != "texmath":
+        return latex
+    for glyph, command in (
+        ("⌀", r"\\varnothing(?![A-Za-z])"),
+        ("√", r"\\sqrt\{\}"),
+        ("∊", r"\\in(?![A-Za-z])"),
+    ):
+        if not re.search(command, latex):
+            continue
+        alternative = {"⌀": "∅", "∊": "∈"}.get(glyph)
+        if alternative and any(node.text == alternative for node in math.iter()):
+            continue
+        roles = [
+            xml_local_name(node.tag)
+            for node in math.iter()
+            if node.text == glyph and not len(node)
+        ]
+        if (
+            roles
+            and len(set(roles)) == 1
+            and roles[0] in {"mi", "mo"}
+            and len(re.findall(command, latex)) == len(roles)
+        ):
+            latex = re.sub(command, rf"\\mmlToken{{{roles[0]}}}{{{glyph}}}", latex)
+    return latex
 
 
 def _review_documents(root: Element, doi: str) -> Iterator[Element]:
@@ -429,6 +485,59 @@ def _normalize_plos_supplementary_assets(
 
 class PlosClient(ProviderClient):
     name = "plos"
+
+    def replay_source(self, bundle, context):
+        if bundle.info["representation"] != "xml":
+            return super().replay_source(bundle, context)
+        info = bundle.info
+        doi, url, mime = info["doi"], info["source_url"], info["content_type"]
+        parameters = info["parameters"]
+        body = bundle.primary
+        assert body is not None
+        return self._extract_xml_payload(
+            doi,
+            bundle.metadata,
+            body,
+            url,
+            mime,
+            parameters["journal_path"],
+            parameters["discovery_reason"],
+        )
+
+    def attached_materials(self, doi, metadata, raw, context, verified):
+        assets, failures, verified, url = super().attached_materials(
+            doi, metadata, raw, context, verified
+        )
+        return _normalize_plos_supplementary_assets(assets), failures, verified, url
+
+    def supplementary_xml_assets(self, doi, metadata, inputs, context):
+        from .supplementary import jats_materials
+
+        return _normalize_plos_supplementary_assets(
+            jats_materials(self, doi, metadata, inputs)
+        ), {}
+
+    def supplementary_xml_response(self, url):
+        return _fetch_plos_redirected_response(
+            self.transport, url, headers=self._xml_headers()
+        )
+
+    def supplementary_xml_urls(self, doi, metadata, context):
+        from ..provider_catalog import provider_xml_path_templates
+
+        journal_path, _ = self._resolve_journal_path(doi, metadata)
+        yield _candidate_url(
+            doi,
+            templates=provider_xml_path_templates("plos"),
+            journal_path=journal_path,
+        )
+
+    def supplementary_index(self, doi, metadata, context, *, download):
+        from .supplementary import _http_index, _xml_index
+
+        return _xml_index(self, doi, metadata, context=context) or _http_index(
+            self, doi, metadata, context, download=download
+        )
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
@@ -903,9 +1012,57 @@ class PlosClient(ProviderClient):
 __all__ = ["PlosClient"]
 
 
+def _plos_redirect(requested: str, final: str) -> bool:
+    # The Google bucket is a path component. The R2 bucket is in the host.
+    # Both must identify the parent DOI, version and complete JATS object.
+    page = urlsplit(requested)
+    target = urlsplit(final)
+    if page.hostname != "journals.plos.org":
+        return False
+    if target.hostname == "storage.googleapis.com":
+        bucket = "/plos-corpus-prod"
+    elif (
+        target.netloc
+        == "corpus-prod.f505aadad1e46610c8f8563037eb3c4b.r2.cloudflarestorage.com"
+        and target.scheme == "https"
+    ):
+        bucket = ""
+    else:
+        return False
+    identifiers = [v for k, v in parse_qsl(page.query) if k == "id"]
+    if len(identifiers) != 1:
+        return False
+    match = re.fullmatch(
+        r"(10\.1371/journal\.([a-z]+\.\d+))\.((?:g|s|t|ex?)\d+)", identifiers[0]
+    )
+    if not match:
+        return False
+    doi, article, graphic = match.groups()
+    return bool(
+        re.fullmatch(
+            rf"{bucket}/{re.escape(doi)}/\d+/{re.escape(article)}\.{graphic}\.(?:PNG(?:_L)?|tif)",
+            unquote(target.path),
+        )
+    )
+
+
+class _PlosAssetPolicy(BrowserAssetPolicy):
+    matches_media_redirect = staticmethod(_plos_redirect)
+
+    def media_article(self, url, path):
+        if urlsplit(url).hostname == "journals.plos.org":
+            for key, value in parse_qsl(urlsplit(url).query):
+                if key == "id" and value.startswith("10.1371/"):
+                    return re.sub(r"\.(?:[gest]|ex)\d+$", "", value.lower())
+        return ""
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    snapshot_parameters=("journal_path", "discovery_reason"),
+    browser_asset_policy=_PlosAssetPolicy(),
     xml_attachments=_plos_attachments,
     jats_publication_year=_plos_publication_year,
+    native_mathml_latex=_plos_native_mathml_latex,
     client_factory=PlosClient,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(

@@ -80,6 +80,13 @@ FIGURE_PAGE_HINTS = (
 
 _CLOUDFLARE_CHALLENGE_TOKENS = CLOUDFLARE_CHALLENGE_TITLE_TOKENS
 
+NOISY_IMAGE_ALT_TEXTS = frozenset({"refer to caption"})
+
+
+def clean_noisy_image_alt_text(value: str | None) -> str:
+    normalized = normalize_text(str(value or ""))
+    return "" if normalized.lower() in NOISY_IMAGE_ALT_TEXTS else normalized
+
 
 def _response_dimensions(response: Mapping[str, Any]) -> tuple[int, int] | None:
     dimensions = response.get("dimensions")

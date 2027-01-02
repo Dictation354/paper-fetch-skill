@@ -1497,7 +1497,8 @@ def test_copernicus_citation_notes_and_empty_section_labels():
       <p>Measured <xref ref-type="bibr" id="paren.1" rid="a b"><named-content content-type="pre">e.g.,</named-content><named-content content-type="post">see <italic>Appendix</italic> S2</named-content></xref> here.</p>
       <p>Printed <xref ref-type="bibr" rid="b">Smith <named-content content-type="post">p. 5</named-content></xref> already.</p>
       </sec></body><back><ref-list>
-      <ref id="a"><label>Li et al.(2024a)Li and Wu</label><mixed-citation>Li and Wu, 2024a.</mixed-citation></ref>
+      <ref id="a"><label>Li
+      et al.(2024a)Li and Wu</label><mixed-citation>Li and Wu, 2024a.</mixed-citation></ref>
       <ref id="b"><label>Smith(2022)</label><mixed-citation>Smith, 2022.</mixed-citation></ref>
       </ref-list></back></article>"""
     extracted = parse_copernicus_xml(xml, source_url=XML_URL)
@@ -1532,7 +1533,7 @@ def test_copernicus_citation_notes_and_empty_section_labels():
 
 
 def test_copernicus_float_with_two_cals_groups_and_empty_xref():
-    """Constructed variant. Archived Copernicus tables each have one tgroup."""
+    """Constructed float variant of a table with independent CALS groups."""
     extraction = parse_copernicus_xml(
         b"""<article xmlns:oasis="http://docs.oasis-open.org/ns/oasis-exchange/table">
         <body><sec><title>Results</title><p>Table <xref ref-type="table" rid="soil"/> records salinity.</p></sec></body>
@@ -1645,3 +1646,324 @@ def test_copernicus_pipe_cell_emphasis_follows_the_reader_nesting():
             checks, "entry", "table", events, markdown_events(broken), rendered=True
         )
         assert "inline_semantics_lost" in checks.codes("G2")
+
+
+def test_empty_copernicus_references_keep_native_targets_and_visible_labels():
+    from xml.etree import ElementTree as ET
+
+    from paper_fetch.extraction.source_ledger import DocumentSources
+    from paper_fetch.providers._article_markdown_copernicus import (
+        _restore_empty_object_xrefs,
+    )
+
+    # Minimal variant of gmd-10-1069-2017. The appendix is referenced as a section.
+    root = ET.fromstring("""<article><body><sec id="Ch1.S2"><title>Algorithms</title>
+    <p><xref ref-type="sec" rid="Ch1.S2"/> <xref ref-type="sec" rid="App1.Ch1.S1"/>
+    <xref ref-type="fig" rid="Ch1.F1"/> <xref ref-type="fig" rid="Ch1.F2"/>
+    <xref ref-type="fig" rid="Ch1.S2"/> <xref ref-type="fig" rid="Ch1.F1">original</xref></p>
+    <fig id="Ch1.F1"/><fig id="Ch1.F2"><label>Figure 2</label></fig></sec></body>
+    <back><app-group><app id="App1.Ch1.S1"><title>Appendix title</title></app></app-group></back></article>""")
+    _restore_empty_object_xrefs(
+        root, XML_URL, DocumentSources.xml(ET.tostring(root), XML_URL, root)
+    )
+    refs = list(root.iter("xref"))
+    assert [r.text for r in refs] == [
+        "Algorithms",
+        "Appendix title",
+        "Ch1.F1",
+        "Figure 2",
+        None,
+        "original",
+    ]
+    assert refs[1].get("href") == XML_URL + "#App1.Ch1.S1"
+
+
+def test_equation_xref_requires_a_unique_display_row():
+    from xml.etree import ElementTree as ET
+
+    from paper_fetch.extraction.source_ledger import DocumentSources
+    from paper_fetch.providers._article_markdown_copernicus import (
+        _restore_empty_object_xrefs,
+    )
+
+    row = '<mlabeledtr id="e1"><mtd>1</mtd><mtd><mi>x</mi></mtd></mlabeledtr>'
+    for container, content in (("disp-formula", row + row), ("inline-formula", row)):
+        root = ET.fromstring(
+            f'<article><xref ref-type="disp-formula" rid="e1"/><{container}><math><mtable>{content}</mtable></math></{container}></article>'
+        )
+        _restore_empty_object_xrefs(
+            root, XML_URL, DocumentSources.xml(ET.tostring(root), XML_URL, root)
+        )
+        assert root.find("xref").text is None
+
+
+def test_unresolved_equation_reference_is_reported_after_assembly():
+    from paper_fetch.workflow.acceptance.source_audit import verify_article_sources
+
+    xml = _xml_fixture(
+        body_text=_article_body_text() + '<xref ref-type="disp-formula" rid="missing"/>'
+    )
+    transport = RecordingTransport(
+        {
+            ("GET", LANDING_URL): http_response(
+                LANDING_URL, _landing_html(), "text/html"
+            ),
+            ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
+        }
+    )
+    client = CopernicusClient(transport, {})
+    payload = client.fetch_raw_fulltext(
+        DOI, {"doi": DOI, "landing_page_url": LANDING_URL}
+    )
+    article = client.to_article_model({"doi": DOI}, payload)
+    verify_article_sources(payload.content, article)
+    issues = article.source_evidence["checks"]["issues"]
+    assert any(
+        v["code"] == "reference_target_mismatch"
+        and "/xref[" in v["source"]
+        and v["target"] == "disp-formula"
+        for v in issues
+    )
+
+
+def test_copernicus_landing_numbers_need_matching_identity_kind_and_unique_id():
+    from xml.etree.ElementTree import fromstring
+
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.source_coverage import copernicus_panel_labels
+
+    table = '<div class="table-wrap" id="tab1"><div class="caption"><p><strong class="caption-number">Table 3</strong></p></div></div>'
+    figure = '<div class="fig" id="fig1"><div class="caption"><p><strong class="caption-number">Figure A2</strong></p></div></div>'
+    landing = _landing_html(body=table + figure).decode()
+    raw = (
+        _xml_fixture()
+        .replace(b"<label>Table 1</label>", b"")
+        .replace(b"<label>Figure 1</label>", b"")
+        .replace(
+            b"<p>Copernicus",
+            b'<p>Fig. <xref ref-type="fig" rid="fig1"/> and Table <xref ref-type="table" rid="tab1"/>. Copernicus',
+            1,
+        )
+    )
+    transport = RecordingTransport(
+        {
+            ("GET", LANDING_URL): http_response(
+                LANDING_URL, landing.encode(), "text/html"
+            ),
+            ("GET", XML_URL): http_response(XML_URL, raw, "application/xml"),
+        }
+    )
+    client = CopernicusClient(transport, {})
+    payload = client.fetch_raw_fulltext(
+        DOI, {"doi": DOI, "landing_page_url": LANDING_URL}
+    )
+    article = client.to_article_model({"doi": DOI}, payload)
+    body = article.to_ai_markdown(max_tokens="full_text")
+    assert f"Fig. [A2]({XML_URL}#fig1) and Table [3]({XML_URL}#tab1)." in body
+    assert "**Table 3**" in body and "**Figure A2**" in body
+    assert payload.content.source_inputs.resources["landing.html"] == landing.encode()
+    for page in (
+        landing.replace(DOI, "10.5194/acp-24-2-2024"),
+        landing + table,
+        landing.replace("table-wrap", "fig"),
+        landing.replace("tab1", "tab2"),
+    ):
+        result = parse_copernicus_xml(raw, source_url=XML_URL, landing_html=page)
+        assert "Table 3" not in render_provider_preview(result.body_sections)
+        assert "tab1" not in copernicus_panel_labels(
+            fromstring(raw), BeautifulSoup(page, "lxml")
+        )
+    existing = parse_copernicus_xml(
+        _xml_fixture(), source_url=XML_URL, landing_html=landing
+    )
+    assert "**Table 1**" in render_provider_preview(existing.body_sections)
+
+
+def test_copernicus_unwraps_paired_font_controls_for_split_fences_and_text():
+    from paper_fetch.providers._article_markdown_copernicus import (
+        _unwrap_split_math_fonts,
+    )
+    from paper_fetch.xml_security import parse_xml
+
+    raw = rb"""<math><mrow><?xmltex \hack{\hbox\bgroup\fontsize{8.8}{8.8}\selectfont$\displaystyle}?>
+        <mfenced open="(" close=""><mi>x</mi></mfenced><?xmltex \hack{$\egroup}?>
+        </mrow></math>"""
+    closed = raw.replace(b'close=""', b'close=")"')
+    literal = closed.replace(b"</mfenced>", b"</mfenced><mtext>A_B</mtext>")
+    for sample, expected in (
+        (raw, 0),
+        (closed, 2),
+        (literal, 0),
+        (literal.replace(b"egroup", b"other"), 2),
+        (
+            literal.replace(
+                b"<mtext>A_B</mtext>", b"<msub><mi>A</mi><mi>B</mi></msub>"
+            ),
+            2,
+        ),
+        (raw.replace(b"fontsize", b"unknown"), 2),
+        (raw.replace(b"egroup", b"unknown"), 2),
+    ):
+        root = parse_xml(sample, source="Copernicus", retain_instructions=True)
+        _unwrap_split_math_fonts(root)
+        assert len(list(root.iter("{urn:paper-fetch:xml}instruction"))) == expected
+        assert root.findtext(".//mfenced/mi") == "x"
+
+
+def test_copernicus_only_lifts_the_unique_number_of_a_continued_equation():
+    from xml.etree.ElementTree import fromstring
+
+    from paper_fetch.extraction.source_ledger import DocumentSources
+    from paper_fetch.providers._article_markdown_copernicus import (
+        _restore_aligned_formula_labels,
+    )
+
+    part = "<mtr><mtd><mi>a</mi></mtd></mtr>"
+    numbered = "<mlabeledtr><mtd>3</mtd><mtd><mi>b</mi></mtd></mlabeledtr>"
+    for label, rows, expected in (
+        ("", part + numbered, "3"),
+        ("<label>A</label>", part + numbered, "A"),
+        ("", numbered, None),
+        ("", part + numbered * 2, None),
+        ("", part + numbered.replace("3", ""), None),
+    ):
+        raw = f"<article><disp-formula>{label}<math><mtable>{rows}</mtable></math></disp-formula></article>".encode()
+        root = fromstring(raw)
+        sources = DocumentSources.xml(raw, XML_URL, root)
+        _restore_aligned_formula_labels(root, sources)
+        assert root.findtext("disp-formula/label") == expected
+
+
+def test_copernicus_keeps_distinct_references_beside_inline_notes():
+    from dataclasses import replace
+
+    from tests.support.verification.source_audit import audit_source
+
+    # Minimal variants of the paragraph and definition in gmd-9-2809-2016.
+    pair = (
+        'Data<xref ref-type="fn" rid="n"><sup>16</sup></xref>'
+        '<fn symbol="16" id="n"><p>Site note.</p></fn>, then text.'
+    )
+    raw = _xml_fixture().replace(_article_body_text().encode(), pair.encode(), 1)
+    client = CopernicusClient(
+        RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(), "text/html"
+                ),
+                ("GET", XML_URL): http_response(XML_URL, raw, "application/xml"),
+            }
+        ),
+        {},
+    )
+    payload = client.fetch_raw_fulltext(DOI, {"doi": DOI})
+    article = client.to_article_model({"doi": DOI}, payload)
+    assert not audit_source(payload.content, article)["checks"]["issues"]
+    [section] = [
+        s for s in article.sections if "Data<sup>16</sup>, then text." in s.text
+    ]
+    paragraph, *rest = section.segments
+    before, link, after = paragraph.content
+    assert link.target_ids == ("n",)
+    for changed in ((before, link, *link.children, after), (before, after)):
+        section.segments = (replace(paragraph, content=changed), *rest)
+        issues = audit_source(payload.content, article)["checks"]["issues"]
+        assert "inline_semantics_lost" in {i["code"] for i in issues}
+
+    for sample, expected in (
+        (pair.replace('rid="n"', 'rid="other"'), "Data<sup>16</sup><sup>16</sup>"),
+        (pair.replace(">16<", ">10<"), "Data<sup>10</sup><sup>16</sup>"),
+        (pair.replace("</xref>", "</xref> and more"), "and more<sup>16</sup>,"),
+    ):
+        raw = _xml_fixture().replace(_article_body_text().encode(), sample.encode(), 1)
+        parsed = parse_copernicus_xml(raw, source_url=XML_URL)
+        body = render_provider_preview(parsed.body_sections)
+        assert expected in body
+        assert body.count("Site note.") == 1
+
+
+def test_appendix_footnotes_leave_table_notes_in_the_grid():
+    raw = _xml_fixture().replace(
+        b"<app-group>",
+        b"""<app-group><app><title>Data</title>
+        <p>First<fn><label>*</label><p>Dataset note.</p></fn>, then last.</p>
+        <table-wrap id="t2"><label>Table A</label>
+        <table><tbody><tr><td>42</td></tr></tbody></table>
+        <table-wrap-foot><fn><p>Table note.</p></fn></table-wrap-foot></table-wrap></app>""",
+    )
+    parsed = parse_copernicus_xml(raw, source_url=XML_URL)
+    [notes] = [s for s in parsed.body_sections if s.heading == "Notes"]
+    assert "Dataset note." in notes.text and "Table note." not in notes.text
+    body = render_provider_preview(parsed.body_sections)
+    assert r"First<sup>\*</sup>, then last." in body
+    assert body.count("Table note.") == 1
+
+
+def test_wrapped_author_initials_and_unparsed_reference_label_keep_their_text():
+    xml = b"""<article><front><article-meta>
+    <contrib-group><contrib contrib-type="author"><name>
+    <surname>Li</surname><given-names>A.
+    B.</given-names></name><ext-link>https://orcid.org/0000-0003-2348-7854</ext-link>
+    </contrib></contrib-group></article-meta></front>
+    <body><sec><p>See the survey.</p></sec></body>
+    <back><ref-list><ref><label>Survey et al.(202b)Chen,
+    Wu</label><mixed-citation>Survey of the data.</mixed-citation></ref></ref-list></back>
+    </article>"""
+    extracted = parse_copernicus_xml(xml, source_url=XML_URL)
+    assert extracted.metadata["authors"] == ["A. B. Li"]
+    assert "A. B. Li: [ORCID" in render_provider_preview(extracted.body_sections)
+    [reference] = extracted.references
+    assert reference["label"] == "Survey et al.(202b)Chen, Wu"
+    assert reference["year"] is None
+
+
+def test_copernicus_appendix_grid_matches_one_xml_table_with_its_citation():
+    from tests.support.verification.source_audit import audit_source
+
+    # Compact versions of the unnumbered tables in essd-14-4251-2022.
+    xml = _abstract_only_xml_fixture(
+        body=f"<body><sec><title>Study</title><p>{_article_body_text()}</p></sec></body>",
+        back="""<back><app-group><app id="app1"><title>Terms</title><p>
+          <table-wrap id="Taba" position="anchor"><table xmlns="http://docs.oasis-open.org/ns/oasis-exchange/table">
+          <tgroup cols="2"><colspec colname="col1"/><colspec colname="col2"/><tbody>
+            <row><entry colname="col1">AP</entry><entry colname="col2">Average precision</entry></row>
+            <row><entry colname="col1"/><entry colname="col2">Data by <xref xmlns="" ref-type="bibr" rid="ref1"/></entry></row>
+          </tbody></tgroup></table></table-wrap></p></app></app-group>
+          <ref-list><ref id="ref1"><label>Zhang et al.(2021)Zhang, Tian</label>
+          <mixed-citation>Zhang and Tian, 2021.</mixed-citation></ref></ref-list></back>""",
+    )
+    table = f"""<div class="table-wrap tabular" id="Taba"><table><tbody>
+      <tr><td>AP</td><td>Average precision</td></tr>
+      <tr><td></td><td>Data by <span class="cit"><a href="{LANDING_URL}#ref1">Zhang et al.</a> (<a href="{LANDING_URL}#ref1">2021</a>)</span></td></tr>
+    </tbody></table></div>"""
+    page = f"""<div class="article"><a href="{XML_URL}">XML</a>
+      <div class="app sec"><div class="h1" id="app1">Terms</div>{table}</div></div>"""
+
+    def issues(html):
+        transport = RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(body=html), "text/html"
+                ),
+                ("GET", XML_URL): http_response(XML_URL, xml, "application/xml"),
+            }
+        )
+        client = CopernicusClient(transport, {})
+        payload = client.fetch_raw_fulltext(DOI, {"doi": DOI})
+        article = client.to_article_model({"doi": DOI}, payload)
+        return audit_source(payload.content, article)["checks"]["issues"]
+
+    assert not issues(page)
+    for changed in (
+        page.replace("Taba", "Tabb"),
+        page.replace("app1", "app2"),
+        page.replace(table, table + table),
+        page.replace("Average precision", "Average loss"),
+        page.replace("<td></td>", "<td>AP</td>"),
+        page.replace("#ref1", "#ref2", 1),
+        page.replace("2021", "2022"),
+    ):
+        assert {"object_missing", "table_part_missing"} <= {
+            i["code"] for i in issues(changed)
+        }

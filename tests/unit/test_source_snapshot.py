@@ -77,6 +77,14 @@ def test_snapshot_projects_public_metadata_and_prepared_source():
         "title": "Research",
         "landing_page_url": url,
         "fulltext_links": [{"url": url, "redacted": "PRIVATE"}],
+        "relations": [
+            {
+                "kind": "has-review",
+                "doi": "10.1000/review",
+                "source": "crossref:relation",
+                "unrecognized": "PRIVATE",
+            }
+        ],
         "raw_meta": {"x": "PRIVATE"},
         "storage_state": {"cookies": ["PRIVATE"]},
         "headers": {"unrecognized": "PRIVATE"},
@@ -110,6 +118,9 @@ def test_snapshot_projects_public_metadata_and_prepared_source():
     assert b"Tokens in a sentence." in snapshot.primary
     assert b"PRIVATE" not in snapshot.primary
     assert "PRIVATE" not in json.dumps(snapshot.metadata)
+    assert snapshot.metadata["relations"] == [
+        {"kind": "has-review", "doi": "10.1000/review", "source": "crossref:relation"}
+    ]
     assert b'<img src="https://example.org/a.png?f=5">' in snapshot.primary
     assert b'<a href="page?id=3">Temporary link</a>' in snapshot.primary
     assert b'<a href="page?id=41">Reference</a>' in snapshot.primary
@@ -155,7 +166,7 @@ def test_f17_player_access_removed_without_removing_player_identity():
 
     page = b"""<article><p>Video access in the supplement.</p>
 <div class="js-cadmore-data" DATA-videoaccess='{"v1":"PRIVATE"}' data-videoaccess-note="public"></div>
-<div class="js-cadmore-embed-placeholder" data-cadmoreid="v1"></div></article>"""
+<div class="js-cadmore-embed-placeholder" data-cadmoreid="v1" data-delayedaccesscode="PRIVATE"></div></article>"""
     inputs = SourceInputs(primary=page, resources={"main-document.html": page})
     inputs.sources.add(Resource("primary", "html", page))
     content = ProviderContent(
@@ -168,6 +179,7 @@ def test_f17_player_access_removed_without_removing_player_identity():
     )
     saved = SourceSnapshotBundle.capture("aip", "10.1063/example", {}, content)
     expected = page.replace(b""" DATA-videoaccess='{"v1":"PRIVATE"}'""", b"")
+    expected = expected.replace(b' data-delayedaccesscode="PRIVATE"', b"")
     assert saved.primary == saved.resources["main-document.html"] == expected
     assert inputs.primary == inputs.resources["main-document.html"] == page
     assert "PRIVATE" not in repr(saved)
@@ -175,7 +187,9 @@ def test_f17_player_access_removed_without_removing_player_identity():
         (r["resource_id"], r["line"]) for r in saved.info["security_redactions"]
     ] == [
         ("primary", 2),
+        ("primary", 3),
         ("subresources/main-document.html", 2),
+        ("subresources/main-document.html", 3),
     ]
     assert snapshot_status(saved, supplementary_requested=False) == "replayable"
     assert not audit_snapshot(content, saved).issues
@@ -686,3 +700,19 @@ def test_f17_public_deposition_link_is_distinct_from_session_queries():
         assert "sid=" not in saved and "PRIVATE" not in saved
         assert security_edit_matches(other, saved)
         assert not security_edit_matches(other, other)
+
+
+def test_cli_diagnostics_encode_abstract_and_reference_segments():
+    from paper_fetch.models.schema import Section
+    from paper_fetch.source_snapshot import public_diagnostics
+
+    section = Section("Abstract", 1, "abstract", "Measured values.")
+    extraction = {
+        "abstract_sections": [section],
+        "metadata": {"references": [{"segments": section.segments}]},
+    }
+    result = json.loads(json.dumps(public_diagnostics(extraction)))
+    abstract = result["abstract_sections"][0]
+    assert abstract["heading"] == "Abstract"
+    assert abstract["segments"] == result["metadata"]["references"][0]["segments"]
+    assert "Measured values." in json.dumps(abstract)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from urllib.parse import parse_qsl, urlsplit
 
+from ..extraction.html.assets.silverchair import viewer_match, viewer_targets
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
@@ -68,6 +69,8 @@ def _clicked_request_matches(url: str, target: str) -> bool:
 
 
 class _AipAssetPolicy(BrowserAssetPolicy):
+    time_figure_transfers = True
+
     accepts_request_alias = staticmethod(_clicked_request_matches)
 
 
@@ -90,13 +93,18 @@ PROVIDER_BUNDLE = ProviderBundle(
   }
 """,
     ),
-    browser_asset_policy=_AipAssetPolicy(click_supplements="during_body"),
+    browser_asset_policy=_AipAssetPolicy(
+        viewer_targets=viewer_targets,
+        viewer_match=viewer_match,
+        click_supplements="during_body",
+    ),
     client_factory=AipClient,
     attachment_role=_silverchair_attachments.attachment_role,
     attachment_alias=_silverchair_attachments.attachment_alias,
     material_fields=_aip_html.material_fields,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .fig-caption, .caption",
         license_scope=(
             ".permissionstatement-section-wrapper .copyright, "
             ".permissionstatement-section-wrapper > .license.license-creative-commons"

@@ -1,0 +1,57 @@
+{
+  "records": [
+    {
+      "doi": "10.1017/jfm.2026.11336",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "primary",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/jfm.2026.11336",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/trapping-of-nearinertial-waves-and-critical-layer-formation-in-baroclinic-currents/B3D5B14BCBC9FDE9F4F0D5D664F5D434",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "browser_rendered_dom",
+      "captured_at_utc": "2027-01-01T01:38:10.276688+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "original.html",
+      "size": 883682,
+      "sha256": "bc856a134e2c39edec4d84ea6616c6ce7946997bf5515cde79a469b43704ac7c",
+      "original_sha256": "64169b666457253408945d4100ade69478ad34c273a40432c8290f069aefa205",
+      "snapshot_sha256": "5f3b24ce8818d7d33a5d6ff194fbde97cb2b31463786cba60694a1dc0aa8adcb",
+      "access_conditions": "The article declares CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ]
+    },
+    {
+      "doi": "10.1017/jfm.2026.11336",
+      "provider": "cambridge",
+      "route": "browser_html",
+      "resource_id": "subresources/main-document.html",
+      "transport": "CambridgeClient via managed Scrapling Chromium",
+      "requested_url": "https://doi.org/10.1017/jfm.2026.11336",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/trapping-of-nearinertial-waves-and-critical-layer-formation-in-baroclinic-currents/B3D5B14BCBC9FDE9F4F0D5D664F5D434",
+      "method": "GET",
+      "status_code": null,
+      "acquisition_status": "acquired",
+      "content_type": "text/html",
+      "capture_kind": "http_response_entity",
+      "captured_at_utc": "2027-01-01T01:38:10.276688+00:00",
+      "capture_time_basis": "Completion of the managed browser article retrieval. HTTP status was not archived.",
+      "body_file": "acquisition/main-document.html",
+      "size": 886043,
+      "sha256": "f6e4e1092abd2865932ccd514da266ac6da3908d9fe42ddbfaafc36b2571c891",
+      "original_sha256": "e5350de0da645582199e61c0a00d227eeae54d8344c4cd933a82c0682053b089",
+      "snapshot_sha256": "fd4c72224cc3f56918b85407ae54d8afbaf3d6ade86f85df2f74ab7b151d11d4",
+      "access_conditions": "The article declares CC BY 4.0 at https://creativecommons.org/licenses/by/4.0/. Cambridge University Press. Author credit and license statement retained in the article.",
+      "redactions": [
+        "SourceSnapshotBundle removed scripts and private parameters.",
+        "Excluded non-article forms, site header, styles, iframes, consent, advertising and tracking elements, and any independent peer-review panel."
+      ],
+      "parent_resource_id": "primary"
+    }
+  ]
+}

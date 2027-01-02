@@ -78,6 +78,19 @@ def test_consecutive_pure_code_joins_and_stops_at_prose_list_and_section():
     assert markdown.index("Explanation.") < markdown.index("## Next")
 
 
+def test_styled_monospace_paragraph_breaks_the_plain_code_run():
+    source = b"""<article><body><sec><title>Code</title>
+      <p><monospace>plain</monospace></p>
+      <p><monospace>a  <bold>B<sub>1</sub></bold>*</monospace></p>
+      <p><monospace>end</monospace></p>
+    </sec></body></article>"""
+    result = parse_jats_xml(source, source_url="https://example.org/paper")
+    markdown = render_provider_preview(result.body_sections)
+    assert "```\nplain\n```" in markdown
+    assert "<code>a  <strong>B<sub>1</sub></strong>&#42;</code>" in markdown
+    assert "```\nend\n```" in markdown
+
+
 def test_acs_segments_share_label_and_lift_spanning_model_once():
     soup = BeautifulSoup(
         """<article><div class="article-body">

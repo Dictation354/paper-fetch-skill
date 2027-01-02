@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from ..models.objects import ObjectRegistry
     from ..models.segments import Paragraph
     from .attachment_ledger import AttachmentEntry
+    from .html.provider_rules import ProviderHtmlRules
 
 
 def local_name(node: Tag | Element) -> str:
@@ -81,6 +82,8 @@ def mark_paths(root: Tag) -> None:
             node.attrs.pop("data-paper-fetch-background-color", None)
             node.attrs.pop("data-paper-fetch-underline", None)
             node.attrs.pop("data-paper-fetch-indent", None)
+        if node.name == "math":
+            node.attrs.pop("data-paper-fetch-alttext-tex", None)
         if node.name == "img":
             node.attrs.pop("data-paper-fetch-formula-urls", None)
     protect = ProseRedactor()
@@ -133,7 +136,11 @@ class Resource:
             return self.body.decode().splitlines(keepends=True)
         from .html.parsing import choose_parser, decode_html
 
-        return BeautifulSoup(decode_html(self.body), choose_parser())
+        return BeautifulSoup(
+            decode_html(self.body),
+            choose_parser(),
+            preserve_whitespace_tags={"pre", "textarea", "code", "monospace"},
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -170,10 +177,13 @@ class DocumentSources:
     objects: list[dict[str, Any]] = field(default_factory=list, repr=False)
     registry: ObjectRegistry | None = field(default=None, repr=False)
     discovery_losses: list[tuple[str, str]] = field(default_factory=list)
+    unresolved_references: list[SourceRef] = field(default_factory=list)
     unresolved_affiliations: list[SourceRef] = field(default_factory=list)
     unresolved_media: list[SourceRef] = field(default_factory=list)
+    unresolved_blocks: list[SourceRef] = field(default_factory=list)
     route: str = ""
     xml_cross_ref_prefix: str = ""
+    html_rules: ProviderHtmlRules | None = None
     html_equation: Callable[[Tag, str], Paragraph | None] | None = field(
         default=None, repr=False
     )
@@ -313,6 +323,7 @@ class DocumentSources:
         if bundle:
             self.xml_cross_ref_prefix = bundle.xml_cross_ref_prefix
             self.html_equation = bundle.html_equation
+            self.html_rules = bundle.html_rules
         primary = self.resources["primary"]
         if not article_id and primary.kind == "html":
             # Direct publisher URLs (e.g. a ScienceDirect PII) can have no
@@ -342,7 +353,11 @@ class DocumentSources:
                 )
             # Every accepted document owns its macros. Nested HTML callbacks
             # share this scope until all selections and diagnostics are read.
-            with formula_validation_session(new_document=True):
+            with formula_validation_session(new_document=True) as session:
+                session.reconcile_mathml = bundle.reconcile_mathml if bundle else None
+                session.native_mathml_latex = (
+                    bundle.native_mathml_latex if bundle else None
+                )
                 yield self.registry
         finally:
             tex_responses.reset(response_token)
@@ -378,7 +393,11 @@ def editable_html(html_text: str) -> BeautifulSoup:
     soup = (
         deepcopy(original)
         if original is not None
-        else BeautifulSoup(html_text, choose_parser())
+        else BeautifulSoup(
+            html_text,
+            choose_parser(),
+            preserve_whitespace_tags={"pre", "textarea", "code", "monospace"},
+        )
     )
     mark_paths(soup)
     return soup

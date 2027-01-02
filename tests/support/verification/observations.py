@@ -6,6 +6,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Iterator
+from copy import deepcopy
 from dataclasses import dataclass, replace
 from typing import TypeAlias
 from urllib.parse import unquote, urljoin, urlsplit
@@ -75,7 +76,9 @@ def _grid_targets(node: Tag) -> tuple[tuple[str, str], ...]:
             and item.get("data-open")
             and item.get("reveal-id") == item.get("data-open")
         ):
-            marks.append(("rid", str(item.get("data-open"))))
+            value = str(item.get("data-open"))
+            ids = value.split() if "xref-bibr" in item.get("class", ()) else [value]
+            marks.extend(("rid", rid) for rid in ids)
         elif tag in {"xref", "cross-ref"}:
             marks.extend(
                 ("rid", rid)
@@ -297,6 +300,8 @@ def _metadata(node: Node, path: str, resource: Resource) -> Iterator[Fact]:
         yield fact("funding", text(node), node.get("id", ""))
     if tag == "grant-number":
         yield fact("award", text(node), node.get("refid") or node.get("rid", ""))
+    if tag == "grant-num" and parent == "article-meta":
+        yield fact("award", text(node), node.get("rid", ""))
     if "/article-meta[" in path:
         if tag == "article-title" and parent in {"title-group", "article-meta"}:
             yield fact("title", text(node))
@@ -394,6 +399,8 @@ def _metadata(node: Node, path: str, resource: Resource) -> Iterator[Fact]:
                 mark = name(child)
                 if mark in {"sub", "sup"}:
                     value = f"<{mark}>{value}</{mark}>"
+                elif mark == "italic":
+                    value = f"*{value}*"
                 keyword_parts.extend([value, child.tail or ""])
             yield fact("keyword", " ".join("".join(keyword_parts).split()))
         elif tag in {"license", "ext-link"} and "/permissions[" in path and _href(node):
@@ -692,9 +699,7 @@ def text_inline(node: Tag) -> bool:
         and "ltx_note" in node.get("class", ())
         and node.css.match(
             "article.ltx_document > .ltx_note:is(.ltx_role_thanks, .ltx_role_journal, .ltx_role_ccs, .ltx_role_submissionid), "
-            "article.ltx_document > .ltx_abstract + span.ltx_note.ltx_role_footnotetext, "
-            "article.ltx_document > .ltx_abstract + .ltx_pagination.ltx_role_newpage:empty "
-            "+ span.ltx_note.ltx_role_footnotetext, "
+            "article.ltx_document > span.ltx_note.ltx_role_footnotetext, "
             "article.ltx_document > .ltx_keywords + span.ltx_note.ltx_role_affiliationnotice"
         )
     )
@@ -709,6 +714,16 @@ def _mixed_owner(node: Tag) -> bool:
         and node.parent
         and node.parent.name in {"article", "main", "section", "aside", "blockquote"}
     )
+
+
+def ieee_appendix_number(node: Tag, url: str) -> str:
+    """The outer heading can contain both the ordinal and the printed title."""
+    if urlsplit(url).hostname != "ieeexplore.ieee.org" or not node.css.match(
+        "#article > .section > h2 > .header.article-hdr > .kicker + h2"
+    ):
+        return ""
+    number = node.find_previous_sibling().get_text(strip=True)
+    return number if re.fullmatch(r"[A-Z]\.\d+\.", number) else ""
 
 
 def observe(
@@ -848,13 +863,13 @@ def observe(
             owner = key
         if (
             isinstance(node, Tag)
-            and tag == "h6"
+            and tag in {"h6", "code", "pre"}
             and node.css.match(
                 "article.ltx_document .ltx_inline-block svg.ltx_picture "
-                "foreignobject .ltx_theorem > .ltx_title"
+                "foreignobject :is(.ltx_theorem > .ltx_title, code, pre)"
             )
         ):
-            # The vector comparison checks the theorem in its own picture.
+            # The vector comparison checks the theorem or code inside its picture.
             covered = True
         if isinstance(node, Tag) and (
             "ltx_abstract" in node.get("class", ())
@@ -989,6 +1004,18 @@ def observe(
         if isinstance(node, Element) and tag == "list":
             covered = False
         if (
+            tag == "p"
+            and isinstance(node, Tag)
+            and node.css.match("section > .ltx_para > p.ltx_p")
+            and (scaled := node.select_one(".ltx_transformed_inner span.ltx_tabular"))
+            and latexml_grid(scaled)
+            and node.get_text().strip() == scaled.get_text().strip()
+            and not node.find(["img", "object", "svg"])
+        ):
+            # The grid owns the entire paragraph. Its original cells are
+            # checked by the table verifier, without a second prose copy.
+            covered = True
+        if (
             isinstance(node, Tag)
             and tag in {"ul", "ol"}
             and node.parent
@@ -1044,7 +1071,9 @@ def observe(
                 if (
                     not nested
                     or not isinstance(node, Tag)
-                    or nested.get_text(strip=True) != node.get_text(strip=True)
+                    or node.get_text(strip=True)
+                    != ieee_appendix_number(nested, resource.url)
+                    + nested.get_text(strip=True)
                 ):
                     role = "heading"
             elif tag in {"li", "list-item"} or nested_item:
@@ -1441,13 +1470,48 @@ def _table_owner(table: Tag, path: str, source_url: str) -> tuple[str, str]:
         if latexml_cell_lines(table):
             return "cell_lines", path
         if latexml_grid(table):
-            return "table", str(table.find_parent("figure").get("id") or path)
+            panel = table.find_parent("p", class_="ltx_figure_panel")
+            wrapper = panel or table.find_parent("figure")
+            return "table", str(wrapper.get("id") or path) if wrapper else path
         if (
             (panel := table.find_parent("figure", class_="ltx_figure_panel"))
             and (tag := panel.select_one(":scope > figcaption .ltx_tag_figure"))
             and re.fullmatch(r"Table\s+\d+[:.]?", text(tag))
         ):
             return "table", str(panel.get("id") or path)
+        # Count the printed table numbers independently of any generated
+        # wrapper. A letter is a panel label, not a separate table number.
+        for wrapper in table.find_parents("figure", class_="ltx_table"):
+            labels = wrapper.select(":scope > figcaption > .ltx_tag_table")
+            numbers = {
+                match[1]
+                for marker in labels
+                if (match := re.fullmatch(r"Table\s+(\d+)\s*[:.]?", text(marker)))
+            }
+            if len(numbers) > 1:
+                return "table", path
+            if (
+                numbers
+                and wrapper.get("id")
+                and (
+                    any(
+                        re.fullmatch(r"\([a-z]\)", text(marker))
+                        for marker in wrapper.select("figcaption > .ltx_tag_table")
+                    )
+                    or (
+                        len(
+                            wrapper.select(
+                                ":scope > .ltx_flex_figure table.ltx_tabular"
+                            )
+                        )
+                        > 1
+                        and not wrapper.select_one(
+                            ".ltx_flex_figure :is(figcaption,caption)"
+                        )
+                    )
+                )
+            ):
+                return "table", str(wrapper["id"])
         # Separate headers can belong to successive grids under one printed
         # table number. A panel with its own title keeps its own identity.
         flex = table.find_parent("div", class_="ltx_flex_table")
@@ -1609,6 +1673,38 @@ def _html_tables(
 def _same_grid(first: Tag, second: Tag, source_url: str = "") -> bool:
     from .inline_fidelity import normalized, source_events
 
+    if (
+        urlsplit(source_url).hostname == "academic.oup.com"
+        and second.css.match(".table-wrap > .table-modal > table")
+        and second.find("inline-graphic")
+    ):
+        # The two editions of an OUP table bitmap carry the same filename.
+        # Require a unique corresponding rendition and compare its position,
+        # adjacent text, and cell spans with the ordinary grid checks below.
+        second = deepcopy(second)
+        images = first.select(
+            '.inline-formula > img[alt="formula"][data-path-from-xml][src], '
+            ':is(th,td) > img[alt="graphic"][data-path-from-xml][src]'
+        )
+        for graphic in second.select(
+            ":is(inline-formula,th,td) > inline-graphic[href]:only-child"
+        ):
+            formula = graphic.parent.name == "inline-formula"
+            matches = [
+                image
+                for image in images
+                if image["data-path-from-xml"] == graphic["href"]
+                and urlsplit(image["src"]).path.endswith("/m_" + graphic["href"])
+                and (image["alt"] == "formula") == formula
+            ]
+            if (
+                len(matches) != 1
+                or graphic.contents
+                or graphic.parent.get_text(strip=True)
+            ):
+                return False
+            target = graphic.parent if formula else graphic
+            target.replace_with(deepcopy(matches[0]))
     has_acs_links = first.select_one("a.xref-bibr[ref-data-modal-source-id]")
     rsc_graphics = (
         urlsplit(source_url).hostname == "pubs.rsc.org"

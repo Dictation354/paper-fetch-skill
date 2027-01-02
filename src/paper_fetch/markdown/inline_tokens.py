@@ -212,6 +212,7 @@ def render_inline_tokens(
     for token in tokens:
         if isinstance(token, RawMarkdownToken) and (
             re.search(r"(?m)^\s*(?:\$\$[ \t]*$|`{3,}|~{3,}|\|)", token.text)
+            or token.text.startswith("<code>")
             or protect_markdown_math(token.text)[1]
         ):
             marker = f"PAPERFETCHDISPLAYMATH{len(protected)}TOKEN"

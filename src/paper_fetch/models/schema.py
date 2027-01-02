@@ -33,7 +33,7 @@ from .segments import (
     inline_from_payload,
     inline_text,
     literal_segments,
-    render_segment,
+    render_section_segments,
     segment_from_payload,
 )
 
@@ -124,7 +124,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 53
+EXTRACTION_REVISION = 59
 
 
 @dataclass
@@ -223,8 +223,7 @@ class Section:
         registry = getattr(resolve, "__self__", None)
         if prose and isinstance(registry, ObjectRegistry):
             resolve = registry.render
-        for block in self.segments:
-            piece = render_segment(block, resolve)
+        for piece in render_section_segments(self.segments, resolve):
             if prose and piece.components:
                 # Images can also occur inside captions, lists and table cells.
                 # Remove only spans actually emitted by the media renderer.
@@ -463,7 +462,22 @@ class SemanticLosses:
             and d.get("formula_source") == "native_image"
             and d.get("formula_local")
         }
-        return self.formula_fallback_count > len(accepted)
+        verified = {
+            d["node_id"]
+            for d in self.formula_diagnostics
+            if d.get("node_id")
+            and d.get("backend")
+            and d.get("valid")
+            and d.get("source_tex")
+            and d.get("final_latex")
+            and not d.get("style_degradations")
+            and isinstance(evidence := d.get("equivalence"), dict)
+            and evidence.get("status") == "equivalent"
+            and evidence.get("structure_sha256")
+        }
+        return self.rejected_tex_count > len(
+            verified
+        ) or self.formula_fallback_count > len(accepted) + len(verified)
 
 
 @dataclass

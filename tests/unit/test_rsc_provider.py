@@ -359,7 +359,9 @@ def test_preview_with_supplements_and_only_public_abstract_or_appendix():
     assert not fields["availability_diagnostics"]["accepted"]
 
 
-def _constructed_article(fragment, *, head="", outline="", methods=True):
+def _constructed_article(
+    fragment, *, head="", outline="", methods=True, metadata=None, citation=TITLE
+):
     """Constructed Silverchair fragments with a confirmed RSC research paragraph."""
     from paper_fetch.models.codec import article_from_payload
     from tests.support.silverchair import build_html_payload
@@ -369,16 +371,17 @@ def _constructed_article(fragment, *, head="", outline="", methods=True):
         <div><div class="article-section-wrapper" data-section-parent-id="work">
           <p>The experiments measure the interaction between applied voltage and observed current in a series of independent assays.</p>
         </div></div>"""
-    html = f"""<meta name="citation_doi" content="{DOI}"><meta name="citation_title" content="{TITLE}">{head}
+    html = f"""<meta name="citation_doi" content="{DOI}"><meta name="citation_title" content="{citation}">{head}
       {outline}
       <div class="article-body"><div class="widget-ArticleFulltext">
       <div class="widget-items" data-widgetname="ArticleFulltext">
         {opening if methods else ""}{fragment}
       </div></div></div>"""
     client = rsc.RscClient(None, {})
-    raw = build_html_payload(client, html, ARTICLE, {"doi": DOI})
+    meta = {"doi": DOI, **(metadata or {})}
+    raw = build_html_payload(client, html, ARTICLE, meta)
     with RuntimeContext(env={}, asset_profile="all") as ctx:
-        article = client.to_article_model({"doi": DOI}, raw, context=ctx)
+        article = client.to_article_model(meta, raw, context=ctx)
     return article_from_payload(article.to_dict())
 
 
@@ -761,3 +764,26 @@ def test_constructed_inline_table_formula_requires_the_matching_viewer(
         assert len(embedded) == len(table.parts) == 1
     if filename == "other.tif" or label == "Different":
         assert len(table.parts) == 2
+
+
+@pytest.mark.parametrize("citation", ["H2O2", "H2O"])
+def test_rsc_chemical_title_spacing_requires_both_page_fields(citation):
+    original = "H\n<sub>2</sub>\nO\n<sub>2</sub>"
+    article = _constructed_article(
+        "",
+        citation=citation,
+        metadata={"title": original},
+        head="""<div class="widget-ArticleTopInfo">
+        <h1 id="name" class="wi-article-title">H<sub>2</sub>O<sub>2</sub><sup><a
+        class="xref-fn" data-open="fn1" reveal-id="fn1">†</a></sup>
+        <span data-resource-id-access="1"><i class="js-access-icon-placeholder">Available</i></span>
+        </h1></div>""",
+    )
+    if citation == "H2O2":
+        assert article.metadata.title == "H<sub>2</sub>O<sub>2</sub>"
+        [conflict] = article.metadata.field_conflicts
+        assert conflict["selected_source"] == "#name"
+        assert conflict["alternative"] == original
+    else:
+        assert not article.metadata.field_conflicts
+        assert article.metadata.title == "H<sub>2</sub> O<sub>2</sub>"

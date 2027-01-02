@@ -227,6 +227,7 @@ def _fetch_wiley_tdm_pdf_result(
 
 
 class WileyClient(BrowserWorkflowClient):
+    separate_discovery_failures = True
     name = _PROVIDER_SPEC.name
     profile = WILEY_BROWSER_PROFILE
 
@@ -732,12 +733,35 @@ class _WileyPagePolicy(BrowserPagePolicy):
 
 
 class _WileyAssetPolicy(BrowserAssetPolicy):
+    def review_figure_response(self, response, content_type, body, block_reason):
+        from ..extraction.image_payloads import image_mime_type_from_bytes
+
+        image_type = image_mime_type_from_bytes(body)
+        if image_type and response.get("dimensions"):
+            if image_type != content_type:
+                headers = {
+                    key: value
+                    for key, value in (response.get("headers") or {}).items()
+                    if key.lower() != "content-type"
+                }
+                response.diagnostics["headers"] = {
+                    **headers,
+                    "content-type": image_type,
+                }
+        elif not block_reason:
+            block_reason = (
+                "Wiley image has no measurable dimensions or image signature."
+            )
+        return block_reason
+
     click_failure_prefix = "wiley_supplement"
     retry_supplements = False
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    owns_attachment_inventory=True,
     attachment_role=_wiley_html.attachment_role,
+    unavailable_material=_wiley_html.unavailable_material,
     material_fields=_wiley_html.material_fields,
     browser_page_policy=_WileyPagePolicy(
         prepare_article_links=_wiley_html.prepare_article_links,
@@ -755,6 +779,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         finish_http_review=finish_http_review,
     ),
     browser_asset_policy=_WileyAssetPolicy(
+        degrade_figure_preview_fallback=True,
         figure_page_discovery=False,
         supplement_link=partial(page_link, select=_wiley_control),
         supplement_activate=activate_wiley_supplement,
@@ -767,6 +792,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=WileyClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
+        figure_captions="figcaption, .figure__caption-text",
         license_scope=".article-citation .doi-access-wrapper",
         name=_PROVIDER_DEFINITION.rules_name,
         formula=ProviderFormulaRules(

@@ -8,7 +8,7 @@ source: "elsevier_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 32150
+token_estimate: 32141
 ---
 
 # Sentinel-1 for offshore wind energy application
@@ -486,21 +486,21 @@ List of publications on SAR-based offshore wind farm wake analysis for wind farm
 
 Many case studies based on SAR have quantified the wind farm wake length. The results of case studies include the wake length, names of wind farms and clusters:
 
-- • 10 km, Horns Rev 1([Christiansen and Hasager, 2006](#elsevier-bb0110)),
-- • 14 km, Thanet ([Hasager et al., 2015c](#elsevier-bb0270)),
-- • 15 km, London Array ([Hasager et al., 2015c](#elsevier-bb0270)),
-- • 18 km, Alpha Ventus ([Li and Lehner, 2013](#elsevier-bb0390)),
-- • 20 km, Gemini ([Schneemann et al., 2020](#elsevier-bb0535)),
-- • &gt;20 km, Horns Rev 1 ([Christiansen and Hasager, 2005](#elsevier-bb0105)),
-- • 30 km, Alpha Ventus ([Djath et al., 2018](#elsevier-bb0170)),
-- • 30 km, merged cluster wakes Dolwin2 and Global Tech1 ([Schneemann et al., 2020](#elsevier-bb0535)).
-- • 40 km, DolWin1 ([Schneemann et al., 2020](#elsevier-bb0535)),
-- • 40 km, cluster Bard Offshore 1 and Global Tech ([Djath and Schulz-Stellenfleth, 2019](#elsevier-bb0165)),
-- • 45 km, Thornton Bank ([Hasager et al., 2015c](#elsevier-bb0270)),
-- • 55 km, Belwind ([Hasager et al., 2015c](#elsevier-bb0270)),
-- • 55 km, DolWin2 ([Schneemann et al., 2020](#elsevier-bb0535)),
-- • 80 km, several wind farms in the German Bight ([Jacobsen et al., 2017b](#elsevier-bb0325)),
-- • 85 km, Bard Offshore cluster ([Fig. 6](#elsevier-f0030) )
+- 10 km, Horns Rev 1([Christiansen and Hasager, 2006](#elsevier-bb0110)),
+- 14 km, Thanet ([Hasager et al., 2015c](#elsevier-bb0270)),
+- 15 km, London Array ([Hasager et al., 2015c](#elsevier-bb0270)),
+- 18 km, Alpha Ventus ([Li and Lehner, 2013](#elsevier-bb0390)),
+- 20 km, Gemini ([Schneemann et al., 2020](#elsevier-bb0535)),
+- &gt;20 km, Horns Rev 1 ([Christiansen and Hasager, 2005](#elsevier-bb0105)),
+- 30 km, Alpha Ventus ([Djath et al., 2018](#elsevier-bb0170)),
+- 30 km, merged cluster wakes Dolwin2 and Global Tech1 ([Schneemann et al., 2020](#elsevier-bb0535)).
+- 40 km, DolWin1 ([Schneemann et al., 2020](#elsevier-bb0535)),
+- 40 km, cluster Bard Offshore 1 and Global Tech ([Djath and Schulz-Stellenfleth, 2019](#elsevier-bb0165)),
+- 45 km, Thornton Bank ([Hasager et al., 2015c](#elsevier-bb0270)),
+- 55 km, Belwind ([Hasager et al., 2015c](#elsevier-bb0270)),
+- 55 km, DolWin2 ([Schneemann et al., 2020](#elsevier-bb0535)),
+- 80 km, several wind farms in the German Bight ([Jacobsen et al., 2017b](#elsevier-bb0325)),
+- 85 km, Bard Offshore cluster ([Fig. 6](#elsevier-f0030) )
 
   <a id="elsevier-f0030"></a>
 
@@ -509,10 +509,10 @@ Many case studies based on SAR have quantified the wind farm wake length. The re
   **Fig. 6**
 
   Sentinel-1 wind field map from 21 September 2024 at 05:50 UTC covering the German Bight in the North Sea. Moderate winds are coming from the east. The barbs showing wind direction and wind speed are from the GFS model. Wind farm and cluster wakes are seen downwind around 120 km long (transects A, B, C) and 85 km (transect D).
-- • &gt;100 km, merged cluster wakes Zee Energie, Buitengaats, and Borkum-Riffgrund ([Djath and Schulz-Stellenfleth, 2019](#elsevier-bb0165))
-- • 120 km, merged cluster Butendiek, DanTysk, and Sandbank ([Fig. 6](#elsevier-f0030))
-- • 120 km, cluster Nordsee Ost ([Fig. 6](#elsevier-f0030))
-- • 120 km, merged cluster Gode Wind cluster, Nordsee cluster, Trianel cluster, Borkum Riffgrund cluster, and Gemini ([Fig. 6](#elsevier-f0030))
+- &gt;100 km, merged cluster wakes Zee Energie, Buitengaats, and Borkum-Riffgrund ([Djath and Schulz-Stellenfleth, 2019](#elsevier-bb0165))
+- 120 km, merged cluster Butendiek, DanTysk, and Sandbank ([Fig. 6](#elsevier-f0030))
+- 120 km, cluster Nordsee Ost ([Fig. 6](#elsevier-f0030))
+- 120 km, merged cluster Gode Wind cluster, Nordsee cluster, Trianel cluster, Borkum Riffgrund cluster, and Gemini ([Fig. 6](#elsevier-f0030))
 
 The listed wakes are from case studies on wind farms and cluster wakes in the North Sea. In the German Bight, more than 35 wind farms are in operation at present ([4C Offshore, 2025](#elsevier-bb0005)).
 

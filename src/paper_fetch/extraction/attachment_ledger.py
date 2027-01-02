@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -155,6 +156,26 @@ def jats_attachments(
         yield AttachmentEntry(ref, "jats.material", (href, resolved), control=node)
 
 
+def document_aliases(sources, primary, provider, rule, material_key):
+    """Pair only unique, identical download rows across hydration."""
+    resource = "subresources/main-document.html"
+    original = sources.attachment_entries(provider, resource)
+    rows = defaultdict(list)
+    for entry in primary:
+        if entry.rule == rule:
+            rows[material_key(entry)].append(entry.source)
+    counts = Counter(material_key(e) for e in original if e.rule == rule)
+    paired = []
+    for entry in original:
+        if entry.rule == rule:
+            key = material_key(entry)
+            if counts[key] == 1 and len(rows[key]) == 1:
+                entry = replace(entry, equivalent_to=rows[key][0])
+        paired.append(entry)
+    sources.attachments[resource] = tuple(paired)
+    return [e for e in paired if e.equivalent_to]
+
+
 def discover_attachments(
     root: Tag | Element | Mapping[str, Any] | bytes,
     *,
@@ -190,7 +211,24 @@ def discover_attachments(
         else material_section_role
     )
     for path, link in walk_elements(root):
-        if not isinstance(link, Tag) or link.name != "a":
+        if not isinstance(link, Tag):
+            continue
+        if (
+            bundle
+            and bundle.unavailable_material
+            and bundle.unavailable_material(link, source_url)
+        ):
+            entries.append(
+                AttachmentEntry(
+                    SourceRef(resource_id, path, "attachment"),
+                    "unavailable_material",
+                    (),
+                    material_fields=bundle.material_fields,
+                    control=link,
+                )
+            )
+            continue
+        if link.name != "a":
             continue
         role = _html_role(link, source_url, classifier)
         if not role:

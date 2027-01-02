@@ -14,7 +14,11 @@ from typing import Any
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..common_patterns import HEADING_TAG_PATTERN
-from ..extraction.attachment_ledger import AttachmentEntry, attachment_scope
+from ..extraction.attachment_ledger import (
+    AttachmentEntry,
+    attachment_scope,
+    document_aliases,
+)
 from ..extraction.html.formula_rules import (
     FORMULA_IMAGE_ATTRS,
     looks_like_formula_image,
@@ -145,6 +149,13 @@ def capture_document(
     ):
         return
     inputs.add_resource("main-document.html", body, source_url, "html", root=document)
+
+
+def _material_key(entry: AttachmentEntry):
+    link = entry.control
+    assert isinstance(link, Tag)
+    row = link.find_parent("tr") or link
+    return entry.targets, tuple(row.stripped_strings)
 
 
 def _restore_equations(scope, source_url, sources):
@@ -282,16 +293,50 @@ _SUPPORTING_SCOPE = (
 )
 
 
+def _file_control(control: Tag) -> bool:
+    cell = control.find_parent("td", headers="article-filename")
+    return bool(
+        (cell and cell.find_parent("table", class_="support-info__table"))
+        or control.get("data-test") == "supp-info-link"
+        or str(control.get("data-track-action") or "").casefold()
+        == "view supplementary info"
+        or control.get("ref-type") == "supplementary-material"
+        or (
+            control.has_attr("download")
+            and control.css.match(f":is({_SUPPORTING_SCOPE}) *")
+        )
+    )
+
+
+def unavailable_material(control: Tag, source_url: str) -> bool:
+    """Recognize a file slot even when Wiley omits its download address."""
+    if control.name == "td":
+        return bool(
+            "article-filename" in control.get("headers", ())
+            and control.find_parent("table", class_="support-info__table")
+            and not control.find(["a", "button"])
+            and control.get_text(strip=True)
+        )
+    if control.name not in {"a", "button"}:
+        return False
+    if not _file_control(control):
+        return False
+    href = str(control.get("href") or "").strip()
+    target = urllib.parse.urlsplit(urllib.parse.urljoin(source_url, href))
+    return (
+        not href
+        or target.scheme not in {"http", "https"}
+        or not target.hostname
+        or target._replace(fragment="")
+        == urllib.parse.urlsplit(source_url)._replace(fragment="")
+    )
+
+
 def attachment_role(link: Tag, source_url: str) -> tuple[str, str] | None:
     href = str(link.get("href") or "").strip()
     if not href:
         return None
-    if (
-        link.get("data-test") == "supp-info-link"
-        or str(link.get("data-track-action") or "").casefold()
-        == "view supplementary info"
-        or link.get("ref-type") == "supplementary-material"
-    ):
+    if _file_control(link):
         return "attachment", "wiley.supporting"
     url = urllib.parse.urlsplit(urllib.parse.urljoin(source_url, href))
     path = urllib.parse.unquote(url.path).casefold()
@@ -311,11 +356,19 @@ def material_fields(entry: AttachmentEntry, asset: dict[str, Any]) -> None:
     from ..extraction.rich_text import read_blocks
     from ..models.segments import segment_text
 
-    if name := supporting_filename(asset["url"]):
+    if name := supporting_filename(asset.get("url", "")):
         asset["filename_hint"] = name
     link = entry.control
     assert isinstance(link, Tag)
-    cell = link.find_parent("td", headers="article-filename")
+    cell = (
+        link
+        if link.name == "td"
+        else link.find_parent("td", headers="article-filename")
+    )
+    if not entry.targets:
+        asset["filename_hint"] = normalize_text(
+            str(link.get("download") or (cell or link).get_text(" ", strip=True))
+        )
     if cell and cell.find_parent("table", class_="support-info__table"):
         if description := cell.find_next_sibling("td", headers="article-description"):
             blocks = read_blocks(description, source_url=asset["source_page_url"])
@@ -440,13 +493,29 @@ def _take_references(scope, source_url):
 
 
 def _prepare_source_objects(scope, source_url):
+    from ..extraction.html.assets.supplementary import attachment_assets
     from ..extraction.rich_text import read_blocks, read_inline, source_ref
     from ..extraction.source_ledger import current_sources
     from ..extraction.source_objects import read_table_fields
     from ..models.objects import ObjectOrigin
 
     sources = current_sources.get()
-    assert sources is not None
+    assert sources is not None and sources.registry is not None
+
+    entries = list(sources.attachment_entries("wiley"))
+    document = sources.roots.get("subresources/main-document.html")
+    doi = sources.registry.article_id
+    if (
+        document
+        and _article_scope(document, doi)
+        and _article_scope(sources.roots["primary"], doi)
+    ):
+        entries.extend(
+            document_aliases(
+                sources, entries, "wiley", "wiley.supporting", _material_key
+            )
+        )
+    sources.registry.declare(attachment_assets(entries, source_url))
     wiley_before_block_normalization(scope)
     prepare_source_images(scope, source_url)
     _restore_equations(scope, source_url, sources)
@@ -793,6 +862,13 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
                 ):
                     break
                 block.append(sibling.extract())
+    # The hanging list prints its own bullet before each abstract paragraph.
+    for marker in scope.select(
+        "section.article-section__abstract > .article-section__content "
+        "> ul.rlist.hanging > li > span.number:first-child:has(+ p)"
+    ):
+        if not marker.find(True) and marker.get_text(strip=True) == "•":
+            marker.decompose()
     for abstract in scope.select("section.article-section__abstract[lang]"):
         for code in abstract.select(":scope > h2 + a.lang[data-lang-of]:not([href])"):
             if (
