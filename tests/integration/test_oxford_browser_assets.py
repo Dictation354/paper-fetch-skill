@@ -138,7 +138,7 @@ def test_oxford_browser_asset_recovery_follows_only_official_hops(tmp_path):
     assert requests["/unowned.zip", True] == 0
     assert requests["/denied.zip", True] == requests["/limited.zip", True] == 0
     assert "oup.silverchair-cdn.com" in checked_hosts
-    lock_path = tmp_path / "profile" / "chromium" / PROFILE_LOCK_FILENAME
+    lock_path = tmp_path / "profile" / "solverr" / PROFILE_LOCK_FILENAME
     with FileLock(str(lock_path)).acquire(timeout=0):
         pass
     article = client.to_article_model(

@@ -26,7 +26,7 @@ from tests.support.publisher_profiles import NativeProfileDouble
 @pytest.fixture
 def config(tmp_path, monkeypatch):
     NativeProfileDouble.instances = []
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     return load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider="pnas", doi="10.1073/pnas.test"
     )
@@ -43,7 +43,7 @@ def config(tmp_path, monkeypatch):
 def test_every_browser_provider_opens_persistent_directory(
     tmp_path, monkeypatch, provider
 ):
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     monkeypatch.setattr(profile, "ByparrManager", NativeProfileDouble)
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider=provider, doi="test"
@@ -56,7 +56,7 @@ def test_every_browser_provider_opens_persistent_directory(
         if config.backend == "byparr":
             assert path.name == "ams"
         else:
-            assert path.name == "chromium"
+            assert path.name == "solverr"
             assert path.parent.name == provider
         assert profile.profile_path(config).is_dir()
         assert not context.closed
@@ -114,7 +114,7 @@ def test_chromium_native_lock_connects_through_its_socket_alias(tmp_path, monkey
     connection = mock.MagicMock()
     monkeypatch.setattr(socket, "socket", connection)
 
-    assert profile._native_profile_occupied(tmp_path, "scrapling")
+    assert profile._native_profile_occupied(tmp_path, "solverr")
     connection.return_value.__enter__.return_value.connect.assert_called_once_with(
         str(alias / "socket")
     )

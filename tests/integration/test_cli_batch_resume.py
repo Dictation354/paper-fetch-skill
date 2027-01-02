@@ -99,7 +99,7 @@ if chromium.exists():
     PublisherProfileManager.new_context = count_open
     PublisherProfileManager.close = count_close
 elif open_browser:
-    profile.ScraplingManager = Native
+    profile.SolverrManager = Native
 
 def wait_for_release(context):
     until = time.monotonic() + 15
@@ -505,7 +505,7 @@ def test_native_chromium_closes_each_request_on_its_owner_thread(tmp_path):
             json.loads(Path(receipt["manifest_path"]).read_text()) == records[index - 1]
         )
     assert receipts[1]["manifest_path"] != receipts[2]["manifest_path"]
-    lock = tmp_path / "profile" / "chromium" / PROFILE_LOCK_FILENAME
+    lock = tmp_path / "profile" / "solverr" / PROFILE_LOCK_FILENAME
     with FileLock(str(lock)).acquire(timeout=0):
         pass
 

@@ -141,10 +141,10 @@ def _navigate_candidate(
             timeout_ms=candidate_timeout_ms,
         )
     except BrowserRuntimeFailure as exc:
-        if exc.kind == "scrapling_timeout" and exc.details.get("stage") == "navigation":
+        if exc.kind == "solverr_timeout" and exc.details.get("stage") == "navigation":
             candidate_trace["navigation_timed_out"] = True
             candidate_trace["navigation_response_status"] = exc.details.get(
-                "scrapling", {}
+                "solverr", {}
             ).get("response_status")
         raise
     finally:

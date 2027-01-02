@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import os
 import threading
 from types import SimpleNamespace
@@ -19,7 +18,9 @@ from paper_fetch.config import (
 from paper_fetch.providers._registry import BrowserPagePolicy
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_runtime import (
-    chromium_launcher,
+    context as browser_runtime_context,
+)
+from paper_fetch.providers.browser_runtime import (
     html_candidate,
     html_fetcher,
     html_page,
@@ -27,13 +28,10 @@ from paper_fetch.providers.browser_runtime import (
     telemetry,
 )
 from paper_fetch.providers.browser_runtime import (
-    context as browser_runtime_context,
-)
-from paper_fetch.providers.browser_runtime import (
     readiness as browser_readiness,
 )
 from paper_fetch.providers.browser_runtime import types as browser_types
-from paper_fetch.providers.browser_runtime.backends.scrapling import ScraplingManager
+from paper_fetch.providers.browser_runtime.backends.solverr import SolverrManager
 from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
@@ -45,78 +43,23 @@ from paper_fetch.runtime import RuntimeContext
 from tests.support.chromium_backend import _Context, _Page, _Response
 
 
-def test_launcher_reads_reloaded_document_after_navigation_interruption(monkeypatch):
-    from patchright.async_api import Error
-
-    page = SimpleNamespace(
-        goto=mock.AsyncMock(
-            return_value=SimpleNamespace(
-                url="https://example.test/article",
-                status=403,
-                headers={"content-type": "text/html"},
-            )
-        ),
-        wait_for_load_state=mock.AsyncMock(),
-        content=mock.AsyncMock(
-            side_effect=[
-                Error(
-                    "Page.content: Unable to retrieve content because the page is navigating and changing the content."
-                ),
-                "<article>Reloaded document</article>",
-            ]
-        ),
-    )
-    session = SimpleNamespace(
-        context=object(), _detect_cloudflare=mock.Mock(return_value=False)
-    )
-    monkeypatch.setattr(
-        chromium_launcher, "_target_page", mock.AsyncMock(return_value=page)
-    )
-
-    record = {}
-    asyncio.run(
-        chromium_launcher._execute(
-            session,
-            {
-                "command": "navigate",
-                "target_id": "page",
-                "timeout_ms": 5000,
-                "url": "https://example.test/article",
-                "options": {"wait_until": "commit"},
-                "mode": "html",
-            },
-            record,
-        )
-    )
-
-    page.goto.assert_awaited_once()
-    assert page.wait_for_load_state.await_count == 2
-    session._detect_cloudflare.assert_called_once_with(
-        "<article>Reloaded document</article>"
-    )
-    assert record["navigation_response"]["status"] == 403
-
-
-def test_chromium_uses_launcher_response_when_cdp_callback_is_missing(
+def test_chromium_uses_navigation_response_when_cdp_callback_is_missing(
     tmp_path, monkeypatch
 ):
     url = "https://example.test/article"
-    config = BrowserRuntimeConfig(
-        provider="elsevier",
-        doi="test",
-        artifact_dir=tmp_path,
-        headless=True,
-        user_agent=None,
+    config = BrowserRuntimeConfig("elsevier", "test", tmp_path, True, None)
+    manager = SolverrManager(config, native_profile=tmp_path)
+    response = SimpleNamespace(
+        status=200, url=url, headers={"content-type": "text/html"}
     )
-    manager = ScraplingManager(config, native_profile=tmp_path)
-    snapshot = {"url": url, "status": 200, "headers": {"content-type": "text/html"}}
-    monkeypatch.setattr(manager, "_operation", mock.Mock(return_value=snapshot))
-    page = mock.Mock(url=url)
-
-    response = manager.navigate(page, url, timeout_ms=5000)
-
-    assert response.status == 200
-    assert response.headers["content-type"] == "text/html"
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_runtime.backends.solverr.call_browser_operation",
+        mock.Mock(return_value=response),
+    )
+    monkeypatch.setattr(
+        "playwright._impl._sync_base.mapping.from_impl_nullable", lambda result: result
+    )
+    assert manager.navigate(mock.Mock(), url, timeout_ms=5000) is response
     assert manager.diagnostics["navigations"][-1]["response_status"] == 200
 
 
@@ -146,7 +89,7 @@ def test_chromium_reaps_launcher_when_a_process_group_refuses_signal(
 
 
 def test_chromium_config_uses_generic_settings_and_separate_profile(tmp_path) -> None:
-    executable = tmp_path / "scrapling"
+    executable = tmp_path / "solverr"
     executable.write_text("runtime", encoding="utf-8")
     executable.chmod(0o755)
     env = {
@@ -174,7 +117,7 @@ def test_chromium_config_uses_generic_settings_and_separate_profile(tmp_path) ->
         / "paper-fetch"
         / "publisher-browser-profiles"
         / "annualreviews"
-        / "chromium"
+        / "solverr"
     )
 
 
@@ -188,7 +131,7 @@ def test_chromium_generic_profile_override(tmp_path) -> None:
         provider="acs",
         doi="10.1021/example",
     )
-    assert config.profile_dir == profile / "chromium"
+    assert config.profile_dir == profile / "solverr"
     assert config.user_data_dir is None
 
 
@@ -247,10 +190,10 @@ def test_open_wiley_context_creates_no_storage_state_file(
     assert not list(tmp_path.rglob("storage-state.json"))
 
 
-def test_runtime_context_closes_scrapling_on_owning_worker_thread() -> None:
+def test_runtime_context_closes_solverr_on_owning_worker_thread() -> None:
     runtime = RuntimeContext(env={})
     manager = SimpleNamespace(close=mock.Mock())
-    key = (threading.get_ident(), True, "/runtime/scrapling")
+    key = (threading.get_ident(), True, "/runtime/solverr")
     runtime._browser_sessions.managers[key] = manager
 
     runtime.close_browser_for_current_thread()
@@ -362,7 +305,7 @@ def test_chromium_html_retry_applies_provider_seed_before_page_creation(
                     "path": "/",
                 },
             ],
-            "browser_user_agent": "must-not-override-scrapling",
+            "browser_user_agent": "must-not-override-solverr",
         },
     )
 
@@ -378,7 +321,7 @@ def test_chromium_html_retry_applies_provider_seed_before_page_creation(
         "reason": "cookies_applied",
     }
     assert "private-value" not in str(result.diagnostics)
-    assert "must-not-override-scrapling" not in str(result.diagnostics)
+    assert "must-not-override-solverr" not in str(result.diagnostics)
 
 
 def test_chromium_html_retry_rejects_invalid_seed_without_logging_cookie_value(
@@ -464,7 +407,7 @@ def test_chromium_html_navigation_uses_commit_and_keeps_images(
     )
 
     assert result.response_status == 200
-    assert result.diagnostics["browser_runtime_trace"]["backend"] == "scrapling"
+    assert result.diagnostics["browser_runtime_trace"]["backend"] == "solverr"
     assert context.page.goto_kwargs["wait_until"] == "commit"
 
     image_route = mock.Mock()
@@ -1480,7 +1423,7 @@ def test_chromium_candidate_transport_failure_preserves_observed_access_boundary
     assert failure.kind == "cloudflare_challenge"
     assert failure.details["subsequent_candidate_failures"] == [
         {
-            "failure_code": "scrapling_request_failed",
+            "failure_code": "solverr_request_failed",
             "message": "Page.goto: Timeout 84000ms exceeded.",
         }
     ]

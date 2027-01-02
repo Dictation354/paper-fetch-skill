@@ -37,8 +37,8 @@ def comparison(monkeypatch):
         captured.source = audit_source(*args, **kwargs)
         return evidence
 
-    def inspect_delivery(checks, **kwargs):
-        verify(checks, **kwargs)
+    def inspect_delivery(checks, *, snapshot_status, **kwargs):
+        verify(checks, snapshot_status=snapshot_status, **kwargs)
         captured.delivery = Checks()
         check_delivery(captured.delivery, **kwargs)
 

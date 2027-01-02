@@ -9,12 +9,10 @@ from paper_fetch.extraction.attachment_ledger import discover_attachments
 from paper_fetch.extraction.source_ledger import Resource, register
 from paper_fetch.models.objects import ObjectOrigin, PaperObject, Representation
 from paper_fetch.models.segments import SourceRef
+from paper_fetch.workflow.acceptance.attachment_fidelity import check_attachments
 from paper_fetch.xml_security import parse_xml
-from tests.support.verification.attachment_fidelity import (
-    check_attachment_sources,
-    check_attachments,
-)
-from tests.support.verification.fidelity import Checks, summarize
+from tests.support.verification.attachment_fidelity import check_attachment_sources
+from tests.support.verification.fidelity import Checks
 
 URL = "https://publisher.example/study"
 CSV = '<div data-test="supp-item" id="MOESM3"><a data-test="supp-info-link" href="/source.csv">Source Data Fig. 1</a></div>'
@@ -58,7 +56,7 @@ def material(path, *, kind="attachment", resource_id="primary", **locator):
 
 def review(expected, registered, *, requested=True, **kw):
     checks = Checks()
-    ledger = check_attachments(
+    check_attachments(
         checks,
         expected,
         registered=registered,
@@ -66,7 +64,7 @@ def review(expected, registered, *, requested=True, **kw):
         discovery_complete=True,
         **kw,
     )
-    return checks, ledger
+    return checks
 
 
 def test_springer_supplement_and_inline_link_keep_separate_source_positions():
@@ -162,16 +160,10 @@ def test_f14_dropped_file_entry_blocks_even_if_remaining_list_is_empty(
         provider,
     )
     assert len(expected) == 1
-    checks, ledger = review(expected, [asset])
-    assert ledger.discovery_complete and not checks.issues
-    result = summarize(checks, scope="supplementary")
-    # A verified inventory has no frozen delivery evidence yet.
-    assert (result.status, result.coverage_level) == ("degraded", "partial")
-    assert result.gates["G1"].status == result.gates["G3"].status == "passed"
-    assert result.gates["G5"].status == "failed_to_run" and not checks.checked["G5"]
-    assert result.gates["G2"].status == result.gates["G4"].status == "not_applicable"
-    checks, ledger = review(expected, [], discovery_status="empty")
-    assert not ledger.discovery_complete
+    checks = review(expected, [asset])
+    assert not checks.issues
+    assert checks.checked["G1"] and checks.checked["G3"] and not checks.checked["G5"]
+    checks = review(expected, [], discovery_status="empty")
     assert "source_entry_missing" in checks.codes("G1")
     assert checks.codes("G3") == ("object_missing",)
     assert checks.codes("G6") == ("discovery_incomplete",)
@@ -191,11 +183,8 @@ def test_f18_legacy_bindings_missing_four_assets_do_not_determine_discovery():
         material(f"/section[1]/a[{i}]", kind="source_data", source_href=f"/item{i}.csv")
         for i in range(1, 6)
     ]
-    assert not review(expected, assets)[0].issues
-    checks, ledger = review(expected, assets[-1:], discovery_status="complete")
-    assert [e.state for e in ledger.entries] == ["unresolved_entry"] * 4 + [
-        "registered"
-    ]
+    assert not review(expected, assets).issues
+    checks = review(expected, assets[-1:], discovery_status="complete")
     assert [i.source for i in checks.issues if i.code == "source_entry_missing"] == [
         f"primary:/section[1]/a[{i}]" for i in range(1, 5)
     ]
@@ -206,21 +195,20 @@ def test_f01_missing_index_is_not_an_empty_file_list():
     index = entries(
         '<a id="supplDataLink" href="/article/10.1111/paper/data">Data</a>', "iop"
     )
-    checks, ledger = review(index, [], discovery_status="empty")
-    assert (
-        "source_entry_missing" in checks.codes("G1") and not ledger.discovery_complete
-    )
+    checks = review(index, [], discovery_status="empty")
+    assert "source_entry_missing" in checks.codes("G1")
+    assert checks.codes("G6") == ("discovery_incomplete",)
     details = entries(
         '<div id="supplementarydata"><a id="SM0001" href="/data.pdf">File</a></div>',
         "iop",
     )
-    checks, ledger = review(
+    checks = review(
         index + details,
         [material("/div[1]/a[1]", url="https://publisher.example/data.pdf")],
         available_indices=["https://publisher.example/article/10.1111/paper/data"],
     )
-    assert ledger.discovery_complete and not checks.issues
-    assert not review(index, [], requested=False)[0].issues
+    assert not checks.issues
+    assert not review(index, [], requested=False).issues
 
 
 @pytest.mark.parametrize(
@@ -234,11 +222,12 @@ def test_f01_missing_index_is_not_an_empty_file_list():
     ],
 )
 def test_f14_confirmed_absence_and_peer_review_exclusions(status, source):
-    checks, ledger = review(entries(source), [], discovery_status=status)
-    assert not checks.issues and ledger.discovery_complete
+    controls = entries(source)
+    checks = review(controls, [], discovery_status=status)
+    assert not checks.issues
     if status == "peer_review_only":
-        assert ledger.entries[0].state == "excluded_with_evidence"
-        assert ledger.entries[0].rule == "springer.peer_review"
+        assert controls[0].source.role == "peer_review"
+        assert controls[0].rule == "springer.peer_review"
 
 
 def test_f10_independent_same_target_instances_consume_distinct_objects():
@@ -247,9 +236,9 @@ def test_f10_independent_same_target_instances_consume_distinct_objects():
         material(f"/div[{i}]/a[1]", kind="source_data", source_href="/source.csv")
         for i in (1, 2)
     ]
-    assert not review(src, assets)[0].issues
-    assert review(src, assets[:1])[0].codes("G3") == ("object_missing",)
-    assert "object_binding_unresolved" in review(src, assets[:1] * 2)[0].codes("G3")
+    assert not review(src, assets).issues
+    assert review(src, assets[:1]).codes("G3") == ("object_missing",)
+    assert "object_binding_unresolved" in review(src, assets[:1] * 2).codes("G3")
 
 
 def test_f14_xml_fields_and_multimedia_api_keep_independent_source_positions():
@@ -268,7 +257,7 @@ def test_f14_xml_fields_and_multimedia_api_keep_independent_source_positions():
         source_url=URL,
         resource_id="multimedia.json",
     )
-    checks, ledger = review(
+    checks = review(
         fields,
         [
             material(
@@ -279,8 +268,8 @@ def test_f14_xml_fields_and_multimedia_api_keep_independent_source_positions():
         ],
     )
     assert "unsupported_media" in checks.codes("G1")
-    assert ledger.entries[-1].source.node_path == "/multimedia/1"
-    assert not ledger.discovery_complete
+    assert checks.issues[0].source == "multimedia.json:/multimedia/1"
+    assert checks.codes("G6") == ("discovery_incomplete",)
 
 
 def test_f14_multiple_official_elsevier_locators_require_same_source_key():
@@ -288,11 +277,11 @@ def test_f14_multiple_official_elsevier_locators_require_same_source_key():
     <e-component><link locator="mmc1"/></e-component></article>""")
     entries = discover_attachments(root, provider="elsevier", source_url=URL)
     objects = [material("/article[1]/object[1]", source_ref="mmc1")]
-    checks, ledger = review(entries, objects)
+    checks = review(entries, objects)
     assert not checks.issues
-    assert [r.state for r in ledger.entries] == ["registered", "merged_duplicate"]
+    assert entries[1].equivalent_to == entries[0].source
     forged = [entries[0], replace(entries[1], targets=("mmc2",))]
-    assert "source_entry_missing" in review(forged, objects)[0].codes("G1")
+    assert "source_entry_missing" in review(forged, objects).codes("G1")
 
 
 def test_f14_elsevier_alternative_images_and_accepted_manuscript_are_not_files():
@@ -359,11 +348,9 @@ def test_f10_explicit_reference_and_single_file_control_share_one_object(
     )
     expected = discover_attachments(source, provider=provider, source_url=base)
     for href in (control, pointer):
-        checks, ledger = review(
-            expected, [material("/section[1]/a[1]", source_href=href)]
-        )
+        checks = review(expected, [material("/section[1]/a[1]", source_href=href)])
         assert not checks.issues
-        assert [r.state for r in ledger.entries] == ["merged_duplicate", "registered"]
+        assert expected[0].equivalent_to == expected[1].source
 
 
 @pytest.mark.parametrize(
@@ -458,7 +445,7 @@ def test_f17_public_attachment_needs_original_control_and_unchanged_query_fields
     public = "https://publisher.example/source.csv?id=A%26token%3DB&lang=en"
     path = "/div[1]/a[1]"
     asset = material(path, kind="source_data", url=public)
-    assert not review(source, [asset])[0].issues
+    assert not review(source, [asset]).issues
     for wrong in (
         material(path, kind="source_data", url=public.replace("%26token%3DB", "")),
         material(path, kind="source_data", url=public.replace("lang=en", "lang=fr")),
@@ -467,7 +454,7 @@ def test_f17_public_attachment_needs_original_control_and_unchanged_query_fields
     ):
         # Even a later successful download cannot establish the missing source edge.
         wrong.representations[0].evidence["download_url"] = public
-        checks, _ = review(source, [wrong])
+        checks = review(source, [wrong])
         assert "source_entry_missing" in checks.codes("G1")
         assert "object_missing" in checks.codes("G3")
 

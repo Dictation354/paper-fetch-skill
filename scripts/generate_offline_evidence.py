@@ -153,9 +153,8 @@ def _node_inventory(staging: Path) -> list[dict[str, Any]]:
     roots = (
         staging / "formula-tools",
         *(
-            staging / site / driver / "driver"
+            staging / site / "playwright" / "driver"
             for site in ("runtime/site-packages", "runtime/Lib/site-packages")
-            for driver in ("patchright", "playwright")
         ),
     )
     inventory: list[dict[str, Any]] = []
@@ -211,19 +210,18 @@ def _native_inventory(staging: Path) -> list[dict[str, Any]]:
         ("runtime/site-packages", "node"),
         ("runtime/Lib/site-packages", "node.exe"),
     ):
-        for driver in ("patchright", "playwright"):
-            relative = Path(root) / driver / "driver" / executable
-            path = staging / relative
-            if path.is_file():
-                inventory.append(
-                    {
-                        "name": f"{driver}-driver-node",
-                        "path": relative.as_posix(),
-                        "category": "browser-driver",
-                        "size": path.stat().st_size,
-                        "sha256": _sha256(path),
-                    }
-                )
+        relative = Path(root) / "playwright" / "driver" / executable
+        path = staging / relative
+        if path.is_file():
+            inventory.append(
+                {
+                    "name": "playwright-driver-node",
+                    "path": relative.as_posix(),
+                    "category": "browser-driver",
+                    "size": path.stat().st_size,
+                    "sha256": _sha256(path),
+                }
+            )
     inventory.sort(key=lambda item: item["path"])
     return inventory
 
@@ -638,6 +636,35 @@ def generate_evidence(
             "Staged browser package versions or backend do not match runtime policy"
         )
 
+    archives = json.loads(
+        (
+            site_packages
+            / "paper_fetch/providers/browser_runtime/solverr-manifest.json"
+        ).read_text(encoding="utf-8")
+    )
+    chrome_target = policy["chrome_platform"](target_system, target_arch)
+    on_demand = {
+        "solverr": {
+            **archives["solverr"],
+            "version": policy["SOLVERR_VERSION"],
+            "license": "GPL-3.0-only",
+            "notices": ["LICENSE", "NOTICE"],
+        },
+    }
+    if chrome_target:
+        for name, notices in (
+            ("chrome", ["ABOUT"]),
+            (
+                "chromedriver",
+                ["LICENSE.chromedriver", "THIRD_PARTY_NOTICES.chromedriver"],
+            ),
+        ):
+            on_demand[name] = {
+                **archives[f"{name}-{chrome_target}"],
+                "version": policy["CHROME_VERSION"],
+                "notices": notices,
+            }
+
     dependency_manifest = {
         "schema_version": 1,
         "source": "actual-staged-target",
@@ -661,6 +688,7 @@ def generate_evidence(
                 if package is not None
             },
             "browser_binary": "not_bundled",
+            "on_demand": on_demand,
         },
         **(
             {"embedded_runtime": embedded_runtime}

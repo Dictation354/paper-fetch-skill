@@ -13,7 +13,7 @@ from tests.support.publisher_profiles import NativeProfileDouble
 
 
 def test_profile_wait_longer_than_page_budget_then_full_budget(tmp_path, monkeypatch):
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider="pnas", doi="10.1073/pnas.test"
     )
@@ -44,7 +44,7 @@ def test_profile_wait_longer_than_page_budget_then_full_budget(tmp_path, monkeyp
 
 
 def test_waiter_yields_batch_capacity_for_another_profile(tmp_path, monkeypatch):
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider="pnas", doi="10.1073/pnas.test"
     )
@@ -84,7 +84,7 @@ def test_waiter_yields_batch_capacity_for_another_profile(tmp_path, monkeypatch)
 def test_reuse_and_profile_switch_share_budget_excluding_queue(tmp_path, monkeypatch):
     from filelock import FileLock
 
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider="pnas", doi="10.1073/pnas.test"
     )

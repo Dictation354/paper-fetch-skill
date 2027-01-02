@@ -90,4 +90,4 @@ def test_all_prepares_only_supported_backends(monkeypatch):
     monkeypatch.setattr(offline_browsers.sys, "platform", "darwin")
     setup = Mock()
     offline_browsers.prepare(setup, interactive=False)
-    assert [call.args[0] for call in setup.step.call_args_list] == ["Chromium"]
+    assert [call.args[0] for call in setup.step.call_args_list] == ["Solverr Chrome"]

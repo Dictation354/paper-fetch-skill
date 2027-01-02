@@ -176,7 +176,7 @@ def test_catalog_runtime_facts_are_read_only_and_derived_from_runtime_owners(
 
     monkeypatch.setattr(preparation, "prepare_chromium", forbidden)
     facts = provider_catalog_payload()["browser_runtime"]
-    assert facts["backend"] == "scrapling"
+    assert facts["backend"] == "solverr"
     assert facts["required_versions"] == preparation.BROWSER_PACKAGE_PINS
     assert facts["package_versions"] == package_versions()
     assert facts["platform_engine"] == engine_name()

@@ -1,31 +1,28 @@
-"""Own a Scrapling Chromium subprocess and attach Playwright on the caller thread."""
+"""Own a Solverr Chrome subprocess and attach Playwright on the caller thread."""
 
 from __future__ import annotations
 
 import contextlib
 import json
 import os
-import re
 import signal
 import tempfile
 import threading
 import time
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
-from urllib.parse import urldefrag
 
-from ....browser_runtime_policy import CHROMIUM_EXECUTABLE_ENV
+from ....browser_runtime_policy import SOLVERR_VERSION
 from ....http import RequestCancelledError
 from ....logging_utils import redact_log_value
 from ....utils import sanitize_filename
 from ..managed_process import ManagedProcess
-from ..paths import _atomic_write_json
-from ..preparation import PreparationBudget, package_versions, prepare_chromium
+from ..navigation import call_browser_operation
+from ..preparation import PreparationBudget, package_versions, prepare_solverr
 from ..types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
-class ScraplingManager:
+class SolverrManager:
     def __init__(
         self,
         config: BrowserRuntimeConfig,
@@ -42,7 +39,6 @@ class ScraplingManager:
         self.context: Any = None
         self.browser: Any = None
         self.playwright: Any = None
-        self.sequence = 0
         self.active_navigation: dict[Any, dict] = {}
         self.active_actions: dict[Any, tuple[PreparationBudget, dict]] = {}
         self.diagnostics: dict[str, Any] = {
@@ -50,7 +46,8 @@ class ScraplingManager:
             "doi": config.doi,
             "backend": config.backend,
             "browser_backend": config.backend,
-            "engine": "chromium",
+            "engine": "chrome",
+            "solverr_version": SOLVERR_VERSION,
             "headless": config.headless,
             "context_reused": False,
             "navigations": [],
@@ -72,7 +69,7 @@ class ScraplingManager:
         stage = "chromium_preparation"
         budget = self._budget(self.config.timeout_ms)
         try:
-            executable = prepare_chromium(
+            runtime = prepare_solverr(
                 self.config, runtime_context=self.runtime_context, budget=budget
             )
             self.diagnostics.update(
@@ -89,13 +86,14 @@ class ScraplingManager:
                 {
                     "profile": str(self.native_profile),
                     "headless": self.config.headless,
-                    "timeout_ms": max(1, int(budget.remaining() * 1000)),
+                    "source": str(runtime.source),
+                    "driver": str(runtime.driver),
+                    "chrome": str(runtime.chrome),
+                    "version": runtime.chrome_version,
                 },
-                {
-                    **os.environ,
-                    CHROMIUM_EXECUTABLE_ENV: str(executable.resolve(strict=True)),
-                },
+                dict(os.environ),
             )
+            self.diagnostics["chromedriver_version"] = runtime.driver_version
             ready = root / "ready.json"
             self._wait_for(ready, budget)
             self.process.track_process_groups()
@@ -119,6 +117,10 @@ class ScraplingManager:
             for page in self.context.pages:
                 self._watch_page(page)
             self.diagnostics["chromium_version"] = self.browser.version
+            if self.browser.version != runtime.chrome_version:
+                raise BrowserRuntimeFailure(
+                    "browser_context_create_failed", "Unexpected CDP browser version."
+                )
             return self.context
         except BaseException as exc:
             if isinstance(exc, BrowserRuntimeFailure) and exc.details.get(
@@ -139,7 +141,7 @@ class ScraplingManager:
                 details={
                     "stage": stage,
                     "provider": self.config.provider,
-                    "scrapling": dict(self.diagnostics),
+                    "solverr": dict(self.diagnostics),
                     **(
                         {"exit_signal": self.diagnostics["exit_signal"]}
                         if "exit_signal" in self.diagnostics
@@ -200,85 +202,39 @@ class ScraplingManager:
         if record is not None:
             record.update(download_started=True, download_url=download.url)
 
-    def _wait_for(
-        self, path: Path, budget: PreparationBudget, page: Any = None
-    ) -> None:
+    def _wait_for(self, path: Path, budget: PreparationBudget) -> None:
         assert self.process is not None
         while not path.is_file():
             wait = min(0.02, budget.remaining())
             if (returncode := self.process.process.poll()) is not None:
-                # Patchright reports the Chromium child's signal even when
-                # the Python launcher itself exits with status 1.
-                match = re.search(r"\bsignal=(SIG[A-Z0-9]+)\b", self.process.error())
-                signum = match[1] if match else None
-                if not signum and returncode < 0:
+                signum = None
+                if returncode < 0:
                     with contextlib.suppress(ValueError):
                         signum = signal.Signals(-returncode).name
                 raise BrowserRuntimeFailure(
                     "browser_context_create_failed",
-                    f"Scrapling Chromium subprocess exited ({signum or returncode}).",
+                    f"Solverr Chrome subprocess exited ({signum or returncode}).",
                     details={"exit_signal": signum} if signum else {},
                 )
-            if page is None:
-                time.sleep(wait)
-            else:
-                # The sync owner services routes and response/download callbacks
-                # while the child operates on the same Chromium target.
-                page.wait_for_timeout(wait * 1000)
+            time.sleep(wait)
         budget.check()
 
-    def _operation(
-        self, page: Any, budget: PreparationBudget, operation: dict, record: dict
-    ) -> dict[str, Any] | None:
-        assert self.work_dir is not None
-        self._check_owner()
-        root = Path(self.work_dir.name)
-        self.sequence += 1
-        name = f"operation-{self.sequence:08}"
-        request = root / f"{name}.json"
-        result = root / f"{name}.result"
-        cdp = self.context.new_cdp_session(page)
-        try:
-            target = cdp.send("Target.getTargetInfo")["targetInfo"]["targetId"]
-        finally:
-            cdp.detach()
-        _atomic_write_json(
-            request,
-            {
-                **operation,
-                "target_id": target,
-                "timeout_ms": max(1, int(budget.remaining() * 1000)),
-            },
-        )
-        try:
-            self._wait_for(result, budget, page)
-            payload = json.loads(result.read_text(encoding="utf-8"))
-            navigation_response = payload.pop("navigation_response", None)
-            if payload.get("stage") == "cdp_target" and "error" not in payload:
-                payload.pop("stage")
-            record.update(payload)
-            if "error" in payload:
-                kind = (
-                    "scrapling_timeout"
-                    if payload["error_type"] == "TimeoutError"
-                    else "scrapling_navigation_failed"
-                )
-                raise BrowserRuntimeFailure(kind, payload["error"])
-            page.wait_for_timeout(1)  # Drain already queued network events.
-            return navigation_response
-        except BaseException as exc:
-            if not result.exists():
-                (root / f"{name}.cancel").touch()
-            record.update(failure_stage=record["stage"], error=str(exc))
-            if isinstance(exc, BrowserRuntimeFailure):
-                exc.details.update(stage=record["stage"], scrapling=dict(record))
-            raise
-        finally:
-            result.unlink(missing_ok=True)
-
     def navigate(
-        self, page: Any, url: str, timeout_ms: int, *, mode: str = "html", **kwargs: Any
+        self,
+        page: Any,
+        url: str,
+        timeout_ms: int,
+        *,
+        mode: str = "html",
+        wait_until: str | None = None,
+        referer: str | None = None,
     ) -> Any:
+        from playwright._impl._sync_base import mapping
+        from playwright.sync_api import Error
+        from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
+        self._check_owner()
+        budget = self._budget(timeout_ms)
         record: dict[str, Any] = {
             "url": url,
             "mode": mode,
@@ -288,47 +244,64 @@ class ScraplingManager:
         self.diagnostics["navigations"].append(record)
         self.active_actions.pop(page, None)
         self.active_navigation[page] = record
-        responses = []
-
-        def observe(response: Any) -> None:
-            if not response.request.is_navigation_request():
-                return
-            try:
-                if response.frame == page.main_frame:
-                    responses.append(response)
-            except Exception:
-                pass
-
-        page.on("response", observe)
         try:
-            navigation_response = self._operation(
-                page,
-                self._budget(timeout_ms),
-                {"command": "navigate", "url": url, "mode": mode, "options": kwargs},
-                record,
+            response = mapping.from_impl_nullable(
+                call_browser_operation(
+                    page,
+                    "goto",
+                    url,
+                    deadline=budget.deadline,
+                    cancel_check=budget.check,
+                    timeout=max(1, int(budget.remaining() * 1000)),
+                    wait_until=wait_until,
+                    referer=referer,
+                )
             )
-        finally:
-            page.remove_listener("response", observe)
-        if responses:
-            return responses[-1]
-        if navigation_response is None:
-            return None
-        response_url = navigation_response["url"]
-        if urldefrag(response_url).url != urldefrag(page.url).url:
-            return None
-        record.update(
-            response_status=navigation_response["status"], final_url=response_url
-        )
-        return SimpleNamespace(**navigation_response)
+            if response is not None:
+                record.update(response_status=response.status, final_url=response.url)
+                if response.headers.get("cf-mitigated") == "challenge":
+                    record["stage"] = "cloudflare_challenge"
+                    self.settle(page, timeout_ms=int(budget.remaining() * 1000))
+            return response
+        except RequestCancelledError as exc:
+            record.update(failure_stage=record["stage"], error=str(exc))
+            raise
+        except (Error, TimeoutError, BrowserRuntimeFailure) as exc:
+            if mode == "file" and (
+                "Download is starting" in str(exc) or record.get("download_started")
+            ):
+                record["download_started"] = True
+                return None
+            record.update(failure_stage=record["stage"], error=str(exc))
+            kind = (
+                "solverr_timeout"
+                if isinstance(
+                    exc, (PlaywrightTimeout, TimeoutError, BrowserRuntimeFailure)
+                )
+                else "solverr_navigation_failed"
+            )
+            raise BrowserRuntimeFailure(
+                kind,
+                str(exc),
+                details={"stage": record["stage"], "solverr": dict(record)},
+            ) from exc
 
     def settle(self, page: Any, *, timeout_ms: int) -> None:
-        if page.is_closed() or page.url == "about:blank":
-            return
+        self._check_owner()
         record = self._record_for(page)
-        if record is None:
-            record = {"mode": "html", "stage": "navigation", "url": page.url}
-            self.diagnostics["navigations"].append(record)
-        self._operation(page, self._budget(timeout_ms), {"command": "settle"}, record)
+        if not record or record.get("stage") != "cloudflare_challenge":
+            return
+        # Let a publisher's automatic redirect or download finish. Never
+        # interact with authorization prompts or submit a verification form.
+        budget = self._budget(min(5000, timeout_ms))
+        while (
+            not page.is_closed()
+            and not record.get("download_started")
+            and record.get("response_status") == 403
+        ):
+            if time.monotonic() >= budget.deadline:
+                break
+            page.wait_for_timeout(min(50, budget.remaining() * 1000))
 
     @contextlib.contextmanager
     def action(self, page: Any, *, timeout_ms: int, mode: str = "file"):
@@ -384,7 +357,7 @@ class ScraplingManager:
             / "diagnostics"
             / self.config.provider
             / sanitize_filename(self.config.doi)
-            / "scrapling.json"
+            / "solverr.json"
         )
         with contextlib.suppress(OSError, RequestCancelledError):
             store.write_json_file(

@@ -122,7 +122,7 @@ def _install_fake_browser_manager(monkeypatch) -> type[_FakeAuthBrowserManager]:
 
     from paper_fetch.providers.browser_runtime import profile
 
-    monkeypatch.setattr(profile, "ScraplingManager", FakeManager)
+    monkeypatch.setattr(profile, "SolverrManager", FakeManager)
     monkeypatch.setattr(profile, "ByparrManager", FakeManager)
     return FakeManager
 
@@ -201,7 +201,7 @@ def test_auth_page_left_on_sso_host_does_not_modify_old_state(
         / "paper-fetch"
         / "publisher-browser-profiles"
         / "wiley"
-        / "chromium"
+        / "solverr"
         / "storage-state.json"
     )
     state_path.parent.mkdir(parents=True)
@@ -279,8 +279,8 @@ def test_auth_replays_same_native_profile_without_json(provider, monkeypatch, tm
     profile_root = (
         tmp_path / "xdg" / "paper-fetch" / "publisher-browser-profiles" / provider
     )
-    if auth.selected_backend(provider=provider) == "scrapling":
-        profile_root /= "chromium"
+    if auth.selected_backend(provider=provider) == "solverr":
+        profile_root /= "solverr"
     assert result.profile_dir == profile_root
     assert len(managers.instances) == 2
     assert (

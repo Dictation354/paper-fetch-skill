@@ -89,9 +89,12 @@ def _challenge_payload(*, body=b"", headers=None):
     )
     if (headers or {}).get("cf-mitigated", "").lower() == "challenge":
         return True
-    from scrapling.engines._browsers._base import StealthySessionMixin
+    from bs4 import BeautifulSoup
 
-    return bool(StealthySessionMixin._detect_cloudflare(html))
+    from ...html_lookup import is_html_lookup_challenge_title
+
+    title = BeautifulSoup(html, "html.parser").title
+    return bool(title and is_html_lookup_challenge_title(title.get_text()))
 
 
 def _recover(context, url, *, deadline):

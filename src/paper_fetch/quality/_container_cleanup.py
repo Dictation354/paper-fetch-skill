@@ -1,17 +1,15 @@
-"""HTML container evidence, staged read-only selection, and destructive cleanup."""
+"""HTML container evidence, availability scoring, and destructive cleanup."""
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
-from typing import Any, Literal
+from typing import Literal
 
 import soupsieve
 from bs4 import BeautifulSoup, Tag
 
-from ..common_patterns import HEADING_TAG_PATTERN
 from ..extraction.html.cleanup_policy import should_drop_availability_node
 from ..extraction.html.container_selectors import ARTICLE_BODY_SELECTORS
 from ..extraction.html.formula_rules import is_formula_script_node
@@ -22,15 +20,8 @@ from ..extraction.html.semantics import (
     node_identity_text,
     node_source_selector,
 )
-from ..extraction.html.shared import ContainerRefiner
-from ..extraction.html.signals import CHALLENGE_PATTERNS
 from ..utils import normalize_text
 
-HTML_CONTAINER_SCORE_AVAILABILITY = "availability"
-HTML_CONTAINER_SCORE_BROWSER_WORKFLOW = "browser_workflow"
-HTML_CONTAINER_DROP_AVAILABILITY = "availability"
-HTML_CONTAINER_DROP_BROWSER_WORKFLOW = "browser_workflow"
-HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS = ("article", "main", "body")
 HtmlContainerScope = Literal["explicit_body", "article", "page"]
 HTML_CONTAINER_SCOPE_EXPLICIT_BODY: HtmlContainerScope = "explicit_body"
 HTML_CONTAINER_SCOPE_ARTICLE: HtmlContainerScope = "article"
@@ -56,39 +47,6 @@ class HtmlContainerEvidence:
     synthetic: bool = False
 
 
-@dataclass(frozen=True)
-class HtmlContainerSelectionPolicy:
-    score_profile: str = HTML_CONTAINER_SCORE_AVAILABILITY
-    fallback_tags: tuple[str, ...] = ()
-    prefer_complete_ancestor: bool = False
-    avoid_page_level_container: bool = False
-    body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS
-    abstract_node_finder: Callable[[Tag], list[Tag]] | None = None
-    refine_selected_container: ContainerRefiner | None = None
-
-
-@dataclass(frozen=True)
-class ContainerCleanupMode:
-    """Explicit node-removal configuration for one cleanup responsibility."""
-
-    browser_workflow: bool
-    preserve_figure_media: bool
-
-
-AVAILABILITY_CLEANUP_MODE = ContainerCleanupMode(
-    browser_workflow=False,
-    preserve_figure_media=False,
-)
-BROWSER_WORKFLOW_CLEANUP_MODE = ContainerCleanupMode(
-    browser_workflow=True,
-    preserve_figure_media=True,
-)
-_CLEANUP_MODES: Mapping[str, ContainerCleanupMode] = {
-    HTML_CONTAINER_DROP_AVAILABILITY: AVAILABILITY_CLEANUP_MODE,
-    HTML_CONTAINER_DROP_BROWSER_WORKFLOW: BROWSER_WORKFLOW_CLEANUP_MODE,
-}
-
-
 def extract_page_title(soup: BeautifulSoup) -> str | None:
     for selector in ("h1", "meta[property='og:title']", "title"):
         node = soup.select_one(selector)
@@ -103,16 +61,6 @@ def extract_page_title(soup: BeautifulSoup) -> str | None:
         if title:
             return title
     return None
-
-
-def _has_selector_descendant(node: Tag, selectors: tuple[str, ...]) -> bool:
-    for selector in selectors:
-        try:
-            if node.select_one(selector) is not None:
-                return True
-        except Exception:
-            continue
-    return False
 
 
 def _matches_selector(node: Tag, selector: str) -> bool:
@@ -141,26 +89,6 @@ def html_container_evidence(node: Tag) -> HtmlContainerEvidence:
     )
 
 
-def score_browser_workflow_container(node: Tag) -> float:
-    text = " ".join(node.stripped_strings)
-    text_length = len(text)
-    paragraph_count = len(node.find_all("p"))
-    heading_count = len(node.find_all(HEADING_TAG_PATTERN))
-    link_count = len(node.find_all("a"))
-    score = text_length / 120.0
-    score += paragraph_count * 6.0
-    score += heading_count * 12.0
-    score -= max(0, link_count - paragraph_count * 2) * 1.5
-    lowered = text.lower()
-    if any(pattern in lowered for pattern in CHALLENGE_PATTERNS):
-        score -= 500
-    if "abstract" in lowered:
-        score += 20
-    if "references" in lowered:
-        score += 20
-    return score
-
-
 def score_availability_container(node: Tag) -> float:
     text_length = len(normalize_text(node.get_text(" ", strip=True)))
     heading_count = len(node.find_all(_HEADING_RE))
@@ -187,125 +115,6 @@ def score_availability_container(node: Tag) -> float:
         + figure_count * 20
         + identity_bonus
     )
-
-
-_CONTAINER_SCORERS: Mapping[str, Callable[[Tag], float]] = {
-    HTML_CONTAINER_SCORE_AVAILABILITY: score_availability_container,
-    HTML_CONTAINER_SCORE_BROWSER_WORKFLOW: score_browser_workflow_container,
-}
-
-
-def score_container(
-    node: Tag, *, score_profile: str = HTML_CONTAINER_SCORE_AVAILABILITY
-) -> float:
-    scorer = _CONTAINER_SCORERS.get(score_profile, score_availability_container)
-    return scorer(node)
-
-
-def container_completeness_score(
-    node: Tag,
-    *,
-    abstract_node_finder: Callable[[Tag], list[Tag]] | None = None,
-    body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS,
-) -> int:
-    score = 0
-    node_name = normalize_text(node.name or "").lower()
-    if isinstance(node.find("h1"), Tag) or node_name == "h1":
-        score += 40
-    if abstract_node_finder is not None:
-        try:
-            if abstract_node_finder(node):
-                score += 40
-        except Exception:
-            pass
-    if looks_like_explicit_body_container(node) or _has_selector_descendant(
-        node, body_selectors
-    ):
-        score += 40
-    if node_name == "article":
-        score += 10
-    elif node_name == "main":
-        score += 5
-    return score
-
-
-def _prefer_complete_ancestor(
-    node: Tag, score_key: Callable[[Tag], tuple[int, float]]
-) -> Tag:
-    best = node
-    best_key = score_key(node)
-    current = node.parent if isinstance(node.parent, Tag) else None
-    depth = 0
-    while isinstance(current, Tag) and depth < 8:
-        if normalize_text(current.name or "").lower() == "html":
-            break
-        current_key = score_key(current)
-        if current_key > best_key:
-            best = current
-            best_key = current_key
-        current = current.parent if isinstance(current.parent, Tag) else None
-        depth += 1
-    return best
-
-
-def prefer_complete_ancestor(
-    node: Tag,
-    *,
-    score_profile: str = HTML_CONTAINER_SCORE_BROWSER_WORKFLOW,
-    abstract_node_finder: Callable[[Tag], list[Tag]] | None = None,
-    body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS,
-) -> Tag:
-    return _prefer_complete_ancestor(
-        node,
-        lambda candidate: (
-            container_completeness_score(
-                candidate,
-                abstract_node_finder=abstract_node_finder,
-                body_selectors=body_selectors,
-            ),
-            score_container(candidate, score_profile=score_profile),
-        ),
-    )
-
-
-class _ReadOnlyScoreSnapshot:
-    """Single-phase memoized scores for an unmutated DOM tree."""
-
-    def __init__(
-        self,
-        *,
-        score_fn: Callable[[Tag], float],
-        completeness_fn: Callable[[Tag], int],
-    ) -> None:
-        self._score_fn = score_fn
-        self._completeness_fn = completeness_fn
-        self._scores: dict[int, float] = {}
-        self._completeness: dict[int, int] = {}
-        self._ancestors: dict[int, Tag] = {}
-
-    def score(self, node: Tag) -> float:
-        identity = id(node)
-        if identity not in self._scores:
-            self._scores[identity] = self._score_fn(node)
-        return self._scores[identity]
-
-    def key(self, node: Tag) -> tuple[int, float]:
-        identity = id(node)
-        if identity not in self._completeness:
-            self._completeness[identity] = self._completeness_fn(node)
-        return self._completeness[identity], self.score(node)
-
-    def ancestor(self, node: Tag) -> Tag:
-        identity = id(node)
-        if identity not in self._ancestors:
-            self._ancestors[identity] = _prefer_complete_ancestor(node, self.key)
-        return self._ancestors[identity]
-
-
-def _is_page_level_container(node: Tag | None) -> bool:
-    if not isinstance(node, Tag):
-        return False
-    return normalize_text(node.name or "").lower() in {"html", "body"}
 
 
 @lru_cache(maxsize=128)
@@ -352,154 +161,16 @@ def ordered_selector_candidates(
     return candidates
 
 
-def _collect_container_candidates(
-    soup: BeautifulSoup,
-    candidate_selectors: list[str] | tuple[str, ...],
-    fallback_tags: tuple[str, ...],
-) -> list[Tag]:
-    candidates = ordered_selector_candidates(soup, tuple(candidate_selectors))
-    if not candidates and fallback_tags:
-        return list(soup.find_all(fallback_tags))
-    return candidates
+def select_container(soup: BeautifulSoup, publisher: str | None) -> Tag | None:
+    rules = availability_rules_for_provider(publisher).container_rules
+    candidates = ordered_selector_candidates(soup, rules.candidate_selectors)
+    if candidates:
+        return max(candidates, key=score_availability_container)
+    body = soup.body
+    return body if isinstance(body, Tag) else None
 
 
-def select_container(
-    soup: BeautifulSoup,
-    publisher: str | None,
-    *,
-    policy: HtmlContainerSelectionPolicy | None = None,
-) -> Tag | None:
-    active_policy = policy or HtmlContainerSelectionPolicy()
-    candidates = _collect_container_candidates(
-        soup,
-        availability_rules_for_provider(publisher).container_rules.candidate_selectors,
-        active_policy.fallback_tags,
-    )
-    if not candidates:
-        body = soup.body
-        return body if isinstance(body, Tag) else None
-
-    def raw_score(candidate: Tag) -> float:
-        return score_container(candidate, score_profile=active_policy.score_profile)
-
-    def raw_completeness(candidate: Tag) -> int:
-        return container_completeness_score(
-            candidate,
-            abstract_node_finder=active_policy.abstract_node_finder,
-            body_selectors=active_policy.body_selectors,
-        )
-
-    def new_snapshot() -> _ReadOnlyScoreSnapshot:
-        return _ReadOnlyScoreSnapshot(
-            score_fn=raw_score,
-            completeness_fn=raw_completeness,
-        )
-
-    snapshot = new_snapshot()
-    candidates.sort(key=snapshot.score, reverse=True)
-
-    # Pure read-only path: reuse one immutable snapshot across ranking,
-    # ancestor promotion, and non-page fallback tie-breaking.
-    if active_policy.refine_selected_container is None:
-        preferred = (
-            snapshot.ancestor(candidates[0])
-            if active_policy.prefer_complete_ancestor
-            else candidates[0]
-        )
-        if not active_policy.avoid_page_level_container or not _is_page_level_container(
-            preferred
-        ):
-            return preferred
-        alternatives = [
-            promoted
-            for node in candidates
-            if not _is_page_level_container(
-                promoted := (
-                    snapshot.ancestor(node)
-                    if active_policy.prefer_complete_ancestor
-                    else node
-                )
-            )
-        ]
-        return max(alternatives, key=snapshot.key) if alternatives else preferred
-
-    # Mutating refiner path (used by provider workflows such as T&F): pass
-    # live uncached scoring callbacks into each refiner, then build a fresh
-    # post-mutation snapshot only if tie-breaking across alternatives is needed.
-    def score_key(node: Tag) -> tuple[int, float]:
-        return raw_completeness(node), raw_score(node)
-
-    def refine_with_live_dom(node: Tag) -> Tag:
-        base_node = (
-            new_snapshot().ancestor(node)
-            if active_policy.prefer_complete_ancestor
-            else node
-        )
-        assert active_policy.refine_selected_container is not None
-        refined = active_policy.refine_selected_container(base_node, score_key)
-        return refined if isinstance(refined, Tag) else base_node
-
-    preferred = refine_with_live_dom(candidates[0])
-    if not active_policy.avoid_page_level_container or not _is_page_level_container(
-        preferred
-    ):
-        return preferred
-
-    alternatives = [
-        alternative
-        for node in candidates
-        if not _is_page_level_container(alternative := refine_with_live_dom(node))
-    ]
-    if not alternatives:
-        return preferred
-    final_snapshot = new_snapshot()
-    return max(alternatives, key=final_snapshot.key)
-
-
-def _is_figure_media_node(node: Tag) -> bool:
-    node_name = normalize_text(getattr(node, "name", "")).lower()
-    if (
-        node_name not in {"a", "img", "picture", "source"}
-        and node.find(["img", "picture", "source"]) is None
-    ):
-        return False
-    current: Any = node
-    while isinstance(current, Tag):
-        if normalize_text(getattr(current, "name", "")).lower() == "figure":
-            return True
-        current = current.parent
-    return False
-
-
-def _should_drop_node_for_mode(
-    node: Tag,
-    rules: Any,
-    mode: ContainerCleanupMode,
-    *,
-    matched_selector: str | None = None,
-) -> bool:
-    if (
-        matched_selector is None
-        and mode.preserve_figure_media
-        and _is_figure_media_node(node)
-    ):
-        return False
-    return should_drop_availability_node(
-        node,
-        rules,
-        browser_workflow=mode.browser_workflow,
-        matched_selector=matched_selector,
-        is_mathml_script=is_formula_script_node(node),
-    )
-
-
-def clean_container(
-    container: Tag,
-    publisher: str | None,
-    *,
-    drop_profile: str = HTML_CONTAINER_DROP_AVAILABILITY,
-) -> Tag:
-    mode = _CLEANUP_MODES.get(drop_profile, AVAILABILITY_CLEANUP_MODE)
+def clean_container(container: Tag, publisher: str | None) -> Tag:
     rules = availability_rules_for_provider(publisher).container_rules
     for selector in rules.remove_selectors:
         try:
@@ -507,11 +178,16 @@ def clean_container(
         except Exception:
             continue
         for node in matched_nodes:
-            if isinstance(node, Tag) and _should_drop_node_for_mode(
-                node, rules, mode, matched_selector=selector
+            if isinstance(node, Tag) and should_drop_availability_node(
+                node,
+                rules,
+                matched_selector=selector,
+                is_mathml_script=is_formula_script_node(node),
             ):
                 node.decompose()
     for node in list(container.find_all(True)):
-        if _should_drop_node_for_mode(node, rules, mode):
+        if should_drop_availability_node(
+            node, rules, is_mathml_script=is_formula_script_node(node)
+        ):
             node.decompose()
     return container

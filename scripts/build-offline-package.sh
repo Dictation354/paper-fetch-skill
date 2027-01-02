@@ -364,7 +364,7 @@ sign_macos_browser_drivers() {
       || die "$tool is required to prepare the native macOS browser drivers."
   done
 
-  for driver in patchright playwright; do
+  for driver in playwright; do
     driver_node="$staging/runtime/site-packages/$driver/driver/node"
     [ -x "$driver_node" ] || die "Bundled $driver Node runtime is missing: $driver_node"
     verify_macos_arm64_binary "$driver_node" "Bundled $driver Node runtime"
@@ -631,7 +631,7 @@ This package includes an installed Python runtime under `runtime/site-packages`,
 The offline build does not bundle Ghostscript/libvips from the build host PATH; AMS EPS/TIFF source figure conversion falls back to webpage JPG/PNG candidates when those tools are unavailable.
 The `bin/` directory exposes paper-fetch commands only; it does not include a generic `python` wrapper.
 The package includes official Node.js under `runtime/node/`, with its license and source archive hashes; the version is pinned in `installer/manifest.json`.
-`MATHML_TO_LATEX_NODE_BIN` and `PLAYWRIGHT_NODEJS_PATH` default to `runtime/node/bin/node` for formula tools, Playwright and Patchright. Explicit environment overrides are preserved.
+`MATHML_TO_LATEX_NODE_BIN` and `PLAYWRIGHT_NODEJS_PATH` default to `runtime/node/bin/node` for formula tools, Playwright. Explicit environment overrides are preserved.
 The package includes Python dependencies, not a Python interpreter. Linux installation defaults to `/usr/bin/python3`; macOS defaults to `python3` on PATH.
 Pass `--python /path/to/python` (or `--python=/path/to/python`) to select an interpreter matching the package ABI. Command names are also accepted.
 Selection priority is `--python`, then `PAPER_FETCH_OFFLINE_PYTHON_BIN`, then the platform default. The selected absolute path is recorded in `runtime/python-bin` and reused by CLI.
@@ -645,8 +645,8 @@ EOF
   printf '\n%s\n\n' "$install_line" >> "$staging/README.offline.md"
 
   cat >> "$staging/README.offline.md" <<'EOF'
-On Linux x86_64, AMS uses Byparr. All other browser routes use Scrapling Chromium with pinned Scrapling, Patchright and Playwright wheels.
-Preparation downloads Patchright's Chromium revision and reuses the same cache on first use.
+On Linux x86_64, AMS uses Byparr. All other browser routes use Solverr Chrome with pinned Selenium and Playwright wheels.
+Preparation downloads the pinned Solverr source, Chrome and ChromeDriver and reuses the same cache on first use.
 See `browser-setup-results.txt`, or rerun the shared preparation command above.
 Set `PAPER_FETCH_BROWSER_HEADLESS=false` only when running with a display-capable session.
 
@@ -759,8 +759,8 @@ if any(installed.get(name) != version for name, version in resolved_browser_vers
     raise SystemExit("Offline manifest browser versions differ from installed packages")
 browser_component = {
     "python_package": "runtime/site-packages",
-    "backend": "scrapling",
-    "engine": "chromium",
+    "backend": "solverr",
+    "engine": "chrome",
     "provider_backends": {"ams": selected_backend(provider="ams")},
     "package_versions": resolved_browser_versions,
     "browser_binary": "not_bundled",

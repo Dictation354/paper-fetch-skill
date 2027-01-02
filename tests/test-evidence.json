@@ -303,7 +303,7 @@
     "tests/unit/test_delivery_evidence.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Snapshot security boundaries for credentials and scientific content."
+        "scope": "Publication inventory, export and reuse contracts, independent Markdown comparisons and snapshot security."
       }
     },
     "tests/unit/test_architecture.py": {
@@ -4902,10 +4902,10 @@
         "reason": "Minimal HTML fragments and mocked binary responses; full original images replay in golden."
       }
     },
-    "tests/unit/test_container_scoring_reuse.py": {
+    "tests/unit/test_container_selection.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Single-selection identity scoring reuse, stable ties and mutating refiner invalidation"
+        "scope": "Availability selector priority, stable ties, body fallback and formula script protection."
       }
     },
     "tests/integration/test_main_context_html_snapshot.py": {
@@ -4985,7 +4985,7 @@
     "tests/integration/test_chromium_runtime.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Real shared Scrapling Chromium lifecycle, serialized local navigation, original local asset bytes, accepted state replay and cancellation.",
+        "scope": "Real shared Solverr Chrome lifecycle, serialized local navigation, original local asset bytes, accepted state replay and cancellation.",
         "reason": "真实浏览器与本地服务合约；不代表 PNAS 实站全文验收。"
       }
     },
@@ -5029,10 +5029,10 @@
         "reason": "最小结构片段和网络边界 mock；不证明真实出版社文章内容。"
       }
     },
-    "tests/integration/test_elsevier_scrapling.py": {
+    "tests/integration/test_elsevier_solverr.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Default Scrapling Chromium launch, shared HTML/PDF context, navigation budget and cancellation cleanup.",
+        "scope": "Default Solverr Chrome launch, shared HTML/PDF context, navigation budget and cancellation cleanup.",
         "reason": "Real Chromium against local HTTP endpoints serving minimal synthetic HTML and PDF."
       }
     },
@@ -5070,7 +5070,7 @@
         "reason": "隔离 mock 与最小模型验证成功限频、失败重试、组件路径、并发和所有权，不证明真实出版社内容。"
       }
     },
-    "tests/live/test_live_scrapling.py": {
+    "tests/live/test_live_solverr.py": {
       "default": {
         "kind": "content",
         "scope": "Formal CLI PNAS/Elsevier HTML acquisition with fresh state, no result cache, real document/DOI/source/acceptance evidence; distinguish navigation from challenge/click/recovery.",

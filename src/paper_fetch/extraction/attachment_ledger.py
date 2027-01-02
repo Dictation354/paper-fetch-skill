@@ -34,20 +34,6 @@ class AttachmentEntry:
     )
 
 
-@dataclass(frozen=True, slots=True)
-class AttachmentDisposition:
-    source: SourceRef
-    state: str
-    rule: str
-    target: str
-
-
-@dataclass(frozen=True, slots=True)
-class AttachmentCandidateLedger:
-    entries: tuple[AttachmentDisposition, ...]
-    discovery_complete: bool
-
-
 MATERIAL_HEADINGS = {
     "electronic supplementary material",
     "extended data",
@@ -241,6 +227,9 @@ def discover_attachments(
             if href and urlsplit(absolute).scheme in {"https", "http"}
             else ()
         )
+        if not targets and bundle and bundle.attachment_target:
+            if target := bundle.attachment_target(link, source_url, rule):
+                targets = (target,)
         if bundle and bundle.attachment_alias:
             if group := bundle.attachment_alias(link, absolute, rule):
                 key, is_reference = group

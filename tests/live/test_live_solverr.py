@@ -31,11 +31,9 @@ def _walk(value):
     "provider,doi",
     [("pnas", "10.1073/pnas.2406303121"), ("elsevier", "10.1016/j.rse.2025.114648")],
 )
-def test_scrapling_navigation_via_cli(tmp_path, provider, doi):
+def test_solverr_navigation_via_cli(tmp_path, provider, doi):
     output = Path(
-        os.environ.get(
-            "PAPER_FETCH_SCRAPLING_LIVE_OUTPUT", str(tmp_path / "acceptance")
-        )
+        os.environ.get("PAPER_FETCH_SOLVERR_LIVE_OUTPUT", str(tmp_path / "acceptance"))
     )
     output = output / provider
     output.mkdir(parents=True, exist_ok=False)
@@ -135,7 +133,7 @@ def test_scrapling_navigation_via_cli(tmp_path, provider, doi):
     assert receipt["acceptance"]["has_fulltext"] is True
     assert Path(receipt["body_path"]).is_file()
     assert any(
-        node.get("browser_backend") == "scrapling"
+        node.get("browser_backend") == "solverr"
         and node.get("chromium_version")
         and node.get("headless") is True
         for node in nodes

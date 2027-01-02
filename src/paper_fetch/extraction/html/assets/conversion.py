@@ -537,6 +537,16 @@ def save_asset_resolution(
         asset_dir / output_subdir if output_subdir is not None else asset_dir
     )
     target_asset_dir.mkdir(parents=True, exist_ok=True)
+    if kind.response_filename and source_url == final_url:
+        response.filename_hint = (
+            kind.response_filename(
+                source_url,
+                content_type or "",
+                header_value(response.get("headers"), "content-disposition") or "",
+                staging_path,
+            )
+            or response.filename_hint
+        )
     output_path = build_asset_output_path(
         target_asset_dir,
         source_url,

@@ -40,6 +40,7 @@ class BrowserSessions:
             if manager is not None and (
                 manager.config.backend != config.backend
                 or manager.config.binary_path != config.binary_path
+                or manager.config.driver_path != config.driver_path
             ):
                 raise RuntimeError(
                     f"Conflicting browser executable for native profile: {path}"

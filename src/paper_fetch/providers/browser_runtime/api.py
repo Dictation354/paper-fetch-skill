@@ -9,6 +9,8 @@ from typing import Any
 
 from ...browser_runtime_policy import (
     BYPARR_PACKAGE_PINS,
+    CHROME_VERSION,
+    SOLVERR_VERSION,
     browser_label,
     engine_name,
     selected_backend,
@@ -19,6 +21,7 @@ from ...browser_runtime_policy import (
 )
 from ...config import (
     BROWSER_BINARY_PATH_ENV_VAR,
+    BROWSER_DRIVER_PATH_ENV_VAR,
     BROWSER_HEADLESS_ENV_VAR,
     BROWSER_TIMEOUT_MS_ENV_VAR,
     BROWSER_USER_AGENT_ENV_VAR,
@@ -57,17 +60,20 @@ def load_runtime_config(
     env: Mapping[str, str], *, provider: str, doi: str
 ) -> BrowserRuntimeConfig:
     backend = selected_backend(provider=provider)
-    binary = (
-        str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
-        if backend == "scrapling"
-        else ""
-    )
-    path = Path(binary).expanduser().resolve() if binary else None
-    if path is not None and (not path.is_file() or not os.access(path, os.X_OK)):
-        raise ProviderFailure(
-            NOT_CONFIGURED,
-            f"{BROWSER_BINARY_PATH_ENV_VAR} is not an executable file: {path}",
-        )
+
+    def configured(name: str) -> Path | None:
+        value = env.get(name, "").strip() if backend == "solverr" else ""
+        if not value:
+            return None
+        path = Path(value).expanduser().resolve()
+        if not path.is_file() or not os.access(path, os.X_OK):
+            raise ProviderFailure(
+                NOT_CONFIGURED, f"{name} is not an executable file: {path}"
+            )
+        return path
+
+    path = configured(BROWSER_BINARY_PATH_ENV_VAR)
+    driver = configured(BROWSER_DRIVER_PATH_ENV_VAR)
     profile_dir = paths.configured_profile_dir(env, backend=backend)
     user_data_dir = paths.configured_user_data_dir(env, backend=backend)
     if profile_dir is None and user_data_dir is None:
@@ -75,12 +81,12 @@ def load_runtime_config(
             env, provider=provider, backend=backend
         )
     cache = None
-    if path is None and backend == "scrapling":
+    if backend == "solverr":
         try:
             cache = browser_cache_dir(env)
         except Exception as exc:
             raise ProviderFailure(
-                NOT_CONFIGURED, f"Chromium cache configuration failed: {exc}"
+                NOT_CONFIGURED, f"Solverr cache configuration failed: {exc}"
             ) from exc
     return BrowserRuntimeConfig(
         provider=provider,
@@ -104,6 +110,7 @@ def load_runtime_config(
             BROWSER_TIMEOUT_MS_ENV_VAR,
             default=DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
         ),
+        driver_path=str(driver) if driver else None,
         binary_path=str(path) if path is not None else None,
         profile_dir=profile_dir,
         user_data_dir=user_data_dir,
@@ -175,13 +182,21 @@ def probe_runtime_status(
             executable, version, installed = byparr.inspect_executable()
             path = str(executable)
         elif config.browser_cache_dir is not None and package_ready:
-            executable, version, installed = inspect_chromium(config.browser_cache_dir)
+            runtime_details.update(
+                solverr_version=SOLVERR_VERSION,
+                chromedriver_version=None if config.driver_path else CHROME_VERSION,
+                version_check="on_launch",
+            )
+            executable, version, installed = inspect_chromium(
+                config.browser_cache_dir, config.binary_path, config.driver_path
+            )
             path = str(executable)
         available = package_ready and installed
         runtime_details.update(
             headless=config.headless,
             timeout_ms=config.timeout_ms,
             binary_path_configured=bool(config.binary_path),
+            driver_path_configured=bool(config.driver_path),
             profile_dir_configured=bool(config.profile_dir),
             user_data_dir_configured=bool(paths.configured_user_data_dir(env)),
             profile_dir=str(profile_path(config)),
@@ -225,7 +240,7 @@ def probe_runtime_status(
                 OK if available else NOT_CONFIGURED,
                 f"{engine.capitalize()} executable is installed."
                 if available
-                else f"First browser use prepares the {('Patchright Chromium' if backend == 'scrapling' else 'Invisible')} executable when the Python packages are installed.",
+                else f"First browser use prepares the {('Solverr Chrome and ChromeDriver' if backend == 'solverr' else 'Invisible')} executable when the Python packages are installed.",
                 details=runtime_details,
             ),
         ]

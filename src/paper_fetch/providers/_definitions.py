@@ -866,6 +866,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 _BODY_ASSETS,
             ),
         ),
+        targets=("paper", "supplementary"),
         rules_name="innovation",
     ),
     ProviderDefinition(

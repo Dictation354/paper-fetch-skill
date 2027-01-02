@@ -497,7 +497,7 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--prepare-browsers",
         action="store_true",
-        help="Prepare Scrapling Chromium",
+        help="Prepare Solverr Chrome",
     )
     parser.add_argument("--initialize-request", type=Path)
     parser.add_argument("--request", type=Path)

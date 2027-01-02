@@ -183,7 +183,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         "url": url,
                     }
                 )
-                browser_fetcher.browser_backend = "scrapling"
+                browser_fetcher.browser_backend = "solverr"
 
                 with tempfile.TemporaryDirectory() as tmpdir:
                     result = download_assets(
@@ -209,8 +209,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     ],
                     ["direct", "browser"],
                 )
-                self.assertEqual(result["assets"][0]["browser_backend"], "scrapling")
-                self.assertEqual(result["assets"][0]["final_fetcher"], "scrapling")
+                self.assertEqual(result["assets"][0]["browser_backend"], "solverr")
+                self.assertEqual(result["assets"][0]["final_fetcher"], "solverr")
                 transport.request.assert_called_once()
                 browser_fetcher.assert_called_once()
 
@@ -252,7 +252,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             }
 
         browser_fetcher = mock.Mock(side_effect=browser_request)
-        browser_fetcher.browser_backend = "scrapling"
+        browser_fetcher.browser_backend = "solverr"
         context = RuntimeContext()
 
         def fetch(article_id: str, names: list[str]):
@@ -467,7 +467,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 "url": url,
             }
         )
-        file_fetcher.browser_backend = "scrapling"
+        file_fetcher.browser_backend = "solverr"
 
         with tempfile.TemporaryDirectory() as tmpdir:
             result = download_assets(
@@ -493,7 +493,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         self.assertEqual(result["asset_failures"], [])
         self.assertEqual(result["assets"][0]["content_type"], "video/mp4")
-        self.assertEqual(result["assets"][0]["browser_backend"], "scrapling")
+        self.assertEqual(result["assets"][0]["browser_backend"], "solverr")
         file_fetcher.assert_called_once_with(url, mock.ANY)
 
     def test_browser_recovery_predicate_rejects_local_failures(self) -> None:
@@ -668,7 +668,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             transport=object(),
             concurrency=3,
             runtime=SimpleNamespace(
-                backend="scrapling",
+                backend="solverr",
                 headless=False,
             ),
             provider="science",
@@ -787,7 +787,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         )
         recovery = BrowserAssetRecoveryContext(
             transport=object(),
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            runtime=SimpleNamespace(backend="solverr", headless=True),
             provider="annualreviews",
             user_agent="Chrome fallback",
             browser_context_seed={
@@ -899,7 +899,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         )
         recovery = BrowserAssetRecoveryContext(
             transport=object(),
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            runtime=SimpleNamespace(backend="solverr", headless=True),
             provider="science",
             user_agent="test-agent",
             browser_context_seed={"browser_final_url": "https://example.test/final"},
@@ -961,7 +961,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         )
         recovery = BrowserAssetRecoveryContext(
             transport=object(),
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            runtime=SimpleNamespace(backend="solverr", headless=True),
             provider="science",
             user_agent="test-agent",
             browser_context_seed={"browser_final_url": "https://example.test/final"},
@@ -1055,7 +1055,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         browser_threads: list[int] = []
 
         class CallerThreadBrowserFetcher:
-            browser_backend = "scrapling"
+            browser_backend = "solverr"
             requires_caller_thread = True
 
             def __init__(self) -> None:
@@ -1075,7 +1075,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         image_fetcher = CallerThreadBrowserFetcher()
         recovery = BrowserAssetRecoveryContext(
             transport=transport,
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            runtime=SimpleNamespace(backend="solverr", headless=True),
             provider="ieee",
             user_agent="test-agent",
             browser_context_seed={},
@@ -1396,7 +1396,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         }
         recovery = BrowserAssetRecoveryContext(
             transport=object(),
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            runtime=SimpleNamespace(backend="solverr", headless=True),
             provider="pnas",
             user_agent="test-agent",
             browser_context_seed={
@@ -1630,7 +1630,7 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
             )
             recovery = BrowserAssetRecoveryContext(
                 transport=transport,
-                runtime=SimpleNamespace(headless=True, backend="scrapling"),
+                runtime=SimpleNamespace(headless=True, backend="solverr"),
                 provider="wiley",
                 user_agent="test-agent",
                 browser_context_seed={},
@@ -1878,7 +1878,7 @@ def test_silverchair_later_figure_discovery_precedes_parallel_http(
     )
 
 
-@pytest.mark.parametrize("fetcher", ["direct_http", "scrapling"])
+@pytest.mark.parametrize("fetcher", ["direct_http", "solverr"])
 def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
     assets = [
         {
@@ -1899,7 +1899,7 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
     )
     recovery = BrowserAssetRecoveryContext(
         transport=object(),
-        runtime=SimpleNamespace(backend="scrapling", headless=True),
+        runtime=SimpleNamespace(backend="solverr", headless=True),
         provider="ieee",
         user_agent="test",
         browser_context_seed={},
@@ -1969,7 +1969,7 @@ def test_ieee_merge_resolves_only_matching_image_failure():
     assert result["asset_failures"] == [second]
 
 
-@pytest.mark.parametrize("backend", [None, "", "scrapling"])
+@pytest.mark.parametrize("backend", [None, "", "solverr"])
 def test_browser_recovery_preserves_optional_backend_without_stringifying_none(backend):
     from paper_fetch.extraction.html.assets.recovery import (
         fetch_document_fallback,

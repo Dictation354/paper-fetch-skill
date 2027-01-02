@@ -22,7 +22,7 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 | `crossref` | 支持 | 不负责 publisher fulltext | 不支持 | 不适用 | 负责 resolve、routing signal、metadata merge 与 metadata-only fallback |
 | `elsevier` | 官方 API / 所选浏览器后端 | `API XML（DOI → 条件 PII 重试） -> 浏览器 HTML -> API PDF -> 浏览器 PDF` | XML 路线支持 `none` / `body` / `all`；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | XML、HTML 分别公开为 `elsevier_xml`、`elsevier_html`；两条 PDF 路线公开为 `elsevier_pdf`；PII fallback 来自 Crossref/landing metadata 中的 LinkingHub 或 ScienceDirect PII URL |
 | `springer` | 依赖 Crossref merge | `direct HTML -> direct HTTP PDF` | HTML 路线支持 `none` / `body` / `all`；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | 对外保持单一 `springer` provider，内部按 `nature` / `springerlink` / `bmc` site-family profile 分类；HTML 成功公开 `springer_html`，PDF fallback 成功公开 `springer_pdf`；必要时可返回 provider `abstract_only` |
-| `innovation` | `10.59717/j.xinn-*` DOI 与对应官方文章 URL | 核对落地页 DOI，用该页 articleId 直连同源正文接口 | 按正文位置读取图、公式、表、图注，图片按既有资产策略获取 | 强 | 来源 `innovation_html`。按实质正文段落验收；仅加载图、摘要和参考文献时只交付有限结果。 |
+| `innovation` | `10.59717/j.xinn-*` DOI 与对应官方文章 URL | 核对落地页 DOI，用该页 articleId 直连同源正文接口 | 按正文位置读取图、公式、表、图注。支持从落地页补充材料控件随文获取或独立补件 | 强 | 来源 `innovation_html`。按实质正文段落验收；仅加载图、摘要和参考文献时只交付有限结果。 |
 | `essoar` | Crossref 和官方版本页 | 浏览器打开 ESS Open Archive 版本页并获取同版本正文 PDF | 正文 PDF 的内嵌图片按现有 PDF 资产规则处理 | 中 | 支持 `10.22541/essoar.*` 和早期 `10.1002/essoar.*`，来源为 `essoar_pdf` |
 | `wiley` | 依赖 Crossref merge | `selected-browser HTML -> browser-seeded publisher PDF/ePDF -> Wiley TDM API PDF` | HTML 路线支持 `none` / `body` / `all`；PDF/ePDF fallback 可提取 PDF 图片 | 中 | HTML 默认通过受管浏览器；TDM token 可在 browser runtime 不可用时继续官方 PDF lane |
 | `science` | 依赖 Crossref | `selected-browser HTML -> browser-seeded publisher PDF/ePDF` | HTML 路线支持 `none` / `body` / `all`；PDF/ePDF fallback 可提取 PDF 图片 | 中 | 与 Wiley 共用 selected-browser workflow；access gate 不满足时可降级 |
@@ -57,7 +57,7 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 ### Cambridge Core
 
 - `cambridge` 根据 `10.1017/`、Cambridge University Press (CUP) 出版社名称或 Cambridge Core 域名路由。范围限于期刊论文，不含图书和章节。示例命令为 `paper-fetch fetch 10.1017/jfm.2024.1175`。
-- 使用常规 Scrapling Chromium 路线，优先打开官方文章页或 Crossref 的期刊产品入口，也可经 DOI 跳转。核对文章页 `citation_doi` 后提取正文、附录和书目。页面脚本移除 TeX 时，仅从同次浏览器导航、同篇论文及同一公式图片对应的原始响应恢复。图片表格保留原图、表题和表注。
+- 使用常规 Solverr Chrome 路线，优先打开官方文章页或 Crossref 的期刊产品入口，也可经 DOI 跳转。核对文章页 `citation_doi` 后提取正文、附录和书目。页面脚本移除 TeX 时，仅从同次浏览器导航、同篇论文及同一公式图片对应的原始响应恢复。图片表格保留原图、表题和表注。
 - 正文不足时，只采用该文章页 PDF 控件或 `citation_pdf_url` 中与文章标识一致的官方正文 PDF。复用浏览器会话并执行统一 PDF 验收。已确认的正文付费墙按共享策略停止。可用 `paper-fetch browser-preflight --provider cambridge` 检查浏览器，需要登录时可运行 `paper-fetch auth cambridge`。
 - 附件从 Supplementary materials 页签的下载控件发现，直达失败时展开页签并点击原控件。外部数据与代码链接保留在原段落。文章明确标注为补充材料的说明随 `--asset-profile all` 输出。
 

@@ -293,7 +293,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         self.assertIsNotNone(raw_payload.content)
         assert raw_payload.content is not None
         self.assertEqual(raw_payload.content.route_kind, "html")
-        self.assertEqual(raw_payload.content.diagnostics["html_fetcher"], "scrapling")
+        self.assertEqual(raw_payload.content.diagnostics["html_fetcher"], "solverr")
         self.assertEqual(raw_payload.content.browser_context_seed, seed)
         self.assertIn(
             trace_facts(trace_event("fulltext", "pnas_html", "ok")),

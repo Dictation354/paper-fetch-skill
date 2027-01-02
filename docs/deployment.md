@@ -52,7 +52,7 @@ python -m pip install "paper-fetch-skill[browser]"
 python -m pip install "paper-fetch-skill[full]"
 ```
 
-`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.4、Patchright 1.66.1 和 Playwright 1.66.1。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==79.67.0` 和 `invisible-core==79.93.0`，供 AMS 的 Byparr 后端使用。Chromium 准备调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
+`full` 同时包含 PDF 能力。各平台离线包内置 Selenium 4.55.0 和 Playwright 1.66.1。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==79.67.0` 和 `invisible-core==79.93.0`，供 AMS 的 Byparr 后端使用。首次准备按[浏览器后端说明](browser-backends.md)下载并验证 Solverr 1.11.0 与 Chrome for Testing、ChromeDriver 159.0.8154.112。可通过 `PLAYWRIGHT_BROWSERS_PATH` 预置完整缓存，或使用 `PAPER_FETCH_BROWSER_BINARY_PATH` 与 `PAPER_FETCH_BROWSER_DRIVER_PATH` 指定匹配的可执行文件。显式指定仍需已缓存的 Solverr 源码。
 
 在线 `--lite`、POSIX `--skip-browser-prepare` 或 Windows `/SKIPBROWSERPREPARE` 可跳过安装时的准备。进入受限网络前，在联网环境运行以下命令，也可用于准备失败后的重试。
 
@@ -60,9 +60,9 @@ python -m pip install "paper-fetch-skill[full]"
 python -m paper_fetch.offline_setup --install-root <install-dir> --env-file <config.env> --prepare-browsers
 ```
 
-`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。`--prepare-browsers` 在 Linux 和 Windows x86_64 分别准备并验证 Chromium 和 Byparr，在 macOS 和 ARM 准备 Chromium。安装器为每个引擎使用临时 profile 打开 `about:blank`，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
+`--non-interactive` 允许用户级下载。Debian/Ubuntu 缺共享库时显示 APT 指引，交互模式经确认后安装。`--prepare-browsers` 在 Linux 和 Windows x86_64 分别准备并验证 Solverr Chrome 和 Byparr，在 macOS 和 ARM 准备 Solverr Chrome。安装器为每个引擎使用临时 profile 打开 `about:blank`，结果写入 `browser-setup-results.txt`。失败或取消保留核心安装。
 
-Chromium profile 位于各 provider 状态目录下的 `chromium/`，可用 `paper-fetch auth <provider>` 登录。
+持久 profile 位于各使用 Solverr 的 provider 状态目录下的 `solverr/`，可用 `paper-fetch auth <provider>` 登录。
 
 ### 离线包
 
@@ -86,7 +86,7 @@ paper-fetch-skill-windows-x86_64-setup.exe
 
 #### 锁定依赖与更新
 
-`browser` 与 `full` 依据平台安装[浏览器依赖](browser-backends.md)。Linux arm64 通过在线安装使用 Chromium。
+`browser` 与 `full` 依据平台安装[浏览器依赖](browser-backends.md)。Linux arm64 通过在线安装使用 Solverr Chrome。
 
 `uv.lock` 固定开发和 CI 版本。离线构建核对目标 wheelhouse 和实际安装的包，`offline-manifest.json` 的 `components.browser.package_versions` 记录随包分发的浏览器 Python 包，`components.browser.provider_backends.ams` 记录 AMS 后端。浏览器可执行文件由准备流程下载。
 SBOM 与依赖快照从实际目标安装生成。quality job 在其它静态门禁之前通过独立的 `Check lockfile freshness` 步骤执行 `uv lock --check`，项目版本、依赖声明或 lock metadata 的陈旧状态会直接令 CI 失败；后续 `uv sync --frozen` 只消费已验证的锁文件，不会在常规运行中重新选择版本。Dependabot 每周为 pip、npm 和 GitHub Actions 更新创建可跟进的 PR；普通 PR 继续由 `verify.yml` 对锁定依赖执行全 extras 漏洞审计。离线 wheelhouse/hash manifest 继续负责跨平台离线资产，不替代开发锁文件。
@@ -98,7 +98,7 @@ PDF 的 `pdf/full` extras 协调使用 `PyMuPDF>=2,<3` 与 `pymupdf4llm>=2,<3`�
 HTML 提取使用项目内的发布方适配器和共享结构化阅读器。部署验证覆盖字符集解码、原始公式及表格锚点。
 普通方括号在 Markdown 源文中可转义，表格引用的可见文本与链接目标按 CommonMark 渲染结果验收。
 
-原生 macOS 门禁验证受管 Chromium 的启动、页面响应、持久 profile 重开和清理。浏览器生命周期用例使用一个 pytest worker，每个用例按需启动多个 Chromium 进程。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的引擎首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
+原生 macOS 门禁验证受管 Solverr Chrome 的启动、页面响应、持久 profile 重开和清理。浏览器生命周期用例使用一个 pytest worker，每个用例按需启动多个 Solverr Chrome 进程。Linux 与 macOS 发布矩阵从各自的安装包验证安装后的引擎首次准备、启动和缓存复用。Windows 在原生安装生命周期门禁执行对应检查。
 
 版本以 `pyproject.toml` 的 `[project].version` 为准，CLI 和 User-Agent 从元数据派生。
 `scripts/sync_version.py --write` 同步 Inno `AppVersion`；`--check` 验证安装器及人工维护的
@@ -235,7 +235,7 @@ Windows 正式卸载默认保留可选工具，交互窗口提供默认关闭的
 - Linux / macOS `--install-dir <path>` 只接受不存在、空目录，或同时带 schema 3 ownership manifest 与 `runtime/python-bin` marker 的既有安装目录；拒绝 HOME/祖先、非空未拥有目录及指向它的 symlink。合法升级会清理 `src/`、`tests/`、`wheelhouse/`、`dist/`、`.github/` 等残留，保留安装目录内 `offline.env`，并保留用户配置中非 managed 内容
 - Linux / macOS `--reuse-env-file <path>` 会把 `PAPER_FETCH_ENV_FILE` 指向现有文件且不修改该文件；其它 runtime 路径仍由新安装目录写入 shell / activate / 运行环境，未激活时两个 CLI 入口也默认读取该外部文件，可用显式 `PAPER_FETCH_ENV_FILE` 覆盖。后续常规升级恢复默认 `offline.env`。activate 时只做安全 dotenv 解析
 - Linux / macOS 写入 shell 启动文件时会先替换既有受管理 block，重复安装不会重复追加；不修改 `/etc/profile`。macOS 的 `.zshrc` 即使是 symlink 也保持 symlink
-- Windows 首次安装会写安装目录内 `offline.env`；升级安装会保留用户已有内容，只替换 managed runtime block。Skill 安装环境固定指向安装目录内 runtime 路径，并设置 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、`PAPER_FETCH_BROWSER_HEADLESS=true`，不注入 Chrome UA。全部平台将 `MATHML_TO_LATEX_NODE_BIN` 和 `PLAYWRIGHT_NODEJS_PATH` 默认指向独立打包的官方 Node 26.15.1（POSIX：`runtime/node/bin/node`；Windows：`runtime/node/node.exe`），公式工具、Playwright 与 Patchright 共用该运行时，并保留显式环境覆盖。Node 版本、下载 URL 和官方 SHA-256 由 `installer/manifest.json` 管理，许可证随包分发，离线 manifest、dependency evidence 和 SBOM 记录来源、归档摘要与实际可执行文件摘要
+- Windows 首次安装会写安装目录内 `offline.env`；升级安装会保留用户已有内容，只替换 managed runtime block。Skill 安装环境固定指向安装目录内 runtime 路径，并设置 `PYTHONUTF8=1`、`PYTHONIOENCODING=utf-8`、`PAPER_FETCH_BROWSER_HEADLESS=true`，不注入 Chrome UA。全部平台将 `MATHML_TO_LATEX_NODE_BIN` 和 `PLAYWRIGHT_NODEJS_PATH` 默认指向独立打包的官方 Node 26.15.1（POSIX：`runtime/node/bin/node`；Windows：`runtime/node/node.exe`），公式工具、Playwright 共用该运行时，并保留显式环境覆盖。Node 版本、下载 URL 和官方 SHA-256 由 `installer/manifest.json` 管理，许可证随包分发，离线 manifest、dependency evidence 和 SBOM 记录来源、归档摘要与实际可执行文件摘要
 - Windows 安装、升级或手工修改 `offline.env` 后，需要重启 Codex Desktop / Claude Code / Antigravity；已启动的 宿主进程不会自动继承新写入的 env。
 - Windows GUI 安装完成页会提示 Elsevier API key 申请入口和包内 `offline.env` 位置，并提供可选的 Notepad 打开项；silent 安装不会弹出该提示。使用 Elsevier API 路线时从 <https://dev.elsevier.com/> 申请 key，并在该文件中填写 `ELSEVIER_API_KEY`
 - `--preset=headless` / `--preset=headful` 设置当前平台引擎的 headed/headless 行为
@@ -260,14 +260,14 @@ Windows 构建在 PowerShell 中执行：
 
 **Payload 所有权。** Linux 产物是 shell stub 与压缩 payload 组成的单文件 `.sh` 安装器，macOS 产物是 `.tar.gz` bundle；两者都把项目和依赖安装进 `runtime/site-packages`，预编译 bytecode，并写入私有 launcher 与 paper-fetch 命令启动器。`bin/` 不包含通用 `python` wrapper，payload 不携带源码树或 wheelhouse。离线构建只从 repo-local 可重定位 runtime 暂存 Ghostscript/libvips；macOS 还会实体化 texmath、收集非系统动态库、重写 Mach-O install name 并执行 ad-hoc codesign。Windows 把 Python 包安装进 `runtime/Lib/site-packages`，Inno Setup 安装器只包含 embedded runtime、命令启动器、静态 skill、formula tools、image-tools、installer manifest、Windows helper 和离线元数据；安装后不携带顶层 `src/`、`tests/`、`.github/`、`wheelhouse/`、`dist/` 或 `pyproject.toml`。
 
-**Evidence 所有权。** GitHub Actions 中 POSIX builder 使用 `.venv/bin/python`，Windows builder 使用 `.venv/Scripts/python.exe`，使 evidence generator 复用已锁定并安装 CycloneDX CLI 的开发环境；该控制解释器不进入目标 runtime。三个平台都从最终 staging 生成 `dependency-manifest.json`、经 CycloneDX 工具校验的 `paper-fetch-sbom.cdx.json` 和目标唯一的 `dist/paper-fetch-evidence-<target>.*` sidecar，盘点实际安装的 Python distribution、Node、Patchright 与 Playwright 驱动、公式/图像/native 文件及 Windows embedded runtime digest。
+**Evidence 所有权。** GitHub Actions 中 POSIX builder 使用 `.venv/bin/python`，Windows builder 使用 `.venv/Scripts/python.exe`，使 evidence generator 复用已锁定并安装 CycloneDX CLI 的开发环境；该控制解释器不进入目标 runtime。三个平台都从最终 staging 生成 `dependency-manifest.json`、经 CycloneDX 工具校验的 `paper-fetch-sbom.cdx.json` 和目标唯一的 `dist/paper-fetch-evidence-<target>.*` sidecar，盘点实际安装的 Python distribution、Node、Playwright 驱动、公式/图像/native 文件及 Windows embedded runtime digest。
 
 **可选配置向导的原生验证。** 使用正式发行包，在目标平台分别验证全部跳过、各组件独立选择、
-断网或取消、升级和卸载。macOS 覆盖 Homebrew 选择、quarantine 拒绝与 Scrapling Chromium 本地启动；
+断网或取消、升级和卸载。macOS 覆盖 Homebrew 选择、quarantine 拒绝与 Solverr Chrome 本地启动；
 Windows 覆盖凭据输入及实际 DACL、Ghostscript 安装/卸载与 UAC 取消、安装目录变更和注册冲突。
 临时 payload、mock 或 Linux portable 检查不能替代对应平台的正式包验证。
 
-图片工具真实转换与原生 Chromium 的验证入口见[测试说明](../tests/README.md)。
+图片工具真实转换与原生 Solverr Chrome 的验证入口见[测试说明](../tests/README.md)。
 
 **Release 终验。** 操作顺序见 [发布前检查](#release-checklist)。构建、安装、证据与发布
 必须对应同一不可变 source SHA，平台和验证器限制如下。
@@ -286,7 +286,7 @@ scripts/verify-offline-package.sh dist/paper-fetch-skill-offline-macos-arm64-cp3
 上面的验证路径按实际构建出的 `cp311`、`cp312`、`cp313` 或 `cp314` 包名替换。
 
 POSIX verifier 在临时 HOME 中检查解包、精确 checksum/inventory、runtime-only 布局、
-CLI/skill、配置、公式与图片工具、升级和卸载。启用浏览器验证时，Linux x86_64 检查 Chromium 和 Byparr 的首次准备与缓存复用。macOS 额外验证 quarantine、原生
+CLI/skill、配置、公式与图片工具、升级和卸载。启用浏览器验证时，Linux x86_64 检查 Solverr Chrome 和 Byparr 的首次准备与缓存复用。macOS 额外验证 quarantine、原生
 arm64 Mach-O 依赖闭包与签名、独立 Node 和 Playwright 驱动启动及 Zsh 集成；Linux/WSL 不替代这些证据。
 这不等同于完全断网的浏览器启动验证。
 
@@ -294,7 +294,7 @@ Windows offline job 对最终 EXE 执行原生安装、CLI/doctor/provider statu
 再验证覆盖升级、用户内容保留、卸载完成与残留树。Inno/HKCU 和实际安装状态必须由
 原生 Windows 提供证据。
 
-Windows 原生 lifecycle gate 验证 cp314 全新安装，以及 Chromium 和 Byparr 的首次准备和缓存复用。随后校验并安装 v7.4.2 的 cp313 基线安装器，再升级至 cp314，核对用户配置、downloads、可选工具、独立 Node 路径和非受管内容保留，并继续验证 cp314 覆盖升级与卸载。基线 URL 和 SHA-256 固定在 `.github/workflows/offline.yml`；本地可通过 `scripts/verify-windows-installer-lifecycle.ps1 -PreviousSetupPath <已校验的旧安装器>` 复用同一验证。
+Windows 原生 lifecycle gate 验证 cp314 全新安装，以及 Solverr Chrome 和 Byparr 的首次准备和缓存复用。随后校验并安装 v7.4.2 的 cp313 基线安装器，再升级至 cp314，核对用户配置、downloads、可选工具、独立 Node 路径和非受管内容保留，并继续验证 cp314 覆盖升级与卸载。基线 URL 和 SHA-256 固定在 `.github/workflows/offline.yml`；本地可通过 `scripts/verify-windows-installer-lifecycle.ps1 -PreviousSetupPath <已校验的旧安装器>` 复用同一验证。
 
 只需要复核 Windows 安装器时，可手动触发 `Offline packages` workflow，并在运行记录中只重跑 Windows job。
 
@@ -581,7 +581,7 @@ macOS 的机器合同见 [`macos-adaptation-contract.toml`](macos-adaptation-con
 
 ### 安全不变量
 
-macOS 使用统一的 Scrapling Chromium。准备阶段可能下载 Chromium，失败保留核心安装，见[浏览器安装与准备](#浏览器安装与准备)。
+macOS 使用统一的 Solverr Chrome。准备阶段可能下载源码、Chrome 和 ChromeDriver，失败保留核心安装，见[浏览器安装与准备](#浏览器安装与准备)。
 
 ### 证据等级
 
@@ -594,11 +594,11 @@ macOS 使用统一的 Scrapling Chromium。准备阶段可能下载 Chromium，�
 Codex skill 的 `.agents/skills` 当前路径安装与卸载同样适用于 macOS；Linux portable 验证不替代原生 macOS 安装证据。
 
 macOS 出版社状态使用原生持久目录；升级保留状态与现有路径覆盖。备份应在浏览器
-关闭后执行，若 Chromium 占用目录，先正常关闭浏览器，不删除原生锁。状态导入、认证重放和
+关闭后执行，若 Solverr Chrome 占用目录，先正常关闭浏览器，不删除原生锁。状态导入、认证重放和
 缓存摘要见[浏览器生命周期](browser-backends.md#生命周期)，机器合同仍由
 `macos-adaptation-contract.toml` 维护。
 
 ### 统一浏览器准备
 
 macOS 的浏览器预置与重试使用[浏览器安装与准备](#浏览器安装与准备)的统一入口；
-浏览器运行时与安装缓存的边界见[Scrapling Chromium](browser-backends.md#scrapling-chromium)。
+浏览器运行时与安装缓存的边界见[Solverr Chrome](browser-backends.md#solverr-chrome)。

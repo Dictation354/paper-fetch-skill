@@ -22,6 +22,21 @@ from paper_fetch.models.segments import (
 )
 from paper_fetch.quality.media import verified_media
 from paper_fetch.source_snapshot import sanitized_source
+from paper_fetch.workflow.acceptance.delivery_fidelity import (
+    EvidenceBinding,
+    _check_inventory,
+    check_history,
+    check_reassessment,
+    eligible_fidelity,
+)
+from paper_fetch.workflow.acceptance.delivery_fidelity import (
+    check_delivery as check_publication,
+)
+from paper_fetch.workflow.acceptance.delivery_fidelity import (
+    check_export as check_published_export,
+)
+from paper_fetch.workflow.acceptance.fidelity import Checks as PublicationChecks
+from paper_fetch.workflow.acceptance.fidelity import Fidelity
 from tests.support.delivery_evidence import (
     CODE,
     DOCUMENT,
@@ -39,20 +54,8 @@ from tests.support.delivery_evidence import (
     paper_request,
     table_delivery,
 )
-from tests.support.verification.delivery_fidelity import (
-    EvidenceBinding,
-    check_delivery,
-    check_export,
-    check_history,
-    check_reassessment,
-    eligible_fidelity,
-)
-from tests.support.verification.fidelity import (
-    GATES,
-    Checks,
-    TemplateCheck,
-    summarize,
-)
+from tests.support.verification.delivery_fidelity import check_delivery, check_export
+from tests.support.verification.fidelity import Checks
 from tests.support.verification.markdown_evidence import MarkdownEvidence
 from tests.support.wiley_page_assets import png_bytes
 
@@ -69,7 +72,13 @@ def test_f17_unbounded_bearer_is_rejected_without_echoing_the_value():
     assert value not in str(exc.value)
 
 
-def _check(root, request, files, snapshot_status="not_requested"):
+def _inventory(root, request, files):
+    checks = PublicationChecks()
+    _check_inventory(checks, request, json.loads(files["objects.json"]), root)
+    return checks
+
+
+def _check(root, request, files):
     checks = Checks()
     check_delivery(
         checks,
@@ -77,7 +86,6 @@ def _check(root, request, files, snapshot_status="not_requested"):
         artifacts=files,
         root=root,
         destination=root,
-        snapshot_status=snapshot_status,
     )
     return checks
 
@@ -217,23 +225,26 @@ def test_f12_frozen_index_corruption(tmp_path, fault):
         case "reordered_occurrences":
             first["occurrences"].reverse()
     files["objects.json"] = encoded(index)
+    if fault == "status":
+        checks = _inventory(tmp_path, request, files)
+        assert "table_column_mapping_unresolved" in checks.codes("relations")
+        assert "artifact_semantics_mismatch" in checks.codes("delivery")
+        return
     checks = _check(tmp_path, request, files)
     assert checks.codes("G5") and not checks.missing
     if fault == "no_table":
         assert "table_body_missing" in checks.codes("G3")
-    if fault == "status":
-        assert "table_column_mapping_unresolved" in checks.codes("G4")
 
 
 @pytest.mark.parametrize(
     "mutation,gate,code",
     [
-        ("binary_required", "G3", "representation_missing"),
-        ("deselected", "G3", "representation_missing"),
-        ("binding", "G5", "artifact_semantics_mismatch"),
-        ("preview", "G5", "artifact_semantics_mismatch"),
-        ("suspect", "G5", "artifact_semantics_mismatch"),
-        ("alias", "G4", "reference_target_mismatch"),
+        ("binary_required", "objects", "representation_missing"),
+        ("deselected", "objects", "representation_missing"),
+        ("binding", "delivery", "artifact_semantics_mismatch"),
+        ("preview", "delivery", "artifact_semantics_mismatch"),
+        ("suspect", "delivery", "artifact_semantics_mismatch"),
+        ("alias", "relations", "reference_target_mismatch"),
     ],
 )
 def test_f09_f12_frozen_representation_cannot_change_binding(
@@ -254,7 +265,7 @@ def test_f09_f12_frozen_representation_cannot_change_binding(
         }
         first["representations"][0].update(changes[mutation])
     files["objects.json"] = encoded(index)
-    assert code in _check(tmp_path, request, files).codes(gate)
+    assert code in _inventory(tmp_path, request, files).codes(gate)
 
 
 def test_f12_structured_table_does_not_claim_viewer_as_rendered(tmp_path):
@@ -465,8 +476,8 @@ def test_f12_primary_exports_use_their_own_projection(tmp_path, output_format):
         ),
     }[output_format]
     for raw in (valid, defect):
-        result = Checks()
-        check_export(
+        result = PublicationChecks()
+        check_published_export(
             result,
             request=request,
             payload=raw,
@@ -474,7 +485,17 @@ def test_f12_primary_exports_use_their_own_projection(tmp_path, output_format):
             target="export",
             output_format=output_format,
         )
-        assert bool(result.codes("G5")) == (raw == defect)
+        assert bool(result.codes("delivery")) == (raw == defect)
+        if output_format != "json":
+            visible = Checks()
+            check_export(
+                visible,
+                request=request,
+                payload=raw,
+                target="export",
+                output_format=output_format,
+            )
+            assert bool(visible.codes("G5")) == (raw == defect)
 
 
 def test_f12_relative_export_links_require_their_own_destination(tmp_path):
@@ -589,7 +610,7 @@ def test_f10_f14_files_checked_individually_in_both_request_modes(
         index["metadata"] = body["metadata"]
         files.update(reading)
         files["objects.json"] = encoded(index)
-    assert not _check(tmp_path, request, files).issues
+    assert not _inventory(tmp_path, request, files).issues
     path = tmp_path / "m0.csv"
     match fault:
         case "absent":
@@ -639,9 +660,9 @@ def test_f10_f14_files_checked_individually_in_both_request_modes(
             path.unlink()
             path.symlink_to(tmp_path / "m1.csv")
     files["objects.json"] = encoded(index)
-    checks = _check(tmp_path, request, files)
-    assert "media_evidence_missing" in checks.codes("G5")
-    assert "supplementary_not_archived" in checks.codes("G6")
+    checks = _inventory(tmp_path, request, files)
+    assert "media_evidence_missing" in checks.codes("delivery")
+    assert "supplementary_not_archived" in checks.codes("projection")
 
 
 @pytest.mark.parametrize(
@@ -664,9 +685,9 @@ def test_f14_supplementary_claim_must_match_the_source_and_file(
     index = json.loads(files["objects.json"])
     index["objects"][0]["supplementary"][field] = value
     files["objects.json"] = encoded(index)
-    checks = _check(tmp_path, request, files)
-    assert code in checks.codes("G5")
-    assert "projection_mismatch" in checks.codes("G6")
+    checks = _inventory(tmp_path, request, files)
+    assert code in checks.codes("delivery")
+    assert "projection_mismatch" in checks.codes("projection")
 
 
 def test_f10_f12_shared_file_and_supplementary_ranges(tmp_path):
@@ -681,17 +702,15 @@ def test_f10_f12_shared_file_and_supplementary_ranges(tmp_path):
 
 def test_f10_shared_file_readback_checks_every_logical_binding(tmp_path):
     request, files = material_delivery(tmp_path, shared=True)
-    fidelity = summarize(_check(tmp_path, request, files), scope="supplementary")
-    assert fidelity.gates["G5"].status == "passed"
+    checks = _inventory(tmp_path, request, files)
+    assert not checks.issues
     index = json.loads(files["objects.json"])
     (file,) = index["media_files"]
     proof = SimpleNamespace(kind="local_asset", size=file["byte_count"], **file)
     record = SimpleNamespace(
         output_artifacts=(proof,),
         acceptance=SimpleNamespace(
-            fidelity=SimpleNamespace(
-                delivery_issue_codes=fidelity.gates["G5"].issue_codes
-            )
+            fidelity=SimpleNamespace(delivery_issue_codes=checks.codes("delivery"))
         ),
     )
     assert asset_checks(tmp_path, record, inventory=index) == [
@@ -709,19 +728,23 @@ def test_f10_shared_file_readback_checks_every_logical_binding(tmp_path):
 def test_f14_f18_missing_source_data_cannot_be_reclassified_as_empty(tmp_path):
     request, files = material_delivery(tmp_path)
     empty, old = material_delivery(tmp_path, status="empty")
-    assert not _check(tmp_path, empty, old).issues
-    result = _check(tmp_path, request, old)
-    assert "source_entry_missing" in result.codes("G1")
-    assert "object_missing" in result.codes("G3")
-    assert "media_evidence_missing" in result.codes("G5")
-    assert "discovery_incomplete" in result.codes("G6")
+    assert not _inventory(tmp_path, empty, old).issues
+    result = _inventory(tmp_path, request, old)
+    assert "source_entry_missing" in result.codes("source")
+    assert "object_missing" in result.codes("objects")
+    assert "media_evidence_missing" in result.codes("delivery")
+    assert "discovery_incomplete" in result.codes("projection")
     request.envelope.supplementary.discovery_complete = False
-    assert "discovery_incomplete" in _check(tmp_path, request, files).codes("G6")
+    assert "discovery_incomplete" in _inventory(tmp_path, request, files).codes(
+        "projection"
+    )
     request.envelope.supplementary.discovery_complete = True
     index = json.loads(files["objects.json"])
     index["supplementary"].update(discovery_complete=False, discovered=1)
     files["objects.json"] = encoded(index)
-    assert "discovery_incomplete" in _check(tmp_path, request, files).codes("G6")
+    assert "discovery_incomplete" in _inventory(tmp_path, request, files).codes(
+        "projection"
+    )
 
 
 def test_f10_physical_media_requires_archive_scope_and_real_type(tmp_path):
@@ -768,7 +791,7 @@ def test_ancillary_notebook_requires_header_and_notebook_expression(tmp_path):
         "artifact_digest",
         "report_digest",
         "revision",
-        "rules",
+        "scope",
         "missing",
     ],
 )
@@ -778,77 +801,61 @@ def test_f16_source_request_and_frozen_output_binding(field):
         "source1",
         "test",
         "xml",
-        (("a", "b", "1"),),
         53,
         "full-request",
         "saved-files",
         "report",
     )
-    checks = Checks()
+    checks = PublicationChecks()
     check_history(checks, expected=evidence, actual=evidence)
     assert not checks.issues
-    values = {"route": "html", "revision": 52, "rules": (("a", "b", "2"),)}
+    values = {"route": "html", "revision": 52, "scope": "supplementary"}
     actual = (
         None
         if field == "missing"
         else replace(evidence, **{field: values.get(field, "other")})
     )
     check_history(checks, expected=evidence, actual=actual)
-    assert checks.codes("G6") == ("fidelity_evidence_incompatible",)
+    assert checks.codes("projection") == ("fidelity_evidence_incompatible",)
+    assert bool(checks.codes("delivery")) == (field == "artifact_digest")
 
 
-def test_f15_f16_fulltext_requires_template_evidence_even_when_hashes_match():
-    evidence = EvidenceBinding(
-        "doi", "source", "provider", "xml", (), 53, "request", "files", "report"
+def test_f15_f16_reuse_requires_verified_matching_scope():
+    full = Fidelity(
+        scope="fulltext",
+        status="passed",
+        source_issue_codes=(),
+        delivery_issue_codes=(),
+        issue_codes=(),
+        snapshot_status="not_requested",
     )
-    checks = Checks()
-    check_history(checks, expected=evidence, actual=evidence)
-    assert checks.codes("G6") == ("fidelity_evidence_incompatible",)
-    supplement = replace(evidence, scope="supplementary")
-    checks = Checks()
-    check_history(checks, expected=supplement, actual=supplement)
-    assert not checks.issues
-
-
-def _history(gate=None, code=None, enabled=True, scope="fulltext"):
-    checks = Checks()
-    for name in GATES:
-        checks.check(name, name != gate, code)
-    template = TemplateCheck(
-        provider="test",
-        route="xml",
-        template="article",
-        resource_id="root",
-        rule_version="1" if enabled else None,
-        status="passed" if enabled else "not_enabled",
-        issue_codes=() if enabled else ("unknown_template",),
-    )
-    return summarize(
-        checks, scope=scope, templates=(template,) if scope == "fulltext" else ()
-    )
-
-
-def test_f15_f16_history_and_reassessment_preserve_source_defects():
-    full = _history()
     assert eligible_fidelity(full, scope="fulltext")
     assert not eligible_fidelity(None, scope="fulltext")
-    assert not eligible_fidelity(_history(enabled=False), scope="fulltext")
-    supplementary = _history(scope="supplementary")
+    supplementary = full.model_copy(update={"scope": "supplementary"})
     assert eligible_fidelity(supplementary, scope="supplementary")
     assert not eligible_fidelity(supplementary, scope="fulltext")
-    for gate, code in (
-        ("G4", "table_column_mapping_unresolved"),
-        ("G5", "occurrence_invalid"),
-        ("G6", "projection_mismatch"),
-        ("G5", "media_evidence_missing"),
+    for origin, code, mutable in (
+        ("source", "table_column_mapping_unresolved", False),
+        ("source", "media_evidence_missing", False),
+        ("delivery", "occurrence_invalid", False),
+        ("delivery", "projection_mismatch", False),
+        ("delivery", "media_evidence_missing", True),
+        ("delivery", "supplementary_not_archived", True),
     ):
-        old = _history(gate, code)
+        old = Fidelity.model_validate(
+            {
+                **full.model_dump(),
+                "status": "degraded",
+                f"{origin}_issue_codes": (code,),
+                "issue_codes": (code,),
+            }
+        )
         assert not eligible_fidelity(old, scope="fulltext")
-        checks = Checks()
+        checks = PublicationChecks()
         check_reassessment(checks, old=old, current=old)
         assert not checks.issues
         check_reassessment(checks, old=old, current=full)
-        assert bool(checks.codes("G6")) == (code != "media_evidence_missing")
+        assert bool(checks.codes("projection")) == (not mutable)
 
 
 @pytest.mark.parametrize(
@@ -857,10 +864,28 @@ def test_f15_f16_history_and_reassessment_preserve_source_defects():
 def test_f17_snapshot_request_is_independent_of_body_verification(tmp_path, status):
     request, files = table_delivery()
     request = replace(request, snapshot_requested=status != "not_requested")
-    checks = _check(tmp_path, request, files, status)
-    assert not checks.codes("G5")
-    assert ("requested_snapshot_unavailable" in checks.codes("G6")) == (
-        status in {"unavailable", "partial"}
+    cursors = request.envelope._render_map
+    cursors.request = request.render
+    cursors.frozen_decisions = tuple(cursors.decisions)
+    cursors.body_digest = sha256(request.envelope.markdown.encode()).digest()
+    positions = {
+        o["object_id"]: o["occurrences"]
+        for o in json.loads(files["objects.json"])["objects"]
+    }
+    checks = PublicationChecks(positions=positions)
+    check_publication(
+        checks,
+        request=request,
+        artifacts=files,
+        root=tmp_path,
+        destination=tmp_path,
+        snapshot_status=status,
+    )
+    assert checks.delivery_verified and not checks.codes("delivery")
+    assert checks.codes("projection") == (
+        ("requested_snapshot_unavailable",)
+        if status in {"unavailable", "partial"}
+        else ()
     )
 
 
@@ -965,21 +990,23 @@ def test_independent_structure_is_delivered_without_a_binary_or_body_md(
         ],
     )
     files = {"objects.json": encoded(index), "supplementary.md": line.encode()}
-    assert not _check(tmp_path, request, files).issues
+    assert not _inventory(tmp_path, request, files).issues
     if operation == "download":
         files["objects.json"] = encoded(index).replace(b'"23"', b'"32"')
-        assert "artifact_semantics_mismatch" in _check(tmp_path, request, files).codes(
-            "G5"
-        )
+        assert "artifact_semantics_mismatch" in _inventory(
+            tmp_path, request, files
+        ).codes("delivery")
         del facts["payload"]
         files["objects.json"] = encoded(index)
-        assert "supplementary_not_archived" in _check(tmp_path, request, files).codes(
-            "G6"
-        )
+        assert "supplementary_not_archived" in _inventory(
+            tmp_path, request, files
+        ).codes("projection")
     else:
         facts["payload"] = asdict(part)
         files["objects.json"] = encoded(index)
-        assert "projection_mismatch" in _check(tmp_path, request, files).codes("G6")
+        assert "projection_mismatch" in _inventory(tmp_path, request, files).codes(
+            "projection"
+        )
 
 
 def test_archived_response_with_generic_suffix_requires_matching_bytes(tmp_path):
@@ -1017,13 +1044,13 @@ def test_f16_frozen_inventory_cannot_change_route_or_source_identity(
     assert field in record and record[field] != forged
     record[field] = forged
     files["objects.json"] = encoded(index)
-    result = _check(tmp_path, request, files)
+    result = _inventory(tmp_path, request, files)
     if field == "asset_profile":
-        assert "projection_mismatch" in result.codes("G6")
+        assert "projection_mismatch" in result.codes("projection")
     else:
-        assert "artifact_semantics_mismatch" in result.codes("G5")
+        assert "artifact_semantics_mismatch" in result.codes("delivery")
     if field == "route_kind":
-        assert "fidelity_evidence_incompatible" in result.codes("G6")
+        assert "fidelity_evidence_incompatible" in result.codes("projection")
 
 
 def test_f16_download_requirement_is_independent_of_the_saved_object_flag(tmp_path):
@@ -1033,7 +1060,9 @@ def test_f16_download_requirement_is_independent_of_the_saved_object_flag(tmp_pa
     index = json.loads(files["objects.json"])
     index["objects"][0]["representations"][0]["binary_required"] = False
     files["objects.json"] = encoded(index)
-    assert "projection_mismatch" in _check(tmp_path, request, files).codes("G6")
+    assert "projection_mismatch" in _inventory(tmp_path, request, files).codes(
+        "projection"
+    )
 
 
 def test_embedded_svg_requires_same_source_node_and_scoped_vector_bytes(tmp_path):
@@ -1230,8 +1259,8 @@ def test_g5_json_fields_are_checked_without_decoding_or_rendering_again(
 
     monkeypatch.setattr("paper_fetch.models.codec.article_from_payload", unexpected)
     monkeypatch.setattr(Section, "text", property(unexpected))
-    checks = Checks()
-    check_export(
+    checks = PublicationChecks()
+    check_published_export(
         checks,
         request=request,
         payload=payload.encode(),
@@ -1252,9 +1281,9 @@ def test_f14_document_must_not_replace_a_formal_video_link(tmp_path, extension):
     assert media["real_mime"] == "application/pdf"
     assert verified_media(tmp_path, media)
     assert f"video.{extension}".encode() in files["supplementary.md"]
-    checks = _check(tmp_path, request, files)
+    checks = _inventory(tmp_path, request, files)
     if extension == "pdf":
         assert not checks.issues
     else:
-        assert checks.codes("G5") == ("media_evidence_missing",)
-        assert checks.codes("G6") == ("supplementary_not_archived",)
+        assert checks.codes("delivery") == ("media_evidence_missing",)
+        assert checks.codes("projection") == ("supplementary_not_archived",)

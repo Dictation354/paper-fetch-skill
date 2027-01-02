@@ -118,9 +118,9 @@ def test_real_chromium_html_and_pdf_share_the_request_context(
         )
         assert result.pdf_bytes == pdf
     assert len(runtime.diagnostic_artifacts) == 1
-    diagnostic = next((tmp_path / "results").rglob("scrapling.json"))
+    diagnostic = next((tmp_path / "results").rglob("solverr.json"))
     evidence = json.loads(diagnostic.read_text())
-    assert evidence["browser_backend"] == "scrapling"
+    assert evidence["browser_backend"] == "solverr"
     assert evidence["chromium_version"]
     assert evidence["context_reused"] and evidence["session_closed"]
     assert [entry["mode"] for entry in evidence["navigations"]] == ["html", "file"]
@@ -152,7 +152,7 @@ def test_real_chromium_stops_navigation_and_cleans_up(config, article_server, ca
             ) as failure:
                 navigate_page(page, base + "/slow", timeout_ms=4000)
             if not cancel:
-                assert failure.value.kind == "scrapling_timeout"
+                assert failure.value.kind == "solverr_timeout"
             assert time.monotonic() - started < 2
         finally:
             if cancel:

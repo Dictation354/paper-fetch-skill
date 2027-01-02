@@ -74,7 +74,7 @@ def build_isolated_live_env(
 
 def require_browser_or_skip(testcase, env: Mapping[str, str], *, provider: str) -> None:
     if package_versions() != BROWSER_PACKAGE_PINS:
-        testcase.skipTest("Pinned Scrapling Chromium packages are not installed.")
+        testcase.skipTest("Pinned Solverr Chrome packages are not installed.")
 
 
 def is_machine_readable_no_access(payload: Mapping[str, object]) -> bool:

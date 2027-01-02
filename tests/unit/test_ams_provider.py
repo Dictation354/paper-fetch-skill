@@ -92,7 +92,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                     summary="AMS article body",
                     browser_context_seed={
                         "browser_final_url": AMS_LANDING_URL,
-                        "paper_fetch_html_fetcher": "scrapling",
+                        "paper_fetch_html_fetcher": "solverr",
                     },
                 )
             )
@@ -118,7 +118,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             article = client.to_article_model(self._metadata(), raw_payload)
 
         self.assertEqual(raw_payload.content.route_kind, "html")
-        self.assertEqual(raw_payload.content.diagnostics["html_fetcher"], "scrapling")
+        self.assertEqual(raw_payload.content.diagnostics["html_fetcher"], "solverr")
         self.assertEqual(article.source, "ams_html")
         self.assertIn(
             trace_facts(trace_event("fulltext", "ams_html", "ok")),

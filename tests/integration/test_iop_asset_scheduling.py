@@ -111,7 +111,7 @@ def test_iop_completes_four_way_http_before_serial_browser_recovery(tmp_path, mo
     with RuntimeContext(env={}, cancel_check=cancelled.is_set) as context:
         recovery = BrowserAssetRecoveryContext(
             transport=Transport({}),
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            runtime=SimpleNamespace(backend="solverr", headless=True),
             provider="iop",
             user_agent="test",
             browser_context_seed={},

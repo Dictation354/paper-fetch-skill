@@ -1,35 +1,41 @@
-"""Inspect and prepare the Chromium revision pinned by Patchright."""
+"""Prepare the pinned Solverr source, Chrome and ChromeDriver on demand."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import platform
+import re
+import stat
+import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.request
+import zipfile
 from collections.abc import Callable, Mapping
 from concurrent.futures import Future
 from contextvars import ContextVar
-from importlib import metadata
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from filelock import FileLock, Timeout
 
+from ...browser_runtime_policy import CHROME_VERSION, SOLVERR_VERSION, chrome_platform
 from ...browser_runtime_policy import CHROMIUM_PACKAGE_PINS as BROWSER_PACKAGE_PINS
 from ...browser_runtime_policy import package_versions as installed_package_versions
 from ...http import RequestCancelledError
 from ...http.transport import request_cancel_check
 from ...reason_codes import NOT_CONFIGURED
 from ..base import ProviderFailure
-from .managed_process import ManagedProcess
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
 def package_versions(site_packages: str | Path | None = None) -> dict[str, str]:
-    return installed_package_versions(site_packages, backend="scrapling")
+    return installed_package_versions(site_packages, backend="solverr")
 
 
 # A file transfer starts its own clock after article discovery.
@@ -44,7 +50,7 @@ class PreparationBudget:
         seconds: float,
         runtime_context: Any = None,
         *,
-        backend: str = "scrapling",
+        backend: str = "solverr",
     ):
         self.deadline = time.monotonic() + seconds
         self.attachment_deadline = attachment_deadline.get()
@@ -72,7 +78,7 @@ class PreparationBudget:
                 f"{self.backend}_timeout",
                 "Browser preparation or access deadline exhausted."
                 if self.backend == "byparr"
-                else "Chromium preparation or access deadline exhausted.",
+                else "Solverr preparation or access deadline exhausted.",
             )
         return remaining
 
@@ -156,125 +162,254 @@ def verify_package_installation() -> None:
 
 
 def browser_cache_dir(env: Mapping[str, str]) -> Path:
+    from platformdirs import user_cache_path
+
     configured = env.get("PLAYWRIGHT_BROWSERS_PATH", "").strip()
-    if configured == "0":
-        driver = metadata.distribution("patchright").locate_file(
-            "patchright/driver/package"
-        )
-        return Path(str(driver)) / ".local-browsers"
-    if configured:
+    if configured and configured != "0":
         return Path(configured).expanduser().resolve()
-    if sys.platform == "win32":
-        path = Path(
-            env.get("LOCALAPPDATA")
-            or os.environ.get("LOCALAPPDATA")
-            or Path.home() / "AppData/Local"
+    if sys.platform == "linux":
+        return (
+            Path(env.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+            .expanduser()
+            .resolve()
+            / "paper-fetch"
         )
-    elif sys.platform == "darwin":
-        path = Path.home() / "Library/Caches"
-    else:
-        path = Path(env.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-    return (path / "ms-playwright").expanduser().resolve()
+    return user_cache_path("paper-fetch", appauthor=False)
 
 
-def inspect_chromium(cache: Path) -> tuple[Path, str, bool]:
-    distribution = metadata.distribution("patchright")
-    driver = distribution.locate_file("patchright/driver/package/browsers.json")
-    manifest = json.loads(Path(str(driver)).read_text(encoding="utf-8"))
-    browser = next(item for item in manifest["browsers"] if item["name"] == "chromium")
-    arm64 = platform.machine().lower() in {"aarch64", "arm64"}
-    if sys.platform == "win32":
-        relative_path = Path("chrome-win64/chrome.exe")
-    elif sys.platform == "darwin":
-        architecture = "arm64" if arm64 else "x64"
-        relative_path = (
-            Path(f"chrome-mac-{architecture}")
-            / "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+@dataclass(frozen=True)
+class Component:
+    key: str
+    root: Path
+    entry: Path
+
+    def ready(self) -> bool:
+        marker = self.root / "INSTALLATION_COMPLETE"
+        return (
+            not self.root.is_symlink()
+            and marker.is_file()
+            and marker.read_bytes() == MANIFEST[self.key]["sha256"].encode("ascii")
+            and self.entry.is_file()
+            and (
+                (self.entry.parent / "undetected_chromedriver/__init__.py").is_file()
+                if self.key == "solverr"
+                else os.access(self.entry, os.X_OK)
+            )
         )
-    else:
-        relative_path = Path(
-            "chrome-linux/chrome" if arm64 else "chrome-linux64/chrome"
+
+
+MANIFEST = json.loads(
+    Path(__file__).with_name("solverr-manifest.json").read_text(encoding="utf-8")
+)
+
+
+def components(
+    cache: Path, binary: str | None = None, driver: str | None = None
+) -> list[Component]:
+    source = cache / f"solverr-{SOLVERR_VERSION}"
+    result = [Component("solverr", source, source / "src/sessions.py")]
+    target = chrome_platform(sys.platform, platform.machine())
+    if not target and not (binary and driver):
+        raise ProviderFailure(
+            NOT_CONFIGURED,
+            "No matching Chrome for Testing bundle. Set PAPER_FETCH_BROWSER_BINARY_PATH and PAPER_FETCH_BROWSER_DRIVER_PATH.",
         )
-    root = cache / f"chromium-{browser['revision']}"
-    path = root / relative_path
-    return (
-        path,
-        browser["browserVersion"],
-        (
-            path.is_file()
-            and os.access(path, os.X_OK)
-            and (root / "INSTALLATION_COMPLETE").is_file()
-        ),
+    for name, override in (("chrome", binary), ("chromedriver", driver)):
+        if override:
+            continue
+        key = f"{name}-{target}"
+        root = cache / f"{key}-{CHROME_VERSION}"
+        executable = name + (".exe" if sys.platform == "win32" else "")
+        if name == "chrome" and sys.platform == "darwin":
+            executable = (
+                "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+            )
+        result.append(Component(key, root, root / executable))
+    return result
+
+
+def inspect_chromium(
+    cache: Path, binary: str | None = None, driver: str | None = None
+) -> tuple[Path, str | None, bool]:
+    items = components(cache, binary, driver)
+    path = Path(binary) if binary else items[1].entry
+    return path, None if binary else CHROME_VERSION, all(item.ready() for item in items)
+
+
+def _unpack(archive: Path, staging: Path, budget: PreparationBudget) -> None:
+    # CfT's macOS frameworks require internal relative symlinks. Create them
+    # last so no extracted file can be written through one.
+    links = {}
+    with zipfile.ZipFile(archive) as source:
+        for info in source.infolist():
+            budget.check()
+            if info.is_dir():
+                continue
+            relative = info.filename.split("/", 1)[1]
+            path = staging / relative
+            if "\\" in relative or not path.resolve().is_relative_to(staging.resolve()):
+                raise ValueError("Unsafe browser archive path")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            mode = info.external_attr >> 16
+            if stat.S_ISLNK(mode):
+                target = source.read(info).decode()
+                if Path(target).is_absolute() or not (
+                    path.parent / target
+                ).resolve().is_relative_to(staging.resolve()):
+                    raise ValueError("Unsafe browser archive link")
+                links[path] = target
+                continue
+            with source.open(info) as src, path.open("xb") as dest:
+                while block := src.read(1024 * 1024):
+                    budget.check()
+                    dest.write(block)
+            if mode & 0o111:
+                path.chmod(0o755)
+    for path, target in links.items():
+        path.symlink_to(target)
+
+
+def _install(item: Component, budget: PreparationBudget) -> None:
+    pin = MANIFEST[item.key]
+    with tempfile.TemporaryDirectory(dir=item.root.parent) as temporary:
+        archive = Path(temporary) / "download.zip"
+        digest = hashlib.sha256()
+        with (
+            urllib.request.urlopen(
+                pin["url"], timeout=min(15, budget.remaining())
+            ) as response,
+            archive.open("wb") as out,
+        ):
+            while block := response.read(256 * 1024):
+                budget.check()
+                digest.update(block)
+                out.write(block)
+        if digest.hexdigest() != pin["sha256"]:
+            raise ValueError(f"SHA-256 mismatch for {item.key}")
+        staging = Path(temporary) / "verified"
+        _unpack(archive, staging, budget)
+        entry = staging / item.entry.relative_to(item.root)
+        (staging / "INSTALLATION_COMPLETE").write_text(
+            digest.hexdigest(), encoding="ascii"
+        )
+        if not Component(item.key, staging, entry).ready():
+            raise ValueError(f"Missing executable or source for {item.key}")
+        if (
+            item.key != "solverr"
+            and _version(entry, budget, chrome=item.key.startswith("chrome-"))
+            != CHROME_VERSION
+        ):
+            raise ValueError(f"Unexpected version for {item.key}")
+        budget.check()
+        if item.root.is_symlink():
+            raise ValueError("Refusing a linked browser cache entry")
+        if item.root.exists():
+            item.root.rename(Path(temporary) / "incomplete")
+        staging.rename(item.root)
+
+
+@dataclass(frozen=True)
+class SolverrRuntime:
+    source: Path
+    chrome: Path
+    driver: Path
+    chrome_version: str
+    driver_version: str
+
+
+def _version(path: Path, budget: PreparationBudget, *, chrome: bool) -> str:
+    command = [str(path), "--version"]
+    if sys.platform == "win32" and chrome:
+        command = [
+            "powershell.exe",
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "(Get-Item -LiteralPath $env:PF_VERSION_FILE).VersionInfo.ProductVersion",
+        ]
+    output = subprocess.check_output(
+        command,
+        env={**os.environ, "PF_VERSION_FILE": str(path)},
+        text=True,
+        stderr=subprocess.STDOUT,
+        timeout=min(5, budget.remaining()),
     )
+    match = re.search(r"\b\d+\.\d+\.\d+\.\d+\b", output)
+    if not match:
+        raise ValueError(f"Cannot determine version of {path.name}")
+    return match[0]
 
 
-def prepare_chromium(
+def prepare_solverr(
     config: BrowserRuntimeConfig,
     *,
     runtime_context: Any = None,
     budget: PreparationBudget | None = None,
-) -> Path:
+) -> SolverrRuntime:
     verify_package_installation()
-    if config.binary_path:
-        return Path(config.binary_path)
-    budget = budget or PreparationBudget(config.timeout_ms / 1000, runtime_context)
+    limit = budget or PreparationBudget(config.timeout_ms / 1000, runtime_context)
     env = runtime_context.env if runtime_context is not None else os.environ
     cache = config.browser_cache_dir or browser_cache_dir(env)
+    items = components(cache, config.binary_path, config.driver_path)
 
-    def prepare() -> Path:
-        path, _, installed = inspect_chromium(cache)
-        if installed:
-            return path
-        # Patchright owns layout, locking, completion markers and cache reuse.
-        # Coordinate before starting its installer so cancelled waiters can exit.
-        cache.mkdir(parents=True, exist_ok=True)
-        lease = FileLock(str(cache / ".paper-fetch-chromium.lock"))
-        while True:
-            try:
-                lease.acquire(timeout=min(0.05, budget.remaining()))
-                break
-            except Timeout:
-                pass
+    def prepare() -> SolverrRuntime:
         try:
-            path, _, installed = inspect_chromium(cache)
-            if installed:
-                return path
-            # The upstream installer skips an existing completion marker. An
-            # incomplete copy of this revision must be repaired on retry.
-            root = cache / path.relative_to(cache).parts[0]
-            marker = root / "INSTALLATION_COMPLETE"
-            if not root.is_symlink() and not marker.is_symlink():
-                marker.unlink(missing_ok=True)
-            with tempfile.TemporaryDirectory(
-                prefix="paper-fetch-chromium-install-"
-            ) as temporary:
-                process = ManagedProcess(
-                    Path(temporary),
-                    {"install": True},
-                    {**os.environ, **env, "PLAYWRIGHT_BROWSERS_PATH": str(cache)},
-                )
+            if not all(item.ready() for item in items):
+                cache.mkdir(parents=True, exist_ok=True)
+                lease = FileLock(str(cache / ".paper-fetch-solverr.lock"))
+                while True:
+                    try:
+                        lease.acquire(timeout=min(0.05, limit.remaining()))
+                        break
+                    except Timeout:
+                        pass
                 try:
-                    while process.process.poll() is None:
-                        time.sleep(min(0.05, budget.remaining()))
-                    if process.process.returncode:
-                        raise BrowserRuntimeFailure(
-                            "scrapling_preparation_failed", process.error()
-                        )
+                    for item in items:
+                        if not item.ready():
+                            _install(item, limit)
                 finally:
-                    process.close()
-            path, _, installed = inspect_chromium(cache)
-            if not installed:
-                raise BrowserRuntimeFailure(
-                    "scrapling_preparation_failed",
-                    f"Patchright did not install Chromium at {path}.",
+                    lease.release()
+            chrome = Path(config.binary_path) if config.binary_path else items[1].entry
+            driver = Path(config.driver_path) if config.driver_path else items[-1].entry
+            cv = _version(chrome, limit, chrome=True)
+            dv = _version(driver, limit, chrome=False)
+            if (
+                not config.binary_path
+                and cv != CHROME_VERSION
+                or not config.driver_path
+                and dv != CHROME_VERSION
+                or cv.rsplit(".", 1)[0] != dv.rsplit(".", 1)[0]
+            ):
+                raise ValueError(
+                    f"Incompatible Chrome {cv} and ChromeDriver {dv}. Configure matching binaries."
                 )
-            return path
-        finally:
-            lease.release()
+            return SolverrRuntime(items[0].entry.parent, chrome, driver, cv, dv)
+        except (
+            OSError,
+            ValueError,
+            subprocess.SubprocessError,
+            zipfile.BadZipFile,
+        ) as exc:
+            raise BrowserRuntimeFailure(
+                "solverr_preparation_failed", f"Solverr preparation failed: {exc}"
+            ) from exc
 
     scope = fetch_browser_preparation.get()
     if scope is None:
         return prepare()
     return scope.run(
-        str(cache), prepare, budget.check, valid=lambda _: inspect_chromium(cache)[2]
+        str((cache, config.binary_path, config.driver_path)),
+        prepare,
+        limit.check,
+        valid=lambda runtime: (
+            all(item.ready() for item in items)
+            and runtime.chrome.is_file()
+            and runtime.driver.is_file()
+        ),
     )
+
+
+def prepare_chromium(
+    config: BrowserRuntimeConfig, *, runtime_context: Any = None
+) -> Path:
+    return prepare_solverr(config, runtime_context=runtime_context).chrome

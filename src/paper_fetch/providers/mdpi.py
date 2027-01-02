@@ -19,7 +19,6 @@ from ..reason_codes import (
 from ..utils import normalize_text
 from . import _mdpi_assets, _mdpi_dom, _mdpi_markdown, _mdpi_snapshot
 from ._definitions import PROVIDER_DEFINITIONS
-from ._mdpi_supplement_click import reveal_supplement
 from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import (
     BrowserAssetPolicy,
@@ -125,6 +124,19 @@ class MdpiClient(BrowserWorkflowClient):
             final_url,
             metadata=metadata,
         )
+
+
+def reveal_supplement(page, link, visible_link, remaining_ms):
+    if link.is_visible():
+        return
+    modal = link.locator("xpath=ancestor::*[@id='supplementaryModal']")
+    if modal.count():
+        controls = page.locator("[data-reveal-id='supplementaryModal']")
+        for index in range(controls.count()):
+            if controls.nth(index).is_visible():
+                controls.nth(index).click(timeout=remaining_ms())
+                break
+        visible_link.wait_for(state="visible", timeout=remaining_ms())
 
 
 class _MdpiAssetPolicy(BrowserAssetPolicy):

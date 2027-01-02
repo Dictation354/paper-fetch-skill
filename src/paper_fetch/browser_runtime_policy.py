@@ -8,12 +8,17 @@ import sys
 from importlib import metadata
 from pathlib import Path
 
-CHROMIUM_PROFILE_SUBDIRECTORY = "chromium"
-CHROMIUM_EXECUTABLE_ENV = "SCRAPLING_EXECUTABLE_PATH"
+CHROMIUM_PROFILE_SUBDIRECTORY = "solverr"
+CHROMIUM_EXECUTABLE_ENV = "PAPER_FETCH_BROWSER_BINARY_PATH"
+CHROMIUM_DRIVER_ENV = "PAPER_FETCH_BROWSER_DRIVER_PATH"
+SOLVERR_VERSION = "1.11.0"
+CHROME_VERSION = "159.0.8154.112"
 
 CHROMIUM_PACKAGE_PINS = {
-    "scrapling": "0.5.4",
-    "patchright": "1.66.1",
+    "selenium": "4.55.0",
+    "requests": "2.34.2",
+    "websockets": "17.4",
+    "packaging": "26.4",
     "playwright": "1.66.1",
 }
 BYPARR_PACKAGE_PINS = {
@@ -34,11 +39,11 @@ def platform_backend(system: str, machine: str, *, provider: str) -> str:
         and machine.lower() in {"amd64", "x86_64"}
     ):
         return "byparr"
-    return "scrapling"
+    return "solverr"
 
 
 def engine_name(backend: str | None = None) -> str:
-    return "invisible" if backend == "byparr" else "chromium"
+    return "invisible" if backend == "byparr" else "chrome"
 
 
 def supported_platform() -> bool:
@@ -88,4 +93,13 @@ def verify_browser_package_versions(
 
 
 def browser_label(backend: str | None = None) -> str:
-    return "Byparr (Invisible)" if backend == "byparr" else "Scrapling Chromium"
+    return "Byparr (Invisible)" if backend == "byparr" else "Solverr Chrome"
+
+
+def chrome_platform(system: str, machine: str) -> str | None:
+    machine = machine.lower()
+    if machine in {"arm64", "aarch64"}:
+        return {"darwin": "mac-arm64", "linux": "linux-arm64"}.get(system)
+    if machine in {"x86_64", "amd64"}:
+        return {"darwin": "mac-x64", "linux": "linux64", "win32": "win64"}.get(system)
+    return None

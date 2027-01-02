@@ -42,8 +42,6 @@ from ._mdpi_nodes import (
 )
 from ._mdpi_references import take_keywords
 
-MDPI_NOISE_PROFILE = "mdpi"
-
 MDPI_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "candidate_selectors": [
         ".html-article-content",

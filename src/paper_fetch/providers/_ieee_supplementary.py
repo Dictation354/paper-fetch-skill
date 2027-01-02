@@ -5,7 +5,7 @@ from __future__ import annotations
 import html as html_lib
 import json
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urljoin, urlsplit
@@ -23,7 +23,7 @@ from ..extraction.html.assets import (
     split_body_and_supplementary_assets,
 )
 from ..extraction.source_ledger import Resource, SourceRef
-from ..http import RequestFailure
+from ..http import RequestFailure, redact_url_for_cache
 from ..http.headers import header_value
 from ..models.objects import ObjectOrigin
 from ..models.schema import AssetProfile
@@ -33,10 +33,6 @@ from ..source_snapshot import SourceInputs
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import normalize_text, strip_html_tags
 from ._errors import RawFulltextPayload
-from ._ieee_asset_memo import (
-    cache_multimedia_response,
-    cached_multimedia_response,
-)
 from ._ieee_metadata import (
     IeeeLandingAttempt,
     _landing_metadata_has_multimedia_scope,
@@ -263,6 +259,49 @@ def register_multimedia(
         if path not in controls:
             sources.discovery_losses.append(("source_entry_missing", key + path))
     return assets
+
+
+@dataclass(frozen=True, slots=True)
+class MultimediaResponse:
+    body: bytes = field(repr=False)
+    url: str = field(repr=False)
+
+
+def cached_multimedia_response(
+    runtime_context: RuntimeContext | None,
+    *,
+    article_number: str,
+    multimedia_url: str,
+) -> MultimediaResponse | None:
+    if runtime_context is None:
+        return None
+    return runtime_context.get_session_cache(
+        _multimedia_cache_key(article_number, multimedia_url)
+    )
+
+
+def cache_multimedia_response(
+    runtime_context: RuntimeContext | None,
+    *,
+    article_number: str,
+    multimedia_url: str,
+    body: bytes,
+    response_url: str,
+) -> None:
+    if runtime_context is not None:
+        runtime_context.set_session_cache(
+            _multimedia_cache_key(article_number, multimedia_url),
+            MultimediaResponse(body, response_url),
+        )
+
+
+def _multimedia_cache_key(article_number: str, multimedia_url: str) -> tuple[str, ...]:
+    return (
+        "ieee",
+        "multimedia_assets",
+        normalize_text(article_number),
+        redact_url_for_cache(multimedia_url),
+    )
 
 
 def _read_multimedia_index(

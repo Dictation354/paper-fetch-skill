@@ -1,4 +1,4 @@
-"""Real shared Scrapling Chromium lifecycle and local HTTP/browser contracts."""
+"""Real shared Solverr Chrome lifecycle and local HTTP/browser contracts."""
 
 import base64
 import contextlib
@@ -16,9 +16,6 @@ import pytest
 
 from paper_fetch.providers import _pdf_browser, _pdf_response
 from paper_fetch.providers.browser_runtime.api import fetch_html_with_browser
-from paper_fetch.providers.browser_runtime.chromium_launcher import (
-    descendant_process_groups,
-)
 from paper_fetch.providers.browser_runtime.context import browser_context
 from paper_fetch.providers.browser_runtime.navigation import navigate_page
 from paper_fetch.providers.browser_runtime.types import (
@@ -138,8 +135,8 @@ def _config(tmp_path, provider="pnas"):
         tmp_path / "artifacts",
         True,
         None,
-        user_data_dir=tmp_path / f"{provider}-scrapling",
-        backend="scrapling",
+        user_data_dir=tmp_path / f"{provider}-solverr",
+        backend="solverr",
     )
 
 
@@ -149,7 +146,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 from paper_fetch.providers.browser_runtime.api import load_runtime_config
-from paper_fetch.providers.browser_runtime.backends.scrapling import ScraplingManager
+from paper_fetch.providers.browser_runtime.backends.solverr import SolverrManager
 from paper_fetch.providers.browser_runtime.context import open_browser_context
 from paper_fetch.providers.browser_runtime.navigation import navigate_page
 
@@ -160,17 +157,17 @@ config = load_runtime_config({
     "XDG_DATA_HOME": directory,
 }, provider="pnas", doi="10.1073/pnas.test")
 config = replace(config, profile_dir=root / "profile")
-original_wait = ScraplingManager._wait_for
+original_wait = SolverrManager._wait_for
 
 def notify(manager):
     (root / "launcher").write_text(str(manager.process.process.pid))
 
-def wait_for(manager, path, budget, page=None):
+def wait_for(manager, path, budget):
     if phase == "startup" and path.name == "ready.json":
         notify(manager)
-    return original_wait(manager, path, budget, page)
+    return original_wait(manager, path, budget)
 
-ScraplingManager._wait_for = wait_for
+SolverrManager._wait_for = wait_for
 manager, context = open_browser_context(config)
 if phase == "reopen":
     assert context.new_page().url == "about:blank"
@@ -181,6 +178,15 @@ if phase == "navigation":
     navigate_page(context.new_page(), url, timeout_ms=20000)
 time.sleep(30)
 """
+
+
+def _child_pids(launcher_pid):
+    rows = subprocess.check_output(["/bin/ps", "-axo", "pid=,ppid="], text=True)
+    return {
+        int(pid)
+        for pid, parent in (row.split() for row in rows.splitlines())
+        if int(parent) == launcher_pid
+    }
 
 
 def _process_running(pid):
@@ -208,12 +214,18 @@ def test_custom_chromium_executable_is_used(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     wrapper.chmod(0o700)
+    from paper_fetch.providers.browser_runtime.preparation import (
+        browser_cache_dir,
+        components,
+    )
+
+    driver = components(browser_cache_dir(os.environ))[-1].entry
     cache = tmp_path / "isolated-cache"
     monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(cache))
-    monkeypatch.setenv("SCRAPLING_EXECUTABLE_PATH", str(tmp_path / "wrong executable"))
     config = load_runtime_config(
         {
             "PAPER_FETCH_BROWSER_BINARY_PATH": str(wrapper),
+            "PAPER_FETCH_BROWSER_DRIVER_PATH": str(driver),
             "PAPER_FETCH_BROWSER_PROFILE_DIR": str(tmp_path / "profile"),
         },
         provider="pnas",
@@ -239,7 +251,7 @@ def test_controller_killed_reaps_chromium_and_preserves_external_browser(
     launcher_file = tmp_path / "launcher"
     log_path = tmp_path / "controller.log"
     launcher_pid = None
-    groups = set()
+    children = set()
     command = [sys.executable, "-c", _CONTROLLER]
     arguments = [str(tmp_path), base + "/slow", executable]
     with browser_context(external_config) as external, log_path.open("w+") as log:
@@ -260,21 +272,23 @@ def test_controller_killed_reaps_chromium_and_preserves_external_browser(
                         break
                     time.sleep(0.02)
                 assert launcher_pid is not None, log_path.read_text()
-                groups = descendant_process_groups(launcher_pid)
+                children = _child_pids(launcher_pid)
                 if phase != "startup":
-                    assert groups
+                    assert len(children) >= 2
                 if phase == "stalled_shutdown":
-                    for group in groups:
-                        os.killpg(group, signal.SIGSTOP)
+                    for group in children:
+                        os.kill(group, signal.SIGSTOP)
                 killed_at = time.monotonic()
                 controller.kill()
                 assert controller.wait(timeout=5) == -signal.SIGKILL
                 deadline = time.monotonic() + 7
                 while time.monotonic() < deadline and any(
-                    _process_running(pid) for pid in groups | {launcher_pid}
+                    _process_running(pid) for pid in children | {launcher_pid}
                 ):
                     time.sleep(0.05)
-                assert not any(_process_running(pid) for pid in groups | {launcher_pid})
+                assert not any(
+                    _process_running(pid) for pid in children | {launcher_pid}
+                )
                 if phase == "stalled_shutdown":
                     assert time.monotonic() - killed_at >= 4.9
                 reopened = subprocess.run(
@@ -290,10 +304,10 @@ def test_controller_killed_reaps_chromium_and_preserves_external_browser(
             finally:
                 if controller.poll() is None:
                     controller.kill()
-                for group in groups | ({launcher_pid} if launcher_pid else set()):
+                for group in children | ({launcher_pid} if launcher_pid else set()):
                     if _process_running(group):
                         with contextlib.suppress(ProcessLookupError):
-                            os.killpg(group, signal.SIGKILL)
+                            os.kill(group, signal.SIGKILL)
 
 
 @pytest.mark.parametrize("provider", ["pnas", "elsevier"])
@@ -325,7 +339,7 @@ def test_owned_shared_session_collects_original_asset_bytes_and_cleans_processes
         assert manager.new_context() is context
         assert manager.diagnostics["context_reused"]
         assert (
-            result.browser_context_seed["diagnostics"]["browser_backend"] == "scrapling"
+            result.browser_context_seed["diagnostics"]["browser_backend"] == "solverr"
         )
         assert (
             result.browser_context_seed["diagnostics"]["browser_engine"]
@@ -377,7 +391,7 @@ def test_api_ok_does_not_accept_verification_page(prepared, site, tmp_path):
             )
         context = runtime.new_browser_context_for_runtime_config(_config(tmp_path))
         assert context._paper_fetch_navigator.diagnostics["navigations"]
-        assert not (tmp_path / "pnas-scrapling/storage-state.json").exists()
+        assert not (tmp_path / "pnas-solverr/storage-state.json").exists()
 
 
 def test_native_profile_restores_persistent_credentials_in_fresh_owned_chromium(
@@ -416,6 +430,7 @@ def test_native_profile_restores_persistent_credentials_in_fresh_owned_chromium(
         page.evaluate("localStorage.setItem('entitlement','local-test')")
     with RuntimeContext(env={}) as runtime:
         context = runtime.new_browser_context_for_runtime_config(config)
+        assert all("www.pnas.org" not in tab.url for tab in context.pages)
         page = attach(context)
         navigate_page(page, "https://www.pnas.org/article", timeout_ms=30000)
         assert page.evaluate("localStorage.getItem('entitlement')") == "local-test"
@@ -435,7 +450,7 @@ def test_cancellation_stops_owned_browser_tree(prepared, site, monkeypatch, tmp_
     context = runtime.new_browser_context_for_runtime_config(config)
     manager = context._paper_fetch_navigator
     process = manager.process.process
-    groups = manager.process.groups.copy()
+    children = _child_pids(process.pid) if os.name != "nt" else set()
     owned_processes = _owned_processes(manager)
     work = Path(manager.work_dir.name)
     monkeypatch.setattr(
@@ -452,10 +467,8 @@ def test_cancellation_stops_owned_browser_tree(prepared, site, monkeypatch, tmp_
     assert owned_processes and all(_exited(p) for p in owned_processes)
     assert manager.context is None and manager.browser is None and not work.exists()
     if os.name != "nt":
-        assert groups
-        for group in groups:
-            with pytest.raises(ProcessLookupError):
-                os.killpg(group, 0)
+        assert len(children) >= 2
+        assert not any(_process_running(pid) for pid in children)
 
 
 @pytest.mark.parametrize(
@@ -496,7 +509,7 @@ def test_native_pdf_click_uses_download_bytes_in_same_chromium(
             if href == "/redirect/si.pdf":
                 assert calls.count("/download/si.pdf") == 1
                 assert result.route_diagnostics["capture_event"] == "download"
-            assert context._paper_fetch_navigator.diagnostics["engine"] == "chromium"
+            assert context._paper_fetch_navigator.diagnostics["engine"] == "chrome"
             assert runtime.new_browser_context_for_runtime_config(config) is context
         finally:
             fetcher.close()
@@ -837,7 +850,7 @@ def test_cancellation_interrupts_inflight_managed_navigation(prepared, site, tmp
     assert owner.context is None and owner.browser is None
 
 
-def test_ieee_iframe_pdf_keeps_real_response_or_download_under_scrapling(
+def test_ieee_iframe_pdf_keeps_real_response_or_download_under_solverr(
     prepared, tmp_path, monkeypatch, local_responses
 ):
     from paper_fetch.providers import _ieee_pdf
@@ -881,12 +894,12 @@ def test_ieee_iframe_pdf_keeps_real_response_or_download_under_scrapling(
                 context, response, timeout_ms=10000
             ) as refreshed:
                 assert refreshed.body() == body
-        assert context._paper_fetch_navigator.diagnostics["backend"] == "scrapling"
+        assert context._paper_fetch_navigator.diagnostics["backend"] == "solverr"
     finally:
         owner.close()
 
 
-def test_wiley_page_image_captures_original_bytes_under_scrapling(prepared, tmp_path):
+def test_wiley_page_image_captures_original_bytes_under_solverr(prepared, tmp_path):
     from paper_fetch.providers._wiley_page_assets import WileyPageAssetFetcher
     from paper_fetch.providers.browser_workflow.fetchers.context import (
         BrowserDocumentFetcherOptions,
@@ -919,7 +932,7 @@ def test_wiley_page_image_captures_original_bytes_under_scrapling(prepared, tmp_
             assert result is not None, fetcher.failure_for(asset["url"])
             assert result["body"] == body
             assert fetcher.navigation_count == 1
-            assert fetcher.browser_backend == "scrapling"
+            assert fetcher.browser_backend == "solverr"
         finally:
             fetcher.close()
 
@@ -970,21 +983,30 @@ def test_large_tandf_embedded_table_in_browser(prepared, tmp_path):
 def test_launch_signal_survives_without_launch_arguments(tmp_path, monkeypatch):
     from unittest import mock
 
-    from paper_fetch.providers.browser_runtime.backends import scrapling
+    from paper_fetch.providers.browser_runtime.backends import solverr
 
     executable = tmp_path / "private-browser"
     executable.touch()
     config = BrowserRuntimeConfig("pnas", "10.1073/example", tmp_path, True, None)
-    manager = scrapling.ScraplingManager(config, native_profile=tmp_path)
+    manager = solverr.SolverrManager(config, native_profile=tmp_path)
     process = mock.Mock()
-    process.process.poll.return_value = 1
-    process.error.return_value = f"<launching> {executable} --user-data-dir={tmp_path}\n<process did exit: exitCode=null, signal=SIGTRAP>"
-    monkeypatch.setattr(scrapling, "ManagedProcess", lambda *args: process)
-    monkeypatch.setattr(scrapling, "prepare_chromium", lambda *args, **kw: executable)
+    process.process.poll.return_value = -signal.SIGABRT
+    monkeypatch.setattr(solverr, "ManagedProcess", lambda *args: process)
+    monkeypatch.setattr(
+        solverr,
+        "prepare_solverr",
+        lambda *args, **kw: mock.Mock(
+            source=tmp_path,
+            chrome=executable,
+            driver=executable,
+            chrome_version="159",
+            driver_version="159",
+        ),
+    )
     with pytest.raises(BrowserRuntimeFailure) as err:
         manager.new_context()
     assert err.value.kind == "browser_context_create_failed"
-    assert err.value.details["exit_signal"] == "SIGTRAP"
+    assert err.value.details["exit_signal"] == "SIGABRT"
     assert err.value.details["stage"] == "chromium_launch"
     assert err.value.details["provider"] == "pnas"
     assert str(executable) not in str(err.value) and "--user-data-dir" not in str(

@@ -365,20 +365,22 @@ def test_offline_article_boundaries_and_reading_indexes(doi, tex_count, tmp_path
     controls = page.select(".right-sup > ul > li > a.download_supplementary")
     for report in (article.source_evidence, audit_source(content, article)):
         issues = report["checks"]["issues"]
-        if controls:
-            entries = content.source_inputs.sources.attachments["landing.html"]
-            for pos, (control, entry, issue) in enumerate(
-                zip(controls, entries, issues[:-1], strict=True), 1
-            ):
-                assert not control.has_attr("href") and not entry.targets
-                assert entry.source.node_path.endswith(f"/ul[1]/li[{pos}]/a[1]")
-                assert issue["code"] == "unsupported_media"
-                assert issue["source"] == "landing.html:" + entry.source.node_path
-            assert issues[-1]["code"] == "source_unclaimed"
-            assert issues[-1]["source"] == "attachments"
-            assert issues[-1]["target"] == "supplementary.assets"
-        else:
-            assert not issues
+        assert not issues
+    if controls:
+        entries = content.source_inputs.sources.attachments["landing.html"]
+        files = [r for r in content.extracted_assets if r["kind"] == "supplementary"]
+        for pos, (control, entry, item) in enumerate(
+            zip(controls, entries, files, strict=True), 1
+        ):
+            expected = (
+                "https://www.the-innovation.org/data/article/export-supplementary?id="
+                + control["data"]
+            )
+            assert not control.has_attr("href") and entry.targets == (expected,)
+            assert entry.source.node_path.endswith(f"/ul[1]/li[{pos}]/a[1]")
+            assert item["url"] == expected and item[
+                "heading"
+            ] == control.parent.select_one(".sup-mark").get_text(strip=True)
     files, checks = freeze_reading_artifacts(
         article, tmp_path / "delivery", "none", root=tmp_path
     )
@@ -505,6 +507,10 @@ def test_offline_article_boundaries_and_reading_indexes(doi, tex_count, tmp_path
             assert delivered.count(expected_math) == 1
     assert total == tex_count
     objects = exported["objects"]
+    attachments = [obj for obj in objects if obj["kind"] == "attachment"]
+    assert len(attachments) == len(controls)
+    assert len({obj["object_id"] for obj in attachments}) == len(controls)
+    objects = [obj for obj in objects if obj["kind"] != "attachment"]
     assert len(objects) == len(fragment.select("section > .figure")) + len(
         page.select(
             "#graphicalAbstractInfoEn .graphicalAbstractBorder > img.figure_img"

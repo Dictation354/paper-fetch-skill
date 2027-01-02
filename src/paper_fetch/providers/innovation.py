@@ -3,7 +3,8 @@
 import re
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import asdict
+from dataclasses import asdict, replace
+from pathlib import Path
 from typing import Any
 from urllib.parse import quote, urljoin
 
@@ -15,9 +16,12 @@ from ..extraction.html import decode_html, merge_html_metadata, parse_html_metad
 from ..extraction.html._metadata import include_licenses
 from ..extraction.html.assets import (
     FIGURE_KIND,
+    SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
+    split_body_and_supplementary_assets,
 )
+from ..extraction.html.assets.supplementary import attachment_assets
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
@@ -50,6 +54,7 @@ from ..quality.access_boundary import (
 from ..quality.html_availability import assess_html_fulltext_availability
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, OK, READY
 from ..tracing import fulltext_event
+from ..utils import combine_asset_results
 from ._attribution import byline_payload
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
@@ -546,7 +551,10 @@ class InnovationClient(ProviderClient):
             sources.add(
                 Resource("response.json", "json", original_response, body_url, parent)
             )
-        with sources.extract(self.name, doi, "official_html"):
+        with sources.extract(self.name, doi, "official_html") as registry:
+            registry.declare(
+                attachment_assets(sources.attachments["landing.html"], url)
+            )
             front = _read_landing(deepcopy(page), url, merged)
             sections, markdown, availability = _extract_body(
                 fragment, url, merged, page
@@ -611,6 +619,9 @@ class InnovationClient(ProviderClient):
             else [QUALITY_FLAG_RETAINED_SOURCE_SECTIONS],
         )
 
+    def supplementary_landing_url(self, doi, metadata):
+        return f"https://{_HOST}/article/doi/{quote(normalize_doi(doi), safe='/')}"
+
     def download_related_assets(
         self,
         doi,
@@ -621,11 +632,14 @@ class InnovationClient(ProviderClient):
         asset_profile="all",
         context=None,
     ):
-        return download_assets(
+        body, materials = split_body_and_supplementary_assets(
+            raw_payload.content.extracted_assets, asset_profile=asset_profile
+        )
+        figures = download_assets(
             FIGURE_KIND,
             self.transport,
             article_id=doi,
-            assets=raw_payload.content.extracted_assets,
+            assets=[row for row in body if not row.get("no_binary_required")],
             output_dir=output_dir,
             user_agent=self.user_agent,
             asset_profile=asset_profile,
@@ -634,6 +648,81 @@ class InnovationClient(ProviderClient):
                 asset_download_concurrency=resolve_asset_download_concurrency(self.env),
                 runtime_context=context,
                 fetch_policy="direct_then_browser",
+            ),
+        )
+        files = download_assets(
+            replace(SUPPLEMENTARY_KIND, response_filename=_export_filename),
+            self.transport,
+            article_id=doi,
+            assets=materials,
+            output_dir=output_dir,
+            user_agent=self.user_agent,
+            asset_profile=asset_profile,
+            options=AssetDownloadOptions(
+                headers={"Referer": raw_payload.content.source_url},
+                allowed_hosts=(_HOST,),
+                provider_name=self.name,
+                runtime_context=context,
+                asset_download_concurrency=resolve_asset_download_concurrency(self.env),
+            ),
+        )
+        return combine_asset_results(figures, files)
+
+
+def _export_filename(url, content_type, disposition, path):
+    from email.message import Message
+
+    from ..extraction.image_payloads import payload_mime_type_from_path
+
+    if (
+        not url.startswith(f"https://{_HOST}/data/article/export-supplementary?id=")
+        or content_type.split(";")[0] != "multipart/form-data"
+    ):
+        return None
+    # The export endpoint declares a form, but sends a single raw file.
+    # Use only the server's attachment name when its suffix matches the bytes.
+    message = Message()
+    message["Content-Disposition"] = disposition
+    name = message.get_filename()
+    if (
+        message.get_content_disposition() == "attachment"
+        and name
+        and "/" not in name
+        and "\\" not in name
+        and {".pdf": "application/pdf", ".zip": "application/zip"}.get(
+            Path(name).suffix.lower()
+        )
+        == payload_mime_type_from_path(path)
+    ):
+        return name
+    return None
+
+
+def _attachment_target(link, source_url, rule):
+    # The publisher's click handler submits this control's data value as
+    # the export id. Identical labels and even identical bytes can recur.
+    if (
+        rule == "innovation.supplementary"
+        and source_url.startswith(f"https://{_HOST}/article/doi/")
+        and link.get("href") in (None, "", "javascript:void(0);")
+        and link.css.match(".right-sup > ul > li > a.download_supplementary")
+        and re.fullmatch(r"[0-9]+", str(link["data"]))
+    ):
+        return f"https://{_HOST}/data/article/export-supplementary?id={link['data']}"
+    return None
+
+
+def _material_fields(entry, asset):
+    if entry.rule == "innovation.supplementary" and entry.control.get("href") in (
+        None,
+        "",
+        "javascript:void(0);",
+    ):
+        asset.update(
+            url=entry.targets[0],
+            source_href="",
+            heading=entry.control.parent.select_one(".sup-mark").get_text(
+                " ", strip=True
             ),
         )
 
@@ -646,7 +735,7 @@ def _attachment_role(link, source_url):
         and row
         and row.select_one(".sup-mark")
     ):
-        # The numeric control ID alone does not identify a retrievable file.
+        # Discovery and verified export controls have separate scopes.
         return "attachment", "innovation.supplementary"
     return material_section_role(link, source_url)
 
@@ -657,6 +746,8 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_DEFINITION.catalog,
     client_factory=InnovationClient,
     attachment_role=_attachment_role,
+    attachment_target=_attachment_target,
+    material_fields=_material_fields,
     html_equation=_equation,
     html_rules=ProviderHtmlRules(
         name=_DEFINITION.rules_name,

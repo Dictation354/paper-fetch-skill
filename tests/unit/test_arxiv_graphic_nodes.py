@@ -613,6 +613,7 @@ def test_numbered_figure_owns_interleaved_graphics_and_tabular_panels():
             objects,
             {},
             {},
+            article.sources,
         )
         return {issue.code for issue in checks.issues}
 
@@ -2111,6 +2112,7 @@ def test_constructed_grouped_abstract_graphic_and_each_link_have_distinct_table_
             [table, child],
             {},
             {},
+            result.sources,
         )
         return {issue.code for issue in checks.issues}
 
@@ -2309,6 +2311,7 @@ def test_constructed_standalone_vector_keeps_embedded_references_and_records_one
             figures,
             {},
             {},
+            result.sources,
         )
         return [i.code for i in checks.issues]
 

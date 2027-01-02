@@ -62,7 +62,14 @@ def _graphic_issues(sources, *objects):
     paths = {id(node): path for path, node in source_elements(original)}
     checks = Checks()
     _check_graphics(
-        checks, original.article, sources.resources["primary"], paths, objects, {}, {}
+        checks,
+        original.article,
+        sources.resources["primary"],
+        paths,
+        objects,
+        {},
+        {},
+        sources,
     )
     return {issue.code for issue in checks.issues}
 

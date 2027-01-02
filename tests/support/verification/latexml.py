@@ -1912,6 +1912,7 @@ def check_latexml(
     resource: Resource,
     paths: dict[int, str],
     article: ArticleModel,
+    sources,
 ) -> None:
     rid = resource.resource_id
     registry = article.object_registry
@@ -2286,7 +2287,7 @@ def check_latexml(
             source_url=resource.url,
         )
 
-    _check_graphics(checks, node, resource, paths, objects, links, programs)
+    _check_graphics(checks, node, resource, paths, objects, links, programs, sources)
 
 
 def _caption_images(checks, resource, paths, objects, outer, parent):
@@ -2384,7 +2385,7 @@ def _panel_groups(checks, rid, paths, objects, definitions, outer, parent, graph
     return groups
 
 
-def _check_graphics(checks, node, resource, paths, objects, links, programs):
+def _check_graphics(checks, node, resource, paths, objects, links, programs, sources):
     """Each printed figure owns its media, whether in one float or in a shared layout."""
     rid = resource.resource_id
     pictures = node.select(
@@ -2447,12 +2448,26 @@ def _check_graphics(checks, node, resource, paths, objects, links, programs):
         )
         if svg.select_one("foreignobject img[src]"):
             original = deepcopy(svg)
+            bitmaps = {
+                r.url: r.body for r in sources.resources.values() if r.kind == "image"
+            }
             external = False
             for image in original.select("foreignobject img[src]"):
                 address = image["src"]
                 if address and not address.startswith(("data:image/", "#")):
-                    external = True
-                    image["src"] = public_field(urljoin(resource.url, address))
+                    target = urljoin(resource.url, address)
+                    if target in bitmaps and target.startswith(resource.url + "/"):
+                        image["src"] = (
+                            "data:image/png;base64,"
+                            + base64.b64encode(bitmaps[target]).decode()
+                        )
+                        external |= (
+                            svg.get("width") == svg.get("height") == "1"
+                            and svg.get("viewbox") == "0 0 1 1"
+                        )
+                    else:
+                        external = True
+                        image["src"] = public_field(target)
             delivered = BeautifulSoup(raw.decode(), "xml").find("svg")
             checks.check(
                 "G4",

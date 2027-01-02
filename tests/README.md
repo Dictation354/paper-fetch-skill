@@ -35,7 +35,7 @@ PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
 验证分层和证据规则的集成测试会启动独立的 pytest 子会话。同一配置下的用例共享子会话，
 逐项核对 JUnit 结果。子会话最多使用两个 worker，外层仍按项目默认配置并行运行。
 
-原生 macOS Chromium 生命周期门禁设置 `PYTEST_XDIST_AUTO_NUM_WORKERS=1`，单个用例仍可并发启动多个浏览器进程。测试复用预置的 Patchright 缓存，出版社 profile 在隔离目录中。
+原生 macOS Solverr Chrome 生命周期门禁设置 `PYTEST_XDIST_AUTO_NUM_WORKERS=1`，单个用例仍可并发启动多个浏览器进程。测试复用预置的 Solverr 缓存，出版社 profile 在隔离目录中。
 
 ## 证据台账
 
@@ -73,14 +73,14 @@ PAPER_FETCH_REVIEW_READER_ROOT=/path/to/LitRoot \
 
 LitRoot 需已安装依赖；公式审阅工具用法见[部署指南](../docs/deployment.md#独立-markdown-公式审阅)。
 
-原生 Darwin arm64 验证从安装入口准备 Chromium，再运行受管上下文及 profile 重开测试。
+原生 Darwin arm64 验证从安装入口准备 Solverr Chrome，再运行受管上下文及 profile 重开测试。
 
 ```bash
 PYTHONPATH=src python -m paper_fetch.offline_setup --install-root <temp-dir> --prepare-browsers --non-interactive
-PYTHONPATH=src python -m pytest tests/integration/test_chromium_runtime.py tests/integration/test_elsevier_scrapling.py tests/integration/test_publisher_profiles.py -q
+PYTHONPATH=src python -m pytest tests/integration/test_chromium_runtime.py tests/integration/test_elsevier_solverr.py tests/integration/test_publisher_profiles.py -q
 ```
 
-这些测试使用本地端点验证 Chromium 真实响应、下载和原生目录跨重启的 Cookie/localStorage。Windows 与 WSL 证据各自对应运行的平台。
+这些测试使用本地端点验证 Solverr Chrome 真实响应、下载和原生目录跨重启的 Cookie/localStorage。Windows 与 WSL 证据各自对应运行的平台。
 
 ## Live 测试
 
@@ -136,7 +136,7 @@ PAPER_FETCH_RUN_LIVE=1 PAPER_FETCH_RUN_IEEE_BROWSER_LIVE=1 \
 持续 AWS WAF 页面在 readiness 结束后以 `aws_waf_challenge` skip，不能视为成功访问。
 
 补充材料点击专项使用新目录。`PAPER_FETCH_LIVE_CHROMIUM_PROFILE_SOURCE` 可指定已有合法状态的根目录，
-测试从其中的 `<provider>/chromium/` 复制已关闭的持久 profile 到隔离目录。
+测试从其中的 `<provider>/solverr/` 复制已关闭的持久 profile 到隔离目录。
 无附件、缓存、skip 和访问阻断不算下载成功：
 
 ```bash

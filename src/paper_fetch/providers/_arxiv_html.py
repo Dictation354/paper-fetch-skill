@@ -861,6 +861,7 @@ def _extract_arxiv_html_markdown(
     *,
     metadata: Mapping[str, Any],
     raw: bytes | None = None,
+    bitmap=None,
     catalogue: Mapping[str, Any] | None = None,
 ) -> ArxivHtmlExtraction:
     from ..arxiv_id import canonical_arxiv_doi
@@ -881,7 +882,7 @@ def _extract_arxiv_html_markdown(
     )
     with sources.extract("arxiv", article_id, "browser_html"):
         return _read_article(
-            html_text, source_url, metadata, sources, catalogue=catalogue
+            html_text, source_url, metadata, sources, catalogue=catalogue, bitmap=bitmap
         )
 
 
@@ -891,6 +892,7 @@ def _read_article(
     metadata: Mapping[str, Any],
     sources: DocumentSources,
     *,
+    bitmap=None,
     catalogue: Mapping[str, Any] | None,
 ) -> ArxivHtmlExtraction:
     soup = editable_html(html_text)
@@ -948,7 +950,7 @@ def _read_article(
     # Read title-page layout before either abstract rendering or author notes
     # can register the resource-list badges as independent table graphics.
     _title_badge(article, printed_title, source_url)
-    prepare_arxiv_graphics(article, source_url)
+    prepare_arxiv_graphics(article, source_url, bitmap)
     html_frontmatter = _extract_arxiv_html_frontmatter(
         soup,
         article,

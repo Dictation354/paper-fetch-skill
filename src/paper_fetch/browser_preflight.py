@@ -76,7 +76,7 @@ _NETWORK_TIMEOUT_REASON_CODES = frozenset(
         "pool_timeout",
         "browser_connect_timeout",
         "browser_navigation_timeout",
-        "scrapling_timeout",
+        "solverr_timeout",
         "byparr_timeout",
         "browser_rest_wait_timeout",
     }
@@ -104,7 +104,7 @@ _RUNTIME_REASON_CODES = frozenset(
         BROWSER_CONTEXT_CREATE_FAILED,
         BROWSER_PAGE_CREATE_FAILED,
         "browser_dependency_missing",
-        "scrapling_preparation_failed",
+        "solverr_preparation_failed",
     }
 )
 
@@ -268,7 +268,7 @@ def static_browser_capabilities(
     if selected_backend == "byparr":
         from .browser_runtime_policy import package_versions
 
-        chromium_versions = package_versions(backend="scrapling")
+        chromium_versions = package_versions(backend="solverr")
         package_states = dict(package_states) | dict.fromkeys(chromium_versions, True)
         versions = dict(versions) | chromium_versions
 
@@ -308,6 +308,10 @@ def static_browser_capabilities(
             "headless",
             "timeout_ms",
             "binary_path_configured",
+            "driver_path_configured",
+            "solverr_version",
+            "chromedriver_version",
+            "version_check",
             "profile_dir_configured",
             "user_data_dir_configured",
             "backend",
@@ -332,8 +336,7 @@ def static_browser_capabilities(
         "live_checked": False,
         "publisher_page_checked": False,
         "playwright": package_capability("playwright"),
-        "patchright": package_capability("patchright"),
-        "scrapling": package_capability("scrapling"),
+        "selenium": package_capability("selenium"),
         "browser_runtime": {
             "backend": selected_backend,
             "status": runtime_status,

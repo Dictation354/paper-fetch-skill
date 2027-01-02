@@ -199,7 +199,8 @@ def test_browser_dom_owns_equations_despite_rest_notification(monkeypatch, tmp_p
     assert any(
         item["route"] == "browser_html"
         and item["template"] == "xplore"
-        and item["status"] == "passed"
+        and item["checked"]
+        and not item["missing"]
         for item in evidence["templates"]
     )
     files, check = freeze_reading_artifacts(

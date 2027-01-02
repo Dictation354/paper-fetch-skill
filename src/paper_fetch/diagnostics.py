@@ -9,6 +9,7 @@ from typing import Any, Literal
 from .browser_preflight import static_browser_capabilities
 from .config import (
     BROWSER_BINARY_PATH_ENV_VAR,
+    BROWSER_DRIVER_PATH_ENV_VAR,
     BROWSER_HEADLESS_ENV_VAR,
     BROWSER_PROFILE_DIR_ENV_VAR,
     BROWSER_TIMEOUT_MS_ENV_VAR,
@@ -61,6 +62,7 @@ PROVIDER_STATUS_GROUPS: tuple[ProviderStatusGroup, ...] = (
 _STATIC_SCOPE = "static_configuration_and_local_dependencies"
 _DEFAULT_CONFIGURATION_NAMES = {
     BROWSER_BINARY_PATH_ENV_VAR,
+    BROWSER_DRIVER_PATH_ENV_VAR,
     BROWSER_HEADLESS_ENV_VAR,
     BROWSER_PROFILE_DIR_ENV_VAR,
     BROWSER_TIMEOUT_MS_ENV_VAR,

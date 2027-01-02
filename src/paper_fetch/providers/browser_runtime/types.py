@@ -24,9 +24,10 @@ class BrowserRuntimeConfig:
     user_agent: str | None
     timeout_ms: int = DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS
     binary_path: str | None = None
+    driver_path: str | None = None
     profile_dir: Path | None = None
     user_data_dir: Path | None = None
-    backend: str = "scrapling"
+    backend: str = "solverr"
     browser_cache_dir: Path | None = None
     browser_budget_ms: int | None = None
     fulltext_timeout_ms: int | None = None

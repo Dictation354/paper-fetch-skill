@@ -87,8 +87,9 @@ jobs:
           PY
       - name: Prepare pinned browsers for local browser contracts
         run: |
-          uv run python -m patchright install --with-deps --no-shell chromium
-          uv run python -c 'from invisible_playwright import ensure_binary; ensure_binary()'
+          uv run python -m playwright install-deps chromium
+          uv run python -m paper_fetch.offline_setup --install-root "$RUNNER_TEMP/browser-setup" --prepare-browsers --non-interactive --result "$RUNNER_TEMP/browser-setup.txt"
+          grep -F "Browser preparation: ready" "$RUNNER_TEMP/browser-setup.txt"
       - run: PYTHONPATH=src uv run python -m pytest tests/integration -q
         env:
           PAPER_FETCH_FORMULA_TOOLS_DIR: ${{ github.workspace }}/.formula-tools
@@ -138,9 +139,9 @@ jobs:
             "$smoke_python" -c "import importlib.util; import paper_fetch.cli; assert importlib.util.find_spec('mcp') is None"
             "$smoke_python" -m paper_fetch.cli --version
             if [ "$install_kind" = "full" ]; then
-              "$smoke_python" -c "import pymupdf, lxml, pymupdf4llm, trafilatura; from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation; verify_runtime_package_installation()"
+              "$smoke_python" -c "import pymupdf, lxml, pymupdf4llm; from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation; verify_runtime_package_installation()"
             else
-              "$smoke_python" -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ('pymupdf', 'lxml', 'patchright', 'playwright', 'scrapling', 'pymupdf4llm', 'trafilatura'))"
+              "$smoke_python" -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ('pymupdf', 'lxml', 'selenium', 'playwright', 'websockets', 'pymupdf4llm', 'trafilatura'))"
             fi
           done
 
@@ -176,20 +177,20 @@ jobs:
         run: PYTHONPATH=src uv run python -m pytest tests/integration/test_node_runtime.py -q
       - name: Require native Apple Silicon runner
         run: test "$(uname -m)" = "arm64"
-      - name: Prepare pinned Chromium and verify local launch
+      - name: Prepare pinned Solverr Chrome and verify local launch
         run: |
           PYTHONPATH=src uv run python -m paper_fetch.offline_setup \
             --install-root "$RUNNER_TEMP/chromium-setup" --prepare-browsers \
             --non-interactive --result "$RUNNER_TEMP/chromium-setup.txt"
           grep -F "Browser preparation: ready" "$RUNNER_TEMP/chromium-setup.txt"
-      - name: Verify native Scrapling Chromium sessions and publisher profile reopen
+      - name: Verify native Solverr Chrome sessions and publisher profile reopen
         env:
           # Lifecycle cases already run concurrent Chromium processes on this runner.
           PYTEST_XDIST_AUTO_NUM_WORKERS: "1"
         run: >-
           PYTHONPATH=src uv run python -m pytest -q
           tests/integration/test_chromium_runtime.py
-          tests/integration/test_elsevier_scrapling.py
+          tests/integration/test_elsevier_solverr.py
           tests/integration/test_publisher_profiles.py
       - name: Verify provider page preparation on native macOS
         run: |

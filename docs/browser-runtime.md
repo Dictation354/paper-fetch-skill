@@ -1,6 +1,6 @@
 # Browser runtime ownership
 
-`paper_fetch.providers.browser_runtime` 按出版社和平台选择引擎，并管理线程、context、状态目录与资源释放。Linux 和 Windows x86_64 的 AMS 使用 Byparr；其余浏览器路线使用受管 Scrapling Chromium。目录和安装方式见[浏览器后端](browser-backends.md)及[部署指南](deployment.md#浏览器安装与准备)。
+`paper_fetch.providers.browser_runtime` 按出版社和平台选择引擎，并管理线程、context、状态目录与资源释放。Linux 和 Windows x86_64 的 AMS 使用 Byparr；其余浏览器路线使用受管 Solverr Chrome。目录和安装方式见[浏览器后端](browser-backends.md)及[部署指南](deployment.md#浏览器安装与准备)。
 
 ## 依赖方向
 
@@ -11,7 +11,7 @@ browser_runtime facade (api / html_fetcher / readiness / telemetry) + BrowserRun
         ↓
 RuntimeContext.new_browser_context_for_runtime_config → BrowserSessions（请求独立、线程归属）
         ↓
-PublisherProfileManager → ScraplingManager → AsyncStealthySession (Chromium)
+PublisherProfileManager → SolverrManager → SessionStore → Chrome (ChromeDriver)
                         → ByparrManager → InvisiblePlaywright (AMS)
 ```
 
@@ -55,9 +55,9 @@ bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力�
 请求期限。切换出版社前关闭上一会话并释放锁，不交叉持锁等待。外部占用、归属冲突、
 元数据损坏和等待超时明确报错，不删除引擎原生锁或回退临时会话。
 
-受管子进程启动 Chromium，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
-macOS 检查 Chromium 原生占用锁时保留 `SingletonSocket` 指向的短路径，避免展开文件系统别名后超出 Unix socket 路径长度限制。Chromium 在页面自动重载打断内容读取时，在同一个页面等待 DOM 加载后再读取一次，沿用当前操作的超时预算。
-调用线程未收到主文档响应事件时，可使用 Chromium 子进程为同一页面记录的真实导航响应。已跟踪的 POSIX 子进程组拒绝信号时，清理继续处理其余已跟踪的组，并等待 launcher 退出。
+受管子进程使用 Solverr 启动 Chrome，调用线程经本机 CDP 拿到同一上下文。POSIX launcher 从私有管道获知控制进程退出，启动、空闲或导航期间均可进入关闭流程。5 秒后仍未关闭时，launcher 只回收本次启动的进程组。Windows 由 Job Object 清理所属进程。profile 状态刷新异常时，仍会在释放目录锁前关闭浏览器。配置项见[浏览器后端](browser-backends.md#选择与配置)。
+macOS 检查 Chromium 原生占用锁时保留 `SingletonSocket` 指向的短路径，避免展开文件系统别名后超出 Unix socket 路径长度限制。
+调用线程未收到主文档响应事件时，可使用 同一页面的 Playwright 导航响应。已跟踪的 POSIX 子进程组拒绝信号时，清理继续处理其余已跟踪的组，并等待 launcher 退出。
 Byparr 由调用线程直接持有 Invisible 的原生持久上下文。Firefox 原生占用锁与项目的目录租约共同保护 AMS profile，浏览器关闭后才释放目录租约。
 启动进度与错误写 stderr；CLI stdout 默认只承载逐篇 JSON 回执。
 
@@ -67,7 +67,7 @@ browser profile 的正文策略是内部配置，不改变 CLI schema。provider
 readiness 和允许的资源阻断；具体获取顺序与例外见[provider 指南](providers.md)。
 媒体阻断只作用于相应页面，不扩展到其他 provider 或任意 XHR/fetch。
 
-Chromium 的常规正文路线默认可用 240 秒，首次取得 profile 锁时开始计时。显式设置较短的
+Solverr 的常规正文路线默认可用 240 秒，首次取得 profile 锁时开始计时。显式设置较短的
 `PAPER_FETCH_BROWSER_TIMEOUT_MS` 时按该值计时。正文 DOM、RSC 正文选择器和 IEEE 正文
 REST/DOM 共享 60 秒就绪上限，实际等待取此上限与请求剩余时间中的较短值。就绪后立即
 继续验收。导航、认证、元数据和独立附件索引各按其时限执行。Wiley 点击附件前检查正文
@@ -162,25 +162,25 @@ Cookie、Authorization、storage-state 或原始失败 HTML。
 后端选择、环境变量及状态目录见[浏览器配置](browser-backends.md#选择与配置)，
 版本配对、下载缓存和失败重试见[浏览器安装与准备](deployment.md#浏览器安装与准备)。
 CLI 和 Python API 入口只建立准备作用域，首次使用后端才准备；批次共享准备
-结果，浏览器会话、clients 和认证状态仍按请求隔离。原生 Chromium 本地验证入口见
+结果，浏览器会话、clients 和认证状态仍按请求隔离。原生 Chrome 本地验证入口见
 [测试说明](../tests/README.md)。
 
 ## 诊断边界
 
-Scrapling Chromium 启动期间提前退出时，保留 `browser_context_create_failed`、provider、阶段和可确认的退出信号。优先采用浏览器子进程报告的信号，其次使用启动进程的负返回码。SIGTRAP 只表明退出方式，不能据此判定根因。HTML 失败后成功交付 PDF 时，回执仍保留 HTML 路线的 `failure_details`，紧凑回执不包含启动参数或私有路径。
+Solverr Chrome 启动期间提前退出时，保留 `browser_context_create_failed`、provider、阶段和可确认的退出信号。POSIX 上通过受管进程的负返回码确认退出信号。信号只表明退出方式。HTML 失败后成功交付 PDF 时，回执仍保留 HTML 路线的 `failure_details`，紧凑回执不包含启动参数或私有路径。
 
 `paper-fetch doctor`、解析和帮助命令保持静态、只读。`fetch`、`auth` 和
 `browser-preflight` 在首次实际启动前准备 runtime。预检随后执行 live 页面访问与可选
-原生 profile 更新。Chromium 沿用其现有 Cloudflare interstitial 处理。Byparr 返回页面或下载的原始阻塞结果，由 `auth ams` 人工处理。登录、
+原生 profile 更新。Chrome 等待自动重定向或下载。Byparr 返回页面或下载的原始阻塞结果，由 `auth ams` 人工处理。登录、
 付费、entitlement 与不支持的 challenge 仍遵守访问边界，详见
-[Scrapling Chromium](browser-backends.md#scrapling-chromium)。
+[Solverr Chrome](browser-backends.md#solverr-chrome)。
 
 IEEE preflight 不以初始 HTTP 202 或 `/rest/document/` 请求作为终态：它最多等待
 15 秒，直到 `#article` 包含目标文章号。持续的 AWS WAF 页使用
 `reason_code=aws_waf_challenge`、`status=challenge`，diagnostics 保留
 `challenge_provider=aws_waf` 。
 
-离线包独立打包官方 Node.js 26.15.1，`PLAYWRIGHT_NODEJS_PATH` 默认指向 POSIX 的 `runtime/node/bin/node` 或 Windows 的 `runtime/node/node.exe`，供各平台的 Playwright 与 Patchright 使用。`MATHML_TO_LATEX_NODE_BIN` 使用同一路径。显式环境覆盖继续生效，Playwright 包内原始文件保留。pyee 锁定为 13.0.1。
+离线包独立打包官方 Node.js 26.15.1，`PLAYWRIGHT_NODEJS_PATH` 默认指向 POSIX 的 `runtime/node/bin/node` 或 Windows 的 `runtime/node/node.exe`，供各平台的 Playwright 使用。`MATHML_TO_LATEX_NODE_BIN` 使用同一路径。显式环境覆盖继续生效，Playwright 包内原始文件保留。pyee 锁定为 13.0.1。
 
 ### AMS 正文抓取与认证
 

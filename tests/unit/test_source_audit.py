@@ -35,14 +35,11 @@ def _source(body, heading="<title>T</title>", *, back=""):
     assert raw.content.source_inputs.sources.resources["primary"].body == xml
     original = audit_source(raw.content, article)
     assert not original["checks"]["issues"]
-    assert [(t["template"], t["status"]) for t in original["templates"]] == [
-        ("plos-jats", "passed"),
-        *(
-            [("citation-alternatives", "passed")]
-            if "citation-alternatives" in back
-            else []
-        ),
+    assert [t["template"] for t in original["templates"]] == [
+        "plos-jats",
+        *(["citation-alternatives"] if "citation-alternatives" in back else []),
     ]
+    assert all(t["checked"] and not t["missing"] for t in original["templates"])
     return raw.content, article
 
 
@@ -79,8 +76,20 @@ def test_bare_text_and_tail_order(heading):
     assert any(gate == "G2" for gate, _ in _issues(content, article))
 
 
-def test_deleting_equal_paragraph_from_both_ledger_and_article_is_detectable():
+def test_f15_absent_source_is_recorded_before_comparison():
     content, article = _source(SAME)
+    evidence = audit_source(replace(content, source_inputs=None), article)
+    checks = evidence["checks"]
+    assert not evidence["templates"] and not checks["checked"]
+    assert checks["missing"] == {"G1": 1}
+    assert checks["issues"] == [
+        dict(gate="G1", code="source_unavailable", source="primary", target="")
+    ]
+
+
+@pytest.mark.parametrize("body", [SAME, "<p>Unique paragraph.</p><p>A.</p>"])
+def test_deleting_paragraph_from_both_ledger_and_article_is_detectable(body):
+    content, article = _source(body)
     ledgers = content.source_inputs.sources.ledgers
     original = ledgers["primary"]
     ledgers["primary"] = replace(
@@ -319,6 +328,29 @@ def test_graphic_identity_and_metadata_are_checked_against_the_source(
     else:
         article.metadata.keywords.append("Unrelated")
     assert (gate, code) in _issues(content, article)
+
+
+def test_swapped_figure_and_attachment_origins_do_not_mask_a_wrong_citation():
+    content, article = _source(
+        """<fig id="f1"><label>Figure 1</label>
+        <caption><title>Plot</title><p>Observed.</p></caption>
+        <graphic href="https://example.test/primary.png"/></fig>
+        <supplementary-material id="s1" href="https://example.org/one.csv">
+        <label>Data</label></supplementary-material>""",
+        back="""<back><ref-list><ref id="r1"><label>1</label>
+        <mixed-citation>Study. <pub-id pub-id-type="doi">10.1234/abc</pub-id></mixed-citation>
+        </ref></ref-list></back>""",
+    )
+    figure, material = article.object_registry.objects.values()
+    figure.origins, material.origins = material.origins, figure.origins
+    article.references[0].doi = "10.1234/other"
+
+    issues = audit_source(content, article)["checks"]["issues"]
+    assert {
+        ("object_missing", "fig[1]", "object_registry.objects"),
+        ("source_entry_missing", "supplementary-material[1]", "supplementary.assets"),
+        ("reference_target_mismatch", "pub-id[1]", "references[0]"),
+    } <= {(i["code"], i["source"].split("/")[-1], i["target"]) for i in issues}
 
 
 @pytest.mark.parametrize(

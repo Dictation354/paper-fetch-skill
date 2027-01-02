@@ -414,7 +414,6 @@ verify_macos_native_bundle() {
   done < <(find "$BUNDLE_SOURCE_ROOT/formula-tools/lib" -type f -print0 2>/dev/null)
   verify_macos_node_runtime "$playwright_node"
   verify_macos_node_runtime "$BUNDLE_SOURCE_ROOT/runtime/site-packages/playwright/driver/node"
-  verify_macos_node_runtime "$BUNDLE_SOURCE_ROOT/runtime/site-packages/patchright/driver/node"
 }
 
 check_macos_bundle_quarantine() {
@@ -715,7 +714,7 @@ from paper_fetch.browser_runtime_policy import selected_backend
 
 cache = Path(sys.argv[1])
 markers = sorted(cache.glob("*/INSTALLATION_COMPLETE"))
-assert any(marker.parent.name.startswith("chromium-") for marker in markers)
+assert {marker.parent.name.split("-")[0] for marker in markers} == {"chrome", "chromedriver", "solverr"}
 assert not list(cache.glob("chromium_headless_shell-*"))
 for marker in markers:
     print(marker, marker.stat().st_mtime_ns)

@@ -24,6 +24,12 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     for name, version in BROWSER_VERSIONS.items():
         _install_fake_distribution(site_packages, name, version)
 
+    path = Path("paper_fetch/providers/browser_runtime/solverr-manifest.json")
+    (site_packages / path).parent.mkdir(parents=True, exist_ok=True)
+    (site_packages / path).write_bytes(
+        (Path(__file__).resolve().parents[2] / "src" / path).read_bytes()
+    )
+
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
     (formula_package / "package.json").write_text(
@@ -81,8 +87,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                 "components": {
                     "node_runtime": node_runtime,
                     "browser": {
-                        "backend": "scrapling",
-                        "engine": "chromium",
+                        "backend": "solverr",
+                        "engine": "chrome",
                         "provider_backends": {"ams": "byparr"},
                         "package_versions": BROWSER_VERSIONS,
                     },
@@ -146,9 +152,17 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "playwright-driver-node",
         "texmath.exe",
     }
+    downloads = dependency["browser"].pop("on_demand")
+    assert downloads["solverr"]["license"] == "GPL-3.0-only"
+    assert downloads["solverr"]["version"] == "1.11.0"
+    for name in ("chrome", "chromedriver"):
+        assert downloads[name]["url"].endswith(
+            f"/159.0.8154.112/win64/{name}-win64.zip"
+        )
+        assert len(downloads[name]["sha256"]) == 64
     assert dependency["browser"] == {
-        "backend": "scrapling",
-        "engine": "chromium",
+        "backend": "solverr",
+        "engine": "chrome",
         "provider_backends": {"ams": "byparr"},
         **{
             f"{name.replace('-', '_')}_python_package": {
@@ -196,8 +210,8 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     assert sbom["specVersion"] == "1.6"
     component_names = {component["name"] for component in sbom["components"]}
     assert {
-        "scrapling",
-        "patchright",
+        "selenium",
+        "websockets",
         "playwright",
         "invisible-playwright",
         "invisible-core",

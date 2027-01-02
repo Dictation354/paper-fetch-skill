@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import time
 import urllib.parse
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -167,6 +169,7 @@ class ArxivClient(ProviderClient):
                 info["source_url"],
                 info["content_type"],
                 catalogue=metadata if page else None,
+                retained=bundle.resources,
             )
         return self._payload_with_abstract_metadata(
             payload,
@@ -452,13 +455,46 @@ class ArxivClient(ProviderClient):
                 NO_RESULT, "arXiv official HTML candidate did not return HTML."
             )
         return self._extract_html_payload(
-            abstract_metadata, body, final_url, content_type, catalogue=catalogue
+            abstract_metadata,
+            body,
+            final_url,
+            content_type,
+            catalogue=catalogue,
+            browser=browser,
         )
 
     def _extract_html_payload(
-        self, abstract_metadata, body, final_url, content_type, *, catalogue=None
+        self,
+        abstract_metadata,
+        body,
+        final_url,
+        content_type,
+        *,
+        catalogue=None,
+        browser=None,
+        retained=None,
     ):
+        from ..asset_budget import DEFAULT_ASSET_MAX_PIXELS
         from ..source_snapshot import SourceInputs
+        from ._arxiv_graphics import verified_bitmap
+
+        images = {}
+
+        @cache
+        def bitmap(url):
+            name = "arxiv-" + hashlib.sha256(url.encode()).hexdigest() + ".image"
+            if browser is None:
+                data = (retained or {}).get(name)
+                limit = DEFAULT_ASSET_MAX_PIXELS
+            else:
+                data = browser.read_bitmap(url)
+                if not data:
+                    return None
+                limit = browser.runtime.asset_budget.max_pixels
+            if data and verified_bitmap(data, limit):
+                images[name] = url, data
+                return data
+            return None
 
         html_text = body.decode("utf-8", errors="replace")
         extraction = _extract_arxiv_html_markdown(
@@ -467,7 +503,14 @@ class ArxivClient(ProviderClient):
             metadata=abstract_metadata,
             raw=body,
             catalogue=catalogue,
+            bitmap=bitmap,
         )
+        inputs = SourceInputs(
+            parameters={"arxiv_id": abstract_metadata["arxiv_id"]},
+            sources=extraction.sources,
+        )
+        for name, (url, data) in images.items():
+            inputs.add_resource(name, data, url, "image")
         return build_provider_payload(
             provider=self.name,
             route_kind="html",
@@ -475,10 +518,7 @@ class ArxivClient(ProviderClient):
             source_url=final_url,
             content_type=content_type,
             body=body,
-            source_inputs=SourceInputs(
-                parameters={"arxiv_id": abstract_metadata["arxiv_id"]},
-                sources=extraction.sources,
-            ),
+            source_inputs=inputs,
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.merged_metadata,

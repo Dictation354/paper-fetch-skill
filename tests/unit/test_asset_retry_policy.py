@@ -310,7 +310,7 @@ def test_browser_refresh_retries_in_source_order_with_one_shared_control(tmp_pat
         "10.5555/example", tmp_path, "body", [first, second], []
     )
     recovery = BrowserAssetRecoveryContext(
-        SimpleNamespace(backend="scrapling", headless=True),
+        SimpleNamespace(backend="solverr", headless=True),
         object(),
         "pnas",
         "offline",

@@ -1466,7 +1466,7 @@ main() {
   echo "Install directory: $INSTALL_ROOT"
   echo "Python interpreter: $PYTHON_BIN"
   echo "Open a new shell, or activate the current one with: source $INSTALL_ROOT/activate-offline.sh"
-  echo "Default browser backend: Scrapling Chromium (headless: $(browser_headless_value))"
+  echo "Default browser backend: Solverr Chrome (headless: $(browser_headless_value))"
   browser_preparation_summary
   echo "Browser preparation runs by default and may download the pinned browser engines."
   echo "--skip-browser-prepare skips installation preparation only; runtime automatic preparation remains enabled."

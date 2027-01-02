@@ -86,7 +86,7 @@ def test_catalog_routes_and_journal_candidates():
         "assets",
     ]
     assert bundle.browser_pdf_mode == "browser"
-    assert selected_backend(provider="cambridge") == "scrapling"
+    assert selected_backend(provider="cambridge") == "solverr"
     assert "cambridge" in browser_auth_provider_names()
     assert (
         infer_provider_from_doi(DOI)

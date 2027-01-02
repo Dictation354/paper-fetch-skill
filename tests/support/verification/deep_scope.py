@@ -10,7 +10,7 @@ from paper_fetch.extraction.source_ledger import Resource
 from paper_fetch.models.schema import ArticleModel
 from paper_fetch.models.segments import ListBlock, Paragraph, walk_content
 
-from .fidelity import Checks, TemplateCheck
+from .fidelity import Checks
 from .fidelity_templates import Template
 from .inline_fidelity import check_content, model_events, source_events
 from .latexml import check_arxiv_page, check_equations, check_latexml
@@ -20,36 +20,29 @@ from .publisher_regions import annual_navigation
 
 def reconcile_templates(
     expected: Iterable[Template], executed: Mapping[Template, Checks]
-) -> tuple[TemplateCheck, ...]:
+) -> list[dict]:
+    """Record which resource checks actually ran, even when there are no findings."""
     results = []
     for spec in expected:
         run = executed.get(spec)
-        codes: tuple[str, ...] = ()
+        missing = None
         if not spec.version:
-            status = "not_enabled"
-            codes = ("template_not_enabled",)
-        elif run is None or not run.checked or run.missing:
-            status = "failed_to_run"
-            codes = ("template_check_incomplete",)
-        elif run.issues:
-            status = "degraded"
-            codes = tuple(sorted({item.code for item in run.issues}))
-        else:
-            status = "passed"
+            missing = "template_not_enabled"
+        elif run and run.missing:
+            missing = "template_check_incomplete"
+        elif run is None or not run.checked:
+            missing = "template_not_run"
         results.append(
-            TemplateCheck.model_validate(
-                dict(
-                    provider=spec.provider,
-                    route=spec.route,
-                    template=spec.name,
-                    resource_id=spec.resource_id,
-                    rule_version=spec.version,
-                    status=status,
-                    issue_codes=codes,
-                )
+            dict(
+                template=spec.name,
+                resource_id=spec.resource_id,
+                route=spec.route,
+                checked=run.checked.total() if run else 0,
+                issue_count=len(run.issues) if run else 0,
+                missing=missing,
             )
         )
-    return tuple(results)
+    return results
 
 
 def check_template(
@@ -59,6 +52,8 @@ def check_template(
     nodes: dict[str, Node],
     article: ArticleModel,
     template: Template,
+    *,
+    sources=None,
 ) -> None:
     """A signature alone never counts as a template check."""
     registry = article.object_registry
@@ -94,7 +89,7 @@ def check_template(
             checks.fail("G1", "source_region_missing", location, "article.sections")
         elif key == "latexml":
             assert isinstance(node, Tag)
-            check_latexml(checks, node, resource, paths, article)
+            check_latexml(checks, node, resource, paths, article, sources)
         elif key in {"arxiv-abstract", "arxiv-ancillary"}:
             assert isinstance(node, Tag)
             check_arxiv_page(checks, key, node, resource, article)

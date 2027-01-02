@@ -136,8 +136,8 @@ def test_resolve_downloads_full_runtime_extra(
             (destination / project_wheel).write_bytes(b"project")
             (
                 destination
-                / f"scrapling-{CHROMIUM_PACKAGE_PINS['scrapling']}-py3-none-any.whl"
-            ).write_bytes(b"scrapling")
+                / f"selenium-{CHROMIUM_PACKAGE_PINS['selenium']}-py3-none-any.whl"
+            ).write_bytes(b"selenium")
 
     monkeypatch.setattr(module, "_run", fake_run)
     target = f"{module._host_platform()}-{module._host_arch()}-{module._python_tag()}"

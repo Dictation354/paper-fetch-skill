@@ -176,7 +176,7 @@ def test_live_preflight_uses_nested_browser_runtime_availability() -> None:
         )
 
     assert actual is result
-    assert cache == {("wiley", "scrapling"): result}
+    assert cache == {("wiley", "solverr"): result}
     preflight.assert_called_once_with(
         "wiley",
         env={},
@@ -350,7 +350,7 @@ def test_live_fetch_diagnostics_come_from_own_saved_artifact(tmp_path):
 
     from tests.support.live_acceptance import fetch_browser_diagnostics
 
-    path = tmp_path / "diagnostics" / "pnas" / "10.1073_test" / "scrapling.json"
+    path = tmp_path / "diagnostics" / "pnas" / "10.1073_test" / "solverr.json"
     path.parent.mkdir(parents=True)
     path.write_text(
         json.dumps(
@@ -420,7 +420,7 @@ def test_catalog_fetch_never_preflights_and_preserves_actual_failure(
         live.test_catalog_provider_sample_live_body_acceptance(
             sample, {}, tmp_path, records, lambda *a: None
         )
-    saved = json.loads((tmp_path / "scrapling" / "live-acceptance.json").read_text())[
+    saved = json.loads((tmp_path / "solverr" / "live-acceptance.json").read_text())[
         "providers"
     ][0]
     assert saved["preflight"] is None

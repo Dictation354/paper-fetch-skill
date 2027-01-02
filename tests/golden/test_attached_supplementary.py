@@ -53,7 +53,9 @@ from tests.support._paper_fetch_support import (
     sample_article,
 )
 from tests.support.acquired_publisher_inputs import (
+    capture_records,
     capture_url_identity,
+    captured_body,
 )
 
 ROWS = [
@@ -62,6 +64,7 @@ ROWS = [
     if (r := s.get("asset_collection")) and r["include_supplementary"]
 ]
 ROWS += [
+    ("innovation", "10.59717/j.xinn-geo.2026.100215"),
     ("iop", "10.1088/1748-9326/ab7d02"),
     ("rsc", "10.1039/d5gc03562g"),
     ("cambridge", "10.1017/s030500092400045x"),
@@ -179,6 +182,31 @@ def _replay(client, doi, context, output, monkeypatch):
         raw.content.diagnostics["arxiv_ancillary"] = discovery
         expected = [
             detail + "/solve-sparse-opt-check-small." + ext for ext in ("nb", "pdf")
+        ]
+    elif provider == "innovation":
+        from paper_fetch.source_snapshot import SourceSnapshotBundle
+
+        landing, post = capture_records(doi)
+        resources = {
+            entry["resource_id"]: captured_body(doi, entry) for entry in (landing, post)
+        }
+        raw = client.replay_source(
+            SourceSnapshotBundle(
+                {
+                    "doi": doi,
+                    "source_url": source,
+                    "parameters": {"body_url": post["final_url"]},
+                },
+                metadata,
+                json.loads(resources["response.json"])["htmlContent"].encode(),
+                resources,
+            ),
+            context,
+        )
+        raw = client.validate_raw_payload_identity(doi, metadata, raw)
+        expected = [
+            "https://www.the-innovation.org/data/article/export-supplementary?id=4283",
+            "https://www.the-innovation.org/data/article/export-supplementary?id=4292",
         ]
     elif provider == "ieee":
         landing = (folder / "landing.html").read_text()

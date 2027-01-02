@@ -451,7 +451,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         self.assertEqual(kwargs["options"].readiness_budget_seconds, 60.0)
         self.assertIsNotNone(payload.content)
         assert payload.content is not None
-        self.assertEqual(payload.content.diagnostics["html_fetcher"], "scrapling")
+        self.assertEqual(payload.content.diagnostics["html_fetcher"], "solverr")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_html", "ok")),
             trace_facts(

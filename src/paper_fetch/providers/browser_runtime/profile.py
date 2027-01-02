@@ -22,7 +22,7 @@ from ...http.transport import request_cancel_check
 from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from ..base import ProviderFailure
 from .backends.byparr import ByparrManager
-from .backends.scrapling import ScraplingManager
+from .backends.solverr import SolverrManager
 from .paths import _atomic_write_json, default_provider_user_data_dir
 from .types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
@@ -173,7 +173,7 @@ class PublisherProfileManager:
         self.runtime_context = runtime_context
         self.owner_thread = threading.get_ident()
         self.lock = FileLock(str(self.path / PROFILE_LOCK_FILENAME), thread_local=False)
-        self.manager: ScraplingManager | ByparrManager | None = None
+        self.manager: SolverrManager | ByparrManager | None = None
         self.context: Any = None
         self.execution_started_at: float | None = None
         self.metadata: dict[str, Any] = {}
@@ -306,7 +306,7 @@ class PublisherProfileManager:
             )
             self.metadata.update(provider=self.config.provider, backend=backend)
             _atomic_write_json(self.path / METADATA_FILENAME, self.metadata)
-            manager_type = ByparrManager if backend == "byparr" else ScraplingManager
+            manager_type = ByparrManager if backend == "byparr" else SolverrManager
             self.manager = manager_type(
                 self.config,
                 runtime_context=self.runtime_context,

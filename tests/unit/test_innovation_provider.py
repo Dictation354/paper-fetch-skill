@@ -290,11 +290,13 @@ def test_material_discovery_requires_a_control_in_an_explicit_scope():
         <li><a class="download_supplementary" data="4292">Unrelated</a></li>""",
         "lxml",
     )
-    material, unavailable = discover_attachments(
+    material, control = discover_attachments(
         root, provider="innovation", source_url=URL
     )
-    assert unavailable.rule == "innovation.supplementary"
-    assert unavailable.targets == () and unavailable.control["data"] == "4283"
+    assert control.rule == "innovation.supplementary"
+    assert control.targets == (
+        "https://www.the-innovation.org/data/article/export-supplementary?id=4283",
+    )
     assert material.targets[0] == "https://www.the-innovation.org/data/archive.zip"
     assert material.rule == "publisher.material_section"
 
@@ -452,3 +454,20 @@ def test_landing_image_and_ordered_public_summary_are_owned_by_their_panels():
     assert ("G4", "object_binding_unresolved") in issues()
     article.sections.remove(summary)
     assert ("G2", "block_missing") in issues()
+
+
+@pytest.mark.parametrize("filename", ["SI.pdf", "../SI.pdf", "SI.zip", "SI.bin"])
+def test_export_name_requires_matching_attachment(tmp_path, filename):
+    from paper_fetch.providers.innovation import _export_filename
+
+    file = tmp_path / "raw"
+    file.write_bytes(b"%PDF-1.7\n")
+    target = "https://www.the-innovation.org/data/article/export-supplementary?id=4283"
+    disposition = f'attachment; filename="{filename}"'
+    actual = _export_filename(
+        target, "multipart/form-data;charset=utf-8", disposition, file
+    )
+    assert actual == ("SI.pdf" if filename == "SI.pdf" else None)
+    assert _export_filename(URL, "multipart/form-data", disposition, file) is None
+    file.write_bytes(b"<html>Log in</html>")
+    assert _export_filename(target, "multipart/form-data", disposition, file) is None

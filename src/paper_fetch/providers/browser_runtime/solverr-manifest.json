@@ -1,0 +1,46 @@
+{
+  "solverr": {
+    "url": "https://codeload.github.com/unseensnick/Solverr/zip/refs/tags/v1.11.0",
+    "sha256": "ff4ca1b11068ed6a44b3c22a2d8cfeef8536b4b9babe45e17563afc11a6c1652"
+  },
+  "chrome-linux-arm64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux-arm64/chrome-linux-arm64.zip",
+    "sha256": "e843c235a8544e90d5db31d8113d49b3cffc40e57e3701280791a455c2994b5d"
+  },
+  "chrome-linux64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chrome-linux64.zip",
+    "sha256": "6b10f4a9d82f26bff4c2ad4884f3ff955245de7cd8c9ec0745eee485fdd2f4eb"
+  },
+  "chrome-mac-arm64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-arm64/chrome-mac-arm64.zip",
+    "sha256": "5e17989f49537c43cc79c976d395f59fdae24d3e5c819922fd7ead662d9ad743"
+  },
+  "chrome-mac-x64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-x64/chrome-mac-x64.zip",
+    "sha256": "01d22a50096e9d46979845ec0b71ae54c2bc13334a474575ef7c7bd3f6c3a2dd"
+  },
+  "chrome-win64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/win64/chrome-win64.zip",
+    "sha256": "15213afbf51b58d415731ad42d53fac7e2151b534c4325c2b14c5899e9ca9f31"
+  },
+  "chromedriver-linux-arm64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux-arm64/chromedriver-linux-arm64.zip",
+    "sha256": "2e8fe68aceaf8dbcb2333ea7340f94e7c1804cbab17cb425b14da5dba5ddf8af"
+  },
+  "chromedriver-linux64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/linux64/chromedriver-linux64.zip",
+    "sha256": "98c73c3882ea75f7783d6e746ce5e9d03e81132a28c40394e68a52859acd9fa2"
+  },
+  "chromedriver-mac-arm64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-arm64/chromedriver-mac-arm64.zip",
+    "sha256": "6f062480a6263d08979307e794abdc329db52bed031a4813d708dc12c46a4730"
+  },
+  "chromedriver-mac-x64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/mac-x64/chromedriver-mac-x64.zip",
+    "sha256": "a5e7b2b5ed907cffa6f0526fd6b5a242f9b81be1e844794e41e6d548676a5f48"
+  },
+  "chromedriver-win64": {
+    "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.112/win64/chromedriver-win64.zip",
+    "sha256": "5fdd353de54a18eb904c0c5df5d98184e7db6725cc95bbfd1848cb2e6bf8c269"
+  }
+}

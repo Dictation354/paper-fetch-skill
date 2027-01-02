@@ -101,8 +101,8 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 "download_tier": "preview",
                 "downloaded_bytes": 4096,
                 "preview_accepted": True,
-                "browser_backend": "scrapling",
-                "final_fetcher": "scrapling",
+                "browser_backend": "solverr",
+                "final_fetcher": "solverr",
                 "recovery_attempts": [
                     {"stage": "direct", "status": 403},
                     {"stage": "preview_fallback", "reason": "recovered"},
@@ -132,8 +132,8 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         self.assertEqual(figure["original_url"], large.split("?")[0])
         self.assertEqual(downloaded[0]["original_url"], large)
         self.assertTrue(figure["preview_accepted"])
-        self.assertEqual(figure["browser_backend"], "scrapling")
-        self.assertEqual(figure["final_fetcher"], "scrapling")
+        self.assertEqual(figure["browser_backend"], "solverr")
+        self.assertEqual(figure["final_fetcher"], "solverr")
         self.assertEqual(figure["recovery_attempts"][0]["status"], 403)
         self.assertEqual(figure["asset_route"]["route"], "browser")
         self.assertEqual(figure["asset_timing"]["candidate_resolution_ms"], 1.25)
@@ -197,7 +197,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         calls: list[str] = []
 
         class BrowserFetcher:
-            browser_backend = "scrapling"
+            browser_backend = "solverr"
             requires_caller_thread = True
 
             def __call__(self, url, _asset):
@@ -269,7 +269,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         calls: list[str] = []
 
         class BrowserFetcher:
-            browser_backend = "scrapling"
+            browser_backend = "solverr"
             requires_caller_thread = True
 
             def __call__(self, url, _asset):
@@ -320,7 +320,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         }
         recovery = BrowserAssetRecoveryContext(
             transport=transport,
-            runtime=mock.Mock(backend="scrapling", headless=True),
+            runtime=mock.Mock(backend="solverr", headless=True),
             provider="ieee",
             user_agent="test-agent",
             browser_context_seed={},
@@ -356,8 +356,8 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         self.assertEqual(len(result["assets"]), 1)
         downloaded = result["assets"][0]
         self.assertEqual(downloaded["download_tier"], "preview")
-        self.assertEqual(downloaded["browser_backend"], "scrapling")
-        self.assertEqual(downloaded["final_fetcher"], "scrapling")
+        self.assertEqual(downloaded["browser_backend"], "solverr")
+        self.assertEqual(downloaded["final_fetcher"], "solverr")
         self.assertEqual(
             [attempt["stage"] for attempt in downloaded["recovery_attempts"]],
             ["direct", "browser", "direct", "browser", "preview_fallback"],
@@ -833,7 +833,7 @@ class IeeeArticleOriginalTests(unittest.TestCase):
             preserve_seed_page=True
         )
         session.bind(manager=None, context=context, page=page)
-        wrapped = mock.Mock(browser_backend="scrapling", requires_caller_thread=True)
+        wrapped = mock.Mock(browser_backend="solverr", requires_caller_thread=True)
         fetcher = _ieee_asset_recovery._IeeeArticleImageFetcher(wrapped, session)
         original = "https://ieeexplore.ieee.org/mediastore/fig-large.gif"
         preview = original.replace("large", "small")
@@ -894,7 +894,7 @@ class IeeeArticleOriginalTests(unittest.TestCase):
                 )
                 wrapped = mock.Mock(
                     return_value=None,
-                    browser_backend="scrapling",
+                    browser_backend="solverr",
                     requires_caller_thread=True,
                 )
                 wrapped.failure_for.return_value = {"reason": "non_image_response"}

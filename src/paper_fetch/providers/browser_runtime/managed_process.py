@@ -26,7 +26,14 @@ class ManagedProcess:
             config,
             {
                 **settings,
-                "site_paths": [str(Path(path).resolve()) for path in sys.path if path],
+                "site_paths": [
+                    str(Path(__file__).resolve().parents[3]),
+                    *(
+                        str(Path(path).resolve())
+                        for path in sys.path
+                        if Path(path).name in {"site-packages", "dist-packages"}
+                    ),
+                ],
             },
         )
         launcher = Path(__file__).with_name("chromium_launcher.py")
@@ -68,13 +75,10 @@ class ManagedProcess:
             self.close()
             raise
 
-    def error(self) -> str:
-        return self.log.read_text(encoding="utf-8", errors="replace")[-6000:].strip()
-
     def track_process_groups(self) -> None:
         if os.name == "nt" or self.process.poll() is not None:
             return
-        # Patchright's driver can start Chromium as a detached process-group
+        # Chrome can spawn helpers as a detached process-group
         # leader. Retain its group while the controller still owns the tree.
         self.groups.update(descendant_process_groups(self.process.pid))
 

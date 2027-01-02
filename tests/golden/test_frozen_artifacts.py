@@ -19,6 +19,7 @@ from tests.support.replay import build_article_from_fixture, freeze_reading_arti
 
 def _freeze(article, dest, profile):
     artifacts, checks = freeze_reading_artifacts(article, dest, profile, root=REPO_ROOT)
+    assert not checks.publication.issues, checks.publication.issues[:5]
     assert not checks.issues, checks.issues[:5]
     assert checks.checked["G5"] and checks.checked["G6"]
     assert artifacts["body.md"] and artifacts["sections.json"]
@@ -206,9 +207,14 @@ def test_copernicus_original_attachment_sentence_and_link_share_one_owner(
     }
     assert set(figures) == {node["id"] for node in original.select("fig")}
     missing = set(figures.values()) | {item["object_id"]}
-    actual = Counter((issue.gate, issue.code, issue.source) for issue in checks.issues)
-    expected_issues = Counter(("G5", "media_evidence_missing", oid) for oid in missing)
-    expected_issues["G6", "supplementary_not_archived", item["object_id"]] += 1
+    assert not checks.issues
+    actual = Counter(
+        (issue.stage, issue.code, issue.source) for issue in checks.publication.issues
+    )
+    expected_issues = Counter(
+        ("delivery", "media_evidence_missing", oid) for oid in missing
+    )
+    expected_issues["projection", "supplementary_not_archived", item["object_id"]] += 1
     assert actual == expected_issues
 
 

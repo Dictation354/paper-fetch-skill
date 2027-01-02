@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 
 def preparation_targets() -> dict[str, str]:
-    targets = {"Chromium": "pnas"}
+    targets = {"Solverr Chrome": "pnas"}
     if selected_backend(provider="ams") == "byparr":
         targets["Byparr"] = "ams"
     return targets

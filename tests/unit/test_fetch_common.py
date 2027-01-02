@@ -101,32 +101,32 @@ class FetchCommonTests(unittest.TestCase):
 
         self.assertNotIn("arxiv", dependency_names)
 
-    def test_browser_extras_require_scrapling_fetchers(self) -> None:
+    def test_browser_extras_require_selenium(self) -> None:
         with (REPO_ROOT / "pyproject.toml").open("rb") as handle:
             pyproject = tomllib.load(handle)
         with (REPO_ROOT / "uv.lock").open("rb") as handle:
             uv_lock = tomllib.load(handle)
 
         browser = pyproject["project"]["optional-dependencies"]["browser"]
-        (scrapling,) = [
-            req for value in browser if (req := Requirement(value)).name == "scrapling"
+        (selenium,) = [
+            req for value in browser if (req := Requirement(value)).name == "selenium"
         ]
         self.assertEqual(
-            str(scrapling.specifier), f"=={CHROMIUM_PACKAGE_PINS['scrapling']}"
+            str(selenium.specifier), f"=={CHROMIUM_PACKAGE_PINS['selenium']}"
         )
-        self.assertEqual(scrapling.extras, {"fetchers"})
-        self.assertIsNone(scrapling.marker)
+        self.assertFalse(selenium.extras)
+        self.assertIsNone(selenium.marker)
 
-        scrapling_packages = [
+        selenium_packages = [
             package
             for package in uv_lock["package"]
-            if package["name"].casefold() == "scrapling"
+            if package["name"].casefold() == "selenium"
         ]
-        self.assertEqual(len(scrapling_packages), 1)
-        locked_version = Version(scrapling_packages[0]["version"])
+        self.assertEqual(len(selenium_packages), 1)
+        locked_version = Version(selenium_packages[0]["version"])
         self.assertIn(
             locked_version,
-            scrapling.specifier,
+            selenium.specifier,
         )
 
         project_package = next(
@@ -175,7 +175,10 @@ class FetchCommonTests(unittest.TestCase):
             requirement = Requirement(dependency)
             operators = {specifier.operator for specifier in requirement.specifier}
             self.assertTrue(requirement.specifier, dependency)
-            if requirement.name.casefold() in pinned_versions:
+            if (
+                dependency in project["optional-dependencies"]["browser"]
+                and requirement.name.casefold() in pinned_versions
+            ):
                 self.assertEqual(
                     str(requirement.specifier),
                     f"=={pinned_versions[requirement.name.casefold()]}",

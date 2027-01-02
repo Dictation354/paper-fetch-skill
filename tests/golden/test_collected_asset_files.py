@@ -276,10 +276,11 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
         for origin in obj.origins
         if (origin.source.resource_id, origin.source.node_path) in controls
     }
-    assert sorted((i.gate, i.code, i.source) for i in checks.issues) == [
-        *(("G5", "media_evidence_missing", oid) for oid in sorted(missing)),
+    assert not checks.issues
+    assert sorted((i.stage, i.code, i.source) for i in checks.publication.issues) == [
+        *(("delivery", "media_evidence_missing", oid) for oid in sorted(missing)),
         *(
-            ("G6", "supplementary_not_archived", oid)
+            ("projection", "supplementary_not_archived", oid)
             for oid in sorted(missing & materials)
         ),
     ]

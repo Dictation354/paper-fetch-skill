@@ -113,7 +113,7 @@ def test_all_skipped_never_installs_or_prepares(setup, monkeypatch):
     install.assert_not_called()
     prepare.assert_not_called()
     assert not setup.env_file.exists()
-    assert "Chromium" not in setup.summary()
+    assert "Solverr Chrome" not in setup.summary()
 
 
 @pytest.mark.parametrize(
@@ -574,7 +574,7 @@ def test_terminal_configuration_never_prepares_browsers(setup, monkeypatch):
     assert [call.args[0] for call in image.call_args_list] == list(wizard.TOOL_KEYS)
     browser.assert_not_called()
     libraries.assert_not_called()
-    assert "Chromium" not in setup.summary()
+    assert "Solverr Chrome" not in setup.summary()
 
 
 def test_summary_keeps_latest_results_without_progress(setup, capsys):
@@ -583,7 +583,7 @@ def test_summary_keeps_latest_results_without_progress(setup, capsys):
     setup.report("libgtk-3.so.0", "missing")
     setup.report("libgtk-3.so.0", "installing")
     setup.report("libgtk-3.so.0", "ready")
-    setup.report("Chromium", "preparing")
+    setup.report("Solverr Chrome", "preparing")
     progress = capsys.readouterr().out
     assert "checking" in progress and "missing" in progress and "preparing" in progress
     summary = setup.summary()

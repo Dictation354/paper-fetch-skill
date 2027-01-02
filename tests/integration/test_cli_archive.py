@@ -1158,7 +1158,7 @@ def test_old_html_revision_is_not_an_automatic_reuse_candidate(archive_fetch):
     [old] = invoke("fetch", DOI)
     path = Path(old["manifest_path"])
     data = json.loads(path.read_bytes())
-    assert data["extraction_revision"] == 60
+    assert data["extraction_revision"] == 61
     data["extraction_revision"] = 59
     path.write_text(json.dumps(data))
     results[DOI] = ("complete", "Current", "New reading")

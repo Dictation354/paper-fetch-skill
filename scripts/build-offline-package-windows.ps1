@@ -436,13 +436,13 @@ function Write-OfflineReadme {
 
 This installer includes the embedded Python runtime, installed Python packages, formula tools, and image-tools configuration for optional conversion tools.
 The offline build does not bundle Ghostscript/libvips from the build host PATH; AMS EPS/TIFF source figure conversion falls back to webpage JPG/PNG candidates when those tools are unavailable.
-Scrapling, Patchright and Playwright are bundled at pinned versions.
-After core installation, including silent installs, preparation downloads and caches the Chromium revision pinned by Patchright.
+Selenium and Playwright are bundled at pinned versions.
+After core installation, including silent installs, preparation downloads and caches the pinned Solverr source, Chrome and ChromeDriver.
 Use `/SKIPBROWSERPREPARE` to skip preparation. Failures preserve the core installation.
 See `browser-setup-results.txt`. Retry with `python -m paper_fetch.offline_setup --install-root <path> --prepare-browsers`.
 Ghostscript uses the official visible x64 installer (UAC/admin and system registry); libvips keeps the complete official x64 ZIP with DLLs/resources. Tools go under versioned `image-tools` directories; existing valid tools are reused and real EPS/TIFF conversion is checked before saving paths. Optional failures preserve the core installation. See `optional-setup-results.txt` after using the wizard.
 Upgrades preserve credentials and optional tools. Uninstall keeps optional tools by default; interactive cleanup removes only recorded owned tools via the official Ghostscript uninstaller or individually recorded libvips files, preserving user additions. Shared browser caches remain.
-Official Node.js and its license are bundled under `runtime/node/`; the version and official archive hashes are pinned in `installer/manifest.json`. Formula tools, Playwright and Patchright use `runtime/node/node.exe` through `MATHML_TO_LATEX_NODE_BIN` and `PLAYWRIGHT_NODEJS_PATH`. Explicit environment overrides are preserved.
+Official Node.js and its license are bundled under `runtime/node/`; the version and official archive hashes are pinned in `installer/manifest.json`. Formula tools, Playwright use `runtime/node/node.exe` through `MATHML_TO_LATEX_NODE_BIN` and `PLAYWRIGHT_NODEJS_PATH`. Explicit environment overrides are preserved.
 
 Set `PAPER_FETCH_BROWSER_HEADLESS=false` only when running with a display-capable session.
 '@
@@ -532,8 +532,8 @@ function Write-ManifestAndChecksums {
             image_tools = "image-tools"
             browser = [ordered]@{
                 python_package = "runtime/Lib/site-packages"
-                backend = "scrapling"
-                engine = "chromium"
+                backend = "solverr"
+                engine = "chrome"
                 provider_backends = @{ ams = "byparr" }
                 package_versions = $browserVersions
                 browser_binary = "not_bundled"

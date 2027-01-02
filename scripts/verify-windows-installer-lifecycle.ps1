@@ -70,7 +70,7 @@ os.environ["PLAYWRIGHT_NODEJS_PATH"] = str(node)
 from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 result = probe_runtime_status(os.environ, provider="pnas")
 assert result.available, result
-assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "scrapling"
+assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "solverr"
 result = probe_runtime_status(os.environ, provider="ams")
 assert result.available, result
 assert next(check for check in result.checks if check.name == "browser_runtime").details["backend"] == "byparr"
@@ -251,11 +251,11 @@ trust_level = "trusted"
     Invoke-NativeChecked -FilePath $SetupPath -Arguments $installArguments
     $browserResults = Join-Path $installRoot "browser-setup-results.txt"
     if (-not (Select-String -LiteralPath $browserResults -SimpleMatch "Browser preparation: ready" -Quiet)) {
-        throw "Silent fresh install did not prepare both Chromium and Byparr."
+        throw "Silent fresh install did not prepare both Solverr Chrome and Byparr."
     }
     $markers = @(Get-ChildItem -LiteralPath $browserCache -Recurse -Filter INSTALLATION_COMPLETE)
-    if (-not ($markers | Where-Object { $_.Directory.Name -match '^chromium-\d+$' })) {
-        throw "Silent install did not populate the pinned Chromium cache."
+    if (@($markers | Where-Object { $_.Directory.Name -match '^(solverr|chrome-win64|chromedriver-win64)-[0-9.]+$' }).Count -ne 3) {
+        throw "Silent install did not populate the pinned Solverr Chrome cache."
     }
     $firstMarkers = @($markers | ForEach-Object { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
     $installedRuntime = Join-Path $installRoot "runtime/python.exe"
@@ -270,7 +270,7 @@ trust_level = "trusted"
         ForEach-Object { "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)" })
     if ((Compare-Object $firstMarkers $reusedMarkers) -or
         -not (Select-String -LiteralPath $browserResults -SimpleMatch "Browser preparation: ready" -Quiet)) {
-        throw "Installed runtime did not reuse the prepared Chromium cache."
+        throw "Installed runtime did not reuse the prepared Solverr Chrome cache."
     }
     $reusedInvisibleStamp = & $installedRuntime -c $invisibleStamp
     if ($LASTEXITCODE -ne 0 -or $firstInvisibleStamp -ne $reusedInvisibleStamp) {

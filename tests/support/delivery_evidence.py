@@ -354,7 +354,11 @@ def table_delivery(*, example=False):
         objects=objects,
         media_files=[],
     )
-    return paper_request(source, decisions, text), {
+    request = paper_request(source, decisions, text)
+    request.envelope._render_map.definitions = {
+        (oid, part): {"selected"} for oid in ("t1", "t2") for part in (None, "p1")
+    }
+    return request, {
         "body.md": text.encode(),
         "sections.json": encoded(sections),
         "objects.json": encoded(index),

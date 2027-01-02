@@ -41,12 +41,12 @@ def test_supported_platforms_use_pinned_browser_packages(
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
     monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: machine))
     assert policy.supported_platform()
-    assert policy.selected_backend(provider="pnas") == "scrapling"
-    assert policy.engine_name() == "chromium"
+    assert policy.selected_backend(provider="pnas") == "solverr"
+    assert policy.engine_name() == "chrome"
     pins = policy.browser_package_pins()
     byparr = system in {"linux", "win32"} and machine.lower() in {"x86_64", "amd64"}
     assert policy.selected_backend(provider="ams") == (
-        "byparr" if byparr else "scrapling"
+        "byparr" if byparr else "solverr"
     )
     assert set(pins) <= active.keys()
     assert "camoufox" not in active
@@ -65,4 +65,3 @@ def test_supported_platforms_use_pinned_browser_packages(
     for name, version in pins.items():
         assert str(active[name].specifier) == f"=={version}"
         assert active[name].marker is None
-    assert active["scrapling"].extras == {"fetchers"}

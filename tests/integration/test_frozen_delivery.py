@@ -308,7 +308,8 @@ def test_f12_frozen_files_drive_the_authoritative_report(
     assert full["status"] == compact["status"] == ("degraded" if failure else "passed")
     assert full["scope"] == "fulltext" and not full["source_issue_codes"]
     assert bool(full["delivery_issue_codes"]) == bool(failure)
-    assert comparison.source["templates"][0]["status"] == "passed"
+    assert comparison.source["templates"][0]["checked"]
+    assert not comparison.source["templates"][0]["missing"]
     assert not comparison.codes("G1")
     assert bool(comparison.delivery.codes("G5")) == bool(failure)
     if failure:
@@ -1299,7 +1300,6 @@ def test_f15_template_execution_must_match_the_source_and_its_table(
     from dataclasses import replace
 
     from tests.support.verification import source_audit
-    from tests.support.verification.fidelity import Checks, TemplateCheck, summarize
 
     run = source_audit._templates
 
@@ -1320,49 +1320,38 @@ def test_f15_template_execution_must_match_the_source_and_its_table(
         "<tbody><tr><td>Sample</td></tr></tbody></table></table-wrap>"
     )
     row = paper("--format", "markdown", blocks=table)
-    checks = Checks.from_summary(comparison.source["checks"])
-    checks.extend(comparison.delivery)
-    report = summarize(
-        checks,
-        scope="fulltext",
-        templates=map(TemplateCheck.model_validate, comparison.source["templates"]),
-    )
-    assert report.global_gate == "passed"
-    assert report.deep_scope.status == "failed_to_run"
-    assert report.status == "degraded" and report.coverage_level == "partial"
-    parent, child = report.deep_scope.templates
+    assert not comparison.source["checks"]["issues"] and not comparison.delivery.issues
+    parent, child = comparison.source["templates"]
     broken, intact = (child, parent) if field == "missing_child" else (parent, child)
-    assert broken.status == "failed_to_run"
-    assert broken.issue_codes == ("template_check_incomplete",)
-    assert intact.status == "passed"
+    assert broken["missing"] == "template_not_run" and not broken["checked"]
+    assert intact["checked"] and not intact["missing"]
     assert row["target_satisfied"] and "Sample" in Path(row["body_path"]).read_text()
 
 
 @pytest.mark.parametrize("category", ["G1", "G2", "G3", "G4"])
 def test_f15_missing_source_comparisons_are_detected_before_delivery(
-    paper, comparison, category
+    paper, comparison, category, monkeypatch
 ):
-    from tests.support.verification.fidelity import Checks, TemplateCheck, summarize
+    from tests.support.verification.fidelity import _CATEGORY, Checks
 
+    check = Checks.check
+
+    def skip(self, gate, *args, **kwargs):
+        if _CATEGORY.get(gate, gate) != category:
+            check(self, gate, *args, **kwargs)
+
+    monkeypatch.setattr(Checks, "check", skip)
     paper()
-    evidence = comparison.source
-    checks = Checks.from_summary(evidence["checks"])
-    templates = tuple(map(TemplateCheck.model_validate, evidence["templates"]))
-    before = summarize(checks, scope="fulltext", templates=templates)
-    assert before.gates[category].status == "passed"
-    assert checks.checked.pop(category) > 0
-    after = summarize(checks, scope="fulltext", templates=templates)
-    assert after.gates[category].status == "failed_to_run"
-    assert after.gates[category].issue_codes == ("gate_not_run",)
-    assert after.status == "degraded"
+    observed = comparison.source["checks"]["checked"]
+    assert {"G1", "G2", "G3", "G4"} - observed.keys() == {category}
 
 
 @pytest.mark.parametrize(
     ("mode", "expected"),
     [
-        ("skip", "failed_to_run"),
-        ("partial", "failed_to_run"),
-        ("unknown", "not_enabled"),
+        ("skip", "template_not_run"),
+        ("partial", "template_not_run"),
+        ("unknown", "template_not_enabled"),
     ],
 )
 def test_f15_independent_template_checks_do_not_control_reuse(
@@ -1376,7 +1365,6 @@ def test_f15_independent_template_checks_do_not_control_reuse(
     from dataclasses import replace
 
     from tests.support.verification import source_audit
-    from tests.support.verification.fidelity import Checks, TemplateCheck, summarize
 
     identify = source_audit.identify
     with monkeypatch.context() as patch:
@@ -1400,19 +1388,11 @@ def test_f15_independent_template_checks_do_not_control_reuse(
         patch.setattr(source_audit, "identify", templates)
         patch.setattr(source_audit, "_templates", interrupted)
         row = paper()
-    checks = Checks.from_summary(comparison.source["checks"])
-    checks.extend(comparison.delivery)
-    deep = summarize(
-        checks,
-        scope="fulltext",
-        templates=(
-            TemplateCheck.model_validate(row) for row in comparison.source["templates"]
-        ),
+    runs = comparison.source["templates"]
+    assert [r["missing"] for r in runs] == (
+        [None, expected] if mode == "partial" else [expected]
     )
-    code = "template_not_enabled" if mode == "unknown" else "template_check_incomplete"
-    assert deep.deep_scope.status == expected and code in deep.issue_codes
-    assert deep.coverage_level == ("global_only" if mode == "unknown" else "partial")
-    assert deep.global_gate == "passed"
+    assert not comparison.source["checks"]["issues"] and not comparison.delivery.issues
     report = _history(row)["acceptance"]
     assert row["target_satisfied"] and report["overall"] == "complete"
     assert report["fidelity"]["issue_codes"] == []
@@ -2444,9 +2424,9 @@ def test_f15_source_evidence_must_precede_delivery_comparisons(
     with monkeypatch.context() as patch:
         patch.setattr(fetch_runner, "fetch_paper", inject)
         row = paper("--format", "markdown", blocks=table)
-    assert [
-        (item["template"], item["status"]) for item in comparison.source["templates"]
-    ] == [("plos-jats", "passed"), ("table-wrap", "passed")]
+    runs = comparison.source["templates"]
+    assert [item["template"] for item in runs] == ["plos-jats", "table-wrap"]
+    assert all(item["checked"] and not item["missing"] for item in runs)
     for gate in ("G1", "G2", "G3", "G4"):
         assert comparison.source["checks"]["checked"][gate] > 0
         assert not comparison.codes(gate)

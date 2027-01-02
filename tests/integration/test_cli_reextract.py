@@ -585,7 +585,7 @@ def test_revision_59_warm_archive_requires_verified_reextraction(
     )
     receipt = json.loads(capsys.readouterr().out)
     _, updated = load_manifest(Path(receipt["manifest_path"]))
-    assert updated.extraction_revision == updated.fidelity_binding.revision == 60
+    assert updated.extraction_revision == updated.fidelity_binding.revision == 61
     assert updated.reextracted_from.extraction_revision == 59
     assert updated.acquired_at == prior.acquired_at
     assert updated.acceptance.fidelity.status == "passed"

@@ -291,6 +291,7 @@ def validate_contract(
     for key, expected in {
         "profile_subdirectory": policy.CHROMIUM_PROFILE_SUBDIRECTORY,
         "executable_env": policy.CHROMIUM_EXECUTABLE_ENV,
+        "driver_env": policy.CHROMIUM_DRIVER_ENV,
         "controller_lifetime": "private_pipe",
         "article_page_handoff": "request_owner_thread",
         "batch_context_lifetime": "per_request_owner_thread",
@@ -333,7 +334,7 @@ def validate_contract(
     if darwin_ams_backends != {browser.get("ams_backend")}:
         errors.append("browser.ams_backend must match browser_runtime_policy on darwin")
     pinned = {
-        Requirement(f"{name}{'[fetchers]' if name == 'scrapling' else ''}=={version}")
+        Requirement(f"{name}=={version}")
         for name, version in policy.browser_package_pins(expected_backend).items()
     }
     try:
@@ -344,7 +345,7 @@ def validate_contract(
         declared = set()
     if declared != pinned:
         errors.append(
-            "browser.python_requirements must match the pinned Scrapling, Patchright and Playwright versions"
+            "browser.python_requirements must match the pinned Solverr Chrome dependency versions"
         )
     browser_extra = project["project"]["optional-dependencies"]["browser"]
     lock = tomllib.loads((repo_root / "uv.lock").read_text(encoding="utf-8"))

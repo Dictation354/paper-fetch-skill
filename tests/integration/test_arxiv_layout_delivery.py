@@ -78,7 +78,7 @@ def test_f04_f08_latexml_byline_and_equation_layout(
         monkeypatch.setenv(key, value)
     read = _arxiv_html._read_article
 
-    def wrong_page(markup, origin, metadata, sources, *, catalogue):
+    def wrong_page(markup, origin, metadata, sources, *, catalogue, bitmap):
         assert sources.resources["primary"].body == html
         assert catalogue["arxiv_id"] == VERSION
         if change == "removed":
@@ -87,7 +87,9 @@ def test_f04_f08_latexml_byline_and_equation_layout(
             markup = markup.replace("ltx_eqn_table", "ltx_tabular")
         if change == "number":
             markup = markup.replace("(9a)", "(1)")
-        return read(markup, origin, metadata, sources, catalogue=catalogue)
+        return read(
+            markup, origin, metadata, sources, catalogue=catalogue, bitmap=bitmap
+        )
 
     if change == "membership":
         assemble = ArxivClient.to_article_model

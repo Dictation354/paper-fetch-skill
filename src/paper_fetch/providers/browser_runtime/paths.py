@@ -20,7 +20,7 @@ from ...utils import normalize_text, sanitize_filename
 
 def backend_profile_dir(root: Path, backend: str) -> Path:
     path = root.expanduser()
-    return path / CHROMIUM_PROFILE_SUBDIRECTORY if backend == "scrapling" else path
+    return path / CHROMIUM_PROFILE_SUBDIRECTORY if backend == "solverr" else path
 
 
 def default_provider_user_data_dir(

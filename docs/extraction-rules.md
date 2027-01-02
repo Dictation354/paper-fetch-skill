@@ -91,7 +91,8 @@
 - Oxford 仅在纯文本 `.inline-formula` 或 `.tex-math` 节点中移除 `|$…$|` 的外层竖线，正文、图注和单元格沿用同一规则。共享 TeX 渲染器保留来源中的竖线。
 - arXiv 方程同一单元格内的多式、间隔文字和尾文保持在同一对齐位置。式间和式尾文本使用已有 `Text` 的 `equation_join` 和 `equation_suffix` 来源角色，仅影响所在方程。无这两个角色的旧片段沿用原有分格。若公式内嵌的 SVG 和原始 TeX 指令能按顺序逐一对应，在式中保留图形标识，在同一段的公式下方按源顺序逐行交付图片。每幅图独立绑定对象和字节区间，保留公式转换降级诊断。布局表不产生数据表单元格归属。
 - arXiv 中无标记的扉页只在同版题名、署名、摘要和目录前的结构均可核实时拆分。表格中有独立 SVG 的箭头数值，按原图保存箭头与数值的替代文字、覆盖底色及完整图形。没有本地文件时，只在本格中用转义后的文字和明确的六位底色表示，禁止把数据网址写入表格。已有本地文件时显示原图。两者均定位到同一对象。旧表示缺少 `source_locator.background_color` 时沿用原有图像规则。
-- arXiv SVG 的 `foreignObject` 内嵌图片保留位置和重复次数。仅在转存副本中将可验证的同版目录地址解析为绝对地址，脱敏查询参数。依赖外图的每幅 SVG 记录一条 `unsupported_media`，定位到 `embedded_image`。该事实只影响本篇的对象报告，独立附件发现沿用原规则。交付与读回使用表示已有的获取来源，核对版本化页面、片段、SVG 根 ID 和字节摘要。缺少来源的旧文件不能据此判为已核实。
+- arXiv SVG 中的 `foreignObject` 按原位保留每次图片引用。正文图片请求仅从当前官方版本目录读取明确引用的 PNG。核对最终地址、响应类型、文件头、尺寸、分块校验和解压后的行数据。只在转存副本中嵌入已验证的原字节，保持原 SVG 结构、视口、文字和坐标。重复位置共用同一份快照资源，按完整版本化 URL 的 SHA-256 关联。离线重提取只读快照。未请求、缺字节、跨版本、无法核实或单位画布裁切时仍报告 `unsupported_media` 并定位到 `embedded_image`。交付和读回继续核对来源页面、片段、根 ID 及文件摘要。
+- Innovation 只为已核对论文落地页补充材料列表中的 `download_supplementary` 控件解析同源导出地址。使用原始数字 ID 和对应行的标记，保留指向相同内容的不同控件。导出响应使用 `multipart/form-data` 时，仅在未重定向且附件名后缀与原始文件签名匹配时采用 PDF 或 ZIP 文件名。已有结构化表格无需下载图片。
 - 已转换的公式节点作为不透明内容保留，不因外围来源容器仍带公式类名而再次转成缺失占位。MathML 的普通可访问性描述不当作 TeX；显式 TeX 节点、注解及含 TeX 命令的 alttext 沿既有验证链路使用。行内数学及反斜杠分隔符不跨段落吞并正文标题。
 - 图像候选不使用同篇书目或章节的 fragment 地址。浮动图引用复用来源对象 ID，保留仅显示局部标签的成组引用；脚注控件规范化保留来源上下标，重复调用不叠加括号。
 - arXiv LaTeXML 的脚注跟随来源段落，保留正文中的注号及作者说明，去除注释展示组件的重复回引。附录中的 SVG 图文块保持原位。Copernicus 保留正文上标注号，脚注集中到参考文献前的 `Notes` 节。
@@ -1026,7 +1027,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 - 代表性 replay：
   - [`../tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/original.html`](../tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/original.html)：Silverchair 正文、图表、附件和参考文献来源。
   - [`../tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/original.html`](../tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/original.html)：Silverchair 公式、图表和参考文献来源。
-  - [`../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf`](../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf)：历史存档由当时的 Camoufox 捕获，记录 `article-pdf` 回退。ACS 当前使用 [Scrapling Chromium](browser-backends.md)。
+  - [`../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf`](../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf)：历史存档由当时的 Camoufox 捕获，记录 `article-pdf` 回退。ACS 当前使用 [Solverr Chrome](browser-backends.md)。
 - 边界说明：
   - figure normalization 把一个 `.fig.fig-section` 折叠成一条带 label/caption 的正文图，不输出 `Open figure viewer`、`View Large`、`Close modal` 或重复 modal 文本；`/view-large/figure/` 仅保留为来源关联，不触发额外查看器请求；正文真实 `DownloadImage.aspx` 包装必须继续解析为签名原图，CDN `m_*.png` 按 preview 质量规则处理。
   - references 必须从清洗前的 `.ref-list .ref` 提取可见 citation；优先读取 `.year`，并移除 Crossref/ADS/OpenURL 操作 chrome，再由 provider 渲染一份编号 references。

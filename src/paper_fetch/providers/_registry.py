@@ -254,6 +254,7 @@ class ProviderBundle:
     terminal_error_category: str | None = None
     attachment_role: Callable[[Tag, str], tuple[str, str] | None] | None = None
     unavailable_material: Callable[[Tag, str], bool] | None = None
+    attachment_target: Callable[[Tag, str, str], str | None] | None = None
     attachment_alias: Callable[[Tag, str, str], tuple[str, bool] | None] | None = None
     # Repeated file controls share both a publisher ID and a public target.
     attachment_identity: Callable[[Tag, str, str], tuple[str, str] | None] | None = None

@@ -45,7 +45,7 @@ def prepared_browser(monkeypatch=None, *, headless=True, main_world_eval=False):
             user_agent=None,
             binary_path=str(prepared_executable()),
             profile_dir=Path(directory) / "profile",
-            backend="scrapling",
+            backend="solverr",
         )
         with browser_context(config) as session:
             yield session.context.browser

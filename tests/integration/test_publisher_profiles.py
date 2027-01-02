@@ -36,7 +36,7 @@ def config(tmp_path):
 def test_same_directory_threads_queue_and_different_publishers_do_not(
     config, monkeypatch
 ):
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     first, _ = open_browser_context(config)
     entered = threading.Event()
     waiting = threading.Event()
@@ -75,7 +75,7 @@ def test_same_directory_threads_queue_and_different_publishers_do_not(
 def test_process_lease_wait_obeys_cancel_deadline_and_releases_on_exception(
     config, monkeypatch
 ):
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     path = profile.profile_path(config)
     path.mkdir(parents=True)
     process = subprocess.Popen(
@@ -111,7 +111,7 @@ def test_process_lease_wait_obeys_cancel_deadline_and_releases_on_exception(
         def new_context(self):
             raise RuntimeError("native launch failed")
 
-    monkeypatch.setattr(profile, "ScraplingManager", BrokenNative)
+    monkeypatch.setattr(profile, "SolverrManager", BrokenNative)
     with pytest.raises(BrowserRuntimeFailure, match="native launch failed") as error:
         open_browser_context(config)
     assert error.value.kind == "browser_profile_load_failed"
@@ -120,7 +120,7 @@ def test_process_lease_wait_obeys_cancel_deadline_and_releases_on_exception(
 
 
 def test_browser_closes_before_releasing_profile_if_refresh_raises(config, monkeypatch):
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     manager, _ = open_browser_context(config)
     lock_path = profile.profile_path(config) / profile.PROFILE_LOCK_FILENAME
     browser = manager.manager
@@ -336,7 +336,7 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
 def test_external_native_socket_is_reported_without_removing_it(config, monkeypatch):
     import socket
 
-    monkeypatch.setattr(profile, "ScraplingManager", NativeProfileDouble)
+    monkeypatch.setattr(profile, "SolverrManager", NativeProfileDouble)
     path = profile.profile_path(config)
     path.mkdir(parents=True)
     native_lock = path / "SingletonSocket"
@@ -373,7 +373,7 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
     from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
     from paper_fetch.providers.browser_runtime.preparation import browser_cache_dir
 
-    manager = profile.ScraplingManager
+    manager = profile.SolverrManager
     if selected_backend(provider=provider) == "byparr":
         prepare_offline_byparr(monkeypatch)
         monkeypatch.setenv("BROWSER_TIMEZONE", "UTC")

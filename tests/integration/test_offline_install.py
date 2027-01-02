@@ -101,7 +101,7 @@ def _fake_python_script(
         state="${{PAPER_FETCH_TEST_PREPARATION_STATE:-ready}}"
         if [[ "$state" != 'missing' ]]; then
           printf 'Browser preparation: %s\\n' "$state" > "$result_path"
-          printf 'Chromium: ready\\n' >> "$result_path"
+          printf 'Solverr Chrome: ready\\n' >> "$result_path"
         fi
         exit "${{PAPER_FETCH_TEST_PREPARATION_EXIT:-0}}"
       fi
@@ -286,7 +286,7 @@ class OfflineInstallTests(unittest.TestCase):
             bundle / "scripts" / "skill_integrity.py",
         )
         _write_file(
-            bundle / "runtime" / "site-packages" / "scrapling" / "__init__.py", "\n"
+            bundle / "runtime" / "site-packages" / "solverr" / "__init__.py", "\n"
         )
         _write_executable(
             bundle / "runtime" / "node" / "bin" / "node",
@@ -495,7 +495,7 @@ class OfflineInstallTests(unittest.TestCase):
                 f"{fake_bin / 'python3'}\n",
             )
             self.assertIn(
-                "Default browser backend: Scrapling Chromium (headless: true)",
+                "Default browser backend: Solverr Chrome (headless: true)",
                 result.stdout,
             )
 
@@ -1187,7 +1187,7 @@ exec /bin/mv "$@"
             self.assertNotIn("CLOAKBROWSER_", offline_env)
             self.assertIn('PAPER_FETCH_BROWSER_HEADLESS="false"', offline_env)
             self.assertIn(
-                "Default browser backend: Scrapling Chromium (headless: false)",
+                "Default browser backend: Solverr Chrome (headless: false)",
                 result.stdout,
             )
             self.assertIn("--prepare-browsers", result.stdout)

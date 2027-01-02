@@ -28,6 +28,7 @@ class AssetDownloadKind:
     response_block_reason: Callable[[str | None, bytes], str | None]
     failure_template: Callable[..., dict[str, Any]]
     output_subdir: Callable[[Mapping[str, Any]], Path | None]
+    response_filename: Callable[[str, str, str, Path], str | None] | None = None
 
 
 def _dedupe_asset_urls(asset: Mapping[str, Any], fields: tuple[str, ...]) -> list[str]:

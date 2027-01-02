@@ -378,7 +378,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
             browser_context_seed={
                 "browser_cookies": [{"name": "sid", "value": "one"}],
                 "browser_final_url": landing_url,
-                "paper_fetch_html_fetcher": "scrapling",
+                "paper_fetch_html_fetcher": "solverr",
             },
         )
 
@@ -397,12 +397,12 @@ class IeeeProviderRouteTests(unittest.TestCase):
             )
 
         self.assertEqual(attempt.article_number, article_number)
-        self.assertEqual(attempt.acquisition_source, "scrapling_browser")
+        self.assertEqual(attempt.acquisition_source, "solverr_browser")
         self.assertEqual(
             attempt.browser_context_seed["browser_cookies"][0]["name"], "sid"
         )
         self.assertTrue(attempt.diagnostics["browser_attempted"])
-        self.assertEqual(attempt.diagnostics["browser_backend"], "scrapling")
+        self.assertEqual(attempt.diagnostics["browser_backend"], "solverr")
         mocked_load.assert_called_once()
         mocked_browser.assert_called_once()
         browser_kwargs = mocked_browser.call_args.kwargs
@@ -846,7 +846,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
         self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(
             raw_payload.content.diagnostics["browser_html"]["fetcher"],
-            "scrapling_ieee_html",
+            "solverr_ieee_html",
         )
         self.assertEqual(
             raw_payload.content.diagnostics["browser_html"]["payload_source"],

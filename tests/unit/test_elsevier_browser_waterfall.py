@@ -186,7 +186,7 @@ def test_macos_keeps_elsevier_browser_stages(monkeypatch, tmp_path):
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider="elsevier", doi=DOI
     )
-    assert selection.selected_backend(provider="elsevier") == "scrapling"
+    assert selection.selected_backend(provider="elsevier") == "solverr"
     assert config.user_data_dir.parent.name == "elsevier"
 
 
@@ -247,7 +247,7 @@ def test_real_html_paywall_signal_stops_before_both_pdf_routes(monkeypatch):
     client.deps = replace(
         client.deps,
         load_runtime_config=lambda *a, **k: SimpleNamespace(
-            timeout_ms=120000, backend="scrapling"
+            timeout_ms=120000, backend="solverr"
         ),
         ensure_runtime_ready=lambda config: None,
         fetch_html_with_browser=lambda *a, **k: BrowserFetchedHtml(

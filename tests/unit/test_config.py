@@ -328,11 +328,9 @@ class ConfigTests(unittest.TestCase):
             Path(tmpdir).expanduser() / "paper-fetch" / "publisher-browser-profiles"
         )
         self.assertEqual(
-            science_runtime.user_data_dir, expected_root / "science" / "chromium"
+            science_runtime.user_data_dir, expected_root / "science" / "solverr"
         )
-        self.assertEqual(
-            pnas_runtime.user_data_dir, expected_root / "pnas" / "chromium"
-        )
+        self.assertEqual(pnas_runtime.user_data_dir, expected_root / "pnas" / "solverr")
         self.assertNotEqual(science_runtime.user_data_dir, pnas_runtime.user_data_dir)
 
     def test_chromium_runtime_config_does_not_use_shared_tool_user_agent_for_browser(

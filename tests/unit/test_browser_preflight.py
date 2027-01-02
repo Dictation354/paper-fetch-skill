@@ -76,7 +76,7 @@ def _fake_markdown(markdown_title: str = "Sample"):
 
 def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> None:
     monkeypatch.setattr(
-        "paper_fetch.browser_runtime_policy.engine_name", lambda: "scrapling"
+        "paper_fetch.browser_runtime_policy.engine_name", lambda: "solverr"
     )
     status = ProviderStatusResult(
         provider="wiley",
@@ -89,7 +89,7 @@ def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> No
                 "ok",
                 "configured",
                 details={
-                    "backend": "scrapling",
+                    "backend": "solverr",
                 },
             ),
             build_provider_status_check(
@@ -98,7 +98,7 @@ def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> No
                 "dependencies import",
                 details={
                     "runtime_valid": True,
-                    "packages": {"playwright": True, "scrapling": True},
+                    "packages": {"playwright": True, "selenium": True},
                 },
             ),
         ],
@@ -112,7 +112,7 @@ def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> No
     assert report["live_checked"] is False
     assert report["publisher_page_checked"] is False
     assert report["playwright"]["available"] is True
-    assert report["scrapling"]["available"] is True
+    assert report["selenium"]["available"] is True
 
 
 def test_browser_preflight_uses_configured_chromium_storage_path(
@@ -182,7 +182,7 @@ def test_browser_preflight_uses_configured_chromium_storage_path(
         result.final_url == "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.15322"
     )
     assert result.profile_dir == (
-        tmp_path / "paper-fetch" / "publisher-browser-profiles" / "wiley" / "chromium"
+        tmp_path / "paper-fetch" / "publisher-browser-profiles" / "wiley" / "solverr"
     )
     assert captured["publisher"] == "wiley"
     assert captured["candidate_urls"] == [
@@ -193,11 +193,7 @@ def test_browser_preflight_uses_configured_chromium_storage_path(
     assert isinstance(runtime, BrowserRuntimeConfig)
     assert (
         runtime.user_data_dir
-        == tmp_path
-        / "paper-fetch"
-        / "publisher-browser-profiles"
-        / "wiley"
-        / "chromium"
+        == tmp_path / "paper-fetch" / "publisher-browser-profiles" / "wiley" / "solverr"
     )
     ensure_runtime_ready.assert_called_once_with(runtime)
     runtime_env = captured["env"]
@@ -379,7 +375,7 @@ def test_browser_preflight_uses_custom_target_and_disables_storage_write(
 
     assert result.ready is True
     assert result.target_url == target_url
-    assert result.profile_dir == state_path / "chromium"
+    assert result.profile_dir == state_path / "solverr"
     assert captured["doi"] == "10.1111/custom.123"
     assert captured["publisher"] == "wiley"
     candidate_urls = captured["candidate_urls"]
@@ -387,7 +383,7 @@ def test_browser_preflight_uses_custom_target_and_disables_storage_write(
     assert candidate_urls[0] == target_url
     runtime = captured["config"]
     assert isinstance(runtime, BrowserRuntimeConfig)
-    assert runtime.profile_dir == state_path / "chromium"
+    assert runtime.profile_dir == state_path / "solverr"
     assert runtime.user_data_dir is None
 
 
@@ -559,7 +555,7 @@ def test_browser_preflight_uses_provider_html_candidates_for_aip(
 
     assert result.ready is True
     assert result.provider == "aip"
-    assert result.profile_dir.name == "chromium"
+    assert result.profile_dir.name == "solverr"
     assert result.profile_dir.parent.name == "aip"
     assert captured["candidate_urls"] == [
         (

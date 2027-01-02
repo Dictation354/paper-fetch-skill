@@ -6,6 +6,7 @@ import base64
 import copy
 import hashlib
 import re
+import zlib
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -32,11 +33,55 @@ from ._arxiv_parsing import ARXIV_HTML_PARSER
 INLINE_SVG_PREFIX = "data:image/svg+xml;base64,"
 
 
-def _standalone_svg(node: Tag, source_url: str) -> bytes:
+def verified_bitmap(data: bytes, max_pixels: int) -> bool:
+    """Validate the non-interlaced 8-bit RGBA PNGs used by LaTeXML."""
+    if (
+        not data.startswith(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR")
+        or data[24:29] != b"\x08\x06\0\0\0"
+    ):
+        return False
+    width = int.from_bytes(data[16:20], "big")
+    height = int.from_bytes(data[20:24], "big")
+    if not 0 < width * height <= max_pixels:
+        return False
+    encoded = bytearray()
+    pos = 8
+    while pos + 12 <= len(data):
+        size = int.from_bytes(data[pos : pos + 4], "big")
+        chunk = data[pos + 4 : pos + 8 + size]
+        pos += size + 12
+        if pos > len(data) or zlib.crc32(chunk) != int.from_bytes(
+            data[pos - 4 : pos], "big"
+        ):
+            return False
+        if chunk.startswith(b"IDAT"):
+            encoded.extend(chunk[4:])
+        if chunk == b"IEND":
+            break
+    else:
+        return False
+    # The publisher also serves complete PNGs with a literal ".png" after IEND.
+    # Preserve the response byte-for-byte and reject any other trailing data.
+    if data[pos:] not in (b"", b".png"):
+        return False
+    stride = width * 4 + 1
+    decoder = zlib.decompressobj()
+    try:
+        pixels = decoder.decompress(encoded, stride * height + 1)
+    except zlib.error:
+        return False
+    return (
+        decoder.eof
+        and not decoder.unused_data
+        and len(pixels) == stride * height
+        and max(pixels[::stride]) <= 4
+    )
+
+
+def _standalone_svg(node: Tag, source_url: str, bitmap=None) -> bytes:
     svg = copy.deepcopy(node)
-    # XHTML inside the SVG loses its page base when the vector is saved.
-    # Preserve each original position. The vector does not contain the
-    # referenced image bytes, even when all of their URLs are recoverable.
+    # XHTML loses its page base when saved. Only inline an identified bitmap
+    # inside the exact version's directory, without changing the SVG layout.
     embeds = svg.select("foreignobject img[src]")
     external = False
     version = arxiv_id_from_url(source_url) if embeds else ""
@@ -45,6 +90,27 @@ def _standalone_svg(node: Tag, source_url: str) -> bytes:
         address = str(image["src"])
         if not address or address.startswith(("data:image/", "#")):
             continue
+        if official and bitmap and re.search(r"v[1-9]\d*$", version):
+            path = (
+                address.removeprefix(source_url + "/")
+                if address.startswith(source_url + "/")
+                else address.removeprefix(version + "/")
+            )
+            if (
+                address in {version + "/" + path, source_url + "/" + path}
+                and re.fullmatch(r"(?:[\w-]+/)*[\w.-]+\.png", path, re.ASCII)
+                and (data := bitmap(source_url + "/" + path))
+            ):
+                image["src"] = "data:image/png;base64," + base64.b64encode(data).decode(
+                    "ascii"
+                )
+                # An image translated outside a unit canvas remains clipped.
+                if (
+                    svg.get("width") == svg.get("height") == "1"
+                    and svg.get("viewbox") == "0 0 1 1"
+                ):
+                    external = True
+                continue
         external = True
         address = redact_url_parameters(address)
         if official and address.startswith(version + "/"):
@@ -439,7 +505,7 @@ def _join_split_figure(article: Tag, source_url: str) -> None:
             figure.insert(0, image.extract())
 
 
-def prepare_arxiv_graphics(article: Tag, source_url: str) -> None:
+def prepare_arxiv_graphics(article: Tag, source_url: str, bitmap=None) -> None:
     """Expose the actual graph at its original DOM position before table capture."""
     factory = BeautifulSoup("", ARXIV_HTML_PARSER)
     _prepare_layout_tables(article)
@@ -483,7 +549,7 @@ def prepare_arxiv_graphics(article: Tag, source_url: str) -> None:
             kind = "arxiv_html_object"
         else:
             target = INLINE_SVG_PREFIX + base64.b64encode(
-                _standalone_svg(node, source_url)
+                _standalone_svg(node, source_url, bitmap)
             ).decode("ascii")
             kind = "arxiv_inline_svg"
         image = factory.new_tag("img")

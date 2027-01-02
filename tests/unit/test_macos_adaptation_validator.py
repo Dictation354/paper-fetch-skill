@@ -176,7 +176,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         contract["browser"]["default_backend"] = "other"
         contract["browser"]["system_chrome_required"] = True
         contract["browser"]["runtime_bundle_built_in"] = True
-        contract["browser"]["python_requirements"] = ["scrapling>=0"]
+        contract["browser"]["python_requirements"] = ["solverr>=0"]
         contract["browser"]["executable_env"] = "PLAYWRIGHT_BROWSERS_PATH"
         contract["browser"]["controller_lifetime"] = "marker"
         contract["browser"]["article_page_handoff"] = "shared"
@@ -193,12 +193,13 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             "browser.native_engine must match browser_runtime_policy on darwin",
             diagnostic,
         )
-        self.assertIn("browser.default_backend must be scrapling", diagnostic)
+        self.assertIn("browser.default_backend must be solverr", diagnostic)
         self.assertIn("browser.python_requirements must match the pinned", diagnostic)
         self.assertIn("browser.system_chrome_required must be false", diagnostic)
         self.assertIn("browser.runtime_bundle_built_in must be false", diagnostic)
         self.assertIn(
-            "browser.executable_env must be 'SCRAPLING_EXECUTABLE_PATH'", diagnostic
+            "browser.executable_env must be 'PAPER_FETCH_BROWSER_BINARY_PATH'",
+            diagnostic,
         )
         self.assertIn("browser.controller_lifetime must be 'private_pipe'", diagnostic)
         self.assertIn(

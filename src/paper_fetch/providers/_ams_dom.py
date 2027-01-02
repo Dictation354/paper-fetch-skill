@@ -14,7 +14,6 @@ from ..extraction.html.formula_rules import (
     _candidate_urls,
     is_formula_container,
 )
-from ..extraction.html.shared import ContainerScoreKey
 from ..extraction.markdown_render.sections import prepend_generated_heading
 from ..image_tools import source_image_format_from_payload
 from ..utils import normalize_text
@@ -512,15 +511,3 @@ def _ams_inline_image(node: Any) -> Any:
             continue
         return image
     return None
-
-
-def refine_selected_container(node: Tag, _score_key: ContainerScoreKey) -> Tag:
-    root = node
-    while root.parent is not None:
-        root = root.parent
-    return (
-        root.select_one(".container-fulltext-display")
-        or root.select_one("#contentRoot")
-        or root.select_one("#articleBody")
-        or node
-    )

@@ -52,11 +52,12 @@ current_skill_path_only = true
 check_is_read_only = true
 
 [browser]
-profile_subdirectory = "chromium"
-executable_env = "SCRAPLING_EXECUTABLE_PATH"
-native_engine = "chromium"
-default_backend = "scrapling"
-ams_backend = "scrapling"
+profile_subdirectory = "solverr"
+executable_env = "PAPER_FETCH_BROWSER_BINARY_PATH"
+driver_env = "PAPER_FETCH_BROWSER_DRIVER_PATH"
+native_engine = "chrome"
+default_backend = "solverr"
+ams_backend = "solverr"
 system_chrome_required = false
 runtime_bundle_built_in = false
 controller_lifetime = "private_pipe"
@@ -70,7 +71,7 @@ supplement_attempt_seconds = 300
 shutdown_grace_seconds = 5
 # A rejected signal does not interrupt the remaining owned process-group cleanup.
 forced_cleanup_scope = "owned_process_groups"
-python_requirements = ["scrapling[fetchers]==0.5.4", "patchright==1.66.1", "playwright==1.66.1"]
+python_requirements = ["selenium==4.55.0", "requests==2.34.2", "websockets==17.4", "packaging==26.4", "playwright==1.66.1"]
 
 [release]
 installer_manifest = "installer/manifest.json"

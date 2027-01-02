@@ -10,13 +10,8 @@ from xml.etree.ElementTree import Element
 
 from bs4 import Tag
 
-from paper_fetch.extraction.attachment_ledger import (
-    AttachmentEntry,
-)
+from paper_fetch.extraction.attachment_ledger import AttachmentEntry
 from paper_fetch.extraction.source_ledger import DocumentSources
-from paper_fetch.workflow.acceptance.attachment_fidelity import (
-    check_attachments as check_attachments,
-)
 
 from .fidelity import Checks
 from .source_coverage import _inspect
@@ -197,6 +192,20 @@ def check_attachment_sources(
             if entry is None and not required:
                 continue
             href = str(node.get("href") or "").strip()
+            if (
+                provider == "innovation"
+                and href in ("", "javascript:void(0);")
+                and node.css.match(
+                    ".right-sup > ul > li > a.download_supplementary[data]"
+                )
+                and node.parent.select_one(".sup-mark")
+                and re.fullmatch("[0-9]+", str(node["data"]))
+            ):
+                required = True
+                href = (
+                    "https://www.the-innovation.org/data/article/export-supplementary?id="
+                    + node["data"]
+                )
             label = node.get_text(" ", strip=True).casefold()
             alias = bool(
                 {"supplementary-material-link", "inline-supplement"}.intersection(

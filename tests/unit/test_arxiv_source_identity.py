@@ -93,7 +93,7 @@ def test_source_alias_is_not_inserted_again_and_other_occurrence_is_retained():
 
 @pytest.mark.parametrize("discovered", [False, True])
 def test_remote_body_reference_cannot_pass_strict_local_acceptance(discovered):
-    from tests.support.verification.source_audit import audit_source
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
     from tests.support.workflow_acceptance import checked_export
 
     client, payload = _html_payload(
@@ -266,4 +266,82 @@ def test_downloads_cannot_supply_a_missing_source_identity(fault):
     issues = audit_source(payload.content, article)["checks"]["issues"]
     assert {issue["code"] for issue in issues} == (
         set() if expected else {"object_binding_unresolved"}
+    )
+
+
+def test_versioned_svg_bitmaps_are_bound_and_checked_on_replay():
+    import base64
+    import hashlib
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.providers._arxiv_graphics import INLINE_SVG_PREFIX
+
+    url = "https://arxiv.org/html/2401.00001v1"
+    key = (
+        "arxiv-"
+        + hashlib.sha256((url + "/fig/chart.png").encode()).hexdigest()
+        + ".image"
+    )
+    png = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAEklEQVR4nGNocFD4j4wZCAoAADSxFnX/+yfAAAAAAElFTkSuQmCC"
+    )
+    client = ArxivClient(RecordingTransport({}), {})
+
+    def extract(data, *, clipped=False):
+        body = b"""<article class="ltx_document"><section><p>See the figure.</p>
+        <figure class="ltx_figure" id="F1">
+        <svg class="ltx_picture" id="F1.pic1" viewBox="0 0 400 300" width="400" height="300">
+        <foreignObject x="20" y="25"><span>Chart<img src="2401.00001v1/fig/chart.png"/></span></foreignObject>
+        </svg><figcaption>Figure 1: Chart.</figcaption></figure></section></article>"""
+        if clipped:
+            body = body.replace(
+                b'viewBox="0 0 400 300" width="400" height="300"',
+                b'viewBox="0 0 1 1" width="1" height="1"',
+            )
+        return client._extract_html_payload(
+            {"arxiv_id": "2401.00001v1"}, body, url, "text/html", retained={key: data}
+        ).content
+
+    assert extract(png, clipped=True).source_inputs.sources.unresolved_media
+    for data in (png, png + b".png"):
+        content = extract(data)
+        assert not content.source_inputs.sources.unresolved_media
+        svg = next(
+            row["url"]
+            for row in content.extracted_assets
+            if row.get("url", "").startswith(INLINE_SVG_PREFIX)
+        )
+        doc = BeautifulSoup(base64.b64decode(svg[len(INLINE_SVG_PREFIX) :]), "xml")
+        assert doc.find("foreignObject")["y"] == "25"
+        assert (
+            doc.img["src"] == "data:image/png;base64," + base64.b64encode(data).decode()
+        )
+        assert content.source_inputs.resources[key] == data
+    for data in (b"", png[:-1], png + b"<script/>", png[:45] + b"\x00" + png[46:]):
+        assert extract(data).source_inputs.sources.unresolved_media
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "2401.00001v2/a.png",
+        "https://other.example/a.png",
+        "2401.00001v1/../a.png",
+        "2401.00001v1/a.png?sig=private",
+    ],
+)
+def test_bitmap_lookup_excludes_unrelated_or_signed_urls(address):
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.providers._arxiv_graphics import _standalone_svg
+
+    node = BeautifulSoup(
+        f'<svg><foreignObject><img src="{address}"></foreignObject></svg>',
+        "html.parser",
+    ).svg
+    _standalone_svg(
+        node,
+        "https://arxiv.org/html/2401.00001v1",
+        lambda _: pytest.fail("unexpected bitmap request"),
     )

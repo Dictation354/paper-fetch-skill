@@ -62,21 +62,6 @@ DEFAULT_SITE_RULE: dict[str, Any] = {
 }
 
 AVAILABILITY_DROP_TAGS = ("script", "style", "noscript", "iframe", "svg")
-BROWSER_WORKFLOW_DROP_TAGS = (
-    "script",
-    "style",
-    "noscript",
-    "svg",
-    "iframe",
-    "button",
-    "input",
-    "form",
-)
-BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS = (
-    "share this",
-    "view metrics",
-    "article metrics",
-)
 
 
 @dataclass(frozen=True)
@@ -86,10 +71,6 @@ class AvailabilityContainerRules:
     drop_keywords: tuple[str, ...] = ()
     drop_texts: tuple[str, ...] = ()
     drop_tags: tuple[str, ...] = AVAILABILITY_DROP_TAGS
-    browser_workflow_drop_tags: tuple[str, ...] = BROWSER_WORKFLOW_DROP_TAGS
-    browser_workflow_short_text_patterns: tuple[str, ...] = (
-        BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS
-    )
 
     @classmethod
     def from_overrides(cls, overrides: Mapping[str, Any]) -> AvailabilityContainerRules:

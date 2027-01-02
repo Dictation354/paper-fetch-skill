@@ -6,6 +6,7 @@ import base64
 import time
 from contextlib import contextmanager
 from dataclasses import replace
+from io import BytesIO
 from urllib.parse import urljoin, urlsplit
 
 from ..asset_budget import AssetBudgetExceeded
@@ -194,6 +195,32 @@ class ArxivBrowser:
     ):
         # Candidate page and ancillary index readers use the shared GET interface.
         return self.read_page(url)
+
+    def read_bitmap(self, url):
+        if self.runtime.download_profile not in {"body", "all"}:
+            return None
+        budget = self.runtime.asset_budget
+        maximum = 16 * 1024 * 1024
+        output = BytesIO()
+        try:
+            response = self._file(
+                url,
+                output,
+                headers={"Accept": "image/png"},
+                timeout=self._pace("source_assets"),
+                limit=min(budget.max_bytes_per_asset or maximum, maximum),
+                config=self.config,
+            )
+        except RequestFailure:
+            return None
+        if (
+            response["status_code"] != 200
+            or response["url"] != url
+            or response["headers"].get("content-type", "").split(";")[0].lower()
+            != "image/png"
+        ):
+            return None
+        return output.getvalue()
 
     def read_file(self, url, *, limit):
         source = PdfFile()

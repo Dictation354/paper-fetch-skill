@@ -57,23 +57,14 @@ from ._access_dom import (
     url_article_location,
 )
 from ._container_cleanup import (
-    HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS,
-    HTML_CONTAINER_DROP_AVAILABILITY,
-    HTML_CONTAINER_DROP_BROWSER_WORKFLOW,
     HTML_CONTAINER_SCOPE_ARTICLE,
     HTML_CONTAINER_SCOPE_EXPLICIT_BODY,
     HTML_CONTAINER_SCOPE_PAGE,
-    HTML_CONTAINER_SCORE_AVAILABILITY,
-    HTML_CONTAINER_SCORE_BROWSER_WORKFLOW,
     HtmlContainerEvidence,
     HtmlContainerScope,
-    HtmlContainerSelectionPolicy,
     clean_container,
-    container_completeness_score,
     extract_page_title,
     html_container_evidence,
-    prefer_complete_ancestor,
-    score_container,
 )
 from ._structure_scan import (
     NARRATIVE_ARTICLE_TYPES,
@@ -810,14 +801,9 @@ def assess_structured_article_fulltext_availability(
 
 
 __all__ = [
-    "HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS",
-    "HTML_CONTAINER_DROP_AVAILABILITY",
-    "HTML_CONTAINER_DROP_BROWSER_WORKFLOW",
     "HTML_CONTAINER_SCOPE_ARTICLE",
     "HTML_CONTAINER_SCOPE_EXPLICIT_BODY",
     "HTML_CONTAINER_SCOPE_PAGE",
-    "HTML_CONTAINER_SCORE_AVAILABILITY",
-    "HTML_CONTAINER_SCORE_BROWSER_WORKFLOW",
     "NARRATIVE_ARTICLE_TYPES",
     "NARRATIVE_BODY_RUN_MIN_CHARS",
     "AvailabilityVerdict",
@@ -825,7 +811,6 @@ __all__ = [
     "HtmlAssessmentInput",
     "HtmlContainerEvidence",
     "HtmlContainerScope",
-    "HtmlContainerSelectionPolicy",
     "StructuredBodyAnalysis",
     "assess_html_fulltext_availability",
     "assess_plain_text_fulltext_availability",
@@ -833,9 +818,6 @@ __all__ = [
     "availability_failure_message",
     "choose_parser",
     "clean_container",
-    "container_completeness_score",
     "extract_page_title",
     "html_container_evidence",
-    "prefer_complete_ancestor",
-    "score_container",
 ]

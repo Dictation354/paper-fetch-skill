@@ -14,7 +14,6 @@ from .semantics import (
 from .signals import (
     MARKDOWN_ACCESS_NOISE_LABELS,
     MARKDOWN_SHORT_ACCESS_GATE_TOKENS,
-    contains_access_gate_text,
 )
 
 MARKDOWN_PREFIX_NOISE_TEXTS = (
@@ -92,7 +91,6 @@ def should_drop_availability_node(
     element: Any,
     rules: AvailabilityContainerRules,
     *,
-    browser_workflow: bool = False,
     matched_selector: str | None = None,
     is_mathml_script: bool = False,
 ) -> bool:
@@ -104,23 +102,6 @@ def should_drop_availability_node(
     element_name = _element_name(element)
     normalized_text = _element_text(element)
     node_identity = normalize_text(node_identity_text(element)).lower()
-
-    if browser_workflow:
-        if element_name in rules.browser_workflow_drop_tags:
-            return True
-        if contains_access_gate_text(normalized_text):
-            return False
-        if len(normalized_text) > 200:
-            return False
-        lowered = normalized_text.lower()
-        return (
-            any(token in node_identity for token in rules.drop_keywords)
-            or normalized_text in rules.drop_texts
-            or any(
-                pattern in lowered
-                for pattern in rules.browser_workflow_short_text_patterns
-            )
-        )
 
     return (
         any(token in node_identity for token in rules.drop_keywords)

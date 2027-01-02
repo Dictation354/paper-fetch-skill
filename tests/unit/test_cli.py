@@ -760,8 +760,8 @@ class CliTests(unittest.TestCase):
             Asset(
                 kind="figure",
                 heading="Figure 1",
-                browser_backend="scrapling",
-                final_fetcher="scrapling",
+                browser_backend="solverr",
+                final_fetcher="solverr",
                 recovery_attempts=[{"stage": "direct", "status": 403}],
             )
         ]
@@ -811,8 +811,8 @@ class CliTests(unittest.TestCase):
                         self.assertIn("article", payload)
                         self.assertIn("markdown", payload)
                         serialized_asset = payload["article"]["assets"][0]
-                    self.assertEqual(serialized_asset["browser_backend"], "scrapling")
-                    self.assertEqual(serialized_asset["final_fetcher"], "scrapling")
+                    self.assertEqual(serialized_asset["browser_backend"], "solverr")
+                    self.assertEqual(serialized_asset["final_fetcher"], "solverr")
                     self.assertEqual(
                         serialized_asset["recovery_attempts"][0]["status"], 403
                     )
