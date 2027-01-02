@@ -3,7 +3,6 @@
 from dataclasses import replace
 
 import pytest
-from pydantic import ValidationError
 
 from paper_fetch.extraction.source_ledger import (
     DocumentSources,
@@ -23,7 +22,7 @@ from tests.support.fidelity_sources import (
     check_objects,
 )
 from tests.support.verification.deep_scope import reconcile_templates
-from tests.support.verification.fidelity import GATES, Checks, Fidelity, summarize
+from tests.support.verification.fidelity import Checks
 from tests.support.verification.fidelity_templates import SUPPORTED, Template, identify
 from tests.support.verification.inline_fidelity import (
     check_content,
@@ -440,74 +439,38 @@ def test_f15_registry_is_exact():
     assert len(SUPPORTED) == 24
 
 
-def _complete():
-    checks = Checks()
-    for gate in GATES:
-        checks.check(gate, True, "control")
-    return checks
-
-
-def test_f15_skip_disabled_partial_and_contradictory_results():
-    r = _source("xml", JATS_CONTROL)
-    specs = identify(r, r.parse(), "plos", "xml")
+@pytest.mark.parametrize("before_interruption", [0, 1])
+def test_f15_missing_and_interrupted_template_checks(before_interruption):
+    resource = _source("xml", JATS_CONTROL)
+    specs = identify(resource, resource.parse(), "plos", "xml")
     assert len(specs) == 4
-    ran = {s: _complete() for s in specs}
-
-    def result(expected=specs):
-        return summarize(
-            _complete(), scope="fulltext", templates=reconcile_templates(expected, ran)
-        )
-
-    good = result()
-    assert (good.status, good.coverage_level) == ("passed", "deep")
-    for field in ("G1", "G2", "G3", "G4", "G5", "G6"):
-        broken = good.model_dump()
-        del broken["gates"][field]
-        with pytest.raises(ValidationError):
-            Fidelity.model_validate(broken)
-    ran.pop(specs[0])
-    assert (
-        result().deep_scope.status == "failed_to_run"
-        and result().coverage_level == "partial"
-    )
+    complete, interrupted = Checks(), Checks()
+    complete.check("G1", True, "control")
+    if before_interruption:
+        interrupted.extend(complete)
+    interrupted.fail("G2", "source_region_missing", "primary")
+    ran = {specs[0]: complete, specs[1]: interrupted, specs[2]: Checks()}
     unknown = Template("plos", "xml", "unknown", "primary", "", None)
-    assert (
-        result([unknown]).coverage_level == "global_only"
-        and result([unknown]).status == "degraded"
-    )
-    assert result([unknown, *specs[1:]]).coverage_level == "partial"
-    skipped = summarize(Checks(), scope="fulltext", templates=good.deep_scope.templates)
-    assert skipped.global_gate == "failed_to_run" and skipped.status == "degraded"
-    invalid = skipped.model_dump()
-    invalid.update(status="passed", coverage_level="deep")
-    with pytest.raises(ValidationError):
-        Fidelity.model_validate(invalid)
+    rows = reconcile_templates([*specs, unknown], ran)
+    assert [(r["checked"], r["missing"]) for r in rows] == [
+        (1, None),
+        (before_interruption, "template_check_incomplete"),
+        (0, "template_not_run"),
+        (0, "template_not_run"),
+        (0, "template_not_enabled"),
+    ]
 
 
-def test_f15_later_evidence_only_adds_issues_and_scope_controls_applicability():
-    checks = _complete()
+def test_f15_later_evidence_preserves_missing_checks_and_issues():
+    checks = Checks()
     checks.issue("G4", "section_owner_mismatch")
-    checks.extend(_complete())
-    no_depth = summarize(checks, scope="fulltext")
-    assert set(no_depth.issue_codes) == {"section_owner_mismatch", "deep_scope_missing"}
-    limited = summarize(Checks(), scope="not_applicable")
-    assert (
-        limited.status
-        == limited.coverage_level
-        == limited.global_gate
-        == "not_applicable"
-    )
-    attachments = summarize(_complete(), scope="supplementary")
-    assert (attachments.status, attachments.coverage_level) == ("passed", "global_only")
-    assert (
-        attachments.gates["G2"].status
-        == attachments.gates["G4"].status
-        == "not_applicable"
-    )
-    unavailable = summarize(
-        _complete(), scope="supplementary", snapshot_status="unavailable"
-    )
-    assert "requested_snapshot_unavailable" in unavailable.gates["G6"].issue_codes
+    checks.fail("G1", "source_region_missing", "primary")
+    later = Checks()
+    later.check("G1", True, "control")
+    checks.extend(later)
+    assert checks.checked["G1"] == checks.missing["G1"] == 1
+    assert checks.codes("G4") == ("section_owner_mismatch",)
+    assert checks.issues[-1].source == "primary"
 
 
 @pytest.mark.parametrize(

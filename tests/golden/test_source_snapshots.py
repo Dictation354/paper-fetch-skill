@@ -228,7 +228,9 @@ def test_browser_replay_restores_the_matching_navigations_formulas(
     audit = audit_source(result.content, article)
     assert not audit["checks"]["issues"] and not audit["checks"]["missing"]
     assert {
-        t["resource_id"] for t in audit["templates"] if t["status"] == "passed"
+        t["resource_id"]
+        for t in audit["templates"]
+        if t["checked"] and not t["missing"]
     } == {"primary", "subresources/main-document.html"}
     original = BeautifulSoup(raw.decode(), "lxml")
     # Capture strips private attributes. Offline extraction must leave both

@@ -65,7 +65,7 @@
 
 命令行解析使用 `paper-fetch resolve`。期刊名规范化直接调用 `normalize_journal_name.normalize_journal_name()`。解析和公式转换优先使用显式传入的环境，其次使用当前请求环境，最后才读取默认配置。`env={}` 表示使用空配置。
 
-通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。`providers._definitions` 将规则名称、别名和非通用噪声配置名规范化到同一索引，查询时只加载命中的 provider。`AvailabilityContainerRules` 在初始化时按默认顺序合并站点选择器并去重。选区和清理直接复用这些规则。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
+通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。`providers._definitions` 将规则名称、别名和非通用噪声配置名规范化到同一索引，查询时只加载命中的 provider。`AvailabilityContainerRules` 在初始化时按默认顺序合并站点选择器并去重。可用性检查由 `quality._container_cleanup.select_container` 按选择器优先级和文档顺序收集候选，取可用性得分最高的首个节点。没有候选时尝试使用 `body`。清理使用同一组站点规则并保留公式脚本。正文选区由各家提取入口确定。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
 
 直接调用下列 Python 接口时，请使用关键字传参。删除字段后，后续位置参数的含义可能改变。
 
@@ -75,9 +75,12 @@
 | `provider_display_names()`、`publisher_identity.PUBLISHER_PROVIDER_MAP` | 单个展示名用 `utils.provider_display_name()`。出版社别名由 `ProviderSpec.normalized_publisher_aliases` 统一规范化，冲突校验与 `provider_catalog` 的只读映射共用结果。 |
 | `providers.base.ProviderStatusCheck`、Atypon 资产提取函数的转发导出 | 分别从 `providers._errors` 和 `providers.atypon_browser_workflow.asset_scopes` 导入。 |
 | `map_request_failure` 的 `no_result_status_codes`、`no_result_messages` | 通用映射处理 404。Elsevier XML 与 PDF 在权益检查后自行处理 406 和 415。 |
-| `CleanupDecision`、`CleanupAction` | `cleanup_policy` 中的 `should_drop_availability_node`、`should_drop_html_element` 和 `should_drop_markdown_line` 直接返回布尔值。容器清理直接读取 `AvailabilityContainerRules` 的对应字段。 |
+| `CleanupDecision`、`CleanupAction` | 可用性检查使用 `cleanup_policy.should_drop_availability_node`，直接读取 `AvailabilityContainerRules` 的对应字段。 |
 | `BrowserSessions.close_browser()` | 调用 `RuntimeContext.close_browser()`，由当前线程关闭其拥有的会话。就绪结果从 `browser_workflow.fetchers.readiness` 导入。 |
 | `BatchItemResult.lane_key`、`finished_at` | CLI 从 `result.item.lane_key` 读取分组，排队耗时使用 `submitted_at`。交付时间由 `CliFetchOutcome` 记录。 |
+| Atypon 标题与站点附件点击 | 标题函数位于 `providers.atypon_browser_workflow.markdown`。附件控件的展开和激活函数位于 `providers.mdpi`、`providers.annualreviews`。 |
+| 资产重试类别与 IEEE 多媒体缓存 | 重试类别常量位于 `providers._asset_retry`。请求内缓存函数位于 `providers._ieee_supplementary`。 |
+| `delivery.acceptance_payloads.compact_acceptance_payload` | 从 `delivery.receipts` 导入。 |
 | `delivery.acceptance_payloads.expected_doi_from_query` | 从 `workflow.batch_routing` 导入，解析结果同时传给 `initial_provider_lane(query, doi)` 和 `CliBatchItem`。 |
 | `RuntimeContext.fetch_trace` | 从返回结果或异常的 `trace` 读取事件。 |
 | `RuntimeContext.refresh_browser_profiles()` | 浏览器会话测试直接使用 `BrowserSessions.refresh_browser_profiles()`，在所属线程刷新。 |
@@ -180,7 +183,7 @@
 
 因此 transport/adapter 的 `status`、正文事实 `has_fulltext` 和任务级 `overall` 是三个不同维度，任何调用方都不得互相替代解释。metadata-only 可以同时是 `record_status=completed`、`fetch.status=ok`、`has_fulltext=false`、`overall=limited`。
 
-验收 schema 当前为 v5（每份报告序列化 `schema_version=5`）。`evaluate_fetch_acceptance()` 汇总来源、对象、实际交付和请求满足情况。`fidelity` 的来源与交付问题分别来自提取过程和冻结文件的核对。模板深度验证与逐字段原文比对只在离线测试执行。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。严格验收使用 `asset.body_assets` 的 `all_local` 和 `all_full_size`。显式零计数表示没有正文文件义务。旧摘要缺少该字段时，读取时沿用聚合计数，序列化后保留这一结果。`delivery.acceptance_payloads.compact_acceptance_payload()` 将报告投影为 CLI 回执 v3。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
+验收 schema 当前为 v5（每份报告序列化 `schema_version=5`）。`evaluate_fetch_acceptance()` 汇总来源、对象、实际交付和请求满足情况。`fidelity` 的来源与交付问题分别来自提取过程和冻结文件的核对。测试端的 `tests/support/verification` 独立比对原始 HTML/XML、模型字段和最终 Markdown，记录各模板的实际检查次数及缺失原因。G1–G6 仅标识历史问题类别。复用资格、证据绑定、资产重评和文件契约直接验证 `workflow.acceptance.delivery_fidelity` 的实现。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。严格验收使用 `asset.body_assets` 的 `all_local` 和 `all_full_size`。显式零计数表示没有正文文件义务。旧摘要缺少该字段时，读取时沿用聚合计数，序列化后保留这一结果。`delivery.receipts.compact_acceptance_payload()` 将报告投影为 CLI 回执 v3。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
 
 `FetchEnvelope.trace` 是一次 fetch 的唯一完整 trace owner。provider/waterfall 先在局部列表累积事件，正文 workflow 将最终文章的 trace 直接交给 envelope，补充材料独立汇总其请求 trace；`Quality` 仅保存质量事实，独立 ArticleModel 保留完整结构化 trace。acceptance、manifest 与 CLI 都只投影 envelope 顶层 trace，两个不同 attempt 的同 code 会保留为两条真实事件。
 

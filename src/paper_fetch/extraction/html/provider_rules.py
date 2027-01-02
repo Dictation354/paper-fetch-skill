@@ -111,10 +111,6 @@ def cleanup_policy_for_profile(noise_profile: str | None = None) -> CleanupPolic
     )
 
 
-def normalize_noise_profile(noise_profile: str | None) -> str:
-    return provider_html_rules(noise_profile).noise_profile
-
-
 __all__ = [
     "COMMON_ACCESS_BLOCK_TOKENS",
     "COMMON_FRONT_MATTER_FOOTER_PREFIXES",
@@ -127,6 +123,5 @@ __all__ = [
     "ProviderHtmlRules",
     "availability_rules_for_provider",
     "cleanup_policy_for_profile",
-    "normalize_noise_profile",
     "provider_html_rules",
 ]

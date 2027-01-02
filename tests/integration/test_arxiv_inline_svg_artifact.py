@@ -110,17 +110,16 @@ def test_staged_inline_vector_matches_its_own_page_and_bytes(tmp_path, fault):
         "path": str(path),
         "status": "unverified" if fault else "verified",
     }
-    for result in (checks.publication, checks):
-        if fault:
-            assert any(
-                issue.code == "media_evidence_missing"
-                and issue.source == obj.object_id
-                and issue.target == rep.representation_id
-                for issue in result.issues
-            )
-        else:
-            assert not result.issues
-    if not fault:
+    assert not checks.issues
+    if fault:
+        assert any(
+            issue.code == "media_evidence_missing"
+            and issue.source == obj.object_id
+            and issue.target == rep.representation_id
+            for issue in checks.publication.issues
+        )
+    else:
+        assert not checks.publication.issues
         assert media["sha256"] == sha256(original).hexdigest()
         assert (tmp_path / media["path"]).read_bytes() == original
         assert path.name.encode() in files["body.md"]

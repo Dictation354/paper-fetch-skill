@@ -290,7 +290,9 @@ def test_frontiers_saved_landing_renditions_follow_the_xml_objects(tmp_path):
     ]
     assert restored is not None and restored.object_registry == original.object_registry
     audit = audit_source(payload.content, restored)
-    assert "subresources/landing.html" in audit["resource_digests"]
+    assert (
+        "subresources/landing.html" in payload.content.source_inputs.sources.resources
+    )
     assert not audit["checks"]["issues"]
 
     files, checks = freeze_reading_artifacts(

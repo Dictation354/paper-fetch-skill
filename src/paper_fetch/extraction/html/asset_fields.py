@@ -38,14 +38,6 @@ SOURCE_BINDING_FIELDS = (
     "parent_role",
 )
 
-DEFAULT_ASSET_URL_FIELDS = (
-    "url",
-    "full_size_url",
-    "preview_url",
-    "source_url",
-    "original_url",
-)
-
 MARKDOWN_ASSET_REFERENCE_FIELDS = (
     "path",
     "url",
@@ -95,7 +87,6 @@ def best_url_from_srcset(value: str | None) -> str:
 
 
 __all__ = [
-    "DEFAULT_ASSET_URL_FIELDS",
     "FULL_SIZE_IMAGE_ATTRS",
     "MARKDOWN_ASSET_REFERENCE_FIELDS",
     "PREVIEW_IMAGE_ATTRS",

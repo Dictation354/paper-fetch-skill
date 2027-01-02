@@ -4,11 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ...extraction.attachment_ledger import (
-    AttachmentCandidateLedger,
-    AttachmentDisposition,
-    AttachmentEntry,
-)
+from ...extraction.attachment_ledger import AttachmentEntry
 from ...extraction.source_ledger import SourceRef
 from ...models.objects import PaperObject
 from .fidelity import Checks
@@ -41,9 +37,8 @@ def check_attachments(
     discovery_complete: bool,
     discovery_status: str | None = None,
     available_indices: Sequence[str] = (),
-) -> AttachmentCandidateLedger:
+) -> None:
     """Consume each registered object once, with explicit exceptions for proved aliases."""
-    dispositions: dict[SourceRef, AttachmentDisposition] = {}
     claimed: dict[SourceRef, tuple[int, tuple[str, ...]]] = {}
     locations = [
         {(o.source.resource_id, o.source.node_path) for o in obj.origins}
@@ -58,16 +53,16 @@ def check_attachments(
         location = f"{ref.resource_id}:{ref.node_path}"
         target = ""
         if ref.role == "peer_review":
-            state = "excluded_with_evidence"
+            continue
         elif not entry.targets:
-            state = "unsupported_media"
+            resolved = False
             checks.issue("source", "unsupported_media", location)
         elif ref.role == "index":
             found = not requested or any(
                 url in available_indices for url in entry.targets
             )
             target = "index" if requested else "out_of_request_scope"
-            state = "registered" if found else "unresolved_entry"
+            resolved &= found
             checks.check("source", found, "source_entry_missing", location, target)
         else:
             if entry.equivalent_to:
@@ -77,7 +72,6 @@ def check_attachments(
                     if owner and set(owner[1]).intersection(entry.targets)
                     else None
                 )
-                state = "merged_duplicate"
             else:
                 match = next(
                     (
@@ -97,9 +91,8 @@ def check_attachments(
                     ),
                     None,
                 )
-                state = "registered"
             if match is None:
-                state = "unresolved_entry"
+                resolved = False
             else:
                 claimed[ref] = match, entry.targets
                 unmatched.discard(match)
@@ -118,9 +111,6 @@ def check_attachments(
                 location,
                 target or "supplementary.assets",
             )
-        if state in {"unresolved_entry", "unsupported_media"}:
-            resolved = False
-        dispositions[ref] = AttachmentDisposition(ref, state, entry.rule, target)
     for index in sorted(unmatched):
         checks.issue(
             "objects",
@@ -161,6 +151,3 @@ def check_attachments(
             "attachments",
             "supplementary.discovery_status",
         )
-    return AttachmentCandidateLedger(
-        tuple(dispositions[e.source] for e in expected), complete
-    )

@@ -303,7 +303,7 @@
     "tests/unit/test_delivery_evidence.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Snapshot security boundaries for credentials and scientific content."
+        "scope": "Publication inventory, export and reuse contracts, independent Markdown comparisons and snapshot security."
       }
     },
     "tests/unit/test_architecture.py": {
@@ -4902,10 +4902,10 @@
         "reason": "Minimal HTML fragments and mocked binary responses; full original images replay in golden."
       }
     },
-    "tests/unit/test_container_scoring_reuse.py": {
+    "tests/unit/test_container_selection.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Single-selection identity scoring reuse, stable ties and mutating refiner invalidation"
+        "scope": "Availability selector priority, stable ties, body fallback and formula script protection."
       }
     },
     "tests/integration/test_main_context_html_snapshot.py": {

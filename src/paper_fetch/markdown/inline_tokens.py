@@ -19,8 +19,6 @@ NUMERIC_CITATION_SENTINEL_PREFIX = "@@PF_CITE:"
 InlineTextPolicy = Literal["body", "heading", "table_cell"]
 SupSubTag = Literal["sub", "sup"]
 
-HTML_NO_SPACE_AFTER_CHARS = set("([{/+-–—−")
-HTML_NO_SPACE_BEFORE_CHARS = set(")]},.;:!?%/+-–—−")
 INLINE_MARKDOWN_TOKEN_PATTERN = re.compile(
     rf"(?P<citation>{re.escape(NUMERIC_CITATION_SENTINEL_PREFIX)}(?P<payload>[^@\n]+)@@)"
     r"|(?P<br><br\s*/?>)"
@@ -427,41 +425,3 @@ def _visible_inline_edge(text: str, *, last: bool) -> str:
     if not normalized:
         return ""
     return normalized[-1] if last else normalized[0]
-
-
-def first_significant_char(text: str) -> str:
-    for char in text:
-        if not char.isspace():
-            return char
-    return ""
-
-
-def last_significant_char(text: str) -> str:
-    for char in reversed(text):
-        if not char.isspace():
-            return char
-    return ""
-
-
-def needs_space_between_inline_text(
-    left: str,
-    right: str,
-    *,
-    right_is_markdown_image: bool = False,
-) -> bool:
-    if not left or not right:
-        return False
-    if left[-1].isspace() or right[0].isspace():
-        return False
-    if right_is_markdown_image:
-        return True
-
-    left_char = last_significant_char(left)
-    right_char = first_significant_char(right)
-    if not left_char or not right_char:
-        return False
-    if left_char in HTML_NO_SPACE_AFTER_CHARS:
-        return False
-    if right_char in HTML_NO_SPACE_BEFORE_CHARS:
-        return False
-    return left_char.isalnum() and right_char.isalnum()

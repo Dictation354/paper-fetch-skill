@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from bs4 import Tag
+from bs4 import BeautifulSoup, Tag
 
 from ...extraction.html.object_links import prepare_retained_object_links
 from ...extraction.html.signals import HtmlExtractionFailure
@@ -14,7 +14,26 @@ from ...metadata.types import ProviderMetadata
 from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
 from .._registry import browser_page_policy
-from .profile import extract_page_title
+
+
+def extract_page_title(soup: BeautifulSoup) -> str | None:
+    from ...extraction.markdown_render.sections import render_retained_text_from_html
+
+    for selector in ["h1", "meta[property='og:title']", "title"]:
+        node = soup.select_one(selector)
+        if node is None:
+            continue
+        if node.name == "meta":
+            title = normalize_text(
+                (getattr(node, "attrs", None) or {}).get("content", "")
+            )
+        elif node.name == "h1" and not node.find("img"):
+            title = render_retained_text_from_html(node)
+        else:
+            title = normalize_text(node.get_text(" ", strip=True))
+        if title:
+            return title
+    return None
 
 
 def extract_browser_workflow_markdown(

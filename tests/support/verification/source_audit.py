@@ -21,12 +21,13 @@ from paper_fetch.models.segments import (
     SourceRef,
     walk_content,
 )
+from paper_fetch.workflow.acceptance.attachment_fidelity import check_attachments
 
-from .attachment_fidelity import check_attachment_sources, check_attachments
+from .attachment_fidelity import check_attachment_sources
 from .attribution_fidelity import check_attribution
 from .body_fidelity import check_document
 from .deep_scope import check_template, reconcile_templates
-from .fidelity import Checks, pack_evidence
+from .fidelity import Checks
 from .fidelity_templates import Template, identify
 from .inline_fidelity import XmlTargets, xml_targets
 from .mdpi_facts import check_preview, projected_fields
@@ -713,7 +714,9 @@ def audit_source(
     """Compare untouched publisher inputs to the actual, assembled model."""
     inputs = content.source_inputs
     if not inputs:
-        return {}
+        checks = Checks()
+        checks.fail("G1", "source_unavailable", "primary")
+        return {"checks": checks.summary(), "templates": []}
     sources = inputs.sources
     registry = article.object_registry
     provider = (
@@ -955,13 +958,10 @@ def audit_source(
             complete=discovery_complete,
             materials=materials,
         )
-    return pack_evidence(
-        checks,
-        sources=sources,
-        provider=provider,
-        required=expected,
-        templates=reconcile_templates(expected, executed),
-    )
+    return {
+        "checks": checks.summary(),
+        "templates": reconcile_templates(expected, executed),
+    }
 
 
 def audit_supplementary(result: SupplementaryResult, provider: str) -> dict[str, Any]:
@@ -1028,11 +1028,4 @@ def audit_supplementary(result: SupplementaryResult, provider: str) -> dict[str,
         complete=complete,
         materials=result,
     )
-    if checks.issues:
-        result.discovery_status = "incomplete"
-        result.discovery_complete = False
-        if registry is not None:
-            registry.discovery_complete = False
-    if not sources.route:
-        sources.route = "supplementary"
-    return pack_evidence(checks, sources=sources, provider=provider)
+    return {"checks": checks.summary()}

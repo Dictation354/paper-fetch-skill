@@ -103,7 +103,8 @@ def test_f08_modal_notes_and_grids_survive_delivery_and_lookup(
         for s in comparison.source["templates"]
         if s["template"] == "silverchair-modal"
     )
-    assert modal_scope["status"] == ("degraded" if case == "lost" else "passed")
+    assert modal_scope["checked"] and not modal_scope["missing"]
+    assert bool(modal_scope["issue_count"]) == (case == "lost")
     if case == "lost":
         for gate, code in (
             ("G1", "source_unclaimed"),

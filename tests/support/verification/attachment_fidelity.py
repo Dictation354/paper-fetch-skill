@@ -10,13 +10,8 @@ from xml.etree.ElementTree import Element
 
 from bs4 import Tag
 
-from paper_fetch.extraction.attachment_ledger import (
-    AttachmentEntry,
-)
+from paper_fetch.extraction.attachment_ledger import AttachmentEntry
 from paper_fetch.extraction.source_ledger import DocumentSources
-from paper_fetch.workflow.acceptance.attachment_fidelity import (
-    check_attachments as check_attachments,
-)
 
 from .fidelity import Checks
 from .source_coverage import _inspect

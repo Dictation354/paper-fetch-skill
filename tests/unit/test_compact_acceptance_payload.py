@@ -1,4 +1,4 @@
-from paper_fetch.delivery.acceptance_payloads import compact_acceptance_payload
+from paper_fetch.delivery.receipts import compact_acceptance_payload
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support.workflow_acceptance import _envelope
 

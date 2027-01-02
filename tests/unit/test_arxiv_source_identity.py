@@ -93,7 +93,7 @@ def test_source_alias_is_not_inserted_again_and_other_occurrence_is_retained():
 
 @pytest.mark.parametrize("discovered", [False, True])
 def test_remote_body_reference_cannot_pass_strict_local_acceptance(discovered):
-    from tests.support.verification.source_audit import audit_source
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
     from tests.support.workflow_acceptance import checked_export
 
     client, payload = _html_payload(

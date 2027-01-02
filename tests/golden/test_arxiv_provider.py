@@ -194,9 +194,9 @@ def test_only_unarchived_images_are_missing_when_native_vectors_are_saved(
             path.name.encode() in files["body.md"][use["start_byte"] : use["end_byte"]]
         )
     assert not media and len(missing) == 20
-    for report in (checks.publication, checks):
-        assert {(i.code, i.source, i.target) for i in report.issues} == missing
-        assert len(report.issues) == len(missing)
+    assert not checks.issues
+    assert {(i.code, i.source, i.target) for i in checks.publication.issues} == missing
+    assert len(checks.publication.issues) == len(missing)
 
 
 def _abstract_from_raw_result(raw):

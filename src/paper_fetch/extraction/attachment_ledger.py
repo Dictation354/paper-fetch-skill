@@ -34,20 +34,6 @@ class AttachmentEntry:
     )
 
 
-@dataclass(frozen=True, slots=True)
-class AttachmentDisposition:
-    source: SourceRef
-    state: str
-    rule: str
-    target: str
-
-
-@dataclass(frozen=True, slots=True)
-class AttachmentCandidateLedger:
-    entries: tuple[AttachmentDisposition, ...]
-    discovery_complete: bool
-
-
 MATERIAL_HEADINGS = {
     "electronic supplementary material",
     "extended data",
