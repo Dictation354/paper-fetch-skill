@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
 from copy import deepcopy
@@ -24,7 +25,7 @@ from ..extraction.markdown_render.sections import (
 )
 from ..extraction.references import reference_entry
 from ..extraction.rich_text import read_blocks, read_inline, source_ref
-from ..extraction.source_ledger import editable_html, html_document
+from ..extraction.source_ledger import editable_html, html_document, walk_fields
 from ..extraction.source_objects import prepare_table
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import render_provider_preview
@@ -37,6 +38,7 @@ from ..quality.html_availability import (
     availability_failure_message,
 )
 from ..quality.html_signals import DatalayerSchema, load_provider_datalayer
+from ..source_snapshot import SourceInputs
 from ..utils import dedupe_authors, normalize_text
 from ._article_markdown_elsevier_document import read_front
 from ._elsevier_navigation import anchor_id
@@ -86,6 +88,26 @@ def attachment_role(link: Tag, _source_url: str) -> tuple[str, str] | None:
     return None
 
 
+_AUTHOR_FIELDS = {
+    "author-group": {"author", "affiliation", "correspondence", "footnote"},
+    "author": {
+        "given-name",
+        "surname",
+        "suffix",
+        "indexed-name",
+        "collaboration",
+        "cross-ref",
+        "contributor-role",
+    },
+    "footnote": {"label", "note-para"},
+    "affiliation": {"label", "textfn", "source-text"},
+    "correspondence": {"label", "text"},
+}
+
+_AUTHOR_FILE = "author-panel.json"
+_AUTHOR_ATTRS = ("id", "refid", "orcid", "role")
+
+
 def _author_state_element(entry, path, paths, allowed_fields=None):
     """Read the XOCS fields used by the visible author panel."""
     if not isinstance(entry, dict) or not isinstance(name := entry.get("#name"), str):
@@ -96,25 +118,12 @@ def _author_state_element(entry, path, paths, allowed_fields=None):
     paths[node] = path
     attrs = entry.get("$")
     if isinstance(attrs, dict):
-        for key in ("id", "refid", "orcid", "role"):
+        for key in _AUTHOR_ATTRS:
             if isinstance(value := attrs.get(key), str):
                 node.set(key, value)
     if isinstance(value := entry.get("_"), str):
         node.text = value
-    fields = {
-        "author": {
-            "given-name",
-            "surname",
-            "suffix",
-            "indexed-name",
-            "collaboration",
-            "cross-ref",
-            "contributor-role",
-        },
-        "footnote": {"label", "note-para"},
-        "affiliation": {"label", "textfn", "source-text"},
-        "correspondence": {"label", "text"},
-    }.get(name)
+    fields = _AUTHOR_FIELDS.get(name)
     parts = entry.get("$$")
     if isinstance(parts, list):
         for n, part in enumerate(parts):
@@ -130,10 +139,10 @@ def _author_state_element(entry, path, paths, allowed_fields=None):
     return node
 
 
-def _author_panel_sections(soup, doi, source_url, sources):
+def _author_state(soup, doi, source_url):
     pii = extract_elsevier_pii_from_url(source_url)
     if not doi or not pii:
-        return [], {}
+        return None
     for script in soup.find_all("script", string=_AUTHOR_STATE.pattern):
         state = load_provider_datalayer(script.string, _AUTHOR_STATE)
         if (
@@ -144,48 +153,120 @@ def _author_panel_sections(soup, doi, source_url, sources):
             or not isinstance(state.value("groups"), list)
         ):
             continue
-        origin = script["data-paper-fetch-path"] + "#/authors/content"
-        article = ET.Element("article")
-        visible_notes = set()
-        for index, data in enumerate(state.value("groups")):
-            if (
-                not isinstance(data, dict)
-                or data.get("#name") != "author-group"
-                or not isinstance(data.get("$$"), list)
-            ):
+        return {
+            "doi": normalize_doi(doi),
+            "pii": pii,
+            "origin": source_ref(script, "author").node_path + "#/authors/content",
+            "groups": state.value("groups"),
+        }
+    return None
+
+
+def _public_author_node(entry, allowed):
+    # Keep array positions for the original XOCS paths, including skipped fields.
+    if (
+        not isinstance(entry, dict)
+        or not isinstance(name := entry.get("#name"), str)
+        or name not in allowed
+    ):
+        return None
+    node: dict = {"#name": name}
+    if isinstance(attrs := entry.get("$"), dict):
+        node["$"] = {
+            k: attrs[k] for k in _AUTHOR_ATTRS if isinstance(attrs.get(k), str)
+        }
+    if name not in _AUTHOR_FIELDS and isinstance(entry.get("_"), str):
+        node["_"] = entry["_"]
+    if isinstance(parts := entry.get("$$"), list):
+        children = _AUTHOR_FIELDS.get(
+            name, {"__text__", "sup", "sub", "italic", "bold"}
+        )
+        node["$$"] = [_public_author_node(part, children) for part in parts]
+    return node
+
+
+def public_article_fields(root: Tag, source_url: str) -> dict:
+    doi = root.select_one('meta[name="citation_doi"][content]')
+    if not doi or not (panel := _author_state(root, doi["content"], source_url)):
+        return {}
+    panel["groups"] = [
+        _public_author_node(group, {"author-group"}) for group in panel["groups"]
+    ]
+    return {_AUTHOR_FILE: panel}
+
+
+def register_article_inputs(inputs: SourceInputs) -> None:
+    if not (raw := inputs.resources.get(_AUTHOR_FILE)):
+        return
+    panel = json.loads(raw)
+    url = inputs.sources.resources["primary"].url
+    doi = inputs.sources.roots["primary"].select_one(
+        'meta[name="citation_doi"][content]'
+    )
+    if (
+        not doi
+        or not re.fullmatch(
+            r"(?:/[\w-]+\[\d+\])+/script\[\d+\]#/authors/content", panel["origin"]
+        )
+        or panel["doi"] != normalize_doi(doi["content"])
+        or panel["pii"] != extract_elsevier_pii_from_url(url)
+    ):
+        raise ValueError("ScienceDirect author panel does not match the article")
+    inputs.add_resource(_AUTHOR_FILE, raw, url, "json", root=panel)
+    inputs.sources.projected_script_paths.update(
+        panel["origin"] + path
+        for path, node in walk_fields(panel["groups"])
+        if isinstance(node, dict) and "#name" in node
+    )
+
+
+def _author_panel_sections(soup, doi, source_url, sources):
+    panel = _author_state(soup, doi, source_url) or sources.roots.get(
+        "subresources/" + _AUTHOR_FILE
+    )
+    if not panel:
+        return [], {}
+    origin = panel["origin"]
+    article = ET.Element("article")
+    visible_notes = set()
+    for index, data in enumerate(panel["groups"]):
+        if (
+            not isinstance(data, dict)
+            or data.get("#name") != "author-group"
+            or not isinstance(data.get("$$"), list)
+        ):
+            continue
+        group = ET.SubElement(article, "author-group")
+        for position, entry in enumerate(data["$$"]):
+            path = f"{origin}/{index}/$$/{position}"
+            node = _author_state_element(
+                entry,
+                path,
+                sources.xml_paths,
+                _AUTHOR_FIELDS["author-group"],
+            )
+            if node is None:
                 continue
-            group = ET.SubElement(article, "author-group")
-            for position, entry in enumerate(data["$$"]):
-                path = f"{origin}/{index}/$$/{position}"
-                node = _author_state_element(
-                    entry,
-                    path,
-                    sources.xml_paths,
-                    {"author", "affiliation", "correspondence", "footnote"},
-                )
-                if node is None:
+            group.append(node)
+            if node.tag == "footnote":
+                note = node.find("note-para")
+                if note is None or not note.get("id"):
                     continue
-                group.append(node)
-                if node.tag == "footnote":
-                    note = node.find("note-para")
-                    if note is None or not note.get("id"):
-                        continue
-                    original = soup.find(id=note.get("id"))
-                    if (
-                        original
-                        and original.find_parent(class_="footnote-detail")
-                        and normalize_text(original.get_text())
-                        == normalize_text("".join(note.itertext()))
-                    ):
-                        visible_notes.add(path)
-        front, attribution, _ = read_front(article, source_url)
-        return [
-            s
-            for group in article
-            for s in front[group]
-            if s.source_selector not in visible_notes
-        ], attribution
-    return [], {}
+                original = soup.find(id=note.get("id"))
+                if (
+                    original
+                    and original.find_parent(class_="footnote-detail")
+                    and normalize_text(original.get_text())
+                    == normalize_text("".join(note.itertext()))
+                ):
+                    visible_notes.add(path)
+    front, attribution, _ = read_front(article, source_url)
+    return [
+        s
+        for group in article
+        for s in front[group]
+        if s.source_selector not in visible_notes
+    ], attribution
 
 
 def main_document_matches(final_url: str, html: str, doi: str) -> bool:
@@ -909,6 +990,10 @@ def _extract_document(html_text, source_url, metadata, sources):
             )
             heading.string = "Abstract"
             node.insert(0, heading)
+    # Without the runtime MathML, CHTML only supplies flattened display text.
+    typeset_only = container.select(
+        '.math > mjx-container[jax="CHTML"]:has(> mjx-math):not(:has(math))'
+    )
     evidence: list[BodyEvidence] = []
     sections = render_source_sections(
         container, source_url=source_url, evidence=evidence
@@ -939,6 +1024,7 @@ def _extract_document(html_text, source_url, metadata, sources):
         )
     sections.extend(notes)
     fields = source_section_diagnostics(sections, title=title)
+    fields["semantic_losses"]["formula_fallback_count"] += len(typeset_only)
     markdown = (
         render_provider_preview(
             sections,

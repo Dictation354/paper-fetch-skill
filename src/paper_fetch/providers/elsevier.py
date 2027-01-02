@@ -897,6 +897,8 @@ PROVIDER_BUNDLE = ProviderBundle(
     ),
     browser_page_policy=_ElsevierPagePolicy(
         prepare_browser_page=mathjax.prepare_browser_page,
+        public_article_fields=_elsevier_html.public_article_fields,
+        register_article_inputs=_elsevier_html.register_article_inputs,
         body_selectors=("#body",),
         snapshot="main",
         document_hosts=("sciencedirect.com", "www.sciencedirect.com"),

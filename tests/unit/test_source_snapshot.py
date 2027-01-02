@@ -716,3 +716,53 @@ def test_cli_diagnostics_encode_abstract_and_reference_segments():
     assert abstract["heading"] == "Abstract"
     assert abstract["segments"] == result["metadata"]["references"][0]["segments"]
     assert "Measured values." in json.dumps(abstract)
+
+
+def test_sciencedirect_keeps_public_author_fields_at_original_positions():
+    doi = "10.1016/example"
+    pii = "S016819232400090X"
+    state = {
+        "article": {"doi": doi, "pii": pii, "token": "PRIVATE"},
+        "authors": {
+            "content": [
+                {
+                    "#name": "author-group",
+                    "$$": [
+                        {
+                            "#name": "author",
+                            "$": {"id": "au1", "account": "PRIVATE"},
+                            "$$": [
+                                {"#name": "encoded-e-address", "_": "PRIVATE"},
+                                {"#name": "surname", "_": "Yang"},
+                                {"#name": "cross-ref", "$": {"refid": "af1"}},
+                            ],
+                        },
+                    ],
+                }
+            ]
+        },
+    }
+    page = f'<meta name="citation_doi" content="{doi}"><script>window.__PRELOADED_STATE__ = {json.dumps(state)};</script>'
+    content = ProviderContent(
+        route_kind="html",
+        route_name="browser_html",
+        source_url=f"https://www.sciencedirect.com/science/article/pii/{pii}",
+        content_type="text/html",
+        body=page.encode(),
+    )
+    bundle = SourceSnapshotBundle.capture("elsevier", doi, {}, content)
+    raw = bundle.resources["author-panel.json"]
+    assert b"PRIVATE" not in raw + bundle.primary
+    [author] = json.loads(raw)["groups"][0]["$$"]
+    assert author == {
+        "#name": "author",
+        "$": {"id": "au1"},
+        "$$": [
+            None,
+            {"#name": "surname", "_": "Yang"},
+            {"#name": "cross-ref", "$": {"refid": "af1"}},
+        ],
+    }
+    assert not audit_snapshot(content, bundle).issues
+    bundle.resources.clear()
+    assert snapshot_status(bundle, supplementary_requested=False) == "partial"

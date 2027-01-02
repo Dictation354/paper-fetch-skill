@@ -384,6 +384,14 @@ def check_template(
                     "G1",
                     bool(selected)
                     or (
+                        key == "silverchair-oup"
+                        and isinstance(node, Tag)
+                        and node.css.match(".widget-items > p.chapter-para")
+                        and set(node.attrs) == {"class"}
+                        and not node.find()
+                        and not node.get_text(strip=True)
+                    )
+                    or (
                         key == "annual-reviews"
                         and isinstance(node, Tag)
                         and annual_navigation(node)

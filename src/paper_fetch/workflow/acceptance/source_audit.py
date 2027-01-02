@@ -158,13 +158,14 @@ def _definitions(
     def position(ref: SourceRef, target: str) -> None:
         rid = ref.resource_id
         path = ref.node_path
-        if "#/" in path:
-            # The template resolves the JSON field inside the original script.
-            path = path.partition("#/")[0]
+        if "#/" in path and rid == "primary" and sources.projected_script_paths:
+            # Only exact positions in the retained fields survive script removal.
+            known = path in sources.projected_script_paths
+        else:
+            known = rid not in locations or path.partition("#/")[0] in locations[rid]
         checks.check(
             "content",
-            rid in sources.resources
-            and (rid not in locations or path in locations[rid]),
+            rid in sources.resources and known,
             "block_added",
             rid + ref.node_path,
             target,

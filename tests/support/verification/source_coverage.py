@@ -7,6 +7,7 @@ import json
 import re
 from collections import Counter
 from collections.abc import Iterator, Mapping
+from itertools import pairwise
 from typing import Any
 from urllib.parse import urldefrag, urljoin, urlsplit
 from xml.etree.ElementTree import Element
@@ -826,6 +827,43 @@ def _copernicus_table_citation(
     )
 
 
+def _continued_tables(xml: Element, page: Tag) -> set[str]:
+    """The split panel carries the first wrap's caption ID and the last wrap's foot ID."""
+    continued = set()
+    for panel in page.select("div.table-wrap.splitted[id]"):
+        caption = panel.select_one(":scope > .caption > p[id]")
+        foot = panel.select_one(":scope > .table-wrap-foot > p[id]")
+        if not caption or not foot:
+            continue
+        for section in xml.iter("sec"):
+            for first, last in pairwise(
+                c for c in section if c.tag != "{urn:paper-fetch:xml}instruction"
+            ):
+                if (
+                    first.tag != "table-wrap"
+                    or last.tag != "table-wrap"
+                    or first.get("id") != panel["id"]
+                    or not last.get("id")
+                    or last.find("label") is not None
+                    or last.findtext("caption/p", "").strip() != "Continued."
+                    or first.find("caption/p") is None
+                    or first.find("caption/p").get("id") != caption["id"]
+                    or last.find("table-wrap-foot/p") is None
+                    or last.find("table-wrap-foot/p").get("id") != foot["id"]
+                ):
+                    continue
+                headers = [
+                    [
+                        " ".join("".join(cell.itertext()).split())
+                        for cell in wrap.findall(".//{*}thead/{*}row/{*}entry")
+                    ]
+                    for wrap in (first, last)
+                ]
+                if headers[0] and headers[0] == headers[1]:
+                    continued.add(last.attrib["id"])
+    return continued
+
+
 def _copernicus_landing(
     checks: Checks, sources: DocumentSources, resource: Resource, registry
 ) -> tuple[set[int], dict[int, SourceRef]]:
@@ -907,8 +945,11 @@ def _copernicus_landing(
         n.get_text(" ", strip=True).replace("\xa0", " ")
         for n in page.select("div.table-wrap.splitted .caption-number")
     }
+    continued = _continued_tables(xml, page)
     expected = []
     for kind, anchor, label in native:
+        if kind == "table" and label is None and anchor in continued:
+            continue
         if kind == "table" and label in split and expected and expected[-1][2] == label:
             continue
         expected.append((kind, anchor.removeprefix("Ch1."), label))

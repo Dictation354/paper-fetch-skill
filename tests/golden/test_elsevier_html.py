@@ -1202,3 +1202,49 @@ def test_appendix_table_index_slice_matches_its_native_grid(route, tmp_path):
         ]
 
     assert rows(actual) == rows(table)
+
+
+def test_author_panel_survives_script_removal_and_offline_replay(tmp_path):
+    from paper_fetch.cli.reextract import offline_context
+    from paper_fetch.delivery.contracts import FetchExecutionOptions
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.providers.base import ProviderContent
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+    from paper_fetch.workflow.acceptance.source_audit import audit_source
+
+    doi = "10.1016/j.ecolind.2024.112140"
+    path = golden_criteria_asset(doi, "sciencedirect.html")
+    url = json.loads(path.with_name("provenance.json").read_text())["final_url"]
+    raw = path.read_bytes()
+    meta = {"doi": doi}
+    source = BeautifulSoup(raw.decode(), "lxml")
+    bundle = SourceSnapshotBundle.capture(
+        "elsevier",
+        doi,
+        meta,
+        ProviderContent(
+            route_kind="html",
+            route_name="browser_html",
+            source_url=url,
+            content_type="text/html",
+            body=raw,
+        ),
+    )
+    assert b"__PRELOADED_STATE__" not in bundle.primary
+    panel = bundle.resources["author-panel.json"]
+    assert b"encoded-e-address" not in panel
+    with offline_context(tmp_path, FetchExecutionOptions()) as ctx:
+        client = ctx.get_clients()["elsevier"]
+        payload = extract_source_payload(client, bundle, ctx)
+        article = client.to_article_model(meta, payload, context=ctx)
+        replay = article_from_payload(json.loads(article.to_json()))
+        markdown = replay.to_ai_markdown(max_tokens="full_text")
+        _assert_sciencedirect_author_notes(source, doi, url, replay.sections, markdown)
+        assert not audit_source(payload.content, replay)["checks"]["issues"]
+        for field in ("doi", "pii"):
+            bundle.resources["author-panel.json"] = json.dumps(
+                {**json.loads(panel), field: "unrelated"}
+            ).encode()
+            with pytest.raises(ValueError, match="author panel"):
+                extract_source_payload(client, bundle, ctx)

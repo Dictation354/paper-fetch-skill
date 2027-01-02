@@ -17,6 +17,29 @@ from ..utils import (
 )
 
 
+def update_relation(item: Mapping[str, Any]) -> dict[str, Any]:
+    """Project Crossref updates in delivery order, even after sorted JSON storage."""
+    result = {
+        key: item[key]
+        for key in ("kind", "doi", "source", "updated")
+        if key in item and isinstance(item[key], (str, int, type(None)))
+    }
+    updated = item.get("updated")
+    if isinstance(updated, Mapping):
+        date: dict[str, Any] = {}
+        parts = updated.get("date-parts")
+        if isinstance(parts, list) and all(
+            isinstance(row, list) and all(type(n) is int for n in row) for row in parts
+        ):
+            date["date-parts"] = [row.copy() for row in parts]
+        if isinstance(updated.get("date-time"), str):
+            date["date-time"] = updated["date-time"]
+        if type(updated.get("timestamp")) is int:
+            date["timestamp"] = updated["timestamp"]
+        result["updated"] = date
+    return result
+
+
 class FulltextLink(TypedDict, total=False):
     url: str
     content_type: str | None

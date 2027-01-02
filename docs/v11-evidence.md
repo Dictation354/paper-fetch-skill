@@ -1056,3 +1056,7 @@ PYTHONPATH=src PYTEST_XDIST_AUTO_NUM_WORKERS=4 .venv/bin/python -m pytest tests/
 ## 2027-01-01 提取修订 59
 
 [列表和来源核对](v11-revision59.md)记录列表交付变化、独立核验修正、专项回放和本机与 Desk 受管浏览器取件情况。
+
+## 2027-01-02 提取修订 60
+
+[最终核验报告](v11-revision60.md)记录三份 ScienceDirect 安全原件、七篇更新关系、XML 多面板图修复、959 份输入的逐路线回放和 413 份 Desk 只读重建。来源和交付提示按原件位置、模型与交付范围逐项登记。

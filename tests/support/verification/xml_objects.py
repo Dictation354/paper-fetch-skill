@@ -236,6 +236,30 @@ def check_xml_objects(
             )
         if obj.kind == "figure" and name(node) in {"figure", "fig"}:
             _check_figure(checks, node, obj, resource, targets)
+            if registry.provider == "elsevier":
+                links = [paths[child] for child in node if name(child) == "link"]
+                if len(links) > 1:
+                    children = [
+                        panel
+                        for panel in registry.objects.values()
+                        if panel.parent_object_id == obj.object_id
+                        and panel.kind == "figure_panel"
+                    ]
+                    checks.check(
+                        "G3",
+                        [
+                            [
+                                o.source.node_path
+                                for o in image.origins
+                                if o.role == "image"
+                            ]
+                            for image in [obj, *children]
+                        ]
+                        == [[path] for path in links],
+                        "object_binding_unresolved",
+                        where,
+                        obj.object_id,
+                    )
         image_refs = [o.source for o in obj.origins if o.role == "image"]
         if not image_refs:
             continue

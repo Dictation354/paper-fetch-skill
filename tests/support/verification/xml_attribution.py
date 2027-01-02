@@ -250,6 +250,15 @@ def _byline(
                     else None
                 )
                 label = _value(node, "label")
+                marker = _child(node, "label")
+                if (
+                    tag == "aff"
+                    and marker is not None
+                    and len(marker) == 1
+                    and name(marker[0]) == "sup"
+                    and text(marker[0]) == label
+                ):
+                    label = f"<sup>{label}</sup>"
                 if (
                     label is None
                     and len(node)

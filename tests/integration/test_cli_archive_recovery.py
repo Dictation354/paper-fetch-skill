@@ -64,7 +64,7 @@ def test_fetch_rejects_multiple_queries_and_delivers_each_batch_item(
 
 
 @pytest.mark.parametrize(
-    "previous", ["intact", "tampered", "missing_hash", "revision_58"]
+    "previous", ["intact", "tampered", "missing_hash", "revision_59"]
 )
 def test_supplementary_resume_validates_files_before_skipping_downloads(
     tmp_path, monkeypatch, capsys, previous
@@ -99,8 +99,8 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
             query, META, context.artifact_store.asset_download_dir, context=context
         )
         paper = envelope()
-        if previous == "revision_58" and len(requested) == 1:
-            paper.quality.extraction_revision = 58
+        if previous == "revision_59" and len(requested) == 1:
+            paper.quality.extraction_revision = 59
         paper.supplementary, paper.acquisition = result, provenance
         return paper
 
@@ -110,10 +110,10 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
     args = ["fetch", "--target", "supplementary", "--query", DOI]
     extra = tmp_path / "manifest-copy.json"
     with monkeypatch.context() as build:
-        if previous == "revision_58":
+        if previous == "revision_59":
             from paper_fetch.models import schema
 
-            build.setattr(schema, "EXTRACTION_REVISION", 58)
+            build.setattr(schema, "EXTRACTION_REVISION", 59)
         cli.main([*args, "--output-dir", str(old), "--manifest", str(extra)])
     first = json.loads(capsys.readouterr().out)
     assert first["acceptance"]["asset_summary"]["local"] == 1
@@ -136,13 +136,13 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
         record["delivery_binding"]["output_dir"] = str(old)
         extra.write_text(json.dumps(record))
     reuse = ["--reuse-manifest", str(extra)]
-    if previous in {"missing_hash", "revision_58"}:
+    if previous in {"missing_hash", "revision_59"}:
         with pytest.raises(SystemExit) as invalid:
             cli.main([*args, "--output-dir", str(new), *reuse])
         assert invalid.value.code == 2
         expected = (
             "revision"
-            if previous == "revision_58"
+            if previous == "revision_59"
             else "fidelity_evidence_incompatible"
         )
         assert expected in capsys.readouterr().err

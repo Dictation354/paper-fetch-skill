@@ -10,6 +10,7 @@ from typing import Any
 from bs4 import BeautifulSoup
 
 from ..markdown.citations import normalize_inline_citation_markdown
+from ..metadata.types import update_relation
 from ..publication_dates import normalize_publication_dates
 from ..quality.access_boundary import confirmed_paywall, paywall_failure
 from ..tracing import TraceEvent
@@ -181,7 +182,7 @@ def build_metadata(
             {"kind": relation["kind"], **relation} if "kind" in relation else relation
             for relation in metadata.get("relations") or []
         ],
-        update_to=list(metadata.get("update_to") or []),
+        update_to=[update_relation(item) for item in metadata.get("update_to") or []],
         field_conflicts=list(metadata.get("field_conflicts") or []),
         keywords=[
             value for item in (metadata.get("keywords") or []) if (value := field(item))

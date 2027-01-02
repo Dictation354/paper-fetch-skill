@@ -14,7 +14,12 @@ from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Any
 
 from .extraction.source_ledger import DocumentSources, Resource, SourceRef
-from .metadata.types import FulltextLink, ProviderMetadata, ReferenceMetadata
+from .metadata.types import (
+    FulltextLink,
+    ProviderMetadata,
+    ReferenceMetadata,
+    update_relation,
+)
 from .publication_dates import PublicationDate
 from .redaction import (
     _ASSIGNMENT,
@@ -145,7 +150,6 @@ def source_metadata(metadata: Mapping[str, Any]) -> dict[str, Any]:
             "label",
             "title",
         },
-        "update_to": {"type", "doi", "label", "updated", "date"},
     }
     result: dict[str, Any] = {}
     for key in ProviderMetadata.__annotations__.keys() & metadata.keys():
@@ -167,7 +171,11 @@ def source_metadata(metadata: Mapping[str, Any]) -> dict[str, Any]:
                 and isinstance(v, str)
             }
         elif isinstance(value, (list, tuple)):
-            if key in nested:
+            if key == "update_to":
+                result[key] = [
+                    update_relation(item) for item in value if isinstance(item, Mapping)
+                ]
+            elif key in nested:
                 result[key] = [
                     {
                         k: v

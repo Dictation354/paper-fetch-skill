@@ -617,3 +617,51 @@ def test_xml_metadata_and_affiliation_links_preserve_unsigned_source_fields():
     assert {("G2", "metadata_mismatch"), ("G4", "attribution_mismatch")} <= {
         (i["gate"], i["code"]) for i in issues
     }
+
+
+def test_nested_affiliation_label_preserves_superscript():
+    content, article = _source(
+        JATS.replace(b"<label>1</label>", b"<label><sup>1</sup></label>")
+    )
+    label = article.metadata.affiliations[0]
+    assert label.source_label == "<sup>1</sup>"
+    label.source_label = "1"
+    assert audit_source(content, article)["checks"]["issues"]
+
+
+@pytest.mark.parametrize("floats", [False, True])
+def test_elsevier_shared_figure_panels(floats):
+    figure = b"""<figure id="f"><label>Fig. 4</label>
+    <caption><simple-para>Shared caption.</simple-para></caption>
+    <link id="a" locator="gr4a"/><link id="b" locator="gr4b"/></figure>"""
+    if floats:
+        xml = ELSEVIER.replace(b"</body>", b"<floats>" + figure + b"</floats></body>")
+    else:
+        xml = ELSEVIER.replace(b"</section>", figure + b"</section>")
+    content, article = _source(
+        xml.replace(
+            b"</full-text-retrieval-response>",
+            b"""
+    <object ref="gr4b" type="IMAGE-HIGH-RES">https://example.org/b.jpg</object>
+    <object ref="gr4a" type="IMAGE-HIGH-RES">https://example.org/a.jpg</object>
+    </full-text-retrieval-response>""",
+        )
+    )
+    parent, child = article.object_registry.objects.values()
+    assert child.parent_object_id == parent.object_id
+    md = article.to_ai_markdown(max_tokens="full_text")
+    positions = []
+    for value in (
+        "https://example.org/a.jpg",
+        "https://example.org/b.jpg",
+        "Fig. 4",
+        "Shared caption.",
+    ):
+        assert md.count(value) == 1
+        positions.append(md.index(value))
+    assert positions == sorted(positions)
+    child.parent_object_id = None
+    assert any(
+        x["code"] == "object_binding_unresolved"
+        for x in audit_source(content, article)["checks"]["issues"]
+    )

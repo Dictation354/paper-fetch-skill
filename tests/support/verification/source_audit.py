@@ -254,10 +254,20 @@ def _definitions(
         if key in sources.resources and sources.resources[key].kind in {"xml", "html"}
     }
 
+    panel = sources.roots.get("subresources/author-panel.json")
+    if registry.provider == "elsevier" and panel:
+        from .source_coverage import _inspect
+
+        locations["primary"].update(
+            panel["origin"] + path
+            for path, _, value in _inspect(panel["groups"], "json")
+            if isinstance(value, dict) and "#name" in value
+        )
+
     def position(ref: SourceRef, target: str) -> None:
         rid = ref.resource_id
         path = ref.node_path
-        if registry.provider in {"mdpi", "elsevier"} and "#/" in path:
+        if registry.provider in {"mdpi", "elsevier"} and "#/" in path and not panel:
             # The template resolves the JSON field inside the original script.
             path = path.partition("#/")[0]
         checks.check(

@@ -46,8 +46,7 @@ _LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 _ARTICLE_CONTAINERS = {"body", "tail", "sections"}
 
 
-def _locator(node: Element) -> str:
-    link = first_child(node, "link")
+def _link_locator(link: Element | None) -> str:
     if link is None:
         return ""
     return link.get("locator") or infer_elsevier_asset_group_key(
@@ -56,52 +55,76 @@ def _locator(node: Element) -> str:
 
 
 def _figure(
-    node: Element, asset: dict[str, Any], url: str, region: str
+    node: Element, figures: dict[str, dict[str, Any]], url: str, region: str
 ) -> tuple[Segment, ...]:
     ref = source_ref(node, "figure")
     label = child_text(node, "label")
-    link = first_child(node, "link")
-    dest = asset.get("source_url") or asset.get("url")
-    if not dest and link is not None:
-        href = link.get(XLINK_HREF) or link.get("href") or ""
-        if href.startswith(("http://", "https://")):
-            dest = href
-    origins = [ObjectOrigin(ref, region, None, "definition")]
-    if link is not None:
-        origins.append(ObjectOrigin(source_ref(link, "image"), region, None, "image"))
     captions = tuple(
         block
         for child in iter_children(node, "caption")
         for block in read_blocks(child, source_url=url)
     )
-    targets = [child.get("id") for child in (node, link) if child is not None]
-    row: dict[str, Any] = dict(
-        asset,
-        kind="figure",
-        section=region,
-        heading=label or None,
-        rich_caption=captions,
-        caption_bound=bool(captions),
-        source_alt=child_text(node, "alt-text") or None,
-        anchor_key=node.get("id") or ref.node_path,
-        reference_targets=[key for key in targets if key],
-        origins=tuple(origins),
-        url=dest,
-        original_url=dest,
-        source_url=dest,
-        source_ref=asset.get("source_ref") or _locator(node),
-        asset_type=asset.get("asset_type") or "image",
-        binding_status="bound" if dest or _locator(node) else "unresolved",
-    )
-    # The image alt is abbreviated for Markdown. A native ce:label before
-    # ce:caption is an independent field in the source and remains visible.
-    blocks = object_blocks(row)
-    if label and captions and (marker := first_child(node, "label")) is not None:
-        title = ObjectEmbed(
-            source_ref(marker, "figure_title"), row["object_id"], "caption"
+    anchor = node.get("id") or ref.node_path
+    blocks: list[Segment] = []
+    # Each direct link has its own locator. Size variants have already been
+    # ranked within that locator. The label and caption belong to the figure.
+    links = iter_children(node, "link")
+    for index, link in enumerate(links or [None]):
+        key = _link_locator(link)
+        asset = figures.get(key, {})
+        dest = asset.get("source_url") or asset.get("url")
+        origins = []
+        targets = []
+        if link is not None:
+            href = link.get(XLINK_HREF) or link.get("href") or ""
+            if not dest and href.startswith(("http://", "https://")):
+                dest = href
+            origins.append(
+                ObjectOrigin(source_ref(link, "image"), region, None, "image")
+            )
+            if link_id := link.get("id"):
+                targets.append(link_id)
+        row: dict[str, Any] = dict(
+            asset,
+            kind="figure",
+            section=region,
+            url=dest,
+            original_url=dest,
+            source_url=dest,
+            source_ref=asset.get("source_ref") or key,
+            asset_type=asset.get("asset_type") or "image",
+            binding_status="bound" if dest or key else "unresolved",
+            reference_targets=targets,
         )
-        return (*blocks[:-1], title, blocks[-1])
-    return blocks
+        if index:
+            row.update(
+                parent_anchor=anchor,
+                parent_role="panel",
+                anchor_key=origins[0].source.node_path,
+                origins=tuple(origins),
+            )
+            blocks.extend(object_blocks(row))
+        else:
+            if native_id := node.get("id"):
+                targets.insert(0, native_id)
+            row.update(
+                heading=label or None,
+                rich_caption=captions,
+                caption_bound=bool(captions),
+                source_alt=child_text(node, "alt-text") or None,
+                anchor_key=anchor,
+                origins=(ObjectOrigin(ref, region, None, "definition"), *origins),
+            )
+            blocks.extend(object_blocks(row, "figure"))
+            parent = row
+    if label and captions and (marker := first_child(node, "label")) is not None:
+        blocks.append(
+            ObjectEmbed(
+                source_ref(marker, "figure_title"), parent["object_id"], "caption"
+            )
+        )
+    blocks.extend(object_blocks(parent, "caption"))
+    return tuple(blocks)
 
 
 def _heading(node: Element, url: str) -> tuple[Inline, ...]:
@@ -222,9 +245,10 @@ def read_elsevier_sections(
     def definition(
         node: Element, region: str, anchor: Element | None = None
     ) -> tuple[Segment, ...]:
-        asset = figures.get(_locator(node), {})
         if local_name(node) == "table":
-            if not asset and (key := _locator(node)):
+            key = _link_locator(first_child(node, "link"))
+            asset = figures.get(key, {})
+            if not asset and key:
                 asset = {"source_ref": key, "asset_type": "table_asset"}
             parts = read_xml_table(
                 node,
@@ -238,7 +262,7 @@ def read_elsevier_sections(
                 },
             )
         else:
-            parts = _figure(node, asset, url, region)
+            parts = _figure(node, figures, url, region)
         if anchor is not None:
             used.add(node)
             for part in parts:
@@ -256,7 +280,7 @@ def read_elsevier_sections(
         return (*markers(node), *parts)
 
     def material(node: Element, blocks: list[Segment]) -> None:
-        row = files.get(_locator(node))
+        row = files.get(_link_locator(first_child(node, "link")))
         caption = tuple(
             block
             for child in iter_children(node, "caption")

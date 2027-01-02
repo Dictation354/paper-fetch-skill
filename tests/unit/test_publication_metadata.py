@@ -392,3 +392,53 @@ def test_escaped_journal_spelling_requires_the_same_parsed_citation(
     metadata = {"journal_title": resolver}
     include_citation_fields(metadata, root, provider="springer")
     assert build_metadata(metadata, document_title=True).journal == expected
+
+
+def test_update_to_snapshot_preserves_precision_and_delivery_order():
+    updates = [
+        {
+            "kind": "correction",
+            "doi": "10.1000/original",
+            "source": "crossref:update-to",
+            "updated": {
+                "date-parts": [[2021, 3, 19]],
+                "date-time": "2021-03-19T00:00:00Z",
+                "timestamp": 1616112000000,
+            },
+        },
+        {"doi": "10.1000/month", "updated": {"date-parts": [[2020, 2]]}},
+        {"doi": "10.1000/year", "updated": {"date-parts": [[2019]]}},
+        {"doi": "10.1000/legacy"},
+        {"updated": None},
+    ]
+    saved = source_metadata({"update_to": updates})
+    assert saved["update_to"] == updates
+    replay = build_metadata(json.loads(json.dumps(saved, sort_keys=True)))
+    assert json.dumps(replay.update_to) == json.dumps(updates)
+    updates[0]["updated"]["date-parts"][0].clear()
+    assert saved["update_to"][0]["updated"]["date-parts"] == [[2021, 3, 19]]
+
+
+def test_update_to_snapshot_only_projects_known_date_fields():
+    saved = source_metadata(
+        {
+            "update_to": [
+                {
+                    "kind": "new_version",
+                    "doi": "10.1000/example",
+                    "token": "PRIVATE",
+                    "unrecognized": "PRIVATE",
+                    "updated": {
+                        "date-parts": [[2020, {"secret": "PRIVATE"}]],
+                        "date-time": {"cookie": "PRIVATE"},
+                        "timestamp": 0,
+                        "headers": {"authorization": "PRIVATE"},
+                        "other": "PRIVATE",
+                    },
+                }
+            ]
+        }
+    )
+    assert saved["update_to"] == [
+        {"kind": "new_version", "doi": "10.1000/example", "updated": {"timestamp": 0}}
+    ]

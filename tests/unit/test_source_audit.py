@@ -489,3 +489,63 @@ def test_identical_paragraph_text_cannot_borrow_a_different_origin(change):
     assert section.text.count("A.") == 2
     code = "inline_source_mismatch" if change == "sibling" else "block_added"
     assert ("G2", code) in _issues(content, article)
+
+
+def test_copernicus_split_requires_matching_endpoints_and_header():
+    from xml.etree import ElementTree as ET
+
+    from bs4 import BeautifulSoup
+
+    from tests.support.verification.source_coverage import _continued_tables
+
+    page = BeautifulSoup(
+        """<div class="table-wrap splitted" id="a">
+    <div class="caption"><p id="start">Table 2</p></div>
+    <div class="table-wrap-foot"><p id="end">Note.</p></div></div>""",
+        "html.parser",
+    )
+    header = "<thead><row><entry>Time</entry></row></thead>"
+    xml = ET.fromstring(f"""<sec><table-wrap id="a"><caption><p id="start">Data</p></caption>{header}</table-wrap>
+    <instruction xmlns="urn:paper-fetch:xml"/>
+    <table-wrap id="b"><caption><p>Continued.</p></caption>{header}
+    <table-wrap-foot><p id="end">Note.</p></table-wrap-foot></table-wrap></sec>""")
+    assert _continued_tables(xml, page) == {"b"}
+    xml[-1].find(".//entry").text = "Height"
+    assert not _continued_tables(xml, page)
+    xml[-1].find(".//entry").text = "Time"
+    page.find(id="end")["id"] = "different"
+    assert not _continued_tables(xml, page)
+
+
+@pytest.mark.parametrize("text", ["", "Article paragraph", "<img src='graph.png'>"])
+def test_oup_empty_widget_paragraph(text):
+    from types import SimpleNamespace
+
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.extraction.source_ledger import Resource
+    from tests.support.verification.deep_scope import check_template
+    from tests.support.verification.fidelity import Checks
+    from tests.support.verification.fidelity_templates import Template
+
+    root = BeautifulSoup(
+        f'<div class="widget-items"><p class="chapter-para">{text}</p></div>',
+        "html.parser",
+    )
+    checks = Checks()
+    article = SimpleNamespace(object_registry=None, sections=[], references=[])
+    check_template(
+        checks,
+        Resource("primary", "html", b""),
+        root,
+        {"/p": root.p},
+        article,
+        Template(
+            "oxfordacademic",
+            "browser_html",
+            "silverchair-oup",
+            "primary",
+            "p.chapter-para",
+        ),
+    )
+    assert [i.code for i in checks.issues] == (["source_unclaimed"] if text else [])

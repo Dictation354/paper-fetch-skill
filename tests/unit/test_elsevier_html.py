@@ -645,3 +645,26 @@ def test_pii_only_request_binds_declared_page_doi_before_objects():
     with pytest.raises(ProviderFailure) as exc:
         fetch({"doi": "10.1016/unrelated"})
     assert exc.value.code == "identity_mismatch"
+
+
+@pytest.mark.parametrize("original", [False, True])
+def test_sciencedirect_mathjax_requires_structured_expression(original):
+    attr = (
+        'data-paper-fetch-mathml="&lt;math&gt;&lt;msub&gt;&lt;mi&gt;x&lt;/mi&gt;&lt;mi&gt;i&lt;/mi&gt;&lt;/msub&gt;&lt;/math&gt;"'
+        if original
+        else ""
+    )
+    math = f'<span class="math"><mjx-container jax="CHTML" {attr}><mjx-math><mjx-msub>xi</mjx-msub></mjx-math></mjx-container></span>'
+    page = f"""<h1>Example</h1><article><div id="body"><section><h2>Results</h2>
+        <p>{"Scientific observations explain the measurement process. " * 35} Estimate {math}.</p>
+        <span class="display"><span class="formula"><span class="label">(1)</span>{math}</span></span>
+        </section></div><div class="recommended-articles">{math}</div></article>"""
+    client = ElsevierClient(None, {})
+    raw = browser_payload(client, page, URL, {"doi": DOI})
+    article = client.to_article_model({"doi": DOI}, raw)
+    body = article.to_ai_markdown(max_tokens="full_text")
+    assert article.quality.semantic_losses.formula_fallback_count == (
+        0 if original else 2
+    )
+    assert body.count("x_{i}" if original else "xi") == 2
+    assert body.count("(1)") == 1
